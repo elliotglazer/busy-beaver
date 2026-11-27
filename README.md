@@ -33,7 +33,7 @@ This private repository archives the machines studied in this project, reproduci
 
 These large baselines establish the requested ordinary-consistency endpoints. They are not competitive state records. The smaller PRA result is [PRA241](releases/pra241-pra-v3.0.md); [PRA243](releases/pra243-pra-v2.0.md) remains archived. The newest EFA and Z releases are [EFA1887](releases/efa1887-efa-v6.0.md) and [Z1637](releases/z1637-pra-v5.0.md). Earlier direct baselines include [EFA2779](releases/efa2779-efa-v2.0.md), [PRA](releases/pra10832-pra-v1.0.md), and [Z2364](releases/z2364-pra-v2.0.md); the [EFA9840 baseline](releases/efa9840-efa-v1.0.md) and [Z9677 baseline](releases/z9677-pra-v1.0.md) remain archived.
 
-The [EFA303 research checkpoint](research-notes/efa303-internal-20261127/README.md) now has an independently reviewed EFA-internal equivalence between its raw-calculus refutations and full written halting histories. The internal equivalence with ordinary EFA1 consistency remains open in both proof-translation directions. The transition table is unchanged.
+The [EFA303 research checkpoint](research-notes/efa303-internal-20261127/README.md) now has an independently reviewed EFA-internal equivalence between its raw-calculus refutations and full written halting histories. The internal equivalence with ordinary EFA1 consistency remains open in both proof-translation directions. The transition table is unchanged. The [current EFA status](research-notes/EFA-CURRENT-RESULT.md) records the completed raw/equation preprocessing, six equality templates, and the remaining ordinary-proof obligations.
 
 ## Verification standard
 
