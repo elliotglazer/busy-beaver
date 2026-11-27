@@ -1,0 +1,18 @@
+import {readFileSync,writeFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {makeVM,spec} from './vm.mjs';
+import {headerMachine} from './backend/research/header.mjs';
+import {cover,foldPartial} from './backend/research/partial.mjs';
+import {denseLoader,replay} from './loader.mjs';
+import {checkGlue,badGlue} from './backend/research/check-glue.mjs';
+import {checkBinary} from './backend/check-core.mjs';
+const dir=new URL('.',import.meta.url),vm=makeVM(6,true),h=headerMachine(vm,'group','decode'),old=cover(vm,h,14),c=denseLoader(h.table,vm.initial,8),sim=replay(c),mask=sim.used;
+mask.set(old.mask.subarray(2*old.loader.offset),2*c.bodyOffset);
+const fs=[false,true].map(reverse=>({reverse,...foldPartial(c.table,mask,reverse)})).sort((a,b)=>a.table.length-b.table.length);
+const winner={m:6,width:8,vm:vm.program.length,rom:vm.romBits.length,raw:c.table.length/2,final:fs[0].table.length/2,alternate:fs[1].table.length/2,reverse:fs[0].reverse,startup:sim.steps,home:sim.head,left:sim.onesLeft,body:h.table.length/2,printer:c.printer,printerSteps:c.printerSteps,converter:c.converter,stop:c.stop,rawBits:c.packedBits,marked:mask.reduce((a,b)=>a+b,0),codes:vm.codes};
+const filename='efa'+winner.final+'.tm',text=Array.from(fs[0].table,(a,i)=>[i>>1,i&1,a&1,a&2?'R':'L',a>>>2].join(' ')).join('\n')+'\n';
+const save=(n,x)=>writeFileSync(new URL(n,dir),JSON.stringify(x,null,2)+'\n');
+writeFileSync(new URL(filename,dir),text);save('map.json',{entry:winner,map:fs[0].remap,filename});writeFileSync(new URL('mask.bin',dir),mask);
+writeFileSync(new URL('rule-image.bin',dir),Buffer.from(vm.romBits));save('program.json',{program:vm.program,stacks:vm.stacks,start:vm.start,order:vm.order});save('coding.json',{codes:vm.codes,bootstrap:vm.bootstrap,goal:spec.goal,records:vm.records});
+const report={filename,sha256:createHash('sha256').update(text).digest('hex'),winner,sourceSHA256:createHash('sha256').update(readFileSync(new URL('source/spec.json',dir))).digest('hex'),goalBits:spec.goal.length,bootstrapBits:vm.bootstrap.length,headerWidth:h.width,fullWindows:checkBinary(h.wide,h.binary),glue:checkGlue(vm,h),badGlue:badGlue(vm,h)};
+save('receipt.json',report);console.log(JSON.stringify(report));

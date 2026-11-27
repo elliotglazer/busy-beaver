@@ -1,0 +1,1 @@
+EFA1894 is the new direct quotient described in TRANSFER.md. Run rebuild.mjs for the 1894 table; build.mjs and README.md describe the copied reviewed 1922 baseline. The ordinary source and all physical compiler inputs are unchanged. The new map has independently passed full startup/window replay. Final external review is pending.

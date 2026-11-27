@@ -1,0 +1,16 @@
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {build as original} from './reviewed1922/bytecode.mjs';
+import {build,bytecode} from './bytecode.mjs';
+const dir=new URL('.',import.meta.url),rd=f=>readFileSync(new URL(f,dir)),sha=x=>createHash('sha256').update(x).digest('hex');
+if(sha(rd('reviewed1922/bytecode.mjs'))!=='7e6da778df58f0d6216fcf6395163ab590df09a38cd046a2c9e4399bdf4bc53d')throw Error('baseline compiler pin');
+if(sha(rd('source/spec.json'))!=='68c9ea5307d243d81dd75496945ecfb73a73f3da39a35e46d0b09d7ecd690eaf')throw Error('ordinary theory pin');
+const spec=JSON.parse(rd('source/spec.json')),opts={pooled:true,unary:true,keepPool:true,deferCursor:true,goalRecord:true};
+const a=original(spec,6,opts),b=build(spec,6,{...opts,flip:0}),c=build(spec,6,{...opts,flip:256});
+for(const k of ['program','records','bootstrap','initial','start','codes'])if(JSON.stringify(a[k])!==JSON.stringify(b[k]))throw Error('changed baseline '+k);
+for(const k of Object.keys(a.codes))if(c.codes[k]!==a.codes[k==='E'?'Q':k==='Q'?'E':k])throw Error('changed other code '+k);
+const A=bytecode(spec,6,opts),C=bytecode(spec,6,{...opts,flip:256});
+if(JSON.stringify(A.expanded)!==JSON.stringify(C.expanded))throw Error('primitive streams differ');
+if(a.records.some((s,i)=>s.length!==c.records[i].length)||a.bootstrap.length!==c.bootstrap.length)throw Error('record length');
+if(c.program.length!==121||c.romBits.length!==7252||c.stacks!==11||c.bootstrap.length!==40)throw Error('shape');
+console.log(JSON.stringify({PASS:true,sourceSHA256:sha(rd('source/spec.json')),records:c.records.length,primitiveImagesIdentical:true,onlySwappedEQ:true,allRecordLengthsUnchanged:true,vm:c.program.length,rom:c.romBits.length,stacks:c.stacks,bootstrap:c.bootstrap.length}));

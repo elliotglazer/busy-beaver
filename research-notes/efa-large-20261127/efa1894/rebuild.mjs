@@ -1,0 +1,10 @@
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {solve} from './quotient.mjs';
+const dir=new URL('.',import.meta.url),rd=n=>readFileSync(new URL(n,dir));
+const r=JSON.parse(rd('receipt.json')),m=JSON.parse(rd('map.json'));
+const q=solve('raw',r.winner.quotient.seed);
+const literal=Array.from(q.table,(a,i)=>[i>>1,i&1,a&1,a&2?'R':'L',a>>>2].join(' ')).join('\n')+'\n';
+if(literal!==rd(r.filename).toString()||JSON.stringify(q.remap)!==JSON.stringify(m.map))throw Error('exact quotient mismatch');
+if(q.table.length/2!==r.winner.final)throw Error('state count');
+console.log(JSON.stringify({PASS:true,states:q.table.length/2,sha256:createHash('sha256').update(literal).digest('hex'),seed:r.winner.quotient.seed}));

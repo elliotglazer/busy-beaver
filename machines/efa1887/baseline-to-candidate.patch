@@ -1,0 +1,26 @@
+--- efa1922/bytecode.mjs
++++ efa1887/bytecode.mjs
+@@ -28,6 +28,15 @@
+   nodes.sort((a,b)=>a.n-b.n||a.key.localeCompare(b.key));
+   const a=nodes.shift(),b=nodes.shift();nodes.push({kids:[a,b],n:a.n+b.n,key:'('+a.key+b.key+')'});
+  }
++ // Number the original internal nodes before swapping any children.
++ let internal=0;
++ function orient(node){
++  if(!node.kids)return;
++  const j=internal++;
++  for(const child of node.kids)orient(child);
++  if((codeOptions.flip??0)&(2**j))node.kids.reverse();
++ }
++ orient(nodes[0]);
+  const codes=new Map();
+  function assign(node,p){if(node.sym!==undefined)codes.set(node.sym,p);else node.kids.forEach((k,i)=>assign(k,p+i));}
+  assign(nodes[0],'');
+--- efa1922/vm.mjs
++++ efa1887/vm.mjs
+@@ -2,4 +2,4 @@
+ import {build} from './bytecode.mjs';
+ import {reorder,frequencyOrder} from './backend/stored.mjs';
+ export const spec=JSON.parse(readFileSync(new URL('./source/spec.json',import.meta.url)));
+-export function makeVM(m=6,unary=true){const b=build(spec,m,{pooled:true,unary,keepPool:true,deferCursor:true,goalRecord:true});return reorder(b,frequencyOrder(b));}
++export function makeVM(m=6,unary=true){const b=build(spec,m,{pooled:true,unary,keepPool:true,deferCursor:true,goalRecord:true,flip:256});return reorder(b,frequencyOrder(b));}

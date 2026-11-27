@@ -19,6 +19,7 @@ This private repository archives the machines studied in this project, reproduci
 
 | Construction | Working states | Internal paper result |
 |---|---:|---|
+| [EFA1887](machines/efa1887/RELEASE.md) | 1,887 | EFA1 proves ordinary Con(EFA1) iff full written blank-tape nonhalting; codeword exchange and complete state quotient independently reviewed. |
 | [EFA1922](machines/efa1922/RELEASE.md) | 1,922 | EFA1 proves ordinary Con(EFA1) iff literal blank-tape nonhalting; fixed goal initialization record and elementary witness bounds independently reviewed. |
 | [EFA1988](machines/efa1988/RELEASE.md) | 1,988 | EFA1 proves ordinary Con(EFA1) iff literal blank-tape nonhalting; unary-distance pool, dense initializer and elementary witness bounds reviewed. |
 | [EFA2120](machines/efa2120/RELEASE.md) | 2,120 | EFA1 proves ordinary Con(EFA1) iff literal blank-tape nonhalting; shared pool and elementary witness bounds reviewed. |
@@ -30,7 +31,7 @@ This private repository archives the machines studied in this project, reproduci
 | [Z2364](machines/z2364/README.md) | 2,364 | PRA proves ordinary Con(Z) iff literal blank-tape nonhalting; shared interpreter and universally covered transition projection. |
 | [Z9677](machines/z9677/README.md) | 9,677 | PRA proves ordinary Con(Z) iff literal blank-tape nonhalting; Foundation and full Separation, without Choice or Replacement. |
 
-These large baselines establish the requested ordinary-consistency endpoints. They are not competitive state records. The smaller PRA result is [PRA241](releases/pra241-pra-v3.0.md); [PRA243](releases/pra243-pra-v2.0.md) remains archived. The newest EFA and Z releases are [EFA1922](releases/efa1922-efa-v5.0.md) and [Z1637](releases/z1637-pra-v5.0.md). Earlier direct baselines include [EFA2779](releases/efa2779-efa-v2.0.md), [PRA](releases/pra10832-pra-v1.0.md), and [Z2364](releases/z2364-pra-v2.0.md); the [EFA9840 baseline](releases/efa9840-efa-v1.0.md) and [Z9677 baseline](releases/z9677-pra-v1.0.md) remain archived.
+These large baselines establish the requested ordinary-consistency endpoints. They are not competitive state records. The smaller PRA result is [PRA241](releases/pra241-pra-v3.0.md); [PRA243](releases/pra243-pra-v2.0.md) remains archived. The newest EFA and Z releases are [EFA1887](releases/efa1887-efa-v6.0.md) and [Z1637](releases/z1637-pra-v5.0.md). Earlier direct baselines include [EFA2779](releases/efa2779-efa-v2.0.md), [PRA](releases/pra10832-pra-v1.0.md), and [Z2364](releases/z2364-pra-v2.0.md); the [EFA9840 baseline](releases/efa9840-efa-v1.0.md) and [Z9677 baseline](releases/z9677-pra-v1.0.md) remain archived.
 
 The [EFA303 research checkpoint](research-notes/efa303-internal-20261127/README.md) now has an independently reviewed EFA-internal equivalence between its raw-calculus refutations and full written halting histories. The internal equivalence with ordinary EFA1 consistency remains open in both proof-translation directions. The transition table is unchanged.
 
