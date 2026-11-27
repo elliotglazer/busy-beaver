@@ -1,0 +1,185 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\setlength{\parskip}{4pt plus 1pt}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{3em}
+\newcommand{\PRA}{\mathsf{PRA}}
+\newcommand{\Z}{\mathsf{Z}}
+\title{A 9,677-state binary machine for ordinary Zermelo consistency}
+\author{Private research packet}
+\date{27 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+On an initially blank two-sided tape, the displayed finite transition table searches for a first-order refutation of Zermelo set theory with full Separation and Foundation. Explicit primitive recursive transformations take ordinary refutations to literal rectangular halting histories and take those histories back to ordinary refutations. The construction reduces a direct 507,684-state expansion to 9,677 working states.
+\end{abstract}
+The theory Z in this packet is classical first-order Zermelo set theory in the language with equality and membership. It has Extensionality, Empty Set, Pairing, Union, Power Set, Infinity, Foundation and every instance of Separation with parameters. Choice and Replacement are absent. For the binary, two-sided, all-zero initial machine in the receipt, the theorem is
+
+\[\PRA\vdash\neg\exists H\,\mathrm{FlatHalt}_{M}(H)\ \longleftrightarrow\ \mathrm{Con}(\Z).\]
+
+The proof below gives primitive recursive witness transformations in both directions. The term "proof" on the right always refers to an ordinary first-order proof. This is a paper proof. The executable checks appear in the receipt.
+
+\section{Ordinary axiom and proof predicate}
+
+Variables are natural numbers. The formula constructors are falsity, implication, universal quantification, equality of two variables and membership of two variables. Negation is implication to falsity. Conjunction, disjunction, equivalence and existential quantification have the classical expansions printed by \texttt{rules.mjs}. A proof is a finite list. Each line is an axiom instance, follows by modus ponens from two earlier lines, or generalizes an earlier line. The conclusion of a refutation is falsity. Full formula syntax, earlier row references and the witness variable for instantiation may be included on the lines. Formula codes, finite lists, earlier references and capture-free substitution all have primitive recursive checking functions.
+
+The Hilbert propositional schemes are K, S, Peirce and ex falso. The quantifier axioms are universal instantiation at a substitutable variable, distribution of the universal quantifier over implication in the forward direction, and \texttt{P \ensuremath{\to} \ensuremath{\forall}x P} when x is absent from the free variables of P. The equality axioms are reflexivity, symmetry, transitivity and substitution in the two argument positions of membership. These are the ordinary equality axioms in this relational language. Primitive substitutivity for equality atoms follows by symmetry and transitivity. The proof rules apply to theorems with no undischarged assumptions.
+
+The seven fixed set axioms in the generator are closed. Infinity gives a set containing an empty set and closed under von Neumann successor. Foundation says that every nonempty set has a member disjoint from it. Separation uses the instance
+
+\[\exists y\,\forall x\,[x\in y\leftrightarrow(x\in z\wedge A)].\]
+
+Here x, y and z are pairwise distinct, and y is absent from the free variables of the arbitrary formula A. The formula may contain x, z and any additional parameters. There is no restriction on the quantifier complexity of A.
+
+For definiteness choose the ordinary proof predicate with the universal closures of the open nonlogical instances. The checker may introduce their open forms. To use an open form in the closed presentation, take its universal closure and instantiate each prefixed variable by itself in prefix order. Identity substitutions are free for their variables. Conversely, generalize the free variables of an open instance in reverse prefix order to recover the closure. These primitive recursive maps also apply to open equality axioms if a presentation closes them. Logical axiom schemes and the two inference rules otherwise coincide. An annotated proof can discard its annotations. Conversely the instantiating variable for a nonvacuous successful instance occurs in its target formula. For a vacuous instance the bound variable itself suffices. Finite scans for earlier lines and for an instantiating variable thus produce annotations by primitive recursion. This pins ordinary Con(Z) without invoking completeness, an interpretation of ZF, or a reflection principle.
+
+\section{Horn clauses and typed encoding}
+
+The 46 clauses are in \texttt{rules.json}. Their variables range over finite binary trees. A clause instance replaces every occurrence of a metavariable by the same tree. Seven judgment heads represent name formation, formula formation, inequality of variable labels, absence of a free occurrence, substitution in one variable occurrence, substitution in a formula and theoremhood. The semantics of a judgment is determined by its own head and argument sorts.
+
+The compact representation has two primitive tree operations. A leaf has preorder serialization 0. A pair has serialization 1 followed by the two child serializations. Every ground field read by the checker is one complete tree. In particular, appending two fields has a unique split. The code for a non-nullary constructor is a pair whose first child is its tag tree and whose second child packs its arguments. A one-argument payload is that argument. A longer payload is a right-nested tuple with a pair at each internal branch. Arity is fixed by the tag. The nullary name zero and nullary formula falsity both use a leaf, in different argument sorts.
+
+Tags are injective separately on the four binary formula constructors and on the seven judgment constructors. Natural numbers use zero and the single successor constructor. The four binary formula tags are disjoint from falsity, and all seven judgment tags are pair roots. In particular a theorem judgment cannot be parsed as a syntactic side-condition judgment. Constructor tags can be shared across sorts. This creates no alternate parse at a given expected sort. The following induction gives the precise reason it is valid even when a malicious candidate supplies an ill-typed field.
+
+\begin{enumerate}
+\item A derivation of the name predicate gives a canonical finite successor chain. A derivation of the formula predicate gives a well-formed formula with canonical names. These statements follow by the formation clauses, constructor injectivity at the expected sort and the arity of each constructor.
+\item For well-typed arguments, the inequality judgment implies different natural labels, the absence judgment implies the stated variable is not free, and the two substitution judgments imply the indicated literal free-for substitutions. Inspect the last clause in each case. Equal variables use the hit rule. Unequal variables use a proved inequality. The quantifier descent clause requires that its binder differ from both source and target labels. Under a shadowing binder the vacuous clause applies if the source label is absent. The identity substitution clause permits every actual identity substitution. For the converse, descend the given well-formed syntaxes. At a binder, first take the identity or vacuous case when applicable. Otherwise a free-for substitution can descend only with the two inequalities required by the clause. The formation, absence and variable comparison evidence is obtained by structural recursion.
+\item Every derivation of a theorem judgment decodes to an ordinary theorem of Z. For logical and set axioms the explicitly listed formation judgments ensure the typedness of their parameters. The side conditions then have the meanings just proved. In modus ponens, the major theorem has a well-formed implication as its formula. Its parsed arguments at formula sort are unique, so agreement of the minor premise's raw formula with the first argument gives the required ordinary inference. Generalization checks its name and uses the induction hypothesis on its theorem premise. This argument needs no blanket assertion that every raw instantiation of every auxiliary clause is well sorted.
+\end{enumerate}
+
+A bottom-up traversal of a successful proof tree now emits an ordinary Hilbert proof, expanding open nonlogical leaves by their closed-presentation derivations when necessary. Conversely process ordinary proof lines in order. For axioms emit the template together with the formation and side-condition proofs built in step 2. For modus ponens or generalization use the earlier proof trees. When necessary unfold repeated use of an earlier line. The depth is bounded by the input line count plus the maximum height of the syntactic side-condition proofs. Both unfolding and construction of a finite ordered tree at that bound are primitive recursive. A DAG may grow exponentially here. PRA requires no feasible-size bound.
+
+\section{Certificate reader and search}
+
+Rule j is selected by j ones followed by a zero. A command then supplies one complete binary tree per distinct metavariable, in its first-appearance order in the conclusion and then in the listed premises. The command stream is read from left to right. A stack of pending judgments initially contains only theoremhood of falsity. At a command the verifier compares the instantiated conclusion with the first pending tree, removes it on equality, and prepends the instantiated premises in their listed order. Completion of all goals is acceptance. Exhausted or malformed input at any other point rejects that candidate.
+
+The variable reader counts outstanding tree positions. It begins with one. A leaf consumes one position, and a pair consumes one and creates two. It stops at the first zero count. This accepts exactly one complete binary tree and consumes only its serialization. Comparison against the pending stack uses the full instantiated tree. The prefix-free tree encoding and the pending-tree invariant ensure that a successful comparison ends at its exact boundary. The stored bytecode places each term's template bits on a temporary stack in reverse traversal order. The splice operation copies the supplied variable tree without changing it. Premises are emitted last-to-first so that the first premise becomes the next goal. The stored bytecode is checked against the in-memory clause specification, and the record parser distinguishes literal bits, variable splice, variable parse, compare, prepend and end.
+
+Running the preorder list of commands for a ground Horn proof tree discharges that tree and preserves the remaining goal stack. Conversely label the initial pending root with the first command, then attach ordered children for its new subgoals. Continuing until the stack empties recovers a finite derivation of precisely this root. Extra unused input after acceptance is immaterial.
+
+The enumerator stores its current word least significant bit first. From a word it carries through leading ones. The first zero becomes one and the carried positions become zeros. Carrying past the end adds one position and sets every bit to zero. The enumeration begins with the empty word and visits each word w at index
+
+\[2^{|w|}-1+\sum_{j<|w|}w_j2^j.\]
+
+All work stacks are cleared before trying the next word. The rule storage is restored after every complete copy. Rejection cannot interrupt a rule-storage copy. These invariants give fairness and safety for the exact enumerator.
+
+\section{Tape simulation}
+
+For the selected uncompressed image the opcode alphabet is prefix-free. The two-bit field \texttt{0b} pushes the literal bit \(b\) onto the expected stack. The codes \texttt{100iii} and \texttt{101iii} copy the recorded variable or parse the next input tree into its variable stack, respectively. The three-bit index is written most-significant bit first. The codes \texttt{110}, \texttt{1110} and \texttt{1111} compare, prepend and end a record. Skipping a record reads the same prefix code without applying its operations, through the first end marker. The copy routine transfers the source to the empty temporary stack, then restores the source while filling the destination in the original order. Prepending uses two transfers. At every successful command boundary the expected, temporary and outstanding-position stacks are empty. The persistent counter and ROM are preserved; rejected partial fields are discarded by clearing every work stack. At the next command the cursor is freshly copied from the ROM, and parsing clears the selected variable before reuse. These loop invariants follow by induction on the length transferred and the number of tokens read.
+
+The intermediate alphabet consists of blank E, delimiter D and bits B0 and B1. Each logical stack is a word over B0 and B1 written top first between consecutive delimiters. One blank immediately to the left of the first delimiter and a blank exterior to the right suffice. The first delimiter is the home position. The compiler scans the specified number of delimiters. To push a bit, it writes the new first symbol and carries the displaced suffix right until it writes the old last delimiter into blank. To pop a bit, it copies each following symbol one cell to the left. The trailing blank clears the old final delimiter. The empty branch sees the next delimiter immediately. Each branch scans left to the first exterior blank and reenters the next instruction at home. Induction on the copied suffix proves the update for any finite stack contents. The order in the receipt is a permutation applied to every stack operand and to the physical initial file.
+
+The binary code for E, D, B0, B1 is 00, 01, 10, 11 respectively. The table first reads both bits, writes the low bit, and when needed moves back to write the high bit. It moves to the high bit of the chosen neighboring block. A right move whose high bit is already correct writes the low bit and goes straight to that neighboring block. Four binary steps suffice for every intermediate transition. The checker exhausts every intermediate control, all four inputs and both possible neighboring bits on each side. The finite quotient identifies controls only when both physical writes and directions agree and their targets have the same class. The checker verifies this equation on each retained row.
+
+The cold loader writes the rule data and all delimiters onto a blank binary tape. It works backwards from the last bit of the desired file in blocks of the receipt's width k. At a block boundary a zero gate separates completed output on its right from i consecutive ones on its left, followed by blanks. Extend that unary counter by k+1 ones. Skip the k+1 new cells, then count the i old cells while moving right to the gate. The appropriate block control writes its k prescribed bits while moving left into the unary counter. It puts the new zero gate after those k bits. Exactly i+1 ones remain to its left. A common suffix of several blocks uses the same printer states. After m blocks the final control clears the two adjacent bits just outside the program home, leaving the required E. The ones farther to the left never enter a macro scan. Padding zeros beyond the far right do not affect the represented file. The exact startup has m\ensuremath{^{2}} + m(3k+5) + 2k+7 steps and is independently replayed on the literal binary rows.
+
+\section{Primitive recursive witness maps and literal flat histories}
+
+For a proposed duration T use columns \ensuremath{-}T through T and rows 0 through T. Each row contains its control, its head column and all 2T+1 tape bits. Use binary fields of the fixed widths needed for the controls and columns, concatenate the rows and store T with this array. The first row has an all-zero tape, state 0 and head 0. Every nonfinal row must have a working control and its successor must match its literal table entry, including preservation of every cell outside the written position. The final state is the separate halt label. Tests for dimensions, the initial and final rows, and all successive pairs are primitive recursive. Head displacement in T steps is at most T, so these bounds lose no history. Row-by-row padding or trimming, indexing the head from the left edge, and pairing or concatenating header fields give primitive recursive recodings to the usual equivalent flat-history conventions.
+
+Given an ordinary refutation p, construct its finite certificate word as above and run the enumerator through the index of that word, stopping at its first acceptance. Every preceding trial terminates by primitive recursive bounds. To see this directly for a word of length n, at most n+1 command attempts occur. The fixed rule image has L bits. Each command scans or copies at most the fixed rule image, consumes at most n input bits for its variables and emits at most L copies or literal segments of size at most n+1. Over the trial the pending stack has length at most a fixed constant times L(n+1)\ensuremath{^{2}}. The loops that copy variables, compare terms, restore buffers and clear the trial range over explicitly bounded finite stacks. The selected uncompressed rule image is a constant. Each four-symbol stack operation makes a bounded number of scans proportional to the current file length, and each four-symbol step takes at most four binary steps. These fixed nested bounds and the finite word index give a primitive recursive time bound in p. Write down every binary successor, find the first halt and copy the resulting rows into the rectangle. This gives a primitive recursive witness for physical halting from p.
+
+Conversely take a valid rectangle of length T. Replay the deterministic finite initialization and at most T+1 bit-stack instructions on their explicit finite stacks, stopping on acceptance. A single bit-stack step and its fully expanded tape path are primitive recursive functions of the current store. Every instruction contributes at least one binary step. If no acceptance occurred, concatenation would give a binary run continuing past the alleged terminal row. Determinism, by induction along the rectangle, forbids such continuation. At acceptance recover the candidate word from the enumerator's persistent counter, replay its certificate command stream, and perform the ordinary-proof extraction above. Thus the rectangle yields an ordinary refutation.
+
+All inductions here can be carried out in PRA. Finite trees are traversed by bounded scans or recursions on their explicit sizes. For the two witness maps, store indices, stacks, partial derivations and paths as explicit primitive recursive data. The induction assertions that these data have the required local syntactic or transition checks are primitive recursive predicates, hence quantifier-free in the language of PRA with symbols for primitive recursive functions. In particular this proof does not apply induction to an unbounded provability statement or appeal to soundness for the set universe. Negating the equivalence between the two existential witness predicates gives the claimed consistency equivalence.
+\appendix
+For specificity, the rectangle can be packed with state-field width
+\(\lceil\log_2(9678)\rceil=14\), head-field width
+\(\max(1,\lceil\log_2(2T+1)\rceil)\), and tape bits in increasing column order.
+Index the head by adding \(T\) to its signed coordinate; encode integers in fixed-width unsigned binary. Concatenate rows in increasing time order and pair their packed integer with \(T\), recovering omitted leading zeros by the computed total width. The check rejects an integer exceeding its allocated bit length. This fixes all packing conventions including duration zero.
+\section{The calculus and its binary tree alphabet}
+In this appendix \(I(a,b)\) denotes \(a\to b\), \(Q(x,a)\) denotes \(\forall x\,a\), \(E\) is equality and \(M\) is membership. Quantifier labels are natural numbers in unary. The abbreviations used in every displayed object formula expand exactly as
+\begin{gather*}
+\neg a=I(a,\bot),\qquad a\wedge b=\neg I(a,\neg b),\qquad
+a\vee b=I(\neg a,b),\\
+a\leftrightarrow b=(a\to b)\wedge(b\to a),\qquad
+\exists x\,a=\neg Q(x,\neg a).
+\end{gather*}
+Here the letter \(T\) in an individual clause denotes the theorem judgment. The other judgments \(N,W,D,U,V,B\) denote respectively name, formula, inequality, nonfreeness, variable substitution and formula substitution. An arrow pointing left lists ordered premises. There are no premises in a row ending in \(\varnothing\). Metavariables denote arbitrary ground binary trees; the formation premises in the actual rows are significant.
+
+\noindent\(0.\quad N(0) \leftarrow \varnothing\)\par
+\noindent\(1.\quad N(s(x)) \leftarrow N(x)\)\par
+\noindent\(2.\quad W(\bot) \leftarrow \varnothing\)\par
+\noindent\(3.\quad W(I(a,b)) \leftarrow W(a),\,W(b)\)\par
+\noindent\(4.\quad W(Q(x,a)) \leftarrow N(x),\,W(a)\)\par
+\noindent\(5.\quad W(E(x,y)) \leftarrow N(x),\,N(y)\)\par
+\noindent\(6.\quad W(M(x,y)) \leftarrow N(x),\,N(y)\)\par
+\noindent\(7.\quad D(0,s(x)) \leftarrow N(x)\)\par
+\noindent\(8.\quad D(s(x),0) \leftarrow N(x)\)\par
+\noindent\(9.\quad D(s(x),s(y)) \leftarrow D(x,y)\)\par
+\noindent\(10.\quad U(x,\bot) \leftarrow \varnothing\)\par
+\noindent\(11.\quad U(x,E(y,z)) \leftarrow D(x,y),\,D(x,z)\)\par
+\noindent\(12.\quad U(x,M(y,z)) \leftarrow D(x,y),\,D(x,z)\)\par
+\noindent\(13.\quad U(x,I(a,b)) \leftarrow U(x,a),\,U(x,b)\)\par
+\noindent\(14.\quad U(x,Q(x,a)) \leftarrow \varnothing\)\par
+\noindent\(15.\quad U(x,Q(y,a)) \leftarrow U(x,a)\)\par
+\noindent\(16.\quad V(x,y,x,y) \leftarrow \varnothing\)\par
+\noindent\(17.\quad V(x,y,z,z) \leftarrow D(x,z)\)\par
+\noindent\(18.\quad B(x,y,a,a) \leftarrow U(x,a)\)\par
+\noindent\(19.\quad B(x,x,a,a) \leftarrow \varnothing\)\par
+\noindent\(20.\quad B(x,y,E(u,v),E(z,h)) \leftarrow V(x,y,u,z),\,V(x,y,v,h)\)\par
+\noindent\(21.\quad B(x,y,M(u,v),M(z,h)) \leftarrow V(x,y,u,z),\,V(x,y,v,h)\)\par
+\noindent\(22.\quad B(x,y,I(a,b),I(c,h)) \leftarrow B(x,y,a,c),\,B(x,y,b,h)\)\par
+\noindent\(23.\quad B(x,y,Q(z,a),Q(z,b)) \leftarrow D(x,z),\,D(y,z),\,B(x,y,a,b)\)\par
+\noindent\(24.\quad T(I(a,I(b,a))) \leftarrow W(a),\,W(b)\)\par
+\noindent\(25.\quad T(I(I(a,I(b,c)),I(I(a,b),I(a,c)))) \leftarrow W(a),\,W(b),\,W(c)\)\par
+\noindent\(26.\quad T(I(I(I(a,b),a),a)) \leftarrow W(a),\,W(b)\)\par
+\noindent\(27.\quad T(I(\bot,a)) \leftarrow W(a)\)\par
+\noindent\(28.\quad T(I(Q(x,a),b)) \leftarrow N(x),\,N(y),\,W(a),\,W(b),\,B(x,y,a,b)\)\par
+\noindent\(29.\quad T(I(Q(x,I(a,b)),I(Q(x,a),Q(x,b)))) \leftarrow N(x),\,W(a),\,W(b)\)\par
+\noindent\(30.\quad T(I(a,Q(x,a))) \leftarrow N(x),\,W(a),\,U(x,a)\)\par
+\noindent\(31.\quad T(E(x,x)) \leftarrow N(x)\)\par
+\noindent\(32.\quad T(I(E(x,y),E(y,x))) \leftarrow N(x),\,N(y)\)\par
+\noindent\(33.\quad T(I(E(x,y),I(E(y,z),E(x,z)))) \leftarrow N(x),\,N(y),\,N(z)\)\par
+\noindent\(34.\quad T(I(E(x,y),I(M(x,z),M(y,z)))) \leftarrow N(x),\,N(y),\,N(z)\)\par
+\noindent\(35.\quad T(I(E(x,y),I(M(z,x),M(z,y)))) \leftarrow N(x),\,N(y),\,N(z)\)\par
+\noindent\(36.\quad T(b) \leftarrow T(I(a,b)),\,T(a)\)\par
+\noindent\(37.\quad T(Q(x,a)) \leftarrow N(x),\,T(a)\)\par
+
+In the next seven axioms use the fixed variable labels \(a,b,c,d=0,1,2,3\). Write \(e(b)=\forall c\,\neg(c\in b)\) and \(s(b,c)=\forall d\,[d\in c\leftrightarrow(d\in b\vee d=b)]\).
+The clauses indexed 38 through 44 have head \(T\) applied to the respective displayed formula and have empty premise lists.
+\begin{align*}
+38.\;&\forall a\,b\,[(\forall c\,(c\in a\leftrightarrow c\in b))\to a=b].\\
+39.\;&\exists a\,\forall b\,\neg(b\in a).\\
+40.\;&\forall a\,b\,\exists c\,\forall d\,[d\in c\leftrightarrow(d=a\vee d=b)].\\
+41.\;&\forall a\,\exists b\,\forall c\,[c\in b\leftrightarrow\exists d\,(d\in a\wedge c\in d)].\\
+42.\;&\forall a\,\exists b\,\forall c\,[c\in b\leftrightarrow\forall d\,(d\in c\to d\in a)].\\
+43.\;&\exists a\,[\exists b\,(b\in a\wedge e(b))\wedge
+       \forall b\,(b\in a\to\exists c\,(c\in a\wedge s(b,c)))].\\
+44.\;&\forall a\,[(\exists b\, b\in a)\to
+       \exists b\,(b\in a\wedge\forall c\,(c\in b\to\neg(c\in a))) ].
+\end{align*}
+Clause 45 is the Separation scheme. Other free parameters may occur in \(a\).
+\begin{align*}
+T(\exists y\,\forall x\,[x\in y\leftrightarrow(x\in z\wedge a)])\;\leftarrow\;
+  &N(x),N(y),N(z),W(a),\\[-2pt]
+  &D(x,y),D(x,z),D(y,z),U(y,a).
+\end{align*}
+
+\subsection*{Concrete serializations}
+Read each template left to right and splice in a complete serialized argument at each corresponding letter. All remaining characters are literal bits. The table distinguishes the nullary name 0 from a printed bit by its sort.
+\begin{center}
+\begin{tabular}{ll@{\qquad}ll}
+Constructor & Template & Judgment & Template\\\hline
+\(0\)&\texttt{0}&\(T(a)\)&\texttt{1100a}\\
+\(s(a)\)&\texttt{10a}&\(W(a)\)&\texttt{110100a}\\
+\(\bot\)&\texttt{0}&\(N(a)\)&\texttt{10a}\\
+\(I(a,b)\)&\texttt{101ab}&\(D(a,b)\)&\texttt{1110001ab}\\
+\(Q(a,b)\)&\texttt{1101001ab}&\(U(a,b)\)&\texttt{110101001ab}\\
+\(M(a,b)\)&\texttt{11001ab}&\(V(a,b,c,d)\)&\texttt{111001001a1b1cd}\\
+\(E(a,b)\)&\texttt{1110001ab}&\(B(a,b,c,d)\)&\texttt{110110001a1b1cd}
+\end{tabular}
+\end{center}
+\section{Finite data and checks}
+Each line of \texttt{z9677.tm} gives working state, read bit, written bit, direction and successor in that order. Its 19,354 lines enumerate the two read bits of each state in lexicographic order. State 0 and symbol 0 are initial; 9,677 is the separate halt code. The SHA-256 digest of its LF-terminated bytes is
+\begin{center}\small\ttfamily 022b88b33f6b0020f0d42e1a325cb58b\\5792dadd03015f3efab30a676ffdb7dd.\end{center}
+The physical startup installs 7,103 logical cells in 1,077,965 physical transitions. This includes 7,088 rule-image bits. The graph has 8,372 shared interpreter states and 1,305 startup states. The 14-bit block printer uses 1,015 blocks and four padding zeros. The initial home head coordinate is \(-14,209\). A blank immediately left of home shields the 1,029 exterior ones.
+
+The final program has 189 bit-stack instructions and 2,246 four-symbol states. Checking 945 representative stack cases, 35,936 complete local binary cases, every retained quotient equation and the whole blank startup binds the finite controls to the preceding simulation. The independent ROM decoder consumed every bit of all 46 records. Seven valid Z theorem fixtures discharged their intended goals, and failed with either the goal replaced by falsity or the final input bit removed. A separate constructed one-rule image accepts on an actual blank binary run at step 48,309. Four two-step rectangular fixtures test one valid history and erroneous write, head or final state. Mutated compiler and quotient rows are rejected.
+
+The original 507,684-state table takes 44,065 representative stack cases and 1,420,288 local binary cases. Its gzip archive in the packet expands to two little-endian unsigned 32-bit words per control: \(4q'+2[d=R]+w\). All calculations use the fixed source and integer data distributed with this paper. The code emits the alphabet tables, clause syntax, loader and literal action list; finite comparisons use exact equality of bits and integer indices. The proof uses no infinite-run inference, model existence theorem, or semantic consistency assumption.
+\end{document}
+

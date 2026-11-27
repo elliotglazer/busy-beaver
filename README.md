@@ -12,6 +12,16 @@ This private repository archives the machines studied in this project, reproduci
 | [C₀198, two variants](upstream/wlad-svennik/notes/c0-198/README.md) | 198 | Exact C₀ construction with consistency bounds; not identified with NF. |
 | [Q218](machines/q218/README.md) | 218 | Historical paper result in PRA. Does not meet the current B = IΔ₀ + Ω₁ target; new B-specific objections must accompany old favorable receipts. |
 
+
+## Direct internally calibrated baselines
+
+| Construction | Working states | Internal paper result |
+|---|---:|---|
+| [PRA10832](machines/pra10832/README.md) | 10,832 | PRA proves ordinary Con(PRA) iff literal blank-tape nonhalting; Protocol A tracked author verification and independent agent review. |
+| [Z9677](machines/z9677/README.md) | 9,677 | PRA proves ordinary Con(Z) iff literal blank-tape nonhalting; Foundation and full Separation, without Choice or Replacement. |
+
+These large baselines establish the requested ordinary-consistency endpoints. They are not competitive state records. The corresponding tagged release records are [PRA](releases/pra10832-pra-v1.0.md) and [Z](releases/z9677-pra-v1.0.md).
+
 ## Verification standard
 
 Paper results are being assembled to [Protocol A, edition 2](https://github.com/elliotglazer/protocols/blob/9d4be56ed4955ad66a82db6ed1acdbaf4f4144cb/Protocol_A.md). The [version 3.0 release record](releases/pa184-pra-v3.0.md) specifies the PA184 ordinary-consistency result over PRA, its complete TeX/PDF, input bindings, author checks and independent agent review. The [conditional version 1.0](releases/pa184-conditional-v1.0.md) remains historical. Version 3.0 supplies project proofs for its former conditions and the exact arithmetized-predicate comparison. This is a paper result, not a Lean certification.
