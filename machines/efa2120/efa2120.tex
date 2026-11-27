@@ -1,0 +1,411 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=24mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,longtable,array,hyperref,listings,xurl}
+\hypersetup{hidelinks}\emergencystretch=1em\newtheorem{theorem}{Theorem}
+\newcommand{\EFA}{\mathsf{EFA}}\newcommand{\Con}{\operatorname{Con}}
+\newcommand{\rev}{\operatorname{rev}}
+\lstset{basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible}
+\title{An ordinary-EFA consistency machine with 2,120 states\\
+\large A parameter-pool implementation and elementary witness bounds}
+\author{EFA research lane; independent physical review by the Z research lane}
+\date{27 November 2026}
+\begin{document}\maketitle
+
+\section{Exact statement and inherited ordinary calculus}
+This paper replaces the physical implementation of the frozen direct
+ordinary-EFA construction. The theory is the binary-power presentation
+$\EFA_1$ specified in the complete EFA9840 paper included as Part I of the
+bound volume: ordinary classical first-order logic, its explicit equality
+rules, the specified arithmetic defining axioms, and all parameterized
+bounded induction axioms. Its consistency predicate concerns unrestricted
+ordinary finite first-order proof lists. The 61 clauses, all term and
+formula encodings, the ordinary proof maps, and the certificate syntax
+are unchanged. In particular this construction is not the unfinished
+303-state Horn calibration.
+
+Let $M$ be the table \nolinkurl{efa2120.tm}. Its working controls are
+$0,\ldots,2119$, initial control is 0, and terminal control is 2120.
+There are exactly 4,240 rows, one for each working control and read bit.
+The tape alphabet is $\{0,1\}$; the initial tape is all zero with head
+at the origin. Each row writes one bit, moves left or right one cell,
+and enters its indicated control. The exact table SHA256 is
+\begin{center}\small
+\nolinkurl{40411067e94a80ab8884fb3d3ea31005d4af41bfa2fc4820d422beeb651547ab}.
+\end{center}
+The exact unchanged clause specification SHA256 is
+\begin{center}\small
+\nolinkurl{68c9ea5307d243d81dd75496945ecfb73a73f3da39a35e46d0b09d7ecd690eaf}.
+\end{center}
+The latter is the hash of the actual CRLF bytes of
+\nolinkurl{source/spec.json}, not a normalized-text hash.
+
+\begin{theorem}
+There are elementary witness transformations, with correctness provable
+in $\EFA_1$, between an ordinary $\EFA_1$ refutation and a full literal
+halting history of $M$. Consequently
+\[
+ \EFA_1\vdash \Con(\EFA_1)\ \longleftrightarrow\
+             \neg\exists h\,\operatorname{HaltHist}_{M}(h).
+\]
+\end{theorem}
+The proof uses the ordinary-proof/certificate correspondence from
+Part I and supplies its new physical realization below. All claims
+about 9,840-state or 2,779-state implementations are historical
+dependencies only. They do not define $M$ or its history predicate.
+
+\paragraph{Literal history convention.}
+For duration $t$, put $\ell=\lfloor\log_2(t+1)\rfloor+1$ and print
+$1^\ell0\operatorname{bin}_{\ell}(t+1)$, followed by $t+1$ rows.
+Each row prints the $2t+1$ tape bits on $[-t,t]$, a one-hot head
+marker of that length, and 12 control bits, all in the stated order.
+There are $4t+14$ bits per row. Initial, adjacent-transition,
+head-range, and terminal conditions are checked literally.
+Intermediate controls are less than 2120 and the final control is
+2120. Tape cells outside the rectangle are zero. A finite bit word
+$w$ denotes $2^{|w|}+\operatorname{value}_2(w)$ using most significant
+bit first. A valid history is therefore bounded by
+$2^{20(t+2)^2}$. This convention stores every tape row; no compressed
+run description is used.
+
+\section{Unchanged certificates and the fixed record image}
+A certificate node starts with $1^j0$ selecting clause $j$, then
+prints one complete binary tree for each distinct metavariable,
+in first-occurrence order through conclusion and ordered premises.
+A tree is a 0 leaf or a 1 followed by its two trees. Node scripts
+then follow in ordered preorder. An empty pending-judgment list
+accepts even with unused trailing input. The initial pending judgment
+is exactly the frozen clause specification's goal.
+
+There are eleven bit stacks: persistent counter, candidate input,
+pending goals, expected template, temporary, outstanding tree
+positions, ROM cursor, unchanged ROM, parameter pool, stash, and
+field depth. A fixed bijection orders them on the tape; it changes
+no logical stack semantics. The VM has 136 push or three-way-pop
+instructions. Push prepends a bit. Pop branches separately on empty,
+zero and one. The emitted ROM has 7,529 bits and 61 records.
+
+For a record with $k$ metavariables, $0\leq k\leq5$, emit $k$ parse
+instructions $\mathsf P$, followed by the reversed conclusion
+template and $\mathsf Q$. Then emit reversed premise templates in
+reverse premise order, each followed by $\mathsf G$. End with
+$\mathsf E$. A template's $j$th variable uses
+$\mathsf C_{k-1-j}$. Its literal 0 or 1 tokens push that bit.
+Four additional symbols abbreviate fixed consecutive literal
+operations. The exact prefix code is:
+\begin{center}
+\begin{tabular}{ll|ll|ll}
+operation&code&operation&code&operation&code\\\hline
+0&0111&1&110&01&111\\
+001&001&0011&100&00111&000\\
+$\mathsf P$&1010&$\mathsf Q$&01101&$\mathsf G$&10111\\
+$\mathsf E$&01100&$\mathsf C_0$&0101&$\mathsf C_1$&10110\\
+$\mathsf C_2$&01000&$\mathsf C_3$&010011&$\mathsf C_4$&010010
+\end{tabular}
+\end{center}
+These are the leaves of a binary prefix tree. Run reads cursor
+bits to a leaf and calls the indicated routine. Skip uses the same
+tree, returning to skip after every leaf except $\mathsf E$,
+which advances the selector. A one selector bit skips a complete
+record; zero clears the old pool and runs the selected record.
+Exhaustion rejects. A literal phrase executes its listed pushes
+in their listed order. Since individual pushes prepend, the effect
+is exactly the original reversed-template sequence. There is no
+raw-tree ROM opcode in this image. Huffman optimality and the
+heuristic used to find phrases are irrelevant to correctness:
+the emitted 61 records expand to the exact original primitive
+operation lists.
+
+\section{Parsing and restoration of every parameter}
+Words in this section are top-first. Moving a word $X$ bit by bit
+to $Y$ empties the source and changes the destination to $\rev(X)Y$.
+Two transfers prepend the source word in its original order and empty the intermediate. A copy additionally restores the source during the second pass. These facts follow by
+bounded induction on the number of transferred bits.
+
+A tree reader begins with one outstanding position. On consuming a
+bit it removes one position; a pair bit adds two new positions.
+Thus after a prefix its count is one plus the number of pair bits
+minus the number of leaf bits. Stop at the first zero count.
+Structural induction on a binary tree proves that this consumes
+exactly that tree. Conversely this finite prefix condition reconstructs
+a unique full tree by filling the first open position.
+Input exhaustion with a positive count rejects. The outstanding
+stack is empty on successful return.
+
+At the first parse of a selected record the pool is empty.
+For each $\mathsf P$, read one tree $x_j$, pushing its bits onto
+temporary, then move temporary to pool. After $k$ such parses the pool is
+\[
+             x_{k-1}x_{k-2}\cdots x_0 .
+\]
+Temporary and outstanding positions are empty. The parser treats
+the input as trees, with no assumption that they denote formulas
+or well-typed judgments.
+
+For $\mathsf C_d$, push $d$ zero markers on the empty depth stack.
+For each marker read one complete tree from pool and push every bit
+onto stash. Read the next complete tree $y$ into both stash and
+temporary. If initially pool was $AyB$, with $A$ consisting of
+the first $d$ trees, the simultaneous loop invariant at completion is
+\[
+ \text{pool}=B,\qquad
+ \text{stash}=\rev(Ay),\qquad
+ \text{temporary}=\rev(y).
+\]
+For an intermediate consumed prefix, replace $Ay$ by precisely that
+prefix and keep its unconsumed suffix on pool. Each pair/leaf step
+preserves this statement and the outstanding-position invariant.
+Now move temporary to expected, then stash back to pool. The resulting
+expected word is $y$ followed by its old contents; pool is exactly
+$AyB$. Depth, stash, temporary and outstanding positions are empty.
+The proof permits arbitrary finite field sizes, arbitrary tree shapes,
+and arbitrary old expected contents. Since $d<k$, the required field
+always exists after successful parsing. In particular $\mathsf C_0$
+does not discard any preliminary field.
+
+A reversed template now prepends precisely its substituted tree
+to expected. At $\mathsf Q$, matching bits are popped from expected
+and pending until expected is empty. Unequal or exhausted pending
+input rejects. Two complete tree words cannot be proper prefixes
+of one another, so success removes exactly the first pending tree.
+At $\mathsf G$, two transfers prepend expected in its original
+order to pending and empty expected. Reversed premise order puts
+the first premise on top. At $\mathsf E$, dispatch peeks pending:
+empty accepts; otherwise it restores the peeked bit, clears the old
+cursor and copies unchanged ROM to cursor for the next selector.
+
+All normal returns establish the empty scratch-stack preconditions
+just used. On rejection clear every stack except the persistent
+counter and unchanged ROM, including a partially parsed pool and
+partially restored stash. Counter increment carries over leading
+ones, replaces the first zero by one, and restores the carried bits
+as zeros. Carry past the end appends a new digit. The next candidate
+is copied before checking starts. Thus a rejected partial operation
+cannot leak state into a later trial.
+
+Induction over certificate nodes proves that a node script replaces
+its matching pending judgment by its children and then discharges
+them, leaving any previous pending suffix untouched. Conversely
+attach the ordered instantiated premises to the first pending proof
+position after each successful record. Empty pending gives a finite
+ground proof of the original goal in the unchanged 61-clause system.
+Both constructions use bounded finite trees and strings.
+
+\section{Binary realization and finite projection}
+A file consists of eleven top-first words separated and enclosed by
+delimiters. The four logical symbols blank, delimiter, bit-zero and
+bit-one are respectively $00,01,10,11$. The first delimiter is at
+relative binary cells 0 and 1. There is a $00$ guard at $-2,-1$;
+the right exterior is blank. To the left of the scratch interval
+contents may be arbitrary. A canonical instruction entry has head
+at $-2$.
+
+\paragraph{Cold startup.}
+The block printer writes the fixed file backwards in 1,078 blocks
+of width 14, with ten padding zeros. The loop keeps a zero gate
+between completed output on the right and a unary block counter on
+the left. To print the next block, grow the counter region by 15
+cells, scan its old unary count to select the block, emit its 14
+fixed bits moving left, and install a new zero gate.
+Induction on the block number gives the intended output suffix and
+the new unary count. The fixed run checks all of this literally:
+after $B=1,212,785$ transitions the first delimiter is at absolute
+head position $-15091$, the file has 7,541 logical symbols, the guard
+and right exterior are zero, and 1,092 harmless ones remain left
+of the guard. Two additional boot moves enter the first canonical
+instruction. The 1,395 loader states precede the raw engine.
+
+\paragraph{Addresses and stack operations.}
+The 136 addresses require eight scratch bits at $-3,\ldots,-10$.
+Entry refreshes the guard, overwrites the entire address, then decodes
+the operation and stack group on its rightward sweep. It reaches home
+in exactly 18 transitions regardless of previous scratch contents.
+The file core skips delimiters to its chosen operand. Push shifts
+the following suffix one logical cell right, carrying the displaced
+symbol until the final delimiter reaches a blank. A nonempty pop
+remembers its bit, shifts the remaining suffix one logical cell left,
+and clears the old last delimiter. An empty pop is detected at the
+delimiter itself. All operands are below eleven, so seeking a valid
+operand never reaches the exterior blank. In each shift the copied
+prefix agrees with the required new suffix and the remaining suffix
+is untouched. Induction on its finite length proves the
+file contract. Return scans left to the guard and reports empty/push,
+zero-pop or one-pop. The scratch address selects the right successor
+while the head returns to $-2$, also in 18 moves. It preserves both
+file and scratch.
+
+The four-symbol core is implemented with binary reads and writes
+that reach the next aligned logical control in at most four moves.
+The local proof checks every logical read symbol and both neighboring
+bits; its pre-read head bounds stay inside that four-cell window.
+The completed-outcome anchors are the only replacements in the raw
+relocated binary core. The other 596 action equations are checked
+literally. Only a completed aligned operation can enter an outcome.
+The full binary compiler has 1,408 checked local cases. Its arbitrary
+file-size proof is the preceding shift invariant, not a bound on
+tested file lengths.
+
+\paragraph{Projection to 2,120 controls.}
+The raw engine has 1,139 states; together with the loader it has
+2,534. Mark the actual blank startup and boot rows, all
+$136\cdot2^8=34,816$ instruction-entry windows, all 252 possible
+instruction/outcome returns, and all 816 live core windows.
+Home reads a delimiter only; operand seeking reads a delimiter or
+data bit. The trap cannot occur on a represented file, and completed
+anchors are treated by the return windows. All other live core
+controls admit all four read symbols and all neighboring bits.
+
+The supplied integer map sends the raw start to 0 and every covered raw working
+control to a working control of $M$, and sends raw halt to 2120.
+For every covered raw row $(q,b)\mapsto(w,d,u)$, the corresponding
+literal row of $M$ is
+\[
+             (f(q),b)\mapsto (w,d,f(u)).
+\]
+All 4,308 covered equations are checked against an independent
+text-table parser. An independent coordinate-set simulator obtains
+the same mask over all 5,068 raw state/bit positions. The row counts
+by phase are 2,476 startup/boot, 928 entry, 511 return, and 393 core.
+Every final working class appears and there is exactly one covered
+row entering halt. The full return-glue check also tests 408 choices,
+including irrelevant outcomes, and three corruptions are rejected.
+The valid-family checks use only the 252 feasible returns.
+
+The unbounded file and scratch invariants put every runtime step in
+one of these families. Induction on a raw run therefore preserves its
+whole tape, head and projected control in $M$. For the converse,
+compare an alleged literal halting rectangle to a sufficiently long
+valid raw expansion as bounded explicitly below. Determinism gives
+the same tape and control projection at each step. No working raw
+control has terminal image, so a terminal rectangle forces actual
+raw acceptance. No assertion is needed about unobserved row behavior.
+
+\section{Elementary bounds proved inside EFA}
+Put $R=7529$, $N=136$, $K=366$. The last constant exceeds the total
+number of literal and variable tokens in any clause conclusion and
+premises, and also the fixed goal length. These values are checked
+from the unchanged source and the new records.
+
+For a candidate of length $L$ there are at most $L+1$ record requests:
+each successful selector consumes a bit. All parsed parameter bits,
+including a final partial tree, total at most $L$.
+Each field occurs at most $K$ times in its record. Total generated
+head/premise material is therefore bounded by $K(2L+2)$ plus the fixed
+goal. A current pool contains at most $L$ bits. During a splice stash
+holds a reversed pool prefix and temporary at most one selected
+field; these are restored rather than permanently accumulated.
+Outstanding positions are bounded by the consumed tree length plus
+one, and field depth by five. ROM and cursor contribute at most
+$2R$, and counter/input and clearing workspace are linear in $L$.
+Consequently the following ample bound covers total stack contents,
+including setup, intermediate splices, rejection and carry:
+\[
+             M(L)=32(R+K+100)(L+2)^2.
+\]
+
+Every parse iteration consumes input or pool. The field-depth loop
+consumes at most five markers, and its scans consume the indicated
+disjoint pool prefixes. Move, copy, clear, and comparison loops
+consume their source words. Decoder and skip iterations consume
+cursor. There are at most $L+2$ record decisions, at most $R+1$
+decoded positions per decision, and at most $M(L)+3$ bit iterations
+in each work scan. The bounded field count and literal-phrase
+length are absorbed by the fixed instruction factor. Hence
+\[
+ T(L)=100(N+1)^2(R+1)(L+3)(M(L)+3)
+\]
+bounds all VM instructions for one candidate, including setup,
+rejection and counter increment. A malformed candidate cannot trap
+the machine forever.
+
+There are at most $M(L)+12$ logical file cells. The address sweeps,
+seek, shift and return cost fewer than $100(M(L)+40)$ binary steps
+per VM instruction. Thus
+\[
+             U(L)=100(M(L)+40)(T(L)+1)
+\]
+bounds the physical work of a complete trial and its administration
+after cold startup. All three bounds are fixed polynomials.
+
+A script of length $L$ has shortlex rank less than $2^{L+1}$.
+Every previous candidate has length at most $L$. The total duration
+up to acceptance is therefore at most
+\[
+             t(L)=1212785+2^{L+1}U(L).
+\]
+Simulate to this bound, stopping at first halt, and print the complete
+rectangle defined in Section 1. Its code is less than
+$2^{20(t(L)+2)^2}$. The unchanged ordinary-proof-to-script map is
+elementary by Part I. Its proof does not eliminate arbitrary logical
+cuts. Composing it with these fixed polynomials and exponentials is
+elementary. One can enlarge the finite constant in the previous
+fixed-height envelope, or use two further fixed exponentials as
+slack. No height depends on the input's quantifier depth.
+
+For the reverse, suppose a literal history has $t$ transitions.
+The initial file contains 7,541 cells and one VM instruction increases
+file size by at most one. Expand cold startup and at most $t+1$
+VM instructions, stopping early only at actual acceptance.
+The file size during this expansion is at most $7541+t+1$, and
+\[
+ D(t)=1212785+100(t+2)(7541+t+40)
+\]
+bounds its literal duration. If acceptance has not occurred, positive
+instruction cost ensures this expansion covers time $t$.
+Compare its full configurations against the proposed history by the
+row-projection equation. A final terminal control then contradicts
+the working image at time $t$. Thus actual acceptance occurs in
+the bounded expansion. Track the finite pending-child annotations
+to recover a ground clause proof, then apply Part I's reverse
+syntactic map to an ordinary refutation.
+
+All arrays in these constructions are bounded by the displayed
+elementary terms and the inherited elementary syntax bounds.
+Their invariants express equality of finite strings, matching clause
+instances, pending proof positions, stack contents, and literal rows.
+They are bounded formulas in $\EFA_1$; bounded induction proves
+preservation. Finite startup and row checks can be represented by
+their explicit finite traces. This proves the theorem in EFA itself.
+It imports no PRA consistency conversion and changes no consistency
+notion.
+
+\section{Evidence and reproducibility}
+The semantic verifier expands every codeword independently to its
+primitive operation sequence and checks all 61 records, containing
+4,422 primitive operations. It tests 366 complete record
+postconditions with arbitrary pending and input suffixes, and rejects
+732 mismatched/truncated trials. Separate entry tests check 180 pool
+restorations at every valid distance and 24 parses that retain old
+pool and input suffixes. A zero-parameter clause is also tested.
+All ten original EFA certificate fixtures pass: binary power terms,
+capture-avoiding substitution, a bounded formula with parameter,
+both power axioms, the order definition, parameterized bounded
+induction, MP, generalization, and universal instantiation.
+Each fails with its wrong goal and its truncated script.
+
+The independent physical review enumerates windows without calling
+the coverage generator, then compares its complete mask and every
+projected action. Its local replay in this packet reproduces the
+same mask hash
+\begin{center}\small
+\nolinkurl{d3d41ddc7690e872aa37a16a3ca3ae046637074b262dac60ee05be1dd57adfe2}.
+\end{center}
+These finite tests bind the physical constants and catch mistakes.
+The general parsing, restoration, file, and internal witness
+arguments above establish the unbounded claims.
+
+With Node 24 and no external packages, run:
+\begin{lstlisting}
+node build.mjs
+node verify-semantics.mjs
+node verify-physical.mjs
+\end{lstlisting}
+The build is fixed to four literal phrases and width 14; it does not
+continue an open-ended search. The two partial-fold orders are
+recorded and the 2,120-state one is selected. The source, literal
+table, integer map, image, receipts, donor provenance, ordinary proof
+and complete volume are bound by the release manifest.
+
+The conclusion is an independently reviewed paper proof with finite
+replay evidence. It is not a Lean formalization. The historical
+303-state compact calibration remains outside this result.
+\end{document}

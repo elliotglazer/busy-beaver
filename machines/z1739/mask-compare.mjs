@@ -1,0 +1,12 @@
+import {readFileSync,writeFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {zRules} from './frozen/rules.mjs';
+import {reorder,frequencyOrder} from './frozen/stored.mjs';
+import {headerMachine} from './frozen/research/header.mjs';
+import {cover} from './frozen/research/partial.mjs';
+import {build} from './codec.mjs';
+const ref=build(zRules(),0,{pooled:true,dictionary:['00101']}),vm=reorder(ref,frequencyOrder(ref)),h=headerMachine(vm,'group','decode');
+const old=Buffer.from(cover(vm,h,14).mask),direct=readFileSync(new URL('independent-mask.bin',import.meta.url));
+if(!old.equals(direct))throw Error('row sets differ');
+const r={rowPositions:old.length,covered:old.reduce((s,x)=>s+x,0),differences:0,sha256:createHash('sha256').update(old).digest('hex')};
+console.log(JSON.stringify(r));writeFileSync(new URL('mask-comparison.json',import.meta.url),JSON.stringify(r,null,2)+'\n');

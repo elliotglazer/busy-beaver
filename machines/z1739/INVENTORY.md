@@ -1,0 +1,19 @@
+# Z1739 claim and computation inventory
+
+| ID | Claim and dependencies | Source and check |
+|---|---|---|
+| Z3.1 | Ordinary first-order Z refutations correspond to Horn proof trees. | Ordinary predicate and typed-clause sections plus Appendix A of z1739.tex; includes open and closed instances of full Separation, Foundation and arbitrary parameters. The 46 rules are byte-identical to Z9677/Z2364. No axiom about the set universe is assumed. |
+| Z3.2 | The ROM describes the same ordered Horn instances. | The thirteen displayed prefix words, record layout and physical coding.json. semantic.mjs independently traverses the clause trees using explicit constructor strings and verifies all 2,704 primitive operations of all 46 records. Depends on Z3.1. |
+| Z3.3 | A pooled splice selects the correct field and restores the store on arbitrary inputs. | Pooled reader section proves the outstanding-position recursion, reversed pool, selected distance and simultaneous stash/temporary identities. A record then consumes exactly the intended head and prepends its premises. The word counter exhausts all scripts. Uniform primitive recursive witness construction is in the main theorem. |
+| Z3.4 | The literal raw table simulates each VM instruction for arbitrarily long files. | File suffix and guard invariant in the tape section. The source-specific header has seven scratch bits and 111 VM labels; complete 16-step emission and dispatch windows plus graft comparisons describe both directions. The startup runs from an actual blank tape. |
+| Z3.5 | The projected table matches every reachable raw row. | 3,513 labeled equations, one covered halt edge and all 1,739 image labels. physical.mjs reruns each full window and its projection, then mask-compare.mjs compares the two complete bitmasks. The paper uses Z3.4 to prove universal coverage. |
+| Z3.6 | The literal rectangle predicate and ordinary Con(Z) agree inside PRA. | Primitive recursive constructions turn a refutation into an ordinary flat history and turn a proposed flat history into a refutation. Each expanded VM instruction has positive cost. Working controls remain working on every covered row. Depends on Z3.1–Z3.5. |
+| C3.1 | Emitted finite objects and scopes | build-release.mjs emits the full literal, fixed program, ROM, code table, map and compiler receipt. semantic.mjs adds 276 ground-field postconditions, 552 rejection controls, seven complete theorem witnesses and a synthetic blank halt. Negative mutations exercise both the header and final literal. |
+| C3.2 | Adverse alternatives | trials/ contains the full ROM/macro, loader-width and partial-fold search logs. REPRODUCE.md gives the exact commands. A lower exploratory count with an extra opcode has separate mathematical validation obligations. |
+| S3.1 | Verification convention | Protocol_A, edition 2, 13 November 2026, elliotglazer/protocols@9d4be56ed4955ad66a82db6ed1acdbaf4f4144cb. This is the archival framework, not a theorem used in the proof. |
+| R3.1 | Earlier independent review | The ordinary calculus was reviewed for the frozen Z9677/Z2364 construction, and the common header and partial-projection invariants were reviewed for the earlier fixed implementation. These earlier verdicts do not review the new pool, ROM codebook or 1,739-state literal. The present full composition and finite replays are author-checked; root records any subsequent independent review separately. |
+
+No external mathematical theorem is needed beyond the elementary inductions proved in the manuscript.
+
+
+Z4.1. The single retained phrase represents five fixed consecutive pushes. The thirteen-code table in the manuscript is pinned in coding.json; semantic.mjs independently expands every record into the 2,704 original operations. Earlier verdicts apply to their fixed predecessor objects.
