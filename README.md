@@ -11,6 +11,7 @@ This private repository archives the machines studied in this project, reproduci
 | [NF+CS197](upstream/wlad-svennik/notes/nf-cs-bb197/README.md) | 197 | Portable physical evidence; unrestricted Cantorian-to-strongly-Cantorian schema. Calibration uses a specified unpublished NF/NFU manuscript. |
 | [C₀198, two variants](upstream/wlad-svennik/notes/c0-198/README.md) | 198 | Exact C₀ construction with consistency bounds; not identified with NF. |
 | [Q218](machines/q218/README.md) | 218 | Historical paper result in PRA. Does not meet the current B = IΔ₀ + Ω₁ target; new B-specific objections must accompany old favorable receipts. |
+| [PRA243](machines/pra243/RELEASE.md) | 243 | Protocol A paper proof: PRA proves ordinary Con(PRA) iff literal blank-tape nonhalting; complete ordinary/equational/Horn comparison and physical witness bounds reviewed. |
 
 
 ## Direct internally calibrated baselines
@@ -23,7 +24,7 @@ This private repository archives the machines studied in this project, reproduci
 | [Z2364](machines/z2364/README.md) | 2,364 | PRA proves ordinary Con(Z) iff literal blank-tape nonhalting; shared interpreter and universally covered transition projection. |
 | [Z9677](machines/z9677/README.md) | 9,677 | PRA proves ordinary Con(Z) iff literal blank-tape nonhalting; Foundation and full Separation, without Choice or Replacement. |
 
-These large baselines establish the requested ordinary-consistency endpoints. They are not competitive state records. The corresponding tagged release records are [EFA2779](releases/efa2779-efa-v2.0.md), [PRA](releases/pra10832-pra-v1.0.md), and [Z2364](releases/z2364-pra-v2.0.md); the [EFA9840 baseline](releases/efa9840-efa-v1.0.md) and [Z9677 baseline](releases/z9677-pra-v1.0.md) remain archived.
+These large baselines establish the requested ordinary-consistency endpoints. They are not competitive state records. The smaller PRA result is [PRA243](releases/pra243-pra-v2.0.md). The corresponding direct-baseline release records are [EFA2779](releases/efa2779-efa-v2.0.md), [PRA](releases/pra10832-pra-v1.0.md), and [Z2364](releases/z2364-pra-v2.0.md); the [EFA9840 baseline](releases/efa9840-efa-v1.0.md) and [Z9677 baseline](releases/z9677-pra-v1.0.md) remain archived.
 
 ## Verification standard
 
