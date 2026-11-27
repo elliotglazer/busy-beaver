@@ -20,7 +20,7 @@ for item in snapshot.get("supplementalReviews",[]):
     path=REPO/item["path"]
     assert sha(path)==item["sha256"]
     packet=json.loads(path.read_text(encoding="utf-8"))
-    base=REPO/"research-notes" if packet.get("path_base")=="parent of q218-review-20261127" else path.parent
+    base=REPO/"research-notes" if packet.get("path_base")=="parent of q218-review-20261127" or path.name in {"CALIBRATION-PRINCIPAL-SNAPSHOT.json","MODAL-UNPAID-SNAPSHOT.json"} else path.parent
     for row in packet["files"]:
         p=base/row["path"]
         assert p.stat().st_size==row["bytes"] and sha(p)==row["sha256"],row["path"]

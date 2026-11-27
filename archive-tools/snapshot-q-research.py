@@ -15,11 +15,11 @@ changes=[];checked=0;skipped=[]
 source_review=ROOT/"q218-review-20261127"
 source_manifest=json.loads((source_review/"MANIFEST-v6.json").read_text(encoding="utf-8"))
 
-extra_names=["CLAUSE-REVIEW-SNAPSHOT.json","SHALLOW-REVIEW-SNAPSHOT.json"]
+extra_names=["CLAUSE-REVIEW-SNAPSHOT.json","SHALLOW-REVIEW-SNAPSHOT.json","CALIBRATION-PRINCIPAL-SNAPSHOT.json","MODAL-UNPAID-SNAPSHOT.json"]
 extra_reviews=[]
 for name in extra_names:
     packet=json.loads((source_review/name).read_text(encoding="utf-8"))
-    base=ROOT if packet.get("path_base")=="parent of q218-review-20261127" else source_review
+    base=ROOT if packet.get("path_base")=="parent of q218-review-20261127" or name in {"CALIBRATION-PRINCIPAL-SNAPSHOT.json","MODAL-UNPAID-SNAPSHOT.json"} else source_review
     for item in packet["files"]:
         raw=(base/item["path"]).read_bytes()
         assert len(raw)==item["bytes"] and digest(raw)==item["sha256"],"supplemental source pin: "+item["path"]

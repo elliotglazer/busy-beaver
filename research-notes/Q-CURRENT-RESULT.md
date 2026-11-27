@@ -7,7 +7,7 @@ This is an additive research snapshot, not a champion release. The target remain
 For the proposed predicate P_flatFour, the linked paper constructions establish both B-internal refutability implications:
 
 - An ordinary G refutation of Q gives a P_flatFour proof of literal False. The [bounded forward scheduler](q218-baseline-20261127/BOUNDED-FORWARD-SCHEDULER-v2.md), [probe-label binding](q218-baseline-20261127/PROBE-LABEL-BOUND.md) and [independent review](q218-review-20261127/FORWARD-SCHEDULER-REVIEW.md) replace the old PRA-only resource argument. The fixed bank has constructive source recipes; its full numerical packets and complete emitter have not been produced.
-- A P_flatFour proof of literal False gives existence of an ordinary G refutation of Q. The [new reverse construction](q218-review-20261127/DIRECT-B-REVERSE-REPAIR.md) and [root review](q218-review-20261127/ROOT-DIRECT-B-REVIEW.md) use an explicit ordinary B proof construction and the ordinary internal Con(Q)→Con(B) comparison. They do not supply a polynomial-time Q witness printer.
+- A P_flatFour proof of literal False gives an ordinary G refutation of Q. The [original direct reverse](q218-review-20261127/DIRECT-B-REVERSE-REPAIR.md) constructed an ordinary B refutation and used the internal consistency comparison existentially. The [witnessed strengthening](q218-baseline-20261127/WITNESSED-ORDINARY-Q-REVERSE.md) now establishes a fixed polynomial-time translator J with B-provable correctness, using the source S¹₂ consistency theorem and its witnessing theorem before composing the existing B-correct syntax transports. This is a paper existence theorem: its fixed source metaproof, executable selector and numerical proof bank have not been materialized. The [independent review](q218-review-20261127/CALIBRATION-AND-WITNESS-REVIEW.md) pins that scope.
 
 Thus these paper arguments compare ordinary Con(Q) with consistency of this new proof calculus in B. They do not prove that a blank machine finds a proof within the required resources. P_flatFour is not the native predicate of the old Q218 table.
 
@@ -29,6 +29,16 @@ A full proof must preserve identities across separate rows, especially MP. The b
 [Clause elimination](q218-review-20261127/CLAUSE-ELIMINATION-REVIEW-v1.md) and [Horn-backdoor search](q218-review-20261127/HORN-BACKDOOR-REVIEW-v1.md) supply complementary polynomial phases when their explicit corpus and logarithmic resource hypotheses hold. The [stationary countermodel review](q218-review-20261127/ELIMINATION-MODELS-REVIEW.md) prevents earlier models from being reused after additional generalization seeds. These are conditional search results, not whole-refutation coverage.
 
 Their immutable supplemental manifests are [clause review](q218-review-20261127/CLAUSE-REVIEW-SNAPSHOT.json) and [shallow normalization](q218-review-20261127/SHALLOW-REVIEW-SNAPSHOT.json). All earlier v6 files remain unchanged. Five additional checks were rerun successfully from this publication copy; [outputs and exact input hashes](../evidence/q-post-v6-checks.json) are retained. Newer unreviewed notes in the source archive retain their own qualifications.
+
+## Further proof translation and quantifier coverage
+
+The coordinator checked the primary Buss source for the witnessed reverse: the ordinary proof predicates in section 2.1.1, the S¹₂ consistency comparison in section 4.3.1, Parikh's theorem and the level-one sequent witnessing lemma in section 3.2.2. Witness extraction operates on one fixed metatheorem, not on a newly supplied proof. This strengthens the earlier existential-only report without giving an implemented blank search.
+
+The [calibration review](q218-review-20261127/CALIBRATION-AND-WITNESS-REVIEW.md) also accepts a scoped obstruction to dense numerical enumeration: an overly short reverse certificate would contradict B's second-incompleteness theorem. It does not rule out all architectures.
+
+Two independently reviewed [quantifier-coverage phases](q218-review-20261127/MODAL-UNPAID-REVIEW.md) have different hypotheses. Default-true unpaid universals remove the need to acquire GEN/V shells, while UI and mixed QK remain. A finite modal phase handles arbitrary GEN/QK, while genuine UI/V coverage remains. Both require a formula-closed paid domain and their stated Boolean resource bounds. Neither supplies a polynomial unary corpus for every refutation. The [principal-shell review](q218-review-20261127/PRINCIPAL-SHELLS-REVIEW.md) likewise verifies a supplied-domain construction, not automatic acquisition of that domain.
+
+The additional immutable manifests are [calibration and principal shells](q218-review-20261127/CALIBRATION-PRINCIPAL-SNAPSHOT.json) and [modal coverage](q218-review-20261127/MODAL-UNPAID-SNAPSHOT.json). The earlier v6, clause, shallow and 48-file source snapshots are unchanged. Exploratory notes outside these exact reviewed sets retain work-in-progress status.
 
 ## What remains
 
