@@ -1,0 +1,356 @@
+EFA303 current primitive AX and command/proof comparison
+
+Status: complete conventional source argument, pending independent review.
+No Lean theorem or final machine/EFA endpoint is claimed. All source arrays,
+frozen meanings and targets stay unchanged. This note uses the current19
+J25 formulas and20-head stack. It does not import an old22-head rho profile.
+
+1. Exact all-input AX interface
+Let S be the accepted6513-site source f49f470d.... Write C(pc,n,l,a,s) for
+control at pc and all nine registers [n,t,w,a,d,h,0,0,l], where s=(t,w,d,h).
+For arbitrary natural n,T,W,A,d,h,x,y,L, start at
+ C(50,n,pair(y,pair(x,L)),A,(T,W,d,h)).
+The two scratch zeros are the actual routine-entry invariant, supplied by
+fetch and startup below; they are not additional hypotheses of a final
+consistency theorem. No restriction is placed on any of the nine named
+inputs, including W, coinciding parameters, zero values or formula aliases.
+
+Put D=d+x, H=h+y, F=EFA303.Calculus.axioms(D,H,A), and
+ heads(D,H,A)=reverse(F)++[2],
+ G(A,D,H)=if A=D or A=H then0 else7324,
+ Wout=foldr pair W (heads(D,H,A)++[T]).
+There is a positive finite source run to
+ C(6500,n,L,0,(G(A,D,H),Wout,0,0)),
+then one literal jump to C(25,n,L,0,(G(A,D,H),Wout,0,0)).       [AX]
+Thus the output stack, cleared caches/scratch, preserved counter and exact
+remaining stream are conclusions. The source reads y FIRST, then x.
+
+2. Complete primitive binding and unbounded operation proofs
+The new checker partitions [50,6359) into1031 exact operations covering all
+6309 primitive rows:124 push,103 cons,25 copyD,22 copyH,10 copyA,745 incT,
+one readH and one readD. Each operation's resolved instruction and every
+successor equals a proved generic macro schema, not just an opcode word.
+The accepted runtime packet independently resolves every source successor;
+its targets also agree with the graph used by this operation binding.
+
+Reference spans used to identify the generic row schemas are:
+ push50..68, copyH69..75, copyD95..101, copyA389..395,
+ cons102..128, incT129, readH131..144, readD224..237.
+The reference Program text equals the shared pinned PA196 Program. For a
+new operation at s the actual consumed generic hypotheses are:
+ push: AXPushParam.Bound S(s-25),19 rows;
+ cons: UnpairPartial.Bound S s, AXPair.Bound S(s-20),
+       AXTimes4.Bound S(s+21), in total27 rows;
+ copy: CopyToT.Bound S r s,7 rows, r=3,4,5 respectively;
+ reader: Readers.Bound S(readerH s) or S(readerD s),14 rows;
+ incT: resolveAt S s=some(inc1(s+1)).
+All starts used for offsets have the displayed nonnegative offsets.
+
+AXMacroSound supplies arbitrary-store Realizes for push/cons/copy/inc;
+Readers.readH_realizes/readD_realizes supply the actual additive readers.
+These lemmas quantify over the source array and the retained frame. Their
+termination proofs use finite-counter/list induction and total Cantor
+decoding. The check discharges their finite row hypotheses for THIS source.
+It does not apply PA196's old complete AX theorem to a different array.
+
+The abstract stack is represented by foldr pair W stack with arbitrary W.
+Every cons has an explicit saved element in the checked symbolic evaluation.
+Thus decode_pair, including pair(0,0)=0, supplies its operands; no semantic
+stack length is inferred from its raw numeric code. Scratch6/7 returns to
+zero after every operation. The arbitrary frame preserves R0 and all other
+unmodified registers, while the readers alone change R8 and the indicated
+cache. Composition by Steps.append yields finite positive execution of the
+entire1031-operation sequence.
+
+3. Exact current emitted formulas and operand orientation
+Use numeric C=comp=4pair, P=pairCode=4pair+3, U=sumCode=4pair+2,
+I=imp=4pair, E=eqCode=4pair+3; J=25, S=1, L=5, R=9.
+These are constructors on ALL raw naturals, not an assumed term decoder.
+The source checker independently parses the19 ASTs directly from the frozen
+Meaning.lean:3367-3385. It substitutes a=D,b=H,c=A and compares the entire
+symbolic output against that list. It does not trust the older formula JSON
+as its expected result.
+
+For explicit reference, the emitted list in forward order is:
+ 0: E(C(17,P(J,0)),J)
+ 1: E(C(C(a,b),c),C(a,C(b,c)))
+ 2: E(C(a,J),a)
+ 3: E(C(0,a),0)
+ 4: E(C(L,P(a,b)),a)
+ 5: E(C(R,P(a,b)),b)
+ 6: E(C(U(a,b),P(0,J)),a)
+ 7: E(C(U(a,b),P(C(S,L),R)),C(13,P(U(a,b),b)))
+ 8: E(C(13,P(J,0)),J)
+ 9: E(C(13,P(L,C(S,R))),C(S,13))
+10: E(C(17,P(0,J)),0)
+11: E(C(17,P(C(S,L),C(S,R))),17)
+12: E(C(21,0),C(S,0))
+13: E(C(21,S),C(13,P(21,21)))
+14: I(E(c,a),I(E(c,b),E(a,b)))
+15: I(E(a,b),E(C(a,c),C(b,c)))
+16: I(E(a,b),E(C(c,a),C(c,b)))
+17: I(E(C(L,a),C(L,b)),I(E(C(R,a),C(R,b)),E(a,b)))
+18: I(E(C(a,P(0,J)),C(b,P(0,J))),
+       I(E(C(a,P(C(S,L),R)),C(c,P(L,P(a,R)))),
+         I(E(C(c,P(L,P(b,R))),C(b,P(C(S,L),R))),E(a,b)))).
+No pairing-eta axiom, rho output, generalization rule or logical equality
+is present in this emitted family. The earlier adapters justify its theory
+strength separately; this operational calculation needs no such premise.
+
+At71 the source has t=2, stack[T] over W, old d,h and all operand fields.
+At85 it has h=H and stream pair(x,L). At99 it has d=D and stream L.
+Both readers retain t=2, stack[T], A and clean scratch. The successive
+head endpoints, in the order0..18 above, are
+329,623,776,897,1086,1279,1536,1999,2225,2522,2727,3032,3214,3500,
+3800,4097,4394,4906,6197.
+After head i, t=F[i] and stack=reverse(F[0:i])++[2,T] over W.
+At6359 the final t is I(E(0,C(1,0)),1)=7324 and the stack is
+reverse(F)++[2,T] over W. This is20 saved heads plus the arbitrary saved T.
+
+The symbolic operations are push(t,st)=(0,t::st),
+cons(t,v::st)=(4pair(v,t),st), additive copies, incT, and the two readers.
+Structural substitution of arbitrary natural input values commutes with
+these operations. This proves the displayed expressions for every input,
+including any numerical collisions among expressions. No very large formula
+codes were sampled or expanded to establish the identities.
+
+4. The actual guarded bridge, including all collisions
+Rows6359..6393 equal the exact resolved relocation by2701 of PA3658..3692.
+The final jump is to6500, not6394. The work tuple below is (t,a,d,h,x,y):
+6359 (7324,A,D,H,0,0)
+6363 (7324,0,D,H,A,A), after4*A+1 source steps
+6375 (if H=A then0 else7324,0,D,0,0,A)
+6378 (if H=A then0 else7324,0,D,0,A,0), after3*A+1 further steps
+6381 (if H=A then0 else7324,0,0,D,A,0), after3*D+1 further steps
+6393 (if D=A then0 else if H=A then0 else7324,0,0,0,0,0)
+6500 same tuple, after one jump.
+
+The two12-row compare Bounds at6363 and6381 are checked explicitly.
+AXGateCompare.compare is generic in S. The copy/drain loop inductions in
+AXGate.copy_a/y_to_x/d_to_h transport through the checked rows; their complete
+frames retain N,W,L. Both comparison traces terminate even when A=D=H=0.
+The resulting nested conditional equals G(A,D,H). All five work registers
+A,D,H,X,Y are cleared, independently of which comparison matches. Appending
+this guard to the operation sequence proves [AX] without a freshness premise.
+
+5. Actual remaining command interfaces on this source
+For the remaining commands the map on old program counters is identity on
+0..50 and adds2701 on3658..3811. All204 rows outside the replaced AX emitter
+are checked with every resolved successor. No transition used by these
+proofs enters the replaced old AX interior. Their local confinement follows
+from the displayed source proof intervals and endpoints; the translation
+never executes past a local endpoint by treating it as absorbing.
+
+The fetch proof uses25..47, then selectors48..49. From clean boundary
+C(25,n,l,0,s), define seed=if l=0 then n else l-1 and
+nextN=if l=0 then n+1 else n. FetchPrefix's decreasing-counter proof and the
+14-row total Cantor reader terminate with selector q=fst(decode seed),
+residual v=snd(decode seed), counter nextN and the same unrestricted s.
+Selector q=0 enters6501; q=1 enters6394; q=c+2 enters50 with A=c.
+All these entries have X=Y=0; the first two also have A=0.
+
+The AX case now consumes [AX] with its ACTUAL decoded operands. For
+seed=pair(c+2,pair(y,pair(x,L))), it returns to25 with counter nextN,
+stream L and command store
+ AX(c,x,y)(t,w,d,h)=
+  (G(c,d+x,h+y),foldr pair w(heads(d+x,h+y,c)++[t]),0,0).
+All initial stores and all operand fields, including0, are covered.
+
+MP's exact106 rows3693..3798 become6394..6499. The source proof factorization
+and endpoints are:
+6394->6408: decode next offset from stream, add it to D;
+6408->6427: push old T, set T=0;
+6427->6434: copy updated D to T;
+6434->6461: cons restores W and produces I(oldT,newD);
+6461->6474 on equality with old H, or6500 otherwise: clear T,H,X;
+6474->6493: push0 onto W;
+6493->6500: restore newD to T;
+6500->25: literal return jump.
+These are the confined MPField, MPPush, MPCopy, MPCons, MPGuard and
+MPSuccessPush inductions, with their checked relocated row equations.
+The input A=0 and arbitrary N are preserved. All scratch clears exactly.
+For stream pair(x,L), put y=d+x. The complete source effect is
+ MP(x)(t,w,d,h)= if I(t,y)=h then(y,pair(0,w),y,0) else(0,w,y,0),
+returning at25 with stream L and the same counter. The all-natural equality
+guard does not assume a valid formula or a nonzero offset.
+
+Shift's rows3800..3811 become6501..6512, then use unchanged rows0..24.
+The S36 drain sends(T,H,X)=(t,h,0) to(h,t+h,0), preserving the whole other
+frame. Its guard halts by executing CH at10 exactly when t+h=1. Otherwise
+it clears H,X and the total stack reader decodes W. Thus
+ Shift(t,w,d,h)=none if t+h=1,
+ otherwise(h,snd(decode w),d,fst(decode w)).
+It either halts in finite positive time or returns to25 in finite positive
+time, with A=X=Y=0, same N and same stream. These are transported loop
+induction proofs, not an application of the old hardcoded PA command theorem
+without source binding. Both actual exits of each local piece are retained.
+
+This proves the full parsed-command interface for the current source.
+The decoder reads AX's y before x; MP takes one field; Shift takes none.
+The change of head count does not affect the proven fetch, MP or Shift rows.
+
+6. Unconditional command soundness for the exact frozen calculus
+Let P(a)=Nonempty(EFA303.Calculus.Derivation a), using the frozen zero,
+dummy, nineteen axiom-instance, bridge and MP constructors. No consistency
+assumption, model, semantic equality or classical inference rule is inserted.
+Define SoundStack inductively by SoundStack(0), and
+ P(a) and SoundStack(w) imply SoundStack(pair(a,w)).
+By induction, its pop consequence is P(fst(decode w)) and
+SoundStack(snd(decode w)). At0 use the actual zero derivation and decode0.
+The pair(0,0)=0 alias does not invalidate either constructor proof.
+SoundStore(t,w,d,h) means P(t),P(h),SoundStack(w); d is unrestricted.
+
+For every command and sound store, its actual arithmetic step either returns
+a sound store or halts and produces P(1). For AX every member of F has its
+exact frozen axiom constructor, dummy2 has its dummy constructor, saved t is
+proved by input soundness, and G is either the zero or bridge constructor.
+For failed MP use zero; successful MP combines the stored proofs of t and
+I(t,d+x) by the literal MP rule. Shift normally uses SoundStack.pop. If it
+halts, t+h=1 gives t=1 or h=1, hence one of the stored proofs is already P(1).
+Induction on the finite command word proves soundness and normal preservation.
+The all-zero store is sound, as is the actual post-startup AX output below.
+
+This is a proof-producing soundness statement. It does not infer soundness
+from the independent consistency of EFA, and does not use PA's old
+not_refutable theorem. Formula0 and dummy2 are treated by their real frozen
+constructors. In particular the formula0=I(0,0) alias causes no missing MP case.
+
+7. Current20-head word identities, with no unsafe Shift omitted
+For any input and AX parameters, let h1,...,h20 be heads(D,H,c), top first.
+Every frozen axiom F[i]>=3: its outer form is E, or I with an E antecedent.
+Also h20=2 and G is0 or7324. Thus every h_i>=2, G!=1, and all first21 Shift
+guards after AX are safe. After21 shifts the top is2, cache h is saved old t,
+and stack is w. A22nd Shift is safe because2+t>=2, and returns
+ (t,snd(decode w),0,fst(decode w)).                            [AX22]
+The arbitrary saved t enters h only after the21st safe guard. This argument
+uses positivity of the current heads, not an invalid assertion that all
+EFA heads are even; the equality heads have residue3.
+
+Define these exact finite command lists, with semicolons for concatenation:
+ POP=AX(0,0,0);Shift^22.
+ PUSH=AX(0,0,0);Shift^20;MP(0).
+ DISCARD=MP(1);AX(1,0,0);Shift^21;MP(0).
+Then for all raw inputs:
+ POP(t,pair(a,w),d,h)=(t,w,0,a);
+ PUSH(t,w,d,h)=(0,pair(t,w),0,0);
+ DISCARD(t,w,0,0)=(0,w,0,0).
+For PUSH, after20 shifts H=2, so I(T,0)=H fails by residues0 versus2.
+For DISCARD, the first I(t,1)=0 comparison fails; AX has D=c=1, hence gate0;
+its21 shifts give(2,w,0,0), and I(2,0)=0 fails. This also verifies all
+possible early Shift cases rather than assuming the operations return.
+
+For i<19 put j=19-i, and define
+ Select_i(a,b,c)=DISCARD;AX(c,a,b);Shift^(j+1);POP^(20-j).
+After discard the saved top is0. The shifts expose F_i(a,b,c); the remaining
+pops consume exactly the rest of the heads and saved0, retaining that top.
+Thus Select_i sends(t,w,0,0) to(F_i(a,b,c),w,0,0), for every t,w,a,b,c.
+There are no freshness or distinctness conditions on these nineteen leaves.
+
+SelectBridge=DISCARD;AX(1,0,0);POP^21 returns(7324,w,0,0).
+Here AX has c=1,D=H=0, so its bridge is not suppressed. The21 pops remove
+all20 heads and saved0, preserving the bridge top. SelectDummy=DISCARD;
+AX(0,0,0);Shift^21 returns(2,w,0,0); DISCARD itself selects0.
+
+MPSuffix(b)=Shift;Shift;MP(b);AX(b,0,0);Shift^22, acting on
+(0,pair(a,pair(I(a,b),w)),0,0), halts exactly when a=1, otherwise returns
+(b,w,0,0). The first Shift exposes a; the second tests a=1. In the other
+case MP succeeds and gives(b,pair(0,w),b,0). Applying [AX22] gives the
+stated output, including b=0,1 and all pair aliases. A possible early halt
+is retained as a successful refutation-search outcome, never ignored.
+
+8. A recursive compiler for every exact finite proof
+Define compile structurally on a current Calculus.Derivation:
+ zero -> DISCARD;
+ dummy -> SelectDummy;
+ axiom a b c with list-membership witness -> Select_i(a,b,c), choosing its
+   finite witness i<19 with F_i(a,b,c)=the supplied conclusion;
+ bridge -> SelectBridge;
+ mp(p:a,q:I(a,b)) -> compile(q);PUSH;compile(p);PUSH;MPSuffix(b).
+Membership in the explicit finite list supplies the required index; no
+assumption about unique axiom formulas or decidable derivability is needed.
+
+Induction proves, for EVERY t,w and proof p of a,
+ run(compile(p),(t,w,0,0))=none OR
+ run(compile(p),(t,w,0,0))=some(a,w,0,0).                       [COMPILE]
+Leaf cases use Section7. MP first compiles q and pushes it, then compiles p
+above that arbitrary stack and pushes it. The exact MPSuffix input is now
+(0,pair(a,pair(I(a,b),w)),0,0). The suffix yields the result or halts when
+its already-proved antecedent is1. An earlier recursive halt remains none
+under appended commands by the Option-fold concatenation equation.
+No row19 premise is replaced by an implication adapter in this compiler:
+it compiles the actual frozen axiom instance and actual MP proof tree.
+
+For p proving1 define HaltWord(p)=AX(0,0,0);compile(p);Shift. This word
+halts from EVERY incoming store, not merely the zero store. The initial AX
+returns arbitrary t',w' but clears d,h. COMPILE applies to those values;
+its normal branch returns(1,w',0,0), and the final Shift halts. Together
+with Section6 this proves
+ P(1) iff there exists a command word halting from the all-zero store,
+and supplies a universally halting word for the later scheduler argument.
+
+9. Consume the command proof in the actual source, with exact startup
+For a finite word and terminal pointer L, define
+ Enc([],L)=L;
+ Enc(Shift::cs,L)=1+pair(0,Enc(cs,L));
+ Enc(MP(x)::cs,L)=1+pair(1,pair(x,Enc(cs,L)));
+ Enc(AX(c,x,y)::cs,L)=1+pair(c+2,pair(y,pair(x,Enc(cs,L)))).
+Every nonempty word has positive pointer. Using Section5 and decode_pair,
+induction on the word proves normal source execution from
+C(25,n,Enc(cs,L),0,s) to C(25,n,L,0,out) when run(cs,s)=some out;
+when run(cs,s)=none it proves finite source halting instead. The empty
+word uses a zero-step return; each executed command has positive finite
+source time. The counter stays n throughout these positive-pointer fetches.
+The argument stops at pointer L and does not fetch another command there.
+
+For a fresh candidate k=Enc(cs,L)-1 with cs nonempty, the first fetch from
+C(25,k,0,0,s) consumes k, increments the counter to k+1, and decodes the same
+first command. The rest are positive-pointer fetches. Thus the same word
+result holds with final counter k+1. This is an actual command-to-source
+binding; fair arrival at any chosen fresh k is a separate obligation.
+
+The literal startup interface is EXACTLY C(50,4,0,0,(0,0,0,0)), not a normal
+command boundary. Since0=pair(0,pair(0,0)), [AX] with all operands0 carries
+it in finite positive time to C(25,4,0,0,s0), where
+ s0=(0,foldr pair0(reverse(axioms(0,0,0))++[2,0]),0,0).
+This is a sound store by Section6, and neither the finite counter nor the
+carried stack has been reset by convention.
+
+For later completeness, HaltWord's residual word after its first AX is
+nonempty because it ends in Shift. If r=Enc(compile(p);Shift,0), then r>=1.
+Its fresh candidate is k=pair(2,pair(0,pair(0,r)))>=33, using the monotonicity
+of Cantor pairing and pair(2,pair(0,pair(0,1)))=33. Therefore it is strictly
+above the skipped counters0..3. This is an explicit code bound; an unspecified
+padding argument is unnecessary for this particular universally halting word.
+It does not yet prove that the actual scheduler reaches every such k.
+
+There is already a useful unconditional one-way corollary: if the exact
+source halts from its recorded startup, then P(1). First the deterministic
+positive AX prefix gives the sound boundary above. At any clean sound
+boundary, fetch and Section5 either halt on a Shift, supplying P(1), or
+return to a sound clean boundary in positive finite time. Strong induction
+on a given finite source halting time extracts a finite halting command
+prefix. A halt strictly before a normally returning command's supplied
+trace is impossible: source halted controls are absorbing and could not
+subsequently reach the ordinary return boundary. Thus the induction measure
+decreases in every returning case. Section6 supplies the actual refutation.
+No fairness assumption is needed for this direction.
+
+10. Scope and remaining obligations
+This packet closes the all-input current AX producer, exact arithmetic
+command profile, actual command-to-source binding, unconditional finite-word
+soundness, and proof-producing command compiler. The19 frozen ASTs and their
+order are retained. All structural substitutions are over arbitrary raw
+natural codes. Dummy2, zero aliases, early halts, collisions, incoming caches
+and stack bottom remain explicit.
+
+Remaining conventional completeness work is the fair fresh-candidate
+scheduler from the actual C(25,4,0,0,s0), including finite exhaustion of each
+nonhalting positive-pointer tail and carried stores. Section9 provides its
+exact startup and a universal halting candidate k>=33. The separately
+reviewed runtime packet and calculus/EFA1 consistency comparison can then
+be composed after this last scheduler proof is supplied and reviewed.
+
+All of these source arguments still require implementation in Lean. The
+bounded check establishes finite row/AST identities; it is not a kernel
+proof of the arbitrary-run conclusions. No new Lean files, source pins,
+endpoint premises, axioms or unregistered sorry were introduced.

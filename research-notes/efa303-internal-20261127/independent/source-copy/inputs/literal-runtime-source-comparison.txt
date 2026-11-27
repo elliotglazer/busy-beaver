@@ -1,0 +1,236 @@
+Exact EFA303 arbitrary-run source/literal runtime comparison
+
+Status: conventional source proof, pending independent review. The finite
+case packet supplies exact symbolic computation evidence, not a Lean theorem.
+No frozen definition, accepted machine, source file or final target changes.
+No consistency assumption appears in the runtime theorem.
+
+1. Exact assertion and the full physical frame
+Let K be the accepted native table c23b4a6c..., start74 and missing halt254.
+Let S be the exact6513-site source f49f470d..., resolved by the literal
+M6.Source.Syntax rules and executed by M6.Source.Semantics.step. Write
+r(vs)=readFile(vs), with logical order N,T,W,A,D,H,X,Y,L and physical indices
+[6,2,0,4,3,7,8,5,1]. Every source path p_i has length at most38. Define
+ F(i,n,vs)=zc84 [true]
+   (p_i ++ replicate(n+64-length(p_i),false) ++ [true] ++ sepsR(vs)).
+Here i<6513, n is any natural, and vs is ANY complete physical register list
+of length at least10. All nine registers, including scratch registers, may
+be arbitrary. No restriction is placed on the length or values of vs[9:].
+
+Let SourceHalts(S,c) mean that finitely many applications of the exact step
+reach Control.halted. The assertion is
+ Halts(K,F(i,n,vs)) iff SourceHalts(S,(at i,r(vs))).             [FRAME]
+All EFA-specific premises needed below are discharged at the pinned bytes;
+source coverage and engine agreement are not extra hypotheses of [FRAME].
+The source has no normal root exits or malformed successor paths, as checked
+independently against the literal path rules. Thus using cycleStep instead
+of step makes no difference on these executions. Explicit halt stays distinct
+from root exit, malformed input and an ordinary source frame.
+
+The header constant is64, not K214's48 or M6.Source.RootFrame's38. The initial
+77-cell delimiter position is not a padding constant: it is64+13. Concretely
+F(i,n,vs)=conc(n+16,vs,PA196.Frame.rootFrame(p_i)), since |p_i|<=38. This
+identity is optional; the argument below also uses the direct64-cell formula.
+
+2. Actual universal engine contracts
+The checker reads the actual Native.boxStates and its44 protected read rows
+from M6.Native.lean:23-34, and the literal Reference230 table. All44 rows
+agree with THIS EFA303 native table, and its additional row198/0 is exactly
+write1, moveLeft, next40. Therefore M6.Native.boxLemmas (lines218-401)
+applies to this table, with its actual append-one increment.
+
+For arbitrary left tape l and full vs of length>=10, these contracts are:
+ mark: zc(sk r,l,sepsR vs) reaches zl(markExit r,l,sepsM r vs), r<9;
+ inc:  zc(64,l,sepsM r vs) reaches zl(40,l,sepsR(incr r vs ++ [1]));
+ dec0: zc(0,l,sepsM r vs) reaches zl(97,l,sepsR vs), vs[r]=0;
+ dec+: zc(0,l,sepsM r vs) reaches zl(40,[true]++l,sepsR(decr r vs)), vs[r]>0.
+The mark state uses the actual skipTarget equation. These are whole-file
+statements from list induction, not tests at chosen register values. In dec0,
+the following block required by rollback exists because r<9 and |vs|>=10.
+The increment crosses the entire original file and appends one new spare.
+It never truncates, replaces or resets the old spare suffix.
+
+For completeness the independently reviewed generic duration derivation gives
+mark=2P+3, inc=2L+7, dec0=2P+7, dec+=2P+4, where
+P=sum_{j<r}(vs[j]+2) and L=sum_{j<|vs|}(vs[j]+2).
+The checked M6.Native proofs already give finite Reach witnesses; the separate
+duration strengthening is not required by the final Lean implementation.
+
+3. EFA-specific full-dispatch contracts
+check_runtime_source_bridge.py checks all6513 paths and8278 opcode branches.
+It uses the reviewed generic symbolic_step from K214 only as a one-step
+operational implementation, and compares it at EVERY step with the separately
+written runtime_footprint.step. Neither run nor decode_prefix is called; no
+source-path dispatch transition is skipped. The K214 source/dispatch packet
+is not a premise or reused coverage result.
+
+The exact EFA CFG is separately reconstructed from the literal Lean successor,
+selected-bit cut and locate definitions, including the depth-zero case. Its
+results agree with both inherited arithmetic and interval CFG constructions.
+Every successor is a real EFA source site. No restart fallback is used.
+
+For every source i, the initial symbolic state is the complete F64 frame.
+The fixed target and file effect are determined BEFORE symbolic execution:
+ CI r: same gap, file incr(physicalRegister r,vs)++[1], next after p_i;
+ CD r with zero: same gap/file, after(cut(p_i,false,1));
+ CD r positive: gap n+1, file decr(physicalRegister r,vs), after p_i;
+ CC k: same gap/file, locate(cut(p_i,true,k));
+ CB k: same gap/file, after(cut(p_i,false,k));
+ CH: literal native state254 after exactly3 machine transitions.
+Unlike the older runtime64 summary, the new check does not accept whichever
+gap increment in0..4 happens to match. Each exact expected gap above is checked.
+
+The packet contains2981 increments,1765 zero and1765 positive decrements,
+1647 continues,119 breaks and the unique halt at site10. All passed. The
+largest symbolic contract has506 steps. Each record gives its exact resolved
+target, expected effect/gap, step count, exec fuel=count+1 and a13-entry
+physical-duration vector for
+ A*n+B+C*length(vs)+D*sum(vs)+sum_{j<9}(E_j*vs[j]).
+All coefficients are nonnegative and B>0. The moved flag is also true in every
+case. Six altered header/gap/file assertions fail as negative controls.
+Total bounded check time was19.322 seconds; output is451487 bytes.
+
+M6.Runtime.sstep_sound and exec_sound (327-448) quantify over EVERY n and vs
+satisfying Valid. Their inputs are precisely the four contracts in Section2
+and each finite exact symbolic computation in this section. A run segment
+has length a*n+c; it is never sampled at a concrete n. A box represents the
+entire vs, not only its first nine cells. The branch side condition is exactly
+the tested logical register under PhysicalRegisters.valid_branch_iff.
+The moved flag supplies Reach1 because it is set only by a real bit step.
+Oracle excursions and scans may have positive duration without setting it;
+this does not weaken the supplied strict-progress conclusion.
+
+The normalization comparison uses M6.Runtime's fold-right run combination.
+Runtime.sMatches_conc (539 onward) turns it into equality of COMPLETE concrete
+configurations for all n,vs. Only trailing blank cells of the left tape may
+be erased; the file is not projected or discarded. Thus this finite coverage
+plus generic soundness establishes universal local contracts, rather than an
+extrapolation from finite concrete runs.
+
+4. Exact file and gap invariants, and one-source-step refinement
+Since |p|<=38<64, for every e,n,
+ n+(64+e-|p|)=(n+e)+(64-|p|).
+Together with boxList's literal effect, this converts each symbolic target to
+F(j,n+e,effectFile(vs)). The analogous checked rootFrame_effect can also be
+used at gap n+16; its hp<=38 premise is met by every EFA path.
+
+PhysicalRegisters.readFile_increment_with_spare and readFile_decr give the
+exact write on logical registers. The nine physical indices are injective
+and below9. FileInvariant preserves length>=10. More explicitly, decompose
+an arbitrary input vs=A0++U0, |A0|=9. After k successful source instructions,
+ vs_k=A_k++U0++replicate(I_k,1), |A_k|=9,
+ n_k=n_0+D_k,
+where I_k counts primitive CI and D_k counts positive primitive CD. Induction
+on k proves this: CI modifies one entry of A and appends1; CD modifies one
+entry of A and preserves the entire tail; jumps modify neither. This retains
+arbitrary initial spares U0, including zeros or large values. It also proves
+all scratch data is represented, rather than silently assuming scratch zero.
+
+Consequently, for every non-CH i, actual branch and valid n,vs, there are the
+exact j,n',vs' given above and a d>0 such that
+ step S (at i,r(vs))=(at j,r(vs')),
+ run K d F(i,n,vs)=some F(j,n',vs'),
+ j<6513 and |vs'|>=10.                                      [ONE]
+For CH, the local contract gives a positive run to a terminal physical
+configuration, and one source step reaches Control.halted. All these
+witnesses are supplied by the exact checked contracts, not new assumptions.
+
+At the startup source site50 the actual contracts are:
+ zero -> site53, unchanged gap/file, d=8*n+578+4*vs[0]+4*vs[1];
+ positive -> site51, gap+1, decrement physical2,
+             d=8*n+576+4*vs[0]+4*vs[1].
+This distinguishes the physical CD1 register2 from the two prefix cells in
+its duration formula. The startup uses the zero branch and d=682.
+
+5. Both directions for arbitrary finite runs
+For SourceHalts from an ordinary frame, induct on the finite source run to
+Control.halted. Zero steps cannot halt an at i control. At CH use its physical
+terminal contract. At a non-CH instruction [ONE] produces the exact next
+source/physical configuration and preserves all invariants. Apply the
+induction hypothesis and compose finite physical runs using Zip.run_add.
+This proves the source-to-literal direction of [FRAME].
+
+Conversely suppose run K T F(i,n,vs)=some z and step K z=none. Strongly induct
+on the actual natural T, generalizing i,n,vs. At CH the source immediately
+halts. At any other site, [ONE] gives a successful d-step run with d>0.
+If T<d, split that successful run after T using run_add. Determinism would
+continue for d-T>0 from the terminal z, impossible. Hence d<=T. Splitting the
+supplied terminal trace after d yields a terminal trace of length T-d from
+the exact next frame. Since T-d<T, use the induction hypothesis there and
+prepend its one source step. This also rules out early physical halting
+INSIDE a contract; no separate unproved global-confinement claim is needed.
+There is no infinite-run argument or non-Zeno assumption. Strict positive
+progress is the explicit input that makes the finite-time induction decrease.
+
+The relation contains ordinary source frames only. If reusing a generic
+finite-halting-reflection lemma, its source terminal predicate must be
+'current resolved instruction is CH', then followed by one source transition
+to Control.halted. Taking the terminal predicate to be Control.halted directly
+would omit the CH progress case. The direct proof above avoids that mismatch.
+
+6. Exact blank startup and the public303-state table
+The separate finite startup replay executes precisely128704 transitions from
+native74 on blank tape and reaches state84 at absolute head-2. Its full frame
+is F(50,13,V0), where
+ V0=[0,0,0,0,0,0,4,0,0] ++ replicate(57,1).
+It has66 cells, not the canonical ten-cell minimum. Its complete relative
+nonblank tape agrees with startup.json, including left position-1 and every
+one of the133 nonblank cells. The path is101010010000 and delimiter position77.
+Its readFile is [4,0,0,0,0,0,0,0,0]. The replay and rowset agree with the pinned
+accepted startup receipt; the whole expected tape was reconstructed from THIS
+source path and THIS full file. All frozen source/table pins are retained.
+
+A finite blank halt before128704 would contradict the successful startup
+prefix. Any later terminal trace splits at128704. Prefix composition supplies
+the converse. Therefore native blank halting iff SourceHalts(S,c0), where
+ c0=(at50,[4,0,0,0,0,0,0,0,0]).                           [STARTUP-SOURCE]
+This is the exact site50 source configuration. It is not silently replaced
+by a normal scheduler boundary or by the old K214 counter2 state.
+
+The public dense table has303 working states0..302, blank state0, halt303.
+Let label(0)=74, label(303)=254; labels1..302 are the remaining working
+native labels in increasing order. All606 read cases agree exactly under
+this map, which is the frozen Native.label list; the startup and halt labels
+agree. Extend label(q)=254 for q>303. Then for every natural q and read bit,
+ nativeMachine(label q,bit)=Option.map(map target through label)(machine(q,bit)).
+For q>=303 both sides are none. For q<303 this is the checked finite row
+comparison. Map only the control of a zipper configuration. Direct induction
+on the run length gives exact run commutation. Terminal-row equivalence in
+the same equation gives both Halts directions, including native-to-dense
+reflection from the mapped blank. No premise of a bounded-state trace is
+needed. Native labels above303 therefore do not alter the working-state count.
+
+Combining with [STARTUP-SOURCE] proves conventionally
+ Halts(EFA303.machine,EFA303.blank)
+   iff SourceHalts(S,(at50,[4,0,0,0,0,0,0,0,0])).            [DENSE-SOURCE]
+This completes the concrete EFA-specific arbitrary-run interface requested.
+
+7. Exact scope and remaining work
+[DENSE-SOURCE] has no numerical-calculus or EFA-consistency premise. It does
+not by itself identify the source search with Calculus.Derivation1. The
+separately accepted12abd60e calculus/EFA1 finite-refutation comparison is
+available once that command/search boundary is supplied.
+
+The older native-pa-conservativity note describes an earlier22-head source
+with rho8; it cannot be substituted literally for the current20-head source.
+The current identity25 command receipt supplies26 exact abstract identities,
+19 selector positions, POP22/PUSH20/DISCARD21 and bridge selector POP^21.
+The identity25 price certificate binds the emitted AST/CFG and unchanged
+nonemitter word, but is not a complete all-input primitive AX/driver proof.
+Remaining source mathematics to compose with [DENSE-SOURCE] must explicitly:
+ (a) prove the current primitive AX block implements the nineteen frozen
+     J25 formulas, dummy2 and the exact guarded7324 bridge with all store,
+     cache, top and scratch conditions, including collisions;
+ (b) lift current abstract AX/MP/Shift identities to every finite command
+     word and compile arbitrary finite raw proofs, handling early Shift halt;
+ (c) derive fair enumeration from this actual initial site50/counter4 store,
+     including its initial partial pass, finite skipped counters and padding.
+The prior proofs offer the generic constructions, but these exact-current
+bindings must be supplied and consumed; neither a bounded run nor the old
+row count closes them. No full machine/EFA endpoint is claimed here.
+
+Lean implementation still needs the EFA-specific native box instance, exact
+source/resolution and8278 exec equations, the F64 effect/refinement interface,
+startup certificate checks and dense relabeling, then the source/calculus
+composition and the already conventionally completed semantic comparison.
+This packet adds no Lean module, axiom, sorry, endpoint premise or kernel claim.
