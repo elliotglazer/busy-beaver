@@ -1,9 +1,12 @@
 # Busy Beaver consistency machines
 
-This repository preserves machine tables, verification programs, paper arguments, and research notes from the Busy Beaver consistency project.
+Machine tables, verification programs, paper arguments, and saved research notes from the Busy Beaver consistency project.
 
-Results are indexed by theory, state count, and the metatheory in which the connection with ordinary consistency has been justified. A transition-table check alone is not a proof of that connection.
+| Construction | Working states | Evidence in this archive | Current release status |
+| --- | ---: | --- | --- |
+| [PA184](machines/pa184/) | 184 | Exact table, pinned inputs, independent finite verifier, archival paper review | Implementation verified; Protocol A mathematical dependency record in preparation |
+| Historical Q218 | 218 | Import pending | PRA-level evidence must be distinguished from the later B-internal obstruction |
 
-Paper releases use [Protocol A, edition 2](https://github.com/elliotglazer/protocols/blob/9d4be56ed4955ad66a82db6ed1acdbaf4f4144cb/Protocol_A.md). A Protocol A completion claim means tracked author verification, not a new Lean verification or independent certification.
+Paper releases follow [Protocol A, edition 2](https://github.com/elliotglazer/protocols/blob/9d4be56ed4955ad66a82db6ed1acdbaf4f4144cb/Protocol_A.md). A completed release will have a tagged commit, TeX/PDF manuscript, dependency inventory, findings ledger and reproducible computations. This initial import is not yet that completion claim.
 
-The initial evidence import is in progress. The PA184 table and its implementation checks will be included. Historical Q218 evidence will retain its PRA-level status and the later objections to the required B-internal equivalence, where B is IΔ₀+Ω₁. Research candidates and rejected constructions will be labeled separately from established results.
+The current research target for Q uses B = IΔ₀+Ω₁ and ordinary first-order Con(Q). No B-qualified Q218 machine has been established. Historical candidates, failures and superseded reviews are retained with their actual scope; they are not all champion claims.
