@@ -1,0 +1,332 @@
+Binary power in every unary-EA model, with bounded induction preserved
+
+Status: CONVENTIONAL_PROOF_COMPLETE_PENDING_INDEPENDENT_REVIEW.
+This is a new source proof of the forward binary-power expansion child.
+It is not a Lean result, a literal Horn term, or the full EFA comparison.
+The frozen EFA1 Meaning and all endpoint declarations remain unchanged.
+No correctness property of the proposed raw Pow term is used.
+
+1. Input theory and elementary arithmetic prerequisites
+
+Fix one arbitrary, possibly nonstandard, model M of unary EA as specified
+in efa-conventional-calibration.txt:123-151. Its language is 0,S,+,*,<=,E,
+where E(0)=1 and E(Sx)=E(x)+E(x). All bounded formulas in THIS language have
+induction, with arbitrary parameters. All variables in sections1-8 range
+over M. An external induction over a fixed finite syntax tree is used only
+in section9. There is no external induction over an arbitrary element of M.
+
+We use 1=S0, 2=S1 and x<y as Sx<=y. The equivalence with the bounded
+formula exists z<=y, x+Sz=y is the order/difference lemma from the pinned
+calibration:165-190, so this is the strict order of frozen EFA1.
+Conjunction, disjunction and bounded existential are ordinary classical
+abbreviations. Every displayed <= or < quantifier is bounded in unary EA.
+
+The only arithmetic prerequisites are the following elementary EA lemmas.
+They are derived from P1-P10 and bounded induction, not new model axioms.
+A1. The nonnegative discrete ordered semiring identities, cancellation for
+addition, monotonicity of + and *, positive multiplication preserving strict
+order, and x<=y iff exists z<=y, x+z=y.
+For clarity, associativity/commutativity of addition and distributivity/
+associativity/commutativity of multiplication come from their recursive
+equations by quantifier-free induction. Addition cancellation is induction
+on the common last summand using successor injectivity. The order/difference
+argument is already given in calibration:169-184; combine its witnesses
+with these algebraic identities for monotonicity. If x<y, its positive
+difference gives (x+1)d<=yd for d>0. For explicit totality, first derive x=0 OR exists y<=x, x=Sy by bounded
+induction on x; the successor witness is x. Reflexivity and x<=Sx follow
+from P9/P10. Induct on b in a<=b OR b<=a. The base uses0<=a. At the
+successor, a<=b gives a<=Sb. Otherwise write a=b+z using b<=a and the
+difference lemma. If z=0 use a=b; if z=Sw use a=Sb+w, hence Sb<=a.
+The same difference/predecessor split shows x<=y implies x=y OR x<y.
+These are the totality/discreteness facts used by division. No induction
+on an unbounded formula is used for these elementary arithmetic facts.
+A2. E(u)>=1 and E(u)>=u+1. Induct on u in each displayed quantifier-free
+formula. For the latter successor step, 2*E(u)>=2*(u+1)>=u+2.
+A3. E(u+v)=E(u)*E(v). Induct on v, with u a parameter, using E's doubling
+and multiplication distributivity. Consequently x<=y implies E(x)<=E(y),
+and x<y implies E(x)<E(y): write y=x+k or y=x+Sk using A1 and apply A2/A3.
+In particular a<=E(a), and E(m*(i+1))=E(m*i)*E(m).
+
+This proof consumes those exact elementary consequences. They are also the
+small arithmetic prerequisites for a future Lean implementation. Nothing
+below assumes binary power, sequence coding, division as a function, or
+induction in an already expanded language.
+
+2. Bounded quotient/remainder relation
+
+For d>0 put
+ Rem(c,d,r) := r<d AND exists q<=c, c=q*d+r.
+Bounded induction on c proves existence of r<d with Rem(c,d,r). More
+explicitly the induction formula is
+ exists q<=c, exists r<d, c=q*d+r,
+with d as a parameter and d>0 as a fixed assumption. At c=0 choose q=r=0.
+At c+1, if r+1<d keep q and use r+1. Otherwise r<d and discreteness give
+r+1=d; choose q+1 and0. The new quotient is <=c+1 in both cases.
+
+The pair (q,r) is unique. If q<q', then
+ q*d+r < (q+1)*d <= q'*d <= q'*d+r',
+contradicting equality of the represented numbers. The reverse strict case
+is identical. Thus q=q', and addition cancellation gives r=r'. This uses
+no choice of a division operation. Whenever c=q*d+r with d>=1, r>=0,
+the inequality q<=c follows from q<=q*d<=c.
+
+3. Exact bounded digit and trace formulas
+
+For a parameter m>=1 abbreviate
+ B=E(m),
+ S_i=E(m*i).
+These are terms in the OLD unary language, not new functions. Then S_0=1,
+B>=2, and S_(i+1)=B*S_i. Define the bounded formula
+
+ Dig(m,C,i,d) :=
+   d<B AND exists q<=C, exists r<S_i,
+      C=q*S_(i+1)+d*S_i+r.
+
+For every C,i there is exactly one d<B satisfying Dig. Divide C by
+S_(i+1), obtaining remainder t<S_(i+1), then divide t by S_i. The second
+quotient d must be <B, or d*S_i>=B*S_i would contradict t<B*S_i.
+The first quotient is <=C. The remainder is <S_i. Uniqueness follows by
+applying the preceding quotient/remainder uniqueness first at S_(i+1)
+and then at S_i. These two bounded existential choices introduce no
+function symbol and need no collection principle.
+
+Define Trace(a,j,m,C) as the conjunction of the following bounded formulas:
+ (i)   1<=m AND C<S_(j+1);
+ (ii)  Dig(m,C,0,1);
+ (iii) forall i<=j, exists d<B,
+          Dig(m,C,i,d) AND d<=E(a*i);
+ (iv)  forall i<j, exists d<B, exists e<B,
+          Dig(m,C,i,d) AND Dig(m,C,i+1,e) AND e=a*d.
+
+Every occurrence of B,S_i here abbreviates an OLD unary-language term.
+In particular Trace is Delta0-E, with C,j,m,a free. There is no quantifier
+over functions or finite sequences and no implicit variable-length list.
+All digit predicates are literal bounded quotient/remainder formulas.
+
+4. Appending one digit without altering earlier ones
+
+Suppose Trace(a,j,m,C), let d be its jth digit, and put e=a*d. Assume e<B.
+Set C'=C+e*S_(j+1). Since C<S_(j+1) and e+1<=B,
+ C' < (e+1)*S_(j+1) <= B*S_(j+1) = S_(j+2).
+The new digit at j+1 is e, witnessed by higher quotient0 and remainder C.
+
+For i<=j, choose k with (i+1)+k=j+1 by A1. The exponent identity gives
+ S_(j+1)=S_(i+1)*E(m*k).
+If C=q*S_(i+1)+d_i*S_i+r witnesses the old digit, then
+ q'=q+e*E(m*k)
+with the same r witnesses that digit in C'. Its required bound q'<=C'
+follows from the displayed decomposition and S_(i+1)>=1, as in section2.
+Thus every earlier digit is preserved. This is valid when e=0, C=0, or a
+digit is zero; no unique finite length of a numerical code is assumed.
+
+The old recurrence instances are preserved. The new recurrence is e=a*d.
+To conclude Trace(a,j+1,m,C') it remains only to prove its new growth bound
+and e<B. These are supplied by the fixed-bound induction next.
+
+5. Total trace construction using ONE bound fixed in advance
+
+Fix arbitrary a,n in M. Set
+ m=a*n+1, B=E(m), R=E(m*(n+1)).
+For all j<=n we construct C<R satisfying Trace(a,j,m,C). Use unary-EA
+bounded induction on j in exactly the formula
+
+ j<=n -> exists C<R, Trace(a,j,m,C).
+
+All bounds in this formula are old-language terms; a,n are parameters.
+In particular the existential C is bounded by the same R at every step.
+The implication makes the successor step vacuous when j+1>n. When
+j+1<=n it gives j<=n and permits use of the preceding witness.
+
+Base j=0: take C=1. Since m>=1, 1<B=S_1<=R. Its zero digit is1, using
+q=r=0. The growth assertion is 1<=E(0)=1, and the recurrence range is empty.
+
+Step j+1<=n: the trace gives d<=E(a*j). Put e=a*d. By A1-A3,
+ e <= a*E(a*j) <= E(a)*E(a*j)
+   = E(a*(j+1)) <= E(a*n) < E(a*n+1)=B.
+Section4 therefore supplies C' and all old/new digit assertions. It also gives
+ C'<S_(j+2)<=S_(n+1)=R,
+because j+1<=n. This proves the successor instance, including the new
+growth bound e<=E(a*(j+1)). Bounded induction gives the witness at j=n.
+
+All quantified witnesses can be bounded by terms in a,n fixed beforehand.
+For digit indices i<=n, d<B<=R, q<=C<R and r<S_i<=R. The construction does
+not assume that the sequence has a standard length or that its code can
+be obtained by externally iterating multiplication n times.
+
+6. Uniqueness, including comparison of DIFFERENT radices
+
+Let Trace(a,j,m,C) and Trace(a,k,m',C') hold. For every i<=j and i<=k,
+their ith digits agree, even if m!=m'. Prove this by bounded induction on i
+in the formula
+
+ (i<=j AND i<=k) ->
+   forall u<E(m), forall v<E(m'),
+     (Dig(m,C,i,u) AND Dig(m',C',i,v) -> u=v).
+
+At0, digit uniqueness and the two base assertions give u=v=1. For the
+successor, the two recurrence assertions give u=a*d and v=a*d' for the
+previous digits; the induction hypothesis gives d=d'. When the guard at
+i+1 is true the recurrence indices are valid in both traces. All quantifiers
+are bounded and C,C',a,j,k,m,m' are fixed parameters. This avoids an error
+that would arise from comparing the n and n+1 power codes as if their
+chosen radices were equal.
+
+For completeness the WHOLE code is unique when j=k and m=m'. Its digits
+agree by the previous paragraph. If r_i is the unique remainder of C on
+division by S_i, then r_0=0. The defining digit equation and remainder
+uniqueness give
+ r_(i+1)=d_i*S_i+r_i.
+Indeed the right side is <B*S_i=S_(i+1), and the digit equation decomposes
+C with exactly that remainder. The lower remainder in that equation is
+r_i, again by uniqueness modulo S_i. The corresponding remainders of C'
+therefore agree by bounded induction on i<=j+1. An explicit induction
+formula has guard i<=j+1, quantifies r,r'<S_i, and asserts equality
+whenever Rem(C,S_i,r) and Rem(C',S_i,r') hold. Since C,C'<S_(j+1), their final remainders are
+C,C' themselves, proving C=C'. Thus no nonstandard extra high digits or
+alternative hidden trace tail is available.
+
+7. Bounded graph of binary power and its equations
+
+Define the OLD-language formula
+
+ Pow(a,n,b) := b<=E(a*n) AND
+   exists C<E((a*n+1)*(n+1)),
+      Trace(a,n,a*n+1,C) AND Dig(a*n+1,C,n,b).
+
+It is Delta0-E. Section5 and digit existence give a witness b with
+Pow(a,n,b). Section6 gives uniqueness of b. Hence unary EA proves, or
+equivalently every such M satisfies, total unique bounded definability
+of b by Pow, with explicit bound b<=E(a*n).
+
+For n=0, digit0 is1, so Pow(a,0,b) iff b=1. Conversely the code C=1
+in radix E(1)=2 supplies that graph instance. In particular 0^0=1.
+
+For the successor equation, take the trace supplied for (a,n+1) and let
+its nth and (n+1)st digits be d,e. Its recurrence gives e=a*d. Compare its
+first n+1 digits with the separately supplied trace for (a,n), using
+section6 with radices a*(n+1)+1 and a*n+1. Their nth digits agree, so
+ d=the unique b with Pow(a,n,b),
+ e=the unique c with Pow(a,n+1,c),
+ c=a*b=b*a.
+The last equality uses commutativity, giving EXACTLY frozen Meaning:3476,
+pow x (succ y)=mul (pow x y) x. This proves both recurrence directions
+for the graph after totality and uniqueness. It does not use induction
+in the expanded language.
+
+When a=0 and n=k+1, the last recurrence forces the result to0. Thus
+0^n=0 for n>0, and the base 0^0 remains1. When a=1, bounded induction
+on digit positions gives every digit1. The weak uniform bound E(a*n)
+is intentionally1 when a=0, covering both outcomes without a special
+case in the definition. No negative exponent or empty trace is introduced.
+
+8. Expansion on the SAME model
+
+Interpret binary power on M by the unique b satisfying Pow(a,n,b).
+All existing operations and the carrier remain exactly those of M.
+This is a total unique definitional expansion, denoted Mpow. There is no
+replacement of M by an elementary extension or a different quotient.
+The two power equations are section7. Shared successor, addition and
+multiplication axioms are inherited. Interpret strict order by section1;
+the frozen ninth arithmetic family then follows from its exact bounded/
+unbounded difference equivalence. It remains to check bounded induction
+with binary power; that is an explicit syntactic argument, not a slogan.
+
+9. Bounds and graphs for EVERY fixed binary-power term
+
+For each frozen EFA1 Term t construct an old-language term Bound_t and
+old-language bounded graph Val_t(z). They have no additional free variables
+other than z and those of t. Use fresh bound variables throughout.
+
+ Bound_0=0; Bound_x=x; Bound_St=Bound_t+1;
+ Bound_(t+u)=Bound_t+Bound_u;
+ Bound_(t*u)=Bound_t*Bound_u;
+ Bound_(t^u)=E(Bound_t*Bound_u).
+
+ Val_0(z) is z=0; Val_x(z) is z=x.
+ Val_St(z) is exists y<=Bound_t, Val_t(y) AND z=Sy.
+ Val_(t+u)(z) is exists y<=Bound_t, exists w<=Bound_u,
+                       Val_t(y) AND Val_u(w) AND z=y+w.
+ Multiplication uses the same graph with z=y*w.
+ Val_(t^u)(z) is exists y<=Bound_t, exists w<=Bound_u,
+                       Val_t(y) AND Val_u(w) AND Pow(y,w,z).
+
+External structural induction on the FIXED finite term shows in every M:
+Val_t defines exactly its Mpow value, uniquely, and that value is <=Bound_t.
+At the power step use section7, multiplication monotonicity and E monotonicity:
+ z<=E(y*w)<=E(Bound_t*Bound_u).
+No monotonicity of binary power itself is required. In fact using such
+monotonicity indiscriminately would mishandle 0^0. Bounds for arbitrarily
+nested powers are finite old-language terms with nested unary E; that is
+allowed in Delta0-E. This is a per-formula finite translation, not a claim
+of one elementary uniform evaluator for formulas of unbounded depth.
+
+10. EVERY frozen bounded body translates to Delta0-E
+
+For each supplied derivation of EFA1.Bounded phi, construct phi* recursively.
+False stays false; implication is translated componentwise. Equality t=u
+is translated as bounded existence of the two Val witnesses and equality
+of their values. Strict order is treated the same way with section1's
+bounded old-language strict-order predicate.
+
+For the exact bounded-all constructor
+ forall i, (i<t -> psi), with i absent from termVars(t),
+choose a fresh variable v and translate it as
+
+ exists v<=Bound_t,
+   Val_t(v) AND forall i<=v, (i<v -> psi*).
+
+Bound_t and Val_t are independent of i because the source side condition
+excludes i from t. The outer witness v is fresh for psi* and all temporary
+variables. Val_t is total and unique, so this formula is equivalent to the
+original bounded universal for every environment. The case i=v is guarded
+out. Every quantifier introduced is bounded, and every fresh bound variable
+is absent from its own bound. Bounded existential syntax is available
+through the usual classical negation/universal abbreviations.
+
+This proves by structural induction the semantic equivalence
+ M satisfies phi*(rho) iff Mpow satisfies phi(rho)
+for EVERY bounded frozen phi and EVERY assignment rho, with all free
+parameters retained. The construction covers binary powers in quantifier
+bounds as well as atoms and nested powers.
+
+11. Exact induction-schema consumer
+
+Let frozen Meaning:3481-3485 supply Bounded phi and its two successful
+capture-avoiding substitution equations for base=phi[0/i] and
+step=phi[Si/i]. Fix arbitrary values of the remaining free parameters.
+The standard semantic substitution lemma for the EXACT subst? definition
+at Meaning:3441-3450 gives
+ Sat_Mpow(base,rho) iff Sat_Mpow(phi,rho[i:=0]),
+ Sat_Mpow(step,rho[i:=v]) iff Sat_Mpow(phi,rho[i:=Sv]).
+Its syntax proof stops under a binder i, retains the no-free-i branch and
+uses the supplied success conditions in the capture branch. Nothing in
+Pow changes that proof, since it is an ordinary total function in Mpow.
+
+Suppose the two antecedents of the frozen induction instance hold in Mpow.
+Section10 turns them into phi*(0,parameters) and the ordinary unbounded
+successor implication for phi*. Unary EA's induction AXIOM for the bounded
+old-language phi* therefore gives forall v phi*(v,parameters), hence by
+section10 forall v phi(v,parameters) in Mpow. The outer two universals are
+not finitely encoded or bounded by a trace. The local antecedents are
+introduced solely to prove the axiom's implication; they are not added to
+any final endpoint. Thus all frozen bounded-body induction instances hold
+in this same Mpow, including their binary-power terms and bounds.
+
+12. Dependency and scope record
+
+Input: one arbitrary model of unary EA with its original bounded induction.
+Proof order: elementary ordered arithmetic and unary E identities; bounded
+division; bounded digits; append lemma; fixed-bound trace existence;
+cross-radix digit agreement and code uniqueness; Pow graph and equations;
+term bounds/graphs; bounded formula translation; exact induction consumer.
+Every arithmetic induction formula used above is displayed or quantifier-free.
+All coding witnesses are bounded before the main trace induction begins.
+The forward EFA1 binary-power expansion now has a complete conventional
+construction. It does NOT establish the optional closed raw Pow candidate,
+the reverse elementary-function expansion, a Lean kernel theorem, or the
+remaining Boolean quotient/compiler/truth/runtime obligations.
+
+Finite indexing regression only: a,n=0..8 gives 81 trace constructions,
+324 append steps and 81 comparisons with the n+1 trace's different radix.
+All pass. This checks indices and zero cases, not truth in nonstandard
+models. The all-model justification is the bounded-induction proof above.
