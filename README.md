@@ -6,7 +6,7 @@ This private repository archives the machines studied in this project, reproduci
 |---|---:|---|
 | [NF173](upstream/wlad-svennik/notes/nf-bb173/README.md) | 173 | Portable implementation certificates and written NF calibration. No new end-to-end Lean theorem claimed. |
 | [NF+AxCount182](upstream/wlad-svennik/notes/nf-axcount-bb182/README.md) | 182 | Portable implementation certificates; full Rosser AxCount calibration includes written arguments. |
-| [PA184](machines/pa184/README.md) | 184 | Exact table independently reconstructed; finite contracts and startup checked. Protocol A manuscript is conditional on inherited PA196 proof-translation and macro-contract inputs. |
+| [PA184](machines/pa184/README.md) | 184 | Protocol A paper proof: PRA proves ordinary Con(PA) iff blank-tape nonhalting. Exact implementation and proof encodings checked; see version 3.0 and its review scope. |
 | [ZF192](machines/zf192/README.md) | 192 | Pinned upstream table, program and paper; structural checks reproduced here. No new end-to-end verification claimed by this import. |
 | [NF+CS197](upstream/wlad-svennik/notes/nf-cs-bb197/README.md) | 197 | Portable physical evidence; unrestricted Cantorian-to-strongly-Cantorian schema. Calibration uses a specified unpublished NF/NFU manuscript. |
 | [C₀198, two variants](upstream/wlad-svennik/notes/c0-198/README.md) | 198 | Exact C₀ construction with consistency bounds; not identified with NF. |
@@ -14,7 +14,7 @@ This private repository archives the machines studied in this project, reproduci
 
 ## Verification standard
 
-Paper results are being assembled to [Protocol A, edition 2](https://github.com/elliotglazer/protocols/blob/9d4be56ed4955ad66a82db6ed1acdbaf4f4144cb/Protocol_A.md). The [version 1.0 release record](releases/pa184-conditional-v1.0.md) specifies the conditional PA184 result and its tagged TeX/PDF package. No unconditional ordinary-consistency verification is claimed. An inherited unpublished assertion is either proved in the project or stated as a condition.
+Paper results are being assembled to [Protocol A, edition 2](https://github.com/elliotglazer/protocols/blob/9d4be56ed4955ad66a82db6ed1acdbaf4f4144cb/Protocol_A.md). The [version 3.0 release record](releases/pa184-pra-v3.0.md) specifies the PA184 ordinary-consistency result over PRA, its complete TeX/PDF, input bindings, author checks and independent agent review. The [conditional version 1.0](releases/pa184-conditional-v1.0.md) remains historical. Version 3.0 supplies project proofs for its former conditions and the exact arithmetized-predicate comparison. This is a paper result, not a Lean certification.
 
 PRA is acceptable for PA and stronger-theory targets. Q retains its B target. This policy does not automatically lower an existing proof's metatheory. Ordinary syntactic consistency, native-calculus consistency and blank-tape nonhalting are distinct until their connecting arguments are established in the specified base.
 

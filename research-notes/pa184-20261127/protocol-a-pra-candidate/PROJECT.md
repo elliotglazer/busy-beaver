@@ -1,0 +1,11 @@
+# PA184 over primitive recursive arithmetic
+
+**Manuscript 3.0 review candidate, November 27, 2026.** [Complete TeX](pa184-pra.tex) · [Applications, inputs and replay](INVENTORY.md) · [Findings and review](FINDINGS.md).
+
+The target is **PRA ⊢ ¬H_M ↔ Con(PA)**. The machine is the printed two-symbol table on a two-way infinite tape, initially zero everywhere, in state 0 at cell 0. States 0–183 are working states with two prescribed transitions each, and 184 is the terminal label. All 184 working states are reachable in the control graph. The size bound concerns that literal table. The finite-history definition H_M includes histories of nonstandard length when interpreted internally.
+
+The searched theory is Foundation Peano: full classical first-order PA in its language with zero, one, addition, multiplication, equality and strict order, with induction including arbitrary parameters. Con(PA) is the negation of the **original** standardProvability predicate at the quoted falsum. Appendix D matches the actual arithmetic formula to the numerical ten-tag proof checker, and Appendix E processes its actual induction witnesses and sequent ends. Ordinary PA also proves the result since the PR definitions and quantifier-free inductions are available in PA. The metatheory used for the stated theorem is classical first-order PRA with a symbol and defining equations for every primitive recursive function, and quantifier-free induction.
+
+All quantitative output and the mathematical argument appear in the complete TeX. The author review covers the integrated source SHA-256 `5aa0be05f9825833f1fded938a3038e9be59c3ca9ac205de4a5cf9214d6db960`. The canonical table SHA-256 is `8dde96bc9027696f2cbad65bdc39ac8212951c1e22ea555603c8afbd8067b197`. The paper proves the material used from the unpublished construction sources within the project. No mathematical consistency or soundness premise is imposed on the equivalence.
+
+The private release destination is [elliotglazer/busy-beaver](https://github.com/elliotglazer/busy-beaver). The release coordinator binds the approved TeX, final rendered PDF, records and checkers to a tagged commit. This candidate record precedes those release operations. It preserves the earlier 1.0 conditional PA release and the 2.0 PA-only candidate.

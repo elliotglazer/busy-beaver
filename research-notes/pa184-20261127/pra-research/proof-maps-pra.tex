@@ -1,0 +1,446 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\newcommand{\PRA}{\mathrm{PRA}}
+\newcommand{\PA}{\mathrm{PA}}
+\newcommand{\file}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\fq}{\operatorname{FOK}}
+\newcommand{\nq}{\operatorname{NOK}}
+\title{Primitive-recursive proof translations at the two ordinary PA endpoints}
+\author{PA184 project}\date{November 27, 2026 \quad Research supplement}
+\begin{document}\maketitle
+We work in classical first-order primitive recursive arithmetic (PRA)
+with quantifier-free induction. The formation and proof tests are those
+in the PA184 2.0 manuscript with source digest
+\texttt{\scriptsize 566137f9c6535146244c8853d4fea15a98493af7c26cfc8690c6f1dc7327811b}.
+The ordinary checker $\fq$ accepts a Foundation proof of its singleton
+falsum. The line checker $\nq$ accepts a native line derivation ending
+in 1. The companion \file{foundation-graph-pra.tex} identifies the
+literal arithmetical Foundation formula with $\exists d\,\fq(d)$ in PRA.
+We verify the forward and reverse proof maps using bounded products
+of syntactic conditions. Section numbers below refer to the 2.0
+candidate unless qualified.
+
+\section{Checking finite proof construction}
+Every proof record stores its conclusion and the indices of its inputs.
+A proof segment carries the start and end indices in the accumulating
+list, the first unavailable name, its input/output formula trees, and
+any eigenname, schema arguments or graph outputs needed at that step.
+At a concatenation, add the starting offset to inner references, and
+leave external premise indices in their existing namespace. For a
+sequent proof tree one may store a postorder list and store the actual
+Foundation tree code at each position, so the parent contains the
+already computed child \emph{codes}. The list is construction data;
+the final returned Foundation proof is its last tree code.
+
+Write $C(j)$ for the product of the following Boolean checks on every
+processed position $i<j$: the record has the required conclusion and
+parameters, all its children have smaller indices, its premises'
+conclusions are the requested operands, and every line of its appended
+segment passes the designated local syntax test. For a Foundation
+record its displayed end mask and child ends must be the literal
+unions, shifts and substitutions of Section 8 and its derived code
+must have the local flag of the ten-tag test. All these checks are
+bounded scans of the actual finite data. The existence of a construction
+as a PR function is established by the loop bounds below. Each local
+rule calculation proves that $C(j)=1$ implies $C(j+1)=1$. The
+induction formula is $C(j)=1$, with the input data and the computed
+whole trace as parameters. One never inducts on the assertion that
+there exists a proof for every possible environment.
+
+For clarity about a fixed proof template, use an ordinary named-variable
+proof tree with formula holes, term holes, and a list of free parameters
+allowed in each hole. Fill holes by simultaneous capture-avoiding
+substitution. Before filling, rename local eigenvariables and bound
+variables away from all supplied free parameters and operands. For a
+hole binding a designated variable, replace just that formal argument
+by the corresponding protected bound or free term; distinguish it from
+parameters by the recorded slots. At every copied line compute the
+substituted constructor and its input and output formulas. Variable
+and hole leaves have the prescribed environment, connectives copy their
+children and binders extend the environment at slot zero. The bounded
+product over processed occurrences asserts that each copied formula is
+the indicated substitution at that occurrence and that its unbound-name
+mask is contained in the image of the recorded free names plus the
+actual parameter masks. This proves, in particular, both the literal
+formula equality needed by MP and preservation of fresh eigenvariables.
+Term substitution across a binder lifts the former slots, and copies the
+reserved new slot. At depth $h$ an outer bound index $i$ becomes
+$h+i$, whereas a local index $<h$ is unchanged. Checking this at
+variable leaves and reconstructing each enclosing constructor proves
+the required commutation identities by the same postorder product.
+
+A fixed first-order derivation with a schematic predicate is used only
+in calculi where substitution at that predicate is licensed.
+A separation or arithmetic-induction line supplies the new matrix
+and parameters as its own schema witnesses. An identity-congruence
+line on a predicate hole expands to the congruence proof on its
+actual formula, one constructor at a time, using fresh names under
+binders. If an object-theoretic argument needs invariance under a
+definable equivalence, retain invariance as an explicit premise until
+the corresponding structural proof for the actual formula has been
+inserted. Thus a generic induction property on the finite orders
+does not presume that every subset of presentations is invariant
+under isomorphism. The guarded \emph{numerical} native axioms are
+handled separately below; arbitrary naive substitution into a numeric
+proof is unnecessary.
+
+For a fixed logical or arithmetic derivation without holes, the local
+checks on its particular numerical codes are true closed PR equations
+and have PRA proofs by evaluation. For the finitely many fixed proof
+trees described in Sections 3 and 6 (arithmetic recurrences, total
+finite-order operations and the 26 finite axioms), one may use their
+finite ordinary first-order deductions by exactly this convention.
+This invokes the project arguments for the existence of those fixed
+deductions. The assertions about an arbitrary induction matrix or an
+unbounded proof are instead proved by the structural constructions
+below. At no step does PRA prove the arithmetical or set-theoretic
+truth of the object theory's induction instances.
+
+\section{Native operations and first-order deductions}
+Use fully bracketed source syntax for the prover front end, even when
+its numerical realization is zero. At a code constructor check its
+actual formula value and the rule under which it is appended.
+Proof concatenation preserves the native checker by the index-offset
+rule. In the table of 57 schemata, replace a formal implication
+expression by its numerical code. Every subtree has numerical value
+at most its parent, including $I(0,0)=0$. For a bound justified
+by $u\subseteq c$, $c\le d$, $d\subseteq a$ in the syntactic table
+use transitivity of at most on these computed numbers; here
+$\subseteq$ denotes occurrence as a subtree. For each of the 57
+fixed records the numerical proof is then the indicated permitted
+$\rho$ line or two instantiated parent proofs and the checked MP.
+This is a finite unrolling, proving numerical validity for all
+allowed inputs by quantifier-free arithmetic. Rows 13, 16 and 57
+give the unguarded K, Peirce and S schemata in Section 7.
+
+For a propositional deduction with an assumption $A$, append
+$A\to A$ at its assumption line, weakening at an independent
+line, and the instantiated S derivation at each MP. The prefix
+invariant says that the output concludes $A\to B_i$ at the
+position assigned to input line $i$. A truth-table proof branches
+on finitely many schematic atoms, retaining them as opaque codes.
+At each valuation record the sign of each constituent from its
+Boolean value at that valuation. A positive implication is proved
+from a negative antecedent or positive consequent; a negative
+implication from positive antecedent and negative consequent.
+The signed atoms are their supplied assumptions. Explosion and
+double negation have the fixed derivations in Section 7. Cut away
+the two choices at each atom using the classical case template.
+Induct on the postorder record list of valuation subtrees, of size
+at most $2^{r+1}$ for $r$ schematic atoms, times the supplied
+formula length and the fixed local rule expansions. The invariant
+uses only the PR truth table of the propositional \emph{skeleton}
+at a given valuation, regardless of the internal complexity of the
+substituted objects.
+
+For a first-order native realization record for every occurrence its free
+labels, reserved bound labels, code, and both child codes before any
+numerical collapse. Take a fresh name as one greater than the maximum
+of the finitely many forbidden numbers, including 0. Lifting and
+distributing guarded equivalences through a universal append the head-6
+instance and two MP steps, for the displayed operands in Section 7;
+generalization appends its tagged line. The vacuity recursion records
+a proof of $P\to U_rP$ where the freshness test holds; the label-zero
+falsum case uses explosion, with no freshness at the atom required.
+Atom position replacement records the applicable orientation and the
+special coincidences $a=b$ or $d=a$. For the reverse rewrite with
+$a\ne b$, the negative code $c$ exceeds all labels in the selected
+atom; if $c=b$ use the enlarged double negation before opening the
+gate. Check the two unequal-label comparisons at the newly emitted
+gate row. The branch $d=a$ uses the two diagonal rewrites given in
+Section 7. These tests on codes and equalities cover every tuple.
+
+For comparing two realizations of a formula with different free-name
+assignments, process the strict subformula positions and record both
+directions under the list of primitive oriented assumptions. At an
+atom use the position-wise comparisons just proved. At implication
+use its two child equivalences. For different binder labels append
+the body segment for the two extended environments with the additional
+oriented equality, then use head 5, vacuity and head 6 in the order
+of Section 7. If the original binder pools intersect, use a third
+pool first for the comparisons with identical free assignments;
+each disjoint-pool comparison invokes only strict subformulas.
+For a raw mixed occurrence first normalize its strict children
+and lift their equivalences, then invoke this disjoint-pool procedure
+on the normalized body. Hence the additional comparison calls do
+not recurse at the same mode and rank. A depth $n$ source tree incurs
+at most $c^{n+1}$ visits to its original subtrees in each such
+fixed comparison mode for one fixed constant $c$ (two directions and
+at most two fresh copies per occurrence); performing this at each
+normalized subexpression gives a further factor bounded by the
+original occurrence count, times the sizes of their computed operands.
+Equivalently these are consecutive PR passes on the original tree
+and the generated fresh copies. During each pass check the actual
+free and bound masks and the guards of each instantiated numeric
+line. Weakening a context or joining two derivable equivalences is
+the fixed propositional routine above.
+
+In the identity interpretation substitute neighborhood equality,
+whose two universally quantified clauses give the two positional
+membership congruences. At an arbitrary formula rebuild its
+congruence proof from its immediate children, with the common fresh
+binder chosen before either child is processed. The equality reflexivity,
+symmetry and transitivity proofs are fixed. A separation application
+records the padded property code $c$, the prior exclusion bound $L$
+and its equivalence proof. Pairs of negations increase its code, so
+$L+1$ pairs suffice; carry the code and a derivation of the equivalence
+at each increment. Check $c>a,b,0$ and its absence from the property
+and fixed binder/name pools. Then the actual $F(a,b,c)$ is available;
+dissect it as in Section 7. The added point in adjunction uses a
+separate free name and is later instantiated at the desired point.
+When parameters coincide this final instantiation uses the already
+checked fresh-pool comparisons. These give the local output-validity
+implications for the ordinary first-order rules, equality, empty
+set, adjunction and arbitrary separation in the intermediate theory.
+All invariants asserted by the metatheory are about numerically
+checked proof lines and syntactic conclusions.
+
+\section{From a Foundation refutation}
+Let $\fq(d)=1$. Unfold its recursive children on binary paths of
+length at most $d$; each actual edge descends in its code. Mark
+absent positions inactive. Fewer than $2^{d+1}$ positions suffice.
+Start with the empty vector of names and one default positive name.
+Process the paths in increasing depth, storing their actual
+environments; for a universal child prepend its fresh eigenname,
+for a shift child drop a front entry (leaving the default fixed),
+and otherwise copy the environment. Formula terms have a separate
+nearest-first vector of bound slots. In particular the same node code
+at two different paths may be translated with different name vectors.
+
+The records for translating a term at its two vectors contain its
+output graph formula and ordinary intermediate derivations of
+domain totality, uniqueness modulo the interpreted equality and
+congruence on equivalent inputs. Variable and constant leaves
+use their images and the fixed totality proofs; a function joins the
+child witnesses and then the fixed sum/product totality and congruence
+proofs in the finite-order interpretation. Atomic relations choose
+the computed witnesses and respect those congruences. The Boolean
+and quantified cases rebuild the requested formula and its congruence
+from their child records, extending the actual name vector under a
+binder. This supplies the formula-invariance premise when instantiating
+the finite-order induction proof. The other auxiliary outputs needed
+on source proof nodes are the proofs of commutation with NNF negation,
+free shift, opening and indicated substitution. At a variable the tests
+are the literal lookup equations, in particular lookup of $i+1$ in
+$z::e$ is lookup of $i$ in $e$ including its default. At a binder
+the changed vector is the protected zero followed by the lifted old
+terms, so a former slot $i$ becomes $i+1$. At a function/atom use
+the stored graph totalities and congruences. This yields an ordinary
+intermediate proof of equivalence under the recorded domain guards
+at every processed syntax position. Independent renamings use the
+same protected-slot calculation or common fresh names.
+
+The available proof for a finite-order induction instance is uniform
+in the actual translated matrix $P$. To see exactly how the schema
+is used, give the finite-order least-counterexample proof of Section 6
+a predicate hole for $P$ with one formal position and free parameters.
+Include as premise invariance under isomorphism of domain objects,
+and the base and successor hypotheses. The separated bad subset uses
+the formula at the relevant initial segment; replace the occurrence
+of the hole by the actual matrix with that formal position instantiated.
+Use the stored congruence whenever an initial segment is replaced by
+an equivalent presentation. The least-element/last-predecessor cases
+then form a fixed first-order deduction with that separation instance.
+The conclusion is the guarded universal statement for $P$.
+Predicate parameters stay free and all other local names are allocated
+above them before substitution. This proves the validity of the
+schema supplier in the intermediate \emph{syntactic} test.
+
+Now process the actual source proof paths in postorder. At position
+$(u,e)$ require that the constructed intermediate deduction ends in
+$\delta(e)\to C_e(s_u)$, where $\delta$ includes the default domain
+hypothesis, and $C_e$ is the ascending-bit-order disjunction of its
+sequent. The children refer to the already recorded environments.
+Here are the local validity calculations. For axL use negation
+commutation and excluded middle at the two occupied bits; for verum
+introduce its true disjunct. At conjunction use the two child
+disjunctions to obtain the two conjuncts under failure of the
+parent context, and discharge that failure; at disjunction combine
+the child cases. For weakening map each occupied child disjunct to
+the equal indexed parent disjunct. For cut, the extra two disjuncts
+are complementary by the negation construction. The propositional
+routines also account for duplicate members of the HFS unions.
+At a universal, with the recorded fresh $z$ and child environment
+$z::e$, shift/open commutation gives the parent context and the
+translated body at $z$ from the child context. Use its domain
+hypothesis, discharge it, and generalize $z$ outside $\delta(e)$.
+For an existential take the graph witness for the supplied term,
+use substitution commutation and introduce the guarded existential.
+In a shift node the child uses the tail of $e$; the guard and the
+shifted context equalities use the literal lookup equation including
+the exhausted-vector case. Each clause produces the required guarded
+parent conclusion from the supplied children using local rule steps.
+
+For the axiom tag search the finite axiom list or the supplied
+$m,b\le p,\ k\le h$ from the ordinary test, where
+$h=\mathrm{subst}(\mathrm{fvarVec}(m),b)$. In the latter case
+mark on the actual syntax tree of $b$ any free leaf. Equality of the
+free shift and $b$ excludes every marked leaf, since its shifted index
+would be one larger, and constructors are injective. Choose $m$ fresh
+named slots and an additional fresh default. The leaf substitution
+calculation identifies the open $b$ with $h$ in that environment,
+including any vacuous positions allowed by $\mathrm{bv}(b)=m$.
+Translate $k$ at depth one; the zero substitution and protected
+successor substitution inside the step are the two literal terms
+in $\mathrm{indBodyVal}(k)$. Their translation uses the fixed
+$x+1=Sx$ proof. The preceding induction supplier for this $k$
+therefore gives the body. Close slots $0,\ldots,m-1$ in that order
+with guards. After $j$ steps the conclusion is the $j$-fold
+relativized closure of the same body and the remaining hypotheses
+are exactly the unused domain assumptions, modulo propositional
+weakening. Check $0\le j\le m$ and the corresponding syntactic
+equations on the actual list. If necessary eliminate the isolated
+default guard by the fixed inhabitedness proof. The case $m=0$
+has an empty closing loop. At a finite axiom choose its fixed
+interpretation proof, with the same parameter convention. Thus
+the source postorder product is preserved for all ten tags.
+
+At the root $s=\{\bot\}$ use the inhabitedness proof once to remove
+the one default domain hypothesis. Apply the first-order compiler of
+the preceding section to the resulting intermediate proof. Its
+input proof syntax may have arbitrarily many lines, but postorder
+processing uses its actual finite length and the same numerical
+invariant; temporary hypotheses are kept as antecedents. The final
+formula is native code 1. Return its line list as $G_P(d)$.
+This proves $\fq(d)=1\ \to\ \nq(G_P(d))=1$ in PRA. On a rejected
+input one can return the empty list, making the map total.
+
+\section{From a native proof}
+Let $\nq(w)=1$. The ordinary translation of each native formula uses
+the graph of binary membership with bit index first, native equality
+as ordinary identity, native zero as closed truth, implication and
+the indicated named universal. Decode positive compound codes down to
+strictly smaller operands; if a raw formation $I(0,0)$ has collapsed,
+use the fixed proof identifying truth with truth implying truth at
+that occurrence. The Boolean invariant also tracks the maximum names
+of the decoded syntax: they are below the positive root code, and code
+zero has no names. Thus a positive property code used as its own
+variable label is absent from the property. The fixed ordinary PA
+proofs of bit bounds, singletons, diagonal falsity, quotient/remainder
+and doubling, and the six native head proofs are those in Sections 3
+and 9. Repeated binders use nearest matches. The equal-label branch
+for the interchange head is the identity. For the gate use two
+ordinary proof schemata depending on the numerical equality of $a,b$.
+If distinct, use the bounded bit comprehension for
+$(z=x_b\lor\operatorname{Bit}(z,x_a))\land P(z)$. Its single set
+witness satisfies both gate clauses. If $a=b$, the rebound antecedent
+is a diagonal bit, so the alternatives are $2^{x_a}$ and zero according
+to $P(x_a)$. This is a syntactically constructed ordinary case split;
+PRA does not decide the truth of $P(x_a)$. Both cases have the
+absence checks for generalization at the actual guarded label.
+For the restricted propositional head the fixed truth-table proof
+works under every legal numerical specialization. At gen and MP
+use the already recorded proof of the premise under the required
+ordinary name environment.
+
+To verify that these ordinary deductions yield genuine numerical
+Foundation trees, use the emitter in Section 9. Its local checks on
+the output tuple are as follows. A propositional valuation leaf
+puts a signed atom and its complement into the permitted context
+(rule 0), or the verum constant into the context (rule 1).
+Conjunction and disjunction use precisely the inserted-child masks
+of rules 2 and 3; at a signed negative occurrence NNF negation
+gives the corresponding positive case on the dual connective.
+Deleting a valuation assumption uses the two child contexts of
+cut, rule 8. Weakening uses inclusion, rule 6. For a universal
+introduction map its eigenname to free index zero in the premise
+and increment every unrelated free index. Substitution under each
+binder verifies the literal identity of the child principal with
+$\mathrm{free}(p)$, and every old context member is its parent's
+free shift. Weakening may add the shifted principal to retain it.
+Those equations give rule 4. For universal instantiation the premise
+of the dual existential rule at $t$ contains both the target
+$p[t]$ and its literal complement $\bar p[t]=\overline{p[t]}$.
+This equality follows at each NNF constructor from the same
+protected-slot substitution, so rule 0 and rule 5 apply. The target
+implication is encoded by NNF disjunction. MP uses the two cuts
+in Section 9. Keep proofs at their actual environments by duplicating
+a shared premise along different paths if needed. At a finite PA
+axiom the enumerated quoted numeral passes the finite test.
+
+For each actual object-theory induction introduced, encode its
+matrix $k$ with one exposed bound slot. Set $h=\mathrm{indBodyVal}(k)$,
+$m$ to zero if no free leaf occurs in $h$ and otherwise to one plus
+its largest free index. The term/formula record for a position at
+local depth $j$ includes that depth, the maximum of the exposed
+free leaves (and empty flag), the closed syntax $b'$ under this
+position, and the equality-on-reopening test. A free leaf of index
+$i$ closes to bound $j+i$; an old local index below $j$ stays put.
+The one-step lifting under a binder proves the equality on reopening
+for its body, while both children of a connective copy their results.
+Thus after processing the tree, $b$ is shift-fixed,
+$\mathrm{bv}(b)=m$ and reopening by $\mathrm{fvarVec}(m)$ yields
+$h$ exactly. For $m>0$ a free index $m-1$ is attained, for $m=0$
+there is none. All original bound occurrences of $h$ were locally
+bound by its displayed induction body. In $p=\mathrm{qqAlls}(b,m)$
+one has $b\le p,\ m\le p$ since each wrapper raises the code,
+and $k\le h$ since an occurrence of $\forall k$ is a constituent.
+Hence $(m,b,k)$ is a legal witness for rule 9 in the \emph{actual}
+finite Boolean checker. To specialize its newly closed formula
+use the terms for slots $m-1$ down to 0, verifying at each step the
+literal protected-slot substitution; unused parameter slots cause
+no exception. This supplies the ordinary arithmetic induction nodes
+even when their matrices contain the arbitrary decoded native property.
+
+At each finished output position check $\fq$'s local ten-tag flag on
+its particular tree code, with its corresponding sequent (the
+singleton-falsum endpoint test is imposed only at the root).
+The local calculations above, and in particular the bounded
+induction-matrix witness, show that the flag is set whenever the
+requested premise flags were set. The postorder product gives the
+result for the entire supplied derivation. Its last ordinary
+conclusion for native code 1 is $\operatorname{Bit}(x_0,x_0)$.
+Use its fixed ordinary negation and cut with both proofs weakened
+to the context $\{\mathrm{qqFalsum}\}$; duplicates are discarded
+by actual HFS union. The result $G_O(w)$ has exactly this end
+mask and a valid flag. This proves
+$\nq(w)=1\to\fq(G_O(w))=1$ in PRA. Define the output as zero on
+invalid input.
+
+\section{Bounds and composition}
+The syntax and proof traversals above are bounded by the size of
+their supplied trees/lists or by $2^{d+1}$ on binary unfoldings.
+Finite truth-table proofs have their separate valuation-tree bound.
+For term graphs, scope calculation, free-parameter closure, proofs
+of congruence and syntax commutation, each recursive call processes
+a strict subtree. Where guard normalization is used, the normalized
+copies are passed to an already defined comparison mode. Where
+first-order templates generate ordinary or native subproofs the
+lower-level syntax and inference routines are fixed beforehand. The
+outer derivation traversal concatenates these outputs; it does not
+call itself on newly generated deductions. The lower-level compilation
+of the intermediate proof starts only after that proof has been built.
+Each local PR routine for a fixed mode has the monotone majorant
+described in the graph supplement. Iterating this fixed majorant
+on the finite bound on traversals, updating the actual accumulated
+proof list, yields a PR bound on all intermediate values even when
+successive encodings grow by repeated exponentiation. A finite
+composition of these bounds covers both complete maps.
+All products of position and local-line checks have PR bounds.
+The two universal implications proved above are quantifier-free
+after the PR predicates and maps are named.
+
+By the graph supplement, the first implication takes an actual
+ordinary refutation to a native one. The second implication produces
+a witness of that same ordinary formula. Appendix C of the candidate
+gives PRA witness maps between the native proof and a literal machine
+halt. Consequently the proposed strengthened comparison is
+\[
+  \PRA\vdash \neg H_M\ \longleftrightarrow\ \Con(\PA).
+\]
+Here the formula on the right uses the original Foundation provability
+predicate for full Peano arithmetic. The unrestricted inductions
+used in the simulated PA and set-theoretic derivations are encoded
+proof lines. The inductions in the metatheoretic verification are
+the bounded Boolean invariants described above.
+
+\section*{Review scope}
+This is a linked research argument for a stronger base, awaiting
+independent examination of the ordinary formula comparison,
+the compiler invariants and their use of the 2.0 candidate. It
+does not change the statement or release status of earlier versions.
+\end{document}

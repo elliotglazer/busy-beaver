@@ -1,0 +1,379 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\newcommand{\PRA}{\mathrm{PRA}}
+\newcommand{\file}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\ok}{\operatorname{FOK}}
+\title{Reading Foundation's ordinary proof predicate in primitive recursive arithmetic}
+\author{PA184 project}\date{November 27, 2026 \quad Research supplement}
+\begin{document}\maketitle
+Let $O$ be the positive provability formula whose negation is Foundation
+Peano's ordinary consistency sentence. Source paths below are relative
+to \file{PA196/vendor/Foundation/Foundation/FirstOrder} at BusyBeaver
+revision \texttt{88c1fdbbddb1f9759d9a12a6345acfecfbcdcbfc}. We prove
+\[
+ \PRA\vdash O\longleftrightarrow\exists d\,(\ok(d)=1).
+\]
+Here $\ok$ is the ten-tag structural proof predicate in Sections 8--9
+of the PA184 2.0 candidate with the exact finite and induction-axiom
+tests there. The two proof compilers require separate correctness
+arguments. PRA is classical first-order arithmetic with symbols for
+all primitive-recursive (PR) functions and quantifier-free induction.
+
+\section{Induction convention}
+Use products of Boolean tests for bounded universals, capped sums for
+bounded existentials, and the first matching index for their witnesses.
+The prefix-product equations and scanning to the first counterexample
+prove equivalence with the displayed bounded formulas using
+quantifier-free induction. All bounds in an invariant are functions
+of the inputs, supplied witnesses and induction index. When child
+arguments change, we use the specified bounded mask or a finite
+precomputed record list; the induction formula never quantifies
+over every possible parameter.
+
+After proving $G(y,\bar x)\leftrightarrow y=g(\bar x)$ for a fixed
+functional graph, reduce its existential-output occurrence to the term
+$g(\bar x)$, and likewise reduce $\forall y(G(y,\bar x)\to B(y))$
+to $B(g(\bar x))$. These are instances of ordinary predicate logic.
+First reduce the matrix pointwise, then use its numerical characteristic
+function under a bounded quantifier. This permits the positive and
+dual graph formulas below without induction on quantified formulas.
+
+\section{Foundation's bounded bit formula}
+The occurrence $i\in a$ uses \file{Arithmetic/Exponential/Bit.lean},
+namely $\exists z\le a\,(\mathrm{expDef}(z,i)\land
+\mathrm{lenbitDef}(z,a))$. We identify it with the parity of
+$\lfloor a/2^i\rfloor$ by a calculation in PRA.
+Quotient and remainder for a positive divisor $b$ are PR by bounded
+search. Their existence and uniqueness follow from
+$a=bq+r,\ r<b$, increment/reset induction on $a$, and uniqueness by
+the inequalities. The square root is the greatest $s\le a$ with
+$s^2\le a$. These are the bounded graph tests for division, remainder
+and square root used in the source. Write $E(0)=1,\ E(i+1)=2E(i)$.
+Induction gives $E(i+j)=E(i)E(j)$, $i<E(i)$ and strict increase.
+Define the computational bit at $i$ by parity of $\lfloor a/E(i)\rfloor$.
+Its first $i$ weighted bits sum to $a\bmod E(i)$ by the quotient
+recurrence, so a set of bit positions determines its integer.
+
+The bounded \file{pow2Def} says $a>0$ and every divisor of $a$ greater
+than one is even. Write $a=E(e)b$ by taking the greatest $e\le a$
+with $E(e)\mid a$. Then $b$ is odd; the displayed test forces $b=1$.
+Conversely an odd divisor $d$ of $2^e$ is one: for $d q=2^e$ with
+$e>0$ the quotient is even, so $d(q/2)=2^{e-1}$. Iterating this
+equation at most $e$ times proves the assertion. Therefore the
+predicate singles out exactly the powers of two.
+The literal \file{lenbitDef} at a positive weight $u$ is parity of
+the quotient at $u$.
+
+Put $u_j=E(E(j))$, so $u_0=2,\ u_1=4$ and $u_{j+1}=u_j^2$.
+The bounded \file{sppow2Def} on $m$ sets the digit at weight 1 to
+zero and the digit at weight 2 to one. At each power-of-two weight
+$u>2$ up to $m$ it requires that the digit is set precisely if $u$
+is a square and the digit at $\sqrt u$ is set. For $u=E(e)$ its
+square condition is equivalent to even $e$, as separating powers
+of two from the root gives odd part one. The digit at exponent $e>1$
+therefore equals the conjunction of evenness of $e$ and the digit
+at $e/2$. Induction on a prefix of exponents, comparing every digit
+with weight at most $m$, gives one exactly at exponents which are
+powers of two. Thus \file{ppow2Def} singles out the $u_j$: for its
+existential witness at $u_j$ use $m=\sum_{h=0}^j u_h<2u_j$.
+The summands have distinct exponents and this mask has exactly the
+required digits. Conversely any tested last digit is at a weight
+$\le m$ so the preceding prefix computation applies.
+
+Write $e(u,Z)=\lfloor Z/u\rfloor\bmod u$. In
+\file{Arithmetic/Exponential/Exp.lean}, besides $(x,y)=(0,1)$,
+\file{exponentialDef} tests $X,Y\le y^4$, $e(4,X)=1,\ e(4,Y)=2$,
+and, at each $u_j\le y$ with $j\ge1$,
+\[
+ (e(u_j^2,X),e(u_j^2,Y))
+  =(2e(u_j,X)+b,\;2^b e(u_j,Y)^2)
+           \quad\text{for some } b\in\{0,1\}.
+\]
+One $u_j\le y^2$ with $j\ge1$ must have digits $x,y$. The inner
+witnesses in the formula are the indicated extractions, bounded by
+the respective integers. Every earlier $u_h$, $1\le h<j$, is at most
+$y$ since $u_h^2\le u_j\le y^2$. Induction to that last $j$ gives
+$e(u_h,Y)=E(e(u_h,X))$, hence $y=E(x)$.
+
+Conversely take $x>0$, let $k$ be its binary length and $a_j$ the
+integer formed by its leading $j$ digits ($1\le j\le k$).
+Then $a_1=1$, $a_j<E(j)$ and $a_{j+1}=2a_j+b_j$ at each next bit.
+Set
+\[
+ X=\sum_{j=1}^k a_j u_j,\qquad Y=\sum_{j=1}^k E(a_j)u_j.
+\]
+Each digit is below $u_j$. The sum at lower positions is below
+$u_j$: a prefix below $u_h$ followed by a digit below $u_h$ at
+weight $u_h$ is below $u_h^2=u_{h+1}$. All higher terms are
+divisible by $u_j^2$. Thus $e$ reads exactly those digits. For
+$y=E(x)$ the bounds $E(k-1)\le x<E(k)$ give
+$u_{k-1}\le y<u_k\le y^2$. Every tested step occurs, the last
+digits match and $X,Y<u_k^2\le y^4$. The remaining exponent zero
+uses the separate $(0,1)$ clause. This proves the literal bounded
+exponential test. Reversing arguments as in \file{expDef} and using
+\file{lenbitDef} now gives the claimed bit formula, including the
+case $E(i)>a$ in which the bit is zero.
+
+\section{Sequences and rounds}
+Set $B(x,y)=y^2+x$ for $x<y$, and $B(x,y)=x^2+x+y$ otherwise.
+Use its square-root/remainder projections from Section 8 of the
+candidate. Both coordinates are bounded by the paired argument.
+The bounded \file{insertDef}, \file{bitSubsetDef}, \file{domainDef},
+\file{underDef} and \file{isMappingDef} test adjoining one bit,
+mask inclusion, the first-coordinate mask of a pair set, the initial
+mask $2^l-1$, and functionality of a pair set. Substitute the bit
+calculation above, scan the occupied exponents $a<s$, and compare
+each test on individual bits. The domain mask is at most $2s$,
+since $B(i,y)\ge i$ and each occupied exponent is below the mask.
+Equal bits below the larger integer plus one imply equal masks.
+
+In \file{Arithmetic/HFS/Seq.lean}, \file{seqDef} tests functionality
+and the existence of $l,d\le2s$ with domain $d=2^l-1$. Thus an
+accepted mask has one pair at each index of its initial interval and
+none outside it; \file{lhDef} gives that length and zero for a failed
+sequence test. For a PR recurrence with already verified zero and
+step graphs, construct the mask through $n$ by successively adjoining
+$2^{B(i,g(i))}$ at indices $i=0,\ldots,n$. Index freshness keeps
+all earlier outputs. The literal \file{Arithmetic/HFS/PRF.lean}
+\file{cseqDef} requires the zero entry and a next-step entry at every
+nonlast index. The bounds $i<2s,\ z<s,\ u<s$ suffice because any
+member exponent and its coordinates are below the nonempty mask.
+Conversely for a supplied accepted $s$ use the induction invariant
+\[
+ \prod_{i<\min(j,\ell(s))}
+ [\operatorname{lookup}(s,i)=g(i)]=1.
+\]
+The reduced step equation establishes the next factor. Therefore
+\file{resultDef}, which additionally requires the desired pair,
+is equivalent to equality with the PR value on any input.
+
+For a fixed Boolean step whose positive and dual formulas have already
+been verified, define $L_0=0$ and
+\[
+ L_{s+1}=\sum_{x=0}^{s}2^x[{\rm Step}(x,L_s,\bar p)].
+\]
+The two implications of \file{Arithmetic/HFS/Fixpoint.lean},
+\file{succDef}, are tested at $x<u+s+1$, for proposed new mask $u$.
+This includes every bit of $u$ and every desired $x\le s$. They use
+the sigma and pi cores respectively, which reduce to the same Boolean
+step. The bit identity gives uniqueness of the new mask. Applying
+the preceding CSeq construction gives \file{limSeqDef} its actual
+value $L_s$. The unbounded positive \file{fixpointDef} tests existence
+of $s$ with $x\in L_s$. The two halves of \file{fixpointDefDelta1}
+take the existential or universal graph test at the fixed stage
+$x+1$. These two uses of a fixpoint are distinguished below.
+
+\section{Positive recursion graphs}
+The seed vector is nil $0$ or $\mathrm{cons}(a,v)=1+B(a,v)$.
+Nil has both projections zero. In \file{Arithmetic/HFS/Vec.lean},
+\file{Nth.blueprint} uses the triple $(v,0,\mathrm{head}(v))$ as a
+base and predecessor $(\mathrm{tail}(v),i,x)$ for $(v,i+1,x)$.
+Compute the result by iterating tail $i$ times and then taking head.
+The finite dependency list has $i+1$ positions. In \file{VecRec}
+a pair $(0,y)$ is a base; a cons pair requires the tail-result
+pair and the indicated step on its output. For length, maximum and
+append-one the step takes successor, maximum with the head, or cons
+on the recursively extended tail. These calls descend by the strict
+inequality $\mathrm{tail}(v)<v$ for cons. The nil results are 0,
+0 and the singleton list of the appended value, respectively.
+\file{repeatVec}, a PRF construction, starts at zero and prepends
+the given value at each increment. These give the stated actual
+vector graphs, including lookup on short lists. Here are the two
+directions for the positive fixpoints just used and for those below.
+
+For a fixed recursion construct its dependence list in postorder and
+the numerical result at every position by its stated equations. For
+a position with record code $a$, assign the bound
+$1+\max(a,s_1,\ldots,s_r)$, where the $s_i$ are the already computed
+bounds of its children. With no children use $1+a$. Membership in a
+prior mask is monotone under the displayed steps: old child entries
+remain available; a witness vector for a list of children is still
+admissible as its upper bound \file{repeatVec} of the mask only
+increases (cons is increasing in both coordinates for $B$). Formally
+$L_s\subseteq L_{s+1}$ is a bounded bit product, proved by induction
+and monotonicity using the previous inclusion. At the bound just
+assigned, that position's entry therefore belongs to the mask. Use
+the Boolean conjunction of the assertions for all processed
+positions as a quantifier-free induction invariant. This proves
+the existential stage with an explicit PR witness.
+
+Conversely, at any supplied stage $s$, every record present has the
+output prescribed by the direct computation on its decoded input.
+Induct on $j\le s$ with the product of this assertion over all
+record codes $a\le j$ occurring in $L_j$, with the parameters
+included in the record or fixed for the round as prescribed.
+For $L_{j+1}$ every admitted child is in $L_j$, its output is
+already correct, and the local computed step uniquely determines
+the next output. This induction needs no closure bound on arbitrary
+external parameters. It proves correctness for any supplied positive
+witness. In a result wrapper defaulting to zero on ill-formed input,
+the two conditions involving the recognition sigma and pi halves
+are reduced first. The proof for the valid branch and the specified
+zero output on the failed branch then exhaust the wrapper.
+
+\section{The actual syntax recursions}
+The term/atom grammar is exactly that in Section 8 of the candidate.
+In \file{Bootstrapping/Syntax/Language.lean} the four (arity,index)
+function cases are $(0,0),(0,1),(2,0),(2,1)$, and the two relation
+cases are $(2,0),(2,1)$. Word and vector constructor tests simply
+invert $1+B$ or its nested pairs; the least enclosing code strictly
+exceeds every direct child. To recognize a term run its tag tests:
+for a function check the arity, vector length and all its child terms.
+The \file{FormalizedTerm.blueprint} sigma half tests the $i$th child
+by an existential \file{nthDef} and membership in the prior mask;
+the pi half tests every output of that graph. Lookup totality makes
+these identical. Formula recognition treats its signed atomic
+vectors using the finished term test; constants have no children,
+and the two binary connectives or two binders require respectively
+two or one prior formula entries. These are the exact requirements
+of the formula-recognition blueprint (its auxiliary includes
+the constants). For either recognition and the proof predicate
+below each child $c$ of a code $x$ is strictly smaller than $x$.
+If $Q(x)$ is the direct bottom-up Boolean test, the invariant
+\[
+ \prod_{a<j}\big[\, [a\in L_j]=Q(a)\,\big]=1
+\]
+is preserved: each parent $a\le j$ reads only children below $a$
+and hence below $j$, with the previous bits correct. The fixed-stage
+sigma and pi formulas at $a+1$ both reduce to $Q(a)$. The same
+argument for every child also supplies the term-vector predicate.
+
+The positive \file{Language.TermRec} graph uses $B(t,y)$ as its
+record, and \file{UformulaRec1} uses $(w,p,y)$ including its parameter.
+At a term function node it needs a length-$k$ vector of child
+outputs $y_i$ such that $(v_i,y_i)$ occurs in the earlier mask $C$.
+Each $y_i<C$ since the paired exponent is occupied. Build the
+output vector using cons, giving a vector bounded by
+$\mathrm{repeatVec}(C,k)$ by induction on its length and monotonicity
+of cons. This proves the explicit bounded existential over that vector
+in the source. Conversely its length and all lookup equalities force
+the vector to be the computed one. The formula binder rule uses an
+output vector with the same bound and the chosen changed parameter:
+for bound-index maximum, negation, free shift and substitution its
+size is one. For substitution the new parameter is
+$\mathrm{cons}(\mathrm{bvar}(0),\mathrm{termBShiftVec}
+(\ell(w),w))$ (\file{qVecGraph}). The other three keep the parameter.
+A binary formula requires the specified two triple records. Thus
+the preceding positive-recursion proof applies to the actual pairing
+of records, even when children with changed parameters have a
+\emph{larger} record code than the parent. Their syntactic inputs
+are still strictly smaller. We use the postorder stage bound above,
+not the parent code, for these positive graphs.
+
+For clarity, all needed direct computations are as follows.
+Term BV at a bound variable $i$ is $i+1$, at a free variable zero,
+and at a function the maximum of the argument values. Term shift
+increments free indices; bound shift increments bound indices.
+Substitution returns $w_i$ on a bound leaf, preserves free leaves
+and reconstructs applications. Term-vector results map these
+functions componentwise, taking the invalid-vector default zero.
+Formula BV takes the atomic term maximum, zero at constants, maxima
+at binary nodes and truncated predecessor at binders. Negation swaps
+signs, constants, binary connectives and binders, with no term
+rewriting. Free shift maps term shift on atoms and preserves the
+remaining shapes. Substitution maps term substitution on atoms,
+reconstructs other constructors, and uses the displayed changed
+parameter under a binder. The result graph of each operation on
+an ill-formed whole input returns zero, as specified in its wrapper.
+The semiterm/semiformula tests at depth $n$ require recognition
+and BV at most $n$; their sigma and pi forms are equivalent by BV
+totality. The derived graphs for $\mathrm{free},\mathrm{substs1}$,
+$\mathrm{indBodyVal}$ and $\mathrm{imp}$ are finite compositions
+of these programs and the constructor functions. The sequences
+$\mathrm{fvarVec}(m)$ and $\mathrm{qqAlls}(b,m)$ use the stated
+PR number of repetitions of their fixed constructors. The image
+\file{setShiftGraph} requires both inclusions between a proposed
+mask and the images of all members of the input; scanning and
+inserting those images gives exactly that mask, including duplicates.
+
+Each direct computation just named has a PR trace with its parameters.
+For vectors traverse at most the original vector code plus one
+positions. For term and formula recursions unfold a binary address
+tree to input-code depth plus one. Each valid arithmetic function
+and relation has arity at most two, and a changed binder parameter
+does not increase the remaining input depth. Compute all actually
+visited parameters top down and the results bottom up. The resulting
+trace has at most $2^{p+2}$ positions at this syntax level for
+input $p$; lower-level routines, already known PR, are applied at
+the individual positions. A common PR bound on the values is given
+by iterating a fixed majorant for the local routines for twice
+this number of positions. Such a majorant at $n$ is the maximum
+of $n+1$ and of one plus all outputs on arguments at most $n$.
+No evaluation of a universal PR interpreter is involved. The
+products over processed positions and occupied round entries above
+are thus quantifier-free induction predicates also for calls with
+nonconstant substitution parameters.
+
+\section{The ordinary proof predicate}
+Foundation's \file{Incompleteness/Definability.lean}
+\file{chInd} has the following finite Boolean value. Search
+$m,b\le p$ with $p=\mathrm{qqAlls}(b,m)$, unrestricted formula
+recognition on $b$, shift of $b$ equal to $b$, and $\mathrm{bv}(b)=m$.
+Compute $h=\mathrm{subst}(\mathrm{fvarVec}(m),b)$; search $k\le h$
+with depth-one recognition and $\mathrm{indBodyVal}(k)=h$.
+The extra predicate in the full Peano theory is true. The sigma
+form uses existential intermediate graph outputs, the pi form
+uses universal guarded graph outputs at exactly these positions;
+the graph eliminations give the same finite test. The disjunct
+for \file{PeanoMinus.delta1} is the finite list of equalities with
+the encoded 17 arithmetic and nine equality axioms in the candidate.
+For \file{ofFinite}, any chosen enumeration of the same fixed finite
+set gives equivalently this disjunction by propositional logic over
+the 26 finite constants. The union uses disjunction in both polarities.
+
+Given $d$ define a Boolean number $Q(d)$ by bottom-up recursion through
+$0,\ldots,d$. Test its outer successor and exact tuple, well-formedness
+at depth zero of every member of its end mask $s$, then the applicable
+tag below. Each recursive child must have its flag set. Write
+$s[p]$ for adjoining one bit at $p$. The term in tag 5 has depth zero.
+\[
+\begin{array}{cl}
+0 & p,\operatorname{neg}(p)\in s\\
+1 & \top\in s,\ \text{payload }0\\
+2 & p\land q\in s,\quad s_{d_p}=s[p],\quad s_{d_q}=s[q]\\
+3 & p\lor q\in s,\quad s_e=s[q][p]\\
+4 & \forall p\in s,\quad s_e=\operatorname{setShift}(s)
+                              [\operatorname{free}(p)]\\
+5 & \exists p\in s,\quad t\text{ term},\quad
+                         s_e=s[\operatorname{substs1}(t,p)]\\
+6 & s_e\subseteq s\\
+7 & s=\operatorname{setShift}(s_e)\\
+8 & s_{d_1}=s[p],\quad s_{d_2}=s[\operatorname{neg}(p)]\\
+9 & p\in s,\quad \operatorname{PeanoAxiom}(p).
+\end{array}
+\]
+All component positions are as in Sections 8--9 of the candidate.
+In \file{Bootstrapping/Syntax/Proof/Basic.lean}, \file{blueprint}
+uses existential guarded numerical fields $<d$ for the positive
+formula and the same bounded fields for its dual. The tuple
+constructor is injective and every field is $<d$ because of its
+outer successor. All extra existential graph outputs or universal
+guarded outputs are precisely the functions already proved above.
+Depth-zero member tests use \file{isFormulaSet}. The two blueprints
+therefore give exactly the step displayed, with the children checked
+against the supplied mask $C$. All child codes are strictly below
+$d$ by projection. The fixed-stage invariant for recognition now
+gives $[d\in L_{d+1}]=Q(d)$, hence both halves of \file{derivation}.
+The remaining definitions \file{derivationOf}, \file{proof} and
+\file{provable} respectively require the extracted end field,
+the singleton bit mask $\{p\}$, and an existential proof code.
+Thus putting $\ok(d)=[Q(d)=1\land
+s_d=\{\mathrm{qqFalsum}\}]$ gives precisely $O$ as claimed.
+The formula of \file{Theory.standardProvability} uses this
+\file{provable} formula specialized to the quoted sentence;
+\file{con} negates the specialization at falsum. No assumption about
+consistency enters the calculation and all computations are valid
+at arbitrary internal inputs.
+
+\section*{Source and review}
+Definition paths are under
+\url{https://github.com/jamesyc/BusyBeaver/tree/88c1fdbbddb1f9759d9a12a6345acfecfbcdcbfc/PA196/vendor/Foundation/Foundation/FirstOrder}.
+The argument uses these files to fix the formula, and reproduces
+its numerical interpretation. It is a research supplement awaiting
+independent review. The previously archived PA manuscript has its
+own release scope.
+\end{document}

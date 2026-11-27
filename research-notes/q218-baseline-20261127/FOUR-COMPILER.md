@@ -2,9 +2,10 @@
 
 27 November 2026. The Q reviewer checked the structural arguments below on
 paper. This is a proposed replacement calculus and compiler, not a new
-transition table. Rebinding the finite primitive template library to the new
-codec is still required. No physical state count or blank-search theorem is
-claimed.
+transition table. The finite primitive library now replays over the new codec;
+see L99-REBIND.md and the exact branch bindings below. The full bounded compiler
+and physical search remain open. No physical state count or blank-search
+theorem is claimed.
 
 ## The old call bound cannot simply be reused
 
@@ -181,3 +182,33 @@ This does not license an appeal to an unspecified polynomial-time oracle.
 The ordinary functional interpretation, finite guard checker, and physical
 blank-search program are separate consumers and are not certified by this
 helper-size calculation.
+
+## Bindings to the replayed L99 endpoints
+
+The merged finite library replay now passes99 templates and6123 rows, including
+all saved guards. These exact endpoint bindings replace the earlier abstract
+finite-template obligation for the helper hierarchy:
+
+- Vac(I(A,B),z): GEN_z the child Vac(A,z), then apply
+  implicationVacuityQuantifiedAntecedent(z,A,B) and the child Vac(B,z).
+- Vac(Q_x A,z), x distinct from z: GEN_x Vac(A,z), then
+  quantifierVacuityQuantifiedInput(x,z,A). The equal-binder case uses Four.
+- Tr across Q_z: GEN_z the closed child conditional, then
+  primitiveEqualityForallLift(x,y,z,A,A'). Its two explicit label inequalities
+  are exactly the legal-substitution branch conditions z!=x and z!=y.
+- UI for x!=y: exchange TrF's antecedents to c->(E(y,x)->d), GEN_x that theorem,
+  GEN_x Vac(d,x), then nativeSpecializationQuantifiedInputs(x,y,c,d).
+- Fresh Alpha forward: GEN_x Vac(c,y), GEN_y UI(c,x,y), then
+  nativeAlphaLiftQuantifiedInputs(x,y,c,d). Reverse uses the same template with
+  x,y,c,d swapped and the legal inverse substitution already proved above.
+
+Atomic and falsity cases use primitiveMembershipVacuity, falsityVacuity,
+rAtomFirst/Second/DiagonalForward/Reverse, and conditionalIdentity. Implication
+substitution uses conditionalImplicationForward/Reverse with the antecedent
+direction reversed. All these are among the replayed99 templates. The identity
+UI branch uses the newly proposed Four head and the replayed
+universalSelfInstanceFromVacuity. The new Four head is still a proposed
+additional primitive, not something supplied by the L99 replay.
+
+This identifies finite proof recipes. It does not assert a completed bounded
+scheduler or a physical machine. See L99-REBIND.md for the exact replay scope.

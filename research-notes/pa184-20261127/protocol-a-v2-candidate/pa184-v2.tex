@@ -1,0 +1,2264 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array,longtable}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\PA}{\mathrm{PA}}
+\newcommand{\Nat}{\mathbb N}
+\newcommand{\Con}{\operatorname{Con}}
+\newcommand{\Bit}{\operatorname{Bit}}
+\newcommand{\Shift}{\mathrm{Shift}}
+\newcommand{\Ax}{\mathrm{Ax}}
+\newcommand{\Mp}{\mathrm{MP}}
+\newcommand{\Ht}{\mathrm H}
+\newcommand{\word}{\mathcal W}
+\newcommand{\pair}[2]{\langle #1,#2\rangle}
+\newcommand{\file}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\mv}{\operatorname{move}}
+\newcommand{\pc}{\operatorname{PC}}
+\newcommand{\dom}{\mathcal D}
+\newcommand{\ordIso}{\simeq}
+\newcommand{\St}{\mathcal S}
+\newcommand{\setTheory}{\mathsf T}
+\newcommand{\natUniv}{\mathsf U}
+\newcommand{\natMem}{\mathsf M}
+\newcommand{\natEq}{\mathsf E}
+\newcommand{\natNeg}{\mathsf N}
+\newcommand{\natNbr}{\mathsf R}
+\newcommand{\ordDomain}{\mathcal D}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\PRA}{\mathrm{PRA}}
+\title{An explicit 184-state binary machine for the consistency of Peano arithmetic}
+\author{PA184 project}
+\date{November 27, 2026 \quad Manuscript 2.0 \quad Review candidate}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give a two-symbol, blank-tape Turing machine with 184 working states
+and a proof in ordinary Peano arithmetic that its nonhalting is equivalent
+to the ordinary consistency sentence for PA. A finite computation checks
+all 368 transitions against a 3,812-instruction register program. Induction
+on unary register blocks and on coded command traces covers arbitrary runs.
+The forward proof translates the ten tags of Foundation's ordinary
+refutation predicate through finite orders in first-order adjunction and
+separation into native proof lines. The reverse translation emits proofs
+in the same Foundation calculus. An appendix gives primitive-recursive
+witness maps for the operational part and identifies the remaining work
+for the ordinary consistency comparison in PRA. This candidate awaits
+the independent checks recorded at the end of the main text.
+\end{abstract}
+\section{Statements and codes}
+Our ambient theory is ordinary classical first-order PA with equality,
+order, $0,1,+,\cdot$ and induction for all formulas, including parameters.
+For the ordinary consistency target we choose the standard arithmetized
+provability predicate of \file{M6.PA.theory} (Foundation's \file{Peano})
+and the closed falsum used by \file{M6.PA.consistencySentence}.
+Its type and exact definitional anchors are recorded in the inventory.
+Write $O$ for the assertion that the predicate accepts a proof of falsum.
+No consistency or soundness assumption about PA is a hypothesis of a
+provable implication in this manuscript.
+
+Let $M$ have the table in Appendix~\ref{app:table}. The tape is indexed by
+$\mathbb Z$ and contains zeros initially. The head begins at zero in state
+zero. A row writes its bit, moves one unit, and enters its next state.
+State 184 has no instruction. Put
+\[
+ p(a,b)=(a+b)(a+b+1)/2+b.
+\]
+In the tape code $(q,l,r)$, the low bit of $r$ is scanned, and the low bit
+of $l$ is immediately to its left. On reading $r=b+2t$, writing $w$ and
+moving right gives $(q',w+2l,t)$. A left move, with $l=c+2u$, gives
+$(q',u,c+2w+4t)$. Encode the triple by $p(q,p(l,r))$. Histories are
+finite lists, with empty code zero and cons $(a,s)\mapsto1+p(a,s)$.
+Use newest-first histories and check each pair in chronological order.
+Each tail is strictly less than the nonempty list code. Define $\Ht_M$
+to assert the existence of a correctly linked history from $(0,0,0)$
+to a configuration with state 184. The property is arithmetical even
+for nonstandard history lengths. Lists and tuples below can use this coding.
+For decoding $p$ find by bounded search the largest $n$ with
+$n(n+1)/2\le z$, set $b=z-n(n+1)/2$ and $a=n-b$. The consecutive
+triangular bounds prove $0\le b\le n$ and give the two inverse identities.
+
+Let $R$ denote the specific program defined in Section~\ref{sec:physical}
+and let $\Ht_R$ denote the existence of a coded path from its stated initial
+register configuration to its halt instruction. Let $D$ denote existence
+of a finite native derivation of code 1 (Section~\ref{sec:grammar}).
+Let $\Ht_W$ denote a halting abstract command search with the scheduler
+in Section~\ref{sec:compiler}.
+
+\begin{theorem}\label{th:main}
+The machine $M$ in Appendix~\ref{app:table} has exactly 184
+working states and two tape symbols. Ordinary PA proves
+\[
+ \Ht_M\longleftrightarrow\Ht_R,\qquad
+ \Ht_R\longleftrightarrow\Ht_W,\qquad
+ \Ht_W\longleftrightarrow D,\qquad D\longleftrightarrow O.
+\]
+In particular, $\PA\vdash \neg\Ht_M\longleftrightarrow\Con(\PA)$
+for the ordinary provability predicate specified above.
+\end{theorem}
+The physical and source proofs are in Sections~\ref{sec:physical}
+and~\ref{sec:contracts}. Sections~\ref{sec:grammar} and~\ref{sec:compiler}
+give the native rules and their command words.
+Sections~\ref{sec:order}--\ref{sec:found} translate an ordinary
+refutation to a native proof. Section~\ref{sec:emit} gives the
+ordinary proof-code emitter for the reverse translation. Appendix~\ref{app:pra}
+treats the base for the operational part separately.
+
+\section{Physical simulation}\label{sec:physical}
+The immutable source tree $R$ is \file{PA196/ProofSources/PA196/Program.lean}
+at the revision in the inventory. Expand the named binary DAG ending in
+\file{node172} in left-to-right leaf order. Encode an address by its sequence
+of left bits zero and right bits one. At an increment use binary successor
+of the path and select the leftmost compatible leaf (trailing zeros are
+immaterial). A decrement uses the same destination after decrement on
+the positive branch. On zero, remove the suffix through the last zero,
+then take the successor of the remaining path. A \file{breakTo} argument $k$
+cuts at the $k$th zero from the right and then takes successor. A
+\file{continueTo} argument cuts at the $k$th one and takes the leftmost
+compatible leaf. An absent outer successor is interpreted by the cyclic
+program as a return to the root. The halt leaf terminates. The initial leaf
+is 25 and the initial register vector in source order is $(2,0,\ldots,0)$.
+All nine registers are unbounded natural numbers.
+
+The contextual program has 2,966 address leaves. Its generator removes the
+fixed discarded sites from the pinned address list and replaces the two
+prefix regions specified in \file{verify.cjs} with the 52 subtrees specified
+in \file{receipt-194.json}. All register arithmetic and halt leaves are paired
+in increasing order with the arithmetic and halt leaves of $R$. There are
+2,664 on each side. The register name and instruction agree at every pair.
+All 3,810 branch destinations agree after at most three pure jumps on either
+side. This finite comparison tests zero and positive outcomes separately.
+The initial contextual address is \file{100000}, site 22, a decrement of
+register 8. Registers have the same order in this pairing.
+
+A root frame places the complemented path bits at coordinates $0,-1,\ldots$,
+then padding ones up to the gate at $-G,-G-1$, both zero, $G\ge39$.
+The following nine blocks read leftward are $1^{v_i+1}0$, with zeros beyond
+the last block. Positions $1,\ldots,8$ contain \file{01111110}. The tail
+beyond $8$ may be any finitely supported bit pattern. Positions are relative
+to the current root head. The startup calculation gives dense root 149 at
+absolute coordinate $-121$ after 44,181 steps, $G=86$, and the initial
+registers and address above.
+
+\subsection{Arithmetic on an arbitrary frame}
+Use the sparse implementation labels in this proof, and apply the explicit
+class map in the receipt to recover dense labels. Define the selector lists
+\[
+ I=(79,59,42,26,67,69,49,52,33,89,102),\qquad
+ J=(118,106,91,74,56,70,51,36,50,66,103).
+\]
+For register $r=0,\dots,8$, the decoder exits in $I_{r+2}$ or $J_{r+2}$
+(indexing from zero). At positive index each selector preserves its bit,
+moves left and decrements its index on zero only. The two gate zeros and
+the intervening block separators put selector zero on the first one of
+exactly block $r$. No test of the magnitude of $v_r$ is implicit here.
+
+\begin{center}\small
+\begin{tabular}{rll@{\qquad}rll}
+\toprule
+$q$ & read 0 & read 1 & $q$ & read 0 & read 1\\ \midrule
+79 & $1L96$ & $1L79$ & 96 & $1R111$ & $0L79$\\
+111 & $0R124$ & $0R125$ & 118 & $0R129$ & $1L111$\\
+124 & $0R118$ & $1R124$ & 125 & $0R134$ & $1L125$\\
+134 & $1R117$ & $1L96$ & 117 & $0L128$ & $1R117$\\
+129 & $1R135$ & $1R129$ &&&\\ \bottomrule
+\end{tabular}
+\end{center}
+Here is the return-scan invariant, stated in ordinary increasing tape
+coordinates. At head $j$ in state 125, $j-1$ is a zero marker. An unprocessed
+body on its right consists of runs of ones and isolated separating zeros
+up to the two gate zeros. If cells $j,j+1$ start with 1, five transitions
+copy the 1 into $j-1$, set $j$ to zero, and resume state 125 at $j+1$.
+The states before and after these moves are $125,125,134,96,111,125$.
+If the prefix is 01, four moves through $125,134,96,111,125$ copy 01
+one place left and resume at $j+2$ with its predecessor zero. On prefix
+00, two moves through $125,134,117$ change the rightmost of the former
+gate zeros to one and finish in the padding. The zero marker plus the
+remaining old zero are the new gate. Each assertion follows by substitution
+of the table rows, with untouched tape on either side. Induction on the
+number of cells remaining to the gate proves the rightward shift scan.
+
+For a decrement, 118 reads the selected first one and moves left to 111.
+If the next bit is zero then $v_r=0$. State 124 scans right over the block.
+At an isolated separator the path $124,118,111,124$ crosses to the next
+one-run without changing any cell. At the gate $124,118,129$ enters the
+padding, leaving the file and gate unchanged. If 111 reads one, the
+selected block has length at least two. It writes zero and returns in 125
+to its first one. The new zero is the marker just described. Thus one
+selected body cell is removed, all other lengths are preserved, and
+the gate recedes by one.
+
+For an increment, read left from the selected first one in state 79. A
+one-run is preserved until its zero separator, which is changed to one.
+If the following bit (farther left) is one, state 96 changes it to zero
+and resumes 79 one position farther left. This grants one extra cell
+to the selected block and shifts every subsequent separator one position
+farther left; each later block loses one cell at its right end and gains
+one at its left end. This includes a later block of length one: after
+replacing its unique one by zero, 79 immediately sees its old separator.
+Immediately after the last old separator has been overwritten, the
+provisional word in the outward direction, through that cell, is
+$1^{a+1}0\,1^{b}\cdots0\,1^{m}$ if the selected length was $a$
+and the later lengths were $b,\ldots,m$. With no later block it is just
+$1^{a+1}$. This follows by counting the overwritten leading one and
+trailing separator of each later block. Its last symbol is a one at
+the old last separator $j$, in increasing tape coordinates. State 96
+now encounters tail zero at $j-1$, writes one there and moves right.
+State 111 changes the provisional last one at $j$ to zero and starts
+125 at $j+1$. The final one of the provisional word is therefore
+already at $j-1$, and $j$ is the marker. The rightward scan copies
+the rest of that word and the intervening file one position left.
+Cell $j-2$ is the unchanged terminating zero. The selected multiplicity
+has increased by one, the others are unchanged and the gate has
+receded by one. The induction first crosses a single run and then the at most nine
+runs. The table actions preserve all cells farther to the left and right
+than the described intervals.
+
+In each case the padding is traversed on ones by 117 (success) or 129
+(zero). All 58 rows of this subsystem are checked against the final literal
+table up to class labels. The proof uses induction on natural run lengths
+and scans, so it applies within PA to nonstandard register values as well.
+
+
+\subsection{Composition and inspection of the finite check}
+The decoder window consists of the 47 cells $-38,\ldots,8$. For each
+address the script initializes these cells to the complemented path, ones
+up to the boundary, and the right guard \file{01111110}. It follows literal
+rows until the next root at head 0 with guarded canonical address, the halt,
+or the first left exit, which must occur at $-39$ in the exact selector.
+For each possible register return it reuses the complete resulting window
+and begins at $-38$ in 117 or 129. The temporary tape for the second
+decrement branch is a fresh copy. All actual address lengths are at most
+37. Cell $-38$ is padding one at the boundary. An alternative audit stopping
+the selector at $-38$ and resuming the return at $-37$ differs by one
+unchanged padding step on each side. Finite replay has fuel 1,200 per
+window segment; exhausting it is a rejection. It accepts all 2,966 entries
+and 3,810 returns. For a well-formed total table, only the designated
+terminal label can have no row; the supplementary validation checks this
+condition independently. The canonical address keys must be distinct.
+The supplementary check tests uniqueness, raw graph reachability, the
+exact initial register file and the unused tail to its left. Replays for
+arbitrarily many cells lie only in the proven register and padding loops.
+
+The intermediate reader has 194 working states. Assign identical rows to
+the two sparse states in each of the following pairs:
+\[
+\begin{array}{r@{,}l|cc}
+\multicolumn{2}{c|}{\text{pair}}&0&1\\\hline
+97&196&0R39&1R126\\
+76&109&0L93&1R123\\
+123&199&0L198&1R198
+\end{array}
+\]
+The entire startup and the window replays on this altered table, together
+with both rows of every protected state, use 372 rows in 188 working
+states. Identify $(97,196),(0,113),(123,199),(9,114)$. For a fixed
+class and read bit all prescribed rows have the same write and direction
+and the same destination class. Number classes in increasing order of
+least representative. Every one of the 368 quotient rows is prescribed.
+The final literal has one halting row $(157,0,0,L,184)$. The separate
+dense-table replay repeats the gate matching and entire startup. Details,
+failure tests and file digests are in \file{INVENTORY.md} and the receipts.
+
+This proves the first assertion of Theorem~\ref{th:main}. In PA, concatenate
+positive literal blocks for a terminating source execution. Conversely,
+given a literal halt at time $t$, simulate at most $t+1$ contracted source
+instructions. If all continue, their positive blocks extend the deterministic
+nonhalting prefix beyond $t$, a contradiction. The two implementations
+follow at most three intervening pure jumps. Each fixed finite check can be
+proved by a computation on numerals. The register and padding inductions
+supply the uniformity missing from a collection of sampled register values.
+PA constructs the finite traces by primitive recursion and concatenation.
+For clarity about this internal step, the representability of a fixed
+primitive-recursive routine follows by induction on its definition:
+composition substitutes graphs with existential intermediates; recursion
+records the succession of values in a coded finite list, appends one
+witness using PA induction, and proves uniqueness by induction with the
+step equation. This argument uses the full induction schema; we do not
+sharpen the ambient base in this paper.
+
+\section{The native grammar and a proof translation}\label{sec:grammar}
+All arguments below range over natural numbers. Define
+\[
+ I(a,b)=4p(a,b),\quad M(a,b)=4p(a,b)+1,\quad
+ U(a,b)=4p(b,a)+2,\quad E(a,b)=4p(a,b)+3 .
+\]
+Here $U(a,b)$ binds variable $x_a$ in $b$. Formula 0 is truth, formula
+1 is $M(0,0)$, and $I(0,0)=0$. Write $B\to C=I(B,C)$,
+$N(B)=B\to1$, $B\land C=N(B\to N(C))$ and $\exists_a B=N(U(a,N(B)))$.
+Let $D_0,H,A$ be parameters; the subscript distinguishes $D_0$ from
+the sentence $D$. The six unconditional heads in ascending order are
+\[
+\begin{array}{rl}
+h_1=&(\exists_{D_0} U(D_0,H))\to H,\\
+h_2=&U(D_0,U(A,H))\to U(A,U(D_0,H)),\\
+h_3=&M(H,D_0)\to(E(H,A)\to M(A,D_0)),\\
+h_4=&E(H,D_0)\to(M(A,H)\to M(A,D_0)),\\
+h_5=&\exists_{D_0} E(H,D_0),\\
+h_6=&U(D_0,A)\to(U(D_0,A\to H)\to U(D_0,H)).
+\end{array}
+\]
+There is also $\rho(D_0,A,H,u)=((H\to u)\to D_0)\to
+((D_0\to H)\to(A\to H))$, with $u\le D_0$.
+For parameters $a,b,c$ define
+\begin{align*}
+\Delta &= E(a,b)\to U(c,E(a,b)),&
+V &= M(a,b)\to U(c,M(a,b)),\\
+P_0 &= c\to M(c,b),&
+S &= U(b,(M(a,b)\to P_0)\land(M(c,b)\to c)),\\
+Q_0 &= U(c,S\to N(P_0)),&
+F &= N(\Delta\to(V\to Q_0)).
+\end{align*}
+The gate head is $F$ when $c\ne a,b$. The command emits zero when the
+guard fails. A native derivation uses the six heads, the restricted
+$\rho$, guarded $F$, modus ponens and generalization
+$B\mapsto U(i,B)$. The instance $\rho(0,0,0,0)$ is literally code 0 since $I(0,0)=0$,
+so initialization and underflow have an explicit one-line native proof. To encode a derivation,
+use a list of records in dependency order, each with a natural tag
+$0,\ldots,9$ (six heads, $\rho$, gate, modus ponens, generalization), a
+list of its natural parameters or earlier premise indices, and the computed
+conclusion. Use $p(\mathrm{tag},p(\mathrm{parameterList},\mathrm{conclusion}))$.
+For MP include the antecedent and conclusion codes and the two indices
+in that order; for generalization include the label and the earlier index.
+For the six heads use their displayed parameters, omitting unused ones
+or retaining them as dummy naturals by a fixed convention (here retain
+$D_0,A,H$ for all six). An accepted last line of code 1 defines $D$.
+Unfolding a DAG derivation into a tree by duplicating previously unfolded
+premises is primitive recursive in the length and data of the input list.
+
+\begin{lemma}\label{lem:sound}
+There is a uniform syntactic construction, verified by induction in PA,
+taking a native derivation of $1$ to an ordinary PA refutation.
+\end{lemma}
+\begin{proof}
+Translate $M(a,b)$ to $\Bit(x_b,x_a)$, bit index first, least significant
+bit at index zero. Translate primitive equality to equality and zero to
+closed truth. Translate implication and the named binder in the usual
+way, choosing fresh auxiliary variables above all input labels and shifting
+bound indices when opening a quantifier. For any nonzero compound both
+components are smaller than its code. The only collapsed implication is
+$I(0,0)=0$; insert the fixed propositional derivation of
+$\top\leftrightarrow(\top\to\top)$ where this case occurs. For positive
+$c$, every label of the decoded formula is below $c$, by induction on
+$c$; the zero formula has none. Consequently $x_c$ is fresh in the
+property of code $c$, including when that property is truth.
+
+There is a fixed PA proof that $\neg\Bit(x,x)$: induction proves
+$2^x>x$ and all bits of $x$ with place value greater than $x$ vanish.
+Binary digits can be defined by quotient and remainder modulo $2^{i+1}$;
+the bit predicate says the remainder is at least $2^i$. Repeated doubling
+defines powers internally. Division with remainder by a positive divisor is
+proved by induction on the dividend, resetting the remainder on reaching
+the divisor. This proves the bit identities used below, including that
+adding $2^n$ to an $s<2^n$ preserves lower bits and sets bit $n$.
+
+Thus native negation means ordinary negation up to a fixed derivable
+equivalence. The six heads have uniform first-order derivations. For $h_1$,
+instantiate the inner universal at the original variable, renaming bound
+indices before existential elimination. For $h_2$ introduce the two
+universals in reversed order; coincident binders give the identity.
+Heads $h_3,h_4$ are equality substitution in the indicated bit argument.
+For $h_5$ take witness $x_H$, with reflexivity if the labels coincide.
+For $h_6$ instantiate both universal premises at one fresh parameter,
+apply MP and generalize. The propositional $\rho$ is valid without the
+numerical restriction: under the premises, assuming $\neg H$ makes
+$H\to u$ true, whence $D_0$ and then $H$. Classical case distinction
+gives the conclusion. These fixed logical proof trees are subject only
+to instantiation and fresh renaming.
+
+For every supplied translated formula $\phi(z)$ with parameters, PA
+has a uniformly constructible proof that some $s<2^n$ has precisely
+the bits below $n$ selected by $\phi$. Induct on $n$, starting with
+zero. At a successor split on $\phi(n)$; keep $s$ or add $2^n$ as
+appropriate. This is a proof-code construction instantiating one PA
+induction schema, not a decision procedure for $\phi$.
+
+For distinct numerical labels $a,b$ use parameters $u=x_a,v=x_b$ and
+$n=u+v+1$. Select
+$(z=v\ \lor\ \Bit(z,u))\land\phi(z)$, where $\phi$ is the supplied
+property with $x_b$ instantiated at $z$. All selected inputs are
+below $n$; the witness has no higher set bits. The resulting set contains
+the distinguished point whenever $\phi(v)$ holds, contains every member
+of $u$ satisfying the property, and has no members failing the property.
+These prove $S$ and $P_0$ simultaneously for the \emph{same} witness,
+and hence $\neg Q_0$. Equal \emph{values} at distinct labels cause no
+change. When $a=b$ as labels, binding $x_b$ binds the source variable
+too. The bounded-source antecedent inside $S$ is then $\Bit(z,z)$.
+Use $2^v$ if $\phi(v)$ holds and zero otherwise. Unique binary
+representation or the quotient definition gives
+$\Bit(z,2^v)\leftrightarrow z=v$, so both conclusions still hold.
+The guard proves the two atomic vacuity clauses by generalization at
+a variable absent from those atoms. This proves $F$. On a failed
+guard the command emits closed truth.
+
+Compile the templates along the finite native derivation, using MP
+and universal introduction. If ordinary proof lines are closed,
+specialize the closures of the two MP premises to the same variables,
+cut there, and close again. Named-variable translation to bound indices
+uses the list of surrounding binders with the nearest matching name first.
+All instantiations, index lifting and finite proof concatenations are
+primitive recursive. In the one-sided classical sequent presentation,
+MP combines derivations of $B$ and $\neg B\lor C$ by disjunction
+elimination (equivalently cut with the fixed logical sequent yielding
+$C$); universal introduction uses a fresh eigenvariable. Ordinary PA
+includes the induction instance just used, in the presence of arbitrary
+parameters. Definitions of powers and bits can be expanded using their
+fixed proofs of existence and uniqueness. The resulting code is a PA proof
+of $\Bit(x_0,x_0)$. Append the fixed PA proof of its negation and cut
+to obtain falsum. The induction is on input proof syntax and never uses
+a satisfaction predicate for arbitrary PA formulas.
+\end{proof}
+
+
+\section{Compiling derivations into command words}\label{sec:compiler}
+A store is $(t,w,d,h)$. Regard $w$ as a stack with push
+$(v,w)\mapsto p(v,w)$ and pop by the inverse pairing, so popping zero
+returns $(0,0)$. The store persists between candidates. The commands act
+as follows.
+\begin{itemize}
+\item $S=\Shift$ fails (halts) if $t+h=1$. Otherwise it returns
+$(h,w',d,v)$ with $(v,w')=p^{-1}(w)$.
+\item $\Mp(x)$ puts $y=d+x$. On $h=I(t,y)$ it returns
+$(y,p(0,w),y,0)$; otherwise it returns $(0,w,y,0)$.
+\item $\Ax(c,x,y)$ puts $A=c,D_0=d+x,H=h+y$. It sets $d=h=0$,
+sets $t$ to the gated formula at $(H,D_0,A)$, and pushes the old top
+and eight heads. From top to bottom the new stack reads
+\[
+ h_6,\ h_5,\ h_4,\ h_3,\ h_2,\ h_1,\ \rho(D_0,A,H,d),\
+ U(d,h),\ t_{\rm old},\ \hbox{old stack}.
+\]
+The heads use the parameters just defined.
+\end{itemize}
+At a scheduler boundary $(n,\ell)$ use seed $n$ and increase the
+candidate to $n+1$ if $\ell=0$; otherwise use seed $\ell-1$ with the
+candidate unchanged. Inverse-pair a seed as $p(k,b)$. Tags $k=0,1,c+2$
+select $S,\Mp(x),\Ax(c,x,y)$, respectively, with
+$b=\ell'$ in case zero, $b=p(x,\ell')$ in case one, and
+$b=p(y,p(x,\ell'))$ for an axiom command. Continue with pointer $\ell'$.
+The initial pair is $(2,0)$ and the initial store is all zero.
+
+\begin{lemma}\label{lem:compiler}
+Every native derivation ending in $B$ gives a finite word that, from
+any $(t,w,0,0)$, either halts or returns $(B,w,0,0)$. PA proves the
+construction correct uniformly in the coded derivation.
+\end{lemma}
+\begin{proof}
+Read concatenation left to right. Define
+\[
+ L=\Ax(0,0,0)S^{10},\quad
+ T=\Ax(0,0,0)S^8\Mp(0),\quad
+ Z=\Mp(1)\Ax(1,0,0)S^9\Mp(0).
+\]
+For arbitrary AX arguments, after $S^9$ the top is $U(d,h)$,
+the cache is the saved $t$ and the stack is its old value. The first
+shift takes cache zero into top; each subsequent shift moves one
+pushed entry through the cache. All seven nongeneralization heads
+have residue zero modulo four (including $h_5$ with outer negation);
+the generalization has residue two. Thus those shifts cannot halt
+spuriously; allowing early halt throughout also suffices for the lemma.
+$L$ puts the old stack head into cache, leaves the original top in
+place, and sets $d=0$. $T$ pushes the original top and clears top,
+offset and cache: at the final MP the cache has universal tag two
+and cannot equal an implication. From $(t,w,0,0)$, $Z$ gives
+$(0,w,0,0)$. Indeed the first match fails since $I(t,1)>0$;
+the final match fails since $U(1,0)>0$ and $I(U(1,0),0)>0$.
+For a clean zero top define $O_i$ as the empty word if $i=0$, and
+$\Mp(i)$ otherwise. It leaves top and cache zero and sets $d=i$.
+
+To select an unconditional head at position $j$ from the top
+($1\le j\le6$), use $Z$, the desired $\Ax$, $S^{j+1}$, then
+$L^{8-j}$. The former zero top is the last entry popped into cache;
+the arbitrary bottom $w$ is restored. For $\rho(D_0,A,H,u)$ use
+$Z O_u\Ax(A,D_0-u,H)$ with $j=7$ and the same suffix.
+The inequality $u\le D_0$ makes the offset exact. For a guarded head,
+use $Z\Ax(c,b,a)L^9$, giving the desired top and restoring $w$.
+All names $a,b,c$ in this clause are labels or codes, not valuations.
+
+After compiling $B$, use $T O_i S\Ax(i,0,0)S^9$ to generalize.
+Just before AX the top is zero, the cache is $B$ and the offset is
+$i$; after the nine shifts the top is $U(i,B)$ and cache is zero.
+For MP with premises $I(B,C)$ and $B$, compile the implication first,
+append $T$, compile $B$ with the larger bottom, and append $T$.
+The stack now starts with $B,I(B,C)$ and top and cache are zero.
+Apply $S^2\Mp(C)\Ax(C,0,0)S^{10}$. If both shifts continue,
+the match succeeds and pushes a zero. The last eleven commands move
+that zero to cache and restore the original bottom with top $C$.
+This covers every rule by induction on a tree. Convert a line proof
+to a tree by the preceding bounded-index recursion. Each operation
+on words is concatenation or fixed finite repetition, so the compiler
+has a primitive-recursive graph verified in PA.
+\end{proof}
+
+Prepend $\Ax(0,0,0)$ to a compiled refutation word and append one
+$S$. The reset puts arbitrary carried data into a store with zero
+offset and cache, which is all Lemma~\ref{lem:compiler} requires.
+If the compiled word returns, its top is 1 and the final shift halts.
+To encode a nonempty word, work backwards. With next pointer $k$,
+the seed for a command is $p(0,k)$, $p(1,p(x,k))$, or
+$p(c+2,p(y,p(x,k)))$. The final next pointer is zero; for a
+nonfinal command it is one plus the seed of the suffix. The first
+seed is the candidate itself. The reset tag is 2, so it yields a
+candidate at least 2. Every positive pointer gives a strictly smaller
+next pointer since both unpaired components are bounded by the old
+pointer minus one. Thus every earlier candidate either halts or finishes
+and advances, within a PA-provably finite number of commands. No
+assumption about surviving data between candidates is used.
+
+Conversely, annotate the top and cache by native proofs and the stack
+by a finite list of formulas with proofs. Its tail has a perpetual
+zero with proof $\rho(0,0,0,0)$. Folding the formula codes onto zero
+by $p$ recovers the register value. An explicit zero above zero can
+also be represented by zero because $p(0,0)=0$. In either case
+the pop gives a proved zero and a valid remainder. AX uses initial
+lines and generalizes the proved old cache; MP uses its premises at
+a successful match and the fixed zero proof otherwise. The two
+tests comparing codes use numeric equality. All candidate changes
+preserve the annotation. The failing shift has $t+h=1$, so one of
+the annotated proofs ends in 1. Induction on a supplied finite run
+in PA proves $\Ht_W\to D$. Together with the compiled word this proves
+$D\leftrightarrow\Ht_W$ in PA.
+
+\section{The nine-register command implementation}\label{sec:contracts}
+We prove the command contract K in the PA184 paper. The sole algorithmic
+input is \file{PA196/ProofSources/PA196/Program.lean} at BusyBeaver
+revision \texttt{88c1fdbbddb1f9759d9a12a6345acfecfbcdcbfc};
+the SHA-256 of its LF-normalized contents is
+\begin{center}\scriptsize\texttt{024e667ca069ff6a58c492f23ff8b38c8a73ba1306f3ac062655d941ed52edfa}.\end{center}
+The 3,812 source instructions are those of the register program in
+the physical simulation theorem. We read them directly and check an
+exact partition into microprograms. The proof below verifies the
+microprograms for arbitrary natural register contents inside PA.
+It uses no imported PA196 register-correctness theorem.
+
+\subsection{Source grammar and local code}
+Registers $N,T,W,A,D,H,X,Y,L$ have numbers $0,\ldots,8$ in this
+order. At a positive decrement subtract one and take the positive
+successor; at zero leave the register zero and take the zero successor.
+An increment increases only its operand. A jump changes only the
+program counter. A register step takes one time unit.
+
+The checker \file{check-register.cjs} parses the named binary DAG
+ending in \file{node172} and assigns numbers $0,\ldots,3811$ to
+leaves in left-to-right order. For a path $p$, let $B(p)$ be its
+compatible leftmost leaf; the canonical key deletes trailing zeroes.
+The checker requires 3,812 distinct complete leaf keys. Let
+$N(p)=B(u1)$ if $p=u0\,1^j$ for some $j$, and leaf 0 if there is
+no zero. An increment continues to $N(p)$. On positive a decrement
+continues to $N(p)$, and on zero delete the last zero and its suffix
+before taking $N$. A break numbered $k$ similarly deletes through
+the $k$th zero from the right before taking $N$. A continue numbered
+$k$ deletes through the $k$th one and takes $B$. These are the pinned
+cyclic source semantics. The checker rejects an unknown instruction
+and compares the opcode, register and all numeric successors at every
+site; it does not treat a missing edge as a jump.
+
+Write $i(r,t)$ for increment $r$ to PC $t$, $d(r,z,t)$ for decrement
+with respective zero and positive PCs, and $j(t)$ for a pure jump.
+The macro $\mv(r;d_1,\dots,d_k)$ starting at $q$ has
+$d(r,q+k+2,q+1)$, $k$ consecutive increments of $d_1,\dots,d_k$
+falling through, then $j(q)$. At the exit $r=0$ and each destination
+has gained its multiplicity in the list times the old $r$. All uses
+have $r$ distinct from its destinations; destinations may repeat.
+Induct on the old $r$, or observe the $m$th iteration has consumed
+$m$ units and made exactly the indicated $m$ additions. The path
+length is $1+(k+2)r_{\rm old}$. In particular an empty destination
+list clears its source, and four equal destinations multiply the
+transferred value by four.
+
+\paragraph{Decoding.}
+The partial reader starting at $q$ is the following 11 instructions
+with offsets from $q$:
+\[
+ d(r,8,1),\ i(Y,2),\ d(X,4,3),\ j(7),\
+ \mv(Y;X)\text{ at }4,\quad j(0)\text{ at }7,\quad
+ \mv(Y;r)\text{ at }8.
+\]
+Begin with $r=n$, $X=Y=0$. At offset 0 after $m$ consumed units
+$r=n-m$ and $(X,Y)=p^{-1}(m)$, where $p(a,b)=
+(a+b)(a+b+1)/2+b$. At a positive iteration $Y$ is incremented.
+If $X>0$, decrement it and retain the new $Y$. If $X=0$, transfer
+the entire new $Y$ to $X$, resetting $Y$. These are respectively
+$(a,b)\mapsto(a-1,b+1)$ and $(0,b)\mapsto(b+1,0)$, the two
+successor cases for $p$. The inverse is unique by triangular bands,
+including $p(0,0)=0$. At the zero branch $m=n$ and the transfer
+at 8 stores the second projection in $r$ with $Y=0$, retaining
+the first projection in $X$. A full reader adds $\mv(X;s)$ at
+11. It adds the first projection to the old $s$, preserving the
+other registers, clearing both scratch registers and exiting at 14.
+For the full reader $r,s,X,Y$ are pairwise distinct. All positive
+outer iterations and transfers are bounded by induction in PA.
+
+\paragraph{Pair formation.}
+The ten-instruction pairing block is
+\[
+ \mv(T;Y,X)\text{ at }0,\quad d(X,10,5),\
+ i(Y,6),\quad\mv(X;T)\text{ at }6,\quad j(0)\text{ at }9 .
+\]
+With $T=b,\ X=a,\ Y=0$, the initial transfer reaches offset 4
+with $T=0,\ X=n=a+b,\ Y=b$. Each positive cycle at 4 reduces
+$X=m$ to $m-1$ on the next visit there: decrement it, increment
+$Y$, transfer the remainder $m-1$ to $T$, then transfer $T$ to
+$Y,X$. This cycle adds exactly $m$ to $Y$. The invariant at 4 is
+$T=0,\ X=m,\ Y=b+\triangle(n)-\triangle(m)$. At 10 the result is
+$Y=p(a,b)$ with $T=X=0$. The other registers were untouched.
+The induction covers a zero initial operand in either position.
+
+\paragraph{Equality test.}
+The ten instructions $\mathrm{test}(q,e,n)$ compare $H,X$ and clear
+both, branching to $e$ exactly on equality and to $n$ otherwise.
+With relative offsets except external $e,n$, their rows are
+\[
+ d(H,4,1),\ d(X,3,2),\ j(0),\ j(5),\ d(X,e,5),\
+ \mv(H;{})\text{ at }5,\quad d(X,9,8),\ j(5),\ j(n).
+\]
+While both positive one unit of each is consumed per pass to 0.
+If $H$ reaches zero with $X=0$, offset 4 takes the equality exit.
+If $H=0<X$, offset 4 consumes one $X$ and enters cleanup at 5.
+If $X=0<H$, offset 1 reports zero after the first $H$ decrement and
+also enters cleanup. Cleanup drains $H$ and consumes the remaining
+$X$ one at a time until 9. Both registers are then zero. Induction
+first on the smaller of the original two values and then on the
+residual gives finite paths for all three cases.
+
+\subsection{Checkable assembly}
+With both scratch registers initially zero define the following
+operations. \emph{push} executes $\mv(T;X)$, $\mv(W;T)$, the pairing
+block, and $\mv(Y;W)$; therefore $W'=p(T,W)$, $T'=0$ and the
+scratches end zero. \emph{cons} executes a partial reader on $W$,
+the pairing block with $T$ unchanged on entry and the first projection
+of old $W$ in $X$, and $\mv(Y;T,T,T,T)$. Thus for $W=p(v,w)$ its
+result is $W'=w,\ T'=4p(v,T)=I(v,T)$. \emph{copy} from any of
+$A,D,H$ executes $\mv(r;T,X)$ then $\mv(X;r)$, restoring $r$ and
+adding its original value to $T$. These blocks occupy respectively
+19, 27 and 7 rows; a full reader occupies 14 and a plain increment one.
+
+Here is the partition checked against the literal graph. Intervals
+have inclusive left endpoints and exclusive right endpoints.
+\begin{center}\small\begin{tabular}{r l}
+$[0,10)$ & comparison of $H,X$, equal to 10 and unequal to 11\\
+$[10,11)$ & halt\\
+$[11,25)$ & full reader $W\to H$\\
+$[25,34)$ & fresh/continuation selector described below\\
+$[34,48)$ & full reader $L\to A$\\
+$[48,50)$ & the dispatch decrements on $A$\\
+$[50,3658)$ & 264 uniquely matching AX operations\\
+$[3658,3693)$ & two equality tests and cleanup for the gate\\
+$[3693,3707)$ & full reader $L\to D$\\
+$[3707,3760)$ & push, copy from $D$, cons at 3707, 3726, 3733\\
+$[3760,3773)$ & $\mv(T;X)$ at 3760, test at 3763\\
+$[3773,3799)$ & push at 3773, copy from $D$ at 3792\\
+$[3799,3800)$ & jump to 25\\
+$[3800,3812)$ & Shift preparation ending with jump to 0 .
+\end{tabular}\end{center}
+For each row of a bound block the checker sets one coverage mark;
+an overlap or omitted site is a failure. AX decoding tries push, cons,
+the three copies, increment $T$, and the two readers of $L$ adding
+to $H,D$. At every successive block boundary exactly one complete
+block matches. There are 72 pushes, 63 cons, 63 increments, 18
+copies of $A$, 26 of $D$, 20 of $H$, one reader for each of $H,D$.
+Their lengths sum to $3658-50=3608$, and their discovery makes
+no use of the upstream AX symbolic plan.
+
+At PC25 let the vector be $(n,t,w,0,d,h,0,0,\ell)$. If $\ell>0$,
+decrement it and jump to 34, hence seed $\ell-1$ with old $N$.
+If zero, at 27 use $\mv(N;L,X)$; at 31 increment $N$, decrement
+$X$ with zero exit 34 and jump back to 31 if positive. Thus
+$N'=n+1$ and seed $L=n$. The zero $A$ receives the first projection
+of the seed by the reader at 34, while $L$ receives its second.
+At 48 decrement $A$ with zero exit 3800; on positive at 49 decrement
+it again with zero exit 3693 and positive exit 50. The three entries
+therefore have Shift with tag zero, MP with tag one, or AX with
+$A=c$ for tag $c+2$. The positivity of the fetch trace follows at
+once from its first decrement.
+
+At 3800 execute $\mv(T;X)$, $\mv(H;T,X)$, $\mv(X;H)$ and
+increment $X$ before jumping to PC0. Thus $T=h_{\rm old}$,
+$H=t_{\rm old}+h_{\rm old}$ and $X=1$. The test reaches 10 exactly
+on a sum of one. Otherwise it clears $H,X$, and the reader at 11
+puts the two components of old $W$ in $H,W$, respectively, with
+$D$ and continuation unchanged. This is the exact Shift contract
+also for an empty stack.
+
+At 3693 the reader on $L=p(x,\ell')$ gives $D'=d+x$ and
+$L'=\ell'$. Push saves old $t$ on $W$ and clears $T$.
+Copy and cons form $I(t,d+x)$ while restoring the old stack.
+The transfer to $X$ clears $T$. The comparison at 3763 clears
+$H,X$ and sends equality to 3773, inequality to 3799. On equality
+the push saves 0 on old $W$ and the copy puts $d+x$ in $T$.
+On inequality $T$ remains zero and $W$ is unchanged. PC3799
+returns both outcomes to 25, with $D'=d+x,H'=0$.
+
+\subsection{The symbolic axiom body}
+At PC50 the fields in $L$ are $y,x,\ell'$ (that is,
+$L=p(y,p(x,\ell'))$), $A=c$ and the original $T,D,H$ are $t,d,h$.
+Symbolically represent $W$ by a finite list of expressions on top
+of the untouched original bottom $w$, pushed by the raw pairing $p$.
+A symbolic push prepends $T$ then sets it to zero. Cons consumes the
+front expression $v$, replacing $T$ by $I(v,T)$. A symbolic cons
+with an empty annotation is a rejection. A reader consumes the next
+available field and adds it to the nominated register. Copies add the
+specified register to $T$; an increment applies successor. An induction
+on the 264 decoded blocks proves that materializing the expressions at
+any $t,c,d,h,y,x$ and folding the list onto any $w$ gives the actual
+PC and registers after that prefix. The push and cons argument uses
+$p^{-1}(p(v,W))=(v,W)$ also when $p(0,0)=0$; it need not infer
+the annotated stack length from its raw folded value. The tail
+$\ell'$ of the command input is likewise arbitrary.
+
+Here are the target expressions used by the independent check, stated
+in full to fix argument order. Write
+\[
+ \begin{gathered}
+ M(a,b)=I(a,b)+1,\quad U(a,b)=I(b,a)+2,\quad E(a,b)=I(a,b)+3,\\
+ N(a)=I(a,1),\quad
+ a\land b=N(I(a,N(b))),\quad \exists_i b=N(U(i,N(b))).
+ \end{gathered}
+\]
+Set $D_0=d+x$, $H_0=h+y$. The expected six heads are
+\[
+\begin{aligned}
+ h_1&=I(\exists_{D_0}U(D_0,H_0),H_0),\\
+ h_2&=I(U(D_0,U(c,H_0)),U(c,U(D_0,H_0))),\\
+ h_3&=I(M(H_0,D_0),I(E(H_0,c),M(c,D_0))),\\
+ h_4&=I(E(H_0,D_0),I(M(c,H_0),M(c,D_0))),\\
+ h_5&=\exists_{D_0}E(H_0,D_0),\\
+ h_6&=I(U(D_0,c),I(U(D_0,I(c,H_0)),U(D_0,H_0))).
+\end{aligned}
+\]
+Put $\rho=I(I(I(H_0,d),D_0),I(I(D_0,H_0),I(c,H_0)))$.
+After the 264 blocks the tested list is exactly
+$[h_6,h_5,h_4,h_3,h_2,h_1,\rho,U(d,h),t]$.
+The two readers consumed both command fields and the resulting
+$D,H$ trees are $D_0,H_0$. For the top define $a=H_0,b=D_0$ and
+\[
+\begin{aligned}
+ \Delta&=I(E(a,b),U(c,E(a,b))),&
+ V&=I(M(a,b),U(c,M(a,b))),\\
+ P&=I(c,M(c,b)),&
+ S&=U(b,I(M(a,b),P)\land I(M(c,b),c)),\\
+ Q&=U(c,I(S,N(P))),&
+ F&=N(I(\Delta,I(V,Q))).
+\end{aligned}
+\]
+The tested top at 3658 is precisely $F$. The checker compares trees
+over distinct atom, zero, successor, addition and $I$ constructors,
+representing the two or three successor constants in $U,E$ by that
+many successors. Only $0+v=v+0=v$ is used to simplify addition.
+Constructor tuples use distinct tags and ordered children; identical
+tuples receive the same integer identifier, otherwise a fresh one.
+Eighty-three distinct expression nodes suffice for this calculation.
+Structural identity gives equality under every numerical valuation;
+there is no random testing of formula values.
+
+At 3658 use $\mv(A;Y,X)$, leaving copies of $c$ in both scratch
+registers and clearing $A$. Compare $H=H_0$ with $X=c$ at 3662.
+On equality clear $T$ at 3672; otherwise preserve it. In both cases
+$H=X=0$ at 3674. Use $\mv(Y;X)$ there and $\mv(D;H)$ at 3677.
+Compare $H=D_0$ with $X=c$ at 3680, clearing $T$ at 3690 on equality
+only. All $A,D,H,X,Y$ now vanish. At 3692 jump to 3799 and then to
+25. Therefore exactly the two disallowed name coincidences clear
+the gate. The protected stack list and the command continuation have
+not changed during these comparisons. This is the required AX command
+for all natural inputs, including both equalities at once.
+
+\subsection{Internal consequences and evidence}
+Every fixed block verification can be expanded as a PA calculation
+on numerals. For arbitrary initial values the transfer, triangular
+unpair/pair recursions and cleanup loops furnish finite register
+histories by the indicated inductions. The histories are obtained
+by concatenating explicit segments: a decrement transfer consumes
+one unit per outer iteration; the decoded seed consumes one unit
+per advance; the pair loop decreases $m$ by one at each visit to
+offset 4. Nested loops are bounded by primitive-recursive functions
+of the initial registers. For example on a reader with input $n$ the
+two scratch values are at most $n+1$ at an inner transfer, hence fewer
+than $10(n+2)^2+10$ steps suffice. On a pairing with $n=a+b$ the
+inner transfers have at most $n$ iterations each, and fewer than
+$12(n+2)^2$ steps suffice. The compare block uses fewer than
+$10(H+X+2)$ steps. The finite AX plan composes these bounds on its
+successive numerical register states; all argument updates and bounds
+are primitive recursive. Coding individual literal steps in a list
+and appending the verified segments is therefore a total operation in PA.
+Even a zero-operand transfer executes its first decrement.
+Starting at a command boundary all successful commands have positive
+length, end at PC 25 with the exact clean registers and updated scheduler
+fields, and a failed Shift reaches the unique halt PC 10. These give K
+for the machine's exact cyclic source specification. Conversely if the
+source halts at time $t$ then it cannot admit $t+1$ successive successful
+commands: their positive blocks would extend the deterministic nonhalting
+prefix past its first halt. Thus the source halt witnesses a failed Shift
+within $t+1$ commands. All claims here are uniform PA inductions.
+
+Run \file{node check-register.cjs UPSTREAM} with UPSTREAM the root of the
+pinned checkout. The check first validates the normalized source digest,
+then discovers the complete disjoint literal partition, verifies every
+symbolic output, and runs two semantic negative controls directly on
+the decoded data. Changing the equality successor at PC 3666 to 3674
+must fail the comparison-template check at PC 3662. Replacing the
+first copy from $H$ in the decoded AX plan by a copy from $D$ must
+fail the symbolic expression comparison. The in-memory mutations never
+alter the expected source digest. The checker, raw pin and native
+run receipt are retained with this paper. The proof and finite checks
+use a different specification from the address-window verification in
+the PA184 manuscript. The one proves which commands the source executes;
+the other proves how the literal two-symbol machine simulates that source.
+
+\section{Interpreting arithmetic by finite orders}\label{sec:order}
+\subsection{Theory and record coding}
+Let $\setTheory$ be classical first-order logic with identity, one membership
+relation, existence of an empty set, existence for every $a,b$ of a
+set with precisely the elements of $a$ and the additional element $b$,
+and full separation with parameters. The separation conclusion requires
+$u\in z\leftrightarrow u\in a\land\phi(u,\bar p)$ for every $u$.
+No extensionality or foundation is assumed. We construct an explicit
+interpretation of ordinary Peano arithmetic in $\setTheory$. The native implementation is proved in Section~\ref{sec:fol}, and the ordinary proof code is handled in Section~\ref{sec:found}.
+
+Write $\{s,t\}\doteq p$ for $\forall w\,(w\in p\leftrightarrow w=s\lor w=t)$
+and use $\{s\}\doteq p$ with $t=s$. Two adjunctions to an empty object
+give existence. Define $K(q,x,y)$ by existence of $s,t$ with
+$\{x\}\doteq s,\ \{x,y\}\doteq t,\ \{s,t\}\doteq q$.
+The only element common to every member of $q$ is $x$. The elements
+belonging to at least one member are precisely $x$ and $y$. Thus $x$
+is uniquely determined, and $y$ is the unique other element if there
+is one, otherwise $y=x$. Coordinate uniqueness survives distinct
+choices of singleton objects with the same members. A graph on $a$
+is a set $g$ of records all satisfying $K(q,u,v)$ for some $u\in a$,
+assigning precisely one output $v$ per $u$. Multiple records for the
+same tuple cause no ambiguity. Evaluation means existence of a
+matching member record. Restrictions exist by separation. Adjoining
+a record at a new input extends a graph with no change at earlier inputs.
+
+\subsection{Domain and finite collection}
+Define $\dom(x)$ by the following first-order conditions. Membership
+on the elements of $x$ is a strict linear order; the elements of each
+$u\in x$ are precisely its predecessors in that order; each nonempty
+subset of $x$ has a least and a greatest member. Subsets mean individual
+sets all of whose elements belong to $x$. An empty set is in $\dom$.
+Each member $u$ of a domain $x$ belongs to $\dom$: restricting to the
+initial segment preserves the order and predecessor conditions, and
+each nonempty subset of $u$ is one of $x$. We have $x\notin x$, since
+$x\in x$ would violate irreflexivity on $x$.
+
+Write $S_0(x,z)$ when $z$ has the members of $x$ together with $x$.
+If $\dom(x)$ and $S_0(x,z)$ then $\dom(z)$ and $x$ is greatest in $z$.
+Each old member lies below $x$, whereas $x\notin u$ for $u\in x$ by the
+predecessor condition and $x\notin x$. Old predecessor sets are
+unchanged. For any nonempty subset of $z$ remove $x$ by separation,
+taking the old endpoints if any old elements remain, and using $x$
+as greatest if present. Conversely every nonempty $\dom(z)$ has a
+greatest member $x$ whose elements are exactly all the other members of
+$z$, yielding $S_0(x,z)$. Each nonfirst position of a domain has a
+greatest predecessor, since the position itself is its predecessor set.
+
+Every definable counterexample property on $x$ gives a subset of $x$
+by separation. Taking the least counterexample proves induction along
+the order for each formula with parameters. If
+$\forall u\in x\,\exists v\,\phi(u,v)$, some graph chooses such a $v$
+for every $u$. At a first position adjoin one witness record to an empty
+set. At a later position $u$ a graph covers all earlier positions by the
+induction hypothesis at its greatest predecessor. Adjoin a witness
+record at $u$. The induction property says that there exists a graph
+exactly on the prefix through $u$, a first-order formula allowing
+quantification over graphs. Finish at the greatest element of $x$
+or use an empty graph for an empty domain. The same proof constructs
+a sequence when the successor choice depends on the previous value,
+provided the step relation is total on admissible values.
+
+Write $x\ordIso y$ if both satisfy $\dom$ and some graph on $x$ bijects its
+order onto that on $y$. The identity graph is provided by collection.
+Collect inverse images or composite images to prove symmetry and
+transitivity. All empty domains are equivalent. An isomorphism
+$f:x\to y$ extends to any two $S_0$ successors by adjoining the
+record $(x,y)$ to $f$. Conversely any isomorphism of successors sends
+greatest member to greatest member, and restricts to an isomorphism
+of the predecessor domains. Define $\St(x,z)$ if $z$ is equivalent
+to some $S_0(x,-)$, always with domain arguments. This defines a total
+injective successor modulo $\ordIso$ avoiding zero and saturated in both
+coordinates. In the first coordinate use the extension of any given
+isomorphism. Zero is the class of empty domains.
+
+For every equivalence-invariant $\phi(x,\bar p)$ the induction instance
+for zero and $\St$ holds. Given $\dom(x)$ and the base and successor
+hypotheses, separate all $u\in x$ with $\neg\phi(u,\bar p)$.
+A least bad $u$ is either empty, impossible, or has a greatest member
+$w$ lower than $u$. Then $\phi(w,\bar p)$ holds by minimality and
+$S_0(w,u)$, again impossible. Therefore all members satisfy $\phi$.
+For $x$ use the base if empty and otherwise its greatest member.
+No global object of equivalence classes is required.
+
+\subsection{Uniform iteration}
+Let $F(v,w,\bar p)$ be any fixed definable relation total on $\dom$,
+functional modulo $\ordIso$ and saturated under changing arguments to
+equivalent domain representatives. For domain objects $a,y,z$ define
+$J_F(a,y,z)$ by the following graph. Choose $Y$ with $S_0(y,Y)$.
+A graph on $Y$ assigns domain values at the positions in $y$ and
+the final position $y$. At the first position its value is equivalent
+to $a$. At a later position $u$ with greatest predecessor $v$, require
+$F(g(v),g(u),\bar p)$. Require $z\ordIso g(y)$. Any allowed choice $Y$
+has the same members and order. Existence at a given $a,y$ follows
+by prefix induction with extension by one record, as above; at the
+initial position choose $a$, and at later positions use totality of $F$.
+This works for empty $y$ since $Y$ then has a single position.
+
+Given $y\ordIso y'$, extend the isomorphism to $Y,Y'$ by the final
+positions. If two histories with equivalent initial data disagreed
+modulo $\ordIso$ at corresponding positions, separation would supply
+a least mismatch in $Y$. It cannot be first. At a later position
+its two predecessor values agree, so saturation and functionality
+exclude the mismatch. This gives functionality and invariance, also
+in parameters under their assumed invariance. For literal
+$S_0(y,y')$, restrict a history through $y'$ to the prefix through
+$y$, or append one more permitted record in the other direction.
+For saturated successors use invariance. On classes the exact
+equations are $J_F(a,0)=a$ and
+$J_F(a,\St y)=F(J_F(a,y))$.
+
+Set $a+y=J_{\St}(a,y)$ and $a\cdot y=J_{r\mapsto r+a}(0,y)$.
+Use $1=\St(0)$ and define $a<b$ by $\exists c\,(a+\St(c)=b)$ on
+the domain. These are fixed first-order relation graphs and
+existential terms with intermediate domain values. They are total,
+functional and congruent modulo $\ordIso$. Their defining equations are
+the usual natural number recursions.
+
+\subsection{Foundation's finite base axioms}
+We check the constructors of \file{PeanoMinus/Basic.lean} at the
+pin below. Use $S$ for successor and use $\ordIso$ as equality.
+Induction on $y$ with $x+Sy=S(x+y)$ gives $0+y=y$ and $Sx+y=S(x+y)$.
+Induction on $z$ gives additive associativity by applying $S$ at
+the successor. Induction on $y$ with these two identities gives
+additive commutativity. Cancellation $x+z=y+z\Rightarrow x=y$
+follows by induction on $z$ using injectivity of $S$. Every nonzero
+$x$ is $Su=0+Su$; $0<1$ uses $u=0$. If $0<x$, write $x=Su$.
+Either $u=0$, giving $x=1$, or $u=Sv$, giving $1+Sv=x$ and $1<x$.
+This gives the two discreteness axioms and $0\le x$.
+
+If $x+Su=x$, commutativity gives $Su+x=0+x$. Cancel the common
+right addend $x$ to get $Su=0$, contradicting successor nonzero.
+Two positive differences compose to a positive difference by
+associativity, giving transitivity. To prove trichotomy induct on $y$
+with all $x$ quantified. At zero use the predecessor dichotomy. At a
+successor split $x$ into zero or $Sv$; at zero use the positive
+difference, and otherwise lift the inductive comparison for $v$ by
+successor. Lifting a positive difference uses $Sx+Su=S(x+Su)$.
+Addition of a common addend preserves a positive difference by
+associativity and commutativity. For $x<y$, take $z=Su$ with $x+z=y$.
+If $x=0$ then $z=y$; otherwise $x=Sv$ and $z+Sv=y$. In both cases
+$z<y+1$, the precise bound of \file{addEqOfLt}.
+
+The recurrence $a\cdot0=0$, $a\cdot Sy=a\cdot y+a$ gives $a\cdot1=a$.
+Induction on $y$ gives $0\cdot y=0$ and $(Sa)\cdot y=a\cdot y+y$.
+For the second successor step reorder the sum
+$(a\cdot y+y)+(a+1)=(a\cdot y+a)+(y+1)$. Induct on $y$ for
+multiplicative commutativity. Induction on $z$ gives
+$a(b+z)=ab+az$ by adding $a$ in the step; then induction on $z$
+gives $(ab)z=a(bz)$ by adding $ab$. Finally, write $y=x+Su$ and
+$z=Sv$ when $x<y$ and $0<z$. Then $(Su)z=(Su)v+Su$ is a successor,
+so $yz=xz+(Su)z$ gives $xz<yz$. This treats all 17 nonlogical
+constructors of \file{PeanoMinus.Axiom}. Equality axioms follow from
+the proved equivalence/congruence. Since $x+1=Sx$, the domain induction
+applies to the translation of every parameterized source induction
+instance.
+
+\subsection{Scope of the component}
+Translate arithmetic terms using their total graphs, equations by
+$\ordIso$, order by the positive-difference formula, propositional
+connectives homomorphically and quantifiers by relativization to $\dom$.
+Introduce existential term witnesses with fresh variables above the
+source labels. Structural induction proves invariance under equivalent
+assignments; the quantifier step uses unchanged witnesses at the
+bound variable. The above arguments give fixed proof templates for all
+finite arithmetic axioms and the same separation proof instantiated
+with the actual matrix for every induction axiom. They therefore
+construct an interpretation of ordinary PA in first-order $\setTheory$ without
+external well-foundedness.
+
+The concrete arithmetic source is
+the Foundation vendor tree at
+\file{PA196/vendor/Foundation/Foundation/FirstOrder/Arithmetic},
+\file{PeanoMinus/Basic.lean} and \file{Schemata.lean}, BusyBeaver
+revision \texttt{88c1fdbbddb1f9759d9a12a6345acfecfbcdcbfc}.
+\file{Peano} there is the union of the specified finite base,
+including equality axioms, and unrestricted parameterized induction.
+
+\section{First-order derivations in the native calculus}\label{sec:fol}
+The native constructors, six heads, restricted $\rho$ and gate $F$ are
+those of the PA184 manuscript. All arithmetic checks in this argument
+are in ordinary PA. Our source is the first-order theory $\setTheory$ of
+\file{finite-ordinal-interpretation.tex}, with genuine logical identity.
+The compilation works on derivations and uses no satisfaction predicate.
+We write $A\to B$ for the native code $I(A,B)$, $\bot=1$,
+$\natNeg A=A\to1$, and use the native conjunction, equivalence and existential
+abbreviations. All labels for source variables are positive; label 0
+is reserved for native falsity $\natMem(0,0)$.
+
+\subsection{Propositional deductions}
+The finite certificate \file{implication-templates.json} gives 57
+implicational schemata. The accompanying \file{check-implication.cjs}
+checks all rows and rejects removing a necessary bound or changing an
+MP parent. Each expression is prefix notation with a single character
+per variable and binary operator \texttt{>}. A row contains a list of
+variables, dominance assumptions between two expressions, its conclusion,
+and either one restricted axiom instance or the two earlier lines
+and their full substitutions for MP. In checking an instantiated bound
+$u\le a$, either $u$ is a syntactic subtree of $a$, or some assumed
+$c\le d$ has $u$ a subtree of $c$ and $d$ a subtree of $a$.
+These imply numerical dominance because both arguments of $I(x,y)$
+are bounded by its value. This holds also for $I(0,0)=0$.
+For an axiom check the exact $\rho$ expression and its required
+inequality; for an MP row check that the first instantiated conclusion
+is precisely the second implying the advertised result. Induction
+over this finite certificate allows substitution of \emph{arbitrary
+numeric formula codes} satisfying the displayed guards. The three
+results without a guard on rows 13, 16 and 57 are
+\[
+ A\to(B\to A),\quad ((A\to B)\to A)\to A,\quad
+ (A\to(B\to C))\to((A\to B)\to(A\to C)).
+\]
+The candidate recipes were extracted from the pinned
+\file{Engine/Logic/RestrictedImplication.lean}. Their validation is a
+fresh calculation on the displayed finite certificate.
+
+The first and third rules give the deduction theorem for propositional
+assumptions: for the assumed formula use $A\to A$ (the usual two
+instances of the first rule and one of the third); for an independent
+line use weakening; at MP use the third rule. Head 1 with free parameters
+$r,H$ is $\natNeg X\to H$, where $X=\natUniv_r\natNeg(\natUniv_rH)$. From $\bot$ one gets
+$X\to\bot$ by weakening, hence $H$. Classical reasoning under assumptions
+now has explicit proof generation. For example double negation elimination
+uses the second displayed rule with $B=\bot$: under $\natNeg\natNeg A$ an
+assumption $\natNeg A$ gives $\bot$ and then $A$. More generally the
+truth-table proof for a propositional tautology splits on its finitely
+many schematic atoms. For each assignment derive each subformula or
+its negation by structural induction: for a false antecedent use
+explosion, a true consequent gives weakening, and a true antecedent
+and false consequent give the negative implication by deduction.
+Discharge the two cases using double negation elimination. This supplies
+a primitive-recursive proof compiler for every finite propositional
+manipulation below.
+
+\subsection{Vacuity and the two rewrites}
+A theorem $P\to Q$ lifts to $\natUniv_rP\to\natUniv_rQ$ by generalization and
+head 6. Call $P$ vacuous at $r$ when $P\to\natUniv_rP$ is derivable.
+The gate at $(a,b,r)$, for $r\ne a,b$, entails both
+$\natEq(a,b)\to\natUniv_r\natEq(a,b)$ and $\natMem(a,b)\to\natUniv_r\natMem(a,b)$ by classical
+logic. If $P$ is vacuous, contraposition gives
+$\natNeg\natUniv_rP\to\natNeg P$; lift this and contrapose to get
+$\natNeg\natUniv_r\natNeg P\to\natNeg\natUniv_r\natNeg\natUniv_rP$. Head 1 then gives
+$\natNeg\natUniv_r\natNeg P\to P$, and contraposition and double negation yield
+$\natNeg P\to\natUniv_r\natNeg P$. For implications of vacuous formulas use the two
+cases $\natNeg P$ and $Q$ of $P\to Q$. Lift the tautologies from these
+cases to $P\to Q$. For $\natUniv_sP$ with $s\ne r$, lift the vacuity of
+$P$ at $s$ and interchange the two binders by head 2. By induction,
+a formula is vacuous at a label absent from all its atom and binder
+indices. Closed truth code zero has a direct proof from $\rho$.
+Label zero is included in the vacuity assertion for falsum: for every
+$r$, explosion proves $1\to\natUniv_r1$, even at $r=0$ where
+$1=\natMem(0,0)$ contains that label. The vacuity proof for $\natNeg P$ thus
+allows $r=0$ whenever $P$ is vacuous there. This includes the
+degenerate target label in the negative-property specialization.
+For a vacuous $C$, one can eliminate $\exists_r B$ using
+$\natUniv_r(B\to C)$: given $\natNeg C$, vacuity gives $\natUniv_r\natNeg C$, and head
+6 and lifted tautologies give $\natUniv_r\natNeg B$, contrary to $\exists_rB$.
+
+Heads 3 and 4 give
+$\natEq(v,y)\to(\chi(v)\to\chi(y))$ for membership in either argument,
+where $\chi(t)$ is $\natMem(d,t)$, $\natMem(t,d)$ or $\natMem(t,t)$. For the last
+use both rewrites in succession. Here and below the parameter $d$ may
+coincide with the input $v$. We also need the converse membership
+rewrites with the same orientation of primitive equality. For distinct
+$y,v$, $c\ne y$, and $d\ne y$ if present, put
+$P(t)=\natMem(c,t)\to\natNeg\chi(t)$. Direct rewriting gives
+$\natEq(v,y)\to(P(y)\to P(v))$: the occurrences of $y$ in $P(y)$
+are negative. Generalize the rearranged implication at $y$, then use
+head 6 to get
+$\natUniv_yP(y)\to\natUniv_y(\natEq(v,y)\to P(v))$. Since $P(v)$ is vacuous at
+$y$, eliminate the witness $\exists_y\natEq(v,y)$ from head 5 to obtain
+$\natUniv_yP(y)\to P(v)$.
+
+We now prove $\natEq(a,b)\to(\chi(b)\to\chi(a))$. The case $a=b$
+is tautological. Assume $a\ne b$ and first $d\ne a$ when present,
+and put $\phi=\natNeg\chi(a)$, with code $c$. If $c=b$, double-negate
+$\phi$. The new code is strictly greater. Since the first negation
+already exceeds all indices in the membership atom, $c$ differs from
+$a,b$ and from $d$ if present. The gate at $(a,a,c)$ gives
+$\exists_c(S\land P)$, where $P=\phi\to\natMem(c,a)$ and $S$ entails
+$\natUniv_a(\natMem(c,a)\to\phi)$. Indeed $F$ entails $\natNeg Q$ propositionally;
+$Q=\natUniv_c(S\to\natNeg P)$, and the conjunction/negation equivalence under
+$\natUniv_c$ follows by lifting both implications. Lifting the equivalence
+between $\phi$ and $\natNeg\chi(a)$ and using the preceding specialization
+shows $S\to(\natMem(c,b)\to\natNeg\chi(b))$. Under $\natEq(a,b)$,
+$\chi(b)$ and $\natNeg\chi(a)$, $P$ yields $\natMem(c,a)$, the direct rewrite
+yields $\natMem(c,b)$, and now $S$ gives a contradiction. The desired
+conclusion contains only $a,b,d$ or zero and is vacuous at $c$, so
+eliminate the existential. If $d=a$, the two required implications
+start from $\natMem(a,b)$ or $\natMem(b,a)$. Direct rewriting takes either
+to $\natMem(b,b)$. The just-proved case for $\chi(t)=\natMem(t,t)$ takes
+$\natMem(b,b)$ to $\natMem(a,a)$. We have both directions of membership
+substitution under $\natEq(a,b)$, for all numerical label coincidences.
+
+\subsection{Quantifier rules with fresh names}
+First consider pure membership formulas, with logical falsity,
+implication and universal quantification. A realization assigns positive
+labels to the free names, forms the displayed native atom $\natMem$, and
+gives the binder of each universal occurrence a fresh positive label.
+The labels appearing in a formula are bounded by one plus its code,
+apart from code zero which has no labels. Binder names can be allocated
+above any finite given collection; they need not occur in the source.
+Two realizations of the same syntax may use different free assignments
+and different bound names. To compare them choose all their bound names
+disjoint from the union of free assignments, outside parameters and each
+other. Two realizations whose bound-name pools overlap can instead each
+be compared to a third with a disjoint pool when the free assignments
+are identical. More generally use first a fresh copy on each side;
+the comparison for unequal assignments then has disjoint pools.
+These are choices in a proof-generating algorithm. The rule below is
+applied on freshened operands; it does not assume that two equal native
+numbers have unique grammatical presentations.
+
+For each differing free slot with labels $u,v$, assume either
+$\natEq(u,v)$ or $\natEq(v,u)$, in either chosen orientation, and let $\Gamma$
+denote the conjunction of the assumptions. Under $\Gamma$ two such
+realizations $B,B'$ of the same formula are provably equivalent.
+For a membership atom apply the forward and backward rewrites above
+to one position at a time. For falsity or identical arguments use
+propositional reasoning. The implication case combines the two
+inductive equivalences. For a binder let the two realizations be
+$\natUniv_r C,\natUniv_s C'$, taking $r,s$ fresh, distinct labels. For the
+forward implication apply the body induction with additional guard
+$\natEq(s,r)$. We obtain, by propositional rearrangement,
+\[
+ \Gamma\to(C\to(\natEq(s,r)\to C')).
+\]
+Generalize this theorem at $r$ and apply head 6 twice using vacuity of
+$\Gamma$ at $r$. The result is
+$\Gamma\to(\natUniv_r C\to\natUniv_r(\natEq(s,r)\to C'))$.
+The formula $C'$ is vacuous at $r$. Elimination of the head 5
+witness $\exists_r\natEq(s,r)$ gives
+$\Gamma\to(\natUniv_r C\to C')$. Now generalize the theorem at $s$ and
+distribute through the two premises; both $\Gamma$ and $\natUniv_r C$
+are vacuous at $s$. This gives the forward implication. Reverse
+roles with guard $\natEq(r,s)$ for the converse. In the case of empty
+$\Gamma$ simply omit this premise throughout. This induction needs
+no symmetry or transitivity axiom for primitive $\natEq$. To compare
+two otherwise identical realizations when an extra free label on
+one side also occurs as a bound label on the other, first rename each
+side using the identical-free-assignments comparison to completely
+fresh pools; keep the resulting equivalences as outer cuts.
+
+The same body argument, stopped before generalizing at $s$, proves
+universal instantiation at a free label $s$ using $\natEq(s,r)$ after
+freshening. Generalization under hypotheses chooses a new eigenlabel
+absent from them. The realized hypotheses are vacuous there, and head
+6 distributes the generalized implication to yield the conclusion.
+These give a uniform simulation of classical first-order deductions
+in the pure membership language. For precision an assumption line is
+its own implication from the finite context, a propositional inference
+uses the finite truth-table construction, universal elimination uses
+the preceding body proof, and universal introduction uses the stated
+eigenvariable condition. Existential introduction/elimination and the
+usual disjunction rules are the classical derived rules for
+$\neg\forall\neg$ and the propositional abbreviations, with the same
+fresh eigenlabel condition. Alternative realizations of a repeated
+subformula are joined by the just-proved equivalence. This also explains
+why a native binder-renaming operation on arbitrary proof codes is not
+a hidden assumption. All new labels can be generated by a counter above
+the free-name ranges and labels of already fixed operands. Comparison
+recurses on the body, introduces finite proof trees and uses previously
+proved propositional and quantifier templates. Freshening a literal to
+a third pool uses the disjoint-pool induction on its original syntax,
+not a recursive freshening at the same pair of conflicting pools.
+
+\subsection{Identity, separation, and adjunction}
+Interpret the identity of the first-order language by a pure membership
+formula
+\[
+ \natNbr(a,b)=
+ [\forall z\,(\natMem(a,z)\leftrightarrow\natMem(b,z))]
+ \land[\forall z\,(\natMem(z,a)\leftrightarrow\natMem(z,b))],
+\]
+with fresh positive $z$. Pure first-order logic proves it reflexive,
+symmetric and transitive by instantiating both universal assertions
+at a common variable, applying the propositional equivalences and
+generalizing. Both positional congruences for $\natMem$ follow by universal
+instantiation from the respective conjuncts. By structural induction
+on a formula, replacement of a free name by an $\natNbr$-equivalent name
+preserves it: use the positional congruences on atoms, ordinary
+logical rules on implications, and a fresh variable for both binders
+at a universal. This supplies logical identity rules for all interpreted
+formulas. Distinct labels may be equivalent in this logic; source
+variable coincidences are likewise permitted.
+
+The literal gate outputs a fresh witness for a pointed property.
+Use distinct fresh positive labels $a,b$ and an arbitrary pure formula
+$\psi(b,\bar p)$ with fixed parameters. Its code can also serve as
+the gate's fresh witness label. Pad its native realization, if needed,
+by pairs of negations until its code $c$ exceeds $a,b,0$, all parameters,
+and every bound name fixed so far. Each negation strictly increases
+a code, since $I(x,1)>x$. At most $L+1$ pairs suffice for a prior
+bound $L$. DNE gives a proof of equivalence to the original property
+and the new code-label occurs nowhere inside the padded property.
+The calculus proves the existential
+\[
+ \exists_c\left[
+ \natUniv_b\big((\natMem(a,b)\to(\psi(b)\to\natMem(c,b)))
+              \land(\natMem(c,b)\to\psi(b))\big)
+ \ \land\ (\psi(b)\to\natMem(c,b))\right].
+\]
+Indeed the gate yields $\natNeg Q$ and the conjunction/existential
+equivalence was proved above. Inside the displayed universal the
+name $b$ is bound and its occurrences in $\psi$ follow that binding.
+Outside that universal $b$ is a free name for the distinguished
+point. Vacuity and lifting replace the padded property by the supplied
+one. The universal can be brought to any clean first-order realization:
+if the prescribed label $b$ also occurs free in the final conjunct,
+freshen each bound occurrence by the body/guard argument to another
+label distinct from every atom or binder in the other argument.
+For a raw mixed expression one can perform this freshening locally
+before combining its logical consequences. Process strict subexpressions
+first. Under $\natUniv_r C$ regard $r$ as a free name of the body and first
+normalize the inner binders to a pool disjoint from every free name
+and from the chosen new name $s$. Equivalence of the old and normalized
+body lifts to $\natUniv_r$ by head 6 in both directions. To change this outer
+binder compare its normalized body with a fresh, disjoint-pool realization
+where every free occurrence of $r$ is replaced by $s$. The two guard
+directions above prove equivalence of the original and renamed universal.
+The reverse direction uses vacuity of the freshened $\natUniv_s C'$ at $r$:
+inside this local subexpression every free occurrence of $r$ was replaced.
+A sibling subexpression may still contain a free $r$; propositional
+replacement under that sibling does not generalize its hypotheses.
+Analogous lifting for $\neg\forall\neg$ handles existential binders.
+This bottom-up process covers repeated binder names without capture.
+
+For separation use $\psi(b)=\natMem(a,b)\land\phi(b,\bar p)$. The universal
+conjunct alone gives
+$\forall t\,(\natMem(c,t)\leftrightarrow(\natMem(a,t)\land\phi(t,\bar p)))$.
+Existentially introduce the result and eliminate $c$. This works also
+if the actual parameters coincide: the closed schema follows by taking
+distinct variable names, proving it with parameters and then applying
+the proven ordinary instantiation rules. An empty set follows by
+using $\phi=\bot$ and then generalizing away the arbitrary source
+parameter.
+
+For adjunction let $y$ be the point to add, using a separate free
+name $b$ for the distinguished point of the gate, and choose
+$\psi(b)=\natMem(a,b)\lor\natNbr(b,y)$. The universal gives the upper bound
+$\natMem(c,t)\to(\natMem(a,t)\lor\natNbr(t,y))$ and containment of the original
+members. Assume $\natNbr(b,y)$. The free point clause gives $\natMem(c,b)$,
+hence $\natMem(c,y)$ by congruence; every $t$ with $\natNbr(t,y)$ belongs to
+$c$ as well. This is the entire adjunction condition. Discharge
+$\natNbr(b,y)$, generalize over $b$ once the witness $c$ is eliminated,
+and instantiate at $y$. Reflexivity gives the desired existential.
+Using $b=y$ syntactically \emph{inside} the gate would capture the
+external parameter in the universal; the separate free name and final
+instantiation avoid that error. The output existential uses interpreted
+identity throughout. All these proofs are in the pure language after
+expanding $\natNbr$, so the preceding universal rules apply.
+
+This gives a proof compiler from first-order $\setTheory$ deductions in the
+specified named-variable presentation to native tagged lines. Quantifier
+and separation procedures operate on the finite source syntax. Their
+loops are primitive recursive in the data: reserve or allocate sufficiently
+many new labels, compose proofs by index shifts and append, and recurse on
+formula size for the realization comparisons. For the fresh-copy
+comparisons with label overlaps, the disjoint comparisons increase the
+number of traversals at that formula by at most a fixed factor before
+passing to strictly smaller subformulas. Full PA induction proves their
+specified effects on all coded inputs. Composition with the independent
+finite-order interpretation replaces the usual arithmetic-interpretation
+part of P by these explicit templates. Section~\ref{sec:found} verifies the Foundation derivation and axiom codes. Section~\ref{sec:contracts} verifies the source commands.
+
+\subsection*{Provenance}
+The pinned PA196 paper identifies the equality rewrite problem and its
+negative-property specialization. We used that construction, supplied
+its arithmetic side conditions and a simultaneous realization comparison,
+and derived the two first-order set axioms explicitly. The construction
+source is James Chang, \file{PA196/paper/pa196.tex} at BusyBeaver revision
+\texttt{88c1fdbbddb1f9759d9a12a6345acfecfbcdcbfc}.
+The numerical check input and checker for the 57 proof schemata accompany
+this supplement. Run \file{node check-implication.cjs}.
+
+\section{Translating Foundation refutations}\label{sec:found}
+This construction composes the explicit interpretations in
+\file{finite-ordinal-interpretation.tex} and \file{native-first-order.tex}.
+It works directly from the proof predicate selected by
+$\file{Peano.standardProvability}$, bypassing the relational PAeq
+presentation and the alternative verifier. We show, by a PA-internal
+proof-code transformation, that every Foundation proof of its closed
+falsum yields a native line derivation of code 1. Section~\ref{sec:contracts} supplies the register-command verification.
+
+\subsection{Literal syntactic input}
+Throughout, the version is BusyBeaver
+\texttt{88c1fdbbddb1f9759d9a12a6345acfecfbcdcbfc}, with its vendored
+Foundation. A Foundation pair is $B(x,y)=y^2+x$ when $x<y$,
+and $x^2+x+y$ otherwise. Tuples are right-associated pairings, written
+$[a,b,c]=B(a,B(b,c))$. A vector of entries uses nil zero and
+$\mathrm{cons}(x,v)=1+B(x,v)$; an HFS set is a bit mask. For $k$ the
+integer square root of $z$ and $r=z-k^2$, its projections are
+$(r,k)$ if $r<k$ and $(k,r-k)$ otherwise. Both projections are bounded
+by $z$. This proves unique parsing and strict decrease to fields after
+removing the outer $+1$. Domains and set equality below use actual
+HFS bit membership. Sequence, append, membership and bounded-stage
+fixpoint correctness are proved in \file{P03-verifier.tex}; the same
+proof works for a constructor with two recursive children by taking the
+larger of their two stages before adding the consequent. For a rule
+needing every field of a bounded vector of subobjects, take the maximum
+of their finitely coded stages by bounded collection in PA. In the
+present arithmetic language every actual atomic arity is 0 or 2.
+
+The term grammar at \file{Bootstrapping/Syntax/Term/Basic.lean} consists
+of $1+B(0,i)$ for bound index $i$, $1+B(1,i)$ for free index $i$,
+and $1+[2,k,f,v]$ for function index $f$ applied to the length-$k$
+argument vector $v$. The four function (arity,index) pairs are
+$(0,0),(0,1),(2,0),(2,1)$ in the order $0,1,+,\cdot$.
+The relational symbols are the two binary indices \file{eqIndex} and
+\file{ltIndex}, exactly the codes of equality and strict order in
+\file{Bootstrapping/Syntax/Language.lean}. At \file{Formula/Basic.lean}
+the constructors are
+\[
+\begin{array}{ll}
+1+[0,k,R,v],\ 1+[1,k,R,v]& \text{positive and negative atom}\\
+1+B(2,0),\ 1+B(3,0)&\top,\bot\\
+1+[4,p,q],\ 1+[5,p,q]&p\land q,\ p\lor q\\
+1+B(6,p),\ 1+B(7,p)&\forall p,\ \exists p .
+\end{array}
+\]
+The syntactic recognition graphs close the listed constructors
+over recognized terms and formulas and their prescribed arities.
+At depth $n$ every exposed bound-variable index must be $<n$.
+Equivalently the maximum exposed index plus one (zero if none),
+decreasing by one with truncated subtraction under a binder, is at
+most $n$. These facts follow from the constructor recursion: take
+maxima on pairs/argument vectors, inspect the index at a variable, and
+drop one available slot at each binder. The stage argument and
+induction on the parsed code show that a recognized semiformula is
+exactly such a tagged tree; conversely build the code from its children.
+Negation swaps the two signs on atoms, constants, conjunction/disjunction
+and the two quantifiers, recurring on children. This is negation-normal
+form. The displayed implications in the axioms abbreviate disjunction
+with the syntactic negation of the first argument.
+
+A proof node has integer code $1+[s,\mathrm{tag},\ldots]$, with
+end sequent $s$ in its first field. Sequents are finite HFS sets of
+formulas with no exposed bound index; free indices are allowed.
+Each child code is strictly smaller than its node. The predicate
+\file{Proof theory d qqFalsum} requires end sequent the singleton of
+the displayed $\bot$ and membership of $d$ in the inductive predicate
+whose clauses are given in the table in the final section. This is
+literally \file{Bootstrapping/Syntax/Proof/Basic.lean}, constructions
+\file{Phi}, \file{DerivationOf} and \file{Proof}. The finite-stage
+characterization gives a valid clause for each accepted node, even
+at nonstandard codes. No source proof consists of external finite
+standard syntax by stipulation.
+
+\subsection{Translation and the actual rewrites}
+Use domain objects, graph equality classes, and total term graphs
+from the finite-order interpretation. A free-name environment $e$
+is a finite vector of target names with one default target name
+beyond its last index. Neither the values nor the names in the vector
+need to be distinct. A second vector $v$ maps de Bruijn bound slots,
+nearest binder first. Put $\delta(e)$ equal to the finite conjunction
+of domain hypotheses for all displayed values and the default, with
+duplicates harmless. Include domain hypotheses for the current bound
+environment when appropriate. The interpretation of a term is a graph
+saying that its value is equivalent to the indicated variable value,
+constant, sum or product. A relation atom existentially chooses the
+two graph values and uses interpreted equality or order; a negative
+atom takes the logical negation of this formula. Translate quantifiers
+as $\forall z(\ordDomain(z)\to{-})$ or $\exists z(\ordDomain(z)\land{-})$ with a
+fresh target name inserted at the front of $v$. Formula negation
+translates, under the domain guards, to logical negation by induction
+on the tags and classical quantifier duality. Constants use classical
+truth and falsum. In the native compiler the latter is code 1.
+All syntactic comparisons here yield proof-code templates for
+equivalence under the guards, since term values exist and are unique
+modulo the interpreted equality.
+
+We spell out the commutations needed below. The pinned \file{shift}
+increases each free variable index by one and preserves bound indices;
+it traverses all formula and term constructors. Hence translating
+$\mathrm{shift}(p)$ under $(z::e,v)$ is translating $p$ under $(e,v)$.
+More generally under $(e,v)$ it agrees with $p$ at the tail of $e$.
+The tail of an exhausted vector keeps its default. The proof at a free
+leaf is lookup $(z::e)(i+1)=e(i)$, and at a binder both bound vectors
+are extended by the same fresh name. The source substitution of a
+vector $w$ of terms replaces bound-variable index $i$ by $w_i$;
+free leaves are retained and functions are rebuilt componentwise.
+Under a binder change $w$ to \file{qVec}: prepend bound variable 0
+and increase by one every bound index in the old terms. A bound
+leaf at zero now denotes precisely the fresh binder. An old slot $i$
+is at $i+1$, and increasing its term's bound indices compensates for
+that new binder in its interpretation. This proves substitution
+commutation at a quantified formula from the induction on its body;
+at a function and atomic relation choose the respective graph outputs
+and use totality and equivalence congruence. Applying this construction
+simultaneously to the bounded term vector uses finite concatenation.
+The argument works at all authorized bounds and allows unused spare
+vector entries. The branch on an unbound slot is never used on a
+well-formed input with a long enough vector.
+
+In particular the literal \file{free L p} is
+$\mathrm{subst}([\mathrm{fvar}(0)],\mathrm{shift}(p))$;
+under $z::e$ it interprets the body $p$ with bound slot 0 given $z$
+and the old free environment $e$. The literal \file{setShift} maps the
+HFS set $s$ to exactly the images of its members under shift, with
+duplicates discarded. This follows either by the defining bit-mask
+comprehension or by successively adjoining the image while enumerating
+the occupied indices. Reshuffling or duplicating the disjunction
+for a sequent gives an equivalent formula by a finite propositional
+proof: eliminate each original disjunct to its occurrence in the
+other list and combine the cases. The algorithm is uniform when the
+number of entries is a coded internal value.
+
+\subsection{The pinned axiom predicate}
+The ordinary theory is the union of Foundation's finite
+\file{PeanoMinus} and the full \file{InductionScheme}. Its
+\file{PeanoMinus.delta1} uses \file{ofFinite} on the actual finite
+set of axioms. That construction chooses a finite list enumerating
+the set and tests a disjunction of numeral equalities with the
+encoded formulas. Induction on this fixed list shows that in PA
+it accepts exactly these numerals, independently of enumeration
+order. Case splitting on the constructors of \file{PeanoMinus}
+and on the four function and two relation symbols gives exactly
+17 arithmetic axioms and nine equality axioms: reflexivity,
+symmetry, transitivity, congruence for $0,1,+,\cdot$ and for equality
+and order. The encoding of each closed finite axiom coincides with
+the constructor tree of the preceding section: the term encoder uses
+the variable/function tags and vector cons, and the formula encoder
+uses the eight displayed tags on inductively encoded subexpressions.
+These are also the encodings in \file{Term/Coding.lean} and
+\file{Formula/Coding.lean}. The finite-order interpretation supplies
+the corresponding proofs and the universal closures.
+
+For clarity the other branch of the actual arithmetic test
+\file{FirstOrder/Incompleteness/Definability.lean} is
+$\file{InductionR}(\mathrm{true},p)$, requiring witnesses
+$m,b\le p$ and $k\le h$ such that
+\[
+\begin{split}
+ &p=\mathrm{alls}(b,m),\quad b\text{ is a formula tree},\quad
+ \mathrm{shift}(b)=b,\quad \mathrm{bv}(b)=m,\\
+ &h=\mathrm{subst}(\mathrm{fvarVec}(m),b)
+       =\mathrm{indBodyVal}(k),\qquad
+ k\text{ is a semiformula at depth }1 .
+\end{split}
+\]
+The finite test and this branch are the two disjuncts of the
+actual $\Delta_1$ predicate. Its \file{chInd} existential graph
+adds witnesses for the displayed functions. The unique-value
+recursions just described substitute the same values in this
+graph; hence no additional branch or standardness condition is
+introduced here. In the tests on valid $p$, these arithmetic
+annotations can be obtained by bounded search over $m,b,k$ with
+the stated $h$. We use the witnesses as given, including $m$ when
+some positions are unused.
+
+A formula fixed by free shift has no free variable occurrence:
+constructor injectivity propagates equality to every subterm; a
+free leaf with index $i$ would force $i+1=i$. Choose $m$ fresh
+target names $y_0,\ldots,y_{m-1}$ (the list is empty for $m=0$).
+Use a free environment $e_y(i)=y_i$ for $i<m$ and an additional
+fresh default name $u$ otherwise. The literal $\mathrm{fvarVec}(m)$
+has $i$th entry $\mathrm{fvar}(i)$ for $i<m$, by its vector recursion.
+Thus the translation of $h$ under $e_y$ agrees with that of $b$
+under the bound slots $y_0,\ldots,y_{m-1}$, by the vector substitution
+lemma. The automatic shift-invariance of $b$ removes any dependency
+on its free environment. Notice this argument does not identify $m$
+with any free-name count recomputed from $k$.
+
+The literal $\mathrm{indBodyVal}(k)$ is
+\[
+ k[0]\ \longrightarrow\
+ \big(\forall z(k[z]\to k[z+1])\ \longrightarrow\ \forall z\,k[z]\big),
+\]
+where the first substitution is the one-term vector of constant zero,
+and inside the successor body it is the vector of bound term
+$\#0+1$. These are the two actual \file{substCode} literals. Translate
+$k$ using one bound slot for the induction variable and $e_y$ for
+its parameters. Term substitution commutation and the equation
+$x+1=Sx$ identify the translation of the displayed expression with
+the parameterized domain induction instance proved in the finite-order
+paper. Consequently from the hypotheses $\ordDomain(y_i)$ and $\ordDomain(u)$
+we have a proof of the translation of $b$ in the listed bound slots.
+Generalize over $y_0$ first, then $y_1$, up through $y_{m-1}$,
+discharging each guard at that introduction. This forms the exact
+$m$ relativized universal binders in $\mathrm{alls}(b,m)$. It leaves
+the innermost slot numbered 0 as required. If the unused default
+hypothesis $\ordDomain(u)$ is still present, generalize it and use the already
+proved $\exists u\,\ordDomain(u)$: the concluded closure of $b$ has no free
+$u$. The argument also works for $m=0$. An arbitrary incoming node
+environment is then added by weakening. Every generalization is
+at a genuinely fresh name and is repeated the specified \emph{internal}
+number of times. This proves the axiom supplier inside PA without a
+theorem comparing an independently chosen target closure count to $m$.
+
+\subsection{Turning a numeric source derivation into a target proof}
+Associate to a sequent $s$ the disjunction $C_e(s)$ of translations
+of the occupied formula indices under $e$, with falsity as empty
+disjunction. We construct a $\setTheory$ proof of
+$\delta(e)\to C_e(s)$ for an arbitrary well-formed source derivation
+with end sequent $s$. Such a $\setTheory$ proof is a line/list proof in
+the finite-order paper's named-variable first-order presentation;
+the native compiler then applies. The full unfoldings of the ten
+cases of \file{Proof.Basic.Phi} follow. All same-sequent context
+formulas are represented in the disjunction, including any principal
+formula retained by Foundation. We freely contract and weaken these
+disjunctions using the earlier explicit proof algorithm.
+
+\begin{description}
+\item[0, axL.] Payload $p$ with $p,\mathrm{neg}(p)\in s$. Negation
+commutation and propositional excluded middle give $C_e(s)$.
+\item[1, verum.] Payload zero, $\top\in s$. Introduce this disjunct.
+\item[2, and.] Payload $p,q,d_p,d_q$, with $p\land q\in s$ and
+child sequents $s\cup\{p\}$ and $s\cup\{q\}$. Under the guard, if
+$C_e(s)$ fails, both translated conjuncts follow, contradicting that
+failure. Discharge it classically.
+\item[3, or.] Payload $p,q,d$ with $p\lor q\in s$ and child
+$s\cup\{p,q\}$. The child cases each give $C_e(s)$.
+\item[4, all.] Payload $p,d$ with $\forall p\in s$ and child
+$\mathrm{setShift}(s)\cup\{\mathrm{free}(p)\}$. Use the child
+proof for environment $z::e$ with $z$ fresh. From $\delta(e)$,
+$\ordDomain(z)$ and failure of $C_e(s)$, the shift and free lemmas give
+$\Tr(p)$ at $z$. Discharge $\ordDomain(z)$ and generalize the fresh $z$,
+then derive $C_e(s)$ from the principal disjunct. This choice handles
+free indices present in the principal formula or other context formulas.
+\item[5, exs.] Payload $p,t,d$, with $\exists p\in s$, $t$ a
+well-formed term with no exposed bound slot, child
+$s\cup\{\mathrm{subst}([t],p)\}$. Under the domain guard choose a
+domain value for $t$ using its total graph. From a failed context and
+the child, substitution commutation yields the interpreted body at this
+value. Introduce the guarded existential and eliminate the term witness.
+\item[6, weakening.] Payload $d$ with child sequent contained in $s$.
+Map each disjunct to its inclusion in $s$.
+\item[7, shift.] Payload $d$ with $s=\mathrm{setShift}(s_d)$. Use
+the child proof with the tail of the incoming environment; its domain
+hypotheses follow from $\delta(e)$. The shift lemma identifies its
+disjunction with the conclusion. If the incoming vector is exhausted,
+the tail still uses its original default.
+\item[8, cut.] Payload $p,d_1,d_2$, child sequents $s\cup\{p\}$ and
+$s\cup\{\mathrm{neg}(p)\}$. Resolve the two disjunctions by classical
+propositional deduction and negation commutation.
+\item[9, theory axiom.] Payload $p$ with $p\in s$ and the actual
+ordinary axiom predicate accepting $p$. Use the supplier from the
+preceding section and introduce its disjunct.
+\end{description}
+In cases 2--9 the first component before the tag is always the parent
+sequent. In every case the predicate checks that it is a set of
+well-formed formulas. These conditions exclude malformed syntax
+from the recursive argument. All child indices are bounded strictly
+by the parent code, so PA proves the construction by strong induction
+on that code with all environments quantified. More explicitly, a
+derivation can be unfolded as a binary branching tree of depth at
+most $d$: its node paths have length at most $d$ and at most $2^{d+1}$
+slots suffice. Along a path form the required environment by successive
+finite front insertions and tail removals; its default persists.
+Process the unfolded tree in postorder and append the indicated finite
+rule proofs with adjusted earlier indices. Fresh identifiers can be
+allocated from a counter disjoint from the finite input and active
+hypotheses. Formula/body inductions and indexed-vector constructions
+are primitive recursive as explained above. At no point is a distinct
+witness required for each external standard parameter. The algorithm
+builds a single proof from the whole internal input.
+
+For $s=\{\mathrm{qqFalsum}\}$ one obtains $\delta(e)\to\bot$.
+Take an empty name vector with a single default $u$. From
+$\exists u\,\ordDomain(u)$ and $\forall u(\ordDomain(u)\to\bot)$ conclude falsity
+in $\setTheory$. Its native realization is precisely formula 1.
+Composing the constructed proof codes gives
+\[
+ \PA\ \vdash\
+ \bigl(\exists d\,\mathrm{Proof}_{\mathrm{Peano}}(d,
+ \mathrm{qqFalsum})\bigr)\ \longrightarrow\
+ \bigl(\exists w\,\mathrm{NativeLineProof}(w,1)\bigr).
+\]
+This proves the implication $O\to D$ for the predicate used in Theorem~\ref{th:main}.
+
+\subsection*{Source applications}
+The graph definitions examined at the revision above are in
+\file{vendor/Foundation/Foundation/FirstOrder/Arithmetic/Bootstrapping/Syntax}
+under \file{Term/Basic.lean}, \file{Term/Functions.lean},
+\file{Formula/Basic.lean}, \file{Formula/Functions.lean},
+\file{Formula/Coding.lean}, and \file{Proof/Basic.lean}, and in
+\file{FirstOrder/Incompleteness/Definability.lean}. Paths are relative
+to the vendored PA196 project. The project files
+\file{ArithmeticSupport/Calibration/FoundationPAAxiomCodeInduction.lean}
+and \file{FoundationPAAxiomCodeFinite.lean} identify the exact same
+induction-witness fields and the finite enumeration. The text above
+reproduces their required application directly. The underlying family
+of proofs of the 17 translated arithmetic axioms, the nine equality
+axioms, and induction with parameters is given in the finite-order
+paper. The only external inputs here are the frozen definitions of
+the mathematical object; no external theorem of completeness is used.
+
+\section{Emitting Foundation proofs of native soundness}\label{sec:emit}
+The PA184 manuscript translates native proof lines into ordinary
+arithmetic proofs using binary membership, ordinary identity and full
+induction. To pin the output proof representation, we give an emitter
+for those first-order proofs in Foundation's ten-tag sequent calculus
+at BusyBeaver revision \texttt{88c1fdbbddb1f9759d9a12a6345acfecfbcdcbfc}.
+All formula codes, source rule conditions and the exact induction
+predicate are as defined in \file{foundation-refutation.tex}. This
+supplement concerns the ordinary proof \emph{constructed} by the
+native-to-ordinary direction.
+
+\subsection{Named-variable proof front end}
+Use ordinary arithmetic terms and classical formulas with falsum,
+implication and universal quantification. Negation, disjunction,
+conjunction and existential quantification have their usual classical
+meanings. A proof emitter may use propositional deductions, MP, fresh
+generalization, universal instantiation at any term and the actual
+closed PA axioms. Classical first-order deductions with temporary
+hypotheses compile into these rules by keeping the hypotheses as
+antecedents. At a generalization with eigenname absent from the
+hypotheses, the ordinary quantifier distribution rule
+$\forall x(A\to B)\to(A\to\forall xB)$ for $x$ absent in $A$
+moves the context outside. We implement this rule below. Existential
+elimination is the classical dual: from $\forall x(P\to C)$ and
+$\exists xP$, contrapose under a fresh parameter if $C$ is independent
+of it. Equality congruence for arbitrary formulas follows by structural
+induction from the finite equality axioms for atomic relations and
+function symbols, with fresh binders at the quantified step.
+Thus the calculations in the native soundness proof can be made in
+this front end; introduced defined functions are eliminated by their
+arithmetical graphs and proved totality/uniqueness.
+
+A target sequent is a bit-mask set $s$ interpreted as its disjunction;
+$\vdash s$ here denotes its actual Foundation numeric proof object.
+Logical constructors always use Foundation's negation-normal-form
+tags. Let $\bar p$ denote its normalized negation, obtained by
+swapping connectives/quantifiers, signs and constants. By structural
+recursion $\overline{\bar p}=p$ on well-formed formulas. The output
+for a source implication $A\to B$ is $\bar A\lor B$. A native
+source formula $I(0,0)=0$ is handled by the fixed ordinary
+propositional equivalence between truth and truth implying truth,
+as in the main paper.
+
+\paragraph{Propositional proof production.}
+A propositional sequent true under all valuations of its finitely
+many schematic atoms gives an actual target proof. These atoms may
+themselves be arbitrary target formulas. For a fixed valuation put
+in the context the complement of each signed assumption. To derive
+a signed atom use rule 0 (\file{axL}) on the complementary pair.
+A signed truth constant uses rule 1. To derive a true conjunction,
+derive the two conjuncts by induction with the conclusion and context
+retained, then use rule 2. For a true disjunction, derive a true
+disjunct, weakening in the other if needed, then use rule 3. A false
+formula is derived as its true normalized negation, so these two cases
+and the signed atoms suffice. The other disjuncts in the desired
+sequent may be weakened in throughout. Resolve the two choices of the
+first unused atom with rule 8 cutting its formula against its negation.
+Iterate this for the finite valuation tree. This proves the advertised
+sequent with no valuation assumptions. Each induction is on the given
+propositional skeleton; the arbitrary substituted formulas are opaque.
+This procedure supplies conjunction, rearrangement and elimination of
+temporary assumptions by bona fide sequent nodes. MP uses two cuts:
+take the tautological sequent containing $\bar A,\overline{A\to B},B$,
+first cut with the proved $A$, then with the proved $A\to B$.
+
+\paragraph{Quantifier proof production.}
+Translate free source names through a finite environment to target
+free-variable indices; use the nearest lexical binding first for a
+bound occurrence. At a universal introduction choose its bound name
+at slot 0 while incrementing the free indices for the other names
+in the child. Under this environment the child body is precisely
+\file{free} of the target matrix; a context unaffected by the eigenname
+becomes \file{setShift} of the old context. Thus, by weakening the
+child if the principal formula is retained in the new sequent, rule 4
+builds the universal. The weakening has \file{setShift} of that
+principal as one more allowed formula. The one-term substitution case
+in \file{foundation-refutation.tex} proves the required exact coding
+equalities, or the proof can be constructed with the same name allocation
+throughout. A variable may map to an index already used elsewhere when
+performing a substitution, and bound variables are protected by their
+lexical scope.
+
+For universal instantiation at $t$, write $p_t$ for the substituted
+matrix and use the sequent $\{\exists\bar p,p_t\}$. Apply rule 5 at
+the term $t$. Its required child contains $p_t$ and
+$\bar p[t]=\overline{p_t}$, hence is an axL sequent. Rule 3 wraps
+this disjunction as the implication, retaining it by weakening where
+required. The dual gives existential introduction. To see the named
+distribution rule explicitly, from a sequent with $\bar A,\bar C,B(z)$,
+derive $\bar A,\bar C,\forall z B$ by the all rule when its first two
+formulas have no $z$. For the application
+$C=\forall x(A\to B)$, derive $\bar C,\bar A,B(z)$ by universal
+instantiation of $C$ at a fresh $z$ plus the propositional proof
+operation. Then generalize in exactly that sequent and close the
+implication. This supplies the context rule in the first paragraph.
+If the input is a DAG, duplicate a premise under renewed environments
+when needed; the unfolded tree has at most $2^{n+1}$ positions for
+binary proofs of length $n$ before adding the fixed rule derivations.
+
+\subsection{Emitting genuine PA axiom nodes}
+For any of the 26 closed finite axioms use rule 9 on a sequent
+containing its actual quoted code. The unrolled finite disjunction
+test accepts it; to obtain instances with particular terms use the
+preceding instantiation routine on its actual closure. This implements
+the ordinary equality rules for terms and formula congruences as well.
+For a parameterized induction line the following algorithm produces
+the numerical witnesses required by the original \file{InductionR}
+rather than appealing to an informal schema-recognition oracle.
+
+Compile its induction matrix as a semiformula $k$ with bound slot 0
+for the induction variable and ordinary free indices for parameters.
+Let $h=\mathrm{indBodyVal}(k)$ and set $m=0$ if $h$ has no free
+occurrence, otherwise $m=1+\max\{i:\mathrm{fvar}(i)\text{ occurs in }h\}$.
+This maximum is a bounded traversal. Close those free indices to
+bound slots as follows: at a term leaf for free $i$ under local binder
+depth $j$, put bound index $j+i$; leave locally bound occurrences
+unchanged and copy all tags. Call the result $b$. The formula $h$ has
+no exposed bound variable since $\mathrm{indBodyVal}$ opens the zero
+case and binds the step and universal conclusion. Thus $b$ has no free
+occurrences, and $\mathrm{shift}(b)=b$. Its exposed bound support is
+exactly $m$: at a converted leaf $j+i$, enclosing $j$ quantifiers
+leaves requirement $i+1$, existing local occurrences contribute zero,
+and one of the converted leaves attains $m-1$ when $m>0$.
+Substitution of the original \file{fvarVec} of length $m$ recovers
+$h$ exactly. At a binder the protected zero is retained and lifting
+all previous vector terms increments de Bruijn depth by one. This is
+an inverse to the displayed closing rule at every leaf. Set
+$p=\mathrm{alls}(b,m)$. Then $m,b\le p$: $b\le p$ by monotonicity
+of the outer constructors, and repeated positive wrappers give
+$m\le p$. The code $k\le h$ since $\forall k$ is a constituent
+of $h$. We have supplied exactly $m,b,k$ and their equality and
+recognition tests. Use rule 9 at $p$. To use the desired open induction
+instance, specialize the outermost slot first ($m-1$), then through
+slot 0, at the corresponding target free terms. Lifting under the
+remaining binders protects their indices. Slots absent from the
+matrix still receive their prescribed term. This also covers $m=0$.
+
+In the native soundness proof the only non-fixed ordinary axiom use
+is parameterized arithmetic induction for the chosen property (and
+its explicitly introduced auxiliary formulas). The emitter constructs
+those applications with this rule. In particular it never evaluates
+the property on nonstandard formula codes. It instantiates the PA
+proof template. To interpret exponentiation inside the language, define
+a value of $2^n$ by a length-$n+1$ history starting at one and doubling.
+Encode positional histories with the nonzero square-pair list cells
+of the prior paper; appending one entry gives a longer coded history.
+Existence follows by PA induction on $n$, uniqueness by agreement
+of two histories on their common index prefix. Division by a positive
+modulus has a quotient and remainder by induction on the dividend,
+either incrementing the remainder or resetting it on equality with
+the modulus; order and additive cancellation prove uniqueness.
+These are fixed PA proofs in the four-function language and all
+uses of the displayed graphs can be expanded in the ordinary
+templates. Lower-bit preservation on adding $2^n$ below the bound
+follows by divisibility of $2^n$ by $2^{i+1}$ for $i<n$, proved by
+repeated doubling. Its bit at $n$ is then set, with higher bits absent.
+The singleton bit of $2^v$ at $v$ and the diagonal $\neg\mathrm{Bit}(x,x)$
+follow from the same division identities and $2^x>x$ by induction.
+
+Compile along the supplied finite native derivation. For a head, use
+the corresponding ordinary proof template of the PA184 paper. At
+generalization and MP apply the constructors just described, translating
+a repeated premise in the required environment if needed. In a proof
+of code 1 the conclusion becomes $\mathrm{Bit}(x_0,x_0)$.
+Cut it against the fixed proof of its negation and weaken to the singleton
+source falsum. Concretely take the target sequent $s=\{\bot\}$ and use
+rule 8 at $\mathrm{Bit}(x_0,x_0)$ with the two proofs weakened into
+$s$ plus the respective cut formulas. The end field is the actual HFS
+singleton of $\mathrm{qqFalsum}$, and every appended node has its
+tag, sequent, witnesses and earlier child as in \file{Proof.Basic.Phi}.
+Thus the reverse map targets exactly the same ordinary proof predicate
+as the forward map.
+
+\section{Composition and review status}
+Suppose $O$. Apply Section~\ref{sec:found} using the interpretations
+in Sections~\ref{sec:order} and~\ref{sec:fol}. The resulting line
+proof of code 1 gives a failing command computation by
+Section~\ref{sec:compiler}. Section~\ref{sec:contracts} expands it
+into a register halt, and Section~\ref{sec:physical} produces the
+halting history of $M$. Conversely, a halting history gives a register
+halt and then a failing command computation. Its annotated stack gives
+a line proof of code 1. Lemma~\ref{lem:sound} and the emitter in
+Section~\ref{sec:emit} yield an ordinary proof whose conclusion is
+the Foundation singleton falsum. Each implication is proved in PA
+on coded witnesses. Classical propositional logic in PA gives
+Theorem~\ref{th:main} by negation.
+
+The implementation sources \cite{busy,old} supply definitions, listings
+and candidate constructions. The mathematical applications are proved
+above. The finite numerical checks use the inputs, comparison predicates
+and negative controls listed in \file{INVENTORY.md}. An independent
+reconstruction has checked all 6,776 window contracts, all 3,810
+contracted edges, the 44,181-step startup, reachability, and the
+physical table digest. A reviewer has also examined the finite-order
+interpretation, including record uniqueness, fresh points, finite graph
+iteration and parameterized induction. Outstanding review covers the
+new all-value register proof and its data checker, the first-order
+logical templates and numerical side conditions, the ten-tag Foundation
+translation and reverse emitter, and the assembled manuscript and PDF.
+The review ledger records the scope and the exact version of each
+check. This 2.0 manuscript is a candidate for a separate release under
+Protocol A, edition 2 \cite{protocol}. Version 1.0 records its own
+conditional statement.
+
+\begin{thebibliography}{9}
+\bibitem{busy} J. Chang, \emph{BusyBeaver}, repository revision
+\texttt{88c1fdbbddb1f9759d9a12a6345acfecfbcdcbfc}, PA196 and ZF192
+directories. \url{https://github.com/jamesyc/BusyBeaver/tree/88c1fdbbddb1f9759d9a12a6345acfecfbcdcbfc}.
+\bibitem{old} J. Chang, \emph{PA209}, historical repository revision
+\texttt{69d98241a721ead20b4f0b17df9062950b40fbfe}.
+\url{https://github.com/jamesyc/BusyBeaver/tree/69d98241a721ead20b4f0b17df9062950b40fbfe}.
+\bibitem{protocol} E. Glazer, \emph{Protocol A}, edition 2, revision
+\texttt{9d4be56ed4955ad66a82db6ed1acdbaf4f4144cb}.
+\url{https://github.com/elliotglazer/protocols/blob/9d4be56ed4955ad66a82db6ed1acdbaf4f4144cb/Protocol_A.md}.
+\end{thebibliography}
+
+\appendix
+\section{Literal transitions}\label{app:table}
+Each entry gives the bit written, direction and next state (184 halts).
+The input file has five whitespace-separated fields per row:
+working state, read bit, write bit, direction, next state. It is ordered
+by state and then read bit, with LF line endings and a final newline.
+Its SHA-256 is
+\begin{center}\scriptsize\texttt{8dde96bc9027696f2cbad65bdc39ac8212951c1e22ea555603c8afbd8067b197}.\end{center}
+\small
+\begin{longtable}{rll@{\qquad}rll}
+\toprule $q$ & read 0 & read 1 & $q$ & read 0 & read 1\\ \midrule
+\endfirsthead
+\toprule $q$ & read 0 & read 1 & $q$ & read 0 & read 1\\ \midrule
+\endhead
+\bottomrule\endfoot
+0 & 1L1 & 1L5 & 92 & 0L9 & 1L41\\
+1 & 0L2 & 1L3 & 93 & 0L106 & 1L28\\
+2 & 0L3 & 1L4 & 94 & 0L54 & 1R107\\
+3 & 0L5 & 1L6 & 95 & 1R108 & 0L79\\
+4 & 0L7 & 1L8 & 96 & 0R39 & 1R120\\
+5 & 0L9 & 1L10 & 97 & 0L0 & 1L9\\
+6 & 0L11 & 1L12 & 98 & 0L18 & 0L26\\
+7 & 0L13 & 1L14 & 99 & 0L23 & 1L110\\
+8 & 0L15 & 1L16 & 100 & 0L25 & 1L99\\
+9 & 0L17 & 1L18 & 101 & 0L89 & 1L101\\
+10 & 0L19 & 1L12 & 102 & 0L66 & 1L102\\
+11 & 0L20 & 1L21 & 103 & 0L55 & 1L111\\
+12 & 0L22 & 1L20 & 104 & 1R112 & 1R104\\
+13 & 0L23 & 1L24 & 105 & 0L113 & 1L105\\
+14 & 0L25 & 0L26 & 106 & 0L114 & 1L115\\
+15 & 0L27 & 1L6 & 107 & 0L11 & 1L20\\
+16 & 0L20 & 1R28 & 108 & 0R118 & 0R119\\
+17 & 1R17 & 0L26 & 109 & 0L92 & 1L98\\
+18 & 0L29 & 1L30 & 110 & 0L60 & 1R109\\
+19 & 0L31 & 1L32 & 111 & 1R121 & 0L50\\
+20 & 1R33 & 1R34 & 112 & 0L122 & 1R112\\
+21 & 0L35 & 0L36 & 113 & 0R123 & 1L108\\
+22 & 0L37 & 1L38 & 114 & 0L124 & 1L125\\
+23 & 1R17 & 1L39 & 115 & 0L40 & 1R27\\
+24 & 0L3 & 1L5 & 116 & 0L18 & 1L82\\
+25 & 0L40 & 1L41 & 117 & 0L180 & 1R180\\
+26 & 0L42 & 1L26 & 118 & 0R113 & 1R118\\
+27 & 0L43 & 1L44 & 119 & 0R127 & 1L119\\
+28 & 0L18 & 1L45 & 120 & 0L116 & 1R97\\
+29 & 0L46 & 1L34 & 121 & 1R121 & 1R128\\
+30 & 0L47 & 1L48 & 122 & 0L129 & 1R130\\
+31 & 1L49 & 0L50 & 123 & 1R128 & 1R123\\
+32 & 0R11 & 0L51 & 124 & 0L131 & 1L75\\
+33 & 0L52 & 1L33 & 125 & 0L132 & 1L25\\
+34 & 0L53 & 1L54 & 126 & 0L133 & 1L134\\
+35 & 1R55 & 0L26 & 127 & 1R112 & 1L95\\
+36 & 0L51 & 1L36 & 128 & 0L123 & 0R122\\
+37 & 0L47 & 1L34 & 129 & 0R130 & 1L135\\
+38 & 1L26 & 0L56 & 130 & 0R122 & 1R122\\
+39 & 0R13 & 1L40 & 131 & 0L136 & 1R7\\
+40 & 0L18 & 1R57 & 132 & 0L115 & 1L39\\
+41 & 0L58 & 1L12 & 133 & 0L137 & 1L138\\
+42 & 0L59 & 1L42 & 134 & 0L139 & 1L120\\
+43 & 0L60 & 1L61 & 135 & 0R112 & 1L140\\
+44 & 0L62 & 1L10 & 136 & 0L141 & 1L139\\
+45 & 0L63 & 1L64 & 137 & 0L142 & 1L143\\
+46 & 0L65 & 0L66 & 138 & 0L78 & 1L81\\
+47 & 1L67 & 0L66 & 139 & 0L18 & 1L92\\
+48 & 0L68 & 0L56 & 140 & 0R112 & 1L144\\
+49 & 0L69 & 1L49 & 141 & 0L80 & 1L6\\
+50 & 0L36 & 1L50 & 142 & 0L145 & 1L146\\
+51 & 0L70 & 1L51 & 143 & 0L147 & 1L148\\
+52 & 0L49 & 1L52 & 144 & 0L149 & 1L135\\
+53 & 0L71 & 1R72 & 145 & 1R121 & 1L143\\
+54 & 0L73 & 0L74 & 146 & 0L32 & 1L55\\
+55 & 1L33 & 0L66 & 147 & 1R112 & 1R94\\
+56 & 0L74 & 1L56 & 148 & 0L150 & 1L151\\
+57 & 0L75 & 1L76 & 149 & 0L152 & 1L153\\
+58 & 0L77 & 1L78 & 150 & 0L154 & 1L147\\
+59 & 0L79 & 1L59 & 151 & 1R90 & 1L155\\
+60 & 0L80 & 1L41 & 152 & 1R55 & 1L156\\
+61 & 0L81 & 1L82 & 153 & 0L16 & 1L157\\
+62 & 0L83 & 1L57 & 154 & 1R121 & 1L90\\
+63 & 0L10 & 1L31 & 155 & 0L154 & 0L36\\
+64 & 0L84 & 1L85 & 156 & 0L158 & 1L159\\
+65 & 1R86 & 1L87 & 157 & 0L184 & 1L148\\
+66 & 0L50 & 1L66 & 158 & 0L107 & 1L160\\
+67 & 0L26 & 1L67 & 159 & 0L161 & 1L162\\
+68 & 0L88 & 0L89 & 160 & 0L163 & 0L70\\
+69 & 0L67 & 1L69 & 161 & 0L77 & 1L64\\
+70 & 0L56 & 1L70 & 162 & 0L164 & 1L165\\
+71 & 1R90 & 1L72 & 163 & 1R90 & 1L166\\
+72 & 0L86 & 0L89 & 164 & 0L167 & 1L168\\
+73 & 1R55 & 0L89 & 165 & 1R121 & 0L102\\
+74 & 0L91 & 1L74 & 166 & 0L169 & 1L170\\
+75 & 0L92 & 1L6 & 167 & 0L90 & 0L42\\
+76 & 0L93 & 1R117 & 168 & 0L171 & 0L91\\
+77 & 1L69 & 0L50 & 169 & 0L172 & 1L28\\
+78 & 0R94 & 0L70 & 170 & 0L173 & 0L70\\
+79 & 1L95 & 1L79 & 171 & 0R32 & 0L101\\
+80 & 1R17 & 1L96 & 172 & 0L174 & 1L20\\
+81 & 0L82 & 1R97 & 173 & 0L175 & 1L1\\
+82 & 0L98 & 1L12 & 174 & 0L10 & 1L148\\
+83 & 0L99 & 1L100 & 175 & 0L183 & 1L178\\
+84 & 1L101 & 0L66 & 176 & 0L136 & 1L141\\
+85 & 0L68 & 0L102 & 177 & 0L176 & 1L131\\
+86 & 1L26 & 0L50 & 178 & 0L110 & 1L177\\
+87 & 1R17 & 1L17 & 179 & 0L96 & 1L120\\
+88 & 1R90 & 1L103 & 180 & 0L110 & 1L179\\
+89 & 0L33 & 1L89 & 181 & 0L117 & 1L60\\
+90 & 1R104 & 0L50 & 182 & 0L181 & 1L40\\
+91 & 0L105 & 1L91 & 183 & 0L126 & 1L182\\
+\end{longtable}
+\normalsize
+\section{An alternative verifier comparison}\label{app:hfs}
+This supplement uses the pin of the main paper. Its claim is internal to PA:
+every code with \file{Checker.verifyValue} equal to 2 yields a native
+line proof ending in 1. The direct proof of Theorem~\ref{th:main} bypasses this verifier. The argument
+below gives the arithmetic comparison with the HFS vectors used by
+\file{Arithmetic/Checker.lean}.
+
+Two pairings intervene. Write $p$ for the source Cantor pairing of the
+main paper. Foundation's pairing is
+\[
+ B(x,y)=\begin{cases}y^2+x&x<y,\\x^2+x+y&y\le x.\end{cases}
+\]
+For $k^2\le z<(k+1)^2$, put $r=z-k^2$. If $r<k$, the inverse is
+$(r,k)$, and otherwise it is $(k,r-k)$. The inequalities $0\le r\le2k$
+give both inverse laws including $k=0$. Bounded search among
+$k\le z+1$ supplies $k$ in PA. Both components are bounded by $z$.
+The actual source decoder \file{SourceCantorDecodeInternal.lean}
+initializes its state to $B(0,0)$, sends $(0,b)$ to $(b+1,0)$
+and $(a+1,b)$ to $(a,b+1)$. Each step increases $p$ by one
+using the triangular recurrence $T(s+1)=T(s)+s+1$. Thus, by induction
+on $z$, the state after $z$ steps contains the two $p$-projections
+of $z$ in a $B$-pair. The bounded triangular inverse in the main paper
+is the unique such pair.
+
+Use bit membership to represent HFS sets of numbers. Bounded
+comprehension for a supplied formula below $s+1$ is a PA theorem
+schema: start with zero and make the next bit zero or one. The
+bit equalities and induction proof are given in the main paper.
+A sequence graph is a finite HFS set of pairs $B(i,v_i)$ with exactly
+one entry at each $i$ in an initial interval and no other entries.
+The empty graph is zero. To extend length $n$ by value $v$, turn on
+the bit at $B(n,v)$. Pair injectivity preserves all earlier entries.
+This proves by induction that a deterministic primitive recursion
+with total arithmetical step has histories of each specified finite
+length; two histories agree on their common prefix by induction.
+This is the graph and witness used by
+\file{HFS/PRF.lean}, construction \file{CSeq}: it requires the
+zero entry and the next-step entry at each nonlast index of a functional
+initial-interval graph. Thus the unique value selected by its
+\file{result} equals the ordinary recursion at every index.
+
+The list constructor in \file{HFS/Vec.lean} is $x::v=1+B(x,v)$;
+zero is nil. Its tail is strictly smaller than a nonempty list and
+its projections are the $B$-coordinates of the predecessor. For the
+noncomputable graph definitions used there, write $L_0=0$ and give
+$L_{s+1}$ exactly the bits $e\le s$ satisfying the indicated generating
+rule with predecessor in $L_s$. These are the actual bounded rounds
+of \file{HFS/Fixpoint.lean}. Each such round exists by bounded
+comprehension. The generating rules for lookup, length and append have
+no predecessor at a base clause and exactly one predecessor at a step.
+The sets $L_s$ are increasing by induction and monotonicity. If a
+base claim with code $e$ is true, take stage $e+1$. If a predecessor
+is present by stage $k$, its consequent with code $e$ is present by
+$\max(k,e)+1$. Conversely, an entry present at its first stage
+satisfies a base or step clause there. The proof needs no standard
+upper bound on the code of the predecessor. The definition of the
+fixpoint is the existential union of these stages. This proves both
+directions of its generating equation for the three graphs used here.
+
+For lookup at index zero the rule returns the head; at a successor it
+looks up the predecessor index in the tail. Both head and tail of nil
+are zero. Induction on the index, using the preceding generating
+equations, gives a unique lookup, including nil. For length the clauses
+are $\ell(0)=0,\ \ell(x::v)=1+\ell(v)$. For append-one they are
+$C(0,z)=z::0,\ C(x::v,z)=x::C(v,z)$. Existence and uniqueness follow
+by strong induction on the list code, using the strictly decreasing
+tail. These are exactly \file{Len.blueprint}, \file{Concat.blueprint} and
+\file{Nth.Phi}, with their arguments packed by $B$. It follows that
+$\ell(C(v,z))=\ell(v)+1$. For $i<\ell(v)$ the new lookup equals the
+old one: split $v=x::w$ and $i=0$ or $i=j+1$, reducing the latter to
+$w,j$. Lookup at $\ell(v)$ gives $z$, by the same tail induction.
+\file{repeatVec} starts at nil and prepends once per step, so its zero
+row of length $b+1$ has value zero at every index $i\le b$.
+
+Here are the complete rounds. Write $A_0(i)=0$ for $i\le b$.
+For $A_{j+1}(i)$ decode $i=p(t,\mathrm{payload})$. The payload has
+the indicated number of successive left components and the terminal
+right component zero. Reject malformed payloads by returning zero.
+All successful cases return the formula shown plus one. The subscripted
+components of $A$ below refer to the preceding round.
+\[
+\begin{array}{c|l|l}
+t &\text{payload fields}&\text{output formula and conditions}\\\hline
+0&C,s,t'&C,\quad A_j(s)=B'+1,\ A_j(t')=I(B',C)+1\\
+1&v,s&U(v,B'),\quad A_j(s)=B'+1\\
+2&d,h&h_1(d,h)\\
+3&d,a,h&h_2(d,a,h)\\
+4&d,a,h&h_3\quad(D=d,A=a,H=h)\\
+5&d,a,h&h_4\quad(D=d,A=a,H=h)\\
+6&d,h&h_5(d,h)\\
+7&d,a,h&h_6(d,a,h)\\
+8&d,a,h,u&\rho(d,a,h,u),\quad u\le d\\
+9&a,b',c&F(a,b',c),\quad c\ne a,\ c\ne b'
+\end{array}
+\]
+A failed comparison or other tag rejects. All referenced child indices
+are at most $i$, since every Cantor component is bounded by its parent.
+The equations are obtained by structural substitution in the finite
+expressions \file{Arithmetic/CheckerRule.lean}, \file{Scalar.lean},
+and \file{HeadGraphs.lean}. In particular $\file{minor}$ and
+$\file{major}$ are previous-row lookups at fields two and three,
+$\file{head3Expr}$ uses membership with source $h$ and label $d$,
+and $\file{universalExpr}$ uses the reversed pair.
+\file{CheckerRows.construction} starts at nil and appends exactly this
+value at index $i$ when it has already appended $i$ entries. Induction
+on the column using the established append/lookup laws gives
+$\ell=b+1$ at row end and exactly the displayed entry at each index.
+Induction on fuel using the PR sequence argument gives these rows for
+\file{Checker.tableValue} throughout. Finally
+$\file{verifyValue}(p(f,b))=A_f(b)$ by its definition.
+
+For each nonzero cell in row-major order append a native proof
+line, storing the new line index with the cell. For a leaf put in the
+indicated parameters; for tags 2 and 6 put the unused parameter
+$A=0$ in the uniform field representation. For MP and generalization
+use the already stored previous-round line indices. Appending the
+indicated rule gives exactly the cell minus one. Equal child and
+current column, including the collapsed zero pair, still reference
+an earlier round. Induction proves this simultaneous invariant for
+all $f(b+1)$ processed cells. Take the prefix ending at the final
+occupied cell. If \file{verifyValue} is 2 its last formula is 1,
+as claimed. This proof traverses a coded rectangle and imposes no
+external finiteness condition on fuel, bound or formula codes.
+\subsection*{Sources}
+James Chang, BusyBeaver git revision
+\texttt{88c1fdbbddb1f9759d9a12a6345acfecfbcdcbfc},
+\file{PA196/ProofSources/PA196/Arithmetic} and
+\file{PA196/ProofSources/PA196/ArithmeticSupport/Scheduler}.
+The exact Foundation implementation inspected is vendored in the
+same revision at \file{PA196/vendor/Foundation/Foundation/FirstOrder/Arithmetic}.
+The pairing definition is \file{IOpen/Basic.lean}, with finite-set
+definitions in \file{HFS/Basic.lean}, \file{Seq.lean}, \file{PRF.lean},
+\file{Fixpoint.lean} and \file{Vec.lean}. The native tagged-line predicate
+is specified in Section~\ref{sec:grammar}.
+
+\section{The primitive-recursive arithmetic base}\label{app:pra}
+Here PRA means classical first-order arithmetic with symbols and
+defining equations for every primitive-recursive (PR) function and
+quantifier-free induction. PA is the object theory searched by the
+machine. We distinguish syntactic proof verification in the metatheory
+from the unrestricted inductions that occur \emph{as lines} in an
+ordinary PA or interpreted set-theoretic proof. This note gives
+witness maps and quantifier-free checks for the operational comparison,
+and records the additional numerical proof-compiler requirements
+for the exact ordinary-consistency target.
+
+\subsection{Conventions for bounded verification}
+A numeral tuple, bit mask or list is an input to PR operations.
+A bounded universal with a quantifier-free PR test $b(i,x)$ is represented
+by the product of tests below its bound, and a bounded existential
+by the associated first-success search. Lookup, append, projection,
+bounded search, binary powers, maxima and iteration of a \emph{fixed}
+PR function have PR definitions. Correctness of these scans follows
+by quantifier-free induction, with the bound and all other data as
+parameters; for example multiply the prefix flag by the next test.
+Checking every adjacent pair in a supplied trace is one such scan.
+For transitivity of histories check each segment's last and next
+first codes, append while suppressing the duplicate boundary, and
+verify adjacency by splitting the index at the segment length.
+Induction on the number of concatenated segments is then an induction
+on a prefix-validity bit.
+
+A finite template for arbitrary input data can have a branching
+recursive proof. For a fixed arity-$r$ descent of depth at most $d$,
+enumerate the $1+r+\cdots+r^d$ path slots, remove absent children,
+propagate the actual input environments down those paths and process
+the occupied slots in postorder. Unary or bounded-vector scans have
+their supplied bounds instead. If all local conclusions and child
+uses are PR checks, let $P_i$ be the flag that all completed records
+through slot $i$ meet those checks. Verification needs the equation
+$P_i=1\Rightarrow P_{i+1}=1$ for the actual data, followed by
+quantifier-free induction. This argument does not induct on an
+unbounded assertion concerning all possible environments at every
+child. It is applicable only after the local checks have been
+identified for the construction at issue.
+
+\subsection{The four operational witness maps}
+Use $R$, $W$, $D$ and $M$ with the meanings in the PA184 manuscript.
+A proof of $D$ is supplied as a tagged line list. $W$ histories store
+the scheduler fields and all four store fields at each command.
+$R$ histories store their source PC and all nine registers.
+$M$ histories are the actual literal tape histories from blank.
+
+\paragraph{Between $R$ and $M$.} Given an accepted source run of length
+$n$, compute its contracted arithmetic/halt list and reproduce the
+physical startup. Expand each target decoder, register and return block
+from its current frame using the proof of the full-frame invariant.
+Contraction follows at most three jumps on either side. Every address
+segment has the fixed certified bound 1,200. At any reached source
+stage after at most $n$ single-register instructions, total register
+contents are at most $2+n$ and gate distance is at most $86+n$.
+An arithmetic selector scans once toward the file. Increment scans
+to its end and returns; positive decrement returns with its marker;
+zero decrement crosses the earlier separators. The copy scan costs at
+most five moves per input cell, and each padding traversal is monotone.
+A conservative uniform blank-run bound on the expanded length is
+\[
+ 44181+(n+1)(10000+64(200+2n)).
+\]
+For example each contracted pure-jump path contributes at most three
+1,200-step windows, the entry and appropriate return add two further
+windows, and the traversals of the register file and padding cost
+less than $64(200+2n)$ using the nine separators and bounds above.
+The construction can therefore use bounded deterministic simulation
+and check the resulting literal history. Conversely from a literal
+halting history of length $t$, compute $t+1$ contracted source
+iterations or stop early at the halt. Their source PC/register records
+and literal boundaries form a bounded prefix certificate. If all
+continue the positive physical blocks give a deterministic prefix
+longer than $t$, a contradiction at the supplied terminal state.
+Extract the reached source halt and expand its at most three jump rows
+per contracted segment.
+
+The quantifier-free local checks use equality of the literal window,
+the decoded nine bounded unary runs (scan the finite tape code),
+the register values and the label/head. At each arbitrary run-length
+induction in the physical proof, the check is equality with a stored
+prefix or suffix of the input/output tape; the head is at the
+specified integer and the remainder is unchanged. Encoding a finite
+interval as a binary number makes this an equality using division,
+remainders and powers of two, all PR. The outer progress meters count
+remaining register or prefix cells. Determinism of two supplied traces
+through time $\min(t,s)$ is a quantifier-free induction on equality
+of their indexed configurations.
+
+\paragraph{Between $R$ and $W$.} Given a $W$ history ending in a failed
+shift, expand each command with the fetched seed to the literal $R$
+rows. Bounds and invariants are those in \file{register-commands.tex}.
+The transfer microloop tracks initial minus consumed and destination
+plus consumed times its multiplicity. For a reader after $m$ units
+verify $m=p(X,Y)$, the source is $n-m$ and $X,Y$ are the two current
+coordinates. For the pair loop check
+$X=m$, $T=0$, and $Y+\triangle(m)=b+\triangle(a+b)$.
+Equality cleanup tracks the common number consumed and the remaining
+difference. These are PR equalities. The checker proves the fixed
+symbolic AX plan by a computation on numerals; its substitution
+invariant is equality with the recursively evaluated expression
+tuple and folded list. Supply the PR-composed block bounds of the K
+paper and use quantifier-free induction on actual trace prefixes.
+For the converse, given a source halt at time $t$, compute at most
+$t+1$ commands and use the same positive-length deterministic
+prefix contradiction. Both maps generate actual witnesses.
+
+\paragraph{From $D$ to $W$.} Unfold a line proof of length $n$ along
+earlier premise indices, using at most $2^{n+1}$ tree slots. Produce
+the word of the compiler lemma, prefix the reset and append a shift.
+Backwards Cantor folding gives a candidate $k\ge2$. For a fresh candidate
+$i$ its first continuation is at most $i$, and every positive
+continuation strictly decreases when used as a seed minus one. Starting
+at candidate 2, at most $(k+2)^2$ commands are needed to encounter
+the end of the compiled word or an earlier halt. Compute that many
+abstract transitions with early stopping and store the first halt.
+The compiler postcondition per subcall is the PR flag
+\[
+   \text{early halt}\quad\hbox{or}\quad
+   (t_{\rm out},w_{\rm out},d_{\rm out},h_{\rm out})
+      =(B,w_{\rm in},0,0).
+\]
+Use the actual passed stack bottom of each subcall. To avoid induction
+on all possible bottoms, run the generated word and retain the entry
+and exit indices of the subcall intervals; they are determined from
+the compiler's concatenations. Mark unentered intervals after a halt.
+The postorder flags follow from the fixed validated AX/MP/Shift suffix
+equations and the two child flags at MP, or the one at generalization.
+Earlier candidates need no store invariant: they halt early or exhaust
+a decreasing continuation. The fresh reset supplies clean registers
+for the one selected word.
+
+\paragraph{From $W$ to $D$.} Traverse a supplied halting command
+history, appending native lines witnessing the current top, cache and
+finite stack annotation. Use fixed native zero line $\rho(0,0,0,0)$
+for initial values, underflow and a failed MP comparison. A successful
+MP appends its conclusion; AX appends its seven initial heads,
+its gate or zero and the generalization of the old cache. Shift
+transfers the recorded indices. Check at each prefix that all line
+premises are earlier, the line conclusions equal the store fields,
+and the annotated stack folds by $p$ to the actual stack word.
+These are bounded checks with the finite lists as data, including
+$p(0,0)=0$. At failure choose the line for whichever of top and cache
+is 1. Take its prefix, so the last line is literally 1. This proves
+the operational equivalences with PR witness functions and
+quantifier-free inductions in PRA.
+
+\subsection{Where ordinary proof predicates enter}
+Let $G_P(d)$ be the finite list proof produced by
+\file{foundation-refutation.tex} from an accepted Foundation proof, and
+let $G_O(w)$ be the syntactic ordinary PA proof assembled from a native
+derivation as in \S3 of the PA184 paper. A PRA proof of the \emph{exact}
+ordinary comparison additionally needs the quantifier-free witness
+verification of these two maps and the bridge from the literal arithmetic
+\file{theory.standardProvability} formula to its PR computation. Here
+are the concrete required predicates.
+\[
+\begin{array}{ll}
+ \mathrm{FOK}(d)&\text{Foundation's ten-tag derivation with end
+ singleton falsum};\\
+ \mathrm{NOK}(w)&\text{all tagged native lines valid and last
+ conclusion code 1};\\
+ \mathrm{FOK}(d)\Rightarrow\mathrm{NOK}(G_P(d)),&
+ \mathrm{NOK}(w)\Rightarrow\mathrm{FOK}(G_O(w)).
+\end{array}
+\]
+For $\mathrm{FOK}$ one can run the literal syntax, substitution, sequent
+and derivation checks by bounded descent of the codes with lists of
+previous results. The induction-axiom branch scans $m,b\le p$,
+computes $h$ from the opened matrix and scans $k\le h$; its termination
+does not rely on an unbounded search for a PA proof. In a numeric
+witness expansion of the arithmetized formula, every HFS recursion
+must additionally produce the \emph{actual original graph witness}.
+A PR recurrence history can be supplied by inserting the bit
+$B(i,v_i)$ at each new time index; lookup at previous indices is
+checked by the square inverse. In a finite-rule HFS fixpoint the
+stage witnessing a base entry $e$ is $e+1$; one can bound the stage
+for a derived entry by $1+\max(e,k_1,\ldots,k_r)$, using the stages
+for its identified children. Conversely any supplied graph stage
+can be read by scanning its history. Positive and negative
+\emph{formula} comparisons use the actual $\Sigma_1/\Pi_1$ graphs
+chosen by the fixed predicate; an informal equality of ordinary
+functions alone is insufficient.
+
+For $G_P$, keep an actual translation derivation and the source
+formula and environment in each postorder record. The guard implications,
+environment shift/vector equations, arities and comparisons of input
+and output indices become equalities of term/formula codes or validity
+of an already constructed target proof. The underlying set-theoretic
+induction belongs to a fixed target proof template with a
+separation instance, so proving its \emph{syntactic acceptance} in
+PRA would not require a PRA induction on its set-theoretic property.
+Analogously the native pointed-separation proof in $G_O$ uses an
+ordinary PA induction as a target proof line with the supplied property
+as syntax, without evaluating that property in PRA. The original PA
+paper and the new interpretation papers give mathematical PA-level
+constructions. A complete PRA endpoint audit must still verify the
+literal source graph formula correspondence and the generated Foundation
+proof-node and ordinary induction-axiom codes for $G_O$, including
+closure witness extraction, not only verify a conventional
+named-variable proof format.
+
+Consequently the result of this base audit is
+$\PRA\vdash H_M\leftrightarrow D$ for the explicit machine and
+explicit PR line predicate, under the operational proofs cited and
+reconstructed above. Theorem~\ref{th:main} uses PA for the ordinary consistency comparison. A PRA version of that comparison still requires the two syntactic checks above.
+
+\end{document}
