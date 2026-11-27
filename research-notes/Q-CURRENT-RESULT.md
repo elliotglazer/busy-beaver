@@ -11,7 +11,7 @@ For the proposed predicate P_flatFour, the linked paper constructions establish 
 
 Thus these paper arguments compare ordinary Con(Q) with consistency of this new proof calculus in B. They do not prove that a blank machine finds a proof within the required resources. P_flatFour is not the native predicate of the old Q218 table.
 
-The [result index](q218-baseline-20261127/CURRENT-RESULT.md) and [review manifest v5](q218-review-20261127/MANIFEST-v5.json) bind the accepted source versions. [Historical reverse correction](q218-review-20261127/HISTORICAL-REVERSE-CORRECTION.md) remains in force: the old decoder itself ended in an LK(U) refutation and did not establish the new B comparison.
+The [result index](q218-baseline-20261127/CURRENT-RESULT.md) and [review manifest v6](q218-review-20261127/MANIFEST-v6.json) bind the accepted source versions. [Historical reverse correction](q218-review-20261127/HISTORICAL-REVERSE-CORRECTION.md) remains in force: the old decoder itself ended in an LK(U) refutation and did not establish the new B comparison.
 
 ## Search construction
 
@@ -19,7 +19,7 @@ The [live-interface construction](q218-interface-20261127/LIVE-INTERFACE.md) has
 
 The old formula-DAG expansion concern is addressed by the existing ordinary-Q game interpretation in [DAG-UI](consistency-calculus-20261119/q/astra62/DAG-UI.md); proof-row sharing alone would not suffice. Both root and the independent Q reviewer reread that specific argument. Its full executable ordinary proof printer remains unfinished.
 
-A full proof must preserve identities across separate rows, especially MP. The build-once scheduling policy has an explicit family requiring linearly many live label records; local balancing alone cannot prove the required logarithmic bound. Lexical normalization and an addressable theorem bank are ongoing research and are not included in the accepted whole-refutation claims.
+A full proof must preserve identities across separate rows, especially MP. The build-once scheduling policy has an explicit family requiring linearly many live label records; local balancing alone cannot prove the required logarithmic bound. The [lexical normalization](q218-review-20261127/LEXICAL-NORMALIZATION-REVIEW.md) and [addressable theorem bank](q218-review-20261127/THEOREM-BANK-REVIEW.md) now have independent reviews within their stated scope. Normalization preserves ordinary proof endpoints. The bank supplies conditional capped-module saturation over a fixed acyclic dictionary. Neither result establishes whole-refutation search coverage.
 
 ## What remains
 
