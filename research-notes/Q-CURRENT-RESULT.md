@@ -1,10 +1,24 @@
 # Q research status: 27 November 2026
 
-This is an additive research snapshot, not a champion release. The target remains a deterministic blank-tape, two-symbol machine of any finite state count whose ordinary flat nonhalting statement is equivalent in B = IΔ₀+Ω₁ to ordinary Con(Q).
+The new construction is a deterministic binary blank-tape machine with **105,611 working states**. Independent paper review accepts
 
-## Current arbitrary-state search
+    B proves Con_Ggamma(Q) iff there is no segmented halting diagram for this machine.
 
-The state ceiling has been removed. No B-qualified machine has been obtained. The [unary detector criterion](q218-interface-20261127/ANY-STATE-UNARY-DETECTOR.md), [independent review](q218-review-20261127/ANY-MACHINE-REVIEW.md), and [history audit](q218-review-20261127/HISTORY-ENCODING-AUDIT.md) retain ordinary Con(Q) and full explicit histories.
+B is IΔ₀+Ω₁ in its conservative bounded-induction/smash presentation. Con_Ggamma(Q) is ordinary unrestricted syntactic consistency, with arbitrary quantified intermediate formulas and shared earlier proof rows. The exact table SHA256 is `7899f44e3bb934c44c4d3fbc4b77b8d92f2a62a1644edfcf9144afeb5eaae590`.
+
+The qualification about segmented histories is essential. The machine, blank tape and binary transitions are conventional. Its generic arithmetic halting predicate uses circuits that name complete physical rows and checks every actual transition and exact join. It agrees with ordinary halting in the standard natural numbers, and EFA proves the comparison with full written histories. The corresponding B equivalence with full histories is not established and fails for this dense enumerator under Cons(B). There is no new conventional full-history Busy Beaver independence theorem over B.
+
+## Current result and evidence
+
+The [source and phase proof](q218-baseline-20261127/Q-ORDINARY-SEARCH-PROOF-v1.md), [generic segmented theorem](q218-interface-20261127/SEGMENTED-CIRCUIT-HALTING.md), and [production binding](q218-interface-20261127/PRODUCTION-Q-SEGMENTED-BINDING.md) give the ordinary proof checker, complete binary implementation, exact canonical restart tapes and fixed polynomial local resource bounds. The [independent acceptance](q218-review-20261127/Q105611-INDEPENDENT-REVIEW.md) and [32-file snapshot](q218-review-20261127/Q105611-REVIEW-SNAPSHOT.json) bind their precise scope and bytes.
+
+All 211,222 transitions were reconstructed independently. Root replayed the actual table through its first candidate rejection, 1,004,372,779 moves from blank, comparing the complete restored tape. A separate exact replay checked four rejections and binary carry through 6,342,414,455 moves. Finite tests support the implementation; the universal arithmetic equivalence rests on the reviewed paper proof. No Lean or serialized B proof is claimed.
+
+The earlier results below remain useful research history. Their unmet full-history or small-machine targets must not be conflated with the new segmented-history theorem. In particular, this does not upgrade the historical Q218 table.
+
+## Historical full-history search
+
+The state ceiling was removed. No machine with the earlier B full-explicit-history equivalence was obtained. The [unary detector criterion](q218-interface-20261127/ANY-STATE-UNARY-DETECTOR.md), [independent review](q218-review-20261127/ANY-MACHINE-REVIEW.md), and [history audit](q218-review-20261127/HISTORY-ENCODING-AUDIT.md) retain ordinary Con(Q) and full explicit histories.
 
 The new [strong-system consequence](q218-interface-20261127/STRONG-SYSTEM-CONSEQUENCE.md) gives a conditional obstruction under Pudlak's published strong-versus-weak proof-system conjecture. This is not an unconditional impossibility theorem. The [self-reference audit](q218-baseline-20261127/SELF-REFERENCE-SCHEDULE-AUDIT.md) and [Lob review](q218-review-20261127/SELF-REFERENCE-LOB-BOUNDARY.md) exclude dense enumeration of proofs of the machine's own nonhalting, subject to the stated ordinary consistency and coding assumptions.
 
@@ -12,7 +26,7 @@ A [binary-indexed construction](q218-interface-20261127/INDEXED-DETECTOR-AUDIT.m
 
 The [conditional-construction review snapshot](q218-review-20261127/CONDITIONAL-CONSTRUCTION-REVIEW-SNAPSHOT.json) pins the completed reviews. The later [whole-configuration beta note](q218-review-20261127/BETA-WHOLE-CONFIGURATION-BOUNDARY.md) has its own stated partial scope and does not replace the target history predicate.
 
-The arithmetic arguments use ordinary explicit flat proof coding. Existing Python checker tests operate on field lists; the current audit is pinning their outer single-integer serialization. Those tests must not be described as end-to-end verification of the arithmetized proof predicate. The general proof-system translations remain paper constructions unless a specific executable certificate is identified.
+The arithmetic arguments use ordinary explicit flat proof coding. The earlier field-list tests did not bind the outer single-integer serialization. The [Gamma comparison review](q218-review-20261127/GAMMA-COMPARISON-PEER-REVIEW.md) and current concrete G_gamma checker now supply that interface. General proof-system translations remain paper constructions unless a specific executable certificate is identified.
 
 ## Reviewed proof-calculus result
 
@@ -52,10 +66,10 @@ Two independently reviewed [quantifier-coverage phases](q218-review-20261127/MOD
 
 The additional immutable manifests are [calibration and principal shells](q218-review-20261127/CALIBRATION-PRINCIPAL-SNAPSHOT.json) and [modal coverage](q218-review-20261127/MODAL-UNPAID-SNAPSHOT.json). The earlier v6, clause, shallow and 48-file source snapshots are unchanged. Exploratory notes outside these exact reviewed sets retain work-in-progress status.
 
-## What remains
+## Remaining separate targets
 
-No B-qualified Q machine is certified. Remaining work includes the whole-refutation conditional search bound, a literal binary implementation and its state count, and numerical materialization of the proof emitters and banks. The historical 218-state result remains a PRA paper result and does not meet the present B criterion.
+The earlier full-explicit-history equivalence over B remains open for other machines. The historical 218-state result remains a PRA paper result and does not meet that B criterion. The new 105,611-state machine solves the ordinary-consistency target with the explicitly stated segmented arithmetization; reducing its size is separate work.
 
-This snapshot preserves mathematical notes and reproducible finite checks. It does not claim a completed Protocol_A champion release. The separate PA184 Protocol_A release and its tag remain unchanged.
+Earlier conditional calculus branches still lack their own whole-refutation search bounds and some executable proof banks. Those are not assumptions of Q105611, which directly checks ordinary proofs.
 
-[Findings and corrections in this snapshot](Q-FINDINGS-20261127.md).
+[Findings and corrections in the earlier snapshot](Q-FINDINGS-20261127.md).

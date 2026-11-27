@@ -15,16 +15,17 @@ changes=[];checked=0;skipped=[]
 source_review=ROOT/"q218-review-20261127"
 source_manifest=json.loads((source_review/"MANIFEST-v6.json").read_text(encoding="utf-8"))
 
-extra_names=["CLAUSE-REVIEW-SNAPSHOT.json","SHALLOW-REVIEW-SNAPSHOT.json","CALIBRATION-PRINCIPAL-SNAPSHOT.json","MODAL-UNPAID-SNAPSHOT.json","ANY-MACHINE-REVIEW-SNAPSHOT.json","CANTOR-MODEL-REVIEW-SNAPSHOT.json","CANTOR-PAPER-SNAPSHOT.json","LAZY-MODAL-REVIEW-SNAPSHOT.json","HISTORY-AND-CONVERSION-SNAPSHOT.json","CONDITIONAL-CONSTRUCTION-REVIEW-SNAPSHOT.json"]
+extra_names=["CLAUSE-REVIEW-SNAPSHOT.json","SHALLOW-REVIEW-SNAPSHOT.json","CALIBRATION-PRINCIPAL-SNAPSHOT.json","MODAL-UNPAID-SNAPSHOT.json","ANY-MACHINE-REVIEW-SNAPSHOT.json","CANTOR-MODEL-REVIEW-SNAPSHOT.json","CANTOR-PAPER-SNAPSHOT.json","LAZY-MODAL-REVIEW-SNAPSHOT.json","HISTORY-AND-CONVERSION-SNAPSHOT.json","CONDITIONAL-CONSTRUCTION-REVIEW-SNAPSHOT.json","GAMMA-BETA-REVIEW-SNAPSHOT.json","MACHINE-NOTIONS-REVIEW-SNAPSHOT.json","Q105611-REVIEW-SNAPSHOT.json"]
 extra_reviews=[]
 for name in extra_names:
     packet=json.loads((source_review/name).read_text(encoding="utf-8"))
-    base=ROOT if packet.get("path_base")=="parent of q218-review-20261127" or name in {"CALIBRATION-PRINCIPAL-SNAPSHOT.json","MODAL-UNPAID-SNAPSHOT.json","ANY-MACHINE-REVIEW-SNAPSHOT.json","CANTOR-MODEL-REVIEW-SNAPSHOT.json","CANTOR-PAPER-SNAPSHOT.json","LAZY-MODAL-REVIEW-SNAPSHOT.json","HISTORY-AND-CONVERSION-SNAPSHOT.json","CONDITIONAL-CONSTRUCTION-REVIEW-SNAPSHOT.json"} else source_review
+    base=ROOT if packet.get("path_base")=="parent of q218-review-20261127" or name in {"CALIBRATION-PRINCIPAL-SNAPSHOT.json","MODAL-UNPAID-SNAPSHOT.json","ANY-MACHINE-REVIEW-SNAPSHOT.json","CANTOR-MODEL-REVIEW-SNAPSHOT.json","CANTOR-PAPER-SNAPSHOT.json","LAZY-MODAL-REVIEW-SNAPSHOT.json","HISTORY-AND-CONVERSION-SNAPSHOT.json","CONDITIONAL-CONSTRUCTION-REVIEW-SNAPSHOT.json","GAMMA-BETA-REVIEW-SNAPSHOT.json","MACHINE-NOTIONS-REVIEW-SNAPSHOT.json","Q105611-REVIEW-SNAPSHOT.json"} else source_review
     entries=packet.get("files",packet.get("entries"))
     assert entries, "empty supplemental review: "+name
     for item in entries:
-        raw=(base/item["path"]).read_bytes()
-        assert len(raw)==item["bytes"] and digest(raw)==item["sha256"],"supplemental source pin: "+item["path"]
+        rel=item.get("path",item.get("file"))
+        raw=(base/rel).read_bytes()
+        assert len(raw)==item["bytes"] and digest(raw)==item["sha256"],"supplemental source pin: "+rel
     extra_reviews.append({"path":"research-notes/q218-review-20261127/"+name,
         "sha256":digest((source_review/name).read_bytes()),"files":len(entries)})
 
@@ -53,6 +54,16 @@ for scope in SCOPES:
             assert digest(dst.read_bytes())==entry["sha256"]
         if index.get(path)!=entry: changes.append(entry)
         index[path]=entry;checked+=1
+# Exact raw binary backend dependencies of Q105611, not additional EFA research.
+for rel in ["efa1988-20261127/backend/research/header.mjs","efa1988-20261127/backend/stored.mjs","efa1988-20261127/backend/table.mjs","efa1988-20261127/backend/check-core.mjs"]:
+    raw=(ROOT/rel).read_bytes()
+    assert not SECRET.search(raw),rel
+    path="research-notes/"+rel
+    dst=REPO/path
+    dst.parent.mkdir(parents=True,exist_ok=True);dst.write_bytes(raw)
+    entry={"path":path,"bytes":len(raw),"sha256":digest(raw)}
+    if index.get(path)!=entry:changes.append(entry)
+    index[path]=entry;checked+=1
 # Check the frozen review content and source pins, without rewriting its manifest.
 review=REPO/"research-notes/q218-review-20261127"
 rm=json.loads((review/"MANIFEST-v6.json").read_text(encoding="utf-8"))
@@ -67,7 +78,7 @@ for name,sha in {
  "CURRENT-RESULT.md":"982760a6443db84f1377cfba7741a5cc40afc73c4b8d5a6311c31a311c859896"}.items():
     assert digest((baseline/name).read_bytes())==sha,name
 manifest["files"]=list(index.values())
-manifest["latest_update"]="2026-11-27 Q proof-calculus and local search research milestone; no B-qualified Q machine. PA184 release unchanged."
+manifest["latest_update"]="2026-11-27 Q105611 ordinary consistency / segmented-history paper theorem and reviewed source artifacts; B full-history calibration remains open."
 mp.write_bytes((json.dumps(manifest,indent=2)+"\n").encode("utf-8"))
 report_path=REPO/"evidence/q-b-calculus-20261127-snapshot.json"
 if report_path.exists():
@@ -75,13 +86,13 @@ if report_path.exists():
     cumulative={x["path"]:x for x in prior["newOrChangedFiles"]}
     cumulative.update({x["path"]:x for x in changes})
     changes=list(cumulative.values())
-report={"date":"2026-11-27","type":"additive research snapshot, not a champion release",
+report={"date":"2026-11-27","type":"additive research snapshot accompanying the Q105611 segmented-history result",
  "scopes":SCOPES,"comparedSourceFiles":checked,"newOrChangedFiles":changes,
  "reviewManifest":"research-notes/q218-review-20261127/MANIFEST-v6.json",
  "reviewManifestSha256":digest((review/"MANIFEST-v6.json").read_bytes()),
  "verifiedReviewContentFiles":len(rm["files"]),"supplementalReviews":extra_reviews,"allManifestFiles":len(index),
  "skipped":skipped,
- "status":"Paper arguments now compare P_flatFour and ordinary Q refutability inside B. Full numerical emitters, whole-refutation blank-search coverage and a B-calibrated deterministic machine at any state count remain open. The arbitrary-state detector criterion and explicit-history encoding audit are included. New work-in-progress notes are archived without implied review."}
+ "status":"Independent paper review accepts ordinary Con_Ggamma(Q) iff absence of generic segmented-circuit halting diagrams for the concrete 105611-state table. The full explicit-history theorem over B remains open. Earlier Q218 and conditional calculus notes retain their own qualifications; exploratory files outside frozen reviewed sets are not accepted merely by inclusion."}
 (REPO/"evidence/q-b-calculus-20261127-snapshot.json").write_bytes((json.dumps(report,indent=2)+"\n").encode("utf-8"))
 print(json.dumps({"compared":checked,"changed":len(changes),"bytes":sum(x["bytes"] for x in changes),
  "manifestTotal":len(index),"reviewEntries":len(rm["files"]),"skipped":skipped}))

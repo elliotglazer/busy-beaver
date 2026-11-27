@@ -41,7 +41,7 @@ Run `node machines/pa184/verify.cjs` for the independent PA184 finite reconstruc
 
 [Import provenance](evidence/import-manifest.json) pins revisions and hashes. [PA184 construction notes](research-notes/pa184/construction/STATUS.md) preserve the original artifacts and explicitly correct their mathematical release scope. Q218 historical records are under `research-notes/q218/historical-review/`; their PRA acceptance must not be read as B acceptance.
 
-The [current Q research status](research-notes/Q-CURRENT-RESULT.md) records reviewed paper arguments comparing the proposed P_flatFour calculus with ordinary Q consistency inside B. A qualifying B-calibrated deterministic blank machine at any state count remains open; this does not upgrade the historical Q218 table.
+The [Q105611 release](releases/q105611-b-sh-v1.0.md) supplies a deterministic binary blank-tape machine for which B proves ordinary Con_Ggamma(Q) iff there is no generic segmented-circuit halting diagram. It has 105,611 working states. This is a reviewed paper theorem with a literal table and reproducible implementation evidence. Segmented diagrams agree with ordinary halting in the standard model, and EFA proves their equivalence with full written histories. The B theorem uses the segmented predicate; it does not establish conventional full-history Busy Beaver independence in B or upgrade the historical Q218 table. The [current Q status](research-notes/Q-CURRENT-RESULT.md) retains the earlier findings and qualifications.
 
 Conversations, credentials and unrelated private material are excluded. Original notices remain with imported material. No blanket license for newly authored research is implied.
 

@@ -1,0 +1,5 @@
+# Initial physical replay limit
+
+The first coordinator attempt parsed the complete 105,611-state table and reproduced its exact 8,683-step canonical-zero startup, then stopped at an explicit 300,000,000-step phase replay cap before observing the full canonical-one configuration. It found no illegal transition, premature halt or contradictory row. This is an incomplete bounded phase check, not a semantic rejection. The interface lane is independently calculating full phase times using exact local-transition packets. The coordinator standalone script defaults to the completed startup check; its optional cycle count requests a separately capped extension.
+
+The extended independent literal replay subsequently reached exact canonical candidate one at absolute step 1,004,372,779, matching the author result. Every literal transition was executed from the printed table. The first rejecting phase took 1,004,364,096 moves after the 8,683-step initialization. LITERAL-STARTUP-REPLAY.json binds the table and complete checkpoint comparison. This resolves the earlier 300-million-step cap for that phase, without claiming any longer replay.
