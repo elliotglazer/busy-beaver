@@ -1,6 +1,18 @@
 # Q research status: 27 November 2026
 
-This is an additive research snapshot, not a champion release. The target remains a blank-tape, two-symbol machine with at most 218 working states whose ordinary flat nonhalting statement is equivalent in B = IΔ₀+Ω₁ to ordinary Con(Q).
+This is an additive research snapshot, not a champion release. The target remains a deterministic blank-tape, two-symbol machine of any finite state count whose ordinary flat nonhalting statement is equivalent in B = IΔ₀+Ω₁ to ordinary Con(Q).
+
+## Current arbitrary-state search
+
+The state ceiling has been removed. No B-qualified machine has been obtained. The [unary detector criterion](q218-interface-20261127/ANY-STATE-UNARY-DETECTOR.md), [independent review](q218-review-20261127/ANY-MACHINE-REVIEW.md), and [history audit](q218-review-20261127/HISTORY-ENCODING-AUDIT.md) retain ordinary Con(Q) and full explicit histories.
+
+The new [strong-system consequence](q218-interface-20261127/STRONG-SYSTEM-CONSEQUENCE.md) gives a conditional obstruction under Pudlak's published strong-versus-weak proof-system conjecture. This is not an unconditional impossibility theorem. The [self-reference audit](q218-baseline-20261127/SELF-REFERENCE-SCHEDULE-AUDIT.md) and [Lob review](q218-review-20261127/SELF-REFERENCE-LOB-BOUNDARY.md) exclude dense enumeration of proofs of the machine's own nonhalting, subject to the stated ordinary consistency and coding assumptions.
+
+A [binary-indexed construction](q218-interface-20261127/INDEXED-DETECTOR-AUDIT.md) and its [dyadic tally refinement](q218-interface-20261127/DYADIC-TALLY-CONSTRUCTION.md) give explicit conditional search designs. They require a particular deterministic solver with a capacity-relative correctness proof in B. Such a solver has not been supplied. Bare external complexity equalities do not discharge that requirement.
+
+The [conditional-construction review snapshot](q218-review-20261127/CONDITIONAL-CONSTRUCTION-REVIEW-SNAPSHOT.json) pins the completed reviews. The later [whole-configuration beta note](q218-review-20261127/BETA-WHOLE-CONFIGURATION-BOUNDARY.md) has its own stated partial scope and does not replace the target history predicate.
+
+The arithmetic arguments use ordinary explicit flat proof coding. Existing Python checker tests operate on field lists; the current audit is pinning their outer single-integer serialization. Those tests must not be described as end-to-end verification of the arithmetized proof predicate. The general proof-system translations remain paper constructions unless a specific executable certificate is identified.
 
 ## Reviewed proof-calculus result
 
