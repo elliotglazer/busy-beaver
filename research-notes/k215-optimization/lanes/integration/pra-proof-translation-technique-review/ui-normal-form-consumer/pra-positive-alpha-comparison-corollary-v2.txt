@@ -1,0 +1,108 @@
+Reusable positive native alpha-comparison corollary in PRA
+
+Conventional source theorem for independent review. This corollary exposes the
+normalizer proved in pra-ui-normal-form-consumer-v2.txt, SHA
+cfed43604a0db171450538b98d0b913437f0a2da2d53cd653ce959256b75e9a4.
+It uses precisely that note's H/A finite proof dependencies, native218 predicate,
+packet operations, and Norm. It is independent of the source UI/macro interface.
+No expanded proof packet, whole-clause acceptance, or kernel proof is asserted.
+
+1. Exact comparison predicate
+
+RawR(c) is the positive F/R/I/Q numeric syntax from the pinned PRA helper theorem.
+Every R operand and Q binder is positive. Protected F=1 is its own constructor;
+it is not decoded as an R atom. Native primitive E is excluded from this input
+carrier, although it may occur inside the proofs returned by the Alpha helpers.
+
+Define DbR(c,stack) by a finite decoded-tree traversal. F gives a distinguished
+F token. R(i,j) gives an R token with two operand records. I gives I and the two
+child results. Q(x,A) gives Q and DbR(A,[x]+stack), discarding the binder's spelling.
+An operand v gives Bound(k) if k is the least index with stack[k]=v, and Free(v)
+otherwise. Bound and Free are disjoint tagged records. The literal free value is
+retained; it is never permuted. The coding of these records is the finite typed
+cons coding in the source note. On malformed input return a separate error flag.
+The traversal and bounded least-index lookup are PR.
+
+  AlphaEqR(c,d) := RawR(c) AND RawR(d)
+                   AND DbR(c,[]) = DbR(d,[]).
+
+This is equality of exact nearest-binder/de-Bruijn incidence trees, including
+literal free labels, not merely equality of constructor shape, FV sets, lengths,
+or an unverified renaming map. Equality of FV sets alone is insufficient.
+
+2. Totalized functions and literal common output
+
+Define CompareData(c,d) as follows. Return failure unless AlphaEqR(c,d).
+Otherwise put
+  H=1+max(Labs(c) union Labs(d) union {0}),
+  (n_c,cf,cr)=Norm(c,H), (n_d,df,dr)=Norm(d,H).
+Require the literal numeric check n_c=n_d; on failure return failure.
+Return the tuple (H,n_c,cf,cr,df,dr).
+This is a total PR function because the initial tests, maxima and both Norm calls
+are total PR. The note proves that no failure branch is taken on AlphaEqR.
+
+Let CompareR(c,d) return 0 on failure and otherwise Comp(cf,dr).
+Let CompareRReverse(c,d) return 0 on failure and otherwise Comp(df,cr).
+Let CommonR(c,d) return the n_c component, or 0 on failure.
+These are explicit PR functions. There is no proof search, receipt premise,
+formula-equivalence inference, or post-hoc replacement of a packet's conclusion.
+Comp is the actual fixed-composition/MP packet operation from the source note.
+
+3. Conventional PRA theorem
+
+Under the same proved source dependencies as Norm, PRA proves the universal
+closure of
+
+ AlphaEqR(c,d) ->
+   NormCode(c,H)=NormCode(d,H)=CommonR(c,d)
+   AND RawR(CommonR(c,d))
+   AND P218(CompareR(c,d), I(c,d))
+   AND P218(CompareRReverse(c,d), I(d,c)),
+
+where H is the explicit maximum above. More fully, the CompareData components
+satisfy the four exact packet conclusions c->n, n->c, d->n, n->d. Thus the two
+final arrows consume one and the SAME literal n.
+
+Proof. At entry depth k, Norm's current-body labels are all <H+k. Its next binder
+H+k is absent, so the Alpha call's freshness premise is proved. Substitution changes
+only the occurrences bound by that binder and stops at shadowing binders. Both
+implication children retain the same depth; different branches may reuse names
+because their scopes are disjoint. Quantifier children enter depth k+1.
+
+Induction on the shared binding-incidence tree shows that the two normal forms
+have identical constructors, the same canonical binder H+k at each corresponding
+quantifier, and identical operand labels. Originally bound operands receive the
+corresponding canonical binder; originally free operands retain their identical
+literal labels. Therefore n_c=n_d as trees and as numeric codes. Norm supplies the
+four closed native implications. Comp(cf,dr) and Comp(df,cr) now have matching
+literal intermediate codes, so their actual MP rows prove c->d and d->c.
+All invariants have PR characteristic functions and use Norm's bounded stack
+iterator; this is an available QF induction argument in PRA. The state majorant
+M and Out from the source note apply independently to each Norm input, then the
+finite PR composition operations give an explicit PR bound for the returned pair.
+No sharp elementary resource estimate is needed for this theorem.
+
+4. How an exact source pair may consume it
+
+For a pair reconstructed from a pinned source DAG, use its actual numeric encoding
+(or the PR DAG evaluator expression for that number) as c,d. Establish RawR for
+both and equality of the exact DbR trees. The theorem then supplies the exact
+implications between those complete formulas, with both directions available.
+An outer context or enclosing formula can be compared directly if it also passes
+the same whole-formula predicate; no inference about it follows from comparing
+only a selected subformula. If a context is instead lifted from a local arrow,
+its actual implication/quantifier maps must be consumed.
+
+This permits reusing one mathematical theorem across the eleven old-output Gamma
+pairs or any enclosing positive formula whose full binding incidence agrees. It
+does not assert that any particular pair passes: root's source reconstruction and
+its pins remain the separate instance evidence. The theorem does not silently
+change free labels such as {1,17}, erase domain guards, alter connective grouping,
+or identify different diagonal/application edges. Any such change affects DbR
+unless it is genuinely only a change in bound-variable spelling.
+
+The result is native proof existence with explicitly specified PR output functions,
+proved conventionally in PRA. It is stronger than an external alpha-equivalence
+observation and different from a saved expanded native instance. Independent review
+and actual theorem consumption are required before recording a requested clause
+or enclosing-U application as completed. No acceptance ledger is changed here.

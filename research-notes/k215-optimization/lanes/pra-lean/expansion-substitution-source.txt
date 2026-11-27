@@ -1,0 +1,41 @@
+Typed expansion substitution and exact binder transport
+
+This module implements the witness-transport obligation of the grounding
+step in herbrand-cut-free-route.txt and next-lk-extraction-map.txt section C.
+Its input is an ACTUAL Expansion L A, or actual ContextExpansion L xs. It
+constructs an expansion indexed by the exact rewritten A, or a context
+indexed by the exact mapped list. No existence of a transformed expansion
+is assumed. The substitution sigma may be arbitrary; the closed-zero
+specialization is a later choice, not an extra premise here.
+
+Pinned Foundation map:
+- Syntax/Predicate/Rew.lean:104-106, Rew.rewrite substitutes free variables.
+- :148-149, rho.q lifts under one bound-variable slot, fixing the new #0.
+- :448-452, (Rew.rewrite sigma).q = Rew.rewrite (bShift composed with sigma).
+- :1061-1063, LawfulSyntacticRewriting.rewrite_subst_eq is the exact law
+  rho(A/[t]) = (lifted rho A)/[rho t].
+- FirstOrder/Syntax/Classical/Rew.lean:42-50 gives the exact rewAux binder
+  convention; rewAux rho (exs A) = exs (rewAux rho.q A).
+
+substFree_instantiate specializes that pinned law to our already checked
+instantiate_eq_lk equality, not an informal alpha-equivalence. At exsNil,
+the body fragment proof is transformed with checked ExistentialOnly.rewAux
+using rho.q. At exsCons, the stored witness becomes rho t. The recursive
+head has index rho(instantiate A t); the proved law transports this index
+to instantiate (rho.q A) (rho t), precisely the required exsCons input.
+The recursive tail already has index exs(rho.q A). This handles nested
+existentials through ordinary recursion on the actual expansion data.
+
+Formula-index cast changes no reading; cast_reading proves this by equality
+elimination. Structural induction then proves substFree_reading: the entire
+typed operation's reading equals QfFormula.rew rho of the original reading.
+substFree_holds consumes the already verified valuation-pullback lemma,
+without assuming an injective atom map. Context substitution performs the
+same transformation on every occurrence, retains the exact List.map index,
+and proves validity from the existing extracted-context validity.
+
+The output still uses the original named free-variable type Nat. To obtain
+actually ground witnesses, instantiate sigma with an embedded closed zero
+term and prove that no free variables remain. The original universal-axiom
+index/tuple provenance still needs its own extraction. Neither is claimed
+by this module; frozen PRA meanings and targets are untouched.

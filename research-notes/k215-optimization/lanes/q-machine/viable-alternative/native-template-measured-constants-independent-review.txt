@@ -1,0 +1,89 @@
+Recorded UTC: 2026-11-13T07:16:33.8961845Z
+Independent review of measured finite-template constants
+Reviewer: /root/q195_machine
+Verdict: PASS for the specified 76-template library and provisional size
+measurement of the 79-template extension. This is not global compiler sizing.
+
+Pins
+native-template-measured-constants.txt
+ af73cf0a502ba81569f96694f253546e6f9218a5bf20ab3b9d21dd5787fbdb33
+measure-native-template-size.py
+ 96380b3d93402f56dcc5a771ac9a44aba5942e2f4eaa24ff1536140f5879344b
+native-template-size-measurement.json
+ 4bc45bbf72906cd0f8fc0ca81d8b12898d7bcec8f459950defe942f96ad8dc66
+All three are in lanes/logical-basis/bb195-metatheory/.
+Input 76-template certificate in lanes/k-schema/viable-alternative/:
+ native-exists-elim-certificate.json
+ fa7a109b1575b77937553d2f3a84a6f1dcf6ead49aa3792b1da075d6afe04468
+Input 79-template certificate in the same directory:
+ native-alpha-assembly-certificate.json
+ 4b782d298be1a0f7c31545a155bb08e2341a0582b693fe04b959c20ed4d20c30
+
+Method
+I read the complete analyzer and report justification, recomputed every
+reported library field without writing to the author's lane, and independently
+computed each template's maximum numeric depth by recursive SCALAR evaluation.
+The scalar check binds each actual argument's depth to its corresponding
+callee slot and recursively evaluates the callee, rather than reusing the
+analyzer's stored max-plus profiles. Memoization kept this bounded: 48,439
+callee instances for the 76-prefix and 49,210 for the 79-extension, below
+a hard 100,000-instance limit. It materialized no proof or expression trees.
+Both full report recomputations and all scalar comparisons passed.
+
+CALL profile analysis
+For an expression, each formal variable has a longest constructor-path
+length. At a binary constructor, pointwise max followed by +1 is exact.
+For substitution, a path first reaches some old formal v and then follows
+a path within its actual argument; its length is the sum of those lengths.
+Maximizing over v proves the analyzer's max-plus composition formula.
+The literal key is separately retained at its original depth, so it is
+neither replaced as a formal nor forgotten. Identifying 0 and 1 under one
+literal-depth key is safe for the uniform literal bit bound c0.
+
+The analyzer rejects non-VAR formals. It checks strict earlier CALL order,
+actual arity and scope, exact substituted output, and instantiated guard
+and disequality requirements before composing the profile. Thus substitution
+cannot silently bypass a missing formal, introduce a foreign variable, or
+turn a fixed recipe into an input-dependent recursive call.
+All intermediate conclusions, numeric rule arguments, declared guard terms,
+and nested CALL bodies are included. This is stronger than measuring the
+endpoint formula alone. The reported maximum 52 is confirmed independently.
+The previous 77 added the largest callee slot depth to the largest actual
+argument depth without requiring them to be the same slot. Its larger value
+is therefore a valid coarse bound, not a contradiction.
+
+Proof-node counts
+Linear expansion charges one node per primitive row and the callee's full
+linear expansion per CALL. Tree expansion charges one per AX, one plus both
+premise trees per MP, one plus its premise per GEN, and the callee endpoint
+tree per CALL. These are the exact recurrences for the stated representations.
+The analyzer takes the maximum over every row tree, not only the final root,
+and over all full linear lists. This safely covers retained unused rows.
+The measured maxima are 5,196,746 linear rows and 5,197,194 tree nodes.
+Using C_sub=5,197,194 therefore avoids confusing shared linear lists with
+expanded proof trees. The three new assembly templates do not increase them.
+The current closed templates have no recursive proof holes; this does not
+measure future outer-recipe hole multiplicities.
+
+Scope and literal constants
+The size analyzer deliberately does not validate each H1--H6/SYM/GATE/R8
+conclusion against the native source. That remains the separate rule audit.
+This distinction is explicit. The 76-prefix already has that review; the
+79-extension requires its pending independent rule review. Both inputs have
+only numeric literals 0 and 1. c0_sub=4 is valid if the primitive rule/head
+serialization uses an explicit enumeration below 16, as proposed. It is
+not a bound on future arbitrary tags or new fixed numeric literals.
+
+The illustrative k=50 and r=156 follow from C_sub=5,197,194, d_sub=52,
+c0_sub=4 in the earlier formulas. Eight squaring Omega1 applications are
+then a valid conditional padding count, with a=2^164 sufficiently large.
+These figures do not yet apply to the complete recursive generator.
+
+Residual obligations
+The result remains limited to the exact finite subsets. Complete outer
+V/T/Alpha recipes, child-proof GEN/MP operations, recursive-hole multiplicity,
+Top/Bot alias handling, capture/same-binder branches, and the target adapter
+must be incorporated before extracting final global constants. Numeric
+bound availability does not establish generator totality or row validity.
+No heavy build, large proof expansion, source change, or state-count claim
+was performed in this review.

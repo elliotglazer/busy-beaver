@@ -1,0 +1,129 @@
+Finite comprehension list for the concrete Visser interpretation
+================================================================
+Status: explicit sufficient list, with independent conventional review PASS
+in lanes/k-schema/full-q/concrete-interpretation-audit.txt. This fixes Gamma
+in arithmetic-formulas.txt. No formal Hilbert derivation or native compiler
+is claimed. The audit binds the pre-status-update hash bba3cdbf1af43b80f2ab73210360d1eb361488dbb7d75b540a44016d6e281273.
+
+Each gamma is a formula in the relation language App(R,x,y), with object
+variables x,y and indicated parameters. All its quantifiers are object
+quantifiers. Relation parameters R,S,F,G are universally quantified in P0.
+Parameters u,v are also universally quantified where used.
+
+  0. gamma0(x,y;R)       := App(R,x,y)
+  1. gamma1(x,y;R)       := not App(R,x,y)
+  2. gamma2(x,y;R,S)     := App(R,x,y) or App(S,x,y)
+  3. gamma3(x,y;R,S)     := App(R,x,y) and App(S,x,y)
+  4. gamma4(x,y)         := x=y
+  5. gamma5(x,y;u,v)     := not (x=u and y=v)
+  6. gamma6(x,y;R)       := App(R,x,x)
+  7. gamma7(x,y;R)       := App(R,y,y)
+  8. gamma8(x,y;R,S)     := x=y and exists z [App(R,z,z) and App(S,z,y)]
+  9. gamma9(x,y;R,S)     := x=y and exists z [App(R,z,z) and App(S,x,z)]
+ 10. gamma10(x,y;F,G)    := x=y and exists z [App(F,x,z) and App(G,x,z)]
+
+The bounded-comprehension instance always gives a subset of a supplied
+relation P: App(T,x,y) iff App(P,x,y) and gamma_i(x,y;parameters).
+There is no unbounded relation-building axiom in this list.
+All eleven entries are retained; no redundancy or minimality claim is made.
+
+A. P and U construction, with absoluteness checks
+------------------------------------------------
+P0(R) is the finite conjunction of all eleven closure clauses above, with
+witnesses in the initial supported-relation domain. P=sub(P0) also quantifies
+over that initial domain. P0 is closed under finite edge adjunction: filter
+old R and either add the new edge or do not add it according to gamma_i at
+that edge. Classical excluded middle is used here.
+
+For R in P0, gamma0 constructs R intersect S for any initial relation S.
+Consequently the sub(P0) proof works exactly as Visser4.1: any subset of
+R+{(u,v)} is either its intersection with R or that intersection plus the
+single new edge. Thus P is closed under edge adjunction and downward closed.
+Every Gamma comprehension witness T is a subset of its bound R, so T is in P.
+All gamma_i contain no relation quantifiers; restricting relation quantifiers
+to P therefore leaves their truth unchanged for P-valued parameters.
+
+U(R) is evaluated in the P-restricted language: for every S in P, the union
+R union S exists in P. U contains empty and every edge singleton; it is
+union-closed by associativity of pointwise union. For Y subset X in U and
+arbitrary Z in P, use gamma2 to filter X union Z by Y or Z. Hence Y union Z
+exists in P and Y is in U. Therefore U is downward closed in P.
+
+Now perform Gamma comprehension with all parameters in U. Its P-witness is
+a subset of the bound in U, so it too is in U. Again each gamma_i is absolute
+because its bound variables are objects only. Thus the exact eleven clauses
+remain available after BOTH domain restrictions, with the same formulas.
+
+B. Source-operation inventory for Visser4.3-4.8
+------------------------------------------------
+4.3 Union restriction: gamma2 filters X union Z by membership in Y or Z.
+
+4.4 Classes and functions:
+- f restricted to X' is gamma6 with bound f and parameter X'.
+- f restricted to Y' is gamma7 with bound f and parameter Y'.
+- f-image of X' is gamma8 with bound Y, R=X', S=f, for f:X->Y.
+- f-inverse-image of Y' is gamma9 with bound X, R=Y', S=f.
+- class/relation intersection is gamma0; Boolean differences use gamma1.
+No assumption that the entire range of an arbitrary raw relation is a class
+is made. Images above have an existing codomain class as the bound.
+
+4.5 Category domain:
+- closure of X0 under unions uses restrictions of f to X and Y, compositions
+  promised separately by X0(X),X0(Y), and the union of their resulting graphs.
+- inverse on a union splits f into those restrictions, uses the inverses
+  promised by X0, and unions their graphs.
+- constant functions on a union are unions of the two promised constants.
+- intersections needed for sub(X0) are gamma0 with a class bound.
+- identity on class X is its own diagonal relation, no comprehension needed.
+- an equalizer of f,g:X->Y is gamma10 with bound X.
+- empty/singleton composition, constant and inverse graphs are empty or
+  finite edge graphs available from ar adjunction, not comprehension.
+
+4.6 Sums:
+- disjoint images of the injections use gamma8 and range restriction gamma7.
+- the jointly-surjective contradiction changes a function at one point;
+  gamma5 deletes (u,v), then ar adjunction inserts the replacement edge.
+- universal maps out of disjoint copies are unions of transported graphs;
+  transport uses category composition and inverses, already provided by X0.
+
+4.7 Products and distributivity:
+- the nonempty-factor injection is a composition/product universal map.
+- its image uses gamma8, with the existing product class as its bound.
+- the class of input points mapped into each disjoint summand is gamma9,
+  bounded by the existing source W.
+- restriction of the maps to these two parts uses gamma6/gamma7.
+- the reverse distributivity direction constructs the two product classes
+  as inverse images of the summands, again gamma9 with an existing bound.
+- all remaining new morphisms arise from product/sum universal properties,
+  category composition, identity, inverses, or graph union. These are not
+  silently treated as unbounded comprehension outputs.
+
+4.8 Successor:
+- choose x in nonempty X and remove it using gamma5 with u=v=x, bound X.
+- to cancel added singleton points across a bijection, delete the at most
+  two affected graph edges by gamma5 and insert their swapped/repaired edges
+  by ar adjunction; then restrict domain/range with gamma6/gamma7.
+  No graph-wide replacement relation is required.
+
+C. Remaining review boundary
+-----------------------------
+This inventory supplies an exact finite Gamma rather than an unknown finite
+set. The delicate point is not the eleven definitions: it is verifying that
+all abbreviated categorical arguments require only the listed operations.
+The explicit steps in Visser4.3-4.8 have now been classified above. A formal
+implementation must expand the category proofs and replay that inventory.
+Nothing here changes the need for seven translated-Q derivations, the native
+calculus adapter, or the weak-base proof-search runtime argument.
+
+D. Explicit successor cancellation graph
+----------------------------------------
+Suppose a is outside X, b is outside Y, and f:X+{a}->Y+{b} is a bijection.
+If f(a)=b, restrict f to domain X, then range Y; this is the desired bijection.
+Otherwise f(a)=y0 is in Y. Surjectivity gives x0 with f(x0)=b; injectivity and
+f(a)!=b imply x0 is in X. Delete edges (a,y0) and (x0,b), then adjoin
+(x0,y0). The resulting graph is a bijection X->Y. Thus the cancellation step
+uses exactly gamma5 twice and one ar-adjunction, with no extra comprehension
+schema. The empty-class and coincident-image boundary cases are covered by
+the two branches above.
+
+

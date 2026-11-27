@@ -1,0 +1,154 @@
+Ground Q search has a bounded-arithmetic valuation
+
+Status and exact scope
+
+This is an ordinary mathematical argument with a small independent arithmetic
+checker. It is not a Lean, Rocq, MM0 or B proof certificate. The conclusion at
+this stage is B-provable consistency of the numerical ground calculus, where
+B=Q+I-Delta-0+Omega-1 with classical logic and conventional binary proof coding.
+Literal Q316 nonhalting additionally requires its simulation/invariant proof.
+No statement about the eventual best Q machine's state count is frozen here.
+
+Source: ../q-machine/q-axioms.json, SHA256
+c408429a190e181a6518d7e18dc56612822121cab80dc3b9773b0a584869ebb7.
+The exact families are PS, P0, predecessor, plus_zero, plus_successor,
+times_zero, times_successor, common_origin, app_congruence, rho8. Initial true
+formula code is 0. The false target is 7=E(A(1,0),0).
+
+1. Total arithmetic application model
+
+Let C(x,y)=2*Cantor(x,y)=(x+y)(x+y+1)+2y. Set o=0,s=1,p=3,a=5,t=7.
+Define the total numerical function App(h,v) by disjoint cases:
+  h=1: v+1; h=3: pred(v); h=5: 8v+2; h=7: 8v+4;
+  h=8k+2: k+v; h=8k+4: k*v; otherwise: 0.
+The four distinguished odd heads do not overlap the two even head families.
+App(0,0)=0, so the term constructor alias C(0,0)=0 is sound.
+
+All seven arithmetic equations/implications hold in this model. For example,
+App(App(5,x),y)=x+y and App(App(7,x),y)=x*y. Predecessor is the ordinary truncated
+predecessor, so PS and P0 hold; x!=0 implies x=App(1,App(3,x)). The target says
+1=0 and is false. Equality is actual numerical equality, hence common_origin
+and application congruence hold. Rho8 is a Boolean tautology.
+
+2. Semantic values never exceed numerical term codes
+
+C is monotone in both variables. The following differences have nonnegative
+coefficients, proving App(h,v)<=C(h,v) in every head case:
+  C(1,v)-(v+1) = v^2+4v+1;
+  C(3,v)-v = v^2+8v+12, and pred(v)<=v;
+  C(5,v)-(8v+2) = v^2+5v+28;
+  C(7,v)-(8v+4) = v^2+9v+52;
+  C(8k+2,v)-(k+v) = 64k^2+16kv+39k+v^2+6v+6;
+  C(8k+4,v)-kv = 64k^2+15kv+72k+v^2+11v+20.
+The default case is immediate. Thus if u<=x and v<=y,
+  App(u,v)<=C(u,v)<=C(x,y).
+
+Decode term 0 as o, odd constants 1,3,5,7 as themselves, other odd codes as o,
+and positive even C(x,y) as application of the decoded children. Structural
+induction gives Val(c)<=c. Every child of a positive constructed term is
+strictly smaller. This argument works for arbitrary codes, not just a sparse
+well-formed subset. The checker verifies the six polynomial identities by exact
+coefficient normalization, independently of the source emitter.
+
+3. Parse trees have linear bit size
+
+Write L(c)=binary bit length, L(0)=0. For x+y>0,
+  L(C(x,y)) >= L(x)+L(y)+1.                              (1)
+If one child is zero and the other is z>0, C(x,y)>=2z, so (1) follows.
+If both are positive, C(x,y)>=(x+y)^2>=4xy. Since
+x>=2^(L(x)-1), y>=2^(L(y)-1), C>=2^(L(x)+L(y)), proving (1).
+For E(x,y)=C(x,y)+1 the same inequality holds, including x=y=0 because E=1.
+
+Consequently the complete decoded tree, including zero leaves, contains at
+most 2L(c)+1 nodes. At a constructor use the induction bounds on both children
+and (1). A leaf satisfies the bound directly. The special code 0 is a leaf,
+not an infinitely unfolding C(0,0). Formula decoding distinguishes even
+implication and odd equality; equality's children are term codes. The same
+node bound applies to the whole mixed formula/term tree.
+
+4. Why B can prove the ground calculus consistent
+
+Unpairing is an integer-square-root computation, polynomial time in bit length.
+The whole parse has O(L(c)) nodes, and each stored term value has <=L(c) bits.
+A postorder evaluator therefore computes Val and Boolean Truth in polynomial
+time in L(c), using only polynomially many bits. Formula 0 is true, implication
+uses Boolean implication, and E(x,y) tests Val(x)=Val(y).
+
+This is more than an external recursive evaluator with unspecified growth.
+For example an evaluation table has O(L(c)) records of O(L(c)) bits, hence
+O(L(c)^2) bits. Omega-1 supplies the corresponding quasipolynomial numerical
+bound. Fixed further powers/iterations of smash cover a polynomial-time Turing
+computation trace. B proves totality and correctness by bounded induction on
+the bounded evaluator trace. Equivalently use the standard S^1_2 representation
+of this explicit polynomial-time algorithm inside the definitional extension
+of B; B has enough bounded induction to verify the structural invariant.
+
+The resulting definitions satisfy, provably in B, for every numerical code:
+  Truth(0);
+  Truth(I(x,y)) <-> (Truth(x)->Truth(y));
+  Truth(E(x,y)) <-> Val(x)=Val(y);
+  not Truth(7);
+  Truth(Axiom_j(parameters)) for j=0,...,9.
+The I(0,0)=0 case is valid because true implies true. The A(0,0)=0 case was
+checked above. Rho8's numeric arguments are interpreted as formula codes;
+arithmetic/equality templates interpret their arguments as term codes. They
+need not have the same semantic interpretation. Both are total decoders.
+
+Any coded finite derivation from these axiom instances and MP is sound under
+Truth. In the executable reference q_search.py this can be shown directly by
+bounded induction over the proof code or its decoded proof tree: an axiom row
+has true output, and MP preserves truth. The fixed-depth axiom constructors
+have output at most (p+constant)^D for a fixed standard D; output length is
+O(L(p)). Failed rows return invalid. No infinite search or exhaustion assumption
+is needed for soundness. Hence B proves that no accepted proof yields 7.
+
+For the eventual literal runtime, the required remaining theorem is the
+forward invariant: a halting run produces an accepted ground derivation, or
+all stored theorem formula codes have Truth. A finite trace supplies all large
+register values; the proof need not show the totality of every possible run.
+This note does not count that unbuilt invariant as a completed machine theorem.
+
+5. Consequence for the proposed BB independence argument
+
+The ground machine can be externally equiconsistent with Q while its ground
+consistency is provable in B. There is no contradiction: converting an arbitrary
+Hilbert Q proof to a ground refutation uses Herbrand/cut elimination and can
+have non-elementary growth. Con(Q) and this coded ground consistency cannot
+silently be interchanged inside B.
+
+The original chat's proposed feasible compiler B-proofs -> Hilbert-Q-proofs,
+even if fully verified, would not solve this second translation problem. If
+B is consistent and satisfies its usual Godel second theorem, there cannot be
+a B-verified total compiler from its own refutations to these ground proofs.
+The bounded valuation would then let B prove its own Hilbert consistency.
+
+This disproves neither external Q equiconsistency of the source nor BB(n)
+unprovability for the same n by some OTHER machine. It prevents using this
+specific ground-soundness argument as the witness that B cannot prove the
+machine's nonhalting. Root notes current n=316 admits a separate PA196
+comparison once the published PA196 theorem is accepted; that does not settle
+a future champion with n<196.
+
+References
+
+Ferreira and Ferreira, Interpretability in Robinson's Q:
+https://webpages.ciencias.ulisboa.pt/~fjferreira/RobinsonQ.pdf
+Sections 4-5 explain bounded arithmetic and interpretations. Page 23's proof
+of Wilkie's lemma explicitly separates the superexponential cut elimination
+needed to reach ground instances from evaluation of closed arithmetic terms.
+
+Adamowicz and Zdanowski, Lower bounds for the provability of Herbrand
+consistency in weak arithmetics:
+https://www.impan.pl/~kz/files/AdamZdan_HerbConsII.pdf
+The introduction explains that Hilbert and Herbrand consistency can differ in
+models even of I-Delta-0+exp, and cites the Wilkie-Paris result that this theory
+does not prove Hilbert consistency of Q. This is context, not a substitute for
+the concrete coding/value argument above.
+
+Reproduction
+
+python lanes/q-bb-independence/check_ground_valuation.py
+The bounded tests cover 65,536 arbitrary codes, 65,536 constructor pairs and
+200 actual encoded axiom instances. They supplement the universal proof; their
+finite size does not establish the unbounded theorem. Six coefficient
+certificates establish the displayed polynomial inequalities for all naturals.

@@ -1,0 +1,139 @@
+Fixed old-container label in the PA196 separation gate
+2026-11-13. Bounded mathematical/source audit; no machine or Lean source changed.
+
+1. Exact candidate
+
+Use exactly the original PA196 constructors and all six logical heads, rho8,
+closed GEN, MP, equality vacuity and membership vacuity. Change only the old
+container occurrence in qGate from R(a,b) to R(0,b). R is container first.
+Zero here is a variable label, not a constant denoting the empty set.
+
+  Point(b,c) = I(c, R(c,b)).
+  Sep0(b,c) = Q_b And(I(R(0,b), Point(b,c)), I(R(c,b),c)).
+  Gate0(b,c) = Q_c I(Sep0(b,c), Not(Point(b,c))).
+  Bundle0(a,b,c) = Not I(EqVac(a,b,c), I(MemVac(a,b,c),Gate0(b,c))).
+
+Retain the original gate guard c != a and c != b. Do not add a c != 0 test.
+The source change is one individual-label load, inside one membership atom.
+Formula_encoding owns pricing. This note predicts no state count.
+
+2. Upper validity, including all label collisions
+
+For c != 0 and b != 0, the ordinary pointed-separation witness applies with
+old container env(0), point env(b), and the decoded matrix c. Its own label c
+is absent from the decoded matrix, by the original code-bound theorem.
+
+If b=0, then c!=0 by the guard. The coverage antecedent R(0,b) under Q_b is
+R(b,b), false in the original irreflexive interpretation. Only a container
+whose members satisfy the property and that contains the point when it has
+the property is needed. The original pointed-separation axiom supplies it.
+
+If c=0, then b!=0. The decoded matrix0 is truth. The outer Q_c binds label0,
+so coverage is R(0,b)->R(0,b), and cleanliness is R(0,b)->truth. The positive
+existential gate therefore only asks for a set containing env(b). An original
+pointed-separation instance with the true property supplies such a set.
+
+The case b=c is rejected by the unchanged guard. Equality/membership-vacuity
+validity still uses exactly the unchanged c!=a,b guard. There is no new alias
+case involving a, because a is absent from the changed Gate0.
+
+3. No-G reverse rewriting survives before any renaming is used
+
+Pinned source: PA196/Logic/Reverse.lean, reverseFromProperty.
+Its S is separation(a,a,c) and A is I(R(a,a),Point(a,c)). Replace these by
+Sep0(a,c) and I(R(0,a),Point(a,c)). The body projects only andRight from
+And(A,B), where B=I(R(c,a),c). It never consumes A. All subsequent uses of S
+are through that same projection. Point's first parameter is already ignored
+in the original definition. The entire proof recipe is otherwise unchanged.
+
+For a generic replacement lemma add c!=0 explicitly. For every actual chi
+invocation, c=propertyCode(p,b)>p>=0, so it holds automatically. The previous
+c!=a and c!=b conditions remain available. Extract Gate0(a,c) using emitted
+Bundle0(a,a,c); the same old c!=a guard suffices.
+
+Thus the original reverse membership families, their collision repairs,
+neighborhood equality, its witness/congruence/specialization lemmas, and the
+complete named first-order logical interface remain available in the new
+calculus. No full pointed-separation relocation is used to obtain them.
+This dependency order is essential: do not assume primitive E symmetry or
+rename the new axiom family before establishing this interface.
+
+4. Recover named-source pointed separation from the fixed variable0 family
+
+After section3, use the actual derived first-order rules on Named formulas,
+with neighborhood equality. Variable0 can be an ordinary bound/free variable;
+it is not semantically assigned a distinguished element.
+
+For a desired instance with old-container label a, choose a reserved probe z
+and padded output c above every relevant label, distinct from0,a. Let pi be
+the finite permutation swapping0 and a. Apply pi to the desired property,
+element label and its bound-variable names. This preserves a pre-existing
+free0 parameter by moving that parameter to a. Use the fixed0 family with
+this permuted matrix. The usual paddedProperty argument still supplies a
+fresh private output and removes harmless padding after the axiom is used.
+
+Now apply the inverse permutation to the CONCLUSION using derived ordinary
+first-order reasoning: universally close its finite free-variable list,
+instantiate first to a fresh intermediate list, then to the intended labels;
+use capture-free alpha conversion on bound variables. Do not apply a raw
+renaming to the derivation tree. Such a raw rule would be invalid because the
+new axiom family is not definitionally closed under changing label0.
+
+This conclusion-level proof produces the requested old-container instance in
+the neighborhood-coded named source language,
+with a fresh output label. Existing separation/adjunction suppliers can then
+relocate the output using their already-derived alpha theorem. No mathematical
+restriction on the named property or its free parameters is introduced.
+
+The native alias1=R(0,0) needs care in this explanation. Logical falsity is
+kept fixed by the first-order translation. A named membership R(0,0) moved
+to R(a,a) is handled by derived global irreflexivity, not by pretending the
+numeric atom1 itself is renamed. Global IRR follows from identity1 (which is
+Not R(0,0)), closed GEN at0, and the recovered specialization rule. Explosion
+then gives equivalence of each diagonal membership with falsity.
+
+Consequently the candidate has the same conventional full PA-strength lower
+interpretation as the original source, provided the indicated finite named
+renaming adapter is implemented. This is a bounded proof recipe, not a claim
+that modified Lean files or the literal machine have already been checked.
+
+5. Source locations and implementation boundary
+
+Pinned source paths relative to lanes/bb196-lean-build/pa196:
+  PA196/Logic/Basic.lean: point, separation, qGate, bundle.
+  PA196/Logic/Vacuity.lean: bundle projections and pointedSeparation.
+  PA196/Logic/Reverse.lean: reverseFromProperty, propertyCode, reverseChi.
+  PA196/Logic/Relational/Interface.lean: specialization/alpha after reverse.
+  PA196/Logic/Relational/Pointed.lean: paddedProperty and pointedPropertyProof.
+  PA196/Logic/Relational/SeparationRelocation.lean: output-label relocation.
+  PA196/Logic/Relational/SourceSeparation.lean: original source supplier.
+
+Required next checks if source pricing is favorable:
+- spell out the new generic reverse lemma's c!=0 premise;
+- prove the finite conclusion-renaming adapter without a constructor rename;
+- compare the exact normalized supplied separation/adjunction declarations;
+- then perform modified source and literal-machine verification separately.
+
+6. Negative control: simply deleting a pointed-separation conjunct
+
+Write its ordinary form as exists s [Coverage(a,s,p) and Clean(s,p)
+and Point(b,s,p)]. Deleting any of these clauses has a simple weak model:
+- Without Coverage, (N, M(x,s) iff s=x+1) works for every property. Use the
+  empty object0 if p(b) is false and the singleton b+1 otherwise.
+- Without Clean, (N,<) works for every property. Choose s>max(a,b).
+- Without Point, a one-element empty-membership model works.
+Each first-order theory has a decidable complete extension from the displayed
+structure, so it cannot interpret Q. This does not by itself prove that its
+particular consistency search is weak-base provably total.
+
+Also, setting numeric a=b in the old gate is NOT the schema that identifies
+the free old container with the distinguished point. Its inner Q_b captures
+the old-container occurrence, leaving diagonal coverage, hence only singleton
+separation under IRR. The fixed0 proposal avoids that collapse by retaining
+all b, including b!=0, and uses derived first-order instantiation afterward.
+
+Scope clarification after independent review: full named-source separation is
+sufficient for the PA interpretation. No equivalence of every old raw numeric
+qGate with arbitrary primitive-E matrix is claimed. The companion fixed1 note
+states the shared adapter at this same scope.
+

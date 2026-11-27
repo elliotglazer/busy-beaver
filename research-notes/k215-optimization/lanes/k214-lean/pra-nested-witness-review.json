@@ -1,0 +1,87 @@
+{
+  "utc": "2026-11-13T11:32:01.757626+00:00",
+  "reviewer": "/root/k214_optimizer",
+  "status": "PASS_SOURCE_FAITHFULNESS_WITH_DECLARED_IMPLEMENTATION_BOUNDARIES",
+  "reviewed_source_sha256": "691b4376aaee738ef88146cda80c00a62698d441ff9e2e93be59ea42a14fc2ed",
+  "pins": [
+    {
+      "path": "lanes/pra-lean/nested-witness-provenance-source.txt",
+      "sha256": "691b4376aaee738ef88146cda80c00a62698d441ff9e2e93be59ea42a14fc2ed"
+    },
+    {
+      "path": "lanes/pra-lean/hsym-fopra-interface.txt",
+      "sha256": "341496d887f69df900c2392327e7655ce578055d7a95cefd59df7195f77d163a"
+    },
+    {
+      "path": "lanes/bb196-lean-build/pa196/vendor/Foundation/Foundation/Syntax/Predicate/Rew.lean",
+      "sha256": "91ba048771ec87cf5251e1ccd43b7355f204338cd279aad30cce8fb25256bbce"
+    },
+    {
+      "path": "lanes/bb196-lean-build/pa196/vendor/Foundation/Foundation/Syntax/Predicate/Quantifier.lean",
+      "sha256": "c54be8ffb388f83dfc851fb5b43fb4f0fd7f9497e2c52e65efd3dbbd48a1bdc0"
+    },
+    {
+      "path": "lanes/bb196-lean-build/pa196/vendor/Foundation/Foundation/Syntax/Predicate/Term.lean",
+      "sha256": "fea7270326961661e20a9aa04c831ec4154c3e2a89caf9fa15caa3f7d371d9ce"
+    },
+    {
+      "path": "lanes/bb196-lean-build/pa196/vendor/Foundation/Foundation/FirstOrder/Syntax/Classical/Formula.lean",
+      "sha256": "9284f06eee5afaebb646b1fb55880abafbc4492348c4331de23e38814cac1991"
+    },
+    {
+      "path": "lanes/bb196-lean-build/pa196/vendor/Foundation/Foundation/FirstOrder/Syntax/Classical/Rew.lean",
+      "sha256": "293ace9949601b5da9819313735b02993eefe0c93c929946446a5240de2c4e05"
+    }
+  ],
+  "findings": [
+    {
+      "id": "COMP",
+      "result": "PASS",
+      "detail": "The cited term-map equality Rew.subst_comp_subst:330-332 has exactly (subst w).comp(subst v)=subst(subst w o v). TransitiveRewriting.comp_app:970-971 rewrites composite formula action to sequential action; use its symmetric direction for the stated COMP conclusion. The concrete formula instance at Classical/Rew:172-176 supplies it through binders. No injectivity, closedness or semantic premise is required."
+    },
+    {
+      "id": "CONS",
+      "result": "PASS",
+      "detail": "Here v maps Fin k to zero-bound terms and A has k+1 slots. q_subst produces [#0,bShift o v] with target one slot. Instantiate by singleton t and apply COMP. At index0, subst_bvar gives t; at succ i, subst_bShift_app gives v(i). Thus the exact map is Fin.cases t v. The restriction that v(i) and t have zero bound slots is explicit and precisely matches subst_bShift_app; it must not be dropped when generalizing. The Fin1 singleton/constant equality is already an identified transport, not assumed definitional."
+    },
+    {
+      "id": "order",
+      "result": "PASS",
+      "detail": "Quantifier:163-165 defines exsClosure recursively by first constructing exs A and then closing the remaining slots. Therefore original#0 becomes the innermost binder, and original#(k-1) the outermost. For three chronological witnesses u,v,w, successive lifted maps yield [#0,#1,bShift^2 u], then [#0,bShift v,bShift u], then [w,v,u]. The reverse list in the note is correct. Naive chronological [u,v,w] is wrong in general."
+    },
+    {
+      "id": "negative-root",
+      "result": "PASS",
+      "detail": "Semisentence means Empty free-variable type. emb_allClosure plus neg_allClosure gives exactly neg(emb(allClosure A))=exsClosure(neg(emb A)); Rewriting.app is a logical-connective homomorphism and also commutes with negation. Leaves are embedded substituted NEGATIVE matrices. emb_subst_eq_subst_emb:1135-1146 and rewAux_neg:52-54 give the exact same term as neg of the embedded positive instance. The final tautology orientation is therefore a disjunction of negative instances versus implication from positive instances to falsum, not a disjunction of positives."
+    },
+    {
+      "id": "actual-witnesses",
+      "result": "PASS",
+      "detail": "The note uses each exsCons stored witness/head and its tail; it retains root occurrence index j and duplicates. It does not choose fresh witnesses or introduce a Skolem symbol. Ground witnesses have zero bound slots and empty Nat freeVariables, so toEmpty returns ClosedTerm; emb_toEmpty proves its embedding is the original stored term. Matrix substitution with the converted tuple is tied back to the actual terms by the cited embedding law."
+    },
+    {
+      "id": "zero-arity-empty-and-rigidity",
+      "result": "PASS_WITH_EXPLICIT_REMAINING_LEMMAS",
+      "detail": "Arity0 has one empty tuple; an empty existential witness list has no instances; separate falsum contributes none. Quantifier-free expansion rigidity is mathematically valid by the actual indexed constructors, but its Lean lemma is still required as the note acknowledges. All duplicate occurrences may remain; no set quotient or atom-injectivity premise is used."
+    },
+    {
+      "id": "cast-and-closure-boundary",
+      "result": "PASS_WITH_EXPLICIT_REMAINING_LEMMAS",
+      "detail": "smul_exsItr uses source type F(n1+k) and target G(n2+k), with qpow k. It is not by itself an exsClosure outermost-destructor theorem. The note correctly flags the required closure/iteration equality with Nat casts, qpow tuple-order equality and original-matrix provenance construction as still to prove. Do not mark the entire tuple extractor complete merely from COMP/CONS. No unacknowledged stronger hypothesis or missing cast was found beyond those declared obligations."
+    }
+  ],
+  "actual_unacknowledged_mismatches": [],
+  "dependency_ready": [
+    "Exact COMP formula substitution composition",
+    "Exact zero-bound CONS specialization",
+    "Negation/substitution commutation"
+  ],
+  "not_claimed": [
+    "General original-axiom tuple extraction completed",
+    "Closure/exsItr cast lemma completed",
+    "Full qpow tuple-order Lean theorem completed",
+    "Quantifier-free reading rigidity Lean theorem completed"
+  ],
+  "no_local_build": true,
+  "no_source_or_frozen_edits": true
+}

@@ -1,0 +1,48 @@
+QH1/stream1 term parser, 2026-11-12
+This is an additive component. The previously frozen gamma parser and Q316 are unchanged.
+
+Interface
+
+term_parser_core.py emits a closed M6 source tree using only CI,CD,CB,CC. Its input convention is the existing low-bit-first sentinel1 stream. Initially r0=p is arbitrary; r1..r7 are0; r8 is arbitrary and is preserved.
+
+Success consumes exactly one arithmetic term and leaves the unread tail in r0, with r5=1. Failure due to malformed/truncated input leaves r0=r5=0. At both exits,r1,r2,r3,r4,r6,r7 are0. The parser recognizes the frozen grammar:
+  00 zero;
+  01 gamma(n) variable n;
+  10 term successor;
+  110 term term addition;
+  111 term term multiplication.
+It validates and skips the term. It does not materialize the term, its value, or its variable indices. This is the required first stage for proof-record boundary validation and later formula traversal.
+
+Construction and invariants
+
+r7 is the pending-term counter, initially1. Each loop consumes one pending slot. Zero and variable add none; successor adds1; addition/multiplication add2. The third tag bit distinguishes the two binary function symbols, but their arity is the same. Before every digit read, the ordinary frozen binary-pop contract applies. A zero remaining tail after pop indicates attempted consumption of the terminator or malformed zero input; the error branch clears validity, pending slots and the bit temporary.
+
+The variable branch restores the exact gamma precondition by clearing the outer validity register; all other gamma scratch registers are already0. It calls the unchanged gamma checker, clears its consumed-count registerr4, then either restores successful validity or clears all pending terms. Gamma preservesr7 andr8. No caller-visible scratch convention has been weakened.
+
+The pending counter is the number of unfilled term positions in the prefix already consumed. This proves success exactly at a complete single-term boundary. Every loop reads at least one digit before either continuing or clearing the counter, so an incomplete prefix cannot loop forever. There are no transitions touchingr8.
+
+Uniform numerical source-time bound
+
+Let p be the initial numeric stream, and L the total digit pops including an attempted terminator read. ThenL<=p+1, includingp=0. Every continued digit read replaces the stream by its half. Thus the sum of stream values before ordinary pop calls is at most2p. Gamma calls start at a subsequence of those successively halved stream positions, so the sum of their initial values is also at most2p.
+
+Using the frozen gamma bound100(u+1), all gamma calls together cost at most200p+100L source steps. All ordinary digit reads together cost at most8p+2L. The fixed tag branches, slot-counter loop, variable-call wrappers and clearing loops add at most23L+16 more steps:
+  ordinary successful bit branching has at most5 overhead steps per read;
+  each constructor adds at most2 pending slots;
+  each variable wrapper has fixed overhead and clears only its own consumed-count value;
+  a failure clears the pending counter once, whose value is at mostL+1;
+  all consumed-count clearings sum to at most2L plus fixed call overhead.
+These deliberately generous bounds give
+  total <=208p+125L+16 <=500(p+1).
+This is a bound for every numeric input, not only well-formed terms. During execution all used registers are at mostp+1 except the unchanged arbitrary caller registerr8. The source count includes every primitive step and excludes a surrounding halt.
+
+The numerical bound is suitable for bounded-induction formalization and for composition with the equality/BB lane's physical-runtime cost lemma. It is not yet a theorem checked in B or a literal binary-table runtime theorem. The physical lift must include initial file size, the preserved caller register, growing spare cells and header growth.
+
+Validation and size
+
+The emitted source has155primitive leaves,107sourceDAG nodes,maximumdepth37,maximumzero-run5. These are source figures, not a TM state count.
+
+All numeric stream codes0..2048 were compared against both an independent pending-slot arithmetic reference and the frozen quantified_q.Reader.term parser. The comparison includes the exact unread tail. Seven additional bounded nested/truncated examples were also checked. All2056cases passed;1374codes in the exhaustive range contained a complete first term. Both independent CFG resolvers agree on the complete emitted source. The largest observed step count was16435, but observations are not the proof of the uniform bound.
+
+Next integration point
+
+A formula parser can use r8 as its pending-formula counter, because this term parser preservesr8. Equality atoms invoke the term parser twice; implication adds two formula slots; universal quantification adds one; falsity adds none. General proof-record decoding additionally needs integer-value decoding for line references and variable indices. No full quantified proof-search machine is claimed by this component.

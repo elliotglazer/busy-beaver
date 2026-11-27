@@ -1,0 +1,100 @@
+Caller-precondition and source-guard invariant of the positive driver
+Recorded UTC: 2026-11-13T07:26:14.746127+00:00
+Author: q195_theory
+Status: conventional all-input invariant for the recursive mathematical core.
+This supplements independent branch/proof review; it is not a kernel theorem.
+Pinned actual driver: build_native_recursive_example.py
+SHA256 03b85864995b80f6248d2ae93c03b2bc5b3f4ea2aa587be18bf1f2ce9fddb5b3
+
+1. Exact input contract
+Use finite well-formed tuples F; R(i,j); I(A,B); Q(i,A), with every i,j
+an actual positive integer. Tuple arities and constructor tags are part
+of this precondition. The current script is not a standalone recognizer
+for arbitrary Python objects. The Parse_H^R frontend must supply this
+contract. Top and primitive E are absent. Requested labels are positive.
+
+Labs includes every explicit atom/binder label; FV is the usual support.
+The following syntax facts hold by structural induction for exact subst:
+ (a) FV(A) is a subset of Labs(A).
+ (b) S(A,x,y) remains well-formed positive syntax, preserving height/size.
+ (c) FV(S(A,x,y))=(FV(A) minus{x}) union({y} if x in FV(A)).
+ (d) If x=y or x is not free in A, then S(A,x,y)=A as decorated tuples.
+The capture branch chooses w=1+max({x,y} union Labs(B)). It is positive,
+distinct from x,y, and absent from every explicit label of B. First
+S(B,y,w), then S of that result at x,y, operates on strictly smaller
+formula height. Fixed Bot is unchanged; it never exposes its numeric
+R(0,0) alias to substitution.
+
+2. Every recursive supplier receives its actual precondition
+Vac(A,z) assumes z notin FV(A).
+- For implication, union support gives both child Vac preconditions.
+- For Q(u,B), u!=z and z notin FV(B)\{u} imply z notin FV(B).
+- For Q(z,B), w fresh from Labs(B) proves the smaller Alpha(B,z,w)
+  precondition. Since w!=z, fact(c) gives z notin FV(S(B,z,w)), so the
+  subsequent Vac of that body at z is permitted.
+- For R(i,j), the entry precondition is exactly z!=i and z!=j.
+
+Transport(A,x,y) requires only positive labels and syntax. Its unchanged
+branch uses fact(d). The nontrivial Q(z,B) path therefore has x in FV(A),
+which forces z!=x. In the safe path z!=y is tested explicitly, giving both
+qlift guards. In the capture path z=y, x!=y was already established by
+not taking the first identity branch. Fresh w is distinct from x,y and
+absent from Labs(B), so Alpha(B,y,w) is permitted. S(B,y,w) is positive;
+its pointwise Transport needs no extra support condition. Both qlift
+uses at w have their exact two disequalities.
+
+Alpha(A,x,y) assumes y notin FV(A)\{x}. If x=y, identity is valid directly.
+Otherwise y notin FV(A), and fact(c) gives x notin FV(C), C=S(A,x,y).
+Hence Vac(A,y) and Vac(C,x) are both permitted. The reverse proof uses
+this same A,C pair and these two vacuities; it does not apply a nonexistent
+inverse-substitution identity. All object labels supplied to native rules
+and local templates are positive literal NUM terms from these arguments
+or local fresh maxima.
+
+3. Exact native numerical guards used by the outer driver
+The only guarded local interfaces the driver invokes directly are:
+ primitiveMembershipVacuity(i,j,z), needing z!=i and z!=j;
+ primitiveEqualityForallLift(x,y,z,A,B), needing z!=x and z!=y.
+Section2 proves each actual invocation satisfies them. Repeated atomic
+labels are allowed. Other direct CALLs have empty guard lists, as the
+producer's call helper requires. Their inherited internal R8 restrictions
+are discharged by the checked finite template library, not newly assumed
+by this recursion. Numeric equality of encoded formulas is not a license
+to rename their object labels or skip these guard checks.
+
+Literal NUM values are concrete natural labels. A reader may discharge
+NUM m != NUM n by comparing those integers. It must not generalize this
+to unequal symbolic term DAG nodes: different expressions can have the
+same numeric value. Auxiliary zero labels inside inherited H1/explosion
+proofs and computed GATE binders are proof-local; they never enter Labs,
+FV or the recursive fresh-name pool.
+
+4. Closed proofs and the well-founded call relation
+The mutually recursive constructors are ordered by (height,phase), with
+phase0 for Vac/Transport and phase1 for Alpha. Vac/Transport call each
+other or Alpha only on smaller-height bodies, including freshened copies
+of those bodies. Alpha calls Vac/Transport at its own height and thus
+strictly lowers phase. Recursive substitution preserves height, so the
+capture path does not break this measure. The explicit decorator checks
+this relation in successful runs; the structural argument establishes it
+for the mathematical recursion on all positive well-formed inputs.
+
+Every recursive output is a CLOSED native proof. Outer assembly uses only
+closed template CALLs, MP, closed exact heads, and GEN of actual returned
+closed proofs or closed compositions of them. In particular GEN never
+acts on an assumed transport/vacuity formula. The generic local roots
+accept quantified premises; the driver constructs those premises by real
+GEN steps. Hypothesis discharge is confined to the already checked finite
+library, and no HYP rows survive export.
+
+5. What this establishes, and resource limits
+Together with the branchwise finite proof identities, this invariant
+establishes the mathematical core's total finite proof construction for
+all positive input tuples. The physical Python script retains25000 term
+and node limits, Python recursion/memory limits, and a1MiB final output
+limit. These can reject large inputs; literal unbounded script totality
+is not claimed. Every successful bounded run must still pass the native
+reader and exact endpoint check before its output is accepted.
+The all-input weak-arithmetic correctness theorem requires a bounded
+implementation/trace invariant under its own proved code bound. This
+note supplies its caller/freshness obligations, not that internal theorem.

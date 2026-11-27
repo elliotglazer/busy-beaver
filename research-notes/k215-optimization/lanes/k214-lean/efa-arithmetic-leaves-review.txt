@@ -1,0 +1,25 @@
+Independent EFA arithmetic leaf review
+2026-11-13T10:02:52.271144+00:00
+Result: PASS_SOURCE_AND_BINDER_REVIEW
+
+Independent mathematical source/binder review only; no compilation or receipt audit
+
+Reviewed modules:
+lanes/efa-lean/Proof/ZeroTestAddition.lean
+  SHA256 8ca4fde7ea8b0f40c87be0c9caad09d99429434cedbc96ea3a1d87083c5bc69b
+lanes/efa-lean/Proof/SubtractionDiagonal.lean
+  SHA256 4d4602589dd7615856e25ba3e0790f27e568bdb0a5921923de9c66cb1b2166f6
+
+Findings:
+- meaning: Bare has exactly retained-axiom membership and MP constructors (HornErasure:14-16), with no zero/dummy/bridge constructors and no semantic or induction oracle. Frozen Meaning:3360-3385 supplies the exact raw constructors and 19 retained rows.
+- binder: No ambient variables, sections, typeclasses, models, or induction hypotheses are implicit in either module. Final zeroTestAddition takes exactly a,b:Nat; subtractionDiagonal takes exactly a:Nat. All are unrestricted raw codes. Helper proof arguments are only the displayed Bare equality derivations, and each is consumed.
+- case-rule: BooleanCases:29-92 derives caseSplit and unaryCaseSplit from retained row19, not a new inference rule. Witness C(C(f,T),erase) ignores the old-value coordinate; D(h)=P(L,P(h,R)); both step equalities have exactly the required orientation. IdentityAdapters:98-115 consumes three actual Bare premises and substitutes the proved J25=P(L,R) equality into the base. It does not assume the old row19 implication theorem.
+- bound: N(x) monus one=zero is obtained by derived unary cases. At zero, N(0)=one and subtractSuccessors(0,0) reduces one monus one to zero monus zero; at successor, N(S)=zero and zeroSubtract closes. zeroTestBoundAt is proof transport by composition, uniformly over raw a. Matches sum_induction:63-67.
+- addition: The exact source f=N(ADD(R,L)), g=N(R) monus N(N(L)), w=Z (sum_induction:69-75) is used. Base sections both equal N. The first successor section is zero by retained addition successor plus N(S)=zero; the second is N(R) monus one, zero by the bound. row19 receives fB=gB, fT=Z(D(f)), Z(D(g))=gT in order. Final substitution P(b,a) recovers N(a+b)=N(a) monus N(N(b)), exactly meet(neg a,neg b).
+- subtraction: sum_symbolic:184-188 uses f=SUB(L,L), g=Z, w=C(L,R). previousValue proves w(D(h))=h by associativity and both projections. Base fB=zero; successor fT=f by simultaneous-successor subtraction. The three row19 premises are fB=ZB, fT=w(D(f)), w(D(Z))=ZT with the third oriented correctly. Composition with P(a,Z) yields SUB(a,a)=Z for unrestricted a, extending the displayed source identity instance by the retained composition rule.
+- row-ownership: additionSuccessorRow selects frozen list position9, which is retained original row9. ArithmeticBase selects subtraction successor at position11 (original row12). Original row10 moved to position0. No deleted eta row is used as an axiom: Cartesian.pairEta is derived from retained projections and extensionality. Composition/equality transport closes with Bare.axiom and Bare.mp.
+
+Substantive mismatches: none.
+These are finite literal Bare derivations. The full internal bounded-induction theorem, arithmetic interpretation, theory consistency comparison and literal machine bridge remain separate obligations. No inference about their completion is made.
+
+ZeroTestAddition reported accepted in batch29 by root; SubtractionDiagonal pending at assignment. Neither status independently rechecked here.

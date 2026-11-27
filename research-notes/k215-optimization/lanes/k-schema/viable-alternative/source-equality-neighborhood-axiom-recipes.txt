@@ -1,0 +1,121 @@
+Direct source-equality axioms through a reserved neighborhood probe
+Recorded UTC: 2026-11-13T07:59:02.677522+00:00
+Status: exact finite source-proof recipes, dependent on the uniform UI
+supplier's pending local replay. Not a completed full-Q translation.
+
+1. Source and target meanings
+-----------------------------
+Use the relational first-order language with one binary predicate R and
+logical equality. Object terms are variables. Before translating a finite
+source derivation, assign its finitely many object labels positive native
+labels and reserve q=1+the maximum of ALL those labels. Include bound,
+free and eigenvariable labels in this finite maximum. This is one probe
+for this derivation, not a per-atom expression changed after substitution.
+
+Put Iff(U,V)=And(U->V,V->U), with the exact classical And encoding.
+Translate equality a=b directly as
+ N_q(a,b)=And(Q_q Iff(R(a,q),R(b,q)),
+              Q_q Iff(R(q,a),R(q,b))).
+Translate source R(a,b) as native R(a,b), falsity as1, implication and
+quantification homomorphically on the mapped labels. Thus all translated
+source formulas belong to the positive R-only carrier. Primitive native E
+is absent from their statements and may occur only inside proof recipes.
+
+The reserved q is bound in each equality atom. It must not be treated as
+a free source variable or silently allowed as a source eigenvariable.
+Internal capture repairs can still choose other native labels as needed.
+This convention avoids a false claim that source equality is primitive E,
+and avoids having to identify several per-atom chosen probe expressions.
+For exact formula-substitution commutation in an eventual LK compiler,
+source variables and binders must retain this reserved-label convention;
+its full proof is still separate from the equality axioms below.
+
+2. Native reflexivity, symmetry and transitivity
+----------------------------------------------
+The finite implicational basis proves Iff(P,P),
+Iff(P,Q)->Iff(Q,P), and
+Iff(P,Q)->Iff(Q,R)->Iff(P,R).
+Their proofs use the two conjunction projections/introduction and
+identity/composition. Lift the CLOSED pointwise proofs by GEN_q and apply
+H6 to the quantified premises. Do this once for each neighborhood half,
+then combine the halves by conjunction introduction. This gives exactly:
+ N_q(a,a),
+ N_q(a,b)->N_q(b,a),
+ N_q(a,b)->N_q(b,c)->N_q(a,c).
+All displayed derivations are finite and uniform in positive labels; no
+logical equality substitution rule or native primitive-E rule is assumed.
+Actual source universal closures are added only by GEN of these closed
+proofs. The native library's conjunction code, not a new connective, is
+used throughout.
+
+3. Binary relation congruence, including repeated arguments
+----------------------------------------------------------
+For a,b,c,d distinct from the reserved q, construct
+ N_q(a,b)->N_q(c,d)->(R(a,c)->R(b,d)).
+No inequality among a,b,c,d is needed.
+
+Project N_q(a,b)'s first half. The pointwise projection
+Iff(P,Q)->(P->Q), lifted by GEN_q and H6, yields
+ Q_q(R(a,q)->R(b,q)).
+Use uniform universal instantiation with quantified variable q and target
+c. Its exact substituted body is R(a,c)->R(b,c), because q is distinct
+from a,b,c. It is harmless if c equals a or b; the UI supplier explicitly
+does not require its target variable to be fresh for the body.
+
+Project N_q(c,d)'s second half and the same implication projection to get
+ Q_q(R(q,c)->R(q,d)).
+Instantiate q at b to obtain R(b,c)->R(b,d). Again b may equal c or d.
+Compose these two implications and discharge the two neighborhood
+premises, obtaining the exact claimed congruence formula.
+
+All GENs just described apply to closed propositional theorems. We do
+NOT generalize either assumed N premise. The premises are consumed only
+by MP against closed H6/projection/instantiation theorems. The two UI
+instances are closed proofs supplied by the already built V/T/Alpha/S
+machinery, not primitive quantifier-elimination rules.
+
+4. Congruence for equality itself
+---------------------------------
+The three equivalence properties in section2 give
+ N_q(a,b)->N_q(c,d)->(N_q(a,c)->N_q(b,d))
+by symmetry of N_q(a,b) and two transitivity applications. Therefore the
+ordinary relational equality axioms for both relation symbols R and the
+interpreted equality relation are satisfied. Quotienting by N occurs only
+in a semantic interpretation proof if desired; no quotient operation is
+encoded in these finite native derivations.
+
+5. Bounded construction and exact dependencies
+----------------------------------------------
+The four formulas above involve a fixed number of R/I/Q nodes with labels
+bounded by the finite proof's label maximum plus1. Their codes therefore
+have polynomial bit bounds under the fixed Cantor constructors. Sections2
+and4 use fixed native proof recipes; section3 calls UI exactly twice on
+fixed-size R-only bodies. The existing bounded S/V/T/Alpha and finite
+emission constructions supply these two proofs uniformly within T, once
+the UI extension's fixed local certificates and source-history interface
+are accepted. No unbounded search, semantic completeness or reflection
+is used to supply a proof.
+
+The reserved-probe maximum is an ordinary bounded scan over the finite
+source derivation's label fields. The existence and correctness of a full
+source proof-table parser/compiler are not asserted here. Given those
+fields, max+1 exists in Q and has a fixed polynomial code bound. These
+recipes are usable finite axiom suppliers for that later compiler.
+
+This does not yet translate the arithmetic functions/axioms of Q, the
+CADJ-to-AS interpretation, all LK inference rules, or the literal search
+machine's time/command encoding. In particular it makes no claim that the
+machine's much slower command enumeration is globally total in T.
+
+Pins
+----
+lanes\k-schema\viable-alternative\uniform-universal-instantiation.txt
+ SHA256 7ee8b7856e885ae8d6f8252f5a97a6d72e80a3a50b4fb2e12dc90faf7743a95c
+lanes\k-schema\viable-alternative\native-universal-instance-certificate.json
+ SHA256 60c661f57b84b289be289f932c9fb5e048a7fbf60d1f2eb447767b028f569c03
+lanes\k-schema\viable-alternative\native-r-only-local-library.json
+ SHA256 89932d741645a2add40089d7e10039f0d08b498d9441a0e5c617f74a777444f0
+lanes\k-schema\viable-alternative\positive-driver-caller-preconditions.txt
+ SHA256 19f640feb475a5a3bc932ae73ce12528c2094efa4a05ce5d0936e35e57ee7658
+lanes\bb196-lean-build\pa196\PA196\Logic\Relational\Interface.lean
+ SHA256 7b0a406aa14dde3b792a71b4533f99fce9a67b50c6b9ad30387ff6321088bbb3

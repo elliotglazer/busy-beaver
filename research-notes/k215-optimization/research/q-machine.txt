@@ -1,0 +1,525 @@
+Robinson-Q machine lane, 2026-11-12
+Owner: ground_presentation. Current endpoint: literal Q316 research candidate.
+
+Result and limits
+
+A binary, single-tape, blank-start table has been emitted with316 working states. It performs contradiction search for the explicit ground calculus below. The table includes a deliberately simple77-state initializer; the compiled source and arithmetic runtime use239states. This is a measured construction, not a state estimate inferred from an axiom count. It is not yet a kernel-checked Q-independence result or a record claim.
+
+The complete symbolic runtime replay passed4,226 of4,226 source primitive/branch cases, with arbitrary register-file values and padding represented symbolically. All pinned PA196 native box rows are unchanged. An exact finite146-step startup trace reaches the full intended canonical tape, not merely matching register values. The remaining logical calibration is a conventional mathematical argument, with inherited C0 helper and restricted-logic proofs still to be packaged and independently reviewed for this new endpoint.
+
+Main artifacts under lanes/q-machine:
+  q316-summary.json: composed evidence and limitations.
+  q-explicit-start/machine.tm: dense table, initial state0, halt label316.
+  q-explicit-start/machine.native.tm: native-label table.
+  q-explicit-start/initializer.json: exact blank-to-canonical-frame receipt.
+  q-pa-source.sites.json: complete register source after a checked stutter transformation.
+  q-driver-check.json: symbolic AX composition,197 primitive tests,14 goal tests.
+  pa-allocated-padded2/repaired-runtime.json: full primitive runtime evidence; its inherited-startup failure is explicitly superseded by the separate initializer.
+Dense table SHA256:9ff5377f6d68cb8c0cb704ee1055b3390c4abdda33dd7f47aec1db9870ddbd22.
+Native table SHA256:057b3d292bf627266d55c065338d1f4143e80455bf747d9a01fdcb8c34a3a972.
+
+1. Exact arithmetic target
+
+Q is classical first-order Robinson arithmetic with logical equality, language{0,S,+,*}, and these seven universally closed axioms:
+  Sx!=0.
+  Sx=Sy -> x=y.
+  x!=0 -> exists y x=Sy.
+  x+0=x.
+  x+Sy=S(x+y).
+  x*0=0.
+  x*Sy=(x*y)+x.
+No induction or primitive order is included. A definitional order relation does not affect consistency.
+
+Primary sources checked:
+Peter Smith, An Introduction to Godel's Theorems, section10.3:
+https://www.logicmatters.net/resources/pdfs/godelbook/GodelBookLM.pdf
+Open Logic Project, Representability in Q, introduction:
+https://builds.openlogicproject.org/content/incompleteness/representability-in-q/introduction.pdf
+The latter adds an eighth definitional-order axiom. This lane fixes the seven-axiom language explicitly.
+
+The intended equivalence is blank halting iff Q has a finite classical proof of falsity. The machine carries out actual proof search. It does not replace that search by a trivial known loop on the grounds that a stronger metatheory proves Con(Q).
+
+2. A finite applicative presentation
+
+Use one total binary application, written by juxtaposition, and constants o,s,p,a,t. Let S(x)=sx, P(x)=px, x+y=(ax)y, and x*y=(tx)y. The universal arithmetic formulas are:
+  PS: p(sx)=x.
+  P0: po=o.
+  predecessor: x!=o -> x=s(px).
+  plus_zero: (ax)o=x.
+  plus_successor: (ax)(sy)=s((ax)y).
+  times_zero: (tx)o=o.
+  times_successor: (tx)(sy)=(a((tx)y))x.
+Require so!=o. The harmless ground equation oo=o is built into the term codec.
+
+Every such structure gives a Q model. PS gives successor injectivity. If sx=o, then x=p(sx)=po=o, hence so=o, contrary to the inequality. The predecessor and four recursive arithmetic formulas give the remaining Q axioms directly.
+
+Conversely, take a countably infinite Q model. Every nonzero element has a unique predecessor; set P(o)=o. Choose four distinct elements s,p,a,t away from o, and disjoint injective families f_x,g_x avoiding these constants and o. Define application at heads s,p,a,t,f_x,g_x by
+  s x=S^M(x), p x=P^M(x), a x=f_x, t x=g_x,
+  f_x y=x+^M y, g_x y=x*^M y.
+Define oo=o and all remaining application values arbitrarily. The head families are disjoint, so these prescriptions do not conflict. Q has no finite models, and downward Lowenheim-Skolem gives a countable model whenever Q is consistent. Thus the applicative presentation has exactly Q's consistency strength.
+
+This is an external classical model-theoretic argument. No proof of that comparison inside PA has been produced in this lane.
+
+3. Equality-free ground calculus used by the full source
+
+The search language has implication I and an equality predicate E on ground terms. It has no logical equality mechanism, quantifiers, generalization rule, or source substitution algorithm. Write F=E(so,o). The predecessor schema becomes
+  (E(x,o)->F) -> E(x,s(px)).
+The other six arithmetic schemas are the displayed atomic equations.
+
+Add three equality schemas:
+  E(c,a) -> E(c,b) -> E(a,b).
+  E(a,b) -> E(ac,bc).
+  E(a,b) -> E(ca,cb).
+Add C0's restricted classical logical schema:
+  ((c->u)->a) -> ((a->c)->(b->c)), with numerical side condition u<=a.
+There are11 families in total. The ten nonlogical families use at most three arbitrary numerical parameters. Inference is modus ponens, with true formula code0 initially available.
+
+The initial prototype instead used one four-parameter application-congruence family and unrestricted rho8, hence10families. q_emitter.py and q_search.py retain that prototype as a reference. The literal Q316 machine uses the11-family version in q_machine.py.
+
+Reflexivity needs no separate schema. PS gives E(p(sx),x), and common-origin equality consumes this theorem twice to yield E(x,x). Common-origin then yields symmetry and transitivity. The two congruence schemas make binary application well-defined on the E quotient.
+
+C0's finite dominated-rho8 certificate derives K,S and Peirce uniformly for all formula codes. Its only numerical premise is I(x,y)>=x,y. At each logical leaf, u is truth0 or a syntactic subformula of a. Our I=2P is exactly C0's implication coding, so the same premise holds, including I(0,0)=0. Equality-atom coding is irrelevant to this propositional argument.
+
+If F is not derivable, propositional completeness supplies a valuation satisfying every ground schema while making F false. Quotient the ground-term algebra by the true E atoms. The arithmetic schemas hold for every quotient element because every element has a ground representative; congruence makes all arithmetic operations well-defined. The quotient is the applicative Q structure above. In the other direction an applicative Q expansion evaluates all ground schemas truly with F false. Ordinary first-order completeness then identifies derivability of F with the existence of a finite Q refutation.
+
+4. Numeric coding, with an important alias correction
+
+P(x,y)=(x+y)(x+y+1)/2+y is Cantor pairing.
+  Terms:o=0,s=1,p=3,a=5,t=7; application A(x,y)=2P(x,y).
+  Formulas:I(x,y)=2P(x,y);E(x,y)=2P(x,y)+1;truth=0.
+Positive even term codes decode recursively as applications. Other odd term codes denote additional free constants. They can all be assigned o in the expansion direction, but must NOT be definitionally identified with o in the quotient argument unless equations are added. This corrects the earlier prototype note.
+
+A(0,0)=0 is the sole application alias and is justified by oo=o. All other constructor children are smaller than their parent. Formula0 is truth and I(0,0)=0 is harmless. Term and formula decoders are different even though application and implication share the same numerical operation.
+
+so has term code2. F=E(2,0) is formula7. Formula1 is E(o,o), a theorem. The machine therefore tests7, not1 or C0's5.
+
+5. Complete command driver and source binding
+
+c0_driver.py extracts exact closed helpers from the published C0_198 reconstructed source, SHA25693527d979a0144909230efe12b4e3b53683d5174dc18811b4183c30005343840. The original has3,194 primitive leaves and186 source DAG nodes. q_machine.py retains its initial restricted-rho8 emitter and its read timing, replaces the eight C0 nonlogical rows by the ten Q rows, and changes the goal test to7.
+
+At a command boundary T is the current theorem, S a Cantor theorem stack, d an additive parameter, and h a cached theorem. MP checks h=I(T,d+x), produces the consequent on success, otherwise truth. DROP pushes T and loads h. NIP tests h=F, otherwise pops S into h. AX first emits the restricted logical row using u=d+x, then sets a=u+delta and b=oldh+y, with c from the selector, and emits all nonlogical families. AX clears parameter/scratch registers. Every allowed logical tuple and every nonlogical tuple is reachable.
+
+The inherited C0 completeness construction uses a finite Discard command sequence, then builds any axiom or MP proof while restoring the underlying theorem stack. Its hypotheses depend only on the number of emitted families and a positive implicational final row at reset parameters. Our final app_right row is a strictly positive implication for a=b=0,c=1; check_q_driver.py verifies this explicitly. Substitute m=11 and F=7 in that construction. The Cantor cursor enumerates every finite command program cofinally. An arbitrary nonzero initial next-counter merely omits finitely many candidates; successful programs have arbitrarily large encodings by harmless padding. Initial T and h are truth and the stack/scratch registers are zero.
+
+The new AX was symbolically checked for arbitrary u,delta,oldh,y,c, including the placement of the delta read after u has been saved on the formula stack.197 bounded exact-C0 primitive macro tests also passed.14 tests of the literal new NIP branch halt exactly when h=7.
+
+Whole-source figures before physical compilation:
+  balanced:232 DAG nodes,3,223 primitive leaves,depth34,zero-run9.
+  bounded reassociation:206 DAG nodes,same leaves,depth38,zero-run6.
+The reassociation has exactly the same guarded register CFG, checked by two independent resolvers. Source DAG figures are not physical state counts.
+
+6. Literal table construction
+
+The C0 source uses the abstract nine-register language. It was retargeted to PA196's physical runtime with permutation[6,2,0,4,3,7,8,5,1]. The C0 physical machine itself was not transplanted.
+
+Three right-bit CI6 entries lacked a PA196 direct dispatch. Each was replaced by((CI6,CB1),CH), whose right CH branch is unreachable. Collapsing the inserted identity control gives exactly the old guarded register CFG, checked for every old source instruction. The tempting smaller(CI6,CB1) wrapper was rejected because its break jumps too far. The accepted wrapper gives208DAG nodes,3,229leaves,depth38,zero-run6.
+
+A conservative allocator with100 available fresh labels emitted239 reachable states. Its donor-entry filter rejected17 placements, so its prefix receipt is not treated as a passing verification. The complete candidate-specific symbolic runtime check is the relevant stronger evidence. That check initially found two real CC2 failures. Comparing the five original PA196 CC2 actions at both paths found that changing native row301/1 from(0,L,16) to(0,L,10) corrected both. A fresh full replay then passed all4,226 source cases, both decrement branches included. All native arithmetic box rows remained unchanged.
+
+The inherited PA blank startup did not reach the intended frame for this new source. It is not counted as passing. k_schema supplied blank_initializer.py, which adds77 literal states to write exactly a canonical root frame with gap48, logical registers[2,0,0,0,0,0,0,0,0], and a one-valued spare. Its146-step blank trace checks the full tape and head. The initializer leaves every239-state input row unchanged. The resulting dense316-state table is8,352bytes.
+
+The runtime executor is a Python translation of pinned M6 symbolic semantics and uses the existing native register-box lemmas. Its successful runs cover arbitrary numerical data through symbolic boxes and arbitrary padding through affine run segments, not bounded samples of register values. This is substantial unbounded runtime evidence, but not a newly kernel-checked endpoint theorem.
+
+7. Reproduction and remaining work
+
+The current lane uses small read-only imports from formula-encoding/emitter-sharing and the pinned PA196 backend. Relevant steps:
+  python q_machine.py
+  python optimize_q_machine.py
+  python check_q_driver.py
+  python prepare_pa_source.py
+  Run integration/allocate_pa196.py with the exact source and local engine filter recorded in pa-allocated-padded2/allocation.json.
+  python repair_dispatch.py
+  Run integration/check_pa_candidate.py as recorded in repaired-runtime.json.
+  Run lanes/pra-machine/blank_initializer.py with repaired.native.tm and a fresh output directory.
+  python assemble_q_receipt.py
+
+Earlier failed outputs are retained as evidence. No large proof search or certificate generation was run. The first prototype q_search.py is executable but should not be run unbounded on the laptop.
+
+Next priorities are independent review of the Q quotient/expansion and command completeness proof, pinning/replaying the inherited restricted-logic certificate and helper proofs, and reducing the conservative initializer/decoder. A complete Lean/Rocq endpoint and an internal PA proof are separate future projects. The present316 figure should not be compared to a claimed formally verified consistency champion without these qualifications.
+
+8. Strength-sensitive continuation for the BB objective
+
+A newer requirement is independence over B=Q+I-Delta0+Omega1. Q316's external consistency calibration does not establish the needed internal bridge, and its explicit bounded ground valuation may let B prove its nonhalting. Therefore a separate full quantified standard-Q checker has been implemented in quantified_q.py. See lanes/q-machine/quantified-q-design.txt and quantified-q-check.json. It retains quantified MP/cut and compact flat proof certificates. Its seven axioms use181syntaxbits;15checker opcodes are tested, including explicit falsity elimination added after independent review. No literal TM or B correctness theorem is claimed for this new variant.
+
+
+9. First quantified-checker compiler component
+
+The QH1/stream1 input and parser contract is pinned in lanes/q-machine/parser-resource-contract.json and explained in parser-resource-contract.txt. The numeric convention is Code(empty)=1 and Code(bit::tail)=2*Code(tail)+bit; the checker now enumerates this LSB-first stream convention, which preserves certificate bit length and fairness.
+
+binary_parser_core.py emits actual closed M6 CI/CD/CB/CC source. Binary pop has9primitiveleaves and exactly4p+2 source steps. A complete Elias-gamma token validator has55primitiveleaves/57sourceDAGnodes,depth17,zero-run5. It consumes one token or reports malformed/incomplete input, clears its scratch registers, and preserves two caller registers. Its general numerical bound is100(p+1) source steps for every natural inputp, from the halving invariant and bounded cleanup loops.257poptests and513gamma differentialtests pass, with two independent CFG resolvers.
+
+This completes a concrete low-level parser milestone, not the whole quantified machine. The contract includes the independently reviewed147(N+1)^4 stored-formula bit bound. Whole-compiler bookkeeping and the physical binary-runtime cost lift remain explicit open obligations. No polynomial input padding has been frozen. Q316 and its literal tables are unchanged.
+
+10. Term-boundary parser compiled to M6 source
+
+The next component is complete and pinned as QH1/stream1-term1 in term-parser-contract.json. term_parser_core.py consumes exactly one term in the frozen prefix grammar, using the unchanged binary/gamma core. It preserves r8 for a future pending-formula counter. Success returns the exact unread tail; malformed/truncated input returns an explicit failure flag and clears all scratch registers.
+
+The source has155primitiveleaves/107DAGnodes,depth37,zero-run5. All2056bounded cases agree with both an independent numeric parser and the exact high-level Reader.term, including the unread suffix. A direct halving/counter argument gives a uniform source-step bound500(p+1), for all natural inputcodesp including malformed ones. Both CFGresolvers agree. The parent contract's pins were rechecked unchanged; Q316 was not modified. A literal binary allocation and the complete quantified proof-line checker remain future work.
+
+
+11. Formula-boundary parser compiled to M6 source
+
+The additive QH1/stream1-formula1 component is pinned in formula-parser-contract.json. It recognizes one complete formula and returns its exact unread suffix. It handles equality by two calls to a term helper, implication by two pending positions, and All by one. The term helper preserves the outer formula counter by erasing gamma's unused digit-count operations; an exact CFG projection checks this erasure. Register r8 remains arbitrary caller context. Open formulas and all variable indices are allowed. Substitution and binder-index operations are not performed by this boundary checker.
+
+All 4,109 formula cases pass against the frozen high-level Reader.formula, including 12 targeted binder, equality, suffix and truncation cases. All 257 term-helper cases preserve nonzero caller counters. Both source CFG resolvers agree. The emitted source has 387 leaves, 148 DAG nodes, depth 62 and zero run 4. A halving/counter argument gives the uniform source bound 2500(p+1) for every input, including malformed input. These are source figures; the deep tree needs reassociation or more padding before binary allocation.
+
+The preceding input/term contracts and both Q316 literal-table hashes were checked unchanged. The current user direction separates Q research from the BB196 independence project, so this component makes no claim about the ground Q316 machine's independence over a weak arithmetic base. No complete quantified machine or kernel theorem is claimed.
+
+
+12. Gamma values and first proof-record path compiled to M6
+
+The QH1/stream1-natural1 component in gamma_value_core.py now decodes the actual natural number, with a separate validity flag and exact unread suffix. It preserves arbitrary r7 and r8. The payload recurrence n := 2n+1+digit avoids a final subtraction. Its doubling helper has checked exact cost 10n+2. Uniform source bounds are 150(p+1) for gamma decoding and 300(p+1) for the first record path, with derivations in gamma-value-contract.txt.
+
+The first record path recognizes opcode 0000 with selector n<7. It preserves n on success and rejects other opcodes, unknown Q axioms and truncations. It does not yet construct the selected axiom formula. Gamma decoding passes 4,161 cases, the record decoder 4,123 cases, and the doubling helper 65 exact-cost cases. All previous parser pins and both Q316 table hashes were checked unchanged.
+
+Gamma source size is 66 leaves / 70 DAG nodes / depth 19; record source size is 267 leaves / 135 DAG nodes / depth 62. These are source metrics only. Formula construction, global dispatch, storage, references, substitution and complete checker integration remain open.
+
+
+13. Complete Q-axiom record case in M6 source
+
+q_axiom_constructor.py now connects opcode-0 record decoding to construction of the exact selected Q_AXIOMS formula stream. A successful record returns the unread input suffix, formula code and validity, while preserving r7 and r8. Invalid opcodes, unknown selectors and truncations retain the earlier explicit failure convention. The source is pinned as QH1/stream1-qaxiom1.
+
+All 2,101 integrated cases and all seven literal constructors pass. The source evaluator accelerates only fully inspected simple counter cycles; it agrees with literal small-step execution in 322 cases and with an independent exact arithmetic cost recurrence for all seven large literals. No huge unary tape or execution trace was generated. The largest constructor costs 3,675,865,963,201 source steps and produces numeric code 367,586,596,335. The whole record case has uniform bound 300(p+1)+3,675,865,963,251.
+
+The emitted source has 1,669 leaves, 399 DAG nodes, depth 90 and zero run 4. This is one complete record case, not the whole proof checker or a physical state count. All earlier pins and both Q316 table hashes were checked unchanged.
+
+
+14. Ground Q316 optimized to a checked Q287 candidate
+
+The quantified QH1 components were preserved when the independence project moved to PA196. Work returned to the actual ground Q316 source and table. The best literal candidate is now Q287, with summary in lanes/q-machine/q287-summary.json. Its dense SHA256 is 0c20da3ba1610b5cab62627136ac69bd1c9111c97c175774173cc0437cb444cc. All Q316 and QH1 pinned files remain unchanged.
+
+The saving has two parts. PA-native variable pushes reduce the runtime from 239 to 237 states. The whole source equivalence check covers 45 pairs of independent increments, verifies no alternate predecessor enters the second increment, and checks every other operation and edge unchanged. The same two source CC2 contexts require row301/1 to change from (0,L,16) to (0,L,10); complete runtime replay follows that repair.
+
+The new initializer uses a four-bit countdown with three-cell extensions to construct gap48, which suffices for the depth38 Q source. It begins with 55 states. Reusing unchanged runtime helper1 and packing initializer states with disjoint read symbols leaves51. One more initializer state shares runtime row111/0, which the full symbolic source coverage and all native-box contracts exclude. The complete blank trace proves the state-map correspondence, and every protected runtime row remains unchanged. Thus 237 runtime states plus 50 fresh initializer states give287.
+
+The final literal table passes all 4,226 symbolic runtime cases, both decrement outcomes included, with zero native-box mismatches. Its exact blank-start trace takes1,188steps and ends with the complete intended register file and head position. The dense deliverable is checked against the native table under its full state map. These remain conventional/source/symbolic checks, not a new Lean/Rocq endpoint or an internal PA certificate.
+
+Intermediate Q291, Q289 and Q288 candidates are retained as small verified evidence. A more elaborate PA-native stack normalization reached the same237 runtime states but consumed the useful111/0 hole, so the simpler variable-only source wins by one total state. A direct search for further initializer states identical to unchanged runtime helpers found none in the Q288 layout. Larger gains likely require a new runtime/source layout or a different source theory/calculus, not further use of that exhausted single-row sharing.
+
+
+15. Smaller ground theory: predecessor head is zero, yielding Q283
+
+The next improvement changes the term presentation. Set predecessor head p equal to the zero object o, both code0. The existing codec identity App(0,0)=0 then makes P0 definitional, so its schema can be removed. Successor remains1, while addition/multiplication become3/5. The target formula remains7. The calculus has ten families instead of eleven. Merely dropping P0 with a distinct predecessor head would invalidate the direct Q interpretation; the identification is doing the work.
+
+The uniform old-to-new schema translation and its explicit four-line replacement for old P0 are checked in q-merged-translation-check.json. All retained nonlogical schemas translate literally. A translated logical leaf must use the inherited classical adapter, since a numeric domination guard need not survive the translation. The reverse consistency direction is the explicit conventional countable Q-model expansion in q-merged-theory.txt. No reverse kernel proof translator or internal PA proof is claimed. The earlier B-ground-soundness caveat remains unchanged.
+
+The literal Q283 candidate has232 runtime states and51 initializer states. It passes all4,061 symbolic runtime cases, has zero native-box mismatches, and reaches its exact gap64 initial frame in2,712steps. It is four states smaller than Q287 and33 smaller than Q316. The dense SHA256 is d5e8ace37033679449a3455e31e14de248d77e997c67ed45565eb1ea0c01ca23. Source depth39 prompted the conservative gap64 initializer; no further initializer search was needed for this bounded theory task.
+
+The result and evidence are bound in q283-summary.json. Q316, Q287 and every QH1 source/table pin were rechecked unchanged. This closes the requested bounded theory/calculus experiment with a concrete smaller checked candidate.
+
+
+16. Further head-merger audit and clean calibration boundary
+
+All six direct identifications among the remaining heads o,s,a,t force the target S(0)=0. Eight finite equational branches, including the predecessor case splits, pass congruence-closure checks in audit_q283_heads.py. In particular, merging addition with successor becomes inconsistent once multiplication-zero is retained; this is stronger than merely imposing an extra left-addition law. The derivations are in q283-head-merger-review.txt.
+
+Some numeral-valued aliases admit a total countable Q-model expansion, for example addition head S(0), or a separately encoded Cantor-pairing language with numeral heads. They do not make another one of the six arithmetic families definitional. They were not measured or compiled, and no state saving is claimed. The negative result is bounded to these mergers, not an impossibility theorem for arbitrary alternative presentations.
+
+An independent manual nine-schema list matches the actual ten-family source, including the unchanged logical prefix, exact AX word, cleanup and target7. All Q283 evidence pins and literal table hashes remain unchanged. The source/semantic/runtime boundary is explicit: conventional calibration and inherited logic still need formal packaging; no kernel endpoint or internal PA result is added. This bounded review stops without changing the best Q283 candidate.
+
+
+17. Exact frame-gap audit: Q282
+
+The depth39 Q283 source supports uniform variable-padding checks from gap43 upward. Fixed-gap checks pass at41 and42, so a finite split establishes every gap at least41. Fixed40 still has ten failed interfaces; a bounded concrete CI1 diagnostic does not return correctly within2,000steps, while the same case at41 succeeds in372steps. This is an admissibility obstruction for the present proof contract, not a proved absolute lower bound or a divergence claim. See q283-frame-gap-review.txt.
+
+Gap48 itself passes all4,061 variable-padding cases. It reduces the initializer from51 to50 states, yielding the preserved Q282 candidate with232 runtime states and a complete1,188-step blank startup. Q283 remains immutable.
+
+18. Addition head as S(0), yielding Q280
+
+The requested coherent alias layout keeps the same ten families but changes addition head3 to term code2=App(1,0), while multiplication head5 becomes free code3. Code1 is still the successor operator head and is not identified with code2. In the explicit natural-number expansion, code1 denotes arithmetic2, code2 denotes arithmetic1, and code3 denotes arithmetic3. The full countable expansion preserves every original Q arithmetic operation; it was written before measurement in q-alias2-theory.txt.
+
+All nine uniform schema translations pass, including expansion of numeric token2 as the term App(1,0). The target remains7. There are2,304 bounded model checks, the complete symbolic AX and target checks, and an exact seven-step test of the new constant2 macro. Source cost decreases from203 to201 DAG nodes. The allocated runtime decreases from232 to230 states.
+
+The resulting Q280 candidate has230 runtime plus50 initializer states. All4,051 source/runtime cases pass at variable gap48, with zero native-box mismatches; full blank startup takes1,188steps. Dense/native table identity is checked. Its dense SHA256 is41dedd0b7ec1d21f3c65cbce25fd4af99e5a1982b42fcb191f1aede1eb68880e. Details and hashes are in q280-summary.json. All earlier candidate and QH1 pins were rechecked unchanged. Calibration remains conventional, with the inherited logical adapter, kernel endpoint and internal PA proof still open.
+
+
+19. Final bounded alias comparison: retain Q280
+
+All five requested layouts were translated directly from preserved Q283's free operator heads, with an explicit total countable Q-model expansion recorded before pricing. Code2 denotes S(0), while code4 denotes P(the successor operator head); neither was confused with the operator head itself. All54 uniform schema translations across the six layouts including control and13,824 model samples pass. The control reproduces Q280's exact source hash. Every reassociation CFG, CI6 wrapper and independent-increment commutation was checked.
+
+Final source costs, as (addition,multiplication):
+  (2,3):201 DAG nodes,3,088 leaves; accepted Q280 control.
+  (3,2):201 DAG nodes,3,089 leaves.
+  (2,4):202 DAG nodes,3,091 leaves.
+  (4,2):202 DAG nodes,3,093 leaves.
+  (3,4):202 DAG nodes,3,095 leaves.
+  (4,3):202 DAG nodes,3,096 leaves.
+All six have depth39 and maximum zero run6. None offers a source improvement, so no physical allocations or extra source files were emitted. Q280's table and every evidence pin remain unchanged. The result is bounded to these layouts and this compiler, not a global lower bound. Details are in alias-pricing/pricing.json and decision.json.
+
+
+20. Native PA driver reuse: Q233
+
+The source startup comparison found that retaining only PA's initial left subtree is insufficient. At its first right-branch entry, the original machine has logical registers [0,0,1,0,0,1,0,0,2] and gap21. C0 and Q280 do not clean that tuple before reaching AX. The original PA driver does:157 source steps with27 positive decrements produce the familiar clean gap48 frame. All158 full source frames match the peer's original physical trace. The comparison and a checked one-shot reset alternative are recorded in pa-bootstrap-source-comparison.json.
+
+Rather than add a reset adapter, the new candidate retains the whole PA driver. Only the original closed AX emission interval503..3658 changes. Formula implication becomes4*Cantor and equality4*Cantor+3; term application remains2*Cantor. All nine Q280 nonlogical schemas remain, including their old forbidden equality as the predecessor schema's distinguished formula. That equality now has code15. One new fixed bridge,15->1, has code548 and supplies the native PA halt target1. The old dummy U output is interpreted as true; the final guard is retained.
+
+The explicit structural translation, truth0 alias, dominated-rho8 caveat, countable model expansion and generalized command compiler are in pa-driver-q-calibration.txt. Eighteen symbolic command identities pass in q-pa-command-words.json. The source's11 stack heads require13 Shifts for pop,11 for push and12 in discard. The extra step is the native Shift cache lag, displayed explicitly in that receipt. All79 bounded macro cases and576 numeric recoding cases pass; the uniform symbolic prefix and all ten emitted rows match, and every nonemitter control edge is preserved.
+
+One bounded reassociation gives213 source DAG nodes,3,411 leaves,depth45 and maximum zero run6. Depth45 calls for a larger runtime frame than the earlier gap48 admission. No initializer is needed: the unchanged original driver runs130 more source steps with29 positive decrements before its first AX entry. The exact candidate blank trace therefore reaches source ordinal50 at gap77 after128,704 physical steps, with logical registers [4,0,0,0,0,0,0,0,0]. It has executed no AX before that point. The complete tape, head, state and spare tail are checked.
+
+The literal candidate has233 total working states and zero added initializer states. All4,452 source/runtime cases pass with arbitrary additional padding above gap64; native box rows are unchanged, and every future instruction preserves or increases the gap. The dense table is exactly the native table under its checked state renaming. Dense SHA256:30228426e10492e7f1d959317e70cbae803af909cf9e8a4db01f0cf157e964fe. Native SHA256:88f765fb1574e6183896b6bf81fdc8b2cbb2c8c006fc0cc558a21c67141b1533. The package is q233-pa-driver/ with q233-summary.json.
+
+This is47 states smaller than Q280. The saving comes from adopting PA's command driver and bootstrapping through its first AX entry, rather than further head aliases. Q280, Q283, Q316 and their pinned tables remain unchanged. The package still has a conventional calibration plus inherited logical/source contracts, not a new Lean/Rocq endpoint or an internal PA certificate. The earlier weak-base ground-model caveat remains.
+
+
+21. Constant dummy output: Q229
+
+The retained U(d,h) output was used only as a true tag2 marker by the command compiler. Replacing its closed81-instruction block50..131 by the21-instruction ordinary push-constant2 block saves60 occurrences and four DAG nodes. Both blocks preserve the cached parameters, selector, proof stream, counter and old stack. A symbolic replay of the following22 macro operations confirms that rho8 still uses the old d and the same additive inputs. The new stack is [Q9,...,Q1,rho8,2,old_top] followed by the old stack.
+
+All18 command identities remain valid because2 is at least2, cannot equal an implication code, and I(2,0)>0. Sixteen extra literal push tests use dirty parameters and nonzero old stack bottoms. The conventional calibration and direct Q280 proof translation are unchanged; arbitrary old U formulas need not themselves be translated, because the complete Q-refutation compiler only needs the constant marker. Details are in dummy2-calibration.txt and q-pa-dummy2-check.json.
+
+The allocated machine has229 working states, with no added initializer. Its209-DAG source has3,351 leaves,depth45 and zero-run6. All4,374 symbolic runtime cases pass at gap64 plus arbitrary padding. The exact128,704-step blank trace reaches the same complete gap77 tape; that tape also encodes the replacement's shorter first source path. Dense/native identity is checked. Dense SHA256:a5029be75d7620d08fb2ed98e4d674d74ad9c121058f6f4390834af932f96c2b. Native SHA256:027b74607db835de1a9b8fdcd8e302d4020e4b93b190a7eed9e3886e80b946fa.
+
+The immutable package is q229-dummy2/ with q229-summary.json. Q233 and prior candidate files remain unchanged. The calibration addendum makes the counter4 completeness point explicit: every universal halt word begins AX0 and has a nonempty suffix, so its fresh candidate code is at least33 under the published encoder. No needed refutation is skipped by starting the future fresh enumeration at4. The same kernel/formal-PA and weak-base limitations remain.
+
+
+22. Remove the obsolete freshness guard: a checked229-state tie
+
+The final bridge548 is independent of the selector and cached parameters, so the old PA freshness comparisons can be removed. Replace the34 comparison instructions by three closed clear loops on registers3/4/5, preserving the final CB1 return. This leaves scratch6/7 zero, preserves the formula stack and proof stream, and always retains548 as AX's top formula. The existing Q229 calculus already obtains548 at parameters c=1,D=H=0, so the change adds no new logical strength.
+
+The whole-source CFG check preserves every unaffected operation and edge. All648 bounded cleanup cases satisfy the exact cost2*(c+D+H)+4, and all18 symbolic command identities pass with the unconditional bridge. Twelve clear-order/association layouts all have205 DAG nodes and3,323 leaves, compared with209/3,351 for Q229. The chosen layout passes all4,334 runtime cases and the complete128,704-step blank startup to gap77.
+
+The physical allocation remains229 states. It loses native sharing: retained source nodes fall88->79 while newly synthesized nodes rise98->103. Thus this is a valid simpler-semantic alternative, not a smaller machine. Q229 remains the current best and is unchanged. Only one of the twelve equal-cost source layouts was physically allocated; no global impossibility conclusion is drawn. The source, calibration and final decision are q-pa-cleanup.sites.json, cleanup-calibration.txt and q-pa-cleanup-result.json.
+
+
+23. PA196 base audit and Q-equivalent adjunction source
+
+PA196 has no arithmetic induction head to remove. Its six heads express logical quantifier/equality/membership rules; the guarded bundle supplies pointed separation and vacuity. Pointed separation is used both for set-theoretic arithmetic and for the missing equality-rewriting direction after PA209's seventh head was removed. Deleting the bundle therefore loses more than induction. Separately, Foundation's external Peano target is its 17-axiom ordered-semiring PA-minus plus induction, so deleting induction there does not literally give ordinary Robinson Q. An explicit Q model on N disjoint union a Z successor chain violates addition commutativity; its formulas and bounded check are recorded in pa196-base-and-adjunction.txt and adjunction-source-check.json.
+
+A primary-source route does give a smaller Q-equivalent theory: Damnjanovic, arXiv:1707.03531, section14, proves mutual relative interpretability of Q with quantifier-free finitary set theory PS0 and Minimal Predicative Set Theory N. PS0 has one constant, one binary adjunction operation, and four universal quantifier-free axioms; N retains only the empty-object inequality and exact membership/adjunction biconditional. There is no added extensionality or foundation axiom in these variants.
+
+The new ground syntax is A(x,y)=2*Cantor(x,y)+2, so A(0,0)=2 rather than0. Keeping the old zero alias would immediately contradict the empty-object inequality. The forbidden equality is E(A(0,0),0)=15 and the same bridge15->1 has code548. Four equality schemas include explicit reflexivity, common-origin symmetry/transitivity and both congruences. PS0 needs four theory clauses; N also needs four after splitting its biconditional. Thus each has eight theory/equality heads plus bridge, versus Q229's nine plus bridge. The ground-term quotient gives conventional completeness; the Q comparison uses the published relative interpretations. No efficient Herbrand translation or formal PA certificate is claimed.
+
+One bounded source reassociation gives PS0 197DAG/3184leaves/depth43 and N 194DAG/3402leaves/depth48; both have maxzero6, compared with Q229's209DAG/3351leaves/depth45. Each passes512 bounded HF-model checks and dual CFG resolution. The new operation macro passes49 literal M6 cases;17 symbolic command identities pass for the new m=10 stack (POP12, PUSH10, DISCARD11). Files: adjunction_price.py, check_adjunction_source.py, adjunction-source-price.json, adjunction-source-check.json, adjunction-ps0.sites.json, adjunction-minimal_predicative.sites.json. No physical allocation was attempted in this bounded task, and source DAG counts are not state counts. Q229's summary hash remains8907334a979e293a6f5e4410ba62490436f5ade2261c5165dcaaa6b5d82398f6.
+
+
+24. Literal PS0-based Con(Q) candidate:217 states
+
+After independent source and equality-calibration review, one bounded allocation of the exact PS0 source produced217 working states. No source revision or initializer change was needed. It passes all4145 symbolic instruction/runtime cases with arbitrary added padding above gap64. The native box rows match their pinned contracts. The complete128704-step blank trace reaches source ordinal50 with the exact full gap77 tape, head and state, including the long spare tail. All startup-used rows match the original PA table. The machine then uses the existing complete proof enumeration; universal halt words begin at candidate33 or later, while fresh enumeration resumes at4.
+
+package_adjunction.py checks the full source instruction word and CFG against the explicit macros, symbolically composes the unchanged22-operation prefix with all nine new outputs, checks the m10 stack, and verifies native/dense table identity. The package is q217-ps0/; its summary is q217-ps0-summary.json. Source SHA256:f34aaa827c7039db49ce31f7da255c331db867b8536020eeca8660f887e80d1e. Native SHA256:d8bb410c6440a20d1289375bb270ef82c9951eb8276eb8fd55c63f122ef3e268. Dense SHA256:1854891b4c86196c44a3a413ec0f7eccb8a88461b2721b8865a3c1ab9e05a125.
+
+The theory is exactly the PS0 presentation described in section23 and pa196-base-and-adjunction.txt, with its published mutual interpretation with ordinary Q. Independent formula_encoding review recovered all nine formulas from the emitted source and checked576 unchanged outside instructions and their control edges; its finite equality derivations establish both omitted reverse-PS4 cases. This is a conventional mathematical calibration and complete Python source/runtime/startup verification, not a new Lean/Rocq theorem or literal PA proof. All prior candidates, including Q229, remain unchanged.
+
+
+25. Literal Minimal Predicative Set Theory candidate:214 states
+
+The independent reviewer decoded all nine formulas and107 macro tokens in the exact N source, confirming PS1 and all three directions of PS4, with no PS2/PS3 added. The equality rows are identical to the reviewed PS0 version. One bounded allocation gives214 states. All4427 symbolic runtime cases pass at gap64 plus arbitrary additional padding, including the depth48 source paths; native box rows are unchanged and each instruction preserves or increases the gap. The same complete128704-step blank startup reaches the exact gap77 frame and source ordinal50. Source macro/CFG equivalence, uniform AX composition, m10 command identities and native/dense table identity are checked.
+
+The package is q214-minimal_predicative/ and the summary q214-minimal_predicative-summary.json. Source SHA256:2c27550131cee66ee9066e129a48065d9f9241ec550f136caa947130480d8b53. Native SHA256:e98dbbc8a19ba67b213b5fcb1f4b576f8fca5251572893fb3cba729bfe958df3. Dense SHA256:1bf26302123bf782035754eb31067d1ec2e54b9f3065a55c5af6a3460ef9ff04. The package records the independent review message separately because no reviewer JSON file was supplied at its freeze.
+
+Q214 is15 states below the prior Q229 candidate and3 below Q217. Its calibration is exactly the N presentation and published Q comparison from section23, with a ground-term quotient for equality; it does not add extensionality or foundation. Q217 and Q229 remain unchanged. This remains a research candidate with conventional calibration and complete Python source/runtime/startup checks, not a new formal PA or proof-assistant endpoint, and it carries no weak-base BB-independence claim.
+
+
+26. Guarded N1 absorbs the separate bridge:211 states
+
+The parent suggested moving the empty-object inequality to the guarded top and deleting the bridge. The exact old row was P(x)->F with F=P(0)=15, so its x=0 instance was F->F, not the bridge. The successful change simultaneously replaces it by P(x)->1. Its new x=0 instance is F->1. The other seven N/equality rows remain unchanged and unguarded, including their occurrences of F. The whole original cleanup guard is retained.
+
+The two theories have a short explicit refutation translation. Each new row P(x)->1 follows from the old P(x)->F and bridge. Conversely, under temporary hypothesis1->F, every old P(x)->F follows from the new P(x)->1, while the old bridge is the new x=0 instance. Reproduce an old proof of1, discharge the hypothesis, and apply Peirce to ((1->F)->1) to obtain1. This uses the inherited dominated-rho8 K/S/Peirce adapter and no formula-code renaming or new completeness assumption.
+
+Exact parameter roles are a=D=old_d+x, b=H=old_h+y, c=selector. After DISCARD clears both caches, AX(t+1,t,0) gives D=t,H=0,c=t+1, so the guard admits every desired P(t)->1 instance. The new stack has seven rows plus rho8 and dummy2, hence m9: POP11, PUSH9, DISCARD10. Nineteen symbolic command/selector identities pass, including an arbitrary natural term-code selector; eight truth assignments check the fixed propositional adapter templates. The complete source word and CFG agree with the explicit macro construction.
+
+One bounded source reassociation gives191DAG/3147leaves/depth46/maxzero6. One bounded allocation produces211 working states. All4096 symbolic runtime cases pass at gap64+n with unchanged native boxes; full blank startup takes128704steps to the exact gap77 tape, source50 and logical registers[4,0,0,0,0,0,0,0,0]. Dense/native table identity is checked. Package q211-guarded_n/, summary q211-guarded_n-summary.json, calibration guarded-n-calibration.txt, generator guarded_n.py. Source SHA256:18a53543722209f388e729776f009ada7bf16b7022c613a479e84863eafdfd9d. Native SHA256:3ca273f8649e00a167b5facf081e960bf686ae0beb7c83690238a8705402175d. Dense SHA256:e053fcbc9eafe63d7288f65c09856debfc7b04c7d9095a49ece1535d49bfcf9b.
+
+Q214's source and both literal tables remain unchanged. This saves three states, with the same external Q/N interpretation and research verification boundary as before; no new kernel certificate, literal PA proof or weak-base independence result is claimed.
+
+
+27. Reflexivity seed: a mathematically valid reduction, but a211-state tie
+
+After reviewing the earlier negative examples, tested replacing only E(a,a) by the fixed seed E(0,0)=3, keeping the exact A=2*Cantor+2 codec and all other Q211 rows. A plain deletion would admit the empty equality relation. The seed avoids this. For the interpretation use only S, the subalgebra generated by0 and A. Congruence derives reflexivity of every code in S from the seed.
+
+For an explicit old-refutation translation, collapse every odd free term constant to0 and commute that substitution with A. Extend it through equality atoms and implication formulas, keeping logical0/1/2 fixed. All N/equality instances commute with the substitution; the forbidden equality15 is fixed. Old arbitrary reflexivity instances become seed/congruence theorems on S. Do not presume that the numerical rho8 guard is preserved: translate through the already established K/S/Peirce interface. Do not translate old guard labels either: request a needed P(t)->1 with fresh selector t+1, D=t,H=0. Conversely the new seed was already an old reflexivity instance. Details are in seed-reflexivity-n-calibration.txt.
+
+The new script checks1000 complete numeric schema translations,257 reflexivity proofs with635 checked seed/congruence/MP steps, and19 symbolic command/guard identities. One bounded layout saves60 leaves,3147 to3087, but ties191DAG and raises depth46 to48. One bounded allocation also ties211 states, with80 synthesized nodes and88 retained nodes, exactly as before. Its decoder prefixes pass; full runtime/startup checks were deliberately not run for the non-improving alternate, which is not promoted. Q211 source and dense hashes remain unchanged.
+
+Files: seed_reflexivity_n.py, seed-reflexivity-n.sites.json, seed-reflexivity-n-source.json, seed-reflexivity-n-outcome.json, seed-reflexivity-n-allocation/. Source SHA256:b723c5668ec91f0aff99f5b1c7b524ce3ad6d943b709e93e76715a0a1a720279. Alternate native SHA256:bd8d6561273cecd4468941ef99a5f0631bf2d229de5edd737a0722533cdb36c5. The bounded outcome rules out no other layouts or later use of this reduction.
+
+Independent physical_folds audit accepted the conventional refutation equivalence and gave the direct pinned rho8All constructor as a shorter alternative to materializing the K/S/Peirce transport. Its report is physical-folds/q211-reflexivity-seed-audit.txt. A suggested checker hardening now rejects negative MP indices;257 produced proofs still pass and the negative-reference control is rejected. No second source layout or allocation was run.
+
+
+28. Dense term coding with the seed:210 states
+
+The next separately authorized bounded variant changes the term constructor from2*Cantor+2 to Cantor+1 while retaining the fixed reflexivity seed3 and the same eight formula trees. Every positive natural now uniquely represents a binary term with strictly smaller children, so0 is the only individual constant. Forward translation collapses the old odd free constants to0 and maps each old constructor to the dense constructor. Backward translation maps dense terms to the old closed0/A subalgebra. The composites are identity on dense terms and the earlier collapse on old terms. This preserves the conventional finite-refutation calibration.
+
+Formula implication/equality encodings stay unchanged. The forbidden equality becomes7 instead of15, and its guarded zero-instance bridge becomes148 instead of548. Formula1 remains the machine goal; formula2 remains the dummy; formula3 remains the equality seed. The term meanings of those same natural numbers are separate. The exact guarded selector remains AX(t+1,t,0) after clearing caches. Propositional recoding uses rho8All and does not assume preservation of its old numeric bound.
+
+The new script dense_seed_n.py checks257 two-way term translations,1000 complete schema recodings,49 actual M6 constructor cases and19 command identities. One bounded source layout gives190DAG/3053leaves/depth48/maxzero6. One bounded allocation yields210 states, with79 synthesized nodes and88 retained nodes. All3984 symbolic runtime cases pass atgap64+n, including deepest paths; the complete128704-step blank startup matches the same exact gap77 frame at source50. Native/dense identity and full source-stack composition pass.
+
+The package is q210-dense_seed_n/, summary q210-dense_seed_n-summary.json, and calibration dense-seed-n-calibration.txt. Source SHA256:9c57120395491dde9267350a7ca3729ab484afd4b65cd3c04f4f65decc27fe1d. Native SHA256:c6225a3f8b06192fb95d406db69dfba820fdc9ffb81706b96b32de24a74f4298. Dense SHA256:c556b4cc06d593cc40965d9f7917fbd815f18ce6fe7ad573614ddcf738c32df9. Q211 source and dense hashes remain unchanged. Independent physical_folds mathematical review was requested separately; no second runtime check was requested. This is a research artifact, with no new kernel, literal PA, unbounded-TM or weak-base independence theorem claimed.
+
+
+29. Delete RIGHT congruence through a chosen-representative quotient:203 states
+
+The two congruence rules are asymmetric. Keeping LEFT suffices to derive reflexivity of every dense term from seed3. Common-origin then makes E an equivalence. For each E-class X choose its least natural representative r(X), and define f(X,Y)=[B(r(X),r(Y))]. LEFT permits replacing any representative of the first argument. Applying N2 at r(X),r(Y),r(Z), and using LEFT once more for the nested first argument, proves exactly the ordinary N adjunction law. The guarded N1 family gives the zero inequality. Thus RIGHT congruence can be removed without losing the conventional Con(N), hence Con(Q), comparison. This is a model/consistency argument; it does not claim pointwise derivability of RIGHT or an efficient internal proof translation.
+
+Deleting LEFT instead fails this route. The four subsets of {0,1}, with equality by cardinality parity and f(S,T)=S union {parity(T)}, satisfy seed, common-origin, RIGHT, N1 and N2 but fail LEFT. All four elements are term-generated. The bounded check is included in no-right-n-source.json. Independent physical_folds review accepted the least-representative quotient and this obstruction; its q210-congruence-deletion-audit.txt hash is c323342c0cf26239239bfe00972753e200673735ca0d60856c924cf474820322.
+
+The source deletes only the RIGHT row from Q210. It has seven emitted rows, six unguarded plus N1, so m8 replaces m9: POP uses10 shifts, PUSH8, DISCARD9, and the arbitrary guarded N1 selector uses POP^9. Eighteen symbolic command identities and257 finite LEFT-only reflexivity proofs pass. The separate formula_encoding review decoded all seven formulas, reconstructed the full instruction word and control-flow graph, checked576 unchanged outside instructions, and tested19 command identities including the literal rho8 offset1 boundary. Its review is q-no-right-independent-review.json, SHA256 c0526c68c309a7def4cbdb3a3715dcd9857fc9ab25b83854437bf941e504aa04.
+
+One bounded layout gives183DAG/2760leaves/depth46/maxzero6. One allocation gives203 working states with72 synthesized nodes and88 retained nodes. All3603 symbolic runtime cases pass at gap64+n with unchanged native boxes. The full128704-step blank startup reaches the exact gap77 tape, head, state and source50; all startup-used rows match the published PA driver. The dense and native tables are checked to be the same machine under state renaming. No table repair or initializer change was needed.
+
+Package q203-no_right_n/, summary q203-no_right_n-summary.json, calibration no-right-n-calibration.txt, builder no_right_n.py. Source SHA256:afda58bc6dc7c47b469acf7ad4bae90ae7ea27b22fbfef91df83abfbbd99c5b8. Native SHA256:9ed41abc2b225da0fa3ff4070a72f13c4697cd453b0ca5af11a28e5d73c6199f. Dense SHA256:3fec7ee81ad07f0843ba41255a075ba90fbee5a9a10863305ef3d2abb78b7e8c. Summary SHA256:5e7224820f302d25298e9f302154e35a401282961bac5f6905c1c15887b6e08c. Q210 source and dense pins are unchanged. This remains conventional mathematical calibration plus complete Python source/runtime/startup checks, with no new kernel theorem, literal PA certificate, unbounded-TM proof or weak-base independence claim.
+
+
+30. Final common-origin row coding check: no improvement
+
+Compared both incoming E(c,a)->E(c,b)->E(a,b) and outgoing E(a,c)->E(b,c)->E(a,b), each in all six parameter orders. The rules are uniformly interderivable using two reflexivity instances, three instances of the given rule and six MP steps before discharging the two hypotheses. The bounded script checks those exact symbolic derivations. Since this row is unguarded and all three parameters are freely instantiated after reset, each permutation gives the same family. No other row or macro was changed.
+
+All twelve layouts have2760 leaves and183..186 DAG nodes. The existing incoming(a,b,c) is still best at183DAG/depth46. Outgoing(c,a,b) ties183DAG with depth47. The baseline layout reproduces the exact Q203 source hash. As authorized, no allocation was attempted because no DAG count improved. No alternate source or machine files were emitted. This closes the bounded Q search round with Q203 unchanged. Files: common_origin_price.py, common-origin-price.json, common-origin-coding-note.txt.
+
+
+31. Use goal1 inside N2-forward:200 states
+
+A new targeted follow-up replaces only the relative false atom F=7 in N2-forward by the machine goal G=1. If O=L->((P->F)->R) and N=L->((P->G)->R), the correct finite adapters are (F->G)->(N->O) and (G->F)->(O->N). The first transports OLD refutations into the NEW calculus, because F->G remains the guarded N1 zero instance. Conversely OLD with temporary hypothesis G->F can reproduce a NEW proof of G; discharge gives (G->F)->G, and Peirce closes G. A short implication-introduction/elimination proof derives both adapters. The tempting direct OLD-row-to-NEW-row implication from F->G alone is false and is explicitly rejected by a countervaluation.
+
+The source changes one row; all other six families, codes, guarded N1 and m8 commands stay fixed. Thirty-two truth assignments check the two adapters, four check Peirce, and18 command identities pass. One bounded layout gives180DAG/2668leaves/depth44/maxzero6. One allocation gives200 states with69 synthesized nodes and88 retained nodes. All3483 symbolic runtime cases pass at gap64+n with unchanged native boxes. The complete128704-step startup again reaches the exact gap77 frame and source50. Dense/native table identity passes, and no repair or initializer change was required.
+
+Package q200-goal_false_n/, summary q200-goal_false_n-summary.json, builder goal_false_n.py, calibration goal-false-n-calibration.txt. Source SHA256:bd4afc90af7cc9f34f50bff29f210068de9cbe57ff546c4d501014cb5b597721. Native SHA256:f2b922aa8c420b59175b79d61a1ee4364ee24b1737eaa99f72505c9171932ef5. Dense SHA256:77c3810d99d924fce0127d8557206aae2eaa155b080d6c2da815c158f7353e9e. Summary SHA256:018f66960ca6b7d13bca7110c703b76427d96f4e8d90a2cf163d51a5d5dc934d. Q203 remains unchanged.
+
+Independent physical_folds review accepted the exact single-row rewrite, finite-refutation translations and unchanged semantic calibration. Its q-goal-false-rewrite-audit.txt SHA256 is a32572ddd130efc6466961394837730025de56aa67db78251a4567b3b8a1c14c; the package links this review in a supplement because it finished after the manifest froze. The boundary remains conventional Con(Q) calibration plus Python source/runtime/startup checks, with no new kernel, internal PA, unbounded-TM or weak-base independence theorem.
+
+
+32. Fold seed3 into guarded N1: valid, no source DAG saving
+
+The next authorized targeted experiment deletes standalone S=E00=3 and replaces guarded P(x)->G by B(x)=(S->P(x))->G, with G=goal1. Old seed and N1 derive the bundle directly. Conversely the bundle derives each old N1 by K. Under temporary H=(G->S), B(0) gives (S->P(0))->S, and Peirce yields S. Reproduce any old G-refutation under H, discharge to (G->S)->G, then use Peirce again. Thus no EFQ or special falsity status of atom1 is assumed. All four propositional adapter formulas pass all eight assignments.
+
+There are six rows, five unguarded plus the guarded bundle, giving m7. POP9, PUSH7, DISCARD8 and the bundle selector DISCARD;AX(t+1,t,0);POP^8 pass17 symbolic command checks. Exact source composition and control-flow checks pass. One bounded layout ties180DAG, increases leaves2668 to2695, and reduces depth44 to42; maxzero remains6. With no DAG saving and more instructions, no allocation was attempted. This does not rule out a different physical layout, but gives no measured state improvement. Q200 remains unchanged.
+
+Files: folded_seed_n.py, folded-seed-n-calibration.txt, folded-seed-n-source.json, folded-seed-n.sites.json. Source SHA256:410dc49698861372fb5fb2d44719012c25a9552139592b32e764e2c0130fc7a0. This is a source/calculus alternative only, not a checked literal candidate.
+
+
+33. Reuse the initial AX slot for seed3:198 states
+
+The initial auxiliary true output2 can instead be the actual seed E00=3. This costs one increment in its constant generator and removes the later separate seed row. The remaining six rows, N1 guard and22-operation rho8 prefix are unchanged. The new m7 stack contains five unguarded heads, rho8, and seed3. Seed is extracted by DISCARD;AX0;Shift^8, leaving top3 and cache0. Nineteen command identities pass, including this selector and rho8 offset1. Code3 satisfies the same nonzero/non-implication tests as the previous dummy2.
+
+For the finite proof comparison, every new axiom already belonged to Q200. Conversely remove old auxiliary truth2 by substituting formula2 with derivable true alias0 through implications while leaving equality atoms opaque; term-code2 is unchanged. Nonlogical schemas are fixed by this map. Transport propositional instances through rho8All and rebuild command words with the new selectors. The actual seed remains available, so the same N-model quotient proof applies.
+
+One layout gives178DAG/2647leaves/depth44/maxzero6. One allocation gives198 states,67 synthesized nodes and88 retained nodes. All3456 symbolic runtime cases pass with unchanged boxes at gap64+n. Full128704-step startup of the actual candidate reaches the exact gap77 frame, complete tape/head/state and source50; dense/native identity passes. Q200 remains unchanged.
+
+Package q198-prefix_seed_n/, summary q198-prefix_seed_n-summary.json, builder prefix_seed_n.py, calibration prefix-seed-n-calibration.txt. Source SHA256:d314395efe4bad1a6bba13e8de4976f3839522f7c50706c7fafb58d73df7bdc2. Native SHA256:701720711de517c234fbe07c756a9c4aeb402c6736b43d7f6e2b1b3c9d337e89. Dense SHA256:a677ef92ad229bb2d77d191483a0c307f487c35965fa65bc32de5093a182d961. Summary SHA256:2628ca105b5d96842d3e4d8d0000264a7a929157171ab5c2e06485c8694065ee.
+
+Independent mathematical audit physical-folds/q-prefix-seed-math-audit.txt passed, SHA256:4de49322dafcb9da83ee86f3cff35f0382dca6dac3d203481068ab00cc6d1c83. Exact source/package audit is being completed separately. The formal-verification boundary is unchanged: these are research source/runtime/startup checks and conventional calibration, not a new kernel or internal PA certificate.
+
+The later exact source/package audit also passed: formula-encoding/q198-independent-review.json, SHA256:5ef837a6f722ec015877555f2b71526c23c0d780c0d9a4fd9c89a0a11908cf11. It confirms all six rows,19 command identities,198 reachable states,396 rows and all existing runtime/startup/identity receipt bindings. Both independent reviews are linked as supplements inside the Q198 package.
+
+
+34. Equality tag2: valid recoding, another198-state allocation
+
+Tested exactly one new encoding: E2(a,b)=4*Cantor(a,b)+2 instead of tag3, with dense term codes and implication unchanged. Use a total formula map that swaps atomic tags2 and3 and recursively commutes with implication. This involution fixes goal1 and true0, leaves individual term fields unchanged, and maps old equality to new equality. It sends seed3 to2, the N1 zero antecedent7 to6 and its zero instance148 to116. Old otherwise unused atomic tags also swap, so the complete formula universe is preserved. rho8All supplies the transported logical instances without presuming the numerical dominance guard survives.
+
+The source uses the native PA Q macro for E2 and initial constant2 for the real seed. All19 m7 command identities pass. The script checks1024 involutions,576 implication homomorphism cases,384 nonlogical schema recodings and49 actual equality-macro cases. Independent physical_folds review passes, q-equality-tag2-audit.txt SHA256:e361598a44f92a101521969b7b5f4bb729613d43c256b6c3c859e467802ad78f.
+
+One layout ties178DAG, saves14 leaves to2633, and raises maximum depth44 to45. The specifically authorized single allocator attempt also ties198 states. Retained nodes increase88 to91 and synthesized nodes decrease67 to64; total states do not change. Prefix binding passes. Full runtime/startup checks were not repeated for this non-improving alternate, which is not promoted. Q198 prefix-seed remains the best fully checked package, unchanged.
+
+Files: equality_tag2_n.py, equality-tag2-n-calibration.txt, equality-tag2-n-source.json, equality-tag2-n.sites.json, equality-tag2-n-allocation/, equality-tag2-n-outcome.json. Source SHA256:d1818ae91d9f71d035eea5e1008f5f5dd8747afaa23d1fbcf661605962f44240.
+
+Unpriced future possibility only: the ground syntax may use binary I=2*Cantor and E=2*Cantor+3, keeping goal1 distinct, true0 and seed3. This would require a new implication decoder/MP and source-driver calibration; no such source, allocation or runtime proof has been attempted in this experiment. It must not be counted as a saving.
+
+
+35. Binary formulas throughout the machine:197 states
+
+The next authorized experiment implements I=2*Cantor and E=2*Cantor+3, leaving the dense term constructor and stack/command pairing unchanged. It replaces the six rho8-prefix constructors at original spans197:224,264:291,343:370,422:449,449:476,476:503, the MP match constructor3733:3760, and I/E in the emitter. Each outside span is exactly the original27-instruction I macro. All387 other original instructions and their mapped CFG edges are preserved. Ninety-eight literal formula-macro cases,212 complete MP cases and19 command identities pass. The complete MP tests include matching the new code and rejecting the old doubled code.
+
+One layout gives177DAG/2589leaves/depth44/maxzero6; one allocation gives197 states. All3398 symbolic runtime cases pass at gap64+n with unchanged native boxes. A fresh actual-table blank trace, without assuming the prior prefix, reaches the exact clean source50 frame after128704steps, gap77,66 physical fields and no prior AX execution. The old time happens to be unchanged. The new trace records238 used rows.
+
+The formula recoding is conventional and bidirectional. Map old implications recursively, old equality atoms to the new tag at unchanged term payloads, and unused old atoms to true0; map new formulas back by their even/odd split. The forward-after-backward composite is identity on new formulas. Goal1, true0 and seed3 stay fixed. The old N1 zero antecedent7 becomes5 and its zero instance148 becomes44. The inherited rho8All proof requires only MP, dominated rho8 and implication bounds, all valid for2*Cantor. The root proposal and independent mathematical review are pinned in the package.
+
+Package q197-binary_formula_n/, summary q197-binary_formula_n-summary.json. Source SHA256:d0932824189b8687463049cf2455f62e3732d947848b8d6b405355544091ec0c. Native SHA256:d026e13f7b03696dedc4a872edb7c79246b5349705311944c2acb8c1495ee405. Dense SHA256:4722f01c5a571e5dd62467f9694a7b927d73fe9a586f6dbb8f5e31516d5b3936. Summary SHA256:99d6c229e270d1b73086753de74cebf43a5c4ba95597febc8811a341ec77ff0f. Q198 remains unchanged. The package was finished after resuming from an approval-review usage-limit interruption; no partially written package was reused.
+
+Independent full-source audit physical-folds/q195-binary-unguarded-audit.txt passed, SHA256:30a33eeed4cb01e1f290e96c9568ad7bef9d7cd0a7c962a0dca584b356c16fb3. It also reviews the separate unguarded alternative below. All proof-status limits remain: this is conventional calibration and complete Python source/runtime/startup evidence, not a new kernel or internal PA certificate.
+
+
+36. Remove the unnecessary N1 freshness guard:197-state tie
+
+Root replaced the final two freshness comparisons by their required clear3/4/5 operations, retaining the final return. The N1 axiom is valid for every parameter, and19 command identities still hold with its unconditional output. The new source has173DAG/2561leaves/depth44 and preserves2555 outside instructions/CFG edges. Source SHA256:9ce76bc3a739a7e655d5bcccf7646085fba8ad7f3049b4c13f5161afb7d67b33, under lanes/integration/q195/.
+
+One allocation ties197 states:83 synthesized nodes and67 retained, compared with78/76 for the guarded source. Thus the DAG saving is offset by lost native retention. Prefix binding passes; no new runtime/startup check was run for this non-improving alternate. Files under binary-unguarded-allocation/ retain the measurement. The fully checked guarded Q197 remains preferred.
+
+
+37. Diagonal N2-right: valid shorter row, but200-state allocation
+
+The equality lane proved that full N2_right can be replaced by D(a,b)=E(B(B(a,b),b),B(a,b)). Old theory derives D from reflexivity and the c=b instance. Conversely, in the least-representative quotient, equal classes Z=Y have literally equal representatives c=b; D then supplies exactly the missing right disjunct of the N adjunction law. LEFT handles the nested first argument as before. This is consistency preservation through the same quotient, not pointwise derivability of full N2_right.
+
+Priced exactly two sources with unchanged six-head count/m7: original guard and clear-only postlude. Both pass full source/CFG checks,49 old-to-diagonal numeric instances and19 command identities. Guarded gives180DAG/2484leaves/depth41; unguarded gives176DAG/2456leaves/depth41. Although the row is much shorter, the layout loses sharing. The single authorized allocation of the best DAG source gives200 states,86 synthesized/67 retained. Prefix binding passes; runtime/startup were not repeated for the worse alternate.
+
+Files: diagonal_binary_n.py, diagonal-binary-source.json, diagonal-binary-outcome.json, diagonal-binary-guarded.sites.json, diagonal-binary-unguarded.sites.json, diagonal-binary-unguarded-allocation/. Guarded source SHA256:ddd37a301efccc9cbc2e3d1d865e225ba35e71f89cb38910b1d1d9dfbae9ff88. Unguarded source SHA256:aee89ec23de0dc391b5efdb73d9f363643d2dc2da24c09d0fdde4055e4ea5026. Independent diagonal review SHA256:974b2757a3437bee5b85b8c11d955c2b887b80a519aa018a462ec01c9c3f476e. This does not reach the requested195-state threshold; the checked best remains Q197.
+
+
+38. Physical folding reaches Q195 on the original N rows
+
+The physical lane reached the user's195-state threshold using the unguarded binary source from section36, not the diagonal theory variant. It first merged decoder535 into529 through existing selector552. It then normalized native122 as a CD5 entry and merged139 into122. The final table has195 reachable working states and390 rows. All3358 symbolic runtime cases pass, and a fresh128654-step blank trace reaches the exact source50/gap77 frame with clean logical registers[4,0,0,0,0,0,0,0,0]. Native/dense identity and all receipt bindings are recorded in the package.
+
+Authoritative package is lanes/formula-encoding/q195/q195-binary-unguarded/. Artifact SHA256:a4f2ec60d29da07cec9fdf6904f8e6ef8d62e115a83a13815f861c23c52da559. Source SHA256:9ce76bc3a739a7e655d5bcccf7646085fba8ad7f3049b4c13f5161afb7d67b33. Native SHA256:3a4b850342494d2670744e0e57d9ee0109b9a1d732f2dcf01c2b365f0bf86699. Dense SHA256:a3c87ebe67b89905e62ea4902a3db1623271e6ee5104a762785e25c6ac593257. Q197 and Q198 packages remain unchanged. The source still uses all three N2 clauses, common-origin, LEFT and unconditional N1, with seed3 in the initial slot.
+
+The mathematical calibration is unchanged from the reviewed binary and unguarded variants. Independent final physical/package review is being performed by emitter_sharing. The artifact is a research machine with complete Python source/runtime/startup evidence; the requested Lean update remains a separate next task. The exact calculus, source changes and theorem-status boundary are recorded in lanes/q-machine/q195-lean-handoff.txt.
+
+
+39. Full-first-order Q replacement feasibility
+
+The ground N evaluator appears small enough for T=I-Delta-0+Omega1, so external Con(Q) calibration of Q195 does not give the desired internal conventional-Q consistency bridge. The new bounded pass retains full quantifiers and GEN. It uses AS+IRR with seven logical heads, adding outgoing common-target equality to the six PA196 heads. This orientation repairs PA196's mirrored outgoing existential witness; incoming common-origin alone does not. The final guarded bundle supplies EqVac, MemVac and the AS axiom. Independent review confirms a finite direct-E compiler route, but the existing SourceLK theorem uses neighborhood equality and cannot be reused unchanged.
+
+The best source found is open reset-or-adjoin with free a=H,b=D and automatic fresh labels u=R(a,b),v=E(a,b), followed by GEN for its universal closure. Emitter layout gives206DAG/5409leaves/depth38/zero6, SHA256:7a02950a5fb96e94b7e48cdb571d34b58ffbaa544459c0ba6b4b3ec019d7c3e4. All2412 outside instructions and control edges remain unchanged. No physical allocation was run and206DAG is not a state count. Closed AS and two exact Boolean simplifications did not beat it. Eighteen symbolic command identities confirm m9 with POP11/PUSH9/DISCARD10. Full notes, source generators and raw variants are under lanes/q-machine/full-first-order/; authoritative best layout is under lanes/emitter-sharing/full-q/.
+
+The equality lane supplies a fixed AS+IRR interpretation via Damnjanovic's actual string encoding, rather than only an external model-existence argument. Native code1=R00 already gives IRR by GEN of I(1,1). Remaining gates are the instantiated direct-E proof compiler and AS suppliers, actual native-code growth bounds, and a physical machine meeting the requested budget. Accepted Q195 and sealed Lean targets are unchanged.
+
+
+40. Substitution-only equality-free full-FOL cost screen
+
+Priced k_schema's ten local substitution families with Bernays UB replacing UV, plus EFQ and the closed RESETc axiom. Every row uses three numeric inputs with fixed-depth Cantor projections; full ASTs and guards are recorded in lanes/q-machine/substitution-pricing/. A native PA unpairing helper, renamed to act on the top register, supplies actual L/V projection macros.703 bounded full-register checks pass for projections and constructors. The grammar uses distinctF1, shiftedR=4pair+5, I=4pair,Q=4pair+2 and metadataS=4pair+3.
+
+The constructor skeleton is329DAG/6504leaves before layout and283DAG/6504leaves/depth44/zero10 after one bounded per-row pass. A whole-word layout attempt hit the existing35000-node cap; it was not enlarged. All five row guards are deliberately omitted from this cost screen, so this is NOT a sound candidate or a state-count lower bound. It already trails the206DAG conservative full-FOL AS source by77 nodes, and still needs guard code and admissible layout. The branch stops without allocation. Skeleton SHA256:0eb3cc0a1d55c00636abae203416e5cc7b29edab95871f33d31aa1c50b7c326c. Existing candidates and Lean targets remain unchanged.
+
+
+41. Two original-PA196 source probes
+
+The original identity is exactly182DAG/3812leaves/depth38/zero6, source7204b25d70f0bc6fbc5fbb19d0ccdcb3fa88f9d63fa3610ca0b1c950617d34f9. Swapping EqVac and MemVac in its actual final bundle is propositionally equivalent, with originalqGate/guards unchanged. Prior swaps had been on modifiedK bundles. The fixed-slot original parser could not cover the altered tag at its first boundary. A direct four-tag edit gives187DAG/zero7; one bounded layout gives188DAG/zero6. Full AST/word/CFG checks pass;3324 outside opcodes and destinations are unchanged, with54 changed tree paths explicitly recorded. No allocation was run.
+
+The second probe swaps only rho8's middle parameters, rho8(D,A,H,d) to rho8(D,H,A,d), retaining the exact guardd<=D. Fourcopy spans change eight register operands3<->5. All source paths/control destinations stay unchanged, and the29-op symbolic prefix preservesGEN while producing the intendedrho8. The reparameterized selector is offset(u);AX(c,a-u,b). Result184DAG/3812leaves/depth38/zero6, source4aa604f80e77d361082fc79538e911adee176034e2db5b5d17cc3b13dcd75b04. This is a source-cost result, not a physical state count. Notes and reproducible scripts are under lanes/q-machine/pa195-bundle-swap/. Original artifacts and Lean targets remain unchanged.
+
+42. Q218 bounded positive compiler transfer (2026-11-13T08:07:36.0824411Z)
+
+Current accepted machine remains full-first-order Q218. The source/model calibration and finite runtime checks are research results; no new table or kernel theorem is claimed. The positive R-only V/T/Alpha helper construction now has reviewed raw common-radix intake, capture-safe S, bounded call history, compact-source assembly, primitive emission, and exact two-root reheader. The original composite remains pinned as Q219 at 76fe9a6b349b3d2405e1eb151721a99547bcce9e8e40db932358da3a2d3bd880.
+
+The versioned Q218 transfer uses the independently reviewed95-template native rebase and exact source-kind map. It changes head8 to the actual TEM bundle and preserves all92 old helper interfaces. File lanes/q-machine/viable-alternative/positive-native-compiler-q218-transfer.txt has SHA256 6dabe785ea8103d2f1169386a6cd0ab399eaf4b0309c682ca6cad0de13f28932 and awaits root composite review. A size-only calculation below one second confirms C218=6,303,316, depth52, C0=7,017,858, CA=11,056,178 and the new helper tree bound108,444,216*b^3. Its receipt is q218-composite-size-recomputation.json, SHA256 4a9a4729eeaceb7167b306eb14bd7232ed73964c745c85089010d422b583b54b.
+
+The next operational gap is now explicit in q218-selector-trace-frontier.txt, SHA256 064632fedcd45de3b859d0ab8ac77adf1419f24081937209f2a80835109f5a81: prove the exact nine-family m9 selector map and arbitrary-stack compiler contract, then enumerate and simulate the accepted word on the actual table under a sufficient bounded resource witness. L<=134*t+2, but iterated Cantor word coding already costs a double exponential in L. The local three-Omega1 envelope does not cover the complete search. q218-packed-proof-to-search-growth.txt, SHA256 1590169030a1617f10b1f5bce5d14df805f305c7cc6e422f49132a008cc58146, separates word code, persistent enumeration arithmetic and approved HFS trace coding. The new polynomial helper tree bound permits its specialized fixed-height8 estimate, conditional on the exact runtime bridges. The nested T-subcut route remains viable in principle; no global exponential totality or primitive-E elimination is assumed.
+
+43. Uniform m9 selector proof (2026-11-13T08:13:35.6099489Z)
+
+Saved lanes/q-machine/viable-alternative/q218-uniform-selector-correctness.txt SHA256 aaa053775d4a70572b18a69b510d1be14eaee1d2e0ab4344fee73bd6f8753c6f for independent review. A universal AX/SHIFT invariant and list-induction POP lemma prove all nine head selectors with exact stored parameter order. POP/PUSH accept arbitrary caches; SELECT/DISCARD explicitly require zero caches; GEN starts with PUSH and therefore also accepts arbitrary caches. The MP suffix halts exactly when its antecedent is1. Structural compilation then either halts or returns its conclusion with the original stack, and reset/compile/SHIFT halts from any incoming store for a refutation. These are conventional all-input proofs for the exact source-level command equations, not sampled evidence or a claimed binary-table simulation. Fixed-length selector histories have polynomial bounds; variable-length word coding and the larger source/literal trace construction remain separate guarded obligations.
+
+
+44. Bounded variable command construction (2026-11-13T08:23:48.4707152Z)
+
+Saved lanes/q-machine/viable-alternative/q218-bounded-command-word-construction.txt SHA256 531c03138095545e2e02564af7d0d2d236b6edf211c446a3b25ac967521df990 for independent review. The construction works directly from earlier-index primitive proof rows. It builds one padded four-field command array per row, copies prior words at MP/GEN, and proves li<=134*(2^(i+1)-1). A separate right-to-left bounded tail construction gives the exact source Cantor word number, with the reset AX and final SHIFT included and the resulting enumeration candidate at least3. Every witness fits the explicit E3((n+w+16)^4) resource guard; neither proof-tree existence nor a total recursive compiler is assumed. This closes the conventional bounded word/code construction once reviewed, while variable execution, enumeration credit/state behavior, literal table simulation, and full ordinary-Q translation remain separate.
+
+
+Recorded UTC: 2026-11-13T08:33:02.7726961Z
+
+45. Ordinary-Q verifier review and bounded word execution
+
+Independent review of the ordinary-Q flat verifier and its bounded arithmetic correctness argument passed. All eleven rules, six EQ and seven Q axiom schemas, capture checking, parser boundaries, and default final-falsity condition were inspected. Twenty-nine tiny independent diagnostics matched their intended outcomes. Review: lanes/q-machine/viable-alternative/ordinary-q-verifier-independent-review.txt, SHA256 6d7d8bae3d118dfe42fc62dcf0cc67c7613936aaaff90b9645a521fa2ea31bb3. This is not a kernel proof or completed ordinary-Q translation.
+
+The variable command-word construction now has epsilon's independent PASS review 9f8e5da0ec292f8cedfd90c69b4a493016527d9b98966979af34aa9f1d46561f. Next, q218-bounded-word-execution.txt (SHA256 72152fe5112be5b6d47cbcf3bc2606978bd231d5d56ff1530ef9feb288350881) constructs a five-field arithmetic execution history under an explicit E3((n+w+v+256)^4) guard, for arbitrary incoming store width v. Its correctness proof uses bounded induction over proof-row indices and matching intervals of that single history. Sticky HALT is explicitly only certificate padding; a bounded least-halt extraction gives the true executed prefix. The exact source residual-minus-one codec is retained. This new execution note is pending independent review. Enumeration, credits, source macro simulation, binary-table simulation and full ordinary-Q translation remain separate.Recorded UTC: 2026-11-13T08:42:27.0549382Z
+
+46. Bounded persistent enumeration
+
+Root independently accepted the variable-word execution note72152fe5 within its resource-guarded conventional scope. New note lanes/q-machine/viable-alternative/q218-bounded-persistent-enumeration.txt, SHA256 9a84d27d985f30ba030b8b57de47a54c810103c4d941f74e5b770036b0e31af3, is ready for independent review. It follows actual N/residual-L source scheduling, carries the four arithmetic registers between candidates, and constructs a seven-field bounded history. The rank triangle(c+1)-triangle(N)+L drops at each active parsed-command stage, giving at most(c+1)^2 stages through c. The reset-candidate proof uses an interval of that history and avoids assuming its incoming store is small or clean. E2(poly(c+v)) bounds this scheduler construction; explicit composition with generic native-proof word construction uses E5((n+w+v+256)^8).
+
+Source inspection found no credit-controlled branch or extra credit register. The old pure commandWeight statistic is unused by this scheduler. Exact fetch/dispatch instructions25..49 and return jumps were checked against Q218;36 small fetch runs,256 residual examples and559 rank examples passed. Script check_q218_enumeration_binding.py SHA256 be4c368bc066fe2472bbb499757e5dacadc23fb2b2fb8aa45df24dfb790aa173; receipt q218-enumeration-binding-diagnostics.json SHA256 5ebef06a6e31af19056c5ca8d4677524e632d50b48f84c3da1f1ef1ea11c0c8a. The new note explicitly leaves source-instruction expansion, physical spare/header invariants, binary simulation and literal trace coding open. No accepted table or frozen target changed.
+2026-11-13T13:55:14.154194+00:00 Forward outputPT Gamma2 producer PASS, independent PRA review pending. Exact whole S(oldP0_7385,17,28) third clause6716 -> literal12655 inPT13164/P0_13158; link62493c70b36fc6f42d8ab5ca3919d60269fcdfd233323e372902e74eef81ea67, source note2519492bf497b88d2658abe1ec36fe2e2ecfdea4202a14cf0f76ae966be0a3c5. Seven native libraries,156 link rows,15 negatives,1.080s. New exact App36/37, forwardWell34/35 and paid8-alpha suppliers; no wholePT/U/kernel claim.
+
+2026-11-13T13:57:14.869074+00:00 Forward outputPT Gamma3 producer PASS pending independent review. Whole S7385,17,28 fourth/raw6756 -> literal12695. Link40da59f636cc44fc87e7c37d4f813daecce3595aef6f33d452662a84021444b7; notea0fcd70c4c5f5741e4b1eea582c763ee88671725a12ebe5b2c4f521a2fc15ac4. Actual seven native parents and162 rows replay,15 negatives1.231s. New paid8-alpha proof243b2362; App/Well source identity with Gamma2 checked exactly, source-review dependency retained. No wholePT/U/kernel claim.
+
+2026-11-13T14:02:25.876793+00:00 Forward outputPT Gamma5 producer PASS pending independent review; exact wholeS7385,17,28 sixth/raw6875 ->12756, capture28->101 preserved and paid. Link1e1f3b5b4ba12f952d8db0b79b96283f0b5a0f13b10e903af0ccf662d8a67330; note463c19a400e431b3e388a364cd6ba2b384e675fd8ca3e5fa68790639a2ab3c0f. Six actual native parents146rows18negatives0.764s. New outer7584af17...12631rows151guards. Direct draft cap stop preserved, no caps raised. No wholePT/U/kernel claim.
+
+2026-11-13T14:07:27.365918+00:00 Forward outputPT Gamma8 producer PASS pending independent review: wholeS7385,17,28 ninth/raw7161 ->12966. Linka12d314ec7bec10133771a2abb5c7465dcc11e0792b93c823bc9f2bbd56e8383; note5407c23c454cadddc0c8e0fdf10bcf4f16418e614de41b88f92a22af71a3f224. Ten actual native parents224rows16negatives1.620s. Four new bounded native suppliers pay outerA12->30 inner30->101, Filter6/7/101->36/37/38, and exact diagonal38/38 plus edge38/37. No wholePT/U/kernel claim.
+
+2026-11-13T14:42:14.320729+00:00 Independent complete C1 P0 assembly PASS:9149->7073, exact C1 whole17->29 captureGamma5 retained,29actual native libraries plus1492child/102assembly rows and20negatives7.644s. Reviewf9dca436081f19feebe3e0f4595a09b354ce2bb687d01c05b8f636f68d656d17; receiptea6acfd1446b6de5e95cf11e757678805d9213ae37201d7aed8ba624e8bfc956. All11 independent source gates cleared, including Gamma10 acceptance300339d6. WholeP/C1/U/X0/kernel remain separate.
+
+2026-11-13T14:49:32.2352834Z Independent whole C1 P7415->7079 PASS, cert0540d0b6;32 native libraries/1492 child rows/102 P0 rows/27 new rows;21 negatives;9.885s. Review fb16a33ff7b3e4e10990d3fedff4b5044f5e987707d085d4561ef57ddd8a4a3d. No fullC1/U/kernel claim.
+
+2026-11-13T14:56:20.973021+00:00 Whole outputPT1214->13164 independent PASS; cert9f1a275a, review 6fd66954222e92d09e48a72cedd2e277894823a2dd64d90a9bf39c4de32c5bcc, receipt 061893a2ca67df94cbfe3bb7bebe311eb9fa280c7df0f6fbec3184068ab4b109. 31 native libraries/1638 child rows/102 P0 rows/27 new rows;22 negatives;10.165s. No fullU/kernel claim.
+
+2026-11-13T15:03:36.330613+00:00 C1 U outer-alpha independent PASS b9fe8310;40/41->29/30,42/43->31/32; samefree27. Review 133c75219a7b6c25a164555629ff12d8f1f27e84ebffe0cc849ec9b7f1cd8aad;23 negatives5.914s. Canonical P/U transport remains separate.
+
+2026-11-13T15:08:32.206665+00:00 Exact EC284->Q20EC284 and ->Q21EC284 independent PASS3257790c; review d3870af0f225fee965ce58804f269d4293d5933974c33fde91c18913706e3940;97templates/57negatives/7.225s. No Class premise; no fullC2/kernel claim.

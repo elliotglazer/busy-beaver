@@ -1,0 +1,97 @@
+Independent review of the exact Q218 blank-cut arithmetic composition
+
+Verdict: PASS for the corrected conventional arithmetic argument in blank-cut-composition-v2.txt, SHA256 2935dde3f6ba801bb3155c1559662ab4cb5f4af9466739cc3cd3043655fff4b6, together with verifier-capacity-source-addendum-v1.txt, SHA256 3d6a24b7a49df52ca069f4bbd4d1f77d6d6623f08cf28cdc41d314a5b4b33607. This is a source-level mathematical review, not root acceptance or a kernel proof. Sections 1-7 are consumed as the physical/startup/HFS construction separately reviewed by q_gamma0_source_audit. I read the complete note for interface consistency, independently check its arithmetic cut and original-verifier argument below, and confirm that sections 2-7 are unchanged from v1. I do not substitute my own physical execution or replay for that review.
+
+The accepted arithmetic implication is conditional on the pinned FullTr and Blank9 source theorems. For every fixed standard h>=9 it is
+
+ T proves J_(26+h)(p) and QRef(p) imply HFSHalt218,
+
+with constructed witnesses in J_(h-9). The case h=9 uses the literal J35 defined below. No unguarded implication, existence of a Q refutation, T nonhalting theorem, consistency equivalence, BB consequence, or new frozen endpoint is claimed. The proof and all old targets remain unchanged by this review.
+
+1. The correction required before this verdict
+
+V1 invoked totality of x^|x| while the frozen Omega1 is the floor-log-square sentence. That presentation conversion was not explicitly paid. I requested a direct argument using the exact approved axiom. V2 preserves v1 and corrects both the verifier-capacity construction and the inherited-cut proof. It uses log_pos and powers of two at each axiom instance. The correction is mathematical source fidelity, not a request for a Lean artifact.
+
+A second threshold detail matters when checking arithmetic closure from the frozen value. At m=7, 2^(floor-log(m)^2)=16<49=m^2, so m>=4 would not suffice. The actual v2 uses m=max(x,y,16), which avoids that issue. The checker records the small counterexample only as a diagnostic; the universal inequality below is the proof.
+
+The exact frozen source is _OmegaProbe.lean, SHA256 45b84f9026a35e088aecb8c2eb088deec4cd89327fed1c5977ac0eb9ea18f59e. Its body is forall x exists l,y, logDef(l,x) and exponentialDef(l*l,y), with log(0)=0. I checked the actual retained Log source. log_pos, log_eq_of_exp, and Exponential.length_eq occur in its I-Sigma0 section. The later I-Sigma1 total-exponentiation interface is not used. Exp remains the actual partial graph, including fourth-power bounds on its internal witnesses.
+
+2. Literal cut definitions and inherited arithmetic
+
+The note fixes J0(x) as x=x. Given Ji, Li is Ji(x) together with an exponential witness y in Ji for x, with the entire Exp graph relativized to Ji. J(i+1) is Li(x) together with
+
+ forall y in Li exists z in Li, Exp^Li(|y|*|x|,z).
+
+Every quantifier, including those hidden in Log, length and Exp graph definitions, is relativized. Bound variables are chosen fresh. Thus this is a fixed family of actual formulas, not an unexpanded predicate with assumed closure. Its second step is C1 inside Li, not the raw logarithmic cut itself.
+
+Let J be an inherited initial T-model. For positive a in J, log_pos gives b=2^log(a)<=a. The conditional exponential successor law gives 2b=2^|a|<=2a. The graph's bounded auxiliaries stay in J by arithmetic closure. This construction is already available in I-Delta0 and makes no use of arbitrary exponential totality.
+
+L, the logarithmic domain within J, is initial and closed under successor and addition. For multiplication, let x,y be in L, and take a=2^x and b=2^y in J. Set l=max(|a|,|b|), so x,y<l. The binary-length construction on whichever of a,b has length l supplies c=2^l in J. The frozen Omega1 instance at c supplies 2^(l*l), because log(c)=l. Downward extraction gives 2^(x*y), so x*y is in L. This proves inherited addition and multiplication closure of L. Bounded-formula absoluteness then gives its I-Delta0 instances. No claim that L itself satisfies Omega1 has been inserted.
+
+Work now in this I-Delta0 model L, and set C(x) to forall y exists w Exp(|y||x|,w), interpreted entirely in L. C is downward closed by monotonicity and downward extraction. Zero is in C. From C(x), multiply the witness for an arbitrary y by the always-existing 2^|y|. Since |x+1|<=|x|+1, downward extraction proves C(x+1). These arguments give every fixed numeral and do not presuppose multiplication closure of C.
+
+For x>0 in C, write e=log(x) and b=|x|=e+1. C(x) at y=x supplies 2^(b*b), hence z=2^(e*e) exists in L. Its length is e*e+1<=b*b. To prove z is in C, fix arbitrary y in L. C(x) gives v=2^(|y|b), whose length is |y|b+1. A second use of C(x), this time at v, supplies an exponential with exponent
+
+ |v|b = |y|b*b+b >= |y||z|.
+
+Downward extraction proves the required C(z) instance. For x=0 the exact frozen value is z=1, already in C. Thus C contains the frozen Omega-square value of every element. This construction does not assume x^|x| total.
+
+For x,y in C take m=max(x,y,16). This is one of x,y,16, so its membership does not require a prior maximum-closure theorem. Put e=log(m)>=4. The just-proved Omega closure gives z=2^(e*e) in C. Since m<2^(e+1) and e*e>=2e+2, z dominates m*m and 2m. Initiality puts x*y and x+y in C. Once these arithmetic closures are established, the Log and Exp graph auxiliaries, bounded by fixed powers of the parameters or outputs, also belong to C. Consequently the relativized frozen Omega sentence actually holds in C, not merely its external functional conclusion.
+
+For completeness, inherited I-Delta0 is not a truth assumption. For any bounded formula with parameters in an initial arithmetic cut, each bounded quantifier has the same domain in the cut and ambient model. If induction failed at a cut element a, the ambient bounded least-counterexample argument below a would give a cut counterexample contradicting the cut successor assumption. This verifies each required induction instance. Applying this fixed argument successively proves that every Ji is an inherited initial T-model, nested downward, and that x in J(i+1) supplies 2^x in Ji. Only a fixed standard number of iterations is used.
+
+3. The exact original ordinary-Q predicate
+
+I read the full actual ordinary-q-flat-verifier.py, SHA256 25ad17631deb177a4f53f0c2a6850d8843b66bafb217e2dbfe5d6535b7fb3284, the coding note d347c335ddf7415b463d695f9684639f3c6cb8ebf32e462f61287fed97aef788, and the full correctness note 456f0803a26390a1024901b0934172648e0f7ba37dea1064ccbe70784c2ea1dc. The latter is the concrete source bound consumed by the new addendum.
+
+QRef is the existing uncapped G-coded refutation verifier. It retains primitive False; equality with Var,Zero,Succ,Add,Mul terms; literal Imp and All; labels including zero; all 11 original rule IDs; the six equality and seven Q axioms; strict earlier MP/GEN references; and the final False test. G is the stated self-delimiting gamma field stream. The field count, record lengths, formula lengths and annotation lengths must consume exactly their assigned blocks. A declared count exceeding remaining input is rejected before iteration. The resource caps in the executable diagnostic are expressly not part of the mathematical predicate.
+
+UI is particularly important. The matcher compares against the supplied target, so it does not construct an exponentially expanded substitution tree. Its binder-shadowing case keeps the whole formula unchanged. Its capture check rejects when the binder occurs in the substituting term and the substituted variable is free in the body. It does not silently alpha-rename a captured binder or accept an arbitrary alpha-equivalent target. These are the same source equations used by FullTr. The table construction does not alter them.
+
+Every parse node consumes input syntax. There are at most ell input fields and nodes, where ell is the input code's binary length. Variable labels may be numerically large, but their bit lengths are at most ell. No loop iterates up to a variable label's numeric value. Parser stacks, comparisons, substitution matches and earlier-row checks therefore have a fixed polynomial bit-cost and polynomial storage cost. This observation alone would not prove correctness in T; the explicit table construction below pays that obligation.
+
+4. Concrete verification tables and their guarded construction
+
+The existing correctness source takes N=ell+512. The fixed margin covers the finitely many logical patterns and thirteen closed equality/Q axiom trees. It gives postorder syntax records with children indexed before parents; parser snapshots; a label list; E(i,j) for typed-tree equality; F(i,v) for free occurrence among appearing labels; and S(k,i,j) for each UI row's substitution match. The schemas and row checks consume those tables. There are fewer than 32*N^4 records, at most 16 fields per record, all below radix 2^(8N). The full stored bit count is less than 4096*N^5. These bounds count copies in parser snapshots as records; they do not assume a pointer-only history.
+
+The recurrences are well-founded in a bounded order. E compares tags and earlier child pairs. For recursive calls in E and S, the source child has a smaller first syntax index, so lexicographic traversal is sufficient regardless of the target child's index. F uses earlier children. S uses completed E and F tables at its atomic and capture cases. The parser records its ordinary success or failure branch; invalid inputs do not require a nonexistent complete parse. Rows refer to earlier proof rows. All labels are stored as fields, not enumerated by value.
+
+The frozen Omega1 supplies a common capacity explicitly. Bounded Log plus one successor gives 2^ell, with ell=0 treated directly when p=0. Multiplication by the fixed 2^512 gives 2^N; a fourth power gives 2^(4N). Four exact frozen Omega-square calls at powers of two yield exponents
+
+ (4N)^2, (4N)^4, (4N)^8, (4N)^16 = 2^32*N^16.
+
+Thus W=2^(2^32*N^16) exists in any inherited T-cut containing p. All smaller position/radix powers follow by downward extraction. Their literal internal witnesses are bounded by fixed powers of outputs and remain in that same arithmetic cut. This is a fixed number of axiom uses, not an induction asserting exponentiation total on arbitrary inputs.
+
+For each bounded table, induction asserts the existence of a code below W for the first k records satisfying all their local equations. Accessor and graph witnesses can be bounded by W and fixed polynomial powers of W. This makes the invariant Delta0 once the common capacity is supplied. A successor appends the determined Boolean or bounded-field record. The strict bit-budget margin keeps the new code below W. No collection principle or unbounded recursive-totality theorem is invoked. Structural induction on the indexed syntax proves that the computed E/F/S entries equal the original source equations; row induction proves that the final Boolean is the unchanged QRef result.
+
+The generic capacity derivation in v2 is also valid. Set a0=(2p+2)^(2C+2) for fixed standard C>=2. Its length is at least C*(ell+1). Given positive a in J, construct c=2^|a|<=2a, and apply the frozen axiom at c. The new value is 2^(|a|^2), whose length is exactly |a|^2+1. For fixed k with 2^k>D+2, this dominates the required fixed polynomial C*(ell+1)^D. The direct four-call construction above is a sharper, fully specified instance for this actual verifier. Neither route changes the proof predicate.
+
+5. Absoluteness and noncanonical history witnesses
+
+Let J be any one of the inherited T-cuts, and p in J. The preceding construction carried out inside J supplies a complete bounded verification history and its Boolean result, with all required codes and graph witnesses in J. Their bounded equations remain true in the ambient model by initiality and arithmetic closure. This gives the upward direction for an accepting QRef witness.
+
+For the downward direction, an ambient accepting history need not have the same code as the history constructed inside J. Uniqueness of the verifier's RESULT follows from its deterministic local equations, by bounded induction comparing the corresponding entries. One may use both supplied history codes as ambient parameters and a fixed polynomial bound on them. This does not require the ambient witness itself to belong to J. Parser, E, F, S and row checks compute the same Boolean, so the internal constructed history must accept. Consequently QRef^J(p) iff QRef(p). The conclusion is specific to this verified finite-equation graph. It is not an absoluteness theorem for every PR predicate or the Foundation HFS proof predicate.
+
+This argument uses full original proof verification, not truth of derived arithmetic formulas. It neither assumes Con(Q) nor needs a satisfaction predicate. It provides the premise for running the guarded syntactic FullTr construction inside the cut.
+
+6. The two resource drops and the final formula
+
+Suppose p belongs to J_(26+h), h>=9 fixed, and ambient QRef(p). FullTr's polynomial P(p+1) belongs to the same cut. Each of the 26 successive exponential witnesses lies in the next larger cut; all earlier values and their polynomially bounded graph witnesses therefore lie in Jh. This supplies the exact G26 chain there. Downward extraction gives the smaller chain based on P(bitlength(p)). The QRef absoluteness just proved places the original premise inside Jh.
+
+Apply the guarded FullTr theorem inside this inherited T-model. Its output packet z, actual decoded dimensions n,w, selected root, packing witnesses and validity witnesses are all in Jh. This membership is a consequence of performing the bounded construction there; it is not inferred merely from an ambient output bound. In particular the existentially chosen width is retained as supplied and is not assumed canonical.
+
+The fixed v3 and q=n+w+v3+256 are in Jh, as is q^8. Nine more successive cut witnesses give E9(q^8) in J_(h-9). This is the larger cut, so it also contains the already produced native packet, its selected root and actual validity witnesses. All bounded validity equations are absolute. The separately reviewed Blank9 theorem can therefore be applied inside J_(h-9). It gives the blank-history formula with its exact original initial triple, terminal state, chronological vectors and literal nthDef witnesses.
+
+I checked the interface against the full note. HFSHalt218 starts with three zero coordinates, ends at dense state218, and has forall i<L followed by existential adjacent coordinates and six actual nthDef predicates. Its step formula is the fixed 436-row dense-table disjunction. State75 and the frame's stacks occur only at the internal seam. It is not a frame-start theorem relabeled as a blank theorem. Sections 1-7 provide the new packet and witnesses with E9 unchanged, subject to their separate physical/HFS review.
+
+Upward transfer of this final formula requires no unrestricted Sigma1 absoluteness assertion. The outer witnesses are in J_(h-9). Every i<L is in the same cut by initiality. For that i, its local existential coordinates and the explicit graph witnesses were constructed in the cut. Their remaining bounded matrices are absolute. Thus the same witnesses satisfy the ambient exact HFS formula. With h=9, 35-26=9 and 9-9=0, so the final witnesses lie in J0, the ambient model.
+
+The application of theorems inside cuts is ordinary fixed first-order relativization. Each finite proof uses finitely many induction instances, whose relativizations have just been justified. There is no internal reflection principle or quantified satisfaction predicate for T hidden in this application. The h value is standard and fixed; no assertion about a nonstandard number of cut iterations is used.
+
+7. Evidence and remaining boundaries
+
+check_review.py in this directory hashes the exact reviewed files, inspects the original verifier AST without importing or running it, checks unchanged physical sections 2-7, checks the source locations of the I-Sigma0 Log lemmas, and evaluates small algebra instances and negative source mutations. It does not prove the universal theorem by samples. The mathematical arguments in sections 2-6 are the basis of the verdict.
+
+The review consumes FullTr v2 at48cce4a30185a84c5c622411b90ee746e205586ade6ad27908d4f6be7fe5e958 and physical envelope v2 at4d9d5792f5a20a4c896195fea5f65d315fc768b5163021b57321c5f02458b251. My prior FullTr and source-envelope reviews are disclosed. I did not author this blank-cut proof, the fixed verifier, or its historical correctness source. I did author the earlier native/dense trace binding, used here only to check the final formula interface; the new physical construction receives the separate review named above.
+
+No substantive arithmetic or original-verifier gap remains in the corrected source reviewed here. V1's unstated Omega1 presentation conversion must not be retained as the final evidence. The exact v2 and addendum pins are the authoritative inputs. Root decides acceptance after reading this review and the separate physical/HFS review. No generated Q218 arithmetic declaration or kernel-level proof has been added, and no frozen target was edited.

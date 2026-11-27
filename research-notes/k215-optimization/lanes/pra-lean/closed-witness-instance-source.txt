@@ -1,0 +1,55 @@
+Closed witness and original closed-matrix instance
+
+Conventional source: indexed-tuple-extraction-source.txt, SHA256
+467c7c99ddd85339a69b00a939678aa2f8b760177615f8556de34bfca4bc57d6,
+lines 105-121 (ONE), consuming the now checked QMAP module.
+
+The input B is the actual original matrix of type Semisentence L (k+1).
+The input t is the actual stored exsCons witness. Its empty-freeVariables
+proof is a field of the actual Ground evidence; it is not a new final
+consistency/extraction assumption.
+
+Exact construction:
+1. closedLiftWitness k tau is Rew.empty tau, with source free type Empty
+   and bound arity0 and target free type Empty and bound arityk.
+2. emb_closedLiftWitness compares the two exact composed Rew maps using
+   Rew.ext. Their source has neither bound variables (Fin0) nor free
+   variables (Empty), so both cases are eliminated. Function symbols are
+   preserved by the Rew structure. This identifies it with the already
+   checked liftWitness k (Rew.emb tau).
+3. closedLastSlot is the same literal i.val<k conditional as lastSlot.
+   The lower branch is the identical original bound index; the upper branch
+   is closedLiftWitness. Embedding the entire vector is proved equal to
+   lastSlot k (Rew.emb tau), including the same branch condition.
+4. closedRemainingMatrix B tau is the actual Foundation simultaneous
+   substitution of closedLastSlot into B. The pinned
+   Semiformula.coe_subst_eq_subst_coe proves embedding/substitution commute.
+   The previous complete vector equality is consumed, not postulated.
+5. For a grounded t, the exact closed term is t.toEmpty ht. The pinned
+   Semiterm.emb_toEmpty proves its embedding equals t. No witness is
+   selected by choice, and no default toEmpty' function is used.
+6. instantiate_outerBody_eq_closed combines that identity with the checked
+   actual QMAP/prefix theorem. Its conclusion is literal formula equality:
+     instantiate (outerBody (emb B)) t
+       = exsClosure (emb (closedRemainingMatrix B (t.toEmpty ht))).
+   The original negative matrix, its relation/function symbols, every
+   remaining bound slot and its ordering are retained.
+7. Expansion.closedWitnessHead consumes the equality on the actual typed
+   head expansion. The reading and Ground exports consume checked cast
+   preservation lemmas; they retain all branches and nested stored witnesses.
+
+Exact pinned Foundation sources:
+- Syntax/Predicate/Rew.lean:122-126 defines emb/empty; 67-70 Rew.ext;
+  826-838 defines toEmpty and proves emb_toEmpty.
+- FirstOrder/Syntax/Classical/Rew.lean:264-267 gives the exact closed formula
+  substitution/embedding theorem, consuming the generic law at
+  Syntax/Predicate/Rew.lean:1135-1146.
+
+Remaining: simultaneous substitution of a later closed tuple into the
+remaining matrix must be shown equal to the original-matrix substitution
+with the recovered witness appended. That SNOC law and the actual finite
+tuple/list recursion are not claimed by this module.
+
+Status: first bounded AWS check requested, with seven exact type/axiom
+exports. No local Lean build, no custom axiom or added final premise,
+and no changes to accepted modules, frozen Meaning or target declarations.

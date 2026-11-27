@@ -1,0 +1,86 @@
+Direct31-leaf quantifier constructor: uniform register contract
+2026-11-13
+
+The source is built only from exact existing PA196 blocks, read via
+formula-encoding/pa196-backend/baseline.py:
+ node37:3-leaf move reg1->reg6;
+ La/Lb/Lc:7-leaf additive copy binder->reg1, using reg6 as scratch;
+ node64:16-leaf pair-and-times4 core;
+ plus two increments of reg1.
+Register renaming applies only to CI/CD arguments, never to CB/CC control
+labels. Each block is composed at its normal entry/exit as a closed block.
+
+For i in{3,4,5}, write A=old_reg1 and B=old_reg_i. Require reg6=reg7=0;
+all other register values are arbitrary natural numbers. The block is:
+  move1->7; copy_i->1_using6; move7->6; node64; CI1; CI1.
+Its exact postcondition is
+  reg1=4*Cantor(A,B)+2,
+  reg_j=old_reg_j for every j!=1.
+In particular reg2, the complete stack encoding, is unchanged; the binder
+is restored; both scratch registers finish zero. Equal values A=B or
+values equal to other register contents do not violate the contract.
+
+Move proof
+For distinct registers s,d, the3-leaf move repeatedly decrements s and
+increments d. The invariant is s+d=old_s+old_d, every other register is
+unchanged, and s strictly decreases. Thus it exits with s=0 and
+d=old_d+old_s, in exactly3*old_s+1 primitive steps.
+
+Copy proof
+For pairwise distinct i,1,6 with initial6=0, the first copy loop decrements
+i and increments1 and6. If k iterations have occurred, i=B-k,1=u+k,6=k.
+The second loop moves6 back to i. It exits with i=B,1=u+B,6=0, all other
+registers unchanged. The total cost is7*B+2. In the composed block u=0.
+
+Pair-core proof from the exact16-leaf control flow
+Write t=reg1,x=reg6,z=reg7, and tri(n)=n*(n+1)/2. At entry to the core's
+first loop, use invariant
+  z+t+tri(t+x)=K.
+Initially K=z0+y+tri(x0+y)=z0+Cantor(x0,y).
+The first loop drains t into both x and z. Each iteration preserves t+x
+and z+t, hence K. At its exit t=0 and x=n.
+If n=0, the arithmetic phase is complete. Otherwise the code decrements
+x, increments z, and moves the remaining n-1 units of x to t. At the
+next outer entry the state is t=n-1,x=0,z=z_old+1. The equality
+  (z_old+1)+(n-1)+tri(n-1)=z_old+tri(n)
+preserves K. The outer measure t+x has decreased from n to n-1.
+Both inner loops terminate by their decreasing counters, so the outer
+loop terminates with t=x=0,z=K.
+The final loop drains z, incrementing t four times per unit. It exits
+with t=4*K,x=z=0 and preserves every other register.
+Thus node64 maps (reg6=x0,reg1=y,reg7=z0) to
+ reg1=4*(z0+Cantor(x0,y)), reg6=reg7=0.
+Its exact primitive step count is
+ (13*n*n+9*n)/2 +10*y+6*z0+3, where n=x0+y.
+
+Composition
+After the first move:1=0,7=A,6=0,i=B.
+After copying:1=B,7=A,6=0,i=B.
+After the second move:1=B,6=A,7=0,i=B.
+The core therefore yields1=4*Cantor(A,B),6=7=0. Two increments give the
+required quantifier encoding. Total size is3+7+3+16+2=31 leaves, versus
+26+27+2=55 for the original push-binder/pair/pop path. Exact cost is
+ (13*n*n+9*n)/2 +6*A+17*B+9, where n=A+B.
+
+Aliasing and integration requirements
+The production constructor accepts only i=3,4,5, so the destination,
+binder and scratch registers are distinct. Reusing this exact program
+with i=1 or i=7 is unsound: with A=2 the tests produce14 instead of50,
+or50 instead of14, respectively. i=6 is also excluded from this general
+contract, even though its required initial value0 makes some degenerate
+runs work. Dirty6 can corrupt the restored binder; dirty7 corrupts the
+saved body. Neither may be silently accepted.
+
+Replace only an entire closed55-leaf push_i;Q block with this closed31-leaf
+block, after establishing the existing AX invariant6=7=0. There must be
+no external control entry into the middle of the old block. A full-source
+CFG/back-expansion check and later physical runtime checks remain separate.
+
+The small diagnostic k_direct_q31.py compares every register1..24 with
+the old55-leaf block in324 cases over all three binder registers, including
+zero/equal inputs and different stack values. All other register indices
+are untouched syntactically. It additionally checks64 pair-core cases
+with nonzero initial accumulator, the exact step counts, and alias/dirty
+scratch negative controls. Exact source fragments and hashes are in
+k-direct-q31-result.json. These tests supplement the uniform proof above;
+they are not a new Lean/Rocq theorem or literal-state saving claim.

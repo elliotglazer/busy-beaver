@@ -1,0 +1,149 @@
+Direct positive R-only raw intake at the scheduler's common radix
+Recorded UTC: 2026-11-13T07:52:35.438202+00:00
+Author: q195_epsilon
+Status: conventional bounded-arithmetic adaptation for independent review.
+No kernel proof or claim that every positive integer is a formula.
+
+Sources consumed
+The original exact FIFO parser is
+lanes/q-machine/viable-alternative/positive-raw-parser-certificate-construction.txt,
+SHA256 7c76756af9d52064cb8254940f1b146990e4827fccc8781dfeb5c7f0e6527d51.
+Its independently reviewed predicate is Parse_H with eight-field records.
+The scheduler to be fed is bounded-native-driver-history.txt in that lane,
+SHA256 086858f74e0e3973f4f54dbf77c38a5a00b87ad3fc7527f8a1369a3a757b7957.
+Its input is OccParse_H,R0^R, with the record radix explicit.
+This note changes the parser's declared storage radix and rejects E syntax.
+It does not alter its positive formula encoding or claim the old note
+already used the new radix.
+
+1. Fixed input and result predicates
+
+Take c>=1 and initial requested positive labels. Put
+M=max(2,c,requested labels), b=bitlength(M), H'=c+1,
+P(b)=4b^2+14b+7, q=P(b)+4, and R0=2^q.
+Use the scheduler's already available fixed Omega1 envelope. In particular
+it supplies every Exp power with exponent<=65536b^4. Let
+A=2^(136b^3) and F=2^(256b^4); both exist by downward extraction.
+No large old parse packet is an input and no old H-derived radix is copied.
+
+RawR_R0(c) means acceptance by the precise b-step parser below, packed in
+R0. It is a bounded trace predicate with bound F. Its intended domain is
+exactly the positive grammar F, R(u,v), I(A,B), Q(u,A), with positive atom
+labels and binders. Primitive E, Top/code0 and zero labels are excluded.
+OccParse_H',R0^R has the same eight-field equations and tree conditions as
+the reviewed Parse_H, with radix R0 explicit and no E-tag2 records.
+
+2. Exact parser and preserved acceptance criterion
+
+Use the original FIFO parser's state (i,s,error,rows), where temporary rows
+are (tag,code,u,v,left,right,parent,0) in eight R0-fields. Final tags are
+F0,R1,I3,Q4; tag5 is pending. Initialize the single pending root as before.
+When terminal, retain the state. Otherwise process pending row i with code n:
+- If n=1, emit F with every unused field zero. Do this BEFORE Cantor decoding.
+- If n>1, decode P(a,d)=floor(n/4), t=n mod4 by the reviewed bounded PairInv.
+  If a=0 or d=0, reject.
+- If t=3, reject primitive E. This is the only syntax rejection added.
+- If t=0, emit I and append its two pending child codes a,d.
+- If t=2, require d<H', emit Q with binder d, and append child code a.
+- If t=1, require a,d<H' and emit R with those two labels.
+All parent links, final-row replacements, index increments and terminal
+padding follow the exact original FIFO equations. This description is a
+finite numerical case distinction, not an unbounded recursion oracle.
+
+The accepted codes are exactly those accepted by the original parser at
+H=c+1 whose completed table has no E tag. A rejected E occurrence cannot
+be skipped, because the FIFO processes every created pending occurrence.
+Conversely, on an original successful no-E trace every transition is the
+same, including the special F test and all positive-argument guards.
+This is a trace comparison with explicit constructors, not a new weaker
+notion of well-formedness.
+
+Why H'=c+1 suffices: positive constructor inequalities imply every child
+code is below its parent and every used binder/atom label is at most its
+own node code. Therefore every such label in a tree rooted at c is<=c.
+The original parser also maintains code<=c before any success claim, and
+a,d<=n<=c at every positive decoding. Thus H' does not discard any positive
+R-only formula because of an artificially small label bound. It still
+rejects zero labels. A legacy RawAccept_H predicate with H<c+1 can be more
+restrictive; this note does not assert their equality for such arbitrary H.
+
+Code1 is F alone in this grammar. It is not reinterpreted as R(0,0), whose
+arguments are inadmissible here. Code0 remains outside the input domain.
+For example2,3 and positive codes with a zero decoded argument are rejected.
+These alias distinctions are retained in the resulting occurrence tags.
+
+3. Capacity and all field bounds before allocation
+
+The old proof of i+pending_length_sum<=L(c) is independent of the storage
+radix and H, and applies verbatim to every nonrejected transition. In an
+I expansion the removed bit length exceeds the two added lengths by at
+least2; in a Q expansion it exceeds the one added length by at least1.
+A leaf removes a positive length. An E rejection is terminal and appends
+nothing. Consequently s<=L(c)<=b BEFORE any final child append is packed.
+The same clock makes b transitions sufficient for a terminal verdict.
+
+All row fields are<R0: codes and labels<=c<=M<2^b, indices<=b, and tags<=5.
+The H'=c+1 comparison value is also<R0. If U is the row packing, use the
+same exact state encoding C=i+R0*s+R0^2*error+R0^3*U. Then
+ C<R0^(8b+3).
+For b>=2, q<=14b^2 and8b+3<=9.5b. Its bit bound is therefore133b^3,
+strictly below the chosen136b^3-bit state width A. These bounds apply to
+all intermediate states, not only to the completed parse.
+
+The pending-length sum has at most b terms and is<=b^2 before using the
+stronger invariant. Its six-field prefix-scan certificate has at most
+6(b+1) R0-fields, at most126b^3 bits. The exact bounded Log, PairInv and
+row-update arguments of the original parser therefore fit below F.
+Only one transition's auxiliary witnesses are required at a time.
+
+4. Literal full-history and final-table construction
+
+With aS=136b^3, use the guarded Delta0 induction
+ t>b OR exists p<=F exists X<F [Exp(aS*t,p) and X<A*p
+   and the first state is the explicit one-root initialization
+   and every indexed state j<=t satisfies the invariant and clock
+   and every adjacent pair satisfies the numerical parser step].
+Every witness and digit-position power is bounded by the declared envelope.
+At t<b the preceding local equations construct D<A. Put p'=A*p and
+X'=X+D*p'. The old X<p', so X'<A*p'. The largest exponent is
+136b^3*(b+1)<=204b^4<256b^4. Hence every append fits F and preserves earlier
+digits. At t=b the guard closes the induction and the clock forces a verdict.
+This is actual bounded trace existence from raw c, not merely partial
+correctness conditional on a successful run.
+
+On acceptance, reverse FIFO indices exactly as the original section7:
+old j maps to s-1-j; map USED children and nonroot parents accordingly;
+give the new root parent sentinel s; leave unused fields zero. This is a
+bounded field-copy append. It uses at most8b+1 R0-fields, at most119b^3
+bits, and constructs T_out<R0^(8b+1)<F. Child index0 remains a real child
+whenever the tag marks that slot used. Final tags, positive label bounds,
+node counts and constructor equations prove OccParse_H',R0^R(c,T_out).
+
+For the reverse implication, a supplied OccParse_H',R0^R(c,T) within these
+same bounds yields the original bounded annotation from each created FIFO
+occurrence to its intended occurrence record. Positive constructor uniqueness
+and the special F case discharge every local parser guard; absence of E
+discharges the added rejection. Thus no rejection occurs and the already
+proved clock forces acceptance. The actual annotation is a short table
+constructed by bounded append, not an assumed traversal.
+
+Therefore, with this fixed common envelope,
+ RawR_R0(c) iff exists T_out<F OccParse_H',R0^R(c,T_out).
+The protected syntax is the retained tagged occurrence tree from that
+certificate. It is not re-decoded after later substitutions.
+
+5. Consequence and exact remaining scope
+
+This supplies the scheduler's common-radix positive R-only input directly
+from its exact raw acceptance condition. Initial requested labels affect
+M and the budget but not which c are accepted. The accepted table has all
+positions needed by the scheduler within its E envelope. Thus the old
+huge-radix copying issue does not narrow the positive R-only raw-code domain.
+
+Acceptance remains a required syntax premise; c>=1 alone gives only a
+terminating parser verdict. The note does not show that arbitrary native
+proof formulas belong to this grammar, eliminate primitive E by equivalence,
+normalize a supplied arbitrary old packet, or supply the Q interpretation
+and literal machine bridge. Those statements would require their own
+hypotheses and constructions. This is a conventional arithmetic proof
+adaptation and still requires formal implementation for kernel verification.

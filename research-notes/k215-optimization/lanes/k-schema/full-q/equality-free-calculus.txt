@@ -1,0 +1,157 @@
+Equality-free full-FOL calculus: finite certificate feasibility design
+2026-11-13. Status: exact abstract design and small reference check; no TM price.
+
+1. Deletion-only obstruction
+The current native logical basis is in
+lanes/bb196-lean-build/pa196/PA196/Logic/Basic.lean.
+Deleting h3,h4,h5,EqVac and the newly added outgoing-equality head does not
+leave a complete equality-free calculus. Interpret each quantifier Q_i as
+the identity Boolean operator, F as false, and all R(i,j) as independent
+propositional atoms. Then h1,h2,h6,rho8,GEN and every MemVac are sound, as is
+same-label universal elimination Q_i A -> A. But the first-order-valid
+ (forall x R(x,x)) -> R(y,y), x != y,
+can be false. The equality heads therefore pay for variable transport as
+well as equality. Removing them requires a real replacement for transport.
+local_substitution.py independently checks the Boolean basis calculation.
+
+2. A complete equality-free logical interface
+Use the usual function-free language F,R(x,y),I(A,B),Q_x A. Retain rho8,
+MP and theorem-level GEN. Retain h6, equivalent by propositional exchange to
+ QK: Q_x I(A,B) -> I(Q_x A,Q_x B).
+Add the complete schemas
+ UI: Q_x A -> A[y/x], with y free for x in A;
+ VAC: A -> Q_x A, when x is not free in A.
+Retain h1 or replace it with EFQ: F -> A. h1 gives EFQ directly: if
+X=Q_x not(Q_x A), h1 is not(X)->A, while F->not(X) is propositional.
+Thus no equality rule is needed for explosion or classical negation.
+
+This is the standard equality-free Hilbert interface. Axiom System3.51 in
+https://www.cs.cornell.edu/courses/cs6860/2019sp/Handouts/HKT1-3.pdf
+lists QK,UI,VAC with MP/GEN. Its deduction theorem gives the syntactic
+translation of GEN under assumptions using VAC and QK. The restricted native
+rho8 already has finite constructive propositional adapters in the pinned
+PA196 development; those can be reused unchanged.
+
+The direct source-proof compiler maps each ordinary Hilbert line to its
+matching instance, each MP/GEN to the same rule, and propositional basis
+changes to fixed finite templates. There is no completeness oracle or
+Herbrand expansion in this compiler. The full syntactic interpretation of
+AS through Good/Ec supplies finite proofs of its equality axioms, not a
+primitive equality-substitution rule in this target calculus.
+
+With UI/VAC present, h3,h4,h5,EqVac and outgoing equality all disappear.
+h2 is redundant. MemVac is the atomic special case of VAC; deleting its
+standalone row is legitimate only after VAC is actually supplied. One must
+not replace VAC by an unchecked informal free-variable condition in proof
+steps. A recursive runtime UI/VAC checker is a straightforward implementation,
+but its state cost has not been measured.
+
+3. Proof-carrying replacement for runtime recursion
+Instead emit local Horn rules proving meta-judgements:
+ V(x,A): x is not free in the object formula A.
+ S(x,y,A,B): B is the free-for substitution of y for x in A.
+These are metasyntactic certificates, not object equality atoms.
+
+Exactly13 families suffice. Here all variables x,y,z,a,b denote numeric
+variable labels, and A,B,A',B' denote formula codes.
+
+Vacuity families (5):
+ VF:                         V(x,F).
+ VR, if x!=a,b:              V(x,R(a,b)).
+ VI: V(x,A),V(x,B)        => V(x,I(A,B)).
+ VQ0:                        V(x,Q_x A).
+ VQ: V(x,A)              => V(x,Q_z A).      [no guard needed]
+
+Substitution families (6):
+ SI: V(x,A)              => S(x,y,A,A).
+ SR2:                        S(x,y,R(x,x),R(y,y)).
+ SRL, if b!=x:               S(x,y,R(x,b),R(y,b)).
+ SRR, if a!=x:               S(x,y,R(a,x),R(a,y)).
+ SI2: S(x,y,A,A'),S(x,y,B,B') => S(x,y,I(A,B),I(A',B')).
+ SQ, if z!=x,y:
+      S(x,y,A,B)         => S(x,y,Q_z A,Q_z B).
+
+Consumption families (2):
+ UV: V(x,A)              => [A -> Q_x A].
+ US: S(x,y,A,B)          => [Q_x A -> B].
+
+Every implication with two judgement premises is emitted as an ordinary
+curried Horn formula. The consumption conclusions are object formulas; a
+proved judgement and MP obtain the required logical instance. Existing
+propositional and quantifier heads remain available on arbitrary codes.
+
+4. Completeness of the local judgements
+V is produced by structural induction on A when x is not free in A. If its
+outer quantifier binds x, use VQ0; otherwise use VQ after the inductive proof.
+This handles bound occurrences correctly, rather than forbidding all names x.
+
+For S, first use SI when x is not free. Otherwise the atomic cases are the
+three displayed replacement rules. Implication uses SI2. At Q_z A, z=x is
+already covered by vacuity. If z differs from x,y, use SQ. The remaining case
+z=y != x is allowed by free-for substitution only when x is absent from the
+body, again covered by SI. If x occurs there, reject the attempted capture.
+This is named-variable syntax; no de Bruijn shift is hidden. One may alpha-
+rename an input proof to satisfy free-for conditions, but the checker never
+assumes an unverified renaming result. The ordinary free-for UI basis itself
+is complete, so rejecting captures loses no first-order derivations.
+
+A producer visits the syntax structurally and shares repeated judgement
+subproofs. A vacuous subtree is traversed for V and then closed by SI, rather
+than repeatedly traversed for every enclosing binder. This gives O(number
+of syntax nodes) judgement rows per UI/VAC instance, apart from label lengths
+and certificate serialization. No quantifier is expanded into ground terms.
+
+5. Fitting the current three-input enumeration interface
+Reserve the unused equality-tag constructor as metadata, not logical equality:
+ MetaV(x,A) = Tag3(2*x+1,A),
+ MetaS(p,r) = Tag3(2*p,r), where p=pair(x,y),r=pair(A,B).
+The first payload's parity separates the two judgement sorts. No primitive
+axioms about equality or substitution of equals are attached to Tag3.
+In soundness, these are assignment-independent zero-ary propositions about
+syntax. Arbitrary GEN and rho8 instances involving them remain sound.
+
+Most rows directly use at most three unrestricted numeric inputs. SI2 can
+use the three inputs p,r,s, unpacking r=(A,A'),s=(B,B'), and output
+ MetaS(p,r) -> MetaS(p,s) ->
+ MetaS(p,pair(I(A,B),I(A',B'))).
+SQ uses p,r,z, unpacking p=(x,y),r=(A,B). Its guard is z!=x,y.
+US uses p,r and reads x and A,B from their pairs. Each unpacking has fixed
+depth. Thus no recursive formula traversal runs in the literal machine.
+The source will still need actual fixed-depth unpair macros and enough
+scratch/stack capacity. This is an implementation obligation, not free work.
+The fresh-atom guard x!=a,b and SQ guard z!=x,y match the shape of the native
+two-comparison gate; the one-comparison SRL/SRR guards are special cases.
+
+6. Cost and native-coding boundaries
+Thirteen local rows replace five equality-related rows, plus possibly h2
+and standalone MemVac. They reuse Tag3 but emit more judgement constructors.
+This is a concrete finite design, not evidence of a state saving. Source
+sharing and the cost of fixed-depth unpacking must be priced before any TM
+claim. An assertion that a few equality rows can simply be removed is wrong.
+
+The reference checker uses distinct abstract F and R(0,0). The actual native
+encoding aliases F with R(0,0), and has other degenerate numeric constructor
+cases such as pair(0,0)=0. These must be explicitly handled in a numerical
+binding. In particular substitution of the raw R(0,0) view can produce a
+diagonal R(y,y), whereas substitution of the F view leaves F fixed. Under
+AS+IRR both are false, so one possible binding uses a sound substitution
+relation modulo diagonal-falsity normalization. It must not pretend the
+raw numeric relation is a single-valued literal syntactic substitution.
+Alternatively use a noncolliding syntax encoding and price its cost.
+No native alias binding is claimed by this design.
+
+Nor is the all-internal weak-arithmetic proof bound automatic: the local
+certificate compiler is explicit, but its precise numerical encoding and
+polynomial/cut bounds must be proved before the BB bridge uses it.
+
+7. Checked small example
+local_substitution.py implements exactly the13 abstract rules. A15-row
+certificate derives UI for
+ forall x [(forall z (R(x,z)->F))->R(y,x)]
+ instantiated at a fresh w, preserving the inner binder and parameter y,
+and also derives a vacuity instance. The independent replay rejects four
+changed/malformed cases: capture, false vacuity, altered substitution target,
+and a violated SQ guard. A separate2-row example checks binder shadowing.
+The script also checks the deletion-only Boolean countermodel.
+Files: local-substitution-example.json and local_substitution.py.
+No Lean file, machine, source pin or accepted proof target was changed.

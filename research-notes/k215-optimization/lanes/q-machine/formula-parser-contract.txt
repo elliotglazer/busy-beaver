@@ -1,0 +1,92 @@
+QH1/stream1 formula parser, 2026-11-12
+
+This component extends the frozen input convention. It does not alter Q316,
+the quantified calculus, or the earlier parser source files.
+
+Interface
+
+formula_parser_core.py emits a closed M6 tree containing CI, CD, CB and CC.
+Initially r0=p is any natural, r1 through r7 are zero, and r8 is arbitrary.
+The stream convention is Code(empty)=1 and Code(bit::tail)=2*Code(tail)+bit.
+
+On success, r0 is exactly the unread suffix after one complete formula and
+r5=1. On a malformed or truncated formula, r0=r5=0. In either case, r1,
+r2, r3, r4, r6 and r7 are zero; r8 is unchanged. A suffix is not required
+to be a formula or even a complete subsequent record.
+
+The grammar is F=00, equality=01 term term, implication=10 formula formula,
+and universal quantification=11 formula. Terms use the frozen grammar.
+The parser permits open formulas and arbitrary variable indices. It does
+not confuse a bound occurrence with a free one because it does not yet
+make that distinction: this component validates boundaries only. The
+later substitution/generalization traversal must implement the pinned
+depth-sensitive index operations in quantified_q.py, and is still open.
+Keeping r8 untouched leaves one caller register available for that work.
+
+Construction and correctness argument
+
+r4 counts pending formula positions and begins at one. Each iteration
+removes one position and reads a two-bit tag. F adds no positions;
+implication adds two; All adds one. Equality calls the term parser twice.
+Thus r4 is precisely the number of positions still required by the prefix
+already consumed. Zero pending positions marks exactly a formula boundary.
+
+The term helper uses r7 and preserves r4 and r8. It comes from the frozen
+term parser by removing gamma's write-only digit-count increments and its
+subsequent count-clear loop. The gamma helper never branches on that
+count. The source checker projects the old gamma CFG onto the new CFG,
+collapses the two erased increments, and checks every remaining operation
+and branch target. The term helper has no instruction accessing r4 or r8.
+Removing the count-clear loop cannot change another register or its next
+instruction. All other term control and grammar are unchanged.
+
+Each term call starts with its scratch registers zero. The outer validity
+flag is cleared before the call, and a successful call returns it as one.
+Failure clears the pending formula counter. Ordinary digit reads detect
+consumption of the stream terminator by testing whether the shifted stream
+is zero, then clear validity and all pending work. Every continuing outer
+iteration consumes digits, so incomplete input cannot loop forever.
+
+Uniform source-step bound
+
+For all numeric inputs p, including malformed input, execution uses at
+most 2500*(p+1) M6 source steps, excluding a surrounding halt. This is a
+mathematical bound from the following invariants, not an extrapolation
+from the finite tests.
+
+Let L count digit reads, including an attempted terminator read. Then
+L <= p+1. Continued reads halve the remaining stream. Term-call entry
+values u form a subsequence of these successive halves, so their sum is
+at most 2p, and the number of calls is at most L. Each count-free term
+call costs at most 500*(u+1): it only removes operations from the frozen
+term implementation and never reads the retained caller counters.
+All term calls therefore cost at most 1000p+500L.
+
+Ordinary formula-tag pop calls together cost at most 8p+2L, using the
+exact frozen pop cost 4u+2. The tag branches, outer loop, slot increments,
+validity wrappers and one possible pending-counter cleanup cost at most
+30L+20 further steps. Every constructor adds at most two pending slots;
+every equality creates two term calls; every failure clears its outer
+pending counter only once. These bounds give
+
+  total <= 1008p+532L+20 <= 2500*(p+1).
+
+All changed registers are bounded by p+2. The arbitrary preserved r8 does
+not affect source time. A physical tape bound must still include the
+initial file length, caller register size, growing spare tail and header.
+Neither this bound nor the grammar proof has yet been kernel formalized.
+
+Validation and integration limits
+
+formula-parser-check.json records exhaustive codes 0 through 4096 plus
+explicit nested-binder, equality, trailing-suffix and truncated examples.
+Each complete output register file is compared with the frozen high-level
+Reader.formula result and its exact unread suffix. Separate term-helper
+tests begin with nonzero r4 and r8 and check preservation. Both independent
+source CFG resolvers agree. The emitted tree has 387 primitive leaves,
+148 source DAG nodes, maximum depth 62 and maximum zero run 4.
+
+These are source metrics, not a binary Turing-machine state count. The
+depth-62 tree needs reassociation or a larger header gap before physical
+allocation. Integer-value decoding, proof-line references, AST storage,
+substitution, rule checking and full proof-search integration remain open.

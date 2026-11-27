@@ -1,0 +1,188 @@
+Independent Q218 persistent-enumeration review
+Recorded UTC: 2026-11-13T08:50:55.918932+00:00
+Verdict: PASS for the conventional resource-guarded seven-field macro
+history and reset-candidate encounter argument. No mathematical defect
+found within that scope. The note does not establish source-instruction
+expansion, binary simulation, global exponentiation, or a kernel theorem.
+
+1. Pinned source and consumed earlier proofs
+-------------------------------------------
+Reviewed q218-bounded-persistent-enumeration.txt at
+9a84d27d985f30ba030b8b57de47a54c810103c4d941f74e5b770036b0e31af3.
+The exact4702-instruction source has SHA256
+70cfd2c7fb18e49ac47d0e2ce9b578f4d3ef69943a8bad1efd72d167cea5ddfd.
+The prior command-word construction and command-execution proof were read,
+as were their separate independent review records. The latter is the root's
+review/q218-bounded-execution-root-review.json. It accepts the exact
+arithmetic command equations and interval proof, not a binary machine proof.
+All these pins are listed below.
+
+I independently resolved source addresses25..49 from the source tree.
+They agree with the note's nine fetch-schedule instructions and14-instruction
+Cantor decoder/cleanup. Dispatch48 distinguishes SHIFT; dispatch49
+distinguishes MP from AX and removes the selector's2 offset. Return4689
+reaches25. SHIFT tail4701 reaches0 rather than being falsely identified
+with an ordinary return. Register indices in the entire source range only
+over0..8, corresponding to N,T,W,A,D,H,X,Y,L.
+
+At fetch25, X=A=Y=0. For L>0 the first decrement and branch take2 steps,
+leaving seed=L-1 and N fixed. For L=0, the copy loop costs4N+1 after the
+initial decrement; the restore loop costs3N+2. Thus total7N+4 sets seed=N,
+raises N to N+1, and clears X. T,W,D,H are untouched. The decoder exactly
+matches FetchUnpair's all-natural fragment after the ordinal shift9->34;
+its endpoint is A=fst(decode(seed)), L=snd(decode(seed)), X=Y=0. I read the
+pinned FetchUnpairBinding/Transport formulas rather than assuming an old
+whole-program theorem applies to Q218.
+
+The retained Enumeration.lean definitions parse three-or-fewer nested
+Cantor pairs and place AX parameters in selector,x,y order. They match the
+note. Its commandWeight is a separate pure list statistic. Neither those
+parser equations nor the actual fetch/dispatch source contains a credit
+register or a credit test. This observation does NOT establish physical
+spare-file capacity; the reviewed note correctly retains that obligation.
+
+2. Counters, seven fields, and strict progress
+---------------------------------------------
+For c>=3, initial counters are(N,L)=(2,0). The invariant
+ 2<=N<=c+1 and0<=L<N
+is inductive. A fresh step has N<=c and sets nextN=N+1, nextL<=N. A positive
+residual step has seed=L-1 and nextL<=L-1, retaining N. All decoded command
+parameters are<=seed<=c. This is true even for AX's additional two decodes,
+since each pair coordinate is bounded by its input; selector-minus2 also
+cannot grow. It makes no assertion that persistent store fields are<=c.
+
+With T(m)=m(m+1)/2, rho=T(c+1)-T(N)+L is nonnegative on these counters.
+It equals0 exactly at N=c+1,L=0. In a fresh step,
+ T(N+1)-T(N)=N+1 and nextL<=N,
+so rho drops by at least1. In a residual step, nextL<=L-1 gives the same
+strict decrease. The store plays no role. rho0=T(c+1)-3<=(c+1)^2=K.
+Thus K is a valid conservative stage bound, not an estimate from testing.
+
+Records(q,N,L,t,s,d,h) have exactly seven fields. The note's q is an explicit
+certificate halt flag, not a source register or a credit. A HALT records
+q=1 and keeps the previous store; subsequent records are padding. Done with
+q=0 is coverage padding and cannot be mistaken for a successful halt.
+The two padding cases are distinct, and all live nonterminal records use
+the deterministic parse and the exact reviewed arithmetic command relation.
+
+The rank invariant is a bounded implication about all earlier records
+being active. At a first terminal record it is preserved by the preceding
+active step; after a terminal record its antecedent is false. If q(K)=0,
+there was no earlier halt. If there was no earlier Done either, the rank
+invariant forces rho(K)<=rho0-K<=0, hence Done at K. An earlier Done is
+sticky, giving the same conclusion. This proves coverage within the actual
+constructed history, without an unbounded iteration or residual-list oracle.
+
+3. E2 bound and actual prefix construction
+------------------------------------------
+Set p=c+v+256, v>=4. Hence p>=263 and K<p^2. From the exact input chain
+U=2^(p^4), W=2^U, downward extraction gives V=2^(p^3), R=2^V and the
+smaller witnesses. For each j<=K, the claimed bound
+ e_j=(v+c+16)*2^(128j)<V
+follows because v+c+16<p and
+ 128K+(v+c+16)<129p^2<p^3.
+Consequently b_j=2^e_j<R. The initial store satisfies
+max(t0,s0,d0,h0)+c+16<=2^(v+c+16)=b_0. The previously checked fixed one-command
+inequality with exponent2^128 yields Z_(j+1)<=b_(j+1), using only the fixed
+128 squarings and conditional Exp identities. Retained-store padding also
+preserves the bound. No variable-height or globally total power function
+is introduced.
+
+For F=7(K+1), the elementary bound F<2^(5+2p) gives
+ V*F<2^(p^3+5+2p)<2^(p^4)=U.
+Therefore the exact array bound E=2^(VF) exists below W. Every field fits R
+before append. At stage j, the exact position is R^(7(j+1)); appending one
+seven-digit block preserves all prior digits and satisfies H'<pos'. At
+j=K the position may equal E, while H<E remains strict. This distinction
+is preserved in the note. All stage, field, arithmetic-decoder, and growth
+witnesses are bounded before the Delta0 induction begins.
+
+The local command relation uses fixed arithmetic terms and bounded unique
+Cantor inversion. Its large store inputs are covered by the recurrence.
+The ordinary source-instruction execution costs of evaluating those terms
+are not charged to this macro bound, and are explicitly still pending.
+
+4. Persistent reset encounter and use of the existing interval
+-------------------------------------------------------------
+The exact encoded wrapped word has c>=3, starts with AX(0,0,0), ends with
+SHIFT, and has ell<=c+1 from strictly decreasing positive residual pointers.
+Under q(K)=0, select the first k with N(k)=c+1. It exists by the coverage
+argument. Then j=k-1 is a fresh step with N(j)=c,L(j)=0. Since
+rho(c,0)=c+1, the rank invariant gives j+c+1<=rho0<=K, so j+ell<=K.
+The entire desired word is inside the already constructed scheduler history.
+
+Its first seed is c, equal to p0-1 for the word proof's p0=c+1. Every later
+positive pointer p_i is fetched at p_i-1 until p_ell=0. Thus no fresh
+candidate is inserted in the middle. During this interval N=c+1; its
+positive L prevents Done until the final residual is exhausted. Bounded
+induction identifies the interval's commands with the retained compiled
+word in their exact order.
+
+The starting store at j is arbitrary and may be enormous compared with c.
+The note correctly applies the earlier PARTIAL-CORRECTNESS induction to
+this existing interval, rather than requesting a new history using an
+unjustified incoming-width bound. Projecting its store and flag fields
+requires only bounded digit copying. AX(0,0,0) resets d,h regardless of
+all four incoming fields. The compiled refutation either halts earlier or
+returns top1 with zero caches; the final SHIFT then halts. This contradicts
+q(K)=0. Every appeal to an earlier row is covered by the earlier execution
+proof's induction over matching subintervals, including repeated premises.
+No assumption that the persistent store represents true formulas is used.
+
+5. E5 composition
+------------------
+For q=n+w+v+256, the exact five-level input resource E5(q^8) yields the
+prior compiler's E3(q^4) guard. The compiler gives c<E3(q^4). Let A=E3(q^4).
+Then c+v+256<2A and (c+v+256)^4<16A^4. The comparison
+16A^4<=E3(q^5) follows after one binary logarithm from
+4+4E2(q^4)<=E2(q^5).
+For these q, q^5>=q^4+1 makes E2(q^5)>=E2(q^4)^2; the latter is at least
+4E2(q^4)+4 since E2(q^4)>=8. This argument uses available conditional
+Exp witnesses, not an actual logarithm function. E3(q^5)<=E3(q^8).
+Two further downward extractions therefore provide the scheduler's E2
+resource below the fifth supplied level. Existing compiler arrays and
+scheduler arrays all fit the same outer bound, with their exact smaller
+position powers retained. The five levels are a sufficient fixed resource
+guard, not five applications of Omega1 and not global T-totality.
+
+6. Bounded diagnostic and remaining scope
+-----------------------------------------
+Own check_persistent_enumeration_review.py independently resolved the
+source fragment and checked144 fetch examples with nonzero untouched
+store fields,91715 rank transitions,78 complete counter-only coverage
+runs, and25 scalar bound cases. It did not execute AX, allocate a tower,
+expand a native proof, or simulate the binary machine. The general proof
+review above, not these finite examples, supports the PASS judgment.
+
+No defect found in the claimed macro-level construction. The next actual
+closure step remains the exact all-input source implementation of AX/MP/
+SHIFT with clean-register/frame invariants, an instruction-level bounded
+trace, and its conversion to the accepted218-state machine including the
+real spare-file invariant and startup. A kernel formalization and the full
+ordinary-Q-to-native source compiler remain separate. This review certifies
+none of those pending results and makes no new BB independence claim.
+
+Input and evidence pins
+-----------------------
+lanes/q-machine/viable-alternative/q218-bounded-persistent-enumeration.txt
+ SHA256 9a84d27d985f30ba030b8b57de47a54c810103c4d941f74e5b770036b0e31af3
+lanes/q-machine/viable-alternative/q218-bounded-word-execution.txt
+ SHA256 72152fe5112be5b6d47cbcf3bc2606978bd231d5d56ff1530ef9feb288350881
+review/q218-bounded-execution-root-review.json
+ SHA256 2a92884138e6966cf048fdcc48e54b89bb58a7f312a4796b573f0e3f3521ec98
+lanes/q-machine/viable-alternative/q218-bounded-command-word-construction.txt
+ SHA256 531c03138095545e2e02564af7d0d2d236b6edf211c446a3b25ac967521df990
+lanes/equality-seed/full-q-n-calculus/q218-bounded-command-word-independent-review.txt
+ SHA256 9f8e5da0ec292f8cedfd90c69b4a493016527d9b98966979af34aa9f1d46561f
+lanes/q-machine/viable-alternative/q218-uniform-selector-correctness.txt
+ SHA256 aaa053775d4a70572b18a69b510d1be14eaee1d2e0ab4344fee73bd6f8753c6f
+lanes/bb196-lean-build/pa196/M6/Source/Enumeration.lean
+ SHA256 ad4c8114db396437df2dce651efe76621b8ed37320abdfd14faf87609f9b41f8
+lanes/bb196-lean-build/pa196/M6/Source/FetchUnpairBinding.lean
+ SHA256 a5b08fd3f7c4f01a6a5b5b37e98411944408c2f370f4db7817b62f97144b3854
+lanes/bb196-lean-build/pa196/M6/Source/FetchUnpairTransport.lean
+ SHA256 a55e3abe86f01fa329145aca084b11c9c0ea2235f9258ddd74582f624434a0f4
+lanes/k-schema/viable-alternative/check_persistent_enumeration_review.py
+ SHA256 4ba02d590ebb75de41f6467b319361c5b939e0db5da1f45fef2ba36d013987e6
+lanes/k-schema/viable-alternative/persistent-enumeration-review-check.json
+ SHA256 588dcea7ffc64f963ef8280cad16e7cb6237715e09ed9ac6f8f1094b90b3b357

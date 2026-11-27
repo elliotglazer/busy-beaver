@@ -1,0 +1,39 @@
+Independent source review of root FiniteBound.lean, 2026-11-12
+SHA256 ae78e827c318687e9fde26b4ae8737afd5f738d01e50ad97b6dc350948c88d21
+Current source hash agrees with finite-bound-check.json. Receipt records exact
+Lean4.35, exit0,63.9197seconds,2GiB cap, no dependency rebuild. The axiom receipt
+lists only propext, Classical.choice, Quot.sound for both declarations.
+
+Verdict: generic helper correct for its exact statement and intended use.
+
+exists_bound covers every x in the whole list xs. No distinctness, nonempty
+list, decidability of R, termination oracle, or prior common bound is assumed.
+The empty list chooses0. For cons, a head with a witness j is combined with
+the tail bound k using k+j; otherwise the unchanged tail bound suffices.
+Duplicated members do not invalidate the result. Classical case analysis on
+witness existence is explicit and appropriate to the authorized classical proof.
+
+exists_least_bound applies Nat.find to the proved exists_bound proposition.
+Nat.find_spec supplies its bound property; Nat.find_min excludes every j<k.
+There is no assumption of leastness or concealed appeal to an existing BB bound.
+
+Exact scope: for each member that has any R witness, SOME R witness is <=k.
+It does not say every witness is <=k. This distinction causes no mismatch with
+upperBoundSentence, whose clauses are literally Halt -> Within(k). For actual
+deterministic halting traces the time is unique anyway, but that additional
+fact is not required by the helper or its intended consumption.
+
+Required downstream consumption:
+1. Instantiate xs=allMachines and R=the actual finite-run halting-at-time relation.
+2. Use mem_allMachines to remove the membership condition for every table.
+3. Consume generic arithmetic trace/run adequacy to obtain the standard-model
+   truth of upperBoundSentence at the least k.
+4. For k=0, valueSentence is the upper bound itself. For k=j+1, leastness excludes
+   bound j, yielding the positive valueSentence conjunction.
+A converse characterization as the least bound additionally uses elementary
+monotonicity of Within/UpperBound; no special machine assumption is needed.
+
+This helper yields a metatheoretic numerical bound and least value. It gives no
+PA proof of that bound, no internal formula comparison, and no unprovability
+endpoint by itself. The pending literal finite-prefix/internal PA bridge remains
+necessary. The source is not a frozen/main endpoint.

@@ -1,0 +1,111 @@
+{
+  "utc": "2026-11-13T07:00:34.678608+00:00",
+  "reviewer": "/root/k214_optimizer",
+  "status": "CHANGES_REQUESTED_ONE_SUBSTANTIVE_REPAIR",
+  "reviewed_note": {
+    "path": "lanes/pra-lean/standard-pra-presentation-bridge.txt",
+    "raw_sha256": "9f4b78cdcceae896114144271191b20d07375d77a623b6824cb2285737df3ece",
+    "normalized_lf_sha256": "f633944762e74d4cac2bc4085e026200757308129777a767c338251db5b02c5a",
+    "hash_explanation": "Raw Windows CRLF and normalized LF differ only by newline encoding; checked explicitly."
+  },
+  "source_pins": {
+    "lanes/pra-machine/first-order-comparison.txt": "eb115eb711067cc8a2f8e898166b02b62a659e425ce45460393823da6fea7187",
+    "lanes/pra-machine/compiler-construction.txt": "94bc6e11301cb84cee5b3ca644079df53c8adc8b01a455f5837a43eae49639c2",
+    "lanes/champion-lean-build/project/Champion/PRA243/Meaning.lean": "4a42a573f519c809de9b7aa8bdb347468ce1ea210786d155b5084101f7ca8fb2"
+  },
+  "all_source_pins_match": true,
+  "scope": "Compare conventional finite proof translations against the exact frozen StandardPRA language, axioms and derivation constructors. No implementation bodies, builds or target edits.",
+  "required_correction": {
+    "id": "PRA-PRES1",
+    "lines": [
+      153,
+      182
+    ],
+    "issue": "The reverse coherent-level-name translation commutes with weakening and instantiation only up to alpha-equivalence when the formula contains quantifiers. The displayed literal identities at166-167 are false.",
+    "counterexample": "Let A:Formula0 be all(equal(var0,var0)). Then named0(A)=forall v0(v0=v0), whereas named1(wk A)=forall v1(v1=v1). Similarly instantiate the same vacuous quantified shape at Formula1: after instantiation named0 uses v0, while direct named1 translation followed by substitution keeps bound v1.",
+    "effect": "Reverse allSpec and allDist do not immediately translate to the literal named axiom instances claimed. They need finite proof transport across these alpha-variants.",
+    "repair": "Add a finite Hilbert derivation of both implications for each capture-free bound-alpha renaming, close this under formula contexts, and use the resulting interderivability at allSpec/allDist. Generalization itself remains literally aligned by Gamma_(n+1)=v_n::Gamma_n. Alternatively change the translation with an explicit proved binder interface. No completeness theorem or new axiom is necessary."
+  },
+  "passed_checks": [
+    {
+      "area": "Function signatures",
+      "evidence": [
+        "compiler-construction.txt:18-39",
+        "Meaning.lean:17-28,102-115"
+      ],
+      "result": "Both use syntactic finite PR descriptions, all zero arities, successor, exact finite projections, positive outer-arity composition, and first-coordinate recursion with step(index,previous,parameters). No extensional identification of descriptions."
+    },
+    {
+      "area": "Frozen derivation renaming",
+      "evidence": [
+        "Meaning.lean:32-45,57-67,130-149",
+        "bridge:38-75"
+      ],
+      "result": "Arbitrary finite maps are admissible by induction: propositional valuation pullback needs no injectivity, allSpec/allDist use lifted-map identities, closed nonlogical axioms remain the same weakening, and gen uses lift(rho). This is a finite syntactic theorem to implement, not an added rule."
+    },
+    {
+      "area": "Forward named GEN",
+      "evidence": [
+        "bridge:79-106,133-143"
+      ],
+      "result": "First-occurrence lookup with prefixed binder contexts handles shadowing. rho_x sends the old free x occurrence to new slot0 and shifts all other names; its lifted versions preserve inner binders. Applying gen yields the desired quantifier in the original context. Plain weakening would fail, and is correctly not used."
+    },
+    {
+      "area": "Forward allSpec and allDist",
+      "evidence": [
+        "bridge:90-111",
+        "Meaning.lean:83-84,132-135"
+      ],
+      "result": "The source free-for side condition gives the correct simultaneous substitution identity; x not free in the allDist antecedent gives the weakening identity. Alpha-freshening of named source syntax, if used, must be implemented as finite proof transport rather than assumed definitional equality."
+    },
+    {
+      "area": "Nonlogical schemas and closure",
+      "evidence": [
+        "first-order-comparison.txt:70-80",
+        "Meaning.lean:117-128",
+        "bridge:120-148"
+      ],
+      "result": "Full quantifier-free induction with arbitrary parameters is retained; zero and successor substitutions match the frozen constructor. Universal order changes can be obtained by actual allSpec/gen, and the final context-n falsity proof can be closed then vacuously specialized with zero. No context-erasure axiom is needed."
+    },
+    {
+      "area": "Equality and empty congruence",
+      "evidence": [
+        "first-order-comparison.txt:66-68",
+        "Meaning.lean:93-96,136-141",
+        "bridge:113-118,171-181"
+      ],
+      "result": "The frozen allEqual premise has true tail and supports zero-arity function congruence. Curried and conjunctive premises are propositionally interderivable. When the named source uses universally closed equality schemes, recovering open instances uses ordinary universal specialization."
+    },
+    {
+      "area": "No completeness or strength change",
+      "evidence": [
+        "bridge:10-16,187-201"
+      ],
+      "result": "The proposed repair stays a pair of finite syntactic proof translations. The distinct Hsym12/FOPRA and Herbrand comparisons are correctly left separate. No consistency premise or new arithmetic schema is introduced."
+    }
+  ],
+  "remaining_work": "Provide the explicit finite alpha-transport source lemma and consumption sites, then implement structural identities and both proof recursors. No Lean proof is certified by this review.",
+  "followup_rereview": {
+    "utc": "2026-11-13T07:01:06.400446+00:00",
+    "note_sha256": "6bbbf7ea5715f1538e52947c7740d3ce753645ebf1232ae3edb69ac5c3fb06e8",
+    "status": "PASS_CONVENTIONAL_SOURCE_BRIDGE_REVIEW",
+    "addressed": "PRA-PRES1",
+    "checked_ranges": [
+      [
+        79,
+        102
+      ],
+      [
+        178,
+        221
+      ]
+    ],
+    "details": [
+      "The fresh-name alpha lemma derives forall x A -> forall y A[y/x] by allSpec, gen and allDist with y not free in the quantified antecedent. Its converse uses capture-free substitution back and x not free in the renamed universal antecedent.",
+      "The required universal distribution is explicitly derived from allSpec and tautologies, then gen and two uses of allDist; both side conditions hold because x is bound in D and U.",
+      "Both alpha directions lift through implication and universal contexts by actual finite Hilbert proofs. Thus no alpha-equivalence quotient or extra rule is silently added.",
+      "The reverse weakening and substitution statements are now alpha-equivalences. allSpec/allDist and closed-axiom translations explicitly consume the proved implications. Coherent names still make reverse gen literal and MP exact."
+    ],
+    "limits": "Conventional finite proof-translation review only. Structural syntactic lemmas and both proof recursors remain to implement. No Lean build, empty-axiom audit or complete PRA consistency result is claimed."
+  }
+}

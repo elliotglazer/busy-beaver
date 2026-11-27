@@ -1,0 +1,53 @@
+Metatheoretic preflight for a proposed direct PRA native-calculus consistency proof
+
+Status: source-independent preliminary assessment, not acceptance of a candidate. Exact native compiler/model/final source is awaited. This note records what the metatheoretic step must supply and an available constructive route. It neither assumes the native calculus consistent nor uses a satisfaction predicate for its arbitrary formulas.
+
+Primary references inspected online
+
+1. Helmut Schwichtenberg, Proof Theory: Some Applications of Cut-Elimination, Handbook of Mathematical Logic (1977), chapter D.2, section2, printed pp871-876; PDF pages10-15 (one-based):
+https://epub.ub.uni-muenchen.de/4274/1/4274.pdf
+Section2 gives explicit syntactic weakening, substitution, inversion and reduction operations, a rank-lowering theorem with exponential proof-height growth, its finite iteration, and Herbrand extraction. These are results for finitary pure first-order logic. The later transfinite/arithmetic material is not being imported. In particular the introduction's remark about codes of infinite derivations is not the resource argument used here.
+
+2. Harvey M. Friedman, Adventures in Goedel Incompleteness, September18,2023, printed p9:
+https://bpb-us-w2.wpmucdn.com/u.osu.edu/dist/1/1952/files/2023/09/IncompChinese091823.pdf
+The discussion of RNI(PRA) explicitly uses availability of Herbrand's theorem in PRA and iteration of the fixed primitive-recursive functions occurring in a fixed universal arithmetic sentence. This supports the metatheoretic boundary, but does not replace the candidate's proof-system adaptation or model laws.
+
+3. Jeremy Avigad, Algebraic proofs of cut elimination (2001), section1:
+https://www.andrew.cmu.edu/user/avigad/Papers/cutelim.pdf
+The author distinguishes the semantic soundness/completeness route from a constructive transformation: the former alone gives no algorithmic translation. That distinction applies here. I will not accept a bare appeal to an external model and ordinary semantic soundness as a PRA proof.
+
+Independent resource analysis to apply to the candidate
+
+Fix a finite first-order signature L and a finite list U of universal closures of quantifier-free matrices. Assume each L-function has a specified total PR implementation on codes (with default behavior for malformed inputs), its closure in the represented domain is provable in PRA, and the matrices of U evaluate true on valid coded tuples by proofs in PRA. Constants must supply a valid ground element. Predicate and equality interpretations must be decidable PR functions with any needed equality laws proved. These are model obligations, not conclusions of cut elimination.
+
+Compile a hypothetical U-proof of False into a pure sequent proof with the universal axioms as left assumptions; do not eliminate nonlogical axioms as if they were logical identity leaves. Unfold proof sharing into a finite tree or explicitly account for a DAG algorithm. Renaming/eigenvariable operations must be effective and capture avoiding. The end sequent and all rule-side conditions have PR characteristic functions.
+
+One appropriate choice is a one-sided negation-normal-form calculus with explicit sets or lists of formulas, atomic identity, conjunction, disjunction, universal and existential rules, and cut. Logical rank ignores the sizes of terms. Quantifier substitution preserves that rank. The finite rank-lowering construction then needs only bounded-height proof traversals plus already PR weakening, renaming, substitution and inversion. Principal quantifier cuts substitute the recorded witness term into the eigenvariable branch, with fresh names chosen first. Contractions must be handled by the chosen reduction theorem, not silently omitted.
+
+There are two ways to justify the resource conclusion precisely. Either cite a fully specified PR rank-lowering operator together with its PRA-verifiable syntactic preservation theorem, or provide its bounded recursive evaluator. A terminating well-founded description by itself is insufficient. In a bounded evaluator, recursion fuel is a natural-number upper bound on proof heights; every reduction subcall lowers that fuel and has fixed finite branching. Auxiliary traversals have a bound from their explicit finite input trees. A fixed branching-depth bound yields a PR bound on call count. A PR state-step majorant then bounds codes and term-label growth as well. Height bounds alone do not bound the numerical labels or sizes of substituted terms, so this code-size part cannot be skipped if bounded search is used.
+
+More explicitly, once the local transition Step and its finitely many nonrecursive/previously-defined helper operations are PR, a majorant
+ M(0,b)=b,
+ M(k+1,b)=M(k,b)+1+max_{u<=M(k,b)} Step(u)
+bounds k local steps when all immutable data is included in the state. Here Step must not call the transformation or its majorant circularly. Branching traversal can be implemented by an explicit stack and bounded fuel. The usual one-rank-lowering procedure is a single PR operation independent of the rank parameter. Iterating THAT operation the initial cut rank many times is ordinary primitive recursion. An input-dependent stack of exponentials is PR; it is not a fixed elementary bound, and no bound in the weaker theory T is asserted.
+
+PRA correctness is proved by finite-table invariants: valid source derivation, preserved end sequent, literal substitutions, fresh eigenvariables and reduced rank. Bounded universal tests on stored nodes are PR predicates and are eligible for quantifier-free induction. This is a statement about finite proof codes, not a semantic truth predicate over quantified formulas. Strong normalization of every arbitrary reduction strategy is not needed; the selected bounded procedure suffices.
+
+After pure cut elimination, the universal left axioms admit extraction of finitely many ground matrix instances and a propositional derivation of contradiction from those instances. Residual free parameters can be replaced uniformly by the fixed constant, with ordinary substitution correctness. The extracted formulas must preserve which matrix and which tuple of terms each occurrence instantiates. Merely asserting there exists some finite inconsistent subset would omit the uniform PR transformation needed here.
+
+Ground evaluation for the FIXED signature is PR for a simple reason that does not require a universal evaluator of all PR programs. Use a standard term code whose immediate subterm codes are smaller. Primitive recursion builds a table indexed through that code; each entry calls one of the fixed finitely many PR model operations on earlier values. Boolean formula evaluation is another finite table recursion using the fixed decidable predicates. Equivalently, an explicit syntax postorder stack has bounded node count. No unbounded minimization is used. This evaluator is uniform in ground terms over the fixed signature, not in arbitrary codes for PR function definitions; the latter uniform evaluator cannot in general be PR.
+
+Induction on the term table proves validity of every evaluated ground term. The candidate's finite model-law proofs then verify every extracted ground axiom instance. A Boolean assignment to the finitely many ground atoms suffices for propositional soundness; it may be read directly from the PR evaluator. Quantifier-free induction over the propositional derivation rules says true premises cannot end in False. This avoids full first-order satisfaction, arithmetical soundness and any unbounded search for witnesses.
+
+Possible concrete failure modes to check in the final candidate
+
+- Using cut elimination for an arithmetic induction theory rather than pure logic with fixed universal assumptions.
+- Saying the cut-free proof exists by semantic completeness, with no chosen PR constructor and PRA correctness.
+- Substituting a height bound for a full computation/term-code bound when using bounded search.
+- Uncontrolled contraction or eigenvariable capture in rank reduction.
+- Treating arbitrary recursively axiomatized theories or an unbounded PR-function signature as the fixed finite situation.
+- Model operations that only terminate externally, or closure/matrix laws not proved in PRA.
+- Full satisfaction substituted for ground Boolean evaluation.
+- Claiming native Con218 without the separately reviewed native-number/FOL proof compiler and exact alias/rule checks.
+
+No candidate source has been accepted by this preflight. No native packets, expanded proofs, Lean targets or builds were produced.

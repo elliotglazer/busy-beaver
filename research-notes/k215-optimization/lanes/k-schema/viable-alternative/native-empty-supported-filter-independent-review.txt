@@ -1,0 +1,126 @@
+Independent supported empty-filter witness review
+UTC: 2026-11-13T09:27:54.837622+00:00
+Verdict: PASS for the exact guarded native theorem, including arbitrary G.
+No Gamma11, P0/P, U, cardinal-D, J or arithmetic-zero closure is inferred.
+
+Inputs
+ native-empty-supported-filter-certificate.json
+ 52cdd41dd8fd8322e5424f6b2484f3996aef5ba18b08b857c3d3ffac555797b9
+ native-empty-supported-filter-proof.txt
+ cf12b915d567d3c1bf71866455b529f4fc6514a46e7a33c8b0ac2b95c0ee5d35
+ accepted109 parent
+ abbc0db5586b933b23d1b152f59800dec8d35baa8a1c7ba9749fcd3c16c0af1b
+
+1. Imported suppliers and complete replay
+
+The full109 parent is preserved, including its old term entries. I separately
+reconstructed the imported term mappings and every copied row. They add the
+three D-nonempty templates from8bebd7a3..., conditional existential mapping
+fromb027bd98..., and the single Well proof frome19d053c... with literal4
+replaced by14. The latter becomes exactly Well(row3,support14); all CALL
+arguments, guards, primitive inputs and GEN labels undergo the same mapping.
+No other template is replaced under an existing name.
+
+All116 templates and16,170 term entries pass the independent native reader.
+It retains the accepted Q218 GATE and strict R00 erasure rules. The only
+aliases are the three inherited IRR aliases. Every CALL has its actual
+parameters and guards checked; every MP/GEN refers to earlier closed rows.
+The three source import pins and their added names are recorded in the
+independent receipt. No expanded primitive tree was generated.
+
+2. Exact formulas
+
+D(x)=Q2(R(1,2)->R(x,2)). Pair, App and NoApp use the already accepted
+D-relative expansion, with member labels6/7, Pair variable5, Pair witnesses
+8/9, member probe10 and two-sided neighborhood probe100. Independently rebuilt
+Pair/App/NoApp roots equal the parent definition entries.
+
+The bound relation has row11. The new witness has row3 and support14.
+For the one numeric formula parameter G define
+ Filter(G)=All_D6 All_D7 Iff(App(3,6,7),And(App(11,6,7),G)).
+The first root is exactly
+ NoApp(11)->NoApp(3)->Filter(G).
+The second is exactly
+ NoApp(11)->Ex_3 And(D(3),
+   Ex_14 And(D(14),And(Well(3,14),Filter(G)))).
+All definitions, coordinate labels and conjunction associations match the
+certificate's tables. There is no hidden support condition on App11 and
+no omitted Well condition on the constructed witness.
+
+3. Arbitrary G and precise capture boundary
+
+The parameter list of each root is exactly the single VAR(emptyFilter,G).
+No guard mentions G or assumes a formula grammar for it. The local proof
+uses only the two emptiness antecedents: Neg(App3) proves the forward
+implication by explosion, and Neg(App11) proves the reverse by projecting
+App11 from its conjunction with G. Thus no property of G is required.
+Closed D-guarded lifting at7 and6 produces the pointwise filter statement.
+
+The fixed quantifiers can bind free occurrences within the supplied G.
+This is intentional in the exact native theorem and is not an illicit
+substitution step. In the first root the free-label contribution from G is
+FV(G) minus{6,7}. In the existential root it is FV(G) minus{3,14,6,7}.
+Its other free labels are1,11. The independent capture traversal checks this
+behavior at14 representative labels, including the domain binder2 and Pair
+labels5/8/9/10/100, which do not bind G in this formula.
+
+The lack of a G-freshness assumption is sound because G is absent from every
+antecedent whose vacuity is used below. For later Gamma instantiation, however,
+one must prove that this exact captured formula is the intended translated
+Gamma clause. In particular witness3/support14 must not accidentally capture
+Gamma parameters, and6/7 must capture precisely the intended member variables.
+This review does not replace that source-binding proof.
+
+4. Actual witness consumption and paid vacuity
+
+The main root contains the exact CALLs
+ asDomainNonempty(1,14,2), yielding Ex_14 D(14), and
+ asDomainEmptyAxiom(1,3,5,2), yielding Ex_3 And(D(3),Empty(3)).
+I checked both tuples and their full output expressions. Neither is an
+assumed filter witness or a conclusion-shaped existence hypothesis.
+
+Let S=And(D(3),Empty(3)) and H=And(NoApp(11),S).
+Under H and D(14), the copied Well theorem yields Well(3,14), the accepted
+empty-row theorem yields NoApp(3), and the first new root yields Filter(G).
+The proof packages them as And(D(14),And(Well,Filter)).
+
+The first conditional existential map uses label14 and the actual closed
+H->Q14 H vacuity proof. It consumes Ex_14 D(14), obtaining the support
+witness under H. The second map uses label3 and the actual closed
+NoApp(11)->Q3 NoApp(11) proof. It consumes the proved Ex_3 S and constructs
+the final row witness under NoApp(11). The code contains those exact map
+arguments and both closed vacuity formulas as proof rows.
+
+Every GEN is on a closed derivation. The two new schemas contain243 GEN rows,
+mostly from the fully expanded fixed vacuity constructions. No GEN is applied
+to an open H, S or NoApp assumption. G occurs in the mapped consequents, where
+conditional existential mapping permits arbitrary dependence on its binder.
+
+5. Guards and negative controls
+
+The first root has no guards. The second has32 numerical disequalities,
+all between distinct literal labels. They are exactly the union of
+ {3,x} for x in{1,2,5,6,7,8,9,10,11,100},
+ {14,x} for x in{1,2,3,5,6,7,8,9,10,11,100},
+ and {1,2},{1,5},{2,5},{0,5},{7,5},{7,1},{7,2},{7,6},
+ {6,5},{6,1},{6,2}.
+This pays the two large vacuity formulas and the actual D/AS suppliers.
+All32 individual guard deletions are rejected by native replay.
+Nine further mutations fail: dropping bound emptiness, changing either
+existence supplier's target, removing the source proof, changing a mapping
+binder, changing G or Well in the definition table, HYP, and wrong GEN.
+
+The new compact row counts are451 and1,618. Their mathematical tree counts
+are3,923,125 and2,561,406,605, with proof depths89 and216. These are integer
+counts, not generated trees or bounds for a future merged library. Earlier
+small-library constants must not be silently reused.
+
+Accepted here is the actual existential supported filter for an arbitrary
+native G under NoApp(11). The theorem does not yet identify or quantify the
+frozen Gamma11 parameters, assemble P0, prove downward P, or pass through
+U/cardinal-D/J. It is not a kernel theorem or a full-Q compilation result.
+
+Independent checker: review_native_empty_supported_filter.py
+ SHA256 f057eab485cd0da39e74f2bf8f3cce581e4f42a1381f2d95961056c95689cc7e
+Independent receipt: native-empty-supported-filter-independent-check.json
+ SHA256 70e3fcba5801012ed4ee62fb7d2855124b87935c9f5e3711fe671abc973b88b5

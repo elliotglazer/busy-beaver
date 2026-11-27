@@ -1,0 +1,241 @@
+K214 source boundary halting iff native finite refutation
+
+Status: COMPLETE CONVENTIONAL SOURCE PROOF, pending independent review.
+Not a Lean theorem and not a statement about blank literal-machine execution.
+All mathematical input proofs listed in section1 have passed independent
+source review. No consistency assumption or final-bridge premise is added.
+
+0. Exact theorem and the chosen initial boundary
+
+Let S be the exact accepted4363-site K214 source array at SHA256
+cb95a219e1f4fd9fbd620fd1667312ef31975c24457adf23a01c45fa86aee8bb.
+Let nativeC(a) mean that a has a finite proof tree in the EXACT native raw
+calculus of native-canonical-calculus-adapter.txt and the root command proof:
+native H1-H6 (with H5(D,H)=Ex(H,E(H,D))), restricted rho8 with u<=a,
+guarded gateCode, MP, and closed GEN. Zero is derivable, not an extra axiom.
+Let zeroStore=(0,0,0,0), and define the physical source boundary
+ B(n,l,(t,w,d,h)) := control25, registers[n,t,w,0,d,h,0,0,l].
+In particular B(2,0,zeroStore) has R0=2 and every other register zero.
+
+Define HaltStep(b) := exists T,r, Steps S T b (halted,r), and
+HaltCycle(b) := exists T,r, CycleSteps S T b (halted,r).
+The unconditional source-level conclusions are
+ HaltStep(B(2,0,zeroStore)) iff nativeC(1),                         [STEP-IFF]
+ HaltCycle(B(2,0,zeroStore)) iff nativeC(1).                       [CYCLE-IFF]
+Negating both sides of either equivalence gives the corresponding
+nonhalting/native-consistency equivalence. No assertion here identifies
+native consistency with Con(ZFC), or identifies this boundary with the
+blank configuration of the frozen214-state machine.
+
+1. Exact accepted source inputs, with status kept separate from Lean status
+
+The consumed conventional arguments are:
+A. AX producer ax-producer-source-proof.txt, SHA35d91511..., independently
+   PASS in efa-lean/k214-ax-producer-review.json SHA5b0cf643....
+B. Dispatcher/Shift/AX return ax-dispatch-loop-source-proof.txt, corrected
+   SHAb31ef342..., independently PASS in efa-lean/k214-ax-dispatch-loop-review.json
+   SHA9184194d.... Its exact source semantics distinguish actual jump0 from exit.
+C. MP refinement mp-source-refinement.txt, SHAde920933..., independently PASS
+   in review/k214-mp-source-independent-review.txt SHA18088542....
+D. Root command/compiler proof review/k214-command-compiler-source-proof.txt,
+   SHAaf05a5fd455c99f93094c3382d8dfb2890c235d068770ff74ddc3ab6c45d35d5,
+   independently PASS in efa-lean/k214-command-compiler-review.json SHAddac1004....
+
+D was pending independent review when this assembly was assigned; root then
+reported its PASS and the MP PASS. Both are now accepted SOURCE arguments.
+They remain uncompiled as assembled K214 Lean theorems. Their being cited
+here is consumption of their actual proofs, not a new assumption that the
+final result holds. The adjacent manifest records full hashes and use ranges.
+
+We use two conclusions of D, with its exact K command interpreter:
+ SOUND: runK(cs,zeroStore)=none implies nativeC(1).
+ UNIVERSAL: for every native finite proof p of1, its explicit nonempty word
+   HaltWord(p)=AX(0,0,0)::(compile(p)++[Shift]) satisfies
+   runK(HaltWord(p),s)=none for EVERY incoming store s.
+The compiler allows arbitrary input top/stack with zero caches after its
+initial AX. No reset of a previous candidate's top or stack is presumed.
+
+2. Pure parser definitions and explicit command-type conversion
+
+The pure M6.Source.Enumeration parser has its own Command type, whereas
+PA196.Commands.Command is the type of the reused command-word syntax.
+Use the explicit constructorwise map iota from the former to the latter:
+ shift->shift, mp(x)->mp(x), ax(c,x,y)->ax(c,x,y).
+Its inverse epsilon has the same constructor clauses. The two identities
+follow by cases on one command; mapping either composite over a list is
+therefore the identity. KStep uses this latter type, its exact arithmetic
+Shift/MP clauses, and the changed native AX output. There is no use of the
+old PA AX clause inside KStep.
+
+For raw u, let parseK(u) have command iota(Enumeration.parse(u).command)
+and the unchanged next pointer Enumeration.parse(u).next. Explicitly,
+if decode(u)=(q,v), the three cases are
+ q=0:       (Shift,v);
+ q=1:       (MP(fst(decode v)),snd(decode v));
+ q=c+2:     put (y,z)=decode(v), (x,L)=decode(z); return(AX(c,x,y),L).
+Thus the native AX stream order is selector(c+2), y, x, tail.
+
+Put residualK(l)=map iota (Enumeration.residual(l)),
+wordK(n)=map iota (Enumeration.word(n)), and
+encodeWordK(cs,L)=Enumeration.encodeWord(map epsilon cs,L).
+The pure checked parser/coding identities, transported through the explicit
+maps, are
+ residualK(0)=[],
+ residualK(k+1)=parseK(k).command::residualK(parseK(k).next),
+ wordK(n)=parseK(n).command::residualK(parseK(n).next),
+ parseK(u).next<=u,                                              [DECREASE]
+ wordK(encodeWordK(cs,0)-1)=cs for nonempty cs.                    [ENCODE]
+ENCODE uses residual(0)=[] and the constructorwise inverse maps; it does not
+silently identify two distinct Lean inductive types. The pure source is
+Enumeration.lean:36-103. No weight or padding theorem is consumed.
+
+3. Exact one-command source refinement for all raw fields
+
+Let seed(n,l)=if l=0 then n else l-1,
+nextN(n,l)=if l=0 then n+1 else n, and p=parseK(seed(n,l)).
+The independently reviewed source proofs A-C yield for every n,l,s:
+ NORMAL: if KStep(p.command,s)=some out, there exists d>0 with
+   Steps S d B(n,l,s) B(nextN(n,l),p.next,out).
+ HALT: if KStep(p.command,s)=none, HaltStep(B(n,l,s)).
+All raw fields are admitted; pair_decode supplies the necessary operand
+splittings. Normal returns preserve exactly A=X=Y=0. Only Shift yields
+none, and its literal source guard reaches an explicit halted control.
+
+The same NORMAL/HALT assertions hold with CycleSteps/HaltCycle. For NORMAL
+apply the already proved generic nonexit_to_cycle to its endpoint .at25;
+for HALT apply it to endpoint .halted (or halt_to_cycle). These are legitimate
+source-semantic transports with matching termination conventions. They do
+not infer that every arbitrary source path avoids root exit.
+
+We can therefore prove the following finite arguments twice, using g=step S
+or g=cycleStep S. Both g are deterministic total functions on configurations,
+both fix every (halted,r), and a boundary has control .at25, not .halted.
+Let g^T denote iteration T times. Steps and CycleSteps imply the respective
+iteration equation by induction on their constructors. Iteration obeys
+ g^(a+b)(z)=g^b(g^a(z)) and g^v(halted,r)=(halted,r).
+These are finite induction identities, requiring neither choice over runs
+nor an assumed global source invariant.
+
+4. Reverse extraction from a finite terminal trace
+
+For either g, prove by strong induction on T:
+ If g^T(B(n,l,s))=(halted,r), there exists a finite command list cs with
+ runK(cs,s)=none. In fact cs may be chosen with length<=T.
+This statement retains n,l,s,r as arbitrary parameters at each induction.
+
+T=0 is impossible because the initial boundary's control is .at25.
+For T>0, compute p=parseK(seed(n,l)) and inspect the total Option value
+KStep(p.command,s).
+
+If it is none, choose cs=[p.command]. Its run is none by definition, and
+1<=T. No iteration beyond this command is needed.
+
+If it is some out, NORMAL provides d>0 and the exact next boundary b' with
+ g^d(B(n,l,s))=b'. Necessarily d<T. Indeed, if T<=d, write d=T+v. Then
+ g^d(B(n,l,s))=g^v(halted,r)=(halted,r),
+contradicting b'.control=.at25. This also excludes d=T.
+Writing T=d+R now gives
+ g^R(b')=(halted,r), with R<T because d>0.
+Apply the induction hypothesis at the new counter, pointer and COMPLETE
+store out, obtaining cs' with runK(cs',out)=none and length(cs')<=R.
+Choose cs=p.command::cs'. The Option-fold equation gives runK(cs,s)=none,
+and length(cs)<=1+R<=d+R=T.
+
+This establishes finite extraction from an arbitrary terminal trace. It
+uses no claim that a supplied long macro witness is confined to an unknown
+source region: determinism and the absorbing halted state force every
+successful macro endpoint to occur before the given halt. The source
+macro proofs already supply exact endpoints and strictly positive durations.
+It is impossible for infinitely many normal commands to fit inside T steps
+because the induction measure strictly decreases.
+
+At B(2,0,zeroStore), extraction plus SOUND gives nativeC(1). This proves
+both reverse implications of STEP-IFF and CYCLE-IFF without assuming any
+consistency or nonhalting theorem.
+
+Termination-convention note: ChampionLean.FiniteHaltingReflection.halts_reflects
+is a checked helper for the PARTIAL M6.Zip TM run, whose extra post-halt
+step returns none. It is NOT applied directly here. Source step/cycleStep
+instead absorb .halted. The explicit argument above is the required
+source-specific adaptation; its contradiction is equality of controls,
+not a partial-run some/none contradiction.
+
+5. Finite execution of a residual pointer
+
+For either g and all n,l,s, prove by strong induction on l:
+ RESIDUAL-NORMAL: if runK(residualK(l),s)=some out, a finite source trace
+   carries B(n,l,s) to B(n,0,out), with counter n unchanged;
+ RESIDUAL-HALT: if runK(residualK(l),s)=none, the source halts from B(n,l,s).
+The normal trace may have length0 when l=0. This is not a violation of the
+positive one-command requirement: no command is executed in that case.
+
+For l=0, residualK=[] and its run is some s; use the zero-step trace.
+For l=k+1, the positive fetch has seed k and nextN n. Let p=parseK(k).
+If the first KStep is none, HALT supplies a finite halt. Otherwise it is
+some mid, and NORMAL supplies a positive finite trace to B(n,p.next,mid).
+By DECREASE, p.next<=k<l, so the induction hypothesis applies to that
+residual pointer. The Option-fold equation identifies its final result
+with the given run of residualK(l). Append its normal trace or halting trace
+to the first-command trace. This proves both statements for all l.
+
+This argument is strictly about finite pointer descent. It does not
+identify a command count with primitive running time: each executed command
+has its own finite positive primitive duration, possibly extremely large.
+It needs no decreasing execution weight, guessed padding, or reset state.
+
+6. One fresh candidate and finite coverage from counter2
+
+At B(n,0,s), the first fetch has seed n and nextN n+1. Execute its parsed
+command using NORMAL/HALT, then apply section5 to its residual pointer.
+The exact definition of wordK gives:
+ CANDIDATE-NORMAL: runK(wordK(n),s)=some out implies a finite positive
+   trace B(n,0,s) -> B(n+1,0,out);
+ CANDIDATE-HALT: runK(wordK(n),s)=none implies a finite source halt there.
+The candidate word is nonempty, so a normal candidate executes at least
+one positive-duration command even if its residual pointer is0.
+
+Now fix any N>=2 such that for EVERY s, runK(wordK(N),s)=none. Prove
+by induction on N-k, for all k<=N and all s, that the source halts from
+B(k,0,s). At k=N use CANDIDATE-HALT and the universal property. At k<N,
+compute the finite Option value runK(wordK(k),s). If it is none, use
+CANDIDATE-HALT. If it is some out, CANDIDATE-NORMAL gives a finite positive
+trace to B(k+1,0,out); apply the induction hypothesis since
+ N-(k+1)<N-k,
+and append that finite halting trace. The quantifier over ALL stores is
+retained in this induction. The earlier candidate's actual resulting store
+out is consumed, not replaced by zeroStore. Taking k=2 proves coverage.
+
+No infinite search sequence or global choice function was constructed.
+Only finitely many candidate/command witnesses, each supplied by an existing
+finite proof, are eliminated along these ordinary natural-number inductions.
+
+7. A native refutation supplies a universally halting enumerated candidate
+
+Given nativeC(1), take its finite native proof p and let w=HaltWord(p) from D.
+It is nonempty, begins AX(0,0,0), and runK(w,s)=none for every store s.
+Set N=encodeWordK(w,0)-1. ENCODE gives wordK(N)=w exactly.
+Writing w=AX(0,0,0)::rest, the encoding definition gives
+ N=pair(2,pair(0,pair(0,encodeWordK(rest,0)))).
+Thus N>=2 by pair_bounds on its first component. In fact N>=3 because
+pair(2,v)=triangle(2+v)+v>=triangle(2)=3. The weaker N>=2 already suffices
+for the exact startup counter used in this theorem.
+
+Section6 now yields finite halting from B(2,0,zeroStore), for either ordinary
+or cyclic source semantics. This proves both forward implications and
+completes the unconditional source/native-refutation equivalences.
+
+8. What is and is not closed
+
+This combines the actual changed-AX primitive proof, exact dispatcher and
+Shift semantics, exact MP primitive proof, finite terminal reflection,
+finite residual/candidate enumeration, and the independently reviewed native
+command compiler/soundness proof. There are no extra consistency assumptions
+in the resulting SOURCE theorem. The native proof system is not swapped for
+PA196's stronger or differently axiomatized proof system at any point.
+
+Still separate: deriving B(2,0,zeroStore) from the actual blank literal
+machine/startup, complete literal-machine/source simulation and its reverse
+finite reflection, native/canonical logical calibration and the K/ZFC
+consistency comparison, and all Lean implementations/audits of these newly
+assembled source arguments. No frozen statement or table is modified, no
+new Lean module is authored, and no checked kernel endpoint is claimed.

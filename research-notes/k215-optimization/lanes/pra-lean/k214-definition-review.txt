@@ -1,0 +1,47 @@
+Independent K214 endpoint-source review
+2026-11-13 UTC -- reviewer /root/pra_optimizer
+
+Verdict: PASS as a preapproval source and statement review. This is not a proof
+closure claim or an independent Lean kernel build.
+
+Checked all five original file hashes and all seventeen pinned excerpt hashes.
+Every excerpt appears literally, once, in _ZFCMeaningProbe.lean. Removing those
+excerpts leaves only the documented comments, module/visibility wrappers,
+namespace/open commands and three axiom-inspection commands. Original scopes
+were inspected: the combined namespace spelling preserves the original names;
+no captured variable, typeclass parameter or relevant local notation was lost.
+
+The proof calculus is finite classical natural deduction with the expected
+quantifier freshness conditions enforced by de Bruijn context/goal shifting.
+BProv adds a finite list of actual background axioms. ZFax_s contains the usual
+ZF axioms, full Separation and functional partial Replacement, universally
+closed. The parameter renamings were checked by tracking bound variables.
+ZFCax_s adds the pinned Zermelo selector version of Choice. This is standard ZFC
+strength; equivalence to choice functions is not separately proved here.
+
+Independently parsed all 428 dense transition rows and matched the accepted
+machine.tm. The machine starts at 0 on the blank binary tape, has 214 working
+states, and all transitions target 0..214. Its array lookup returns none at
+214 or higher, so 214 is its only reachable absent-row state. Direction true
+means right in both the table and the exact M6.Zip runtime definitions.
+
+EndpointReview.txt contains the full literal meaning module, full dense module,
+and unchanged M6.Zip runtime definition slice. Both endpoint types and negation
+polarities match _EndpointTypeProbe.lean; neither has a premise. These are
+external halting/refutability statements, not an internal PA theorem.
+
+Reviewed meaning SHA256:
+57b2c7e0ac5fdb61182b5951434228f6aef25ab3a8ab2cc6284c28e805cdfefb
+Reviewed EndpointReview.txt SHA256:
+b0464b374b069e4cd9d236632c3ecfa66bd72c6354b49e829022105902afce14
+
+Machine-readable evidence: k214-definition-review.json
+Reproducible source checks: audit_k214_definitions.py
+Remaining gates: full endpoint Lean elaboration and axiom audit; user approval;
+then the actual runtime and K--ZFC proofs. No theorem was sealed by this review.
+
+Follow-up: the three unnamed dense-table sanity proofs changed from by decide
+to by decide +kernel, and CRLF was normalized to LF. Reversing exactly these
+changes restores the original source hash. All definition and table bytes
+are unchanged modulo line endings. The complete source audit was rerun and
+passed; the earlier report is preserved as *-before-sanity-kernel.*.

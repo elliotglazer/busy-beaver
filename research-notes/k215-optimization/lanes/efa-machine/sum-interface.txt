@@ -1,0 +1,90 @@
+Bounded SUM quotient interfaces, frozen20
+=======================================
+
+E(u,v)=N((u proper-minus v)+(v proper-minus u)).
+SUM(f,h)(n,x)=f(x)+sum_{i<n}h(i,x).
+All equations below describe entire unary function terms. A proof-constructor
+premise means an existing AX/MP proof line with exactly that equation. The
+constructors do not add pointwise assumptions, equality reflection, or axioms.
+
+1. Shared-bound context
+
+Sums.pointwise(f,g,h,k,initial_proof,summand_proof) consumes
+  E(f,g)=1,
+  E(h,k)=1,
+and returns
+  E(SUM(f,h),SUM(g,k))=1.
+
+This invokes Sums.boolean_induction, a derived proof transformer consuming
+p(0,x)=1 and Imp(p,p next)=1 for p=N(raw). It imports the already checked
+internal bounded-induction proof, proves its finite history is zero using
+literal SUM congruence, and simplifies the resulting condition. Composition
+inside specialized SUM arguments is normalized by proved congruence, not by
+silently changing syntax.
+
+Checked nonliteral consumer:
+  h(i,x)=i proper-minus S(x),
+  k(i,x)=pred(i proper-minus x),
+  E(SUM(0,h),SUM(0,k))=1.
+Its premise comes from the existing ordinary-recursion zero-difference
+certificate. This does not assume the literal function equation h=k.
+
+2. Guarded parameter or summand context
+
+For e=N(condition_raw), BoundSums.guarded_context consumes
+  e-E(f,g)=0,
+  (e composed with R)-E(h,k)=0,
+and returns
+  (e composed with R)-E(SUM(f,h),SUM(g,k))=0.
+
+Here e is a predicate of the parameter x, and R extracts x from (n,x).
+The proof takes F=e(x)-E(the two partial sums), derives
+  F(n+1,x)+gap(n,x)=F(n,x),
+and uses the already proved decreasing-zero rule with F(0,x)=0.
+The Boolean conversion to that nonnegative gap equation is itself derived
+by four-variable finite cases and expanded into frozen AX/MP.
+
+Checked consumer: under E(a,b), the sums of i+a and i+b at the same bound
+are E-related. The exact endpoint uses the environment (n,(a,b)) and the
+two summand function terms ADD(L,L composed with R) and ADD(L,R composed
+with R). Their guard consumes common-addend invariance and commutativity.
+
+3. Bound-variable compatibility
+
+BoundSums.bound_guard(f,h,index_guard) consumes the closed proof
+  E(a,b)-E(h(a,x),h(b,x))=0,
+and returns
+  E(a,b)-E(SUM(f,h)(a,x),SUM(f,h)(b,x))=0.
+
+The initial function f is shared and unrestricted. The summand's index guard
+is required and checked. It is not replaced by an unproved global statement
+that all function terms respect E.
+
+The proof derives a weak diagonal rule with an arbitrary retained parameter:
+  F(0,b,x)=0; F(a,0,x)=0;
+  F(Sa,Sb,x)+gap(a,b,x)=F(a,b,x)
+  imply F(a,b,x)=0.
+Coordinate row sums turn this into the checked one-coordinate decreasing-zero
+rule. Every reindexing and SUM linearity step has an AX/MP derivation.
+
+Checked consumer: f=0 and h(i,x)=i+x. Thus the sum of i+x respects E-related
+bounds. Together with consumer2 this covers both argument positions of this
+representative SUM context.
+
+Verification scope
+
+The constructors generate ordinary frozen20 AX/MP lines. They are reusable
+proof-producing algorithms, not a separately kernel-formalized metatheorem
+about the Python code. Each generated instance can be checked independently.
+The stored representative certificates are checked without importing the
+generator or assuming any helper lemma as an axiom, with two negative controls.
+
+  python sum_sum_quotient.py
+  python verify_sum_fragments.py --quotient-sum-context
+  python sum_bound_quotient.py
+  python verify_sum_fragments.py --quotient-sum-bound
+
+This interface pass does not establish the bounded-quantifier/witness
+translation, the binary-power reconstruction, or the final classical
+first-order reverse consistency comparison. EXP remains the frozen unary
+primitive 2^x; no claim about a new binary primitive was introduced.

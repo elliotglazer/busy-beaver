@@ -1,0 +1,39 @@
+Original closed-source indices through actual extraction and grounding
+
+Dependency-ready source obligation: next-pra-provenance-slice.txt, first block.
+The final provenance statement must name ORIGINAL universal axioms, not
+only the list of rewritten source formulas returned by typed substitution.
+This module retains the exact original occurrence list in its output type.
+
+Pinned Foundation FirstOrder/Syntax/Classical/Rew.lean:412-418 proves a
+formula fixed by a rewrite when every bound variable and every occurring
+free variable is fixed. Our source formulas have zero bound slots, so the
+first condition is eliminated by Fin.elim0. Their pinned freeVariables
+Finset is empty, so the second is eliminated by nonmembership. A local
+rfl-proved identification of Rewriting.app with Semiformula.rewAux makes
+the exact syntactic equality explicit; there is no alpha-equivalence or
+semantic-equivalence replacement.
+
+Expansion.groundClosed applies the previously checked typed substitution,
+then its unchanged cast transports the result back to the SAME formula A.
+cast_reading and ground_cast preserve reading semantics and all stored
+witness groundness. No witness is recreated or selected. Context grounding
+performs this operation at each occurrence, in the original order, returning
+ContextExpansion L xs itself rather than a new or filtered index list.
+The two recursive membership proofs use List.mem_cons directly; repeated
+formulas remain separate occurrences with their own stored witnesses.
+
+The final groundExtractedOriginal consumes the ACTUAL output of extract.
+Traversal.coe_toList and Multiset.mem_coe transfer closedness of its exact
+input sequent to the actual output traversal list. It returns the concrete
+ContextExpansion at that identical original list, plus proofs of Ground
+and valid. Its only extra local condition is syntactic closedness of those
+source formulas; for the intended negated universal axioms this must be
+proved from their source grammar, not retained as a final endpoint premise.
+
+Next: extract each finite existential witness branch at the original axiom
+occurrence, iterate through the finite prefix, and prove the matrix is the
+original matrix under the assembled simultaneous substitution tuple. None
+of that tuple/provenance content is replaced by an assumption here. Standard
+PRA interpretation, Hilbert-to-LK translation and machine bridges remain
+separate obligations; the frozen meanings and targets are untouched.

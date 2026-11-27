@@ -1,0 +1,150 @@
+Independent review of the first actual empty supported-relation object
+UTC: 2026-11-13T09:19:32.219854+00:00
+Verdict: PASS for the exact finite native statements and expanded definitions.
+This is an initial supported-relation result, not the arithmetic zero graph.
+
+1. Immutable inputs
+
+Certificate native-empty-supported-row-certificate.json
+ abbc0db5586b933b23d1b152f59800dec8d35baa8a1c7ba9749fcd3c16c0af1b
+Proof note native-empty-supported-row-proof.txt
+ ca39071e0c3b09c809e359603a45ce1d0543100ed08a547831751154886ce0d2
+Accepted105 AS-empty parent
+ 32de16c03f1fd67c9542166c1edefae5bea3f47b51a65f6dbfd33751b2505612
+Merged empty-implies-Well component
+ e19d053cbe3fbdd49ef85000a8e6992bc0b5d5968e075240a24ad5c6b8badee8
+Source supported-relations.txt
+ cbf348431188c84554d5f0173ca67d45a7a75dc19e11e9bd219273c6609064f6
+
+The accepted105 template prefix and its original term entries are identical.
+I independently reconstructed the Well branch's term mapping, interfaces and
+all imported proof rows. It contributes exactly one new schema. Three more
+schemas give the NoApp implication, existential object and quantified result.
+The complete109-schema library passes the independent native reader with
+only the already reviewed closed R00 normalization/zero-row erasure overlay.
+All native guards, earlier references, CALL instances, MP and GEN are checked.
+No source proof, generator or existing certificate was altered.
+
+2. Meaning of the fully expanded formulas
+
+The source uses membership M(x,a). The translation consistently uses
+container-first R(a,x), including in Well and the two support conditions.
+Let d=1,w=2,r=3,c=4,p=5,u=6,v=7,s=8,t=9,k=10,q=100.
+Define D(x)=Q_w(R(d,w)->R(x,w)). All_D and Ex_D restrict the quantified
+variable by that D formula. Equality is exactly the existing two-sided
+neighborhood Nb_q; q is bound separately inside each equality occurrence.
+
+The independent formula reconstruction uses
+ Sing_D(x,s)=All_D k Iff(R(s,k),Nb_q(k,x)),
+ Dbl_D(x,y,t)=All_D k Iff(R(t,k),Neg(Nb_q(k,x))->Nb_q(k,y)),
+ Pair_D(u,v,p)=Ex_D s Ex_D t
+  And(Sing_D(u,s),And(Dbl_D(u,v,t),Dbl_D(s,t,p))).
+This agrees with the source's three conjuncts using the newly explicit
+right-association. The quantifier bounds are D-relative at every level.
+There is no assumption of pair uniqueness, pair existence or extensionality.
+
+The reconstructed remaining definitions are
+ Empty(r)=All_D p Neg(R(r,p)),
+ Well(r,c)=All_D p All_D u All_D v
+  (And(R(r,p),Pair_D(u,v,p))->And(R(c,u),R(c,v))),
+ App(r,u,v)=Ex_D p And(R(r,p),Pair_D(u,v,p)),
+ NoApp(r)=All_D u All_D v Neg(App(r,u,v)),
+ T(r,c)=And(D(r),And(Well(r,c),NoApp(r))).
+Every reconstructed term ID equals its certificate definition-table entry.
+In particular App has no extra support-membership test, and Well retains
+both support-membership conclusions exactly as in supported-relations.txt.
+
+The exact new endpoints are
+ Empty(r)->NoApp(r),
+ Ex_r T(r,c),
+ All_D c Ex_r T(r,c).
+The imported finite lemma is exactly Empty(r)->Well(r,c).
+The last endpoint constructs a row in D for each support c in D, rather than
+assuming an empty row or substituting a definition of arithmetic zero.
+
+3. Binding and capture audit
+
+The free-label sets computed from the full expanded AST are
+ Pair: 1,5,6,7; Empty: 1,3; Well: 1,3,4; App: 1,3,6,7;
+ NoApp: 1,3; T: 1,3,4.
+The three endpoints have free-label sets 1,3; 1,4; and1, respectively.
+Thus final binding removes exactly the row and support labels. Only the
+D-interpretation parameter remains free. None of the member/pair/equality
+probes captures a coordinate. Reusing bound k and q in separate subformulas
+is harmless; each local quantifier has exactly its intended scope.
+
+The numeral1 serving as domain-parameter label is distinct in syntax from
+a false formula occurrence, although both use the same natural number in
+their respective positions. Formula traversal treats NUM1 as false and
+R arguments as variable labels. No R00 or code0 special case is introduced
+by these new expanded definitions.
+
+4. Finite proof and actual witness consumption
+
+Empty->Well is vacuous support reasoning with the exact Pair expansion left
+as a passive subformula. A Well antecedent gives R(r,p), contradicting the
+empty-row line. All remaining conclusions follow by the existing explosion
+proof. Quantification over v,u,p uses closed derivations and the explicitly
+constructed vacuity proofs for surviving antecedents.
+
+For NoApp, let K=And(D(p),And(R(r,p),Pair_D(u,v,p))) and
+L=D(p)->Neg(R(r,p)). The closed native proof L->Neg(K) follows by projecting
+D(p) and R(r,p). GEN_p and H6 give Empty->Q_p Neg(K). Double-negation
+introduction then gives Empty->Neg(App), since App=Neg(Q_p Neg(K)).
+No existential witness is illicitly extracted from a quantified E formula.
+Pair decoding and injectivity are not used.
+
+The proof next weakens by D(v), then uses closed GEN_v/H6 and the actual
+Empty->Q_v Empty vacuity proof. It repeats this for u. This produces the
+exact two D-restricted quantifiers of NoApp. There is no GEN over an open
+Empty premise and no dropped domain restriction.
+
+The existential construction contains exactly the CALL
+ asDomainEmptyAxiom(1,3,5,2),
+with conclusion Ex_3 And(D(3),Empty(3)). I checked both its argument tuple
+and full numeric-term output against that exact expression. From its matrix
+the proof projects D(3) and Empty(3), invokes the finite Well and NoApp
+lemmas, and constructs T(3,4). Contraposition, closed GEN_3/H6 and
+contraposition lift the matrix implication through Ex_3. MP consumes the
+actual AS-empty CALL result. Thus the witness is provided by the proved
+AS empty axiom, not a standing existence hypothesis.
+
+Finally K weakens Ex_3 T(3,4) by D(4), and closed GEN_4 proves the displayed
+All_D support statement. Its support object is universally quantified; no
+support object is manufactured by omitting its domain requirement.
+
+5. Replay, guards and limits
+
+All109 templates and7,721 term-DAG entries pass. The three new root tree
+counts are46,273,160,97,756,113 and97,756,142. These are integer dependency
+counts only. No tree or large formula numeral was generated.
+
+The Well component and three new schemas contain7,8,16 and16 listed numeric
+disequalities. Every endpoint is a fixed formula with no schematic parameters;
+all these pairs contain explicit unequal NUM labels and are checked as such.
+Deleting any one of the47 declarations makes the symbolic native replay fail.
+Eight additional corruptions fail, including removing Empty, changing the
+AS witness, wrong support binder, replacing its source CALL by HYP, changing
+Well's meaning, pair capture, losing a Pair-domain restriction, and a bad
+alias reference. There are55 rejected controls in total.
+
+The four relevant schemas contain23 new GEN rows; every input is an earlier
+closed derivation. The whole library has only the three already accepted
+R00 aliases. This audit did not change the primitive calculus or admit a new
+semantic-equality rule. The current theorem is conventional finite proof
+validation, not a Lean/Rocq/MM0 kernel theorem.
+
+6. Remaining use of this object
+
+The theorem supplies an actual empty relation in the initial supported-row
+interpretation for each D support. Carrying it through the exact Gamma11/P,
+U, cardinal-domain and J restrictions remains separate. It does not yet
+prove the arithmetic zero graph's existence, the Pair decoding theorem,
+relation adjunction, or the required cardinal operation laws. Its precise
+expanded definitions can be consumed by those subsequent finite suppliers.
+No whole-Q source count or literal-machine conclusion is inferred here.
+
+Independent checker: review_native_empty_supported_row.py
+ SHA256 29694242c21f79bb750e11a5fb988ba09b7bd2d69e0774d72c95bbe627ee8240
+Receipt: native-empty-supported-row-independent-check.json
+ SHA256 2f171e93de152a6a138524eb81a3222fbc825dc669d8db03ce9f391c04927366

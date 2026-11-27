@@ -1,0 +1,65 @@
+Signed-code K/S row list and finite derivations
+2026-11-13, equality-seed lane
+
+Scope
+This is the smallest emitted row list justified by the current checked reductions, not a proof that the full K theory has no further redundant axiom. The arithmetic signed codec, its semantic conditions, and the necessary normalization/freshness repairs are in signed-k-feasibility-review.txt. No new full codec or large proof replay was implemented here.
+
+Exact proposed list
+Use F=1, N(A)=I(A,F)=A xor1 and Ex_i(A)=N(Q_i(N(A))). Write M in the canonical K membership orientation, while retaining the existing PA container-first source adapter.
+
+Unrestricted rows:
+  K(A,B): A -> (B -> A).
+  S(A,B,C): (A -> (B -> C)) -> ((A -> B) -> (A -> C)).
+  rho1(i,j): Ex_i E(i,j).
+  rho2(i,A,B): Q_i(A -> B) -> (Q_i A -> Q_i B).
+  rho3(a,b,c): E(a,b) -> (M(c,a) -> M(c,b)).
+  rho4(a,b,A): Q_a Q_b A -> Q_b Q_a A.
+  rho5(a,b,c): E(a,b) -> (M(a,c) -> M(b,c)).
+  rho6(i,A): Ex_i Q_i A -> A.
+
+Guarded row:
+  the same signed-constructor version of N(I(Delta,I(V,KSsafe))),
+  under exactly c!=a and c!=b, preserving the actual raw matrix/private
+  binder c and the existing K/Delta/V orientations.
+
+Rules remain MP with the actual piecewise signed I, and GEN only from a closed theorem. The source's inherited Q(cache) output is the implementation of GEN; it cannot be replaced by Q211's dummy constant because the K derivation genuinely uses quantifiers.
+
+Thus there are8 unrestricted logical families and1 guarded bundle family, versus the current7 unrestricted families (rho1-rho6 and rho8) plus bundle. The retained GEN output is an additional stack item, not an additional axiom family. There is no separate truth, EFQ, DNE, QS or QI family. In particular, replacing one rho8 row by K and S adds one output row; nothing in the present reduction licenses deleting rho6 or the witness row to cancel that addition.
+
+Finite Hilbert certificate
+  check_signed_rows.py
+  signed-rows-certificate.json
+  signed-rows-result.json
+The certificate has260 nodes and82,242 bytes, SHA256
+  2229175bfc8d724b11cd732f3f6c709b3b04df42c36c9aedf67dc34f73ab8efe.
+The stored replay reconstructs each primitive formula, checks MP against I after the signed normalization, tracks every open assumption, and confirms each output is closed. A changed rho8 goal is rejected. The checker models only the four stated I/N equations; it is not an implementation of the numeric codec.
+
+Proof ingredients
+1. Identity follows by the standard three-leaf K/S derivation.
+   S(A,I(A,A),A), K(A,I(A,A)), K(A,A) yield I(A,A).
+
+2. Default0 is identity at F, since I(F,F)=N(F)=0.
+   The constant6 is identity at0, since I(0,0)=6.
+   These are derived theorems, not added truth axioms.
+
+3. DNE is I(NN(A),A)=I(A,A). Quantified stability QS is the same identity with A replaced by Q_i B. Both therefore use only K/S. No quantifier rule, rho6, or seed axiom enters either proof. QI (Q_i A->Q_i Q_i A) itself does not become a propositional identity; it is simply unnecessary as a separate helper whose previous purpose was to supply QS.
+
+4. K(F,N(A)) is I(F,I(N(A),F))=I(F,NN(A))=I(F,A). Hence EFQ uses one K instance. rho6 is not needed to recover explosion under this codec.
+
+5. Full unrestricted rho8 is also derivable. Its target is
+   ((C->U)->A) -> ((A->C) -> (B->C)).
+   Assume h:(C->U)->A, k:A->C and B. Under NC, an assumed C gives F and then U by the one-step EFQ above. Discharging C yields C->U. Apply h and k to get C, then NC gives F. Discharging NC gives NN C, definitionally C. Discharge B,k,h. The certificate expands all discharges into K/S. It uses no restricted-rho8 guard or constructor-dominance theorem.
+
+6. Pad(A)=I(6,A) is equivalent to A. The forward implication is K(A,6); the reverse applies the closed identity theorem6 and discharges the premise. These are K/S-only proofs.
+
+What does not disappear
+rho6 is the ordinary modal symmetry principle, even with involutive classical negation. By contraposition, rho6 at NA gives
+  A -> Q_i Ex_i A,
+and conversely this modal-B schema at NA gives rho6. Both directions are expanded in the certificate and consume the respective modal axiom. The certificate does not smuggle rho6 into the K/S-only outputs.
+
+A concrete counterexample to automatic removal is the serial frame0->1,1->1 with A false at0 and true at1. Then Ex_i Q_i A is true at0 but A is false there. Classical DNE/QS, normal modal distribution, and commutation when every i uses the same relation all hold. Thus negation normalization and those modal rules alone do not imply rho6. This frame is not claimed to satisfy the full K seed, so it is not a proof of rho6 independence from full K.
+
+Likewise, an equality-witness row is not a propositional identity. On a one-point identity-quantifier frame with E everywhere false, Ex_i E(i,j) is false while the propositional, normality, commutation and rho6 rows hold. Again this is a fragment observation, not a countermodel to the complete K seed. The accepted no-G transport proof uses a non-diagonal rho1 witness essentially; no replacement derivation was found in this bounded task.
+
+Consequences for pricing
+The normalized codec removes the need for a QS/QI helper and changes negative subformula costs. It does not currently remove another entire retained modal/equality row. Emitter's separate local experiment reports+24 DAG nodes for generic signed implication/MP, while virtual deletion of rho8 saves only5 before adding K/S and already violates the old zero-run bound. Those are source-cost observations, not a complete signed table or an optimality theorem. No full rewrite is justified solely by the logical reductions above.

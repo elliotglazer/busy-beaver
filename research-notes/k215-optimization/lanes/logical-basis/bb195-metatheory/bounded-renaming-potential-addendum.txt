@@ -1,0 +1,17 @@
+Exact stack potential for bounded native renaming
+Recorded UTC: 2026-11-13T06:21:02.6552863Z
+Addendum to bounded-native-renaming.txt, SHA256
+2df1ab90ddff5a6ce60535d15d94764ed2a64902919571e81529a872483f9ac5.
+The original note remains unchanged.
+
+The phrase "pending unvisited codes" includes the right child retained in a parent frame before that child is pushed. The following exact potential, proposed in independent review by q195_epsilon, removes any ambiguity:
+
+ - A phase-0 frame with original code n contributes |n|.
+ - A phase-1 implication frame contributes |b|, where b is the original right child decoded from n.
+ - A phase-2 or phase-3 frame contributes zero.
+
+Sum these contributions over the stack. Initially the potential is |c|. When phase 0 enters an implication it replaces |n| by |a|+|b|, decreasing by at least 2. Entering a quantifier replaces |n| by the body's length and strictly decreases. Finishing a phase-0 atom or F removes a positive contribution. A phase-1 transition replaces the parent's |b| contribution by the newly pushed phase-0 right child's |b| contribution, so preserves the potential. Phase-2 and phase-3 returns remove zero contributions.
+
+Therefore at most |c|<=m phase-0 entries occur. Every implication entry causes at most one phase-1 event and one phase-2 return. Every quantifier entry causes at most one phase-3 return. Thus the total number of nonterminal transitions is at most three times the number of phase-0 entries, hence at most 3m. An invalid guard terminates immediately and cannot increase this bound. The original padded length 4m is therefore sufficient.
+
+This argument is a bounded integer invariant on the exact stack code in bounded-native-renaming-trace.py. It does not assume that the entire decoded tree has already been constructed. Each phase contribution is defined by bounded decoding of the corresponding frame, so the invariant is available to the Delta0-induction argument with the stated trace bound.

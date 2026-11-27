@@ -1,0 +1,47 @@
+Q195 weak-base physical transfer: independent conventional audit
+
+Verdict
+
+The proposed physical-to-source transfer is sound as a conventional bounded-arithmetic argument, with the scope stated below. I found no hidden loop requiring superlinear-in-frame-length work, no need to prove global source termination, and no collection principle hidden in the packed-array construction. This is not a new kernel certificate. It remains conditional on the separately audited inverse-Nth lemma and on the source-side invariant needed to rule out a source run to CH.
+
+The audited literal target is the195-state table whose native SHA256 is3a4b850342494d2670744e0e57d9ee0109b9a1d732f2dcf01c2b365f0bf86699, dense SHA256a3c87ebe67b89905e62ea4902a3db1623271e6ee5104a762785e25c6ac593257, and source SHA2569ce76bc3a739a7e655d5bcccf7646085fba8ad7f3049b4c13f5161afb7d67b33. The finite native/dense relabeling maps start74/halt254 to start0/halt195. The distinction must be retained in arithmetic formulas.
+
+What the native routines actually do
+
+I read M6/Native.lean, M6/Runtime.lean, PA196/Frame.lean, PrimitiveSimulation.lean and CompilerCorrectness.lean in the pinned PA196 source. Existing Reach/Reach1 theorems are not silently treated as theorems of the weak base. Their explicit scan programs are being given new bounded proofs.
+
+Write F=sum(v+2) for the bit length of the entire physical register file. This includes spare fields, not just the nine logical registers. With P the length of the selected field's preceding prefix, mark traverses P to the field, changes a fixed number of bits and traverses P back. Positive decrement uses carry_fwd on P, a fixed local change, and ret_file_any on P. Zero decrement uses the same forward pass and rollback on P. rollback_block is one scan and two fixed transitions. Increment crosses the prefix, scans the selected unary field, crosses the remaining file, writes a constant tail, and returns across the file.
+
+Every induction in those descriptions consumes a fixed input substring from one end. There is no nested traversal performed once per numeric register value. Conservative bounds2F+12 steps for each box excursion suffice up to harmless endpoint conventions; using an unspecified larger fixed constant is safer than claiming an unaudited exact step polynomial. Increment changes file length by exactly4: one extra bit in the chosen field and a new value1 spare encoded by3 bits. Mark preserves length; decrement shortens the file by at most1, with one bit moved into the adjacent gap representation.
+
+The hypothesis is a valid complete root frame. It is false that every arbitrary internal machine configuration has this bounded return property. The valid-file condition includes at least10 fields and selected physical index<9. In particular zero decrement has a following field. The full anchored header and entire file must be included in L, the input frame's physical span. L is not the binary length of a logical register value.
+
+Finite symbolic control and the folds
+
+The final runtime64.json reports3358 complete root-frame cases, max560 abstract steps, arbitrary nonnegative extra gap, zero box-row mismatches, and max gap increment1. The verifier's conservative cap is3000. I inspected the actual check_pra_runtime64.py path: it starts at root84, calls rt.step directly, and does not use runtime_footprint.run's optional decoder shortcut. Its finite checks therefore include decoding, both decrement branches, and the final Q195 folds.
+
+Each rt.step operation is a literal transition, a representation change, a single-state scan over a uniform run, or one audited box excursion. It does not duplicate arbitrary tape content. A fixed abstract trace of K steps can increase represented span by only O(K), and each abstract operation costs at most O(L+K). With K bounded by a standard constant for all3358 cases, the result is C(L+1) physical steps and L+C' span for fixed constants C,C'. One may use larger constants instead of optimizing them. This is a bound for one source primitive, not for AX, MP, pairing, enumeration, or a whole source run.
+
+The529/535 merge uses the context selector552. It is not an unconditional equivalence of machine states. The122/139 merge has the actual final122/0=(0,R,45) row and the obsolete CD1 role is absent. Both changes are covered by final-table root contracts and earlier independent source-prefix/leaf checks. The four box proofs additionally require the exact44 box rows plus append-one row198/0; all45 agree with the final table. Nothing in the weak-base argument licenses arbitrary entry at these merged states.
+
+The checker requires a genuine literal transition before accepting a return frame. Uniform scans and box steps do not by themselves set its moved flag. Thus accepted non-CH contracts have positive length even for zero extra gap and zero-valued registers. Internal nonhalting follows from the same trace: literal steps never traverse a missing row, scan states are nonhalting, and box excursions stay in their listed nonhalting controls. Partial visits to control84 are not mistaken for certified endpoints.
+
+Why Omega1 is enough for these traces
+
+Fix the alleged halting sentence's three supplied vector codes and put b=qs+ls+rs+B0. The separately audited inverse-Nth argument gives n<floor(log2(qs))+1 and identifies every supplied configuration with bounded direct lookup from these codes. It is essential that this follows from the nonzero terminal label; the much weaker n<=b would not justify the same whole-history size estimate.
+
+Let w=floor(log2(b))+1, with b>=4 after choosing the fixed B0. At a valid root frame the left marker and the final file bit are1, so no arbitrarily long all-zero tail hides the file length. Its physical span is at most c0*w. A local primitive trace has at most c1*w rows; each row has a fixed number of state, tape and position fields, each representable in at most c2*w bits. A densely packed local trace therefore needs at most c3*w*w bits. It must not be represented as a repeatedly nested square-pair/HFS list.
+
+Choose a standard D large enough that floor(log2(b^D))^2 >= c3*w*w plus all fixed overhead. Omega1 at b^D supplies W=2^floor(log2(b^D))^2. Partial-exponent downward closure supplies every place value needed below W. Use a fixed block width h=c2*w and base2^h. These are bounded graph-defined quantities, not new total-exponentiation function symbols.
+
+A fully explicit bounded induction predicate is: there exists z<W coding j completed blocks, with the specified initial block, each block below2^h, and the transition relation between adjacent blocks. All block extractions, bounded shifts and local transition tests are Delta0 after W and the supplied partial exponents are fixed as parameters. The next block is determined by the literal machine step and is bounded by2^h using the native phase invariant. Append it as z'=z+block*2^(h*j). Prefix bounds give z'<2^(h*(j+1))<=W. Consequently induction constructs the short local trace without Sigma1 induction, collection, or a preexisting HFS trace-totality theorem. Scan/carry termination is proved by bounded induction on its decreasing substring length.
+
+The same construction packs at most n=O(w) source-boundary records, each with a time, site, gap and nine register values bounded by a fixed polynomial in b. Their combined bit length is still O(w^2). Bounded existential witnesses for a local segment may be used inside the induction predicate; they need not all be stored in another sequence. No bounded family of unbounded Nth witnesses is collected: inverse-Nth first eliminates each local witness by a uniform implication.
+
+Inverse segmentation and remaining scope
+
+The128654-step startup is one fixed finite computation. Determinism excludes a supplied halt before its endpoint. At each certified source boundary, compare the constructed positive local primitive trace with the supplied physical suffix. If the suffix ends too early, its terminal halt equals an internal nonhalting state of the local trace, a contradiction. Otherwise the exact next boundary occurs in the supplied trace. Repeating by bounded induction either reaches a CH boundary or would place n+1 positive segments within n transitions. This supplies a finite genuine source run to CH. It never assumes termination of a whole source command, and does not require every occurrence of control84 to be a source boundary.
+
+Thus the supported conventional implication in I-Delta0+Omega1 is: the exact supplied HFS halting sentence for this Q195 table implies an efficiently coded finite source run from the actual startup state to CH. The separate source-invariant proof is still needed to derive nonhalting. External equiconsistency with Q alone is not that source-invariant proof.
+
+The current runtime receipts are Python evidence, not arithmetic proof objects. A checked weak-base proof would still have to express the regular scan invariants and unroll the finite final-table certificates. The argument above explains why that task needs no stronger uniformity principle; it does not claim that those formal files already exist. No accepted source, table, or sealed Lean declaration was changed, and no full runtime/startup simulation was repeated during this audit.

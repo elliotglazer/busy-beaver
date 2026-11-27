@@ -1,0 +1,68 @@
+Bounded witness completion, 2026-11-13T04:20Z
+
+For P(i,x)=N(raw(i,x)), let A=ALL(P) and B=ALL(A), where
+ALL(Q)(n,x)=N(SUM_{i<n}N(Q(i,x))). Define
+  w_P(n,x)=pred(SUM_{i<n} B(i+1,x)).
+The exact new frozen20 theorem is
+  N(A(n,x)) - And(LT(w_P,n),N(P(w_P,x))) = 0.
+
+Apply the accepted full downstep theorem to A. Its initial value is1.
+The consequent says A(w)=1,A(w+1)=0,w<n. The literal successor equation
+A(w+1)=And(A(w),P(w)) and finite Boolean reasoning imply P(w)=0.
+This is a real proof consumer, not a second bounded test of the witness.
+
+For the existential theorem use w_(N P), the same expression with P negated.
+The duality N(ALL(N P))=EXISTS(P) and triple-negation identity yield
+  EXISTS(P)(n,x) - And(LT(w_(N P),n),P(w_(N P),x)) = 0.
+
+No assumption that arbitrary raw respects quotient equality occurs in these
+proofs. They use literal composition into the previously checked downstep
+certificate. raw remains a schematic function term with all extra parameters
+packed in x. Structural substitution commutes with C/P/SUM, every axiom
+instance and MP. Both certificates were also independently specialized to
+P(n,(a,b))=N((n-a)+(b-n)), with exact endpoints and changed-endpoint rejection.
+
+Producer: sum_quantifier_witness.py
+  python sum_quantifier_witness.py
+  python sum_quantifier_witness.py --exists
+Independent replays:
+  python verify_sum_fragments.py --quantifier-witness-forall
+  python verify_sum_fragments.py --quantifier-witness-exists
+Parameter consumer:
+  python check_witness_substitution.py quantifier-witness-forall quantifier-witness-exists
+
+sum-quantifier-witness-forall.json.gz
+  242195 rows,281908 nodes,10984008 raw bytes,2464269 stored bytes.
+  Raw SHA256 78c89d6abcc3d5907bbbdad281a1c9d172c1e374453af047301cfb77c7d7e3b5
+  Stored SHA256 4135ef63ea9b957a0a1b07b9e30706abe86b4577ea191388735e77391fde5dc2
+sum-quantifier-witness-exists.json.gz
+  249948 rows,290993 nodes,11349968 raw bytes,2543845 stored bytes.
+  Raw SHA256 e1ce9e862b704252f3ac596b4f12c929c92eb2c6ddf8980e97ba15b0604ed02c
+  Stored SHA256 1981d4553c5c0f14fb52a1e19cc0ed2f9e8bcabab78f0683f3555850f1f836e9
+
+Each independent replay checks the exact endpoint and rejects both a changed
+endpoint and a forbidden schema20. Frozen20 and its literal source are unchanged.
+This closes the witness/counterexample obligation listed in the earlier notes.
+The full conventional interpretation is separately drafted in
+efa-conventional-calibration.txt; independent audit is pending.
+
+Unary EA order interface
+
+sum_ea_order.py produces the exact additional arithmetic identities
+  delta(Sa,0)=0,
+  N(a-0)=delta(a,0),
+  LE(a,Sb) <-> Or(LE(a,b),delta(a,Sb)),
+  LT(a,Sb) <-> LE(a,b).
+Here <-> denotes two separately checked Boolean monus-zero implications.
+The last two use the existing two-coordinate zero-diagonal proof constructor.
+The zero faces reduce by finite zero/successor cases; the simultaneous
+successor equations follow from the unchanged subtraction row12.
+
+  python sum_ea_order.py
+  python verify_sum_fragments.py --ea-order
+
+sum-ea-order.json.gz
+  136010 rows,158373 nodes,5999853 raw bytes,1380230 stored bytes.
+  Raw SHA256 054f573e6b423d7556e870ed89148e8084474d621847389aca0961e42725c06e
+  Stored SHA256 f215221aa21ab8e477ca74a9c1402b13c1e056219e0c07289e821c50ef6c1465
+Its independent replay also rejects a changed endpoint and schema20.

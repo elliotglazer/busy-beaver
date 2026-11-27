@@ -1,0 +1,117 @@
+K214 AX followed by nine Shifts: complete source-level derivation
+
+Status: conventional operational proof, ready for a bounded Lean port.
+Not a kernel-checked theorem. NumericEmitter's repaired cloud34 result was
+still unobserved when this note was written. No new Lean module is authored.
+
+1. Exact semantics and reuse boundary
+
+PA196.Commands.Store orders its fields (t,w,d,h). Commands/Store.lean:23-26
+says Shift returns none exactly when t+h=1; otherwise it returns
+(h, (decode w).2, d, (decode w).1). Hence its proved shift_pair:68-70 is
+  Shift(t, pair(v,w), d, h) = some(h,w,d,v), provided t+h != 1.
+Cantor.decode_pair:92 applies to ALL v,w, including (0,0). There is no
+nonempty-stack or positive-code premise in this arithmetic equality.
+
+The old PA196 .ax branch:31-33 emits PA196.Commands.Code.gate and its old H5.
+It is NOT definitionally the K214 AX branch, and its ax_step/ax_shift9 theorem
+cannot be invoked on the K214 table by silently changing these constants.
+Only the unchanged Shift semantics and run/append laws will be reused here.
+
+2. Literal K214 post-AX store
+
+Let the incoming store be (T,W,d,h), with all four entries arbitrary naturals,
+and let the AX arguments be (c,x,y). Put D=d+x, H=h+y, A=c. Define
+  G = K214.Numeric.gateValue H D A;
+  r0 = PA196.Logic.head6 D A H;
+  r1 = K214.Numeric.nativeHead5 D H = wex H (weq H D);
+  r2 = PA196.Logic.head4 H D A;
+  r3 = PA196.Logic.head3 H D A;
+  r4 = PA196.Logic.head2 D A H;
+  r5 = PA196.Logic.head1 D H;
+  r6 = PA196.Logic.rho8 D A H d;
+  r7 = PA196.Logic.wal d h.
+The actual list r0,...,r7 is nativeHeads D H A d h. H3 and H4 use the
+Logic API order H,D,A; their Commands.Code wrappers use the different
+parameter list D,A,H. This distinction is fixed by the accepted source parse.
+
+Write Stack(xs,W)=xs.foldr Cantor.pair W. Define Wi=Stack([ri,...,r7,T],W)
+for 0<=i<=7, W8=pair T W and W9=W. Thus Wi=pair ri W(i+1) for i<8,
+and W8=pair T W9. The K214 arithmetic AX output is exactly
+  S0=(G,W0,0,0).
+It preserves incoming T as the NINTH item, not as a hidden evenness premise.
+Working d and h are reset to zero. This exact data is what a later primitive
+AX source-refinement proof must supply; the present trace proves its consumer.
+
+3. Every intermediate store and every halt check
+
+Number of Shifts | resulting (t,w,d,h) | check made for this transition
+0 | (G, W0, 0, 0) | AX itself has no Shift halt test
+1 | (0, W1, 0, r0) | G+0 != 1
+2 | (r0, W2, 0, r1) | 0+r0 != 1
+3 | (r1, W3, 0, r2) | r0+r1 != 1
+4 | (r2, W4, 0, r3) | r1+r2 != 1
+5 | (r3, W5, 0, r4) | r2+r3 != 1
+6 | (r4, W6, 0, r5) | r3+r4 != 1
+7 | (r5, W7, 0, r6) | r4+r5 != 1
+8 | (r6, W8, 0, r7) | r5+r6 != 1
+9 | (r7, W9, 0, T) | r6+r7 != 1
+
+Proof of every row: apply shift_pair to the displayed pair decomposition of
+Wi and to that row's halt-check inequality. The first inequality follows
+from gateValue_even. Each later one follows from nativeHeads_even, together
+with 0 mod2=0 where necessary: the sum of two even naturals cannot equal1.
+Thus each step is some of the displayed next store, never none. Commands.run
+at a cons performs exactly this step followed by Option.bind into the suffix;
+induction over the displayed nine rows (or nine definitional reductions)
+therefore gives run(replicate9.shift,S0)=some S9. This proves the full return
+value, not just that the nine Shifts do not halt.
+
+In particular, after eight Shifts the result is
+  (rho8 D A H d, pair T W, 0, wal d h),
+and after nine it is
+  (wal d h, W, 0, T).
+No order restriction on D,H,A, no proof-calculus validity and no condition on
+T or W was used. D=d+x and H=h+y only identify the concrete preceding AX.
+
+4. Collision and arbitrary-top cases
+
+G is zero if A=H or A=D, otherwise it is gateCode H D A. The heads and saved
+stack do not change with that branch. In the collision case the first check
+is exactly0+0!=1. In the other branch the gate has outer wim and is even.
+All remaining checks are independent of G. Repeated role labels and every
+combination of collisions are therefore covered by the same nine-row proof.
+
+T may be1, odd, zero, or any natural. It is not one of r0,...,r7. Before the
+ninth transition it is stored under r7; the ninth test checks r6+r7, not T.
+In S9, the NEXT Shift checks r7+T. Because r7=4*pair(h,d)+2>=2, this test is
+also false. Its exact result on arbitrary original W is
+  some(T, (decode W).2, 0, (decode W).1).
+If W=pair v tail, this specializes to some(T,tail,0,v), the needed pop law.
+No inference of a unique stack-list length from a raw Cantor code is used.
+
+5. Smallest Lean implementation packet
+
+Keep PA196.Commands.Command, Store, step and run read-only. Introduce only
+the explicit K214 post-AX data function (or state it inline), then prove:
+
+  PA196.Commands.run (List.replicate 8 .shift)
+    (nativeAxOutput c x y incoming) =
+      some (rho8 (incoming.d+x) c (incoming.h+y) incoming.d,
+            pair incoming.t incoming.w, 0, wal incoming.d incoming.h)
+
+and the nine-Shift version with result
+  some(wal incoming.d incoming.h, incoming.w, 0, incoming.t).
+
+These run inputs contain ONLY .shift; hence their use of the old interpreter
+does not call its old AX gate. Each concrete row uses the existing shift_pair,
+with NumericEmitter's exact parity proofs. The nine-Shift lemma can also be
+assembled from the eight-Shift one using run_append and the literal equality
+replicate9.shift = replicate8.shift ++ [.shift], as in Words.lean:29-34.
+The final saved-top safety then gives the ten-Shift/pop corollary separately.
+This is smaller than introducing a second whole command interpreter now.
+
+When a later exact K214 command-step function exists, its AX equation can
+compose with this shift-only theorem. Binding that equation to the primitive
+source/tree or literal TM is a separate obligation and is NOT assumed proved.
+This packet needs no new model/consistency hypothesis or final-proof premise.

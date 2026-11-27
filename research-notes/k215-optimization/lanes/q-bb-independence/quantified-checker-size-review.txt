@@ -1,0 +1,71 @@
+Explicit size audit of the flat quantified Q checker
+
+Source inspected: ../q-machine/quantified_q.py,
+SHA2569e1a37567917ca3e89eb04af30ed36d9e4d8390246cf28efdceec963d8ba65c3.
+This is a mathematical source-level size argument, not a compiler bound or B
+certificate. It concerns the version with EFQ opcode14 and iterative operations.
+
+Let N>=1 be the certificate bit length. There are at most N records. Every
+literal term/formula supplied in a record has at most N AST nodes, and every
+literal variable or reference index is less than2^N.
+
+Nonreference output size
+
+Instantiation is the only operation that duplicates a supplied term an input-
+dependent number of times. The supplied body has at most N occurrences, and
+each inserted term has at most N nodes. Capture-avoiding index shifts do not
+change node count. Its instantiated body has at most N+N^2 nodes. The entire
+axiom also contains the original body, a universal binder and implication.
+All other axiom templates have a fixed number of literal copies. Thus the
+coarse uniform bound20(N+1)^2 AST nodes covers every nonreference output,
+including the seven fixed Q axioms.
+
+MP takes a subformula, so it cannot increase node count. GEN adds one binder
+and changes variable numbers without adding other nodes. A chain uses at most
+N GEN records. Hence every derived formula has at most21(N+1)^2 AST nodes.
+
+Index and bit bounds
+
+Instantiation shifts a literal replacement by a binder depth at most N.
+Later GEN records add at most N more to any surviving free index. Consequently
+every stored variable index is less than2^N+2N<2^(N+2). A variable's Elias-gamma
+code and syntax prefix use at most2N+7 bits. Other nodes use at most3 bits.
+Since2N+7<=7(N+1), every derived formula has at most
+  147(N+1)^3 bits.
+All stored line formulas together have at most147(N+1)^4 bits.
+These constants are intentionally loose; the argument does not depend on
+sharing the host Python tuples. Temporary compiler metadata, program counters,
+and a concrete register/tape representation require an additional bound.
+
+Binder semantics
+
+The source implements ordinary deBruijn substitution with index lowering and
+capture avoidance. At depth d, instantiation replaces index d by the replacement
+shifted d, retains smaller bound indices, and lowers larger indices by1.
+GEN of free variable k sends d+k to d, increases other free indices by1, retains
+inner bound indices, then wraps an outer universal binder. These transformations
+satisfy the usual semantic identities by structural induction.
+
+An independent finite-model audit tests the exact source functions against
+those identities, using arithmetic operations modulo2 and modulo3. It passed
+9,380 cases across instantiation, shifts, generalization, quantifier axioms and
+EFQ. See check_quantified_binders.py and quantified-binder-review.json. These
+are bounded diagnostics, not a replacement for the structural proof or full
+first-order soundness/completeness.
+
+Polynomial padding option
+
+If a unary-counter implementation stores these formula bitstrings as natural
+numbers, even polynomial bit workspace can give quasipolynomial numeric cost.
+A raw certificate can be padded by N^d checked zero bits, for fixed d covering
+all live workspace bits. Then its numerical padded code R has enough bits that
+every live register value is at most R^C for a fixed C. If the primitive-loop
+count is also polynomial in those registers, checking is polynomial in numeric R.
+
+The framing and padding-size test must occur before large formula materialization;
+otherwise arbitrary malformed inputs may evade the intended workspace bound.
+Choose d only after bounding the complete implementation, including metadata.
+Padding is still a polynomial-time translation of the original proof bitstring.
+It has a literal TM cost. The smaller J-subcut contract in proof-package-contract.txt
+already tolerates B-provably total quasipolynomial numeric costs and may avoid
+that state cost. No padding change is imposed by this review.

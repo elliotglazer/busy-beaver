@@ -1,0 +1,83 @@
+Independent native distribution certificate review
+Reviewer: /root/pra_optimizer
+UTC: 2026-11-13
+Verdict: PASS for the external finite native-calculus proof template.
+
+Pinned certificate:
+7ef4ad6ec1af6adb910899c944f97e950fd552192de08c88f409f1bac8f6e236
+
+The review used a fresh in-memory checker, not the producer's parser or replay
+function. It read only the fixed JSON certificate and native definition files.
+No expanded proof or formula file was generated. All evidence pins and counts
+are recorded in native-distribution-review.json.
+
+The exact conclusion is
+  I(Q(x,I(A,B)), I(Q(x,A),Q(x,B)))
+for every natural A,B,x, with no guard or well-formedness premise.
+
+1. Term and parameter hygiene
+
+All 663 nodes form an acyclic, duplicate-free term DAG. Every I or Q child
+points to an earlier node. Every proof-template formula, axiom parameter,
+CALL argument and ordering guard has variables only among that template's
+explicit, distinct formal parameters. Thus no foreign template variable or
+implicit parameter enters a proof. All output formulas are checked exactly.
+
+2. CALL is not an additional native substitution rule
+
+All 109 CALL lines name a strictly earlier checked template. Substitution is
+simultaneous replacement of its formal parameters throughout its output and
+every arithmetic guard. The caller re-establishes every instantiated guard.
+Inductively, an earlier template supplies a finite native proof for each
+valuation satisfying those guards. Replacing a CALL by that finite proof is
+therefore a proof-producing macro expansion, not a rule that renames an
+already instantiated numeric derivation. Cyclic/forward calls are rejected.
+
+3. The rho8 conditions hold for ALL natural valuations
+
+The native Cantor pair is P(a,b)=triangle(a+b)+b. For every n, triangle(n)>=n;
+therefore P(a,b)>=a,b, and I(a,b)=4P(a,b)>=a,b. Each L/R path through I nodes
+proves child<=ancestor by transitivity. A guard witness proves u<=a from
+u<=v, its explicit context guard v<=w, and w<=a. These are non-strict numerical
+inequalities valid even at zero and when different terms share a code.
+No syntactic ordering is assumed to survive arbitrary substitution.
+
+The checker validated these structural paths and the guard indices, rather
+than testing finitely many valuations. The two primitive rho8 templates are
+the reflexive case and the explicit-order case. The root has no guard.
+
+4. Exact native rule mapping
+
+I(a,b) is PA196.Logic.wim a b. Q(x,A) is wal x A. H6 is exactly
+  I(Q(x,A), I(Q(x,I(A,B)),Q(x,B)))
+as defined by Basic.head6 x A B; the two antecedents are not silently swapped.
+The certified exchange proof followed by MP performs that swap in the target.
+R8 is exactly Basic.rho8 a b c u with u<=a.
+
+Certificate MP stores [major implication, minor antecedent]. The native Lean
+constructor Basic.Derivation.mp accepts [minor antecedent, major implication].
+This order reversal in the constructor map is required and was checked.
+The already existing Deduction.r2 uses that same map, but was not trusted as
+the certificate's proof.
+
+5. Size and negative controls
+
+All 57 templates passed: 2 R8, 1 H6, 55 MP and 109 CALL lines. A direct integer
+recurrence gives a fully expanded tree of 22365 nodes, depth 36: 11182 R8
+leaves, 1 H6 leaf and 11182 MP nodes. No expansion was materialized.
+
+Nine independent corrupted certificates were rejected: reversed root MP,
+self-call, invalid order path, duplicate parameter, foreign free variable,
+added root premise, falsely reordered H6, cyclic term DAG, and primitive SUBST.
+
+6. Limits of this result
+
+This review establishes an external finite proof recipe for the native logic.
+It is not a Lean kernel certificate, bounded-arithmetic proof, literal AX
+selector-word certificate or Q219 runtime proof. The current Q219 source has
+separate delta evidence retaining the old logic; that compiler binding was
+not independently re-proved in this small review.
+
+The distribution lemma transports an already proved implication under Q.
+It does not supply the initial alpha-equivalence/freshening proof or finish
+its arithmetic interpretation. Those remain separate obligations.

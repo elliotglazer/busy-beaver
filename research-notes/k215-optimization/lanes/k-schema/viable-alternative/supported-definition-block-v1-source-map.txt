@@ -1,0 +1,125 @@
+Deterministic supported-relation definition block for final graph expansion
+==========================================================================
+Recorded UTC: 2026-11-13T09:34:18.553893+00:00
+Status: constructed bounded shared DAG, source map and producer checks.
+Independent review pending. This is not a native E0 proof.
+
+1. Why this block is needed
+The final E0 obligation is restricted EqD(U,V)->delta_Q(U) AND delta_Q(V),
+with two AS coordinates per argument, delta_Q=D_cardinal AND J. The pinned
+arithmetic source fixes those meanings, but the inventory explicitly leaves
+the executable graph expander and its exact binder history open. A final
+D_a or empty EqRel formula cannot stand for delta_Q or EqD.
+
+This first dependency-ready block expands the underlying supported-relation
+language and Fun/Bij with explicit positive labels and no macro atoms.
+It is reusable across all final graph obligations. It does not purport to
+complete E0 by substituting opaque variables for its required definitions.
+
+2. Exact files and meaning sources
+expand_supported_definition_block_v1.py
+ SHA256 f89cc489e62d94443b1608da5dcb26dc5917a6b9ac008a9cfa018da2434ed51b
+supported-definition-block-v1.json
+ SHA256 9b64826ed2c0740d59a9d8cb938f51f5dd06cd98d6762f9009c87f77f273743c
+check_supported_definition_block_v1.py
+ SHA256 7abd5d1ecb5e0a74d2b03f84bf72c9d339c51dfd32a27f5ef1d21fcb533140eb
+supported-definition-block-v1-check.json contains the bounded diagnostics.
+
+Source supported-relations.txt
+ cbf348431188c84554d5f0173ca67d45a7a75dc19e11e9bd219273c6609064f6
+Source arithmetic-formulas.txt
+ 3eb5c54edeb7bbf70601c9749cb4227bdd510388d40481be2f153fd16746f5bd
+No source file or accepted certificate was edited.
+
+3. Source-to-code map
+The following abbreviations expand to I/R/Q over NUM labels and protected
+false NUM1. Negation is I(A,1); conjunction is N(I(A,N(B))); disjunction is
+I(N(A),B). Biconditional is the ordered conjunction of both implications.
+
+D(x) is D_a(x)=forall w(R(a,w)->R(x,w)).
+Nb(x,y) is both row and column equivalence under the one reserved probe q.
+AllD and ExD insert D(x) as implication and conjunction, respectively.
+Sing(x,z) = AllD k [R(z,k) iff Nb(k,x)].
+Dbl(x,y,z) = AllD k [R(z,k) iff Nb(k,x) or Nb(k,y)].
+Pair(x,y,p) = ExD s ExD t [Sing(x,s) AND
+                    (Dbl(x,y,t) AND Dbl(s,t,p))].
+App((r,c),x,y) = ExD p [R(r,p) AND Pair(x,y,p)].
+Well((r,c)) = AllD p AllD x AllD y
+ [(R(r,p) AND Pair(x,y,p))->(R(c,x) AND R(c,y))].
+RelGuard((r,c)) = D(r) AND (D(c) AND Well((r,c))).
+AllRel(body) = AllD r AllD c [Well((r,c))->body((r,c))].
+ExRel(body) = ExD r ExD c [Well((r,c)) AND body((r,c))].
+
+These are the initial supported-relation domain. Later P/U restrictions must
+be added by their actual definitions, not inferred from the pair interface.
+App deliberately ignores the support coordinate in its formula, as in the
+source. Its API still requires a scoped two-coordinate pair; Well and the
+relation quantifiers retain the support coordinate. EqRel, Subset, NoApp,
+Class and EmptyClass expand their ordinary pointwise definitions under AllD.
+
+Fun and Bij use section1 of arithmetic-formulas.txt. Fun retains both the
+full range restriction and total uniqueness. Uniqueness is modulo Nb, with
+all points in D_a. Bij is Fun AND (Injective AND Onto). This has no built-in
+U typing, cardinal D typing or final delta_Q restriction. Those restrictions
+belong to later relation quantifiers and final graph definitions.
+
+4. Deterministic hygiene and sharing
+An Expander instance fixes a finite set F of all positive free object labels,
+including the parameter a, and a reserved probe q>max(F). Let floor=max(F)+1.
+At active ordinary binder depth d, the next binder is floor+d. This binder
+is not in F and is distinct from every active ancestor. Sibling scopes reuse
+labels, which is capture-safe and enables DAG sharing. The reserved probe
+is used only inside the two Nb halves and never for an ordinary binder.
+A bound request is rejected if its depth cap is reached or floor+d>=q.
+The generated ordinary labels therefore all lie strictly below q.
+
+All macro arguments are either root-free labels or currently active ancestor
+labels. Each macro validates its object and relation arguments. A macro body
+is constructed while its parent binder is active. By induction on the source
+macro DAG, its free labels are among its explicit arguments and a. A child
+binder never captures any of those arguments. Each Q closes exactly the
+corresponding supplied bound role. The local probe never captures an input.
+There are no zero object labels and no ambiguous truth-code or R00 aliases.
+
+The memo key is (macro name, explicit arguments, active depth). The complete
+active label stack is determined by depth, namely floor through floor+d-1,
+and F/a/q are fixed for the instance. Consequently memo reuse has exactly
+the same binding environment. It never relies on matching only a free-label
+set across different active stacks.
+
+The raw bound callback API is used only by the displayed macro definitions;
+its contract is to construct a formula from its scoped argument using these
+methods, without injecting an escaped bound label or a foreign formula ID.
+No generic user-formula substitution primitive is provided or assumed.
+
+5. Bounded diagnostics and comparison to prior accepted definitions
+The saved block has894 shared term nodes,12082 bytes and12 displayed roots.
+Default construction caps are25000 nodes,128 active ordinary binders and
+3 seconds. The cap is a resource boundary, not a totality theorem for larger
+future blocks. A failed attempt is not evidence of a completed expansion.
+
+A separate canonical reader maps named formulas to a shared de Bruijn DAG.
+It checks formula/label positions directly and caps its canonical pool at
+100000 nodes. Nine comparisons pass: App, Well, NoApp, EmptyObject against
+the accepted109 definitions; EqRel against accepted110; Subset against its
+accepted111 orientation; Fun and Bij against the checked empty-bijection
+branch; and a changed ambient free-label set/probe against the same Bij.
+Only629 canonical nodes were needed. These comparisons establish binding
+identity, not numerical-code equality and not a native alpha derivation.
+
+The root free labels are checked separately. In particular App has support
+{a,row,x,y}, Well and RelGuard include both row/support coordinates, and
+Fun/Bij have their three row parameters but no unused supports. Duplicate
+point arguments and cache hits are also exercised. Eight negative controls
+reject zero/free-probe labels, a missing relation coordinate, an unscoped
+label, probe capture, depth/node limits and an altered used row argument.
+
+6. Remaining expansion/proof boundary
+This block does not yet expand P0/Gamma11, P, U, X0, cardinal D, strict partial
+term values or the A/B/C/K/I/J chain for general input coordinate pairs.
+Those layers remain the path to actual delta_Q and restricted EqD nodes.
+There is no claim that their final expansion size fits this first block's
+bound. Once the actual final graph is expanded, E0 is a finite conjunction
+projection whose antecedent includes BOTH full delta_Q conjuncts. It must
+be checked against those exact nodes and then universally closed on both
+coordinate pairs. At present E0 remains unproved in the native package.

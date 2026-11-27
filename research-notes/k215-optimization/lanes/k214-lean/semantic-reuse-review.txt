@@ -1,0 +1,30 @@
+K214 semantic-library reuse review
+2026-11-13T07:04:04.143892+00:00
+Result: source identity passes; preserve one local context command before porting.
+All106 referenced files match their pinned bytes; recorded imports are present.
+All17 retained spans match exactly, covering31 declaration names and bodies.
+
+The first proposed omitted range89-102 contains the command open Form, not only duplicate declarations. Namespace open commands are local to elaboration of their module; importing frozen Meaning does not recreate this opening in the port.
+Blindly omitting the whole range loses the unqualified constructor names used by retained Fol definitions/proofs (for example Free at127-135).
+Repair: Omit declaration ranges89-98 and102 only, preserving original line100 open Form. Equivalently reinsert open Form at the same source scope immediately after the omission. No mathematical declaration or proof body needs changing.
+
+Binding context:
+- All17 literal excerpts occur exactly once in frozen Meaning, with the same31 fully qualified declaration names, explicit binders and bodies.
+- The unqualified Form constructors resolve to SetTheory.Form in both sources. fIff/rename/inst/bound/closeN/sealF/Prov/BProv resolve to the same SetTheory declarations.
+- Choice definitions resolve ZFax_s and sealF through open SetTheory and constructors through open SetTheory.Form in both contexts. The original universe u is unused by these copied definitions.
+- Original definitions have no local typeclass or Nonempty hypotheses. No assumptions disappear when the definitions are moved to Meaning.
+- No mathematical meaning mismatch or unavoidable compatibility blocker was found. The concrete open-command omission must be corrected before testing the port.
+
+Port requirements:
+- Retain namespace SetTheory around Fol/Calculus/Completeness/Zf and the two nested original Choice namespaces (equivalent to LeanProofs.BoundedZFCConsistency). Do not wrap them in Champion namespaces; only module paths may be prefixed.
+- Keep the original local section/universe/variable/include/omit/open commands for retained proofs. The omitted definitions themselves have no hidden section parameters. In particular Completeness CanonicalModel ends before BProv; Zf EnvLemmas ends before axiom formulas; Choice Bridges starts after the copied formulas and ends before ZFCax_s.
+- Use the project-owned module import map consistently for all106 imports, plus a public import of Champion.K214.Meaning. Never import an unchanged original duplicate-definition module together with Meaning. The added Meaning dependency is acyclic: Meaning imports only M6.Zip/Std, not these semantic proofs.
+- If the port opts into the Lean module system, retain public declaration visibility and definition exposure using the approved wrapper convention. This is an interface wrapper change, not permission to alter frozen definitions or original proof statements.
+- Remove or convert detached /-- doc comments belonging to omitted declarations to ordinary comments, so they do not attach misleading documentation to the next theorem or interfere with command parsing. Examples: Fol120,360; Completeness307; Choice58-60 and185-187. Preserve their content in the diff if useful.
+- Preserve the inductive Form and Prov generated declarations by importing their sole owner. Do not regenerate a second Form, Prov, DecidableEq instance or Repr instance in the semantic modules.
+- Run the first small Fol port check before authoring downstream modules. Source identity does not establish compatibility of all retained tactic proofs with the chosen Lean4.35 runtime; compiler feedback remains required.
+
+Limits:
+- No semantic theorem port has compiled.
+- No axiom audit of the106-module closure has been performed by this review.
+- No K214 consistency endpoint is proved or sealed by source identity.

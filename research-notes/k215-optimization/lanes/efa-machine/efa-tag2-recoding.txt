@@ -1,0 +1,85 @@
+EFA308 equation tag3 -> tag2: proof recoding and source probe
+2026-11-13, logical-basis/EFA lane
+
+Scope
+Only formula-level equality changes: E3(a,b)=4P(a,b)+3 becomes
+E2(a,b)=4P(a,b)+2. I=4P, goal1 and EVERY term code remain unchanged.
+In particular term P still has tag3 and term SUM/BR still has tag2.
+The frozen20 schemas and conventional full-EFA calibration are unchanged.
+The exact EFA308 source order and reader-only m21 layout are retained.
+
+Targets and dummy
+C(S,Z)=4. Therefore E3(0,4)=59 becomes E2(0,4)=58, and bridge
+I(59,1)=7324 becomes I(58,1)=7084. The retained initial dummy2 is now
+E2(0,0). This is already a zero-left axiom instance: original row2 with
+a=0 is E(C(0,0),0), and C(0,0)=0 in the unchanged term codec. Thus no new
+equality axiom or reflexivity assumption is introduced by the dummy alias.
+
+Finite-proof translations
+The relevant old formula grammar contains0, dummy2, goal1, E3(a,b), and
+positive I(A,B). Define tau(0)=0, tau(2)=2, tau(1)=1,
+tau(E3(a,b))=E2(a,b), and tau(I(A,B))=I(tau(A),tau(B)). The only zero
+implication alias is I(0,0)=0 and it is preserved. All20 schema instances,
+the bridge and every MP line are preserved. A dummy line maps to the
+derived theorem E2(0,0), so the translation is also valid if the new
+abstract calculus omits a primitive dummy axiom.
+
+Conversely set sigma(0)=0, sigma(1)=1, sigma(E2(a,b))=E3(a,b), and commute
+with I. This sends new dummy2 to old E3(0,0)=3, supplied by the same row2
+instance rather than by the old dummy axiom. Thus every finite new proof
+translates to an old finite proof with the same goal1. Terms inside E are
+opaque to both translations. The old/new equation tags are never applied
+to the coding of an operand term.
+
+No injectivity is required for tau: old dummy2 and old equality3 both map
+to new2. The reverse proof explicitly supplies equality3. These are finite
+syntactic proof transformations, not an argument assuming consistency.
+
+Direct connection to the original frozen20 calculus
+The original formula codec I=2P,E=2P+1 maps to I=4P,E=4P+2 by the same
+recursive translation, leaving terms unchanged. Its old contradiction29
+becomes58. Conversely, under absence of an original proof of29, assign each
+E2(a,b) the truth value "the original Horn calculus proves E(a,b)"; set0
+true and1 false; interpret I classically. Every20-schema Horn clause is
+true by closure under its rule. Dummy2 is true by row2, and the bridge is
+true because58 is false. This is exactly the prior least-Horn valuation,
+with the dummy truth now justified by a Horn theorem.
+
+Driver consequence
+There are still21 stack heads: the20 Horn rows and dummy2. The bridge is
+still the final top, with the same guard. POP23, PUSH21 and DISCARD22, the
+inverse row-selector map, and the reader prefix are unchanged. Only the
+selected bridge value changes from7324 to7084. Initial/default0 is true;
+the all-command truth invariant for top/cache/stack is unchanged. New
+equality atoms have codes>=2, so no emitted Horn head becomes halt atom1.
+This supplies mathematical/source-level conservativity. A new allocated
+table, if pursued, still needs its own runtime and exact-startup checks.
+
+One bounded source probe
+efa_tag2_probe.py reads the pinned EFA308 source and exact20-schema AST.
+It follows the accepted emission order from ordinal99, checks every old
+macro word, and replaces only token E by the existing BR macro. P tokens
+are untouched. This removes one top-register increment per formula E.
+The script checks the resulting whole word and contracts exactly those
+increments in the original CFG. It preserves all source outside the
+emitter and writes a separate candidate under efa-machine/tag2-probe/.
+No broad tag search, row reordering or new allocator run is performed.
+
+Observed result
+The exact token-aware splice removed30 tag increments. All567 sampled
+schema instances round-tripped through the forward/backward formula
+recodings. The whole word and the complete CFG matched contraction of
+exactly those30 increments; the prefix/tail and term constructors matched.
+Source size changed7099->7069 primitive instructions, but sharing worsened
+288->294 DAG nodes. Depth38 and maximum zero run6 were unchanged.
+Candidate SHA256
+0c1f684366176a75e5a4b5bb4660c8da72b4133094040b595dbdada23ca93e54.
+Files are tag2-probe/efa308-tag2.sites.json and tag2-probe/probe.json.
+No allocation, physical state count or new runtime claim follows. EFA308
+is preserved. The bounded probe does not support replacing it.
+
+Independent review
+The formula-encoding lane independently checked the actual source and
+reported the same30 removed E increments and29 unchanged P macros, exact
+CFG contraction, target58/bridge7084 and dummy theorem. Its receipt is
+../formula-encoding/efa-tag2-independent-review.json. No allocation followed.

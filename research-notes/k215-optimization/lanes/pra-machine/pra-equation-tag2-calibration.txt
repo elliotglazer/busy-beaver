@@ -1,0 +1,74 @@
+PRA253 equation formula tag3 to tag2: finite-proof comparison
+2026-11-13
+
+Keep term codes exactly: C=4pair,It=4pair+2,P=4pair+3, with constants
+Z=0,S=1,L=5,R=9. Change only the equation-formula constructor from
+E3(u,v)=4pair(u,v)+3 to E2(u,v)=4pair(u,v)+2. Implication remains4pair.
+The native halt atom remains1. The target E(Z,S) changes11->10, so the
+final guarded bridge changes316->268. The reader-only prefix and m13
+layout are retained. Published PRA253 is not edited by this candidate.
+
+Forward finite proof map
+Map every E3 equation to E2 with its term arguments left numerically
+unchanged, recurse through implication, and fix0,1 and the old dummy2.
+Each old Horn axiom maps to precisely the new axiom with identical three
+numeric parameters. The old bridge maps to the new bridge. MP is preserved
+because the map commutes with implication, including its0=I(0,0) case.
+Thus every old finite proof of1 maps to a new finite proof of1.
+
+Reverse finite proof map and the dummy collision
+Map every E2 equation to E3 with the same term arguments; recurse through
+implication and fix0,1. The new dummy2 is now E2(0,0), so its inverse is
+old E3(0,0)=3, rather than the old dummy atom2. That equation has a four-row
+proof using only existing schemas: let d=C(0,P(5,9)); right-identity gives
+E(d,0), and row7 at c=d,a=b=0 gives
+ E(d,0)->(E(d,0)->E(0,0)).
+Apply MP twice. Replace each new dummy line by this old proof, translate
+the exact Horn and bridge axioms, and translate every MP step. This is a
+uniform finite algorithm; it does not assume a translated proof already
+exists. No logical completeness theorem or new axiom is required.
+All reachable proof formulas are equations, implications,0,1 or dummy2;
+no unused atom case is required by the AX/MP source. The source's arbitrary
+numeric term parameters remain unrestricted, even when a term code equals
+a formula code. Term decoding and formula decoding are distinct contexts.
+
+The script pra_equation_tag2.py checks both four-row E00 derivations and
+an explicit new proof that actively uses dummy2 twice as an equality premise,
+then verifies its old-calculus translation. It also checks2592 numeric
+schema instances and unchanged P/It term codes. These are supplementary
+tests for the structural proof transformation above, not a kernel theorem.
+
+The no-refutation truth invariant remains valid. In the new system the
+value of2 is forced to be the true equality E(0,0), already a Horn theorem;
+it need not be assigned independently. Every other part of the prior
+m13 command argument is unchanged, with guarded bridge268 in place of316.
+
+Executable coverage and one source price
+The recoding checker now explicitly supports AX,MP,D(dummy2),T(initial0)
+and B(the guarded bridge). The active-dummy example includes T and B;
+its inverse translates B268 to old B316 and replaces D by the actual
+four-row old reflexivity proof. Both maps fix goal1. Their commutation
+with implication holds for all numerical arguments, so MP does not need
+a restricted-formula premise. The stated reachable grammar only explains
+why no extra nonlogical axiom case occurs.
+
+The single source candidate uses the exact accepted reader-only parent
+SHAf933d1d1e535bcf002fc172094014529af89240f615c91277dec459b2ea45e94.
+Only the emitter at old interval[99,4027) changes. The E macro becomes
+the already present It macro I+2increments; P remains I+3increments.
+The exact prefix0..99, including the first dummy and both readers, stays
+unchanged. The postlude and all253 outside CFG instructions are retained
+with the21-position shift. New emitter interval is[99,4006).
+
+Measured old/new source:
+  DAG nodes231 ->227
+  primitive instructions4181 ->4160
+  maximum depth45 ->40
+  maximum zero run6 ->6.
+The candidate is176853bytes, SHA256
+8e5ba4b8cdc859fe62a173dfe7f0e36e2926ed17986e7e6b3bb3619a683e5118.
+All19 m13 command identities pass with guarded bridge268. Exact symbolic
+stack composition retains twelve Horn heads and one dummy. The source
+constructor and checker are pra_equation_tag2_price.py, with result
+pra-equation-tag2-source.json. No allocation or literal runtime claim
+is made by this price. Accepted PRA253 remains unchanged.

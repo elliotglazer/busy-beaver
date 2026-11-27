@@ -1,0 +1,140 @@
+Positive raw Parse_H to the retained recursive proof syntax
+Recorded UTC: 2026-11-13T07:28:38.136760+00:00
+Author: q195_epsilon
+Status: exact conventional interface lemma plus bounded independent diagnostic.
+This does not prove the entire compiler in weak arithmetic or in a kernel.
+
+1. Exact inputs and source pins
+
+The certificate predicate Parse_H(c,T) is defined by
+lanes/logical-basis/bb195-metatheory/positive-freshening-semantic-certificate.txt
+SHA256 97315d49da640e8151dc0fc66ceda664ccdf468bd0ef631176cb07bad0df46fe.
+The raw parser constructing it is specified in
+lanes/q-machine/viable-alternative/positive-raw-parser-certificate-construction.txt
+SHA256 7c76756af9d52064cb8254940f1b146990e4827fccc8781dfeb5c7f0e6527d51.
+The actual positive recursive core is build_native_recursive_example.py
+in lanes/k-schema/viable-alternative, SHA256
+03b85864995b80f6248d2ae93c03b2bc5b3f4ea2aa587be18bf1f2ce9fddb5b3.
+Its explicit caller contract is positive-driver-caller-preconditions.txt,
+SHA256 19f640feb475a5a3bc932ae73ce12528c2094efa4a05ce5d0936e35e57ee7658.
+These are read-only inputs to this note.
+
+Define Parse_H^R(c,T) as Parse_H(c,T) AND every record's tag is not2.
+The excluded tag2 is primitive E. H>=1 and c>=1 are retained. Every used
+object label is a positive natural less than H. The input predicate itself
+contains no successful execution or native proof assumption.
+
+The unmodified raw parser accepts positive E syntax too. Consequently
+RawAccept_H(c) alone is not the recursive compiler's intake predicate.
+Require RawAccept_H(c) and the no-E test on its constructed table, or define
+RawAccept_H^R(c) by that explicit additional bounded test. This is equivalent
+to existence of T with Parse_H^R(c,T), by the already reviewed parser's
+constructor-preservation argument. The no-E test is a bounded row scan;
+it does not require a new syntax-decoding algorithm.
+
+2. The certificate already is the retained decorated syntax
+
+Write record i as (tag,code,u,v,left,right,parent,0). Define A_i in ascending
+record order, using only its tag, label fields, and child indices:
+ tag0: A_i = ('F',).
+ tag1: A_i = ('R',u,v).
+ tag3: A_i = ('I',A_left,A_right).
+ tag4: A_i = ('Q',u,A_left).
+There is no tag2 case. Every tuple has the exact driver's required arity.
+Tags, rather than a second decoding of code_i, choose the constructor.
+Q's u field is an object-variable label. It is not a formula code or an
+index into the occurrence table.
+
+For I and Q, child indices are strictly smaller than i. Thus these clauses
+are a finite well-founded construction. The input's unique-parent clauses
+make it an occurrence tree. Its root is s-1, with s<=bitlength(c). No child
+is silently shared across different binder environments.
+
+Zero in a USED child slot is an actual index. For example a Q row may have
+left=0. Zero in Q's right slot is unused, and both atom child slots are
+unused. A test such as 'if left' would be incorrect. Usage is determined
+by the tag before any value test. The root's parent sentinel is s.
+
+An induction over i proves simultaneously:
+ - A_i is well-formed positive R-only syntax;
+ - each explicit label and its binder/atom position are retained;
+ - numerical enc(A_i)=code_i;
+ - its descendant occurrences and their binding incidence are the same
+   as the descendant occurrence records rooted at i.
+The encoding equation uses enc(F)=1, R(u,v)=4P(u,v)+1,
+I(a,b)=4P(a,b), Q(u,a)=4P(a,u)+2. The Q argument order is reversed inside
+Cantor pairing. Each induction step is exactly the corresponding Parse
+field equation and the already established child equations.
+
+At the root this gives enc(A)=c. The F node remains F. No operation inspects
+its numeral1 and invents a Mem(0,0) node. Positivity excludes that other
+node from this input grammar. Similarly, code0 and Top are absent.
+
+For an internal arithmetic implementation, T itself can be the decorated
+AST carrier. Node operations are its bounded field accesses. There is no
+need to assert the existence of host-language tuples in a nonstandard
+model or to introduce a second huge tree numeral. The external A_i notation
+states the interface meaning; the internal invariant consists of the exact
+field equations and retained constructor/occurrence indices. Bounds for
+the subsequent proof-producing recursion remain separate obligations.
+
+3. Supplying the proof constructors
+
+Pass the retained A, never a numeric re-decoding of c, to V/T/Alpha.
+Requested labels x,y,z must be positive naturals. Vac additionally requires
+z notin FV(A). Alpha additionally requires y notin FV(A) minus{x}.
+The labels and child incidence above give the exact structural FV used by
+the driver, so these are the same preconditions as the pinned caller note.
+The constructor itself checks and propagates them by the separately
+reviewed recursive argument. This note does not replace that argument.
+
+Every substitution and fresh-name operation must retain F/R/I/Q tags.
+After obtaining a new tuple C, its numerical encoding is computed as a
+separate homomorphism. It is not used as a license to recover a potentially
+different decorated syntax. Native auxiliary E formulas occur inside fixed
+proof recipes, but they are not silently admitted as recursive input nodes.
+In particular, the earlier E-nondefinability countermodel blocks replacing
+arbitrary native E with an equivalent R-only formula. Source logical equality
+can instead be directly interpreted by the chosen neighborhood definition;
+that interpretation and its proof rules require their own adapter.
+
+4. Input and output bounds must be kept distinct
+
+H bounds the input labels only. The recursive source uses
+w=1+max({x,y} union Labs(body)) for a capture repair. Its output may contain
+w>=H. Thus a new output certificate, if required, must use
+H_out=1+max Labs(C), or a proved common upper bound including every new name.
+It is false in general that the output remains in the same P_H.
+
+The already reviewed lexical freshener L_H and the driver's operation
+S(A,x,y) also have different purposes and can produce different outputs.
+L_H renames bound variables by lexical depth; S replaces free x by y while
+repairing capture by local fresh names. The two existing output identities
+must not be equated. To compile an alpha proof for a particular L_H output,
+use explicit Alpha calls following its binder choices or prove a separate
+agreement of that traversal. The input contract above is common to both;
+it does not establish this additional output agreement.
+
+5. Concrete handoff and bounded checks
+
+The exact H=3 input table
+ (1,33,1,2,0,0,1,0)
+ (4,2530,2,0,0,0,2,0)
+has a real Q child at index0. It gives A=Q2 R(1,2), enc(A)=2530.
+For x=1,y=2, the driver gives C=Q3 R(2,3), enc(C)=11718. This requires
+H_out>=4. The independently replayed Alpha endpoints are
+Q1 A, code12816990, and Q2 C, code274740250.
+
+check_positive_parse_retained_ast.py reads explicit decoded records,
+constructs their retained tuples by tags, and independently checks every
+constructor equation, used edge, parent, and positive label. It does not
+run a numerical parser or the proof producer. Nine small positive fixtures
+passed. Six rejected controls cover primitive E, the zero-label R00 alias,
+Top/code0, a wrong binder field, a corrupted used child0, and reuse of an
+insufficient input H for the output. This is a bounded diagnostic only.
+
+The remaining integration obligation is a bounded proof-producing machine
+on these retained tables, with exact final proof codes and accepted native
+rows. The present handoff removes an input ambiguity. It does not itself
+supply that compiler trace, serialize a full ordinary-FOL proof, or prove
+the intended Q consistency bridge in T.

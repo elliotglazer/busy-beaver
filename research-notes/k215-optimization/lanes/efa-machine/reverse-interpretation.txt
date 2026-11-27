@@ -1,0 +1,233 @@
+EFA SUM-algebra reverse interpretation, 2026-11-12
+================================================
+
+Status
+------
+The exact20-schema candidate is unchanged. We now have checked proof fragments
+for the entire internal bounded-induction axiom, Boolean reasoning, parameter
+transport, and SUM congruence. The full EFA-to-algebra proof transformation is
+NOT complete. In particular, function-class equivalence and tests in the
+standard natural numbers do not establish the missing equality and bounded
+quantifier proof laws. Keep the original EFA-1 Hilbert search as the calibrated
+fallback, and keep the compact source conditional on this remaining bridge.
+
+Notations
+---------
+C is composition, P is pairing, I=P(L,R), B=P(Z,I), T=P(S o L,R).
+SUM(g,h)(n,x)=g(x)+sum_{i<n}h(i,x).
+N(x)=1 proper-minus x; And(a,b)=a proper-minus N(b);
+Imp(a,b)=N(a proper-minus b), when a,b are Boolean.
+An expression p=N o r is the representation of an elementary predicate.
+All functions and all equalities below are universally parameterized.
+The only proof rules in the executable checker are axiom emission and MP.
+Goodstein's rule is schema19, an ordinary three-premise Horn formula.
+
+What is now proved inside the exact frozen system
+------------------------------------------------
+1. Finite Boolean truth reasoning. sum_boolean.py derives zero/successor cases
+   from schema19, with witness w(n,v,x)=f(n+1,x), ignoring v. Recursive finite
+   case analysis therefore proves Boolean identities without adding a truth
+   oracle or an induction axiom. Every successful result is an AX/MP proof.
+   The independent verifier checks the stored proof, not the generating code.
+   sum-boolean-fragments.json contains the exact MP identity and the identity
+     And(And(a,Imp(b,c)),N(c))=And(And(a,N(b)),N(c)).
+
+2. Arithmetic helpers. sum-fragments.json derives predecessor-successor,
+   zero-test zero/successor, addition-left-zero, and x proper-minus x=0.
+
+3. Internal bounded induction. Fix arbitrary r and put p=N o r. Define
+     g(x)=N(p(0,x)),
+     h(n,x)=N(Imp(p(n,x),p(n+1,x))),
+     H=SUM(g,h), C=N o H,
+     q(n,x)=And(C(n,x),N(p(n,x))).
+   The independently replayed theorem is
+     Imp(C(n,x),p(n,x))=1.
+   Its intended reading is exactly
+     [p(0,x) and all i<n (p(i,x) implies p(i+1,x))] implies p(n,x).
+   The statement is the universal bounded-induction axiom, not just an external
+   induction rule with globally assumed base/step theorems.
+
+   Detailed proof, with no circular appeal to bounded induction:
+   a. Derive N^3=N by the Boolean case rule. Derive
+        N(x+y)=And(N(x),N(y))
+      by schema19 on the second addend. Both successor values are zero; the
+      necessary bound N(x) proper-minus 1=0 follows by Boolean cases.
+   b. SUM's base equation gives C(0,x)=p(0,x), hence q(0,x)=0.
+   c. SUM's successor equation and a give
+        C(n+1,x)=And(C(n,x),Imp(p(n,x),p(n+1,x))).
+      Apply the checked three-variable Boolean identity to obtain
+        q(n+1,x)=And(q(n,x),N(p(n+1,x))).
+   d. Apply schema19 to q and the zero function with the explicit elementary
+      witness w(n,v,x)=And(v,N(p(n+1,x))). Its zero-side equation is literal
+      zero absorption. Therefore q=0.
+   e. Use N^3=N and N(0)=1 to obtain Imp(C,p)=1.
+
+   Artifact sum-internal-induction.json: 46,133 AX/MP lines, 53,460 DAG nodes,
+   1,924,085 bytes. SHA256
+   89ce389c99181a708e79021211b8ac626adc361f3a548916bdad617746ff717c.
+   Independent exact-statement replay and two negative controls pass.
+   Commands: python sum_induction.py
+             python verify_sum_fragments.py --induction
+
+4. Parameter and equality transport for sums. sum_parameter.py proves
+     SUM(a,b) o (id x h)=SUM(a o h,b o (id x h))
+   with the explicit Goodstein witness w(n,v,x)=v+b(n,h(x)). It also proves
+     SUM(a,Z)=a o R,
+   using the witness w(n,v,x)=v. Its sum_congruence procedure takes actual
+   proof lines for a=a' and b=b' and emits a proof of
+     SUM(a,b)=SUM(a',b').
+   It uses the same recurrence witness and no assumed SUM congruence axiom.
+   A nontrivial example instantiates both input equalities from the arithmetic
+   certificate. The stored certificate independently replays all three facts.
+   Artifact sum-parameter-transport.json: 5,226 AX/MP lines, 197,499 bytes.
+   SHA256 bdd3b4ea9de54bc4330f5579bdcc13c0f783871416c7fe2868ed1fc3cc04ad66.
+   Commands: python sum_parameter.py
+             python verify_sum_fragments.py --parameter
+
+Exact source-language translation
+--------------------------------
+sum_translation.py now constructs a shared SUM term for every term and bounded
+formula of the original frozen EFA-1 language. The environment is a right-nested
+pair with zero tail. A binder updates its named coordinate and retains all
+other coordinates; its bound has the original EFA-1 freshness condition.
+
+Multiplication is SUM(Z,R). Quotient(a,b), for positive b, is
+  sum_{j<a} [ (j+1)*b <= a ].
+For binary power x^y, count numbers z<2^(x*y) whose y base-2^x digits are <x.
+Digit i is floor(z/2^(x*i)) modulo 2^x. Remainder is proper subtraction of
+the divisor times the quotient. This definition includes 0^0=1, 0^positive=0.
+It adds no primitive function to the compact machine. The quotient term has
+29 shared nodes; the power term has72. These are expression nodes, not states.
+
+Characteristic functions are
+  Eq(x,y)=N((x proper-minus y)+(y proper-minus x)),
+  Lt(x,y)=N(N(y proper-minus x)),
+  Imp(a,b)=N(a proper-minus b),
+  All_{i<t} p(i,x)=N(sum_{i<t} N(p(i,x))).
+Every result, including falsity, is syntactically N o r. Thus every translated
+bounded formula satisfies the exact structural hypothesis of the checked
+induction theorem. No general 'all Boolean functions are stable' premise is
+needed at that use site.
+
+The bounded evaluator checked45 quotient cases,12 power cases, and216 formula
+instances, including nested reused-variable bounded quantifiers. These tests
+catch translation mistakes; they are not algebraic correctness derivations.
+
+Explicit remaining proof obligations
+-----------------------------------
+A. Equality and arithmetic representation, uniformly in arbitrary arguments.
+   Needed: Boolean equality is reflexive, symmetric, transitive, and preserved
+   by each translated function; Eq(Sx,0)=0 and Eq(Sx,Sy)=Eq(x,y); the defining
+   equations for translated multiplication and binary power; and the order
+   formula used by the original EFA-1 axiom. Global equalities already proved
+   by the algebra do give Eq=1 using monus-diagonal. That fact alone does NOT
+   supply guarded pointwise equality congruence under an antecedent Eq(x,y).
+
+   A concrete route uses an elementary selector sel(b,x,y)=b*x+N(b)*y for
+   Boolean b. Derive its zero/one and successor laws, then
+     sel(Eq(x,y),x,y)=y.
+   Finite zero/successor cases derive distribution of any schematic function
+   r through a Boolean selector. Applying r to the preceding identity gives
+   guarded congruence without structural induction on r. This still needs an
+   actual algebraic derivation of the selector/equality identity.
+
+B. Bounded quantifier correctness, including witnesses.
+   Put A(n,x)=N(sum_{i<n}N(p(i,x))). Its base/successor equations follow from
+   the SUM equations, the N-add identity, and N^3=N. The exact remaining laws
+   are guarded elimination [A(n,x) and i<n] implies p(i,x), and a bounded
+   counterexample when A(n,x)=0. The witness can be an elementary bounded
+   least index, constructed with sums. Deriving these laws algebraically is
+   required before replacing genuine first-order bounded quantification by A.
+   The checked parameter-transport theorem handles substitution once these
+   laws are in place. Intended-model truth of the sums is insufficient.
+
+C. Universalization and proof transport.
+   After A/B, use characteristic functions to replace bounded formulas and
+   the checked internal induction theorem to replace each EFA induction axiom.
+   This gives a universal presentation in elementary-function language.
+   Apply classical Herbrand reduction to a finite contradiction proof. Compile
+   its finitely many terms to the SUM algebra, its propositional inferences via
+   the Boolean proof procedure, its equality steps via A, and its induction
+   instances via the actual certificate above. Falsity has characteristic0,
+   so the translated conclusion is exactly Z=1, the machine's target29.
+
+   This is a specific proposed proof transformation, but A/B and the binary
+   power defining-equation proof are still missing. Do not call C complete
+   merely because a standard theorem says ERA is conservative over EFA.
+   Also do not replace A/B by evaluation of all closed ground instances in a
+   stronger metatheory: that would not justify this presentation as EFA itself.
+
+Primary sources and limits of their use
+--------------------------------------
+Avigad, Weak theories of nonstandard arithmetic and analysis, printed p3,
+gives the characteristic-function/universal-axiom/Herbrand route for PRA;
+printed p12 identifies ERA, with term-bounded recursion, as conservative over
+EFA=I-Delta-0(exp). This supports the route, not the omitted local translations.
+https://www.andrew.cmu.edu/user/avigad/Papers/nonstandard2.pdf
+
+Tent and Ziegler, Computable functions of reals, pp1-2, give the closure basis
+of successor, proper subtraction, composition, bounded sums, and2^x, and note
+bounded minimization/quotient/Boolean/bounded-quantifier closure. This supplies
+the function-class claim, not a completeness theorem for these20 schemas.
+https://www.uni-muenster.de/SFB878/publications/files/phpI8N7m56214.pdf
+
+Forward comparison and numeric coding
+------------------------------------
+Every standard compact function term denotes an EFA-provably-total elementary
+function. Each of the20 schema instances is EFA-provable after expanding those
+definitions; schema19 uses bounded induction on equality of the two represented
+functions, with every ordinary parameter retained. Unused atom codes may be
+interpreted as zero functions for this direction only. They are not syntactic
+zero aliases in the compact calculus or its reverse interpretation.
+
+Each symbolic certificate specializes by replacing its schematic function
+parameters with numerical term codes. Composition/pairing/SUM and E/Imp commute
+with this specialization, so every symbolic AX/MP step maps to a numerical
+AX/MP step. Possible numerical code collisions preserve the proof step and
+do not justify new equalities. No large Cantor numerals are materialized here.
+
+These proof-comparison obligations are separate from fairness of the C0 search
+driver and correctness of the final two-symbol physical compiler. The best
+complete register source remains307 DAG nodes,6800 primitive leaves,maxzero6;
+that is not a claimed physical-state count or a verified EFA record.
+
+2026-11-12 18:28: original-source audit and separate repair branch
+----------------------------------------------------------------
+I inspected Goodstein's1954 article visually, especially printed pp249-254.
+Primary PDF https://journals.msp.org/mscand/article/download/2910/2909/2941
+Local reference goodstein1954.pdf and rendered pages goodstein-page-*.png.
+
+The guarded equality bridge is proved on p254 by first proving
+  N(z)*F(y+z)=N(z)*F(y)
+by zero/successor cases, then substituting z=x proper-minus y and multiplying
+by N(absdiff(x,y)); the symmetric instance and the max identity finish it.
+The max identity on pp251-252 uses an explicit running-sum helper
+  phi(n,a,b)=sum_{i<n} positive((a proper-minus i)+(b proper-minus i)).
+Every helper used in these particular arguments is elementary. His proof of
+conditional induction uses a bounded0/1 product, which can be replaced by our
+already checked accumulated-failures induction certificate.
+
+A definition mismatch remains: the paper assumes ordinary subtraction recursion
+  sub(a,Sb)=pred(sub(a,b)), pred(x)=sub(x,1),
+whereas our frozen row12 gives joint successor cancellation sub(Sa,Sb)=sub(a,b).
+It is not legitimate to silently treat the two presentations as definitionally
+identical. Deriving ordinary recursion from frozen20 is still open locally.
+
+A SEPARATE source-only variant preserves20 emitted rows but changes rows11/12:
+  row10: sub(x,0)=x, unchanged;
+  row11: sub(x,Sy)=pred(sub(x,y));
+  row12: pair(pred(0),pred(Sx))=pair(0,x).
+Projecting row12 derives both predecessor equations, without extra axiom kinds.
+Goodstein pp249(1)-(4) give a derivation of our old joint/zero-subtraction rows
+from this conventional presentation, using only ordinary uniqueness induction.
+Thus existing fragment proofs can eventually be replayed through a small axiom
+translation. This branch avoids the joint-recursion bootstrap issue. It does
+not by itself complete the power/bounded-quantifier reverse proof.
+
+price_standard_subtraction.py writes only separate efa-standard-subtraction-*
+artifacts. Before per-axiom regrouping, its full source has395 DAG nodes,
+7544 leaves,maxzero6; baseline before regrouping had367 DAG,6800 leaves,maxzero6.
+Source SHA2564bec5b63ed10a19dc9399a6609c06fb3c900e88091fb51a3390f58b07d48f336.
+The two independent CFG reconstructions agree in9639 checks. There is no new
+physical state count or complete calibration claim. The frozen20 baseline and
+its307-DAG optimized source were not changed.

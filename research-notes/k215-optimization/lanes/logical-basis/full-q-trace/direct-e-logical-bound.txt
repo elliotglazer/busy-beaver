@@ -1,0 +1,318 @@
+Direct-E full-first-order translation: constructive size bound
+2026-11-13 UTC
+
+Status
+
+This is a size-controlled mathematical construction for the proposed native
+seven-head calculus. It is not an implemented compiler or a new Lean theorem.
+It consumes the finite direct-E derivations in
+  lanes/physical-folds/full-q/seven-head-equality-audit.txt
+  SHA256 24b7ad2dccf65ea9434926c4c0786dfde3867471cd95f695e12e5c6c78ca053d.
+The existing PA196 helper definitions below justify the structural recursion
+and copying estimates. Their neighborhoodEquality atom case must be replaced
+by the direct primitive-E atom proofs; it is not imported unchanged.
+
+There is no variable-height growth operation in this construction. In
+particular, it preserves proof lemmas and cuts and never invokes semantic
+completeness, Herbrand expansion or cut elimination. The constants are source
+template constants, not measured running times or claims of a small compiler.
+
+1. Exact source presentation and size parameters
+
+Use the ordinary classical function-free first-order language with equality,
+membership and falsity. Terms are variables. A convenient complete Hilbert
+presentation has the following schemes and rules:
+  K: A -> (B -> A).
+  S: (A -> (B -> C)) -> ((A -> B) -> (A -> C)).
+  Peirce: ((A -> B) -> A) -> A.
+  Explosion: falsity -> A.
+  Distribution: forall x(A -> B) -> (forall x A -> forall x B).
+  Instance: forall x A -> A[y/x], with capture-avoiding substitution.
+  Vacuity: A -> forall x A, when x is not free in A.
+  Equality: reflexivity and congruence for the two argument positions of
+            equality and membership.
+  Rules: modus ponens and generalization of a theorem.
+The nonlogical axioms are the universal closures of AS NULL, ADJ and IRR.
+This is a full first-order presentation. A source proof is a finite line DAG,
+with each use of an earlier line recorded by its index. No tautology oracle
+or unrestricted substitution rule is needed. A source presentation with a
+formula-equality replacement scheme uses the structural replacement helper
+below instead of taking that scheme as a native primitive.
+
+Let n be the number of source proof lines, s>=1 the maximum written formula
+tree size, and V the largest source variable index. Include the annotations
+and substituted instance formulas in s, not only the final theorem. Let
+v=ceil(log2(V+2)). Source formula trees are explicit; if formulas themselves
+are DAG-compressed, first count their unfolded tree sizes separately.
+
+Rename source variables positively, for example i -> i+1. The native map is
+truth -> 0, falsity -> 1, implication -> I, equality -> E, membership -> R
+with the source/native argument reversal, and forall -> Q. Label0 remains
+reserved for the falsity alias. The ordinary source formula never treats the
+hidden label in falsity as an ordinary free variable. The finite IRR supplier
+below handles the special native label0 before this positive-variable stage.
+
+2. Fixed proof templates really have input-independent size
+
+M6/Logic/RestrictedImplication.lean gives k, s, peirce, composition, exchange
+and rho8All by a finite acyclic list of step1,...,step55 definitions. The
+steps use only MP, one restricted row, and fixed implication constructors.
+There is no recursion over a numerical label, no search for a dominating
+integer, and no propositional proof search. The dominance proofs use only
+reflexivity and the two constructor bounds. Expanding this finite list gives
+fixed proof templates for the entire classical propositional interface.
+
+PA196/Logic/Deduction.lean supplies the following precise structural facts:
+  deduction visits each Context node once; at MP it visits each child once;
+  a closed derivation is retained and receives a fixed K wrapper;
+  cut replaces each assumption occurrence by its supplied derivation;
+  close does the same, without adding a new rule.
+Connectives.lean's generalize also visits each Context node once. An
+assumption receives its explicit vacuity proof; a closed theorem receives
+one native GEN; an MP receives the fixed distribution proof. Thus a context
+of t nodes with replacement/vacuity proofs of size at most r produces at
+most C*t*(r+1) nodes, for a fixed template constant C. Deduction alone has
+the sharper bound C*t. These statements count the retained closed proofs
+as well, so they do not hide tree copying in a zero-cost oracle.
+
+For definiteness C>=2 can be defined as one plus the sum of the fully
+expanded constructor counts, formal-argument occurrence counts and formula
+symbol counts of the finitely many nonrecursive templates used in this
+note, with each recursive argument represented by a single hole. Include
+the direct-E atom proofs and the fixed AS suppliers. Take a further fixed
+power of this number to cover the bounded number of deduction, cut and
+generalize passes in each template. This defines an effective constant
+independent of n,s,V. Evaluating it numerically is optional; doing so is
+not an additional unbounded mathematical obligation.
+
+3. Formula recursion, including capture and alpha conversion
+
+Named.replace and Named.freshen are the actual structural definitions in
+M6/Logic/NativeRenaming.lean. replace_size and freshen_size prove that both
+preserve Named.nodeCount. freshen moves inner binders first, then renames
+the old outer variable in the already freshened body. It does not copy that
+body. The two labels used by replace must be absent from inner binders.
+
+Use the direct-E atom proofs from the seven-head audit: reflexivity from
+outgoing common-target plus the mirrored existential witness; symmetry and
+transitivity from that same fixed interface; both-slot R and E congruence.
+No second-slot replacement principle is silently imported.
+
+Strong-fresh vacuity V(p) recurses once on each formula child. Conditional
+replacement produces both directions R(p,x,y) together. At implication it
+uses the contravariant and covariant directions, at negation contraposition,
+and at a quantifier the explicit EqVac and distribution proof. The code
+shapes are exactly relationalCodeVacuity in Encoding.lean and relationalReplace
+in Substitution.lean after replacing the neighborhood atom interface.
+
+The guarded universal instance uses one replacement result, one strong-fresh
+vacuity result for the substituted formula and one fixed equality witness.
+The alpha template uses two instances and two vacuity proofs. The freshening
+proof recurses on the original formula; at each forall node it adds the
+alpha proof on the freshened body. The already proved freshen_size bound is
+important: this body is no larger than the original child.
+
+A capture-avoiding instance of an arbitrary source formula is constructed as
+follows. Freshen all inner binders above all names of the formula and the
+substitution labels. Lift that proved equivalence under the outer quantifier.
+Apply the guarded instance to the fresh body, then use proved alpha changes
+to reach the source's chosen capture-avoiding instance. If the substitution
+target is the original binder itself, first alpha-change the outer binder to
+a fresh name, then apply the guarded instance. This is not an assumption of
+same-binder modal reflexivity. At most s binder changes are needed; each
+acts on a formula with at most s original nodes and O(s) connective expansion.
+Syntactic identities relating the two capture-avoiding representatives are
+proved by the same structural replacement/freshening recursion.
+More explicitly, if q is the written capture-avoiding instance A[y/x],
+choose H above every name in A and q, and above x,y. Then
+  q.freshen(H) = (A.freshen(H)).replace(x,y).
+The atom cases are label replacement. A binder originally equal to x loses
+its bound x occurrences when freshened, so the replacement leaves them alone;
+a binder originally equal to y is first renamed above y on both sides.
+The remaining binder case commutes with the replacement. The same depth
+allocation H,H+1,... is used on both sides. Thus the reverse freshening
+proof for q supplies the exact output endpoint, without invoking semantic
+alpha equivalence. The x=y case first changes the outer binder to a fresh
+z and uses the corresponding roundtrip identity for replacement.
+
+For source vacuity where x is not free but occurs as an inner binder, first
+prove A equivalent to a freshened A' with no x among its names. Combine
+A->A', the strong-fresh A'->Q_x A', and the lifted A'->A. Thus the weak
+free-variable side condition does not get confused with strong freshness.
+
+Here are conservative recurrences that include proof-tree duplication.
+After increasing the fixed C if necessary, for formulas of size at most t,
+  V_t <= C*(1+2V_(t-1)),
+  R_t <= C*(1+4R_(t-1)),
+  U_t <= C*(1+R_t+V_t),
+  Alpha_t <= C*(1+2U_t+2V_(t+1)),
+  Fresh_t <= C*(1+4Fresh_(t-1)+Alpha_t).
+They are all exponential in t. Up to O(s) alpha changes, the bounded context
+transports joining them, connective normalization and the finite source
+equality schemes are covered by
+  H(s) = (8C)^(C*(s+10)^2).
+Each single source logical-axiom instance has a native derivation tree with
+at most H(s) nodes, and every intermediate formula tree has at most H(s)
+symbols. The bound is deliberately loose. Its purpose is a fixed growth
+height, not an optimized proof-length estimate.
+
+4. Variable labels are a separate bound
+
+Do not use canonical freshening at p.encode+z+1 in this construction. Use
+the actual more general relationalFreshening interface with an explicit
+name bound. SourceAllocation.reallocation already uses
+  k=lo+lo'+depth(p)+z+1,
+and SourceLK's lkBudget is bounded by maximum source formula depth plus
+the number of quantifier rules on a proof branch. It does not involve
+formula numerical codes.
+
+For the Hilbert construction, fresh labels can be chosen in a band above V
+of width O(n+s). Labels may be reused in disjoint closed derivations. The
+local freshening proof only needs O(s) names. A bound B=C*(V+n+s+100) covers
+ordinary allocations after enlarging C once for the fixed suppliers.
+This is an explicit choice of allocator for the proposed construction. The
+band is computed from input names and structural budgets before translation;
+it is not repeatedly reset above all labels in previously emitted proofs.
+SourceAllocation's k formula shows that the interface accepts such bounded
+names; it is not a measured end-to-end allocator for the new direct-E code.
+The open reset schema adds its computed binders
+  u=4*Cantor(a,b)+1 and w=4*Cantor(a,b)+3.
+For a,b<=B they are below 8*(B+1)^2+3. Thus all variable labels occurring
+in the selected native logical proofs have a fixed polynomial bound in
+V+n+s. Unused formulas emitted by an AX command are not included in this
+logical label estimate; the later command bound already covers their large
+numeric parameters.
+
+The optional encode-based canonical freshening helper is not a hidden
+obstruction either: on a fixed-size formula, encoding is a fixed-degree
+polynomial in the old labels. Repeating it can be expensive but is not used
+for the displayed polynomial label bound. No numerical descent over such
+labels occurs in the selected construction.
+
+5. Exact open-reset suppliers and the full-AS presentation
+
+The current source is the open-HD reset schema in as_schema.py, not the
+older closed formula with a label0 binder. Its projected conclusion is
+  S(a,b)=exists u forall w
+    [R(u,w) iff (not R(a,b) and (R(a,w) or E(w,b)))],
+where u=R(a,b), w=E(a,b), both greater than a,b and distinct. The guarded
+bundle is not(EqVac -> (MemVac -> not S)); classical projection yields S.
+Choose a=1,b=2 and any guard label different from both. Closed GEN gives
+the universal closure of S, and proved alpha changes convert its fixed
+computed binders to the conventional RESET names.
+
+k-schema/full-q/as-presentation.txt section1 gives a fixed finite proof of
+RESET <-> NULL+ADJ. For NULL use at most two RESET instances, dividing on
+whether b is in a. For ADJ, if b is already in a choose a itself and use
+equality congruence; otherwise the RESET witness is the adjoint. These are
+fixed formulas and fixed proof templates, so their cost enters C. There is
+no induction or proof normalization here. Conversely NULL+ADJ proves RESET
+by the same two-case argument, which supplies the conventional soundness
+comparison for the nonlogical source schema.
+
+IRR has a finite native supplier because I(1,1) is the identity theorem;
+GEN0 gives the code of forall x not R(x,x) at label0. First use the proved
+alpha interface to put its displayed binder at a positive label. Subsequent
+source formulas keep their reserved falsity label0 separate from ordinary
+variables. This uses the exact code alias, not an encode/decode roundtrip
+claim. The seven-head audit supplies the remaining logical interface.
+
+Consequently every ordinary AS+IRR nonlogical axiom has a fixed closed
+native supplier. A proof using axiom instances receives them by the same
+bounded instance/alpha construction as logical formulas. The syntactic
+Q-to-AS interpretation is a separate fixed interpretation before this
+stage; no claim about its unimplemented code is needed for the bounds here.
+
+6. Complete proof, formula and numerical bounds
+
+Translate source lines in order, retaining references to already translated
+lines. Native MP and GEN each add one inference. Axioms add their derivation
+of size at most H(s). Thus the native proof DAG has at most n*(H(s)+1)
+nodes. Fully unfolding it gives at most
+  T(n,s) = (H(s)+1)*2^(n+1)
+constructor occurrences. This includes repeated use of a lemma; it does
+not pretend that the tree representation preserves sharing.
+
+All intermediate native formula trees have size at most H(s), enlarged by
+one fixed factor if necessary for the source connective encoding. The
+source's own MP and GEN conclusions are among its written formulas of size
+at most s. Therefore the ordinary logical translation itself does not feed
+an expanding output formula back into a new unbounded substitution loop.
+
+Let lambda be the polynomial variable-label bound from section4. Each
+native code constructor has a quadratic bound. For a formula tree of r
+nodes, a convenient uniform estimate is
+  code+16 <= (lambda+16)^(4^(r+1)).
+This distinguishes a symbolic formula from its enormous numerical code.
+Since r<=H(s), maximum numeric formula annotations A fit
+  A <= E_3(P(n+s+v))
+for a fixed polynomial P determined by C. Tree length T(n,s) itself fits
+E_1(P(n+s+v)). Here E_0(x)=x and E_(j+1)(x)=2^(E_j(x)). The use of log(V+2)
+in this statement is valid because lambda is polynomial in V+n+s.
+
+The original PA196 derivation-to-word compiler is linear in constructor
+occurrences. The new source has a different fixed stack count but the same
+finite selector pattern, so replacing112 by its checked constant changes
+P, not the height. With a bound K0*T(n,s)+K0 on commands, the existing word
+encoding inequality from growth-audit.txt yields
+  candidate c <= E_3(P'(n+s+v))
+after enlarging the fixed polynomial. The product of log(A) and 32^length
+still fits two exponential levels, so c needs three, not a tower of height n.
+
+Combining with the earlier E_6(poly(c)) bound for scheduler plus approved
+trace witnesses gives the coarse fixed-height envelope
+  E_9(P''(n+s+v)).
+The physical constants and new row-count simulation still require a frozen
+literal machine. Nine is a safe compositional upper bound for this chosen
+recipe, not a minimal cut-depth claim. An incoming proof whose formula trees
+or proof tree are first expanded from a compressed representation may add a
+fixed extra exponential level; it does not add a level per source inference.
+
+An LK input can instead use SourceLK's finite recursion with direct-E atom
+and alpha interfaces. Its cut case invokes both premises and joins them by
+MP; it does not eliminate the cut. Context.generalize and Context.cut have
+the linear/multiplicative bounds in section2. A single source quantifier rule
+needs at most one vacuity/reallocation supplier per context formula, of size
+bounded by H(s). This gives an exponential bound in the number of LK nodes
+times its maximum written sequent size. No stronger efficiency claim is
+needed. The Hilbert presentation above avoids ambiguity about arbitrary
+sequent contexts and directly matches the usual fixed-interpretation proof
+translator.
+
+7. What this establishes and what remains
+
+The finite direct-E proof recipes admit a constructive elementary size
+bound. I found no helper requiring recursion on an unbounded numerical
+formula value, no missing same-binder rule in the freshening construction,
+and no need for completeness or cut elimination. This closes the growth
+feasibility issue at the conventional proof-construction level, conditional
+on the accepted seven-head finite derivations and fixed reset suppliers.
+
+Still to implement and check: the direct-E versions of the proof datatype
+helpers; the exact source-axiom supplier declarations; the ordinary source
+proof parser/translator; bounds as arithmetic theorems on suitable cuts;
+the new fixed selector contracts; and a frozen literal table. The existing
+neighborhood-equality Lean compiler is not reclassified as a direct-E
+compiler by this note. No approved Lean target has changed.
+
+Source pins, under lanes/bb196-lean-build/pa196/:
+  M6/Logic/RestrictedImplication.lean
+    279a4c43fa64d8f1e1032d9bcee571eb1d40937ad0e860c0af7ebfedf8411eee
+  M6/Logic/NativeRenaming.lean
+    37e3d754e6be551bd882d1cb5a377a9f82ba689407bb162d0e66595ab2ace10f
+  PA196/Logic/Deduction.lean
+    14572f7de92160cc16df0bcadf79b02d2c933ac6e3450b3a2ef2c0842ef600f5
+  PA196/Logic/Connectives.lean
+    4c356f02ddf53f23fbe0a6cffa031cf80796498aa7c453c85e14cd11aa4b26a0
+  PA196/Logic/Relational/Substitution.lean
+    0ed5f9b4d9532d6deed46dee5ad0c36c1568b23c0f6d11f44763f64313e3d63f
+  PA196/Logic/Relational/Alpha.lean
+    6156bd4f24084389df3eaf701d3724903de3ca8007461712cd0aa30bdbf9ffa7
+  PA196/Logic/Relational/Freshening.lean
+    eec284144ad07c5a29dd913f2b83aefa2ca865d5802c328e08ea0bb9f77df01a
+  PA196/Logic/Relational/SourceAllocation.lean
+    ff76b1b4b0b5d3d4a89bd52ce330f56cdb59234ad72a32b88001fb438e0440bd
+  PA196/Logic/Relational/SourceInstantiation.lean
+    71e8b6bf6f9a0747004c252c5376f3a611069356a9e3ab9ed36f58112e5b3d56
+  PA196/Logic/Relational/SourceLK.lean
+    8906c8335414a71dbf007bece018e1cceb2659e7b911b96bd64d3ab542a46320

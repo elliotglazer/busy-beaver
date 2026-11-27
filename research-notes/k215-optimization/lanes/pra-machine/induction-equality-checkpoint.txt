@@ -1,0 +1,116 @@
+Exact induction-witness and equality interface checkpoint
+2026-11-12
+
+The twelve schemas, accepted machine files, and 200k proof-row/240k node bounds
+are unchanged. All certificates below are closed AX/MP proofs: zero premises,
+no additional axioms, no arithmetic equality-reflection rule. Checks replay the
+exact source equations and the actual emitted twelve schemas independently of
+the producers. No numerical sequence expansion was performed.
+
+Exact original-formula witness axiom
+
+pra12_induction_witness.induction_witness(phi,k), k>=2, starts from the actual
+proved last-downstep witness for p=b_phi and consumes substitution commutation
+at n=0, n=w(n,a), and n=S(w(n,a)). Its exact result is b_(U_phi)=1, where
+ U_phi := (phi(0,a) and not phi(n,a))
+           -> (phi(w(n,a),a) and not phi(S(w(n,a)),a)).
+The witness is the actual PR description constructed from phi:
+ d(n,a)=AND(p(n,a),NOT p(Sn,a));
+ w(0,a)=0; w(Sn,a)=COND(d(n,a),w(n,a),n).
+Thus U_phi uses the original formula, including the Booleanizer's correct
+zero-equality branch after substitution. The final proof does not identify
+substituted Boolean terms with re-Booleanized formulas without proof.
+
+The checked phi(n,a)=(n=a) instance has 1,243 source rows, 186,810 AX/MP rows,
+216,480 shared nodes, 10,091,523 bytes and zero premises.
+File: pra12-induction-witness.json
+SHA256: 447bf255cfb79cc10a3f5afb484bca5c8dc677eabea694908a6d420d9a8c8c85
+Checker: check_pra12_induction_witness.py
+Changed U_phi metadata, an altered actual Goodstein update and PREM injection
+are rejected. This is the universal witness schema used to replace induction;
+it is not a Booleanization of an unrestricted quantified induction formula.
+The classical proof of that replacement and general quantified extraction are
+still separate stages.
+
+Equality prerequisites
+
+pra12_equality_axioms.equality_prerequisites proves
+ SUB(Sx,Sy)=SUB(x,y), SUB(x,x)=0, EQ(x,x)=1,
+ EQ(N(z)*x,N(z)*y)=IMP(N(z),EQ(x,y)).
+Here SUB(n,y) means y minus n, and * is the actual PR multiplication. The first
+two equations use actual Goodstein base/step proofs. Reflexivity unfolds EQ.
+The last identity splits the raw z argument into zero/successor cases, so its
+Boolean guard is explicit and no Booleanity premise is added.
+
+File: pra12-equality-prerequisites.json
+27,217 AX/MP rows, 31,595 nodes, 1,269,528 bytes, zero premises.
+SHA256: 1003b7d8c5b6b84d4fffa247e06c8b1d968fd949eb5a9c4c2c655001a32f4722
+Checker: check_pra12_equality_axioms.py
+
+Arbitrary supplied-context congruence
+
+pra12_equality_axioms.equality_context(F,m) consumes the actual literal guard
+ EQ(a,b)*F(a,p)=EQ(a,b)*F(b,p).
+Congruence for the *source algebra equations*, followed by proved EQ(t,t)=1,
+yields EQ(EQ(a,b)*F(a,p),EQ(a,b)*F(b,p))=1. The guarded-product identity then gives
+ IMP(EQ(a,b),EQ(F(a,p),F(b,p)))=1.
+The exact EQ(a,b)=N(ABS(a,b)) definition handles the guard's syntax. There is no
+step from an unproved semantic claim about EQ to literal equality.
+
+The checked supplied context F(y,p)=COND(p,y,Sy) has 857 source rows, 136,727
+AX/MP rows, 158,303 nodes, 6,678,550 bytes and zero premises.
+File: pra12-equality-congruence.json
+SHA256: 1bd30832705164e661d3cefddc27f0f7f9bb889fb48b72fe9fafb98e3b84ef75
+Checker: check_pra12_equality_axioms.py --context
+This is a uniform source constructor for one changing argument with arbitrary
+parameters. The n-argument simultaneous-congruence packaging is not yet an
+implemented adapter; it can be built by successive coordinate changes and the
+now-proved transitivity axiom.
+
+Symmetry
+
+The producer proves addition's right-zero and right-successor laws and then
+addition commutativity. Swapping the two actual truncated differences gives
+literal EQ(a,b)=EQ(b,a). A proved Boolean implication identity yields
+ IMP(EQ(a,b),EQ(b,a))=1.
+
+File: pra12-equality-symmetry.json
+143 source rows, 22,435 AX/MP rows, 25,968 nodes, 980,999 bytes, zero premises.
+SHA256: 2ae700a65ae954c3e0de7545e41c52b78265790fe3f45480e07e427a3b7d92f4
+Checker: check_pra12_equality_equivalence.py
+
+Transitivity
+
+Use the actual literal guard with F(t,c)=EQ(t,c). Writing A=EQ(a,b),
+B=EQ(b,c), C=EQ(a,c), it gives A*C=A*B. The proved raw-Boolean identity
+ N(z)*t=AND(N(z),t), with the actual definition of A, converts this to
+ AND(A,C)=AND(A,B). The proved Boolean projection identity
+ IMP(AND(A,C),C)=1 then gives IMP(AND(A,B),C)=1.
+Finally, the raw-input currying identity
+ IMP(x,IMP(y,z))=IMP(AND(x,y),z)
+gives the exact transitivity axiom
+ IMP(EQ(a,b),IMP(EQ(b,c),EQ(a,c)))=1.
+Currying is proved by a zero/successor split on x, not by assuming any logical
+interpretation of arbitrary numerical values. The conjunction projection is
+instantiated with actual earlier Booleanity proofs.
+
+File: pra12-equality-transitivity.json
+977 source rows, 154,324 AX/MP rows, 178,639 nodes, 7,574,030 bytes, zero premises.
+SHA256: 8ffaeec94a9db058dcb7784be4e4274f1e100d54faf187e964627c0324049844
+Checker: check_pra12_equality_equivalence.py --transitivity
+Changed equality statements and PREM injection are rejected in all equality
+checks. Nothing is inferred solely from a displayed source equation.
+
+Remaining boundary
+
+Uniformity means explicit structural source constructors plus independently
+checked instances, not a kernel meta-theorem proving every Python execution.
+Large inputs can hit the same fixed implementation size bound; that is not a
+mathematical restriction on the described schema.
+
+The previously unassembled n-argument function-congruence adapter and
+successor/PR-definition wrappers are now implemented; see
+axiom-wrappers-checkpoint.txt. Conventional full first-order calibration is
+recorded separately in conventional-pra-calibration.txt. General quantified
+proof-extraction implementation and a kernel metatheorem remain open. The
+current research machine is not described as kernel-certified.

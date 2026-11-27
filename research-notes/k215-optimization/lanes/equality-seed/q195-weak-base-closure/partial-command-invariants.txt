@@ -1,0 +1,215 @@
+Q195: bounded partial-command correctness, exact source binding, and scope
+=======================================================================
+Conventional mathematical proof; not a compiled Lean or PA certificate.
+Date: 2026-11-13. Owner: equality_seed.
+
+Target source: lanes/formula-encoding/q195/q195-binary-unguarded/source.sites.json
+SHA256 9ce76bc3a739a7e655d5bcccf7646085fba8ad7f3049b4c13f5161afb7d67b33.
+It has 2561 primitive sites; only site10 is CH. All indices below called
+"current" refer to this source, not the original PA196 or generic M6 source.
+
+1. The exact missing implication
+--------------------------------
+Let T=Q+I-Delta0+Omega1, with the approved floor-log-square convention. Given
+an alleged finite run of the literal machine, inverse-Nth and the physical
+inverse protocol supply a packed-array run of this M6 source, from its exact
+startup frame to CH. Its length and all fields have a common supplied bound.
+We must reject such a run using Delta0 induction. We must NOT assume that an
+AX command finishes, nor that its partially constructed formula is true.
+
+Fix S above all actual fields and choose a fixed polynomial b=(S+B0)^D large
+enough for every fixed-depth expression of a single command's entry fields.
+Choose one Omega1 budget W from (b+B0)^K, for sufficiently large fixed K.
+K covers both evaluator and physical-array constants; 4096 was only an
+example for the earlier evaluator, not a claimed bound on the entire proof.
+Every ghost below is bounded by b. Every array is a fixed-width binary pack
+bounded by W. No new nested HFS/list encoding is used for these arrays.
+
+2. General partial-correctness principle used here
+------------------------------------------------
+For each fixed finite block, give a predicate Inv(pc,registers,entry-ghosts).
+It is a finite disjunction of polynomial identities/inequalities with bounded
+quantifiers. Check entry=>Inv and each actual edge Inv=>Inv(next); establish
+the stated postcondition on an exit edge. Induct on the supplied run index,
+not on an assertion that a complete run exists. A path that stays inside a
+block forever in a nonstandard model need not terminate; it cannot reach CH.
+If it exits in the supplied finite run, its output has the stated value.
+All following uses of triangle z mean the bounded graph 2*u=z*(z+1), rather
+than an assumed new function with unproved totality. I-Delta0 proves this
+unique u exists by division by2; the product is even.
+
+3. Cantor pairing: explicit invariants at every local site
+---------------------------------------------------------
+The ten-site core is the actual AXPairSteps fragment (generic indices31..40).
+Local relative indices0..9 have effects:
+  0 dec t: zero->4, positive->1; 1 inc y; 2 inc x; 3 jump0;
+  4 dec x: zero->exit10, positive->5; 5 inc y;
+  6 dec x: zero->9, positive->7; 7 inc t; 8 jump6; 9 jump0.
+Let tr(z)=z(z+1)/2 and K=y0+t0+tr(x0+t0). At local sites:
+  0,3: K=y+t+tr(x+t)
+  1:   K=y+t+1+tr(x+t+1)
+  2:   K=y+t+tr(x+t+1)
+  4:   t=0 and K=y+tr(x)
+  5:   t=0 and K=y+tr(x+1)
+  6,8: K=y+tr(x+t)+(x+t)
+  7:   K=y+tr(x+t+1)+(x+t+1)
+  9:   x=0 and K=y+tr(t)+t.
+At exit10, t=x=0 and y=K. When y0=0, K=P(x0,t0). The frame
+registers are unchanged. Substituting each single inc/dec verifies every edge
+using tr(z+1)=tr(z)+z+1; no induction stronger than the principle in2 occurs.
+
+4. Cantor unpairing: all local phases
+------------------------------------
+The fourteen-site core is the actual Unpair fragment (generic3933..3946).
+Its relative graph on w,h,x,y is:
+  0 dec w: zero->8, positive->1; 1 inc y;
+  2 dec x: zero->4, positive->3; 3 jump7;
+  4 dec y: zero->7, positive->5; 5 inc x; 6 jump4; 7 jump0;
+  8 dec y: zero->11, positive->9; 9 inc w; 10 jump8;
+ 11 dec x: zero->exit14, positive->12;12 inc h;13 jump11.
+Entry: w=N,h=H,x=y=0. The following predicates cover every site:
+  0,7: N=w+P(x,y), h=H
+  1:   N=w+1+P(x,y), h=H
+  2:   y>0 and N=w+1+P(x,y-1), h=H
+  3:   N=w+P(x,y), h=H
+  4,6: N=w+tr(x+y), h=H
+  5:   N=w+tr(x+y+1), h=H
+  8,10:N=P(x,w+y), h=H
+  9:   N=P(x,w+y+1), h=H
+ 11,13:y=0 and exists u<=N [N=P(u,w) and x+h=H+u and h>=H]
+ 12:   y=0 and exists u<=N [N=P(u,w) and x+h+1=H+u and h>=H].
+At exit: x=y=0 and exists u<=N [N=P(u,w),h=H+u]. Cantor
+injectivity makes u=left(N),w=right(N). For the partial eleven-site core,
+exit is site11, with h unchanged, y=0 and N=P(x,w).
+This proves all readH/readD/fetch/stack-pop variants by register renaming.
+The graph contains no CH and no external edge before its intended exit.
+
+5. Linear building blocks
+--------------------------
+COPY(r -> t, restored r; scratch x initially0): seven sites
+ 0 dec r zero->4 positive->1;1 inc t;2 inc x;3 jump0;
+ 4 dec x zero->exit7 positive->5;5 inc r;6 jump4.
+If entry r=R,t=T then predicates at0,3 are r+x=R,t=T+x;
+at1 r+x+1=R,t=T+x; at2 r+x+1=R,t=T+x+1;
+at4,6 r+x=R,t=T+R; at5 r+x+1=R,t=T+R.
+Exit r=R,x=0,t=T+R. Other registers are unchanged.
+
+DRAIN(r -> s) uses dec r,inc s,jump; at its head r+s=R+S.
+DRAIN2(r -> s,t) uses dec r,inc s,inc t,jump; its head invariants
+r+s=R+S and r+t=R+T have the appropriate one-unit intermediate correction.
+SCALE_k(y -> t), k fixed1 or2: head t+k*y=T+k*Y; after the decrement and
+j of the k increments use t+k*y+(k-j)=T+k*Y. Exit y=0,t=T+k*Y.
+CLEAR(r): head r<=R; zero exit r=0. All four have only the intended exit.
+No runtime multiplication loop is being assumed; k is a literal constant.
+
+PUSH is DRAIN(t->x);DRAIN(w->t);PAIR(t,x->y);DRAIN(y->w).
+It maps (t,w,x=0,y=0) to (0,P(t,w),0,0). Formula CONS is partial
+UNPAIR(w->x);PAIR(t,x->y);SCALE_2(y->t), yielding
+(I(left(w),t),right(w),0,0). Term CONS uses SCALE_1 then inc t, yielding
+(B(left(w),t),right(w),0,0). E CONS is formula CONS then three inc t.
+This binds the exact binary formula and dense term constructors, including
+I(0,0)=0. Copy/load macros are PUSH then COPY, or PUSH plus literal incs.
+
+6. MP compare and both exits
+----------------------------
+Current indices2509..2521 correspond to original3760..3772.
+Let T0 be the formula I(old_t,d+offset), H0 the incoming cached theorem.
+The first three sites DRAIN(t->x) establish t=0,x=T0.
+At comparison head2512: x+H0=h+T0.
+At2513 after decrementing h: x+H0=h+T0+1.
+At2514 after decrementing x: x+H0=h+T0.
+The h-zero branch2516 succeeds exactly when x=0; then T0=H0.
+The x-zero branch2515 gives H0>T0, while h=0,x>0 gives T0>H0.
+Both failures clear h,x and leave t=0. Success takes2522, performs PUSH
+of the zero t (therefore P(0,w)), then COPY(d->t). Both paths reach2548,
+which jumps25. Hence exact MP transition is:
+  y=d+offset;
+  if I(old_t,y)=old_h then (t,w)=(y,P(0,old_w)), else (0,old_w);
+  d=y,h=0,x=scratch7=0.
+The read at2444..2457 is the fourteen-site UNPAIR variant, adding its
+head to d. The intervening PUSH/COPY/CONS blocks are precisely those in5.
+None contains CH. No use of the soundness of a malformed intermediate term.
+
+7. SHIFT, fetch, and the only CH
+--------------------------------
+Current SHIFT entry2549 performs three linear drains, unchanged from
+original3800: t->x;h->t and x; x->h. It exits2559 with
+ t=old_h, h=old_t+old_h, x=0.
+Site2559 increments x to1 and2560 jumps0. The guard0..10 compares h
+with this1: h=1 reaches10; h=0 or h>=2 reaches11 with h=x=0.
+This is the literal two-counter comparison graph printed in source; its
+linear phase invariant is the same as6 with T0=1, H0=old_t+old_h.
+Site10 is the only CH anywhere in the 2561-site graph.
+Thus CH implies old_t+old_h=1, hence old_t=1 or old_h=1.
+
+Nonhalting SHIFT continues at11 through the fourteen-site UNPAIR of the
+proof stack, adding its head to the now-zero h; it reaches25 with
+ t=old_h, w=right(old_w), h=left(old_w), scratch=0.
+
+Fetch25..33 only changes enumeration register0, input register8 and scratch6.
+If input l>0 it decrements l once. If l=0, DRAIN2(n->l,x), then a linear
+restore, gives n=old_n+1,l=old_n,x=0. It does not change any proof-state field.
+Fetch34..47 is UNPAIR(input->selector) with clean selector3 and scratch.
+Dispatch48,49 tests selector0/1/>=2 and enters SHIFT2549, MP2444 or AX50,
+respectively. The selector and input values impose no truth assumption.
+There is no extra reset path with an unchecked proof-state update.
+
+8. Exact AX composition, including unusual code aliases
+-------------------------------------------------------
+At50 the first PUSH saves old_t, then three incs load seed3=E(0,0).
+Readers add arbitrary heads to h and d; call results H and D. The six binary
+CONS replacements of the original prefix compute exactly
+ rho8(D,c,H,old_d), and leave stack [seed3,old_t,old_stack...].
+The generated postfix region then pushes and constructs exactly these rows:
+ L->((A->1)->R), A->L, R->L,
+ E(c,D)->(E(c,H)->E(D,H)),
+ E(D,H)->E(B(D,c),B(H,c)), and N1(D),
+where L=E(B(B(D,H),c),B(D,H)), A=E(B(D,c),D), R=E(c,H),
+N1(D)=E(B(0,D),0)->1. The first five rows are pushed and N1 is top.
+Clear sites2437..2442 clear c,d,h, then2443 jumps2548, then25.
+All seven saved heads (five rows,rho8,seed) are true by the HF valuation.
+The final top N1 is true. The guard is absent; no freshness premise is needed.
+
+The finite symbolic composition is in binary_formula_n.py:composition;
+its current unguarding splice is in integration/q195/unguarded_binary_q.py.
+Both preserve the actual outside CFG, not merely the list of opcodes.
+They change only seed loading, formula multiplier4->2, six emitted rows,
+and removal of the old final guard. Their source hashes bind the exact file.
+The companion source-binding check to this note expands the primitive blocks
+and tests every actual edge against those patterns and the stated composition.
+
+9. One bounded invariant for the supplied source prefix
+------------------------------------------------------
+At a complete command boundary (current25), require True_b(t),True_b(h),
+StackTrue_b(w), and c=x=y=0; d,input,n are arbitrary. Use the earlier bounded
+HF certificates/coherence to prove the three displayed command contracts.
+At a phase inside a command, retain a bounded entry-ghost tuple satisfying
+this good-boundary predicate, the already processed input heads, the finite
+macro index, and the polynomial equalities for its completed prefix. For
+the current arithmetic block retain the appropriate predicate from3..7.
+The number of ghosts is a fixed standard constant; unfinished expected
+expressions are bounded by b, not necessarily by the smaller actual-field S.
+There is no need to store every past ghost or every completed command.
+
+The whole predicate is a finite disjunction; all quantifiers are bounded by
+b or W. Every source edge either preserves a local arithmetic invariant,
+finishes the current macro and advances the finite prefix, or finishes the
+command and establishes good-boundary again. If a command stays unfinished,
+all its sites are non-CH. The only dangerous phase is the SHIFT guard, whose
+incoming ghost is good and whose CH condition forces a true code1, impossible.
+Delta0 induction on the supplied prefix therefore excludes its final CH.
+
+The actual startup is current50 with registers [4,0,0,0,0,0,0,0,0]. This is
+exactly the initial AX phase with zero proof-state and arbitrary enumeration
+register. Its entry ghost satisfies the same invariant; no imaginary earlier
+command or extra startup choice is needed.
+
+10. Scope
+----------
+These invariants remove the uniform mathematical obstacle between abstract
+command truth and any supplied M6 instruction run. They require neither
+unbounded induction nor totality of a command. A final finite current-source
+binding check and independent review remain before declaring this exact
+literal consequence conventionally closed. The earlier PA196 Lean command
+proofs are references for the finite graphs, not imported as theorems of T.
+A kernel-checked T derivation is a separate, presently unimplemented task.

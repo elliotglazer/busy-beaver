@@ -1,0 +1,82 @@
+Concrete native alpha conversion for one membership atom
+Recorded UTC: 2026-11-13T06:34:42.7780292Z
+Status: generated, typed and independently replayable finite native proof template. Awaiting separate agent review. No kernel or literal command certificate.
+
+Exact two conclusions
+
+For natural labels a,x,y satisfying a!=x, a!=y and x!=y:
+
+  I(Q(x,R(a,x)),Q(y,R(a,y))),
+  I(Q(y,R(a,y)),Q(x,R(a,x))).
+
+These change the bound element variable while preserving the free container label a. This is one exact binding-preserving alpha step, not arbitrary primitive-E specialization.
+
+Certificate and checker
+
+ native-atom-alpha-certificate.json
+ SHA256 651d85d614c0a98e5a39c0b96d82d301ab79b9bc4ba72a7d277019a924082bb1
+
+ check-native-atom-alpha.py
+ SHA256 92a6a95de9f318d520f83bbd7fa11006398e8fdb33ff004e8ff07b1109213f02
+
+ native-atom-alpha.py is the proof-producing source. It rejects GEN of an open local hypothesis. It eliminates all temporary hypothesis nodes by explicit K/S deduction before export. The standalone checker does not run or trust that construction: it accepts only actual native axiom rows, MP, GEN, or instances of earlier verified proof templates.
+
+The existing prefix is native-distribution-template-certificate.json at
+SHA256 7ef4ad6ec1af6adb910899c944f97e950fd552192de08c88f409f1bac8f6e236,
+independently reviewed by pra_optimizer. One new S template is derived by MP from the already checked exchange and step55 templates. K/S/Peirce are therefore certified macros over the actual dominated rho8 axiom, not extra native axioms. CALL remains finite earlier-template expansion, with every required numerical ordering guard checked after parameter substitution.
+
+Exact native axiom access
+
+I(a,b)=4P(a,b), Q(x,A)=4P(A,x)+2, R(a,b)=4P(a,b)+1 and E(a,b)=4P(a,b)+3. F is the numeric constant1; N(A)=I(A,F); Ex_x A=N(Q(x,N(A))). MP stores major,minor; Basic.Derivation.mp uses the reverse constructor argument order.
+
+The certificate uses the unchanged native heads
+ H1(x,A): Ex_x Q_x A -> A,
+ H2(x,y,A): Q_x Q_y A -> Q_y Q_x A,
+ H4(x,y,a): E(x,y) -> (R(a,x)->R(a,y)),
+ H5(x,y): Ex_x E(y,x),
+ H6(x,A,B): Q_x A -> (Q_x(A->B)->Q_x B),
+plus SYM(x,y): E(x,y)->E(y,x), closed GEN and dominated rho8.
+
+Every GATE row uses the exact Q219 emitted bundle, not an arbitrary vacuity oracle. For gate parameters p,q,z, define
+ EqVac=E(p,q)->Q_z E(p,q),
+ MemVac=R(p,q)->Q_z R(p,q).
+The emitted formula is N(I(EqVac,I(MemVac,N(CADJ(p,q))))), guarded by z!=p,q. The CADJ matrix and its computed binders are read by the standalone checker from the exact source-price artifact for source SHA256
+fbe5b7a86e142590cc8bbd919bcd32a3988c914e070933fd8b815e09da9a83c4.
+This includes Q219's changed conjunct order. Native axiom emission belongs to the existing source package; this certificate does not add a new proof of its literal selector word.
+
+MemVac is extracted from that bundle by two explicit classical negated-implication projections. Those projections are expanded into K/S/Peirce, H1 and MP rows. No MemVac row is accepted as a primitive by the standalone checker. The root's three label inequalities justify all four GATE uses in the two directions.
+
+Finite proof map
+
+1. Explosion and double-negation elimination. From F, K gives Ex_0 Q_0 A, then H1(0,A) gives A. K/S deduction and Peirce give double-negation elimination. These finite proofs justify the subsequent classical projections. No additional falsity axiom is assumed.
+
+2. Vacuity for a negation. Given an actual closed proof B->Q_x B, contraposition, GEN and distribution give
+ Q_x N(Q_x B) -> Q_x N(B).
+Contraposing H1(x,B) and eliminating double negation gives
+ N(B) -> Q_x N(Q_x B).
+Composition yields N(B)->Q_x N(B).
+
+3. Fresh-result existential elimination. Given the closed vacuity proof B->Q_x B, a proof of Q_x(T->B), and a proof of Ex_x T, assume N(B). Step2 gives Q_x N(B). GEN of the fixed contraposition theorem and H6 give Q_x(N(B)->N(T)), hence Q_x N(T). This contradicts Ex_x T. Deduction plus double-negation elimination yields B. All uses of GEN are on closed theorems; the temporary N(B) is never generalized.
+
+4. Atom specialization. Set T=E(y,x), A=R(a,x), B=R(a,y). SYM(y,x) followed by H4(x,y,a) gives T->(A->B). Exchange gives A->(T->B). GEN at x and H6 therefore turn an assumed Q_x A into Q_x(T->B). H5(x,y) supplies Ex_x T, in its actual mirrored orientation. The guarded GATE for (a,y,x) supplies B->Q_x B. Step3 gives B. K/S deduction discharges Q_x A, producing
+ Q_x R(a,x) -> R(a,y).
+
+5. Alpha conversion. GATE for (a,x,y) gives A->Q_y A. Lift it under Q_x using GEN and the checked distribution theorem, then compose with H2(x,y,A), obtaining
+ Q_x A -> Q_y Q_x A.
+Lift the step4 specialization theorem under Q_y, obtaining
+ Q_y Q_x A -> Q_y B.
+Compose to obtain the first endpoint. Exchange x and y throughout the same construction to obtain the reverse endpoint.
+
+Every one of these steps is present in the closed exported proof DAG. The explanatory map is not a list of additional assumed rules.
+
+Size and tests
+
+The certificate is88249 bytes with1558 shared terms. Each alpha direction has448 proof rows above the common propositional template library. The standalone replay checked the exact Q219 GATE formulas, closed GEN, local MP references, earlier-template calls, variable scope, and root inequalities. Six mutations were rejected: missing freshness, primitive SUBST, reversed MP, reversed H5 witness, altered GATE output and forward GEN reference.
+
+A direct integer recurrence gives3491336 native proof-tree nodes and depth77 for each direction after complete macro and DAG unfolding. No expanded proof or formula file was produced. The compact certificate preserves reusable proofs while retaining a finite AX/MP/GEN expansion justification.
+
+Remaining compositional work
+
+This endpoint covers R(a,x) with a,x,y distinct. It does not yet cover a variable in the container slot, diagonal atoms R(x,x), or arbitrary primitive-E atoms. The full interpreted equality language must use the justified neighborhood-equality translation; primitive-E substitution cannot be inferred from this result. Falsity/identity cases, implication and negation transports, and the quantified conditional-replacement step still need exact certificate composition. The bounded freshening algorithm already supplies safe labels, but it does not itself supply these logical derivations.
+
+Thus this is a completed native logical base case for one real alpha conversion, with independent review still pending. The general formula translator, arithmetic correctness proof and Q219 literal execution bridge remain open.

@@ -1,0 +1,47 @@
+Remove the obsolete N1 freshness guard from binary Q
+
+Exact source: q-binary-unguarded.sites.json
+SHA256: 9ce76bc3a739a7e655d5bcccf7646085fba8ad7f3049b4c13f5161afb7d67b33
+Parent source: q-machine/binary-formula-n.sites.json
+SHA256: d0932824189b8687463049cf2455f62e3732d947848b8d6b405355544091ec0c
+Reproduce with: python -B lanes/integration/q195/unguarded_binary_q.py
+
+The removed condition tests whether selector c differs from the accumulated
+parameters D and H. It was inherited from a set-theoretic axiom family.
+Here the top formula is N1(D), namely E(B(0,D),0) -> 1, which is a valid
+axiom of the chosen ground N theory for every natural term D. It mentions
+neither the numeric selector c nor the unused second parameter H.
+Therefore the condition restricts availability without adding soundness.
+
+The new AX operation returns N1(D) unconditionally and emits exactly the
+same stack heads as before. All schema instances remain selectable. Old
+suppressed outputs0 are already theorem-valued defaults. A proof translation
+must extract and recompile finite proofs, rather than pointwise replace
+old command words: the output of an individual AX call may have changed.
+Both finite proof calculi have the same nonlogical axiom families, truth0,
+dominated rho8, and MP, so their refutations coincide.
+
+Generic command identities do not need the guarded value to be zero. They
+need it never to equal1 or cause a premature halt. N1(D) is a positive even
+implication code, at least44 in this binary coding. The first shift moves
+it away before any dependent matching operation. The full symbolic checks
+for POP, PUSH, DISCARD, all five unguarded heads, seed3, N1, rho8 and MP
+pass unchanged, with the gate function replaced by N1(D). The same m7
+slot counts and inverse selectors apply. The existing truth invariant
+uses the unconditional N1 axiom in its AX case.
+
+Source interval2437:2471 is replaced by the closed sequence
+ clear(3); clear(4); clear(5).
+Each clear(r) consists of CD(r),CC(1). It decrements register r until zero;
+the loop invariant fixes every other register, and r strictly decreases
+on each continuing iteration. It terminates after 2*r+1 primitive steps.
+The composed block therefore clears exactly the selector and two cached
+parameters and preserves the top, complete stack and all scratch registers.
+It does not require them initially to vanish. The final existing CB1 is
+retained. Whole-program CFG checks find no entry into a removed interior
+instruction and preserve all2555 outside instructions and mapped edges.
+
+The source has173 DAG nodes,2561 primitive instructions,depth44,maximum
+zero run6. Allocation, full symbolic runtime, literal blank startup, and
+independent review remain distinct obligations. This note is not a new
+kernel or internal weak-arithmetic proof.

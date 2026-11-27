@@ -1,0 +1,93 @@
+Literal equality guard, 2026-11-12
+
+Result and exact definition
+
+The uniform source constructor equality_guard(f,m) proves, for a supplied PR
+term context F(u,parameters),
+ Eq(a,b)*F(a,parameters)=Eq(a,b)*F(b,parameters).
+In the existing code Eq(a,b)=N((b minus a)+(a minus b)), with N(0)=1 and N(Sn)=0.
+This is a literal equation. Its proof does not assume the semantic meaning of
+Eq, an equality-reflection rule, cancellation, or equality in a quotient.
+
+The independently checked instance is F(u,p)=u*u+p. Variables in the final
+source judgment are a,b,p. The constructor permits any well-formed context of
+arity m>=1. It traverses that context for congruence and instantiates its prior
+guarded-shift proof. It does not evaluate or normalize the supplied context.
+The source-level construction is uniform; a proof assistant has not yet checked
+the general correctness theorem of this Python constructor.
+
+Actual prerequisite proofs
+
+The producer first reconstructs the already checked source proof of the literal
+max identity. All its defining-equation and induction rows are included, rather
+than replaced by a theorem assumption. The supplied context's guarded-shift
+source proof is copied with proof references remapped. Each copied source row
+is checked. No PREM row is introduced at either stage.
+
+The additional arithmetic identities are proved by actual source rules:
+ a+b=b+a,
+ (a+b)*c=a*c+b*c,
+ (a*b)*c=a*(b*c),
+ N(x+y)*N(x)=N(x+y),
+ N(x+y)*N(y)=N(x+y).
+Addition commutativity uses its proved right-zero and right-successor laws and
+Goodstein's common successor update. Left distributivity uses the common
+addition-by-c update; the step reorders two summands using the actual addition
+associativity and commutativity proofs. Multiplication associativity then uses
+distributivity and the common update that adds b*c. Both N-absorption identities
+are proved by the four zero/successor cases of x,y. Every resulting numerical
+zero and one case reduces by actual recursion equations.
+
+Combining the guards
+
+Let d1=b minus a, d2=a minus b and e=N(d1+d2). The two absorption identities give
+ e*N(d1)=e and e*N(d2)=e.
+For either i, multiplication associativity and the corresponding absorption
+therefore prove
+ e*(N(di)*t)=e*t.
+These equations are used as derived rewrites with their actual proof indices.
+
+Instantiate guarded shift at z=d1,y=a, and multiply both sides by e on the left.
+The displayed collapse turns the result into
+ e*F(a+d1)=e*F(a).
+The second instance, z=d2,y=b, gives
+ e*F(b+d2)=e*F(b).
+The literal max theorem gives a+d1=b+d2. Congruence through every occurrence of
+the distinguished variable in F gives F(a+d1)=F(b+d2). Multiply by e and compose
+the three proved equations. Finally expand the actual Eq descriptor to e, and
+transport back to the named Eq terms in the exact endpoint.
+
+This last argument uses multiplication associativity and guarded absorption,
+not division by e or cancellation of e. It remains an equation even when e=0.
+
+Artifacts and independent checking
+
+pra12-equality-guard-source.json contains 735 source proof rows, 573,381 bytes.
+pra12-equality-guard.json contains 124,621 AX/MP rows, 144,221 shared nodes,
+5,989,339 bytes, no premises, and eight independent endpoint claims.
+SHA256 2bca6506b564b45c23a99f5d98114873d8595501a723f24d1aebd8bffe835135.
+Receipt: pra12-equality-guard-check.json.
+
+check_pra12_equality_guard.py imports neither constructor, arithmetic rewriter,
+Booleanizer nor equation compiler. It reconstructs the exact PR descriptors,
+polynomial context and all eight claimed source equations, checks the source
+proof, and replays every AX/MP step against the actual emitted twelve schemas.
+Targeted controls reject a changed literal conclusion, an injected unproved
+premise and a changed guarded-context endpoint.
+
+This certificate uses a local cap of 240,000 nodes and 200,000 proof rows. Global
+compiler limits and all twelve source axioms remain unchanged. Compilation took
+about 3.3 seconds; independent replay and controls took about 3.2 seconds.
+No numerical sequence codes or expanded numeral files were generated.
+
+Reproduce
+ python pra12_equality_guard.py --compile
+ python check_pra12_equality_guard.py
+
+Remaining boundary
+
+The literal guarded-substitution arithmetic is now available. Turning it into
+the Booleanized first-order equality axioms still requires explicit Eq
+reflexivity and Boolean scaling/implication identities. Those should be derived
+from the checked arithmetic and finite cases, not added as assumptions. The
+full first-order extraction and general kernel formalization remain separate.

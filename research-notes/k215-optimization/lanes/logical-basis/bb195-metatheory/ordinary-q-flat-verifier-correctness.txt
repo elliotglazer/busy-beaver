@@ -1,0 +1,201 @@
+Ordinary Q flat verifier: exact interface and bounded correctness
+Recorded UTC: 2026-11-13T08:23:31.0282476Z
+Status: bounded implementation and conventional arithmetic correctness
+argument. No kernel theorem and no Q-to-native compiler are claimed.
+
+1. Exact implemented interface
+
+ordinary-q-flat-verifier.py
+ SHA256 25ad17631deb177a4f53f0c2a6850d8843b66bafb217e2dbfe5d6535b7fb3284
+implements the field stream specified by ordinary-q-proof-code-alignment.txt.
+The theory worker confirmed the following exact inventory before handoff.
+
+Rule IDs0..10 are K,S,Peirce,EF,UI,QK,V,EQ,Q,MP,GEN. Terms and formulas use
+exactly the separate prefix tag spaces in the alignment note. Rows are
+ [rule, number_of_formula_fields, formula_fields,
+  number_of_annotation_fields, annotation_fields],
+and each row is preceded by its total field count. The entire proof starts
+with the number of rows. There must be at least one row, all counts consume
+exactly the stated fields, and no trailing fields are admitted.
+
+EQ0..5: reflexivity, symmetry, transitivity, Succ congruence, Add congruence,
+Mul congruence. Function congruence uses
+ x0=x2 -> x1=x3 -> f(x0,x1)=f(x2,x3).
+The variables of each finite axiom are universally closed in increasing
+order: All0(All1(...)), not the opposite ordering.
+
+Q0: forall x0, Succ(x0)=0 -> False.
+Q1: forall x0,x1, Succ(x0)=Succ(x1) -> x0=x1.
+Q2: forall x0, x0+0=x0.
+Q3: forall x0,x1, x0+Succ(x1)=Succ(x0+x1).
+Q4: forall x0, x0*0=0.
+Q5: forall x0,x1, x0*Succ(x1)=x0*x1+x0.
+Q6: forall x0, (x0=0 -> False) -> exists x1, Succ(x1)=x0.
+Here Exists(i,A) is exactly ((All(i,A->False))->False).
+
+EQ/Q annotations contain their one axiom index. MP contains major then
+minor earlier-row indices. GEN contains an earlier-row index and the exact
+new binder label. UI contains a length-prefixed term. Other annotations
+must be empty. All row references are strictly earlier. GEN has no open
+hypothesis context: every earlier row is already a theorem from the same
+closed finite theory axioms and logical schemas.
+
+verify_fields(xs,require_refutation=True) additionally requires the last
+formula to be the primitive False. Setting the flag false checks a valid
+proof PREFIX with any final theorem. It does not change the refutation
+predicate. The tests use this flag because there is no honest positive
+ordinary-Q refutation example to fabricate.
+
+2. Resource caps are separate from logical rejection
+
+The literal diagnostic limits are4096 fields,256 bits per field, depth64,
+and200000 counted recursive work entries. ResourceLimit is distinct from
+Invalid. A valid larger proof may hit a resource cap; that result is not
+reported as a logical counterexample. The mathematical verifier below is
+the same structural algorithm without these diagnostic caps.
+
+No truth evaluation or model of arithmetic is constructed. The verifier
+checks finite syntax, exact schema instances and earlier-row references.
+It never assumes Q consistency and never uses a semantic oracle.
+
+3. Local correctness of the implemented recursion
+
+Prefix parsing: a successful Reader.term/formula call starting at position i
+returns exactly the unique prefix-tree object ending at its final position.
+Prove by induction on the consumed prefix tree. Every constructor reads its
+tag, its fixed label field if applicable, then its children in order. Each
+recursive child consumes at least one field, so the total number of calls
+is bounded by available fields. Unknown tags, missing children, unconsumed
+block fields and excessive declared lengths are rejected. Each decoded
+object is typed as a term or formula according to the recursive entrypoint.
+
+free_in(A,x) uses the usual structural equations. At an equality atom it
+unions term-variable sets; at implication it takes disjunction; at All(y,B)
+it returns y!=x AND free_in(B,x). term_fv has the corresponding equations
+for Var,Zero,Succ,Add,Mul. Thus its answer is exact free occurrence, including
+repeated or shadowed labels.
+
+The central UI relation is subst_matches(A,x,t,B,FV(t)). Its exact equations
+are these, with structural equality written EqTree:
+ - source term Var(x): EqTree(t,target);
+ - source term Var(y), y!=x: EqTree(Var(y),target);
+ - Zero: exact Zero; function terms: same tag and child relations;
+ - False: exact False; Eq and Imp: same constructor and child relations;
+ - All(y,C): target must be All(y,D). If y=x, require EqTree(C,D).
+   If y!=x and y is free in t and x is free in C, reject capture.
+   Otherwise recurse on C,D.
+Induction on the source object proves that this holds iff t is free for x
+in A and B is the literal capture-free substitution A[t/x]. The algorithm
+does not alpha-rename a captured binder and does not accept an arbitrary
+alpha-equivalent target in place of the literal substitution. For the y=x
+case free substitution leaves the WHOLE binder unchanged. Vacuous cases
+may use terms containing bound labels because there is no inserted occurrence.
+The implementation compares against the supplied target, so it does not
+construct a potentially expanded substitution tree.
+
+K,S,Peirce,EF use structural schema matching with a consistent environment
+for the fixed metavariables A,B,C. Repeated occurrences must be exactly the
+same tree. QK directly checks the shared binder and both consequent formulas.
+V directly checks matching bodies and absence of a free occurrence. EQ/Q
+compare with the exact finite arrays in section1. MP and GEN check their
+literal defining equations and strict earlier references.
+
+Consequently induction on the row index proves: a successful prefix check
+is exactly a finite derivation in the displayed Hilbert system. Conversely,
+serializing such an annotated derivation and running without diagnostic
+caps succeeds. The final False check gives the exact refutation predicate.
+This induction proves syntactic validity, not truth of every derived formula.
+
+4. Explicit bounded arithmetic certificate for these checks
+
+This section specifies one way to formalize the preceding finite inductions
+in T=I-Delta0+the frozen Omega-square, without relying on I-Sigma1 HFS code.
+Let p be a gamma-coded field stream and L=bit(p). Let N=L+512; the512 margin
+covers the fixed13 EQ/Q syntax trees and the finitely many logical patterns.
+There are at most L input fields, hence at most N syntax nodes and distinct
+labels after adjoining those fixed trees. Each node can be recorded in eight
+fields: kind,constructor,start,end,left-child,right-child,label,source-row.
+Give children smaller indices by assigning an index on return from parsing.
+Use zero for absent fields and explicit kind tags, so labels zero are valid.
+
+There is no unbounded tree-reconstruction assumption. A parser trace has at
+most a fixed multiple of N pushes/returns; each transition consumes a field
+or closes a constructor frame. Its stack has at most N frames, each pointing
+to positions <=L. The exact-end tests select complete prefix trees. These
+traces and syntax records have polynomial size in N.
+
+The remaining structural recursions can be replaced by the following bounded
+Boolean tables, with all entries computed in the stated order:
+ E(i,j), i,j<N: equality of two typed syntax trees. Compare kind,tag,label and
+   the already computed child-pair entries. Lexicographic i,j order works
+   because any recursive source child has smaller i.
+ F(i,v), i<N and v in the at most N appearing labels: free occurrence, using
+   the equations of section3 and earlier source-child rows.
+ S(k,i,j), k<N,i,j<N: substitution match for UI row k, source node i,target
+   node j. The UI row determines x,t. Use E(t,j) at Var(x), F at capture
+   tests, and smaller-source-index S rows for every structural recursive call.
+False is used for mismatched kinds/tags. There are at most N^3 S entries.
+There is no recursion on the NUMERIC VALUE of a variable label.
+
+All three tables have explicit local equations in addition,multiplication,
+order and digit access to already supplied fixed-radix arrays. The finite
+schema matches and earlier-proof-row conditions use these tables. Thus the
+condition 'these arrays are correct and all rows pass' is Delta0 once their
+common radix and outer size witness are supplied.
+
+One generous common budget is as follows. Fewer than32*N^4 records of at
+most16 fields suffice for the parser snapshots, syntax nodes, label list,
+E,F,S tables and proof-row outcomes. Every field is an input field, a bounded
+index below a fixed multiple of N^4, or a Boolean. Set radix B=2^(8*N).
+Then all these fields are below B. Their packed array needs fewer than
+  32*N^4 *16 *8*N =4096*N^5 bits.
+This is far below 2^32*N^16. The looser bound accommodates separate arrays,
+length fields and the finitely many parser control tags.
+
+T supplies W with Exp(2^32*N^16,W). To see this with the EXACT frozen Omega,
+first construct 2^L by bounded log plus one Exp successor. Multiply by the
+fixed constant2^512 to obtain 2^N; take its fourth power to obtain2^(4N).
+Four applications of Omega-square, using log(2^e)=e, yield successively
+2^((4N)^2),2^((4N)^4),2^((4N)^8),2^((4N)^16)=W.
+This uses no global exponentiation theorem. Each needed smaller radix power
+exists by the already proved downward-extraction lemma.
+
+For any table with M entries and local defining relation Next, use the
+fixed-bound induction formula
+ Psi(k): k<=M -> exists a<W [a codes k entries, and every entry j<k satisfies
+                            its local equation using preceding entries].
+All quantifiers, digit accesses and references in this formula are bounded
+by W or fixed terms in the parameters; it is Delta0. Appending the uniquely
+determined Boolean or bounded-field record proves the successor step.
+The table-size bound keeps the appended code below W. The same argument
+constructs the bounded parser trace until success or a specified error.
+No collection principle or arbitrary recursive-function totality is used.
+
+This gives a conventional T proof of the arithmetic graph's total decision
+and its equivalence to the section3 syntactic checker. For cut use, all inputs,
+radix witnesses and table codes remain available inside an inherited T-subcut.
+The companion alignment note's S^1_2 polynomial-time presentation gives the
+same verifier with bounded graph formulas; the equations here specify the
+correctness, rather than inferring correctness from complexity alone.
+
+Scope: the displayed table construction is an arithmetic specification and
+conventional proof. No generated first-order formula, Lean theorem or Rocq
+term for it has yet been compiled. It supplies neither a truth predicate nor
+the Q-to-native interpretation, word compiler or literal-machine simulation.
+
+5. Bounded checks
+
+test-ordinary-q-flat-verifier.py
+ SHA256 537582210552db9bc8c66d4f133016f4608fc5486267677d3da78d09be65518c
+records its compact result in ordinary-q-flat-verifier-tests.json.
+25 valid proof prefixes passed, covering all11 rule IDs and all13 finite
+EQ/Q axioms. UI cases include safe insertion under a binder, exact shadowing
+and vacuity. The maximum counted work in these cases was92.
+23 invalid inputs were rejected, including capture, a wrong UI target,
+unsupported alpha-renaming of a bound target, wrong QK binder, V with a free
+label, wrong finite axiom index, forward/self MP or GEN references, swapped
+MP premises, extra annotations, unknown tags/counts and trailing fields.
+Four resource-cap tests produced ResourceLimit separately from Invalid.
+Both flat storage formats replayed all25 accepted prefixes identically.
+All25 were rejected as refutations by the final False requirement. Zero
+ordinary-Q refutations were manufactured or reported as accepted.

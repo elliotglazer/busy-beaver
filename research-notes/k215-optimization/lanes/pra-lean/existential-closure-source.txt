@@ -1,0 +1,51 @@
+Exact outer existential closure for the PRA witness-tuple recursor
+
+Conventional source: indexed-tuple-extraction-source.txt, SHA256
+467c7c99ddd85339a69b00a939678aa2f8b760177615f8556de34bfca4bc57d6,
+Section 1, lines 23-29 and 36-66. This packet implements CAST-EXS,
+OUTER-ITR, CLOSURE-ITR and OUTER, then transports the actual typed expansion.
+CAST-REW (lines 30-34) and the qpow/last-slot laws are not claimed here.
+
+Authoritative API:
+Foundation/Syntax/Predicate/Quantifier.lean:103-106 defines ExsQuantifier;
+163-174 defines exsClosure by stripping the innermost binder first;
+178-189 defines exsItr by the same inner-first recursion.
+Foundation/FirstOrder/Syntax/Classical/Formula.lean:28-37 and 92-94 give the
+literal formula constructor and its quantifier instance.
+
+Proof and binder details:
+1. indexCast is ordinary equality transport in an indexed family. It leaves
+variable values untouched. indexCast_trans and indexCast_exs are proved by
+equality elimination.
+2. outer_index_eq n k is n+(k+1)=(n+1)+k, with this exact orientation. Its
+witness is Nat.add_right_comm n k 1; the left arity is definitionally the
+same as (n+k)+1.
+3. exsItr_outer is induction on the iteration count. Its successor case
+unfolds only the existing iteration, invokes the induction hypothesis on
+the actual existential constructor, and commutes the index transport
+through that constructor. The remaining two casts have the same endpoints
+and their equality witnesses are proof-irrelevant.
+4. exsClosure_eq_itr is induction on the actual closure arity. The zero
+case is unchanged; the successor uses the original closure recursion and
+the identical cast/constructor law. Its input cast is k=0+k, not its inverse.
+5. outerBody A has arity ONE and is exsItr at base1 over the unchanged
+matrix A transported from k+1 to1+k by Nat.add_comm k 1. exsClosure_eq_outer
+composes the previous two identities and the transport-composition lemma.
+No bound slot is reversed, renamed, or substituted. These operations only
+expose the outer syntactic binder.
+6. Expansion.outerClosure consumes an actual Expansion L (exsClosure A),
+using the already checked Expansion.cast with the new literal equality.
+The reading and Ground exports consume the checked cast_reading and
+ground_cast lemmas. They therefore retain every existing witness, branch,
+atom and complete finite reading exactly.
+
+This is a genuine constructor interface for the pending original-axiom
+tuple recursor. At its next exsCons case the witness belongs to the LAST
+remaining original slot; proving the qpow map and one-witness substitution
+law is still separate work. No extraction result, completeness assertion,
+consistency statement, closed-term existence assumption or final target
+premise has been added.
+
+Validation: prepared for first AWS elaboration and nine exact declaration/
+axiom probes. Imports only the previously checked ClosedGrounding chain;
+no local Lean invocation. Frozen Meaning and all endpoints remain read-only.

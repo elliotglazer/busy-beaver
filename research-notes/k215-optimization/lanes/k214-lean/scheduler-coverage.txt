@@ -1,0 +1,109 @@
+K214 source scheduler: direct finite argument and precise reuse boundary
+
+Status: conventional argument and adaptation plan, not a compiled Lean theorem.
+The accepted K214 source/table and all frozen endpoints are unchanged.
+
+1. What the scheduler actually needs
+
+Use the unchanged command syntax Shift, MP(x), AX(c,x,y), with K214's own
+heads/gate in its command step. Let run(w,s) return none exactly on a genuine
+Shift halt, otherwise the final store. Let s0 be the all-zero command store.
+The source command boundary is (n,l,s): fresh candidate n, residual pointer l,
+and the complete carried store s=(t,w,d,h). Prior candidates do not reset s.
+
+At a boundary:
+  seed(n,l) = n if l=0, otherwise l-1;
+  nextN(n,l) = n+1 if l=0, otherwise n;
+  parsed = parse(seed(n,l));
+  execute parsed.command; on normal return the boundary is
+    (nextN(n,l), parsed.next, s').
+The source proof must establish these equations for the accepted K214 forest.
+
+2. Exact finite coverage; no weight or padding lemma
+
+The generic parser proves parse(raw).next <= raw. Thus from a positive pointer
+l, a normal command decreases the next pointer to at most l-1. Induction on l
+shows that residual(l) terminates after at most l command invocations, unless
+it genuinely halts earlier. A fresh candidate n executes exactly word(n), of
+length at most n+1, then returns to (n+1,0,s') unless it halts. Each primitive
+macro takes finite positive source time; command counts are not time bounds.
+
+For a nonempty word w=c::cs, let N=encodeWord(w,0)-1. The existing pure theorem
+word_candidate gives word(N)=w because residual(0)=[]. If c=AX(0,0,0), then
+N=pair(2,pair(0,pair(0,encodeWord(cs,0)))) >= pair(2,0)=3. Hence N is not skipped
+by the source's startup candidate2. No arbitrary terminal tail or extra word
+padding is needed. The weight definitions and lower-bound lemmas at the end
+of Enumeration.lean are not consumed by this finite-pointer argument.
+
+3. The universal-word condition cannot be omitted
+
+The sufficient statement is:
+  If N>=2 and for every store s, run(word(N),s)=none,
+  then the source from boundary(2,0,s0) has a finite halting execution.
+Proof: induct over the finite candidates 2,...,N. Each earlier candidate either
+halts already or finishes with some carried store. At N, the stated universal
+property applies to that actual store. Concatenate the finite macro traces.
+
+Merely knowing run(word(N),s0)=none does not justify this induction: the
+scheduler keeps old t,w,d,h. AX(0,0,0) resets d,h but does not reset t,w. The
+previous graph's isolated scheduler iff with an arbitrary zero-store halting
+word therefore hid a missing input. We replace it with the universal coverage
+lemma and a separate finite-prefix extraction lemma.
+
+The K214 derivation compiler supplies the universal property, using the
+same structural contract as PA196.Commands.compile_result:
+  for every derivation p of a and every t,w,
+  run(compile(p),(t,w,0,0)) is none or some(a,w,0,0).
+For a refutation p, set haltWord(p)=[AX(0,0,0)] ++ compile(p) ++ [Shift].
+Initial AX leaves some t',w' and d=h=0; compile_result handles any such t',w'.
+An early halt is already success; otherwise the last Shift sees t=1,h=0 and
+halts. Thus haltWord(p) halts from every incoming store. This is the correct
+bridge from derivability to scheduler coverage, without clearing old stacks.
+
+4. Reverse direction and exact two-direction composition
+
+A finite source halt yields a finite concatenation of parsed commands that
+halts from s0. Obtain this from exact total macro refinement and determinism:
+each normal command advances a positive finite source trace; recurse on the
+remaining finite terminal trace, so a sequence of successful macro returns
+cannot consume it forever. The halt macro corresponds to a genuine Shift
+halt. This is the same finite-halting-reflection argument already prepared
+for the runtime. No infinite-run choice or source consistency is assumed.
+
+Command soundness turns that finite prefix into a C214 derivation of1.
+Conversely, the derivation compiler provides a universal haltWord; exact word
+encoding and the finite-candidate lemma lift it to source halting. These are
+jointly sufficient for the desired source/calculus equivalence. The scheduler
+lemma alone should not claim an arbitrary reset-word equivalence.
+
+5. Reuse and remaining exact work
+
+Reuse M6.Source.Enumeration's pure Cantor parser and encoding lemmas directly,
+with a definitional command conversion if K214 uses a separate command type.
+The natural-number residual induction is the short external analogue of
+SourceCommandResidualTermination.consume_finishes. Its PA-model/arithmetized
+version is unnecessary for this axiom-audited executable verification stage.
+SourceCommandEnumeration.refutation_enumeration_halts and
+SourceEnumerationFromTwo.refutation_root_two_halts show the same universal
+candidate pattern but are PA196-specific and are not K214 theorems.
+
+The still-required K214 steps are: exact fetch/dispatch macro refinement;
+exact Shift/MP/changed AX effects and clean-boundary preservation; the
+parameter-transposed head5 selector; the derivation compiler and command
+soundness invariant; then the finite trace compositions above. This plan
+does not count existing PA Program.sites proofs as K214 proofs.
+
+A bounded source identity check confirms that the accepted4363-site forest
+and the earlier source-audited safe-K forest have identical resolved CFGs.
+They differ in six primitive register operands, all within the head5 segment:
+1696 CD4->CD5;1701 CI4->CI5;1722 CD5->CD4;1727 CI5->CI4;
+1825 CD4->CD5;1830 CI4->CI5. This is the documented complete D/H permutation
+of the witness family; the head5 selector must swap its arguments.640 tree
+paths differ by reassociation. The accepted source is not byte-identical to
+the earlier source audit. These finite checks support provenance but do not
+replace the required macro-refinement theorem.
+
+The inherited sites196.json used by that source audit contains3812 sites;
+the current PA196 theorem files use program-specific control indices. Any
+port must explicitly bind or map those programs rather than copy numeric
+program counters from the old proofs into K214.

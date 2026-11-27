@@ -1,0 +1,112 @@
+Successor totality on the exact saved delta_Q domain
+UTC: 2026-11-13T06:22:00Z
+Status: finite conventional proof, using the explicit prior partial-arithmetic interface. No J-closure premise, induction schema, kernel certificate, or new Lean target.
+
+Definitions and dependencies
+
+Use the definition pin and P1-P5 interface in delta-domain-nonempty.txt. All arithmetic variables range over D, equality is EqD, and strict partial-term equality includes existence of all subterms. The predicates A,B,C,K,I,J are exactly the saved formulas. The proof below establishes every A/B/C/K/I/J closure property it uses.
+
+The relation structure U and its fixed Gamma11 supply empty and finite-edge relations, binary union, intersection, restriction to a source class, and images bounded by an existing codomain class. These are the operations explicitly established in finite-comprehension-list.txt. No arbitrary comprehension is added. Each operation used below is identified.
+
+1. Singleton and union closure of D
+
+An edge relation {(a,a)} belongs to U. At the initial supported-relation level it is obtained by edge adjunction. A finite-edge relation satisfies P0 because each of the fixed filters either retains or discards the edge. Every subset does likewise, so it belongs to P. Its union with an arbitrary P relation is one edge adjunction in P, so it belongs to U.
+
+Let X be the singleton class {a}. It satisfies X0. For composition of f:X->Y and g:Y->Z, Total(f) supplies b=f(a), then Total(g) supplies c=g(b). The single-edge graph {(a,c)} is their composite function. Its domain, range and uniqueness follow from those of f and g. A constant function from X to a singleton {b} is {(a,b)}. If f:X->Y is bijective, Total gives b=f(a) and surjectivity makes Y the singleton {b}; the edge {(b,a)} is the inverse. All these graphs are in U by the finite-edge construction.
+
+If a class W is contained in X, classical logic splits on W(a). If false, W is empty; if true, W is the singleton {a}. Hence X0(W) follows from the preceding singleton argument or the empty argument in delta-domain-nonempty.txt. Thus D(X).
+
+Now assume D(X), D(Y). First, X0 is preserved by a binary union when it holds for both operands. For a function f from X union Y, restrict f to the two source classes using gamma6. For composition, compose each restriction using X0(X), X0(Y), then take the union of those two resulting graphs. They agree on the overlap because f and the second function are single-valued. For constant functions, union the two constant graphs, which agree on the overlap. For inversion of a bijection, form the two image classes using gamma8 with the existing codomain as bound; restrict f to each source and image. Each restriction is bijective onto its image. Invert with X0(X), X0(Y) and union the inverses. On any overlap of their domains, injectivity of f forces the same preimage, so this union is again a function and is the inverse of f. This proves all three X0 clauses using only the indicated finite constructions.
+
+Let Z=X union Y. It is a class in U. For any class W contained in Z, form W_X=W intersect X and W_Y=W intersect Y by gamma0. D(X), D(Y) give X0(W_X), X0(W_Y). Their union is extensionally W, so the preceding result gives X0(W). Therefore D(Z). This proves D-union closure.
+
+D is also downward closed among classes: if W is a subclass of X and D(X), every subclass V of W is a subclass of X, so X0(V). Thus D(W) directly from the definition.
+
+2. Total successor on D and predecessors
+
+Let D(X). Its supported-relation representation has a support coordinate c. Since App(X,c,c) would imply membership of c in its own support, IRR gives not X(c). Thus there is an actual object a outside X. Let I={a}, and let Y=X union I. Section 1 gives D(I), D(Y).
+
+Every D-class V is bijective to itself using its diagonal relation V: classhood supplies the range and uniqueness facts, and V(v) supplies the diagonal edge at v. Hence EqD(X,X) and EqD(I,I). In the definition of Add(X,I,Y), use the disjoint-copy witnesses X and I themselves. They are disjoint because a is outside X, and their union is Y. Thus Add(X,I,Y), One(I), and Succ(X,Y). This proves totality of the saved Succ graph on D without assuming the final J restriction is closed.
+
+For completeness, the predecessor part of P2 has the following direct construction. If D(X) and X is not EqD-equal to the empty class, X has an element a; otherwise the empty graph would be a bijection X->empty. Delete the single diagonal edge (a,a) using gamma5 bounded by X, obtaining Y. It is a subclass of X, hence D(Y). The singleton I={a} lies in D and Y union I is extensionally X. The same identity-bijection witnesses give Add(Y,I,X), hence Succ(Y,X).
+
+The successor-nonzero clause is independently expanded in successor-nonzero-finite-derivation.txt. Successor injectivity, graph congruence/functionality, and the arithmetic recursions P3-P5 remain the explicit previously reviewed cardinal-interface dependencies. The final closure proof below does not manufacture them from a hidden assumption of J-closure.
+
+3. A is successor-closed
+
+A(x) implies existence of y+x for every y, by its first conjunct. Suppose A(x).
+
+For its first conjunct at Sx, P4 gives
+  S(y)+Sx = S(S(y)+x) = S(S(y+x)) = S(y+Sx).
+The two applications of P4 have defined antecedent sums from A(x).
+
+For cancellation, if y+Sx=z+Sx, P4 rewrites this to S(y+x)=S(z+x). Successor injectivity gives y+x=z+x, then cancellation from A(x) gives y=z.
+
+For association, suppose z+y exists. A(x) gives
+  (z+y)+x = z+(y+x),
+including all subterm existence. Applying P4 to the outer sum and to y+x and z+(y+x) gives
+  (z+y)+Sx = S((z+y)+x) = S(z+(y+x)) = z+S(y+x) = z+(y+Sx).
+Thus A(Sx).
+
+4. B is successor-closed
+
+Suppose B(x). Section 3 gives A(Sx). Fix z in A.
+
+For the first extra B clause, fix u. B(x) gives existence of u+z*x and hence of z*x. A(z) supplies addition of z on the right. Its association clause, applied to u+z*x, gives
+  (u+z*x)+z = u+(z*x+z).
+Thus the latter exists. P5 gives z*Sx=z*x+z, so u+z*Sx exists.
+
+For the second extra clause, suppose z*y exists. B(x) gives
+  z*(y+x)=z*y+z*x.
+A(z) supplies addition of z to this value, and P5 gives
+  z*S(y+x)=z*(y+x)+z.
+P4 gives y+Sx=S(y+x). Also z*Sx=z*x+z, by the previous paragraph. Applying A(z)'s association clause to z*y+z*x yields
+  (z*y+z*x)+z = z*y+(z*x+z).
+Combining these equalities gives z*(y+Sx)=z*y+z*Sx with all required terms defined. Hence B(Sx).
+
+5. C is successor-closed
+
+Suppose C(x), and let y,z be in B. Section 4 gives B(Sx). The C(x) clause supplies a defined common value
+  r=(z*y)*x=z*(y*x).
+B(y)'s first extra clause, with z in A and u=r, gives existence of r+z*y. Therefore P5 gives
+  (z*y)*Sx=r+z*y.
+Since y is in A, addition of y on the right is total. P5 gives y*Sx=y*x+y. Apply B(y)'s second extra clause with left multiplier z and left addend y*x; its antecedent z*(y*x) exists by the displayed value r. This gives
+  z*(y*Sx)=z*(y*x+y)=z*(y*x)+z*y=r+z*y.
+The two sides agree, proving C(Sx).
+
+6. K is successor-closed and predecessor-closed
+
+The proof of C(0) is in delta-domain-nonempty.txt. If K(x), set v=0 in its defining implication and use x+0=x to get C(x). Thus K is a subclass of C.
+
+Assume K(x), C(v), and u+v=Sx. If u=0 then C(u). Otherwise choose t with u=St using P2. Since C(v) implies A(v), its first conjunct gives St+v=S(t+v). Successor injectivity then gives t+v=x. K(x) gives C(t), and section 5 gives C(St), hence C(u). This proves K(Sx).
+
+Conversely, assume K(Sx), C(v), and u+v=x. Section 5 gives C(Sv), and P4 gives u+Sv=Sx. The defining implication for K(Sx) yields C(u). Therefore K(x). No induction has been used in either direction.
+
+7. I is successor-closed and addition-closed
+
+I(0) and K(0) were proved in delta-domain-nonempty.txt. If I(x), instantiate its K-equivalence at 0. Together with 0+x=x and K(0), this gives K(x), hence C(x), B(x), A(x).
+
+For successor closure, P4 gives 0+Sx=S(0+x)=Sx. For arbitrary y, A(x) supplies y+x, and P4 gives y+Sx=S(y+x). Section 6 gives K(y+x) iff K(S(y+x)). Combining with I(x)'s K(y) iff K(y+x) yields K(y) iff K(y+Sx). Thus I(Sx).
+
+For addition closure, let I(x), I(y). The value y+x exists because A(x). From A(x)'s association clause at 0+y and 0+y=y, obtain 0+(y+x)=y+x. For any z, A(y) supplies z+y. A(x) gives
+  (z+y)+x=z+(y+x).
+Apply the defining I(y) equivalence at z and the defining I(x) equivalence at the defined value z+y:
+  K(z) iff K(z+y) iff K((z+y)+x) iff K(z+(y+x)).
+Hence I(y+x). This proof establishes the exact addition-closure direction needed below; it does not assume the stronger cancellation property of I from the source paper.
+
+8. J is successor-closed
+
+First, 1=S0 belongs to I by I(0) and section 7. If J(x), its universal clause at y=1 gives I(1*x), while its first conjunct says 1*x=x. Therefore I(x).
+
+P3 and P4 give t+1=St for every t: first t+0=t, then add S0. If J(x), the equality 1*x=x therefore supplies the defined sum 1*x+1=Sx. P5 gives
+  1*Sx=1*x+1=Sx.
+
+Fix y with I(y). J(x) supplies r=y*x with I(r). Section 7 gives I(r+y), including existence. P5 gives y*Sx=r+y. Thus I(y*Sx). Along with the preceding first conjunct this proves J(Sx), with exactly the saved J formula.
+
+9. Compose the D and J results
+
+Fix X with delta_Q(X), so D(X) and J(X). Section 2 provides a D-object Y with Succ(X,Y). Sections 3-8 show that the EqD-class of every such successor satisfies J. Graph congruence/functionality from P1 transports the conclusion to the chosen Y. Therefore D(Y) and J(Y), hence delta_Q(Y).
+
+Thus the saved succ_Q graph is total on delta_Q. Every A/B/C/K/I/J closure used in this conclusion has been proved above. The only imported arithmetic properties are the explicit P1-P5 interface of the previously reviewed cardinal interpretation; the only imported relation operations are the fixed Gamma11/U operations listed at the start. No raw representative equality has been substituted for EqD, and no unproved J-closure appears as a premise.
+
+This is a conventional proof component, not a claim that the full Q-to-native compiler, its cut-local arithmetic realization, or a smaller machine has been formalized.

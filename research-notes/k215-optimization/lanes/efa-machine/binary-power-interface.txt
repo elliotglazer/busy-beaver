@@ -1,0 +1,54 @@
+Binary-power reconstruction interface, 2026-11-13T04:08:43Z
+
+The target EFA-1 language has binary exponentiation, with a^0=1 and
+a^(S(n))=a*a^n. Frozen20 has only primitive unary EXP(x)=2^x. They must
+not be silently identified. The next distinct task is to supply a closed
+frozen20 term Pow(a,n) and derive its target defining equations.
+
+Minimum equations needed by the quotient interpretation are
+  E(Pow(a,0),1)=1,
+  E(Pow(a,S(n)),Mul(a,Pow(a,n)))=1,
+plus congruence for both arguments under E. Here E is the already defined
+N(absdiff) relation, not logical equality. Literal equations would be
+stronger and useful but are not required merely by the interpretation.
+The proof-producing source compiler must consume the actual equations
+and congruence derivations rather than posit a new power symbol.
+
+Explicit candidate, not yet proved in frozen20
+
+Using only already available elementary term constructors, define
+  Div(x,y)=sum_{i<x} N(((i+1)*y) monus x),
+  Rem(x,y)=x monus (y*Div(x,y)),
+  B(a,n)=(a+1)*(n+1)+1,
+  q(a,n)=EXP(B(a,n)),
+  Pow(a,n)=Rem(Div(EXP(B(a,n)*(n+1)),q(a,n) monus a),q(a,n)).
+The inner divisor and radix are positive in the intended natural-number
+interpretation. The total Div term also has a harmless specified value
+at zero divisor; correctness proofs must guard positive divisors.
+
+Why this is a plausible construction: formally over ordinary integers,
+q^(n+1)/(q-a) has quotient
+  q^n + a*q^(n-1) + ... + a^n
+when q is larger than a^(n+1)+a. Its remainder modulo q is a^n. The chosen
+B gives a generous exponential bound. This explanation is not a frozen20
+proof and cannot be used as an assumed recurrence for Pow.
+
+Required proof stages are exact division/remainder properties from the
+SUM definition, the necessary radix and EXP bounds, and a finite geometric
+identity or equivalent bounded computation invariant establishing the two
+defining equations. Then use actual arithmetic/EXP/SUM congruence to obtain
+well-definedness on the quotient. No unrestricted recursion may enter.
+
+binary_power_candidate.py constructs the closed term only. Its output
+binary-power-candidate.json has43 DAG nodes and770 bytes, SHA256
+aa72dd88a5873ab8ba2a91579c3b6f060e1bb3931c26a67cea52218ad9d2e8bb.
+It explicitly records correctness_proved=False. No numerical proof search,
+huge integer expansion, or new machine emission is needed to state it.
+This candidate may be replaced if another reconstruction admits shorter
+derivations; the standard binary-power EFA target remains fixed.
+
+Progress 2026-11-13T04:11:56Z: the exact Div summand is now proved
+nonincreasing, and its all-prefix characteristic is proved equal to its
+last value. This connects Div to the calibrated first-failure count.
+See binary-power-arithmetic-route.txt for exact checked statements and
+the remaining division-bracket and radix-remainder proof obligations.

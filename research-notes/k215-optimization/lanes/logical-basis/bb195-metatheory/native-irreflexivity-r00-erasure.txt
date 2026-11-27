@@ -1,0 +1,117 @@
+Exact R(0,0) code identity and its native irreflexivity application
+Recorded UTC: 2026-11-13T08:39:36.2737513Z
+Status: generated/replayed with a versioned exact-code overlay; independent
+review pending before this is counted as an accepted native IRR supplier.
+No old certificate, checker, emitter, native axiom or machine was changed.
+
+1. The representation issue, and the sole allowed normalization
+
+The existing symbolic reader distinguishes the trees R(NUM0,NUM0) and NUM1.
+The actual numeric codec identifies them:
+ I(a,b)=2(a+b)(a+b+1)+4b,  R(a,b)=I(a,b)+1,
+ so R(0,0)=2*0*1+4*0+1=1.
+This is equality of natural-number codes, not logical equivalence of formulas.
+
+Define norm_R00 recursively on the finite term DAG:
+ norm(NUM n)=NUM n; norm(VAR v)=VAR v;
+ normalize both children of I,Q,R,E, retaining their constructor;
+ EXCEPT replace R(NUM0,NUM0) by NUM1.
+No other arithmetic simplification occurs. In particular R(NUM0,NUM1),
+R(VAR a,VAR a), I(NUM0,NUM0), or an arbitrary equivalent formula is not
+rewritten. A new normalization cannot produce NUM0, so the only redexes
+are exactly the explicitly closed zero-zero R subtrees.
+
+New metadata row CODE_ALIAS_R00 has exactly one argument k, an earlier row,
+and a declared formula F. The complete added checker condition is
+  k is an integer, 0<=k<current_row,
+  norm_R00(formula_at_k) = norm_R00(F).
+F and the prior formula must pass the same ordinary scope/term checks as
+all other rows. The row inherits the prior row's closed proof. Its primitive
+row count and dependency depth are those of k, with no increment.
+All old native AX/MP/GEN/CALL branches are byte-for-byte the old AST branches
+inside the versioned checker. The old checker itself is preserved.
+
+2. Numeric soundness and zero-row erasure
+
+For every assignment of natural values to all formal parameters, evaluation
+of a term equals evaluation of its norm_R00 form. Prove this by induction
+on the term DAG. NUM/VAR cases are identities. All ordinary constructor
+cases use congruence of their fixed arithmetic polynomials. The one redex
+uses the closed equality R(0,0)=1 proved above. Thus every admitted metadata
+row has EXACTLY the same evaluated natural formula code as its prior row,
+for every permitted parameter valuation. No semantic interpretation of R
+or E appears in this proof.
+
+Erase an instantiated compact derivation by maintaining a map from each
+processed source row to its actual primitive proof reference:
+ - AX: emit the original native AX, recording its new reference;
+ - MP: emit MP on the already mapped premise references;
+ - GEN: emit GEN on the mapped reference and the original numeric label;
+ - CALL: instantiate and recursively use the previously checked template;
+ - CODE_ALIAS_R00(k): emit nothing and assign exactly the reference of k.
+A row induction proves that the mapped reference proves the natural code
+obtained by evaluating that row's declared formula. The alias case uses
+the preceding numeric identity, so it changes neither the proof code nor
+its required conclusion. Later MP still sees literally equal natural
+antecedent codes. Later GEN produces the identical numeric Q code. Native
+AX and rho8 guards are unchanged. Alias metadata cannot add a hypothesis.
+
+This is erasure into the original native calculus, not a new logical rule.
+The symbolic old reader need not accept the different displayed trees after
+erasure: the numeric proof, where those trees already have one code, is the
+target. The existing capped numeric emitter is not claimed updated here.
+The finite mathematical erasure above and its size preservation are the
+interface a later emitter integration must implement.
+
+3. Concrete first application
+
+Let a be a natural label unequal to0. Write r=R(a,a), e=E(a,0), t=R(0,a).
+H3 with stored arguments (a,a,0) gives r->e->t.
+H4 with arguments (a,0,0) gives e->t->R(0,0).
+Ordinary checked implicational abstraction combines them into the CLOSED
+ e -> r -> R(0,0).
+One CODE_ALIAS_R00 row re-expresses the SAME numeric conclusion as
+ e -> r -> F, with F=NUM1.
+Exchange gives r->e->F. Closed GEN_0 and distribution give
+ Q_0 r -> Q_0(e->F).
+MemVac(a,a,0), paid by a!=0, gives r->Q_0 r. Compose to obtain
+ r->Q_0(e->F).
+H5(0,a) is Ex_0 E(a,0), literally Q_0(e->F)->F. Final composition gives
+ R(a,a)->F.
+GEN_a proves Q_a(R(a,a)->F). Every GEN acts on a closed proof.
+No raw-E quantifier is specialized and no N-neighborhood-to-E step occurs.
+
+For the label0 case, the checked identity theorem at F has conclusion
+I(NUM1,NUM1). CODE_ALIAS_R00 re-expresses it as I(R(NUM0,NUM0),NUM1).
+This again emits no additional primitive row. The arbitrary-label and
+zero-label cases therefore cover ordinary IRR, including its coded alias.
+
+4. Artifacts and bounded replay
+
+Parent: native-r-only-library-q218.json,
+ SHA256 3616f0eacb87e4f1261621014cd2fd47f825f99a93a7cf698bfa063a97e99c36.
+The95-template parent is preserved exactly.
+
+native-irreflexivity-r00-certificate.json
+ SHA256 e7734b521018f47b251b4105a8fccee2b9b741491b50c65997b509781237beb3
+ 404,394 bytes. Three new roots have4,60,61 compact metadata/native rows.
+build-native-irreflexivity-r00.py
+ SHA256 05b73c9977179d581374a657927dea0331f66767696972200815d6fb57b9cdd4
+check-native-irreflexivity-r00.py
+ SHA256 bc5e209ec3c4d016b91ce0e02ad5a6f19e0318f4b5e7f564422f33398ddf4c89
+
+Replay validates all98 templates with the exact added condition of section1.
+Six negative controls reject a nonzero diagonal alias, an incorrect false
+code, removal of a!=0, incorrect H3/H5 argument order, and a forward/self
+alias reference. Fifteen independent small numeric alias instances also
+agree exactly; the largest evaluated code is49 bits, with a4096-bit cap
+checked before constructor multiplication. No numeric proof tree is expanded.
+
+After zero-cost erasure the roots have49,2,242,322 and2,242,323 mathematical
+primitive tree nodes, respectively. These counts are not file sizes or an
+actual expanded output. Independent review of the normalization and erasure
+is still required before accepting the new IRR supplier.
+
+This is the smallest missing prerequisite for the translated AS IRR and
+empty axioms. It does not yet prove the restricted AS empty axiom, AS
+adjunction, arithmetic delta_Q nonemptiness, or the full Q interpretation.

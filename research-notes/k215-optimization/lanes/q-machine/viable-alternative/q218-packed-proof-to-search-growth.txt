@@ -1,0 +1,234 @@
+Packed native proof to the literal Q218 search: growth and remaining bridge
+Recorded UTC: 2026-11-13T07:56:54Z
+Status: bounded source audit and explicit growth analysis. This is not a
+completed Q218 command compiler, T-internal runtime theorem, or kernel proof.
+The actual Q218 table and accepted research package are unchanged.
+
+1. Separate the four numerical measures
+
+Let n be primitive proof-list row count, A>=2 bound every stored numeric
+formula/axiom argument/GEN label, and B the bitlength of the packed proof.
+Let t count primitive proof-tree OCCURRENCES after any sharing is unfolded.
+Let L be command count, c the numerical enumeration index encoding that word,
+R the literal binary-machine running time, and Z its encoded trace witness.
+The original V/T/Alpha input measure b is different from all of these.
+
+Write E0(x)=x and E(k+1)(x)=2^Ek(x), for fixed STANDARD k. All statements
+using these functions inside T must instead use their exact bounded Exp
+witness relations. A fixed external tower bound alone is not totality in T.
+
+The current local compiler constructs a primitive proof packet with
+ n<2^31*b^2 and log2(A)<=2^111*(b+1)^2,
+inside a single-exponential envelope
+ Eenv=2^(2^160*(b+1)^8).
+These bounds do not include commands, enumeration, or physical trace coding.
+
+Relevant pinned source:
+- q-machine/full-first-order/check_as_words.py
+  SHA256 8c8573278a5125f42b6b347818dd0df84364175f33ad505546cd6ceaec29a7e3.
+- q-machine/check_q_pa_words.py
+  SHA256 a18b74da4e70857a90a582121c6648ecfbd353c09bf09943f8a1773677022f2a.
+- q-machine/full-first-order/as-command-words.json
+  SHA256 bf96401fce47b31661a5330a28bcb067428dd93c195a018ca69129c49071cb93.
+- logical-basis/full-q-trace/growth-audit.txt
+  SHA256 1573fb6a2067be5e292683e496eba7bea1b8bfc49c75c94081c7860566b8149a.
+- q-machine/viable-alternative/q-full218/source.sites.json
+  SHA256 70cfd2c7fb18e49ac47d0e2ce9b578f4d3ef69943a8bad1efd72d167cea5ddfd.
+  Its native table c9f62f6f88158b5c64a40d0b699f9313e19ea14a9c81e6a85f74502088970b8f
+  and dense table d147363c8afd6bcc352777c1ed3a76bfc2f02826120215e9a3c4d5311164302b
+  remain the accepted218-state research candidate.
+All paths are relative to lanes/ under the current workspace.
+
+2. Native proof list to a command word
+
+The exact m9 stack has H7..H1,rho8,GEN above the saved old top. Its symbolic
+identities preserve an arbitrary incoming tail; they do not depend on old
+AS versus current CADJ formula contents. With the present nine-entry stack:
+ POP = AX then11 SHIFTs:12 commands;
+ PUSH = AX then9 SHIFTs then MP0:11 commands;
+ DISCARD = MP1,AX then10 SHIFTs then MP0:13 commands.
+Head j in stack order1..7 is selected by DISCARD, AX, j+1 SHIFTs, and9-j
+POPs. Its exact count is123-11j, hence at most112.
+The GATE selector is DISCARD,AX,10 POPs:134 commands.
+The rho8 selector is DISCARD, optional offset MP, AX,9 SHIFTs,POP: <=36.
+GEN uses PUSH,optional offset,SHIFT,AX,10 SHIFTs: <=24.
+The MP suffix has2 SHIFTs,MP,AX,11 SHIFTs:15 commands.
+
+As in the inspected PA196 Commands/Compiler.lean pattern, an MP compiles
+both premises and adds two PUSHes plus that suffix. Thus
+ L_MP=L_major+L_minor+37, L_GEN<=L_child+24, L_leaf<=134,
+and a primitive tree with t occurrences has L<=134t; reset/final halt add2.
+Every command parameter is <=A if A also includes1. Rho8's offset a-u<=a
+uses its ACTUAL numeric guard u<=a. A GATE command still needs c!=a,b.
+The bound is for the exact current stack, not the older PA196112t constant.
+
+For an arbitrary earlier-index n-row proof DAG, a root's full binary
+unfolding has at most2^n-1 occurrences. Repeated references can force this
+naive compiler to duplicate proofs. Hence L<=134*(2^n-1)+2 is a general
+bound for the existing recursive compiler strategy. A proof-list compiler
+that keeps reusable results could improve it, but none is silently assumed.
+
+The V/T/Alpha recipe tree has a separate polynomial occurrence bound in b.
+For the OLD Q219 library it is97,520,250*b^3. That permits L=poly(b) without
+first exponentially unfolding the emitted row list. The actual Q218 library
+has changed proof bodies; its polynomial recurrence still has fixed branch
+structure, but its exact coefficient must be recomputed or conservatively
+proved. Until then the generic2^n bound suffices. The old coefficient must
+not be attached to the Q218 rebase unchanged.
+
+These are source-level symbolic formulas and counts. To finish the actual
+compiler one must bind each of the nine primitive Q218 AX families to its
+proper selector and input order, build the word by bounded histories, and
+prove the arbitrary-stack early-halt-or-return contract by induction. The
+prior symbolic18-case receipt does not itself implement this new theorem.
+
+3. Command count to numerical enumeration index
+
+The source uses Cantor pairing
+ P(a,b)=((a+b)(a+b+1))/2+b,
+not the square pairing used by the approved HFS trace encoding. For tail u,
+ enc(SHIFT,u)=P(0,u),
+ enc(MP(x),u)=P(1,P(x,u)),
+ enc(AX(a,x,y),u)=P(a+2,P(y,P(x,u))).
+The recursive residual encoder adds1 after each command. The enumeration
+index is the resulting nonempty word number minus1.
+
+For a word with parameters<=A and tail<=1, the exact conservative recurrence
+from the source audit gives
+ c+A+8 <= (A+9)^(32^L).
+Therefore c<=E2(poly(t+log(A+2))) using L<=134t+2. With the generic n-row
+unfolding bound, c<=E3(poly(n+log(A+2))). For the local compiler above this
+is c<=E3(poly(b)); a retained polynomial recipe-tree bound improves E3 toE2.
+The polynomial constants absorb the fixed selector sizes. No variable-height
+tower is needed at this stage, but a single exponential generally fails.
+
+A lower-bound diagnostic shows why this is a real encoding cost. Even the
+minimal extension SHIFT satisfies u'=P(0,u)+1=u(u+3)/2+1. Starting at0 gives
+0,1,3,10,... . Every command extension is at least this large. For k>=3,
+ u_k >= 2^(1+2^(k-3))
+by induction: u_{k+1}>=u_k^2/2 and the base u3=10>=4. Thus sufficiently
+long words inherently have double-exponential numerical codes in their
+length, even before they are executed. This is about numeric size, not the
+ordinary bit-packed representation of a list of commands.
+
+The current Eenv is only single-exponential in a polynomial of b. No larger
+fixed coefficient in its exponent absorbs E2(poly(b)) for all b. Nor does a
+fixed additional number of Omega1 applications to numbers of bitlength
+poly(b): those produce another single exponential with a larger fixed
+polynomial exponent. This does NOT prove that T cannot verify particular
+special words, but it invalidates the claimed general budget if word coding
+is appended to the local proof construction without a new hypothesis/cut.
+
+4. Enumeration through c is separate from word formation
+
+Enumeration starts from candidate2 and parses at most k+1 commands for
+candidate k. Hence through c it performs at most(c+1)^2 command stages,
+plus fixed linear credit/cleanup overhead. This is polynomial in the VALUE
+c; it is exponential in log(c), but does not add an extra tower level when
+one already states a bound in c. The successful reset word halts from any
+incoming store, which is needed because previous candidates leave state.
+
+It is wrong, however, to infer that literal runtime is polynomial in c.
+The store persists across candidates, and AX repeatedly computes fixed
+polynomials and nests stack pairs. If Bj>=c+4 bounds all current registers
+and fixed constants, one source stage satisfies
+ B(j+1)<=Bj^D
+for a fixed source-dependent D. Over at mostK*(c+1)^2 stages this yields
+ Bj<=E2(C*(c+1)^2).
+Fixed copy, drain, pair, compare and unpair macros have polynomial running
+time in their numeric operands; the old audit explicitly inspected the
+unpair loop. A fixed polynomial physical overhead therefore retains the
+same E2 envelope for R. Thus a conservative candidate bound is
+ R<=E2(C'*(c+1)^2).
+
+For Q218 this remains a REBINDING OBLIGATION. The source formula and control
+layout are pinned, and the changed theory is a fixed finite polynomial,
+so the old source bound has the right shape. Its exact stage invariant,
+macro constants and physical simulation must still be checked against the
+actual table for all fields. The6109 runtime tests and128704-step startup
+provide finite evidence and the starting alignment; they are not that
+uniform theorem. No generic primitive-recursive totality result is used.
+
+This identifies where a new tower cost can occur: not in counting k<=c,
+but in persistent store arithmetic and the time of operating on those
+values. The E2 bound is conservative; a better reset/persistent-store
+invariant could reduce it, but no such improvement is assumed here.
+
+5. Literal run to the approved arithmetic trace witness
+
+The older exact trace audit uses the Foundation square pair and HFS/Vec
+nthDef, not source Cantor P. A binary R-step run has tape codes<=2^(R+1).
+Nesting at mostR+1 quadratic vector pairs gives trace-vector values below
+E2(C*(R+218+10)). The actual nthDef relation additionally uses finite
+fixpoint approximants and an HFS-coded approximation history. The explicit
+construction in growth-audit.txt bounds all of those by
+ Z<=E4(C''*(R+218+10)).
+It stores local witnesses under bounded quantifiers, not one unsupported
+array containing all enormous nth witnesses.
+
+This is a known fixed-height construction for the PARTICULAR approved
+HFS trace predicate. It is still necessary to bind the current Q218 literal
+step relation and prove its local checks in T. A leaner bit-packed trace
+predicate could reduce this coding overhead, but equivalence to any frozen
+Halt definition would itself need proof; it is not silently substituted.
+
+Combining the conservative three stages gives
+ c from commands: E3(poly(b)) in the generic proof-list route;
+ literal runtime: E2(poly(c));
+ approved trace witnesses: E4(poly(R));
+ hence Z<=E9(poly(b)).
+With a proved polynomial helper recipe-tree bound, the first height is2
+and the composite height is8. These bounds concern the current logical
+helpers only. Translating a COMPLETE Q refutation has its own size bound
+and composes with these heights. Neither8 nor9 is announced as the final
+full-Q height before that compiler is bounded.
+
+The three stages remain distinct even if bounds are later sharpened:
+word encoding, exhaustive execution with persistent arithmetic, and trace
+witness encoding. All are fixed height in the audited design; none is
+currently proved globally total in T merely because it is fixed height.
+
+6. Cut-local consequence and recommendation
+
+The existing conventional cut result is in
+ logical-basis/bb195-metatheory/finite-family-and-cut-obstructions.txt,
+ SHA256 00c6625e81472d6d88b96c56bfb7573a13a1680897f56573f9dd458769ca1e97,
+sections5-6. It constructs, for each fixed STANDARD H, nested initial
+T-submodels J_H of any model M of T, by taking a logarithmic cut and then
+its C1 T-subcut at each stage. For p in J_H, a fixed polynomial P(p) is
+also in J_H and E_H(P(p)) exists in the ambient M. It does not assert that
+an arbitrary iterated raw logarithmic cut models T.
+
+This is enough IN PRINCIPLE for the desired nonhalting-unprovability route.
+The needed completed statement is a guarded construction, for one fixed H,P:
+
+ T proves: J_H(p) and Prf_Q(p,false) imply
+           there exist c,R,Z with LiteralHalt_Q218(R,Z).
+
+More explicitly, first prove in T under an actual resource witness
+E_H(P(p)) that the entire Q->native->command->literal-trace construction
+exists and passes all local checks. Then consume the J_H resource theorem.
+If T proved literal Q218 nonhalting, it would prove Con(Q) on J_H. Because
+J_H is an initial T-model with correctly restricted proof coding, this gives
+the forbidden interpretation of S^1_2+Con(Q) in T and hence Q, using the
+already stated external no-interpretation result. This requires the usual
+metatheoretic consistency assumptions, plus exact proof-code absoluteness.
+It is not a proof of that implication from an external runtime estimate.
+
+Therefore the numeric growth found here does not itself require changing
+Q218's machine or enumerator. It requires the cut-local theorem already
+planned, with all extra coding levels counted. A redesign might simplify
+the final arithmetic proof, but is not justified solely by the fact that
+the local three-Omega1 envelope fails. Preserve the actual candidate and
+complete the bounded guarded bridges first.
+
+Remaining concrete work:
+(a) finish the full Q-to-native bounded translation, with source equality
+    interpreted by neighborhood formulas rather than eliminated primitive E;
+(b) use the actual Q21895-template/head8 rebase and bind all m9 selectors;
+(c) construct the command list/index and store execution under one explicit
+    fixed-height resource witness, retaining arbitrary-state reset correctness;
+(d) prove the source-to-actual-table simulation and the exact trace coding;
+(e) compose with the correct nested T-subcut and proof-code absoluteness.
+No large local files, new candidate, or extra machine test was generated by
+this audit. Existing private research artifacts and table pins are preserved.

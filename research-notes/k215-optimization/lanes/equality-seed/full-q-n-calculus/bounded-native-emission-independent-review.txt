@@ -1,0 +1,98 @@
+Independent review of bounded primitive emission and guarded contexts
+Recorded UTC: 2026-11-13T07:45:25.195734+00:00
+Verdict: PASS for the three saved primitive packets, root/source identities,
+and the bounded guarded-cache repair. No full capture packet is certified.
+
+Reviewed inputs
+The handoff SHA256 is
+4179768f295ebe944cd0ad97a804250170b3b3c3f89308e3fc0e2effbf978125.
+The original interning emitter SHA256 is
+7f1220d889b00eea340b40f96a9648e9f640dd496f66d211e9bd986bddbb1ba1.
+The corrected guarded emitter SHA256 is
+de2757298faf560429a0f4bed1c788d72e03f65412f25c9740f4a2a84b23a479.
+Both consume accepted94 SHA256
+e398e92f09116b6b99b437c531b55e8da7d73e03069a02a4182c89648f878fb4.
+Their packed native checker is pinned at
+0ce79792750944a13ca292667bb912b4f31239b4fd0704a24f14ccd3959db81f.
+All files are in the authors' original lanes and were not edited.
+
+Saved packets independently checked
+Our reader does not use the author's packet unpacker or rule checker. It
+independently extracts the fixed-width fields, checks the header and absent
+high tail, reconstructs the three native rule families actually present,
+and checks every source formula under the recorded numerical parameters.
+The packet roots and all retained rows are reachable by earlier MP/GEN edges.
+
+- step3_MP: three rows, width122,489 bytes. Two exact rho8 instances satisfy
+  their u<=a guards and the final MP matches numerical implication exactly.
+- actual_capture_atomic_reverse: one H4 row, width29,44 bytes. The exact
+  rAtomSecondReverse endpoint28 has the same symbolic formula ID as AX row13,
+  and row13 occurs in the endpoint's actual dependency closure.
+- library_truth_GEN_node: two rows, width4,11 bytes. The zero rho8 instance
+  concludes numeric0, then actual GEN at label1 concludes Q1(0)=10.
+  This is the selected closed source row4, not the final vacuity root.
+
+The saved JSON and binary hashes match the handoff. Four small mutations
+were rejected: wrong conclusion, forward reference, nonzero reserved field,
+and false rho8 guard. Formula evaluation was restricted to these tiny actual
+packets and capped in our reader. We did not numerically expand the complete
+capture proof or invoke the producer's main function.
+
+Source implementation and pruning
+The implementation restricts source rows to the pinned native heads, CALL,
+MP and GEN. CALL uses an earlier named template; numerical arguments are
+checked against that context's actual guards. MP and GEN use earlier rows.
+Every emitted row passes the native checker. Reuse by equal numerical
+conclusion selects an already checked closed theorem, so it does not add a
+substitution or equality rule. Same-term AX pruning only uses a closed AX
+row from the requested row's dependency closure. Final dependency pruning
+retains the selected root, renumbers earlier references and checks all rows.
+These operations preserve the exact numerical conclusion. They do not turn
+this implementation into an all-input arithmetic proof compiler.
+
+Resource bounds
+The per-numeral, aggregate interned-value, term evaluation, context, row,
+depth and packet caps are explicit. For a+b=s>0 and k=bitlength(s), the
+constructor I(a,b)=2s(s+1)+4b has at least2k and at most2k+3 bits. The emitter
+checks the conservative upper bound before its multiplication. Addition of
+already capped inputs may use one temporary extra bit. Packet allocation
+is preceded by width*(4+12n) checking. Dictionary entry counts separately
+bound their container overhead. Canonical equal integers reuse the same
+retained object, which our regression checks.
+
+The full capture receipt records a stopped constructor with lower bound
+100814 bits and upper bound100817, above the65536-bit cap, before multiplication.
+No primitive rows were emitted by that attempt. This is a resource stop,
+not a completed primitive certificate or a mathematical failure. No caps
+were raised and the full attempt was not repeated during this review.
+
+Real defect found and fixed
+In the interning version, context() inserted a cache entry before checking
+its guards. Our independent test confirmed that catching a failed guard and
+retrying the same Emitter reused the unvalidated entry. The original main
+uses fresh instances and does not catch that assertion to continue, so this
+does not invalidate its three saved successes. The old version must be
+regarded as one-shot after any exception.
+
+The guarded version checks each fresh context before caching it. It assigns
+monotonically increasing context IDs even to failed attempts, preventing
+stale evaluation-cache entries from becoming facts about a different
+parameter tuple. The attempted-context counter is capped. Independent
+regressions reject the same bad freshness context twice and the same bad
+order context twice. A subsequent valid context receives a fresh ID and its
+successful reuse is checked. One44-byte success is byte-identical to the
+saved packet. This resolves the identified cache issue for guard failures.
+We do not claim arbitrary recovery after every possible exception.
+
+Exact review scope
+These are finite ordinary Python checks and an implementation review. They
+certify the stated saved native packets and the scoped cache fix. They are
+not an MM0 certificate, not a kernel verification of the emitter, and not
+an internal T proof that every valid recursive input has a bounded complete
+native proof stream. The uniform emitter theorem remains separately owned.
+
+Own review files
+review_bounded_native_emission.py SHA256 1da10e5730d1c3b61132d1b977a949982a806ddedf53888518dffa9b49bbfb8e
+bounded-native-emission-independent-check.json SHA256 135e49e2ed5edba74a66a95b5ae6b7fda168a635e85027928988d250c5d743da
+review_bounded_native_emission_guarded.py SHA256 49d43170c5e8c0a97a578b92cde6c9644671ac32833f6d9c70ab1e7d607e556d
+bounded-native-emission-guarded-independent-check.json SHA256 a2a33708aa438f0bd3d17feb351b5aafa1cfb48a1447c74455ad382dc4ab2eda

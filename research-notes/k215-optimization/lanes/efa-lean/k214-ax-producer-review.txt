@@ -1,0 +1,81 @@
+Independent review of the K214 primitive AX producer
+
+Result: PASS at the pinned source packet below. No required correction.
+This is a conventional source-fidelity review, not a Lean kernel check.
+
+Reviewed claim
+For all natural T,W,A,d,h,x,y,L,n, the actual accepted source starts at
+PC50 with R0=n,R1=T,R2=W,R3=A,R4=d,R5=h,R6=R7=0 and
+R8=pair y (pair x L). It reaches PC4350 after a finite positive number of
+steps with R1=gateValue (h+y) (d+x) A, R2 equal to the eight exact native
+heads followed by saved T over bottom W, R3 through R7 zero, R0=n and R8=L.
+The zero scratch registers are explicit entry premises. There is no
+output-stack, freshness, positivity or distinctness premise.
+
+Primitive binding
+The supplied checker was read and replayed without --write under Python -B.
+Its 309 consecutive macros cover exactly 4,159 rows, PC50 through PC4208.
+Their counts are 82 push, 73 cons, 23 copyH, 29 copyD, 23 copyA, 77 incT,
+one readH and one readD. The signature includes opcode effect, register
+and every resolved successor. Break and continue may share the JUMP effect
+because their resolved targets remain in the comparison. Each macro's
+successors stay within that interval or its one-past-end exit.
+
+An independent arithmetic successor/cut resolver agrees with the supplied
+interval resolver on both entire arrays. It performs 5,672 successor checks
+for the accepted 4,363-row source and 4,959 for the 3,812-row PA reference.
+The arithmetic resolver also checks that no stray one follows the target
+leaf. All 29 receipt input hashes still match. The macro intervals have no
+gap or overlap. The original PA Program text and reference rows are bound
+by the checker before reuse of their small generic patterns.
+
+Generic semantic contracts
+The cited generic push, cons, copy, increment and reader contracts have
+the stated start/exit positions and frames. The push offset s-25 and cons
+offset s-20 are legal for every matched start, all of which are at least
+50. The cons proof uses the 11-row decoder, 10-row pairing and 6-row
+multiplication blocks. Copy uses the distinct registers 3,4,5 with the
+common target 1 and scratch 6. The reader contracts update H then D by
+actual decoded input fields and return the scratch registers to zero.
+
+The source argument supplies a nonempty abstract stack for every cons.
+Therefore even an aliased code pair(0,0)=0 is covered by decode_pair;
+no empty/nonempty test of the numerical stack is assumed. Arbitrary W is
+the stack bottom. The symbolic field list [y,x] over tail L gives exactly
+the stated two reads for all fields. Realizes preserves the unrelated
+register frame, including R0, and the unconsumed input tail. Positive
+finite macro executions compose by Steps.append. This does not assume an
+output stack or use the old PA full AX-effect theorem.
+
+Symbolic result
+The checker's expression evaluator follows AXMacro.exec. Its extra
+simplifications are identities of natural addition. Structural equality
+of the resulting expressions therefore proves equality for all natural
+valuations without requiring the encodings to be injective. All displayed
+head boundaries and the final result match the exact NumericEmitter
+head list and NumericSeed gate. In particular the gate receives H,D,A,
+head 5 is wex H (weq H D), head 3/4 receive H,D,A in the literal ordering,
+and the last head is wal d h using the incoming d,h. The nine saved entries
+are the eight heads plus arbitrary incoming T.
+
+Collision guard
+All 35 rows in [4209,4244) are the exact resolved relocation by +551 of
+PA [3658,3693), including the exit from 4243 to 4350. The copied/drained
+register chain matches the source note. The two generic comparisons at
+4213 and 4231 produce the nested conditionals H=A and D=A and clear the
+comparison registers. The remaining loops have the stated decreasing
+counter arguments, with step counts 4*A+1, 3*A+1 and 3*D+1. They preserve
+R0, R2 and R8. The cases A=D=H, A=0, and a zero gate are included. No
+comparison assumes a fresh logical variable. The existing PA-specific
+wrappers require transport of their row-by-row proofs, which the note
+states explicitly; applying them directly at the new source would not
+be valid and is not proposed.
+
+Scope
+This fills the producer premise excluded from the earlier nine-shift
+review at the conventional source level. Dispatcher entry at PC50,
+scheduler correctness, source-to-literal runtime and K/ZFC consistency
+remain separate. A Lean implementation must still bind the actual K source
+array, construct its 309-operation Plan and symbolic equality, and prove
+the relocated guard. No new Lean file or kernel/axiom result was produced
+by this review, and no final target is closed.

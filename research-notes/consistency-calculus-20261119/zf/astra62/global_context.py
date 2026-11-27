@@ -1,0 +1,70 @@
+"""Price MP without a supplied consequent operand. Each call increments D once."""
+from pathlib import Path
+from collections import Counter,defaultdict
+import json,hashlib,sys
+root=Path(__file__).resolve().parent;old=root.parent
+sys.path.insert(0,'C:/Users/glaze/Documents/Codex/2026-11-12/k215-optimization/lanes/emitter-sharing')
+import source_language as s
+rows=json.loads((old/'zf-source-sites.json').read_text());tree=s.tree(rows)
+labels=[q for q in range(210) if q not in (126,178)]
+base={(labels[int(q)],int(b)):(int(w),1 if d=='R' else -1,labels[int(t)]) for q,b,w,d,t in (line.split() for line in (old/'baseline/data/zf207.tm').read_text().splitlines())}
+entry=74
+at={};groups=defaultdict(set);leaves=defaultdict(set)
+def visit(n,p,q):
+    if s.leaf(n):return
+    at[p]=q;groups[n].add(q)
+    for b in (0,1):
+        if s.leaf(n[b]):
+            leaves[n[b],b].add(base[q,b]);continue
+        data={-1:1,**{i:int(w) for i,w in enumerate(p+str(b))}};tape=data.copy();z=q;h=len(p)
+        for _ in range(100):
+            if h==len(p)+1:break
+            w,d,z=base[z,tape[h]];tape[h]=w;h+=d
+        assert tape==data
+        visit(n[b],p+str(b),z)
+visit(tree,'',entry)
+inc=('CI',4);site='1010101000';block=s.subtree(tree,site+'11')
+push,copy=block
+assert len(s.sites(block))==26
+modes={'prefix':(inc,block),'inner':((inc,push),copy),'middle':(push,(inc,copy)),'inner-middle':((push,inc),copy)}
+def gen(ident,new,donor,port):
+    T=dict(base)
+    if port=='nozero':T[114,1]=1,1,99
+    elif port=='push-return':T[17,1]=1,1,18
+    fresh=210
+    def alloc(pair):
+        nonlocal fresh
+        for q,b in T:
+            if b==0 and (T[q,0],T[q,1])==pair:return q
+        q=fresh;fresh+=1;T[q,0],T[q,1]=pair
+        return q
+    def make(n,b):
+        if n in groups:return (b,1,min(groups[n]))
+        if n==inc:
+            if donor is not None:
+                return donor if donor[0]==b else (b,1,donor[2])
+            return b,1,alloc(((0,1,47),(0,1,46)))
+        return b,1,alloc(tuple(make(n[i],i) for i in (0,1)))
+    arc=make(new,int(site[-1]))
+    for j in reversed(range(len(site))):
+        q=at[site[:j]];b=int(site[j])
+        if sum(t==q for w,d,t in T.values())==1 or j==0:
+            T[q,b]=arc;break
+        pair=[T[q,0],T[q,1]];pair[b]=arc;arc=int(site[j-1]),1,alloc(tuple(pair))
+    seen=set();todo=[0]
+    while todo:
+        q=todo.pop()
+        if q==209 or q in seen:continue
+        seen.add(q);todo.extend(T[q,i][2] for i in (0,1))
+    states=sorted(seen);names={q:i for i,q in enumerate(states)};names[209]=len(states)
+    lit=''.join(f'{names[q]} {b} {w} {"R" if d==1 else "L"} {names[t]}\n' for (q,b),(w,d,t) in sorted(T.items()) if q in seen)
+    newtree=s.replace(tree,site,new)
+    if port=='nozero':newtree=s.replace(newtree,'101010111',s.subtree(tree,'1010101111'))
+    if port=='push-return':newtree=s.replace(newtree,'101011',s.subtree(tree,'1010101110'))
+    nr=s.sites(newtree);cfg=s.graph_intervals(nr);assert cfg==s.graph_arithmetic(nr)[0]
+    return states,names,lit,nr
+
+for p in [site,site+'0',site+'1',site+'10',site+'11']:
+ q=at[p];print(p,q,{i:base[q,i] for i in [0,1]},sum(t==q for w,d,t in base.values()),len([x for x in at if at[x]==q]))
+print('inc',leaves[inc,0],leaves[inc,1]);print('donor-block',groups[block]);print('arcs-in',[(k,v) for k,v in base.items() if v[2] in (at[site],)])
+for q in [124,149,79,117]:print(q,[k for k,v in base.items() if v[2]==q],[a for a,v in at.items() if v==q])

@@ -1,0 +1,76 @@
+Independent fused-witness core/interface audit
+2026-11-13 UTC; reviewer: physical_folds
+
+Verdict: PASS at the explicitly stated schematic-core layer, extending
+k-fused-witness-recovery-audit.txt. No third full Hilbert replay was run.
+The generator's separate stored replay and three negative controls are
+retained evidence; this review independently checked exact endpoints,
+interface provenance, guard use and dependency direction.
+
+Audited identities
+ certificate b34ade60682778047658f78c6d8e804216e9696d1c58d0ecff25595e51fff520
+   6132 nodes; 5378 term records; 582016 bytes
+ result f246d694fdf1abbd0ffd2691deed6b305da362e0bbf0734bb65274ae7d9944c6
+ checker afc1f476b6fca628bc10e2fc26c50b783e27e30bb599a0db8331a3ba65a49f44
+All eight pinned source/interface hashes in the final result match the
+files reviewed. The metadata refinement did not change proof bytes.
+
+Exact output review
+I decoded the six stored output formulas and compared them with the
+accepted mathematical recipe, rather than relying on their names:
+ recovered_rho1 is Ex_b E(b,a);
+ synchronized_E is M(d,a)->Ex_b(E(b,a) AND M(d,b));
+ rho3_generic is E(a,b)->(M(d,a)->M(d,b));
+ rho3_d_equals_b is E(a,b)->(M(b,a)->M(b,b));
+ rho3_a_equals_b is E(a,a)->(M(d,a)->M(d,a));
+ old_to_exact_W is the compact raw W, not an unnormalized surrogate.
+The final output_guards now explicitly records: no guards for recovered
+rho1, diagonal identity or old-to-W; b!=a,d for synchronized_E; b!=d and
+fresh h for generic rho3; a!=b and fresh h for its d=b repair. Thus the
+standalone synchronization result is not mistakenly advertised without
+the freshness needed by its vacuity proof.
+
+Primitive-resource direction
+All five new-direction outputs exclude primitive rho1, rho3, G and
+OldReverseSecond in their reachable dependencies. Primitive rho1 and the
+old reverse-second interface occur only in old_to_exact_W, where the old
+complete calculus legitimately supplies them. The new derivation imports
+W, retained rho2/rho5/rho6, derived propositional rules and the interfaces
+listed below. recovered_rho1 itself uses no inherited rho1, so replacing
+rho1 leaves in the imported proofs is noncircular.
+
+Imported interfaces really match the proof frontier
+ DNE comes from the unchanged dominated basis plus retained rho6/EFQ.
+ FreshVac comes from atomic Delta/V and modal lifting. I inspected every
+ actual FreshVac leaf: its target is atomic or propositional. No leaf
+ relies on the checker's broader free-variable test to assert an unproved
+ same-bound-variable vacuity or quantifier idempotence.
+ DerivedT is same-label Q_i A->A. The prior request/DIAMOND proof is
+ rho3-free, and its rho1 leaves are replaced by recovered_rho1.
+ PositiveSeed is exactly the positive core at c=N(P), from the retained
+ safe-negative gate. The final metadata pins check_combined.py,
+ check_safe_conversion.py and safe-conversion-certificate.json. The latter
+ uses only K/S/DNE/rho2, and the private label is unchanged on both sides.
+ ReverseFirst is the existing generic endpoint with a!=b,d!=b. I traversed
+ its reachable dependency graph (not its full proof replay): 7268 nodes,
+ resources K,S,DNE,rho1,rho2,rho4,rho5,rho6,SafeSeed,MP,GEN; no rho3 or G.
+ Its only imported primitive rho1 can again be replaced by recovered_rho1.
+ OldReverseSecond is intentionally restricted to the opposite direction.
+
+Numerical specialization
+The symbolic inequality checks alone are not interpreted as a proof that
+arbitrary numeric parameters differ. Their final explicit contract supplies
+h=max(a,b,d)+1 and c=code N(And(E(b,h),M(d,b))). Constructor growth gives
+c>h,a,b,d. The same reasoning applies to the d=a instance used by the
+collision repair. These inequalities discharge all displayed atomic
+vacuities and K guards. The d=b repair's ReverseFirst instance has fixed
+column a, so both of its side conditions reduce to a!=b.
+The exact source-witness family must still be parameterized and selected
+as proposed; this core does not independently certify that compiler step.
+
+Evidence boundary
+This is a finite Hilbert core relative to named proved interfaces, with
+correctly directed imports and a complete stated numeric-instantiation
+contract. It is not a fully expanded primitive certificate, a new Lean or
+Rocq theorem, an internal PA proof, or a physical-machine size/simulation
+claim. The source is not promoted by this review.

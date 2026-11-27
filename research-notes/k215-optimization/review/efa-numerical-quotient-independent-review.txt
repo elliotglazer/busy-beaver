@@ -1,0 +1,95 @@
+Independent source review: EFA numerical quotient and quantifier-free truth
+
+Verdict: PASS for the corrected conventional local construction.
+Reviewed source SHA256 b51a635c1956793a4b2d327f496da598af8fdc22055e4b12ad530318157ffcad.
+Reviewed manifest SHA256 c5e9e3d2fbc7ed993e34a530fa3440dae8a941de3d262d2d80defb384bdd17ef.
+Checker and bounded auxiliary checks: check-efa-numerical-quotient-independent.py.
+The adjacent JSON records the observed time and exact scope.
+
+The first version had a real coordinate error. QSYM, QSUC and QEXP use
+L and C(L,R), so P(a,b) does not specialize the second coordinate to b.
+The correction uses P(a,P(b,0)). I compared every endpoint with the actual
+independent verifier at verify_sum_fragments.py:160-216. QREF uses I;
+QTRANS/QADD1/QMUL1/QSUB1/QSUB2 use three coordinates; QADD2 uses four;
+MCOMM and QN use L,R. All twelve exact layouts now match. Symbolic
+projection reduction treats a,b,c,d as uninterpreted terms, so this is
+not numerical sampling. A negative control rejects the original error.
+The original version and original manifest remain preserved.
+
+I read the complete corrected argument and the relevant identity adapters,
+symbolic schema definitions and existing verifier endpoint reconstruction.
+All twenty source/supplier pins and ten certificate/receipt pins match.
+The five existing large proofs retain their independently replayed exact
+endpoints and empty extra-axiom lists. This review did not decompress or
+rerun them. It checks their use in the new construction, and does not count
+the old replay receipts as new proof production.
+
+Current-calculus interpretation
+The source translates symbolic E(t,u) to the TYPE Bare(eqCode t u), and
+symbolic implication to a function type. This correctly handles partial MP.
+The twenty symbolic schemas match sum_symbolic.py. Schema5 is supplied by
+actual pairEta; the six changed identity schemas use exact IdentityAdapters
+proof operations. In particular row19 takes three actual old equality
+proofs and returns the current equality proof. It does not require an
+unproved internal implication or a new assumption about SUM congruence.
+All other schemas use retained current axiom instances and actual proof
+operations. No encoding injectivity, standard term evaluation or choice of
+a proof from mere model truth is used.
+
+Boolean guard assembly
+The construction keeps beta(p)=[N(p)] in the original Boolean parameter
+quotient, whose class [a] has literal image N(a). Confusing beta(p) with
+[p] would reverse the intended zero test; that error is absent.
+Triple N supplies stability of all needed zero tests. The finite mask
+identity transforms supplied c_i=0 proofs into c=0 by congruence and
+Boolean identities. It never transforms U(beta(p)) into an actual p=one
+proof. The five finite tables used for guard normalization, reflection,
+binary guard composition and implication descent all check. A second
+negative control rejects weakening a joint binary antecedent to disjunction.
+These tables justify inputs to the previously proved Boolean proof
+procedure; they are not independently a proof of arithmetic soundness.
+
+One numerical quotient
+QREF/QSYM/QTRANS establish the setoid R_U on every raw Nat term code.
+The same retained ultrafilter U is used throughout. Quotient equality is
+exactly U(beta(delta(a,b))). Literal provable equality implies this
+relation, with no converse asserted. The nontriviality and successor
+arguments use the actual subtraction and zero-test equations; successor
+injectivity uses the two-way equality in QSUC. No standard model is
+assumed to exist, and no arbitrary raw function is declared to descend.
+
+Binary multiplication uses QMUL1 twice with MCOMM and transitivity.
+Subtraction uses QSUB1 and QSUB2 in the correct argument order.
+QEXP and QN supply unary guards. All guarded implications are composed
+using actual Boolean proof operations before U closure is applied.
+Consequently zero, successor, addition, multiplication, subtraction,
+unary EXP and zero test descend on this same numerical quotient.
+Pairing and arbitrary composition are expressly not quotient operations.
+
+Equality and order outputs
+The two chains in section7 use symmetry in the correct places:
+r and delta(a,c) imply delta(b,c), then the c,d guard gives delta(b,d);
+r and delta(b,d) imply delta(a,d), then delta(d,c) gives delta(a,c).
+Boolean reflection turns their guarded biimplication into the double-delta
+guard required for equality output. LE follows from subtraction and QN.
+LT(a,c)=N(N(c-a)) reverses LE's arguments, as required for strict order.
+The argument does not mistake its definition for the still-required
+axiom x<y iff there exists z with x+S(z)=y.
+
+Quantifier-free consumer and boundary
+Term recursion consumes exact operation guards; formula recursion consumes
+the double-delta/order guards and Boolean implication. The resulting truth
+statement concerns the constructed unary-EA prestructure and raw
+representative assignments. Quotient induction extends it to arbitrary
+assignments; a global representative-selection function is unnecessary.
+The recursion is on finite external syntax, not induction inside M.
+Unary EXP is not substituted for the frozen binary-power symbol.
+
+Accepted scope is this conventional numerical quotient and quantifier-free
+truth construction. Bounded binders, the remaining unary-EA axioms, bounded
+induction, the previously specified binary-power expansion on the same
+carrier, and Lean implementation remain obligations. No frozen endpoint,
+Lean axiom audit, full EFA model or TM consistency theorem is completed by
+this review. The local no-refutation hypothesis remains inside the eventual
+contrapositive construction and is not added to a final declaration.
+

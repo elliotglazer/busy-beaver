@@ -1,0 +1,249 @@
+A twelve-field native proof format and its Delta0 access predicate
+Recorded UTC: 2026-11-13T07:16:56.6198509Z
+Status: exact arithmetic specification, bounded implementation tests, and a
+conventional I-Delta0 packing/provenance proof with an explicit power bound.
+No all-input compiler correctness, machine bridge, or kernel theorem.
+
+This instantiates the format proposed in native-alpha-proof-numeral-size.txt,
+SHA256 9459a252bf3d0dabe592bb2fa1419d21abad84138c59888f21e26f789af43980.
+It is a native AX/MP/GEN proof-list format, not an MM0 binary format.
+
+1. Arithmetic conventions and the exact physical layout
+
+Use the actual Delta0 Exp(e,p) graph from the pinned Foundation Exp.lean,
+SHA256 16b0e560464126d33d6a140fa2853c27834e281885e4b5bb97db1f42528a6082.
+Use its I-Delta0 uniqueness, addition, predecessor and bounded downward
+extraction lemmas as in bounded-scan-existence-from-omega1.txt,
+SHA256 23b439c95be1ce06e9a3d0fe41af0e67d40e13758c8e6705901f3ce504165c79.
+No total exponentiation assumption is made in this section.
+
+Let n>=1 be the number of rows and w>=4 the field width. Put L=4+12*n.
+Assume Exp(w,B), n<B, and Exp(w*L,W). Require every stored field below B.
+Fields are little endian, with four header fields followed by n rows:
+  header: n, w, root0, root1
+  row:    tag, head, conclusion, p, q, g, a, b, c, u, zero, zero.
+Here root0<n and root1<=n. The value root1=n means no second root. Index0
+is a legitimate premise/root index. The tag determines whether a field
+is used, so zero as padding is not a missing-index convention.
+
+Tag0 is AX, tag1 is MP, tag2 is GEN. Axiom heads1--9 are listed below.
+This enumeration fits the earlier c0=4 literal-tag allowance.
+
+The decoder takes (X,w). The stored header width must equal this w.
+Storing w inside a base-2^w header does NOT by itself prove that every X
+has a unique possible decoding width. No such uniqueness is needed or
+claimed. The arithmetic proof predicate below existentially binds a
+valid width witness. Conditional on that witness, decoding is unique.
+
+For p>0, define the literal Delta0 digit relation
+ Dgt(X,p,B,v) := v<B AND exists q<=X exists t<=X exists r<=X
+   [X=p*q+r AND r<p AND q=B*t+v].
+It is functional by bounded division with remainder. If X=0 it still
+correctly reads zero digits. All finite powers B^j below are fixed terms.
+
+Header(X,n,w,B,r0,r1) is
+ Dgt(X,1,B,n) AND Dgt(X,B,B,w) AND
+ Dgt(X,B^2,B,r0) AND Dgt(X,B^3,B,r1) AND r0<n AND r1<=n.
+
+Pos(w,W,i,p) := p<=W AND Exp(w*(4+12*i),p).
+Row(X,w,B,W,i;v0,...,v11) is the bounded existential
+ exists p<=W [Pos(w,W,i,p) AND
+   Dgt(X,p,B,v0) AND Dgt(X,p*B,B,v1) AND ... AND
+   Dgt(X,p*B^11,B,v11)].
+The displayed last conjunction has exactly12 entries. Every v_j is
+quantified below B whenever Row is used. No variable-length syntactic
+list occurs in this formula.
+
+Conclusion(X,w,B,W,n,i,F) := i<n AND F<B AND exists p<=W
+ [Pos(w,W,i,p) AND Dgt(X,p*B^2,B,F)].
+Exp's uniqueness and Dgt's functionality make every Row field unique.
+Downward extraction from Exp(w*L,W) supplies each required position.
+
+2. Fixed native polynomial constructors and AX rows
+
+All constructor symbols in this section are abbreviations for fixed
+arithmetic TERMS; expanding them introduces no unbounded quantifier:
+ I(a,b)=2*(a+b)*(a+b+1)+4*b
+ Q(x,A)=I(A,x)+2; R(a,b)=I(a,b)+1; E(a,b)=I(a,b)+3
+ F=1; N(A)=I(A,1); Ex(x,A)=N(Q(x,N(A)))
+ And(A,B)=N(I(A,N(B))).
+In particular Q pairs its BODY before its label. There is no logical
+substitution or arithmetic-rewrite inference hidden in these equations.
+
+For GATE, define z=E(a,b), t=R(a,b), X0=R(z,t), Y=R(a,t), Z=E(t,b),
+ C(a,b)=Ex(z,Q(t,And(I(I(Y,Z),X0),I(X0,I(Y,Z))))),
+ Ev(a,b,c)=I(E(a,b),Q(c,E(a,b))),
+ Mv(a,b,c)=I(R(a,b),Q(c,R(a,b))),
+ G(a,b,c)=N(I(Ev(a,b,c),I(Mv(a,b,c),N(C(a,b))))).
+These are nested fixed term abbreviations, not extra encoded witnesses.
+The C polynomial is the exact pinned Q219 CADJ source matrix. Numeric
+checks in section6 independently compare it with the saved source AST.
+
+AX(tag,head,Fout,p,q,g,a,b,c,u) requires tag=0 and p=q=g=0,
+then one of the following NINE fixed branches:
+ head1: c=u=0 AND Fout=I(Ex(a,Q(a,b)),b)
+ head2: u=0 AND Fout=I(Q(a,Q(b,c)),Q(b,Q(a,c)))
+ head3: u=0 AND Fout=I(R(a,b),I(E(a,c),R(c,b)))
+ head4: u=0 AND Fout=I(E(a,b),I(R(c,a),R(c,b)))
+ head5: c=u=0 AND Fout=Ex(a,E(b,a))
+ head6: u=0 AND Fout=I(Q(a,b),I(Q(a,I(b,c)),Q(a,c)))
+ head7: c=u=0 AND Fout=I(E(a,b),E(b,a))
+ head8: u=0 AND c!=a AND c!=b AND Fout=G(a,b,c)
+ head9: u<=a AND
+        Fout=I(I(I(c,u),a),I(I(a,c),I(b,c))).
+The H3 stored argument order is (i,d,j), not (i,j,d).
+Heads7 and8 are the exact retained SYM and GATE families of the current
+Q219 library. Head9 retains its actual numerical dominance condition.
+Changing to another native source requires its separately proved adapter;
+this predicate does not silently authorize SYM in a source lacking it.
+
+3. MP, GEN and the whole Delta0 checker
+
+In every row the last two fields must be0. Define RuleOK at index i by
+the AX branch above, or one of these branches:
+
+ MP: tag=1, head=g=a=b=c=u=0, p<i, q<i, and
+     exists Fp<B exists Fq<B
+       [Conclusion(...,p,Fp) AND Conclusion(...,q,Fq) AND
+        Fp=I(Fq,Fout)].
+Here p is the MAJOR implication premise and q its antecedent.
+
+ GEN: tag=2, head=q=a=b=c=u=0, p<i, and
+      exists Fp<B [Conclusion(...,p,Fp) AND Fout=Q(g,Fp)].
+GEN uses an earlier derivation row, never an open assumption. This format
+has no HYP rows at all. Formulas may contain free object labels; closed
+here means the derivation has no undischarged assumptions.
+
+Let Valid(X,n,w,B,W,r0,r1) require
+ n>=1, w>=4, Exp(w,B), n<B, Exp(w*(4+12*n),W), X<W,
+ Header(X,n,w,B,r0,r1), and
+ forall i<n exists v0,...,v11<B
+   [Row(X,w,B,W,i;v0,...,v11) AND v10=v11=0 AND RuleOK(i;v0,...,v9)].
+Every existential/universal quantifier has an explicit term bound. All
+constructor terms are fixed. Valid is therefore literally Delta0 when
+Exp is replaced by its already pinned Delta0 definition.
+
+The format can also give a Delta0 single-number proof predicate with
+no unbounded width or exponent witness. Set Z_X=(X+1)^13 and define
+ PackedNativeProof(X,Fout) := X>0 AND exists n,w,B,W,r0,r1<=Z_X
+  [Valid(X,n,w,B,W,r0,r1) AND Conclusion(X,w,B,W,n,r0,Fout)].
+The power13 is a fixed multiplication term. To justify its adequacy, a
+valid header has w>=4, so its positive width digit implies B<=X. In the
+last row, either tag=1/2, or tag=0 and head>=1. Its tag or head digit is
+therefore positive. If p is that row's initial place, Dgt implies p<=X.
+Exp addition and uniqueness give W=p*B^12. Hence W<=X*B^12<=X^13.
+Also n,w,r0,r1<B<=X. Thus every valid representation meets these bounded
+witness limits. This argument does not claim the witnesses are unique
+across different widths; each valid witness gives a genuine valid list.
+
+4. Fixed-bound packing and round-trip proof in I-Delta0
+
+Use the available W from section1. Let Data(j,v) be any fixed Delta0
+relation, with its other parameters fixed, such that
+ forall j<L exists! v<B Data(j,v).
+For the actual native format, Data returns the four header fields when
+j<4. Otherwise bounded division of j-4 by12 supplies i<n,k<12 and Data
+returns field k of the supplied source row. This requires an ACTUAL
+bounded source-row relation with unique fields, not an informal promise
+that the compiler eventually emits them.
+
+Define the Delta0 induction formula
+ Phi(i) := i>L OR exists p<=W exists X<W
+  [Exp(w*i,p) AND X<p AND
+   forall j<i exists v<B exists q<=W
+    (Data(j,v) AND Exp(w*j,q) AND Dgt(X,q,B,v))].
+At i=0 use p=1,X=0 and the exponential-zero lemma. The universal clause
+is empty. Suppose i<L and the displayed witnesses exist. Choose the
+unique v<B with Data(i,v); this is one bounded existential elimination,
+not a choice function or collection axiom. Set p'=B*p and X'=X+v*p.
+Exp addition gives Exp(w*(i+1),p'). Monotonicity and the fixed top witness
+give p'<=W. Since X<p and v<B, X'<B*p=p', hence X'<W.
+The new digit at p is v by division with remainder.
+
+For any j<i, let q be its position witness. Extract the power for
+w*(i-j-1) below W. Exp addition proves that q*B divides p. Therefore the
+added v*p is a multiple of q*B and leaves the digit at q unchanged.
+All old Data/digit clauses persist. If i=L, Phi(i+1) is the first branch;
+for larger i it remains so. This proves Phi by unrestricted I-Delta0
+induction on the displayed bounded formula, without assuming total Exp.
+At i=L obtain X<W encoding all L digits.
+
+Round-trip at fixed n,w,B,W follows from Dgt uniqueness. Conversely two
+numbers below W with the same L digits are equal: use the same bounded
+position witnesses and induction on j<=L to show their remainders modulo
+2^(w*j) agree. The step uses the next digit and uniqueness of quotient/
+remainder; the last remainder equals the whole number because both<W.
+Every partial power is bounded by W and supplied by downward extraction.
+The induction formula can be written explicitly as
+ j>L OR exists p<=W exists r<p exists s<=X exists t<=Y
+   [Exp(w*j,p) AND X=p*s+r AND Y=p*t+r].
+For j=0 choose p=1,r=0,s=X,t=Y. The successor identifies the equal next
+base-B digits in s and t and sets r'=r+p*v, p'=p*B.
+This gives a full fixed-width pack/unpack round trip, not just tests.
+
+5. Preservation of native row provenance
+
+Suppose the source-row relation in section4 has unique fields, canonical
+zero padding, and every row satisfies the AX/MP/GEN alternatives in
+section3 when earlier conclusions are read from THAT SAME source relation.
+Packing gives identical fields at every row and every earlier reference.
+Substituting these equal numerals into the fixed polynomial equalities,
+numerical dominance and freshness tests proves Valid for the packed X.
+For MP the decoded p and q refer to the same earlier conclusions; for GEN
+the decoded p is the same earlier assumption-free row; for AX the exact
+head, all four arguments, and their guards remain unchanged.
+
+One may make prefix provenance explicit by the Delta0 formula
+ i>n OR [forall j<i exists v0,...,v11<B
+   (sourceRow(j;v0,...,v11) AND Row(X,...,j;v0,...,v11)
+    AND RuleOK(j;v0,...,v9))].
+The base is empty and the successor is the field-identity argument above.
+This induction uses the stated source-row validity hypothesis. It does
+NOT derive that hypothesis from a size bound or from successful packing.
+
+For standard finite n, a valid list gives an ordinary finite native proof
+by induction on its rows. AX uses its recorded instance, MP the two
+strictly earlier proofs, and GEN its strictly earlier closed proof.
+The converse representation of an already supplied finite valid list
+follows from packing. In nonstandard models, the conclusion is the
+arithmetical coded-list predicate just defined, not an assertion that a
+nonstandard-length list is externally finite or semantically sound.
+No global truth predicate, completeness theorem, or reflection is used.
+
+Remaining compiler obligations are concrete: produce the bounded source
+rows; prove each actual generated AX instance/guard, MP dependency and
+closed GEN; prove the intended root formulas and size bounds; and connect
+this native list representation to the literal machine's proof search.
+No CALL is admitted by the packed predicate. A future emitter must inline
+a finite template or reuse already emitted primitive rows with checked
+actual arguments. Likewise there is no SUBST, HYP or unproved equality-
+rewrite row. The current note proves faithful packing of VALID emitted
+rows, not validity of an arbitrary compiler output.
+
+6. Bounded implementation and evidence
+
+The active small implementation is packed-native-proof-bounded.py,
+SHA256 0ce79792750944a13ca292667bb912b4f31239b4fd0704a24f14ccd3959db81f.
+It caps test packets at2^21 bits and128 rows and caps numeric constructor
+intermediates before multiplication. These are implementation safety
+limits for tests, not restrictions in the mathematical predicate.
+The initial uncapped-constructor version and its initial receipt remain
+as history; no prior pinned source was overwritten.
+
+The implementation tests every one of the nine exact AX families, plus
+an actual AX/GEN/MP chain. The latter starts with rho8(0,0,0,0), whose
+numeric conclusion is0, applies GEN, then uses H6 and two MPs with a
+reused earlier premise. It is a literal numeric-calculus test, not a
+claim about the positive freshener's input grammar.
+It also tests100 small GEN-chain round trips and three independent
+numeric comparisons between the displayed CADJ polynomial and the exact
+source AST at cadj-ER-final-matrix-price.json, source SHA256
+fbe5b7a86e142590cc8bbd919bcd32a3988c914e070933fd8b815e09da9a83c4.
+
+Nine corruptions are rejected: wrong MP conclusion, forward GEN, forward
+MP, nonzero reserved field, false rho8 dominance, unknown axiom head,
+failed GATE freshness, wrong stored width, and a nonzero high tail.
+The largest test packet has504,901 bits. Packets exist only in memory;
+only the short receipt packed-native-proof-bounded-tests.json is saved.
+These tests do not replace the conventional proof or constitute a kernel
+verification of its arithmetic formulas.

@@ -1,0 +1,70 @@
+A raw CADJ matrix forces its pointed member, without primitive-E specialization
+Recorded UTC: 2026-11-13T09:01:36.6513062Z
+Status: compact native proof generated and replayed, independent review pending.
+
+1. Exact closed native theorem
+
+Parameters a,b,z,u are natural numeric labels. The only guard assumptions
+are u!=z and u!=b. Put
+ p=R(a,u), e=E(u,b), r=R(z,u), q=(p->e),
+ M=AND((q->r),(r->q)), H=Q(u,M), B=R(z,b).
+The root rawCadjPointedMember(a,b,z,u) proves exactly H->B.
+It is a conditional theorem about the raw CADJ matrix; H is discharged,
+not an extra theory axiom. No freshness of a or inequality z!=b is needed.
+
+2. Complete finite proof recipe
+
+Under M, use the existing encoded-conjunction projection to get q->r.
+Under e, K gives p->e=q. Thus obtain r. Native H4(u,b,z) is e->r->B,
+so obtain B. Discharge e, then M. This gives the CLOSED proof M->e->B.
+Apply GEN_u and distribution to obtain H->Q_u(e->B).
+
+Native H5(u,b) is Ex_u E(b,u). Native SYM(b,u) is E(b,u)->E(u,b).
+Contraposition, closed GEN_u/distribution, and another contraposition give
+Ex_u E(b,u)->Ex_u E(u,b). MP supplies the correctly oriented witness Ex_u e.
+No primitive-E quantified formula is specialized at an object label.
+
+MemVac(z,b,u), paid by u!=z,b, gives B->Q_u B. Apply closed GEN_u.
+The accepted existsElimQuantifiedVacuity(u,e,B) then supplies
+ Q_u(e->B) -> Ex_u e -> B.
+Under H, apply the preceding H->Q_u(e->B), then the closed Ex_u e proof.
+Discharge H. Every GEN in the exported certificate has a closed input;
+no hypothesis node survives export. This proves the exact endpoint H->R(z,b).
+
+3. Binding to actual CADJ labels
+
+For the actual source CADJ(a,b), its native witness and matrix labels are
+ z=E(a,b), u=R(a,b).
+The actual codec gives I(a,b)=2(a+b)(a+b+1)+4b,
+ u=I(a,b)+1, z=I(a,b)+3. Consequently z=u+2 and u>=4b+1>b.
+Thus both stated guards hold for every natural a,b. This arithmetic
+calculation discharges the finite adapter's semantic guard condition.
+The current symbolic reader intentionally retains these inequalities as
+explicit guards, rather than adding a new arithmetic simplifier.
+
+The theorem is the pointed-member component of the CADJ-to-neighborhood
+adapter. Other raw matrix consequences still have to be transformed and
+combined before ordinary adjunction or the full interpreted AS adjunction
+axiom is available. This proof alone does not claim either result.
+
+4. Exact artifacts and bounded checking
+
+Parent native-r-only-library-q218.json
+ SHA256 3616f0eacb87e4f1261621014cd2fd47f825f99a93a7cf698bfa063a97e99c36
+Its95 templates are preserved exactly. The new certificate does not depend
+on the R00 overlay, the complement branch, or the AS-empty branch.
+
+native-raw-cadj-pointed-member-certificate.json
+ SHA256 4882327099cc134fd6ac667022280f7129c94f249ec5364fc161fb9dd9f296c9
+ 413,260 bytes,96 templates. The new root has232 compact rows.
+build-native-raw-cadj-pointed-member.py
+ SHA256 9979946343eaf5488f00be8883805219750676fad577eaec02eda6534d032d62
+native-raw-cadj-pointed-member-check.json contains the replay receipt.
+
+The generator loads only the declarations of check-native-library-q218.py,
+SHA256 b7b3c98b8c87cd5981e54bc103a64e9ac96430772d3e09fbfce0642d07c55750,
+and uses its unchanged native replay. No R00 or other code alias is added.
+Five negative controls reject either missing guard, wrong H5 order, wrong
+H4 order, or replacing R(z,b) by R(b,z) in the endpoint.
+The root's mathematical tree count is7,551,352 and dependency depth83.
+No expanded proof is materialized; the artifact remains below1 MiB.

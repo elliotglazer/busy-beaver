@@ -1,0 +1,108 @@
+Next SUM congruence proof: exact checked-source dependency map
+
+This is a source review and next-task map, not a Lean module or proof claim.
+Cartesian.lean e8919224ddd6ed8db16ae0a5f0f9a86d88ac22b306044295f6c5f27620c8a950
+is pending the batch18 check. All other named predecessor APIs below passed
+parent-reported compilation and their exact audits.
+
+Exact next proof-object operation
+
+  {a a' b b' : Nat} ->
+  (initial : HornErasure.Bare (eqCode a a')) ->
+  (summand : HornErasure.Bare (eqCode b b')) ->
+  HornErasure.Bare (eqCode (sumCode a b) (sumCode a' b'))
+
+These are four unrestricted raw codes and exactly two supplied derivations.
+No implication axiom, pointwise semantic equality, SUM congruence hypothesis,
+model, induction hypothesis or closed-term restriction is present.
+
+Source reviewed
+
+raw-decoder-source-proof.txt:86-116 gives the accepted current-J witness and
+its three retained-row19 inputs. make_raw_decoder_evidence.py:86-103 supplies
+the explicit witness layout and three-MP recipe; source line positions are
+listed mechanically in the adjacent JSON. The independent raw checker
+reconstructs the current schemas and requires exactly these two proof holes.
+The older sum_parameter.py:7-20 has the same high-level witness but belongs
+to the historical20 syntax. It is supporting material, not the authoritative
+source for current numeric schema membership.
+
+Definitions, without abbreviation drift
+
+C=comp, P=pairCode, E=eqCode, SUM=sumCode, J=25, I=P(5,9).
+Z=0, S=1, L=5, R=9, ADD=13.
+B=P(0,25); T=P(C(1,5),9); D(f)=P(5,P(f,9)).
+F=SUM(a,b), G=SUM(a',b').
+u=C(5,9); erase=P(5,C(9,9)); v=C(b,erase);
+W=C(13,P(u,v)).
+
+A. Uniform witness layout, for every raw b,f
+
+A1. C(u,D(f))=f:
+  compAssoc(5,9,D(f));
+  compRight(5, rightProjection(5,P(f,9)));
+  leftProjection(f,9).
+Compose these three proof objects with IdentityAdapters.trans.
+
+A2. C(C(9,9),D(f))=9:
+  compAssoc(9,9,D(f));
+  compRight(9, rightProjection(5,P(f,9)));
+  rightProjection(f,9).
+Again compose the actual derivations.
+
+A3. C(erase,D(f))=I:
+  Cartesian.compPair(5,C(9,9),D(f));
+  IdentityAdapters.pairCong(leftProjection(5,P(f,9)), A2).
+
+A4. C(v,D(f))=b:
+  compAssoc(b,erase,D(f));
+  compRight(b,A3);
+  IdentityAdapters.row1(b), which is the already checked composite RIGHT
+  identity C(b,I)=b. Cartesian.leftIdentity is not used at this point.
+
+A5. C(W,D(f))=C(13,P(f,b)):
+  compAssoc(13,P(u,v),D(f));
+  compRight(13, Cartesian.compPair(u,v,D(f)));
+  compRight(13, IdentityAdapters.pairCong(A1,A4)).
+The same W depends on the original b, not b'. Evaluate A5 at both F and G.
+No recursive use of SUM congruence occurs anywhere in A1-A5.
+
+B. Exact three current-J comparison premises
+
+B1. C(F,B)=C(G,B):
+  retained row6(a,b), then supplied initial, then symmetry of row6(a',b').
+
+B2. C(F,T)=C(W,D(F)):
+  retained row7(a,b), then symmetry of A5(b,F).
+
+B3. C(W,D(G))=C(G,T):
+  A5(b,G), then compRight(13,pairCong(refl(G),summand)),
+  then symmetry of retained row7(a',b').
+
+Instantiate the exact frozen row19 at F,G,W. Apply B1, B2, B3 by three
+successive Bare.mp operations. The final code is E(F,G), exactly the desired
+SUM equality. B3 has the reversed orientation prescribed by the frozen
+row19. It is not silently replaced by C(G,T)=C(W,D(G)).
+
+Current schema selectors
+
+row6: frozen list position6, Meaning.lean:3373.
+row7: frozen list position7, Meaning.lean:3374.
+row19: frozen list position18, Meaning.lean:3385.
+Selectors must use the exact current axioms a b c list and need no full
+calculus zero/dummy/bridge constructor.
+
+Dependencies and scope
+
+BareIdentity: refl, symm, leftProjection, rightProjection.
+IdentityAdapters: trans, compRight, pairCong, row1.
+Cartesian: compAssoc, compPair, pending batch18 at this review.
+HornErasure: the exact Bare constructors.
+
+This closes the remaining term-constructor congruence needed to pass to a
+literal-equivalence quotient of arbitrary function terms. It does not prove
+Boolean numerical equality, its guarded arithmetic congruence, bounded
+induction or EFA1 soundness/completeness. Those remain later obligations.
+
+Review result: PASS at the source level, with the pending Cartesian build
+explicit. No new Lean file was created during this review.

@@ -1,0 +1,27 @@
+Local-request K variant, 2026-11-12
+
+This is a second proposal, distinct from conditional pointed membership.
+Keep Sub, SR, RR and SC from README.txt. Change only the initial request:
+  LR(b,c,m) := (forall b (M(b,c) -> m)) -> m.
+  NL(a,b,c,m) := forall c (SC(a,b,c,m) -> not LR(b,c,m)).
+The positive seed is not NL. The emitted Delta/Vrel bundle is otherwise unchanged.
+
+For pairwise distinct roles, Q(x,y)=not Sat(m,e[a:=x][b:=y]), A=e(a), B=e(b), and private c fresh from m, this says
+  exists C (Cl_Q(C) and (Q(A,B) -> exists z (Q(A,z) and M(z,C)))).
+This has one free current output B. The entire original output-range and subset-request closure remains.
+
+Upper semantics follows immediately from the previous safe seed: its initial SR is forall b LR. Universal instantiation in the ordinary Tarski upper model yields LR at current B, with the same C and same SC. This works even when a=b, so the unguarded role collision adds no obligation beyond the already checked old safe upper instance. No new global closure/reflection argument is needed.
+
+Lower semantics, at distinct roles: if some Q(A,B) holds, use that B's local seed. Its C contains a Q(A,.) witness and therefore meets every original request at A. If no Q(A,B) holds, any B's local seed supplies Cl and a vacuous old request. Thus validity of every valuation's local seed implies the entire original seed family. Conversely original seed implies every local instance, so the full classical first-order schemas are equivalent over nonempty domains.
+
+This equivalence is semantic, not a claim that it has already been derived inside the weakened numeric Hilbert calculus. Root checked a candidate-specific modal diamond/T derivation from LocalSeed alone. The old reverse-membership argument consumes an incoming existential with a boxed SR. Replacing it by the unboxed LR requires a new derivation; it is not licensed merely by the classical first-order equivalence before completeness is available. In particular, persistence of an existential under its own binder is not automatically supplied by modal T+B. Track the reverse-membership bridge separately.
+
+Measured source result, reproducible with local_request.py:
+- Old initial SR span[3683,3979),296 primitive instructions, becomes LR241.
+- Whole source4363 becomes4308 instructions; core1362 becomes1307.
+- Whole-core bounded DP gives198 unique DAG nodes, depth37, max-zero6, from each of the two prior196-node sources.
+- Narrow replacement and literal final55-instruction drop give199 nodes, depth37, max-zero6.
+- All emitted ASTs match exactly; every unchanged instruction has the mapped original CFG; the two independent CFG resolvers agree. Six logical heads remain byte-for-byte in the primitive word.
+- These are source metrics, not literal machine state counts. Accepted214 remains unchanged.
+
+Source identities and exact formulas/tokens are in local-result.json. Baseline pins are in result.json. Core source and resulting table still require independent allocation and complete runtime/startup validation.

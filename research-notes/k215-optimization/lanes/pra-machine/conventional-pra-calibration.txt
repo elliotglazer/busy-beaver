@@ -1,0 +1,199 @@
+Conventional consistency calibration of the twelve-template PRA search
+2026-11-12
+
+Claim and proof level
+
+Let H12 be exactly the twelve positive ground Horn templates in
+pra_iter12_emitter.py, with AX and MP, and let its distinguished target be
+E(Z,S). Let FOPRA be the fixed classical first-order theory described in
+first-order-comparison.txt: a symbol for each finite primitive-recursive
+function description, ordinary logical equality, defining equations, successor
+separation/injectivity, and full quantifier-free induction with parameters.
+The conventional mathematical comparison is
+
+ H12 has a finite AX/MP proof of E(Z,S)
+       iff FOPRA has a finite classical proof of falsity.
+
+This is not a replacement of FOPRA by an equational fragment by definition.
+The two reductions below address unrestricted first-order proofs. They give an
+ordinary mathematical consistency calibration. General quantified proof
+extraction and a kernel metatheorem about the Python constructors have not been
+implemented. The checked certificates substantiate the arithmetic interfaces;
+they are not being described as a formalization of Herbrand's theorem.
+
+One may also regard H12 as a universal Horn first-order theory with E as a
+binary relation, rather than identifying it with logical equality. The theory
+H12 plus not E(Z,S) is consistent exactly when the target has no ground Horn
+proof: its least ground Horn model gives the reverse direction. The standalone
+positive H12 has a trivial model and is not itself being claimed inconsistent.
+
+A. H12 target proof gives a FOPRA contradiction
+
+Fix a primitive-recursive pairing bijection of the natural numbers with two
+primitive-recursive projections. Its inverse laws are provable in PRA. An
+explicit choice is p(x,y)=T(x+y)+y, with T(0)=0 and T(s+1)=T(s)+s+1. Let s(n)
+be the largest s<=n with T(s)<=n, obtained by bounded primitive recursion;
+put r(n)=n-T(s(n)), l(n)=s(n)-r(n). The inequalities
+ T(s(n))<=n<T(s(n)+1), 0<=r(n)<=s(n)
+give p(l(n),r(n))=n. Conversely y<=x+y gives
+ T(x+y)<=p(x,y)<T(x+y+1), so l(p(x,y))=x and r(p(x,y))=y.
+These are elementary finite-induction arguments on the displayed recursive
+functions; bounded search is an explicit PR operation, not a choice principle.
+
+Interpret a closed H12 term as a unary PR function: Z is constant zero, S is
+successor, L and R are l and r, C is composition, and P combines two outputs
+using p. Interpret It(f,g)(p(n,a)) as the result of n iterations of g starting
+at f(a). It is a PR function for every fixed pair of PR function descriptions.
+Interpret E(f,g) as forall x(f(x)=g(x)), and Horn implication by ordinary
+implication. Each of the first seven templates follows from function defining
+equations and the pairing laws. The next four are pointwise equality reasoning.
+
+For the twelfth template, suppose f(p(0,a))=g(a) and
+ f(p(n+1,a))=h(f(p(n,a))) for all n,a. Quantifier-free induction on the equation
+ f(p(n,a))=It(g,h)(p(n,a)) proves it for every n,a. Pair reconstruction extends
+it to every input. This is exactly the required uniqueness instance; it does
+not quantify over all functions inside PRA. Only the finitely many fixed PR
+descriptions appearing in the input ground proof are used.
+
+Consequently every ground AX/MP proof translates to a finite FOPRA proof.
+The target E(Z,S) gives forall x(0=Sx); its instance at zero contradicts
+successor separation. No appeal to PRA's own consistency occurs in this step.
+
+B. Replace induction by explicit universal witness axioms
+
+Parameter-free induction uses an explicit unused-parameter convention. If the
+input formula phi(n) has source context k=1, the caller first views the same
+formula in context k=2 as phi_plus(n,u)=phi(n), where u is fresh and does not
+occur in phi. It calls the existing witness constructor at k=2, then applies
+the existing source SUBST rule with (n,u):=(n,0), reducing back to context k=1.
+The resulting witness term is w(n)=w_plus(n,0); the result is exactly the
+parameter-free U_phi. No assumption about u is added. This padding is required
+because the current source Goodstein/witness API has k>=2; it is a routine
+explicit wrapper convention, not a restriction of the induction schema to
+formulas having genuine parameters. The same convention handles a formula
+that also happens not to use n.
+
+For a quantifier-free formula phi(n,a), let p(n,a)=b_phi(n,a) be the fixed PR
+Boolean translation (true=1, false=0). Its equality characteristic is
+ EQ(x,y)=N((y minus x)+(x minus y)), with N(0)=1, N(Sx)=0.
+
+FOPRA proves phi iff p=1, and proves that p is zero or one. Here is the relevant
+arithmetic justification rather than an assumed meaning for EQ. PRA proves
+x=0 or x=S(Pred(x)) by quantifier-free induction, hence N(x)=1 iff x=0.
+It proves x+y=0 implies x=y=0 by quantifier-free induction. The checked literal
+max identity x+(y minus x)=y+(x minus y), together with subtraction on the
+diagonal and addition's zero laws, shows that both truncated differences are
+zero iff x=y. Thus EQ(x,y)=1 iff x=y. Boolean connectives then follow by finite
+zero/one cases and structural induction on the formula. The arithmetic source
+proofs are valid in FOPRA directly: their Goodstein rule is itself an immediate
+quantifier-free induction on equality of its two candidate functions.
+
+Define, with actual PR descriptions,
+ d(n,a)=AND(p(n,a),NOT p(n+1,a)),
+ w(0,a)=0,
+ w(n+1,a)=COND(d(n,a),w(n,a),n).
+Let U_phi be the universal closure of the original-formula matrix
+ (phi(0,a) and not phi(n,a))
+       -> (phi(w(n,a),a) and not phi(w(n,a)+1,a)).
+
+FOPRA proves each U_phi: the actual source proof establishes its exact Boolean
+translation equals one, and the preceding characteristic-function argument
+recovers the original formula. Alternatively its explicit invariant is
+D(n)=d(w(n)), D(n+1)=D(n) or d(n), followed by
+r(n)=p(0) and not p(n) and not D(n),
+r(0)=0, r(n+1)=r(n) and not p(n+1).
+Quantifier-free induction gives r=0. The checked source producer supplies all
+these defining, base, step and substitution proofs.
+
+Conversely U_phi yields the ordinary induction axiom for phi by classical
+first-order logic. Assume phi(0,a) and forall n(phi(n,a)->phi(n+1,a)). A
+counterexample n, if present, produces a downstep at w(n,a) by U_phi, directly
+contradicting the assumed successor step. Thus every phi(n,a) holds.
+
+Therefore replacing induction by all U_phi gives an equivalent universal
+first-order theory U, retaining the same defining and successor axioms.
+Nothing is restricted to equations as induction formulas. The witness term
+exists for every original quantifier-free Boolean combination with parameters.
+
+C. Universal first-order contradiction gives a finite propositional one
+
+Treat logical equality as a predicate with its universal reflexivity, symmetry,
+transitivity and function-congruence axioms. Herbrand's theorem applied to a
+finite U-refutation gives a finite propositional refutation from substitution
+instances of these universal axioms. A constant zero is already in the language.
+Only finitely many PR symbols and instances occur, despite the full language
+being countable. Equivalently, a quantifier-free contradiction from a universal
+theory is a tautological consequence of finitely many instances of its axioms.
+
+Primary references: Avigad, Weak theories of nonstandard arithmetic and
+analysis, section 2, printed p.3, explicitly describes standard PRA, universal
+axiomatization and this first-order-to-propositional consequence. Ferreira,
+A simple proof of Parsons' theorem, printed pp.2-4, gives the universal PRA
+presentation and discusses the equality-axiom/Herbrand reduction. These are
+used as conventional metatheorems, not counted as new machine-checked artifacts.
+https://www.andrew.cmu.edu/user/avigad/Papers/nonstandard2.pdf
+https://webpages.ciencias.ulisboa.pt/~fjferreira/yet.pdf
+
+D. Compile that finite propositional contradiction into the equation calculus
+
+Every needed axiom class has an explicit closed source proof constructor:
+- PR defining equations: defining_axiom validates and inserts the actual DEF,
+  REC0 or RECS row, then applies the proved EQ reflexivity and substitution bridge.
+- Successor separation and injectivity: actual arithmetic proofs, not assertions
+  that the Boolean equality function has the intended meaning.
+- Equality reflexivity, symmetry, transitivity and every finite-arity function
+  congruence axiom: the checked constructors, with simultaneous congruence
+  assembled from actual coordinate proofs and transitivity.
+- Each U_phi: induction_witness(phi,k), including all three required
+  Booleanization/substitution conversions at 0,w,Sw.
+Substitution instances use actual structural substitution commutation. The
+special syntactic equality-to-zero branch is justified by the literal
+EQ(0,a)=N(a) and EQ(a,0)=N(a) proofs. No closed PR program needs to be evaluated
+to its numerical value during this transformation.
+
+For propositional tautologies, use the explicit finite-case proof construction.
+An atom is represented as N(t), with actual equality-definition conversions when
+necessary. Split each raw input into zero/successor cases; the leaves reduce by
+PR defining equations. Combine a pair of cases by Goodstein with an update
+independent of its previous-value argument. Induction on the finite number of
+atoms proves that this constructs an equation b_tau=1 for every tautology.
+The implementation limits a single finite-case experiment to four atoms, but
+that resource guard is not a restriction on the mathematical construction.
+One can also use a finite Hilbert propositional basis with fixed-size schemas.
+
+Actual modus ponens consumes prior proofs of IMP(b_A,b_B)=1 and b_A=1;
+congruence and the defining identity IMP(1,t)=t yield b_B=1. A finite
+propositional refutation therefore yields 0=1 in the source equation calculus.
+There is no assumed deduction rule for open algebraic hypotheses in this step.
+
+E. Source equation proof gives the H12 distinguished target
+
+The structural term compiler packs variable contexts into nested pairs. Its
+actual substitution, congruence and defining-equation proofs use the twelve
+schemas. The explicit It-to-ordinary-recursion construction and checked
+three-premise Goodstein adapter handle the substantive source induction rule.
+Every use supplies its actual preceding premise derivations; none is replaced
+by a free PREM axiom. A dummy parameter handles arity zero. This is a structural
+induction on the finite source derivation and term descriptions.
+
+The equation 0=1 compiles to E(Z,C(S,Z)). The separate checked target conversion
+in check_iter12_target_equivalence.py derives E(Z,S) from that equation. Thus the
+source contradiction is exactly strong enough for the literal search target;
+this final distinction between constant one and successor is not omitted.
+
+Combining A-E proves the stated finite-proof equivalence. It establishes the
+intended full-PRA consistency strength at the conventional mathematical proof
+level. It does not establish a new formal theorem inside PA, Lean or Rocq.
+
+Numerical and machine boundary
+
+The numerical checker uses term codes Z,S,L,R=0,1,5,9; C=4q, It=4q+2, P=4q+3.
+Unused residue-one atoms denote Z, and C(0,0)=0 is the explicit noninjective
+case, covered by C(Z,Z)=Z. Formula coding is E=2q+1 and I=2q, with target5.
+The command driver's initial formula0 is erased from target proofs: all
+positive Horn antecedents are E codes, while MP with major0 only returns0.
+The source/numerical coding checks and zero-erasure argument are recorded in
+calibration-audit.txt. A complete proof-assistant composition of those coding,
+fair-enumeration, runtime and initializer facts is still separate. The current
+PRA315 remains a research candidate with a conventional mathematical theory
+calibration and bounded executable checks, not a newly kernel-certified machine.

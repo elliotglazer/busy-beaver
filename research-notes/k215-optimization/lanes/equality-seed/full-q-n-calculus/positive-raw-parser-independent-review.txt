@@ -1,0 +1,123 @@
+Recorded UTC: 2026-11-13T07:07:41.1337233Z
+Independent review of raw positive parsing and certificate construction
+Verdict: PASS as a conventional bounded-arithmetic construction.
+Reviewer: q195_epsilon
+
+Reviewed note
+lanes/q-machine/viable-alternative/positive-raw-parser-certificate-construction.txt
+SHA256 7c76756af9d52064cb8254940f1b146990e4827fccc8781dfeb5c7f0e6527d51
+Exact target Parse_H and semantic theorem
+lanes/logical-basis/bb195-metatheory/positive-freshening-semantic-certificate.txt
+SHA256 97315d49da640e8151dc0fc66ceda664ccdf468bd0ef631176cb07bad0df46fe
+Consumed semantic review in this lane
+SHA256 d2702677380a41c1238c687e9980bde6aa53822ac922b5457fcafd171bc94401
+The cited control/length, Omega1/extraction and bounded-append reviews remain explicit dependencies.
+
+1. The new algorithm has no tree or success premise
+The parser processes one pending FIFO occurrence at a time. Appending new
+rows always allocates new occurrences, even when their code values are
+equal. Its local cases match the positive grammar's exact constructors,
+including testing code1 as F before Cantor decoding. Codes2 and3 therefore
+reject on zero decoded arguments. I/Q children are positive only after
+the explicit guard; Q/atom labels must also be below H. All four residues
+are covered and no raw-code0 intake is claimed.
+
+Each nonroot occurrence is allocated exactly once by one child slot of
+its already processed parent. This proves the structural parent/child
+invariant directly from the table operations. It does not presume that
+the input encoded a tree. Rejection changes only the error flag, leaving
+the bounded table and its processed/pending partition intact. Thus the
+structural invariant may be retained at error states as well, with the
+flag allowed to be0 or1; terminal states need no further processing.
+
+2. Bound before appending
+For pending bit-length sum P, the invariant i+P<=Lc holds initially.
+An I step removes L(n) and adds L(a)+L(b), a decrease of at least2.
+A Q step decreases P by at least1. An atomic/F completion also decreases
+it by at least1. Each nonrejecting step increases i by1. Hence i+P<=Lc
+holds for the proposed next state before its code is constructed.
+Every pending original is positive, so its contribution is at least1;
+therefore s<=i+P<=Lc. This pays for the two-child append without assuming
+an existing final tree or a priori successful parse.
+
+The rank clock step_index+P<=Lc proves terminality within m steps.
+Rejection and an already terminal state satisfy the clock's terminal
+disjunct. A nonterminal final state would have positive P and m+P<=Lc<=m.
+This is a genuine arithmetic termination argument for arbitrary c,H>=1.
+
+3. Bounded arithmetic and state construction
+Every table field is below B. In particular row indices and parent
+sentinels are at most m, and tags are at most5. The current state has
+three leading B-fields and at most8*m table fields, so its exponent bound
+is 16*m^3+6*m^2<=19*m^3<32*m^3. The explicit replacement and append
+polynomials therefore construct a state below A=2^(32*m^3).
+The powers for row access have exponents at most16*m^3 and are available
+by the already reviewed downward extraction from W.
+
+The pending sum P has a bounded prefix-sum certificate: at most m
+contributions, each at most m, so the sum is at most m^2<B even before
+using the sharper invariant. Its six-field records fit below
+B^(6*(m+1))<=2^(18*m^3)<A. The corresponding bounded induction and
+uniqueness justify cancellation when rows are processed or appended.
+All local conditions use bounded fields, logarithm witnesses, division,
+Cantor decoding, and fixed polynomial updates. No total recursive parser
+or unbounded sum function is assumed.
+
+The execution prefix has m+1 states and bound E=2^(32*m^3*(m+1)).
+The reviewed append induction applies with p at the current last state
+and next append position A*p. For t<m, the new full-array bound is at
+most E. Each predicate remains Delta0 under its stated fixed bounds.
+Thus the parser's complete verdict trace is constructed from c,H.
+
+4. Exact target certificate on acceptance
+At acceptance all rows are final. Reversing index j to s-1-j makes every
+child index smaller than its parent. It preserves distinct I child
+occurrences and the exact constructor equations. The original root moves
+to index s-1 and receives parent sentinel s. Every other parent index is
+mapped by the same reversal and is strictly above its child's new index.
+Only USED child slots are transformed. Unused zeros stay zero, which is
+necessary because a genuine used child may become index0.
+
+The target's explicit clauses require children-before-parent order, not
+contiguous DFS subtrees or a left-to-right DFS order. Reverse FIFO meets
+all those clauses. The ancestor and output constructions consume only
+these inequalities and the unique parent conditions. Each reversed row
+is read and appended by bounded arithmetic. The final leading length
+field gives T=s+B*Ufinal with at most8*s+1 fields, below A.
+Consequently acceptance supplies exactly Parse_H(c,T), rather than a
+similar but incompatible graph certificate.
+
+5. Reverse implication
+Given a target certificate, map each created FIFO occurrence to its
+certificate occurrence. Root maps to the certificate root. Unique
+positive constructor decoding discharges each local error guard and
+identifies the child slots. Extend the map with those child indices.
+No two different created occurrences are identified: in the certificate,
+each nonroot has one parent slot, and distinct child slots of an I node
+are distinct. Induction on creation therefore proves injectivity of the
+annotation. Its at most m entries fit the fixed B-field bound.
+The parser cannot reject under this invariant. Its unconditional
+termination result then forces acceptance. This direction uses Parse
+only to prove acceptance, not to prove parser existence or storage bounds.
+
+6. Exact new consequence and surviving gaps
+For the new explicitly specified RawAccept_H predicate, defined by this
+bounded parser trace, the conventional arithmetic proof establishes
+ RawAccept_H(c) iff exists T<A Parse_H(c,T).
+Together with the accepted semantic theorem, RawAccept now supplies the
+actual freshener's success, lexical-output certificate and binding
+preservation without an additional supplied-tree premise.
+
+Bare c>=1 still supplies only a verdict, not acceptance. The construction
+has not identified an arbitrary pre-existing formula-admission predicate
+with this new RawAccept predicate, nor proved the converse from a
+successful freshener alone. It does not show that every formula needed
+by a native proof compiler already enters through this positive grammar.
+Decorated code0, free-zero labels, and encoding aliases still need their
+separate normalization/interface proof. The parser and arithmetic
+predicates are conventional constructions here; no new implementation
+or kernel check is claimed. Native proof-code size and the final literal
+machine bridge are also outside this result.
+
+I found no defect in the stated conventional scope. This review introduced
+no source changes, repeated full diagnostics, or large generated files.

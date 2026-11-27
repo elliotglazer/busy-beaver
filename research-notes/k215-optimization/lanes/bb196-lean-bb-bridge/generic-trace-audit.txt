@@ -1,0 +1,36 @@
+Independent source audit of GenericTrace.lean, 2026-11-12
+Source SHA256: 7467E4FCA6D03C66CD6BE25C2A70E2F66305D9D394468FCA3108BD5AF931C364
+Status: source-reviewed only; GenericStep/GenericTrace compilation pending.
+
+Verdict: correct generic exact-length parameterization of the pinned trace proof.
+
+The same n is retained in run, haltsAt, encodedTrace, the model-evaluation lemma,
+run_iff_path, both trace/run directions, and traceFormula_iff_haltsAt. No theorem
+replaces a fixed time by the mere existence of some halting time.
+
+run0 is identity and run(n+1) performs one step then runs n more. path uses n+1
+configurations f0..fn and exactly the steps indexed0..n-1. The successor proof
+shifts a tail by one index and retains its endpoint at n+1.
+
+haltsAt_encodedTrace encodes prefixes of length n+1, including the final frame.
+Each use of nth_encodePrefix has i<=n (or i+1<=n), so the final halt code is
+preserved. The same n appears in the encoded result; it is not freshly chosen.
+
+encodedTrace_haltsAt reconstructs f from the three coded sequences. For every
+index i<n, relation_source_bound gives a genuine working control below196.
+At i=n the endpoint equality supplies code196. Thus controlCode_decode is used
+only under its required <=196 premise. Out-of-range controls cannot become an
+accidental halt through decodeControl. Indices beyond n are irrelevant to path.
+The zero-step case is sound: the initial code0 and endpoint code196 conflict,
+matching the fact that the blank initial configuration is not halted.
+
+All transition, relation, and recursive run operations are parameterized by m.
+No pinned literal row lookup survives. Reused encodePrefix/nth_encodePrefix
+are generic sequence coding; decodeControl/controlCode_decode depend only on
+the shared Fin196 control carrier, not on the transition table. The common
+blank configuration is correctly independent of m (start0, both stacks0).
+
+The final equivalence therefore supplies the precise fixed-n relation needed
+for both haltsSentence and haltsWithinSentence, including their step bound.
+It remains a standard-model adequacy helper, not the internal arbitrary-PA-model
+bridge or a frozen endpoint. Its consumption should retain this distinction.

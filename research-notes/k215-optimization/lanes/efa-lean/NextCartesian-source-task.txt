@@ -1,0 +1,103 @@
+Next substantive EFA proof obligation after identity comparison
+
+Source-only dependency map; no new Lean module. IdentityComparison is still
+awaiting its batch16 feedback. None of the statements below assumes it.
+
+Choice
+
+The smallest missing algebraic ingredient with a direct consumer in the full
+EFA comparison is composition distributing over pairing, in the exact bare
+calculus. It feeds SUM congruence and then the literal-equivalence quotient.
+It does not depend on a model, ultrafilter, recursion/induction axiom, or
+soundness of the intended natural-number interpretation.
+
+Exact main next declaration type, in EFA303.Calculus notation:
+  (a b h : Nat) ->
+  HornErasure.Bare
+    (eqCode (comp (pairCode a b) h)
+      (pairCode (comp a h) (comp b h)))
+
+Every a,b,h ranges over ALL Nat codes. There are no proof premises. The
+natural helper module boundary is Cartesian.lean with this proof and the
+bare pairing-eta / composite-left-identity corollaries; no larger arithmetic
+bundle is needed before receiving feedback.
+
+Authoritative source
+
+raw-decoder-source-proof.txt:65-84, especially80-84, gives the exact
+composition/pairing derivation, already independently reviewed in
+review/efa-raw-decoder-review.json. The exact retained associativity row is
+frozen Meaning.lean:3368. SUM use is raw-decoder-source-proof.txt:86-111.
+The graph owner is EFA303.literal_algebra, not a new terminal target.
+
+Available checked predecessors and their complete consumed types
+
+BareIdentity.leftProjection at Proof/BareIdentity.lean:22:
+  (a b : Nat) -> Bare(E(C(L,P(a,b)),a)).
+BareIdentity.rightProjection at line28:
+  (a b : Nat) -> Bare(E(C(R,P(a,b)),b)).
+BareIdentity.pairExtensionality at line52:
+  Bare(E(C(L,x),C(L,y))) -> Bare(E(C(R,x),C(R,y))) -> Bare(E(x,y)).
+BareIdentity.symm at line48:
+  Bare(E(x,y)) -> Bare(E(y,x)).
+IdentityAdapters.trans at Proof/IdentityAdapters.lean:17:
+  Bare(E(x,y)) -> Bare(E(y,z)) -> Bare(E(x,z)).
+IdentityAdapters.compLeft at line22:
+  Bare(E(x,y)) -> (h : Nat) -> Bare(E(C(x,h),C(y,h))).
+IdentityAdapters.compRight at line31:
+  (h : Nat) -> Bare(E(x,y)) -> Bare(E(C(h,x),C(h,y))).
+
+Here E=eqCode,C=comp,P=pairCode,L=5,R=9. All displayed premise proofs are
+actual child derivations, not assumptions being added to the object theory.
+No predecessor above has pending compilation. PairEta's existing exported
+proof uses the full calculus; a direct three-axiom/two-MP bare instance should
+be constructed if needed, rather than extracting a data witness from its
+Nonempty conservativity theorem.
+
+Complete next proof recipe
+
+Let X=C(P(a,b),h), Y=P(C(a,h),C(b,h)).
+1. Instantiate retained original row0 with L,P(a,b),h:
+   C(C(L,P(a,b)),h)=C(L,C(P(a,b),h)).
+2. Symmetrize1. Lift leftProjection(a,b) through C(-,h) with compLeft.
+   Transitivity gives C(L,X)=C(a,h).
+3. Symmetrize leftProjection(C(a,h),C(b,h)) to obtain C(a,h)=C(L,Y).
+   Compose with2, giving C(L,X)=C(L,Y).
+4. Repeat1-3 with R/rightProjection, obtaining C(R,X)=C(R,Y).
+5. Apply pairExtensionality to the two actual proofs, giving X=Y.
+This is a finite uniform constructor proof from rows0,1,3,4,15,16,18. Row1 occurs inside the checked symmetry helper.
+
+Bare eta corollary: let K=P(C(L,t),C(R,t)). Retained projections give
+C(L,K)=C(L,t) and C(R,K)=C(R,t); pairExtensionality yields K=t.
+Then composition/pair distribution at a=L,b=R,h=t followed by bare eta gives
+C(P(L,R),t)=t. This supplies the composite identity action needed below.
+
+Immediate next consumer: full two-argument SUM congruence
+
+Exact type:
+  {a a' b b' : Nat} -> Bare(E(a,a')) -> Bare(E(b,b')) ->
+  Bare(E(SUM(a,b),SUM(a',b'))).
+Source raw-decoder-source-proof.txt:86-111 supplies the complete witness.
+Set F=SUM(a,b), G=SUM(a',b'), erase=P(L,C(R,R)), u=C(L,R),
+W=C(ADD,P(u,C(b,erase))). Pair distribution and projections establish
+C(W,D(f))=C(ADD,P(f,b)) for every raw f, where D(f)=P(L,P(f,R)).
+The exact base and recurrence premises are then supplied by retained rows6
+and7 at Meaning.lean:3373-3374, the two incoming equality proofs, and the
+already checked composition/pair congruences. Retained row19 at line3385
+consumes those three premises, with its third premise reversed as frozen.
+No SUM congruence is assumed in its own proof.
+
+Why this advances the intended EFA result
+
+The chosen full comparison uses the literal equality quotient of function
+terms and a Boolean ultrafilter. It needs equality to be a congruence for
+ALL term constructors C,P,SUM. C/P already have checked proof operations;
+SUM is the missing constructor case. Cartesian distribution is the short
+missing local prerequisite to the explicit SUM witness. Once those are
+checked, symbolic term normalization and quotient formation can consume a
+complete constructor-congruence interface.
+
+This alone does not establish Boolean algebra laws, bounded induction,
+bounded witness extraction, binary exponentiation, the exact EFA1 logic
+bridge, or source/literal-machine simulation. Those remain distinct larger
+obligations. No percentage or completion claim follows from this map.

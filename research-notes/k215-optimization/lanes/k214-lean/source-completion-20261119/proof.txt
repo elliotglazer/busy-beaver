@@ -1,0 +1,147 @@
+K214 MP equality guard source completion
+
+Scope and status
+
+This packet completes the source proof and prepares the Lean implementation of
+the first missing MP-specific arithmetic leaf after the existing AX and Shift
+source helpers. It is a source-reviewed, uncompiled helper. It does not seal an
+endpoint. The two K214 anchors remain DRAFT_SORRY / FROZEN_UNPROVED.
+
+The previous conventional argument is mp-source-refinement.txt, sections 1-3.
+Its exact interface and source rows are retained. This packet supplies the
+previously absent K214 implementation of the 13-row guard; it does not claim
+that the whole MP command has been implemented.
+
+Frozen targets and meanings
+
+Sole owner: targets/champions-manifest.json.
+Meaning SHA256: 587857d18aac43823429ea6e69f7b4b6c807c5f7e2b45b6f1d2f009d0a679f56.
+BlankHalts SHA256: 19add7671b673a7cf6a5d2a04363b17ab7e0323d5b971b13c4e0ed5482593c14.
+BlankNonhalting SHA256: ec11c72c354c43901f9caac878461a82ab86ef01e09ab7d026c4af5bfc806c3b.
+None of these files is edited or imported by the new helper.
+
+Exact local statement
+
+Let R(t,h,x,f) be the total register file that has T=t at register 1, H=h at
+register 5, X=x at register 6, and f(r) at every other register. Let
+C(pc,t,h,x,f) = (.at pc, R(t,h,x,f)). For every natural t,h and every register
+file f, there is n>0 such that the actual K214 source runs for n steps from
+C(4311,t,h,0,f) to C(if t=h then 4324 else 4350,0,0,0,f).
+
+There are no mathematical premises. The three inputs are unrestricted data.
+In particular, there is no formula-validity, derivability, positive-input,
+nonzero-stack, source-refinement, or equality-test-correctness premise.
+
+Accepted source SHA256:
+cb95a219e1f4fd9fbd620fd1667312ef31975c24457adf23a01c45fa86aee8bb.
+
+Resolved instructions, with zero exit before positive exit for decrements:
+4311: dec T, 4314, 4312
+4312: inc X, 4313
+4313: jump 4311
+4314: dec H, 4318, 4315
+4315: dec X, 4317, 4316
+4316: jump 4314
+4317: jump 4319
+4318: dec X, 4324, 4319
+4319: dec H, 4321, 4320
+4320: jump 4319
+4321: dec X, 4323, 4322
+4322: jump 4319
+4323: jump 4350
+
+Complete conventional proof
+
+1. At 4311 the loop transfers T into X, preserving H and every other register.
+Induction on t gives exactly 3t+1 steps from C(4311,t,h,x,f) to
+C(4314,0,h,x+t,f). At t=0 the zero branch takes one step. At t+1 the
+decrement, increment, and backedge take three steps and reduce to t.
+
+2. At 4319 the loop drains H. Induction on h gives 2h+1 steps to 4321,
+with H=0 and all other values preserved. From 4321, draining X takes 3x+2
+steps to 4350: each positive iteration takes the decrement, jump to 4319,
+and its zero-H branch; the zero case takes 4321 then 4323. Consequently the
+cleanup from 4319 takes 2h+3x+3 steps and leaves H=X=0.
+
+3. At 4314 compare H=h with X=x. Induct on h, generalizing x.
+
+If h=x=0, the zero branches at 4314 and 4318 reach 4324 in two steps.
+If h=0 and x=k+1, those two instructions reach 4319 with H=0,X=k.
+Cleanup takes 3k+3 further steps, for 3x+2 in total, and exits at 4350.
+If h=k+1 and x=0, instructions 4314,4315,4317 reach 4319 with H=k,X=0.
+Cleanup takes 2k+3 further steps, for 2h+4 in total, and exits at 4350.
+If h=k+1 and x=j+1, instructions 4314,4315,4316 decrease both operands
+and return to 4314. The induction hypothesis applies to k,j. Since
+k+1=j+1 exactly when k=j, it selects exactly the required exit.
+
+This proves finite termination for all inputs. The comparison cost is
+3x+2 when h<=x, and 2h+x+4 when h>x. These are conventional cost formulas;
+the Lean helper only exports existence of a positive finite duration.
+
+4. Apply step 1 with x=0 and step 3 with H=h,X=t. Append the finite traces.
+The result has T=H=X=0 and exits at 4324 precisely when t=h; otherwise it
+exits at 4350. Its duration is 6t+3 when h<=t, and 4t+2h+5 when h>t.
+Every duration is positive. Every instruction writes only T,H,X, so the
+entire other register frame, including N,W,A,D,Y,L, remains unchanged.
+No step past either exit is included. In particular, reaching 4350 does not
+claim that the rest of the program can never halt.
+
+Lean implementation and consumption
+
+MPGuard.lean defines the literal register frame and configuration, proves all
+13 concrete K214 row equations, derives the associated one-step equalities,
+and proves drain_t, drain_h, drain_x, cleanup, compare, then guard.
+The final guard consumes compare and drain_t through Steps.append.
+compare consumes all three comparison cases and cleanup; cleanup consumes
+both drains. The row equations use Program.resolve_tree and decide +kernel.
+No finite test is substituted for the unbounded induction.
+
+The proof structure is adapted from the read-only PA196 MPGuardSteps.lean and
+MPGuard.lean, with source PCs relocated by 551 and the K214 Program imported.
+It does not transport an arbitrary PA196 trace or assume phase confinement.
+The inherited heartbeat/recursion overrides, linter suppression, and #print
+commands have been omitted. The only imports are M6.Source.Determinism and
+Champion.K214.Source.Program. Definitions are exposed in a module file.
+
+Evidence separation
+
+SOURCE_REVIEWED: the conventional proof above and the new concrete helper.
+check-source.mjs compares the entire compressed Lean source tree with the
+pinned 4363-row source, resolves only the 13 consumed instructions using the
+source path semantics, checks their Lean statements, and verifies frozen hashes.
+It is a bounded source check, not a Lean or physical-machine verification.
+
+PREVIOUSLY_COMPILED: no previous compiler result is transferred to this new
+helper. The existing AXCommand-source-map.json and ShiftCommand-source-map.json
+records inspected here explicitly say READY_FOR_AWS_NOT_COMPILED. They establish
+available source implementations, not observed kernel acceptance. Other old
+successful compiler receipts, if any, retain their own exact-file scope.
+
+UNOBSERVED_CLOUD_STATUS: no cloud status was queried in this task. No conclusion
+about a submitted remote job follows from local file presence or old receipts.
+
+The new helper has not been elaborated. Its axiom closure has not been observed.
+It contains no sorry, admit, custom axiom, unsafe code, native_decide, draft
+endpoint import, registered provider import, or proof-limit override.
+
+Exact next obligation
+
+After permitted compilation and exact-export/axiom checking of this helper,
+bind the remaining MP macros to K214 rows and compose their register bridges:
+Readers.unpair_add at 4244; AXPushParam.push at 4258; CopyToT.copy at 4277;
+AXCons.cons at 4284; this guard at 4311; success push at 4324; copy at 4343;
+the actual jump 4350 to 25. Existing source-parametric interfaces support these
+bindings, but this packet does not supply or assume their completed assembly.
+
+For v=d+x and J=4*Cantor.pair(t,v), the required full MP body remains:
+C(4244,n,pair(x,L),0,(t,w,d,h)) reaches
+C(25,n,L,0,(if J=h then v else 0,
+             if J=h then pair(0,w) else w,v,0)) in positive finite time.
+Then consume fetch_command_steps to cover the actual MP selector case. Total
+one-command refinement, scheduler extraction/coverage, the command proof
+compiler, runtime/startup, and the ZFC comparison remain separate obligations.
+
+DRAFT_ANCHORS: 2 K214 anchors, unchanged, paths in the manifest above.
+UNREGISTERED_SORRIES: 0 in this new packet; no repository-wide count claimed.
+DRAFT_IMPORT_VIOLATIONS: 0 in this new helper; no repository-wide audit claimed.
+SEALED_THIS_TURN: 0.

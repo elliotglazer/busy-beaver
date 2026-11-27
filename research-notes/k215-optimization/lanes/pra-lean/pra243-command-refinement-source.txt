@@ -1,0 +1,156 @@
+PRA243 exact all-input fetch, MP, Shift and command refinement
+
+Status: completed conventional source proof, pending independent review.
+No Lean endpoint or new Lean module is claimed. The AX body supplier is
+pra243-ax-producer-source.txt SHA34be1d00f0598dc81cda33cca2052e724450147727536acb3f8d12f9b6172395.
+
+1. Exact command interpreter and full register boundary
+
+S is the unchanged accepted3954-site PRA243 source SHA
+6d2d4d39ebfee6996ddc8a37c01748b3f27720a5f5c8ca229d146d888112ed6c.
+Write B(n,l,(t,w,d,h)) for site25 with registers[n,t,w,0,d,h,0,0,l].
+The zeros A=X=Y are the preserved boundary scratch invariant; none of the
+other six values is constrained or discarded.
+
+Use the pure M6.Source.Enumeration.Command type: shift, mp(x), ax(c,x,y).
+Define StepP on raw natural stores, using the exact eleven f_i from the AX
+supplier and natural Cantor pair/decode:
+ SHIFT:
+   if t+h=1 return none;
+   otherwise return some(h,(decode w).2,d,(decode w).1).
+ MP(x):
+   put v=d+x;
+   if I(t,v)=h return some(v,pair(0,w),v,0);
+   otherwise return some(0,w,v,0).
+ AX(c,x,y):
+   put a=d+x,b=h+y,G=if c=a or c=b then0 else13948,
+       ws=foldr pair w [f11(a,b,c),...,f1(a,b,c),2,t];
+   return some(G,ws,0,0).
+This is the actual changed PRA command semantics. It does not reuse a PA
+axiom emitter or a different equality tag. Only Shift can return none.
+
+Define runP([],s)=some s and
+runP(c::cs,s)=(StepP(c,s)).bind(runP(cs)).
+No decoder or execution rule is conditional on a store being a proof.
+
+2. Current source binding
+
+check-pra243-command-bindings.py resolves the full source paths literally,
+retaining failed resolution/root exit as failures. It compares all169
+consumed current rows with PA reference rows0-49 and3693-3811, using
+  pc(i)=i for i<=50; pc(i)=i+142 for i>=3693.
+All instructions, registers and resolved branch targets agree.
+In particular:
+  48: dec A, zero->3942, positive->49;
+  49: dec A, zero->3835, positive->50;
+  3941: jump25;
+  3953: jump0;
+  10: explicit halt.
+The last jump is a genuine source jump, not an exit silently changed to0.
+
+This finite equality discharges the local row Bounds of the generic
+fetch/read/copy/pair/drain lemmas below. Old Program.sites-specific whole
+command theorems are not applied to S. The same local counter inductions are
+transported through these exact bound rows and exits. All their phases are
+confined to the displayed intervals until the named endpoint, so no opaque
+unconfined trace is silently relocated.
+
+3. Fetch and dispatcher for every raw pointer
+
+Put seed(n,l)=n if l=0, otherwise l-1; nextN(n,l)=n+1 if l=0, otherwise n.
+The exact9 rows25-33 implement the two FetchPrefix inductions:
+- l=v+1: decrement L and reach34 with N=n,L=v,X=0;
+- l=0: move N to L through scratch X, restore N and add1; reach34 with
+  N=n+1,L=n,X=0.
+Both are finite positive traces; the first takes2 steps, the second7*n+4.
+Every store field and A=Y=0 is preserved.
+
+The generic14-row unpair reader34-47, with input L and output A, uses total
+Cantor decoding and restores X=Y=0. It reaches48 with
+  q=(decode(seed(n,l))).1, v=(decode(seed(n,l))).2,
+  N=nextN(n,l),A=q,L=v,
+and the unchanged carried store.
+The two literal selector decrements route:
+ q=0     to site3942, A0;
+ q=1     to site3835, A0;
+ q=c+2   to site50, A=c.
+These exhaust all natural q, not only properly encoded compiler words.
+
+4. Full MP branch
+
+Starting at site3835 with [n,t,w,0,d,h,0,0,pair(x,L)], set v=d+x.
+The exact phases are:
+ [3835,3849): reader adds x to D and leaves residual L;
+ [3849,3868): push incoming t, set T0;
+ [3868,3875): copy D into T, preserving D=v;
+ [3875,3902): pop saved t and construct I(t,v), restoring stack w;
+ [3902,3905): drain T=I(t,v) into X, leaving T0;
+ [3905,3915): compare H with X, clear both; unequal exits3941;
+ [3915,3934): equal branch pushes zero;
+ [3934,3941): equal branch copies D=v into T;
+ 3941: jump25.
+Each reader/push/copy/cons realization is the same source-parameterized
+generic proof used by the AX supplier, with its own checked local rows.
+The comparison is an explicit induction on H, generalizing X:
+ H=X=0 takes the equal exit;
+ exactly one is0 drains the other and takes the unequal exit;
+ both positive decrement together and recurse.
+It terminates for every input, including I(t,v)=h=0. It leaves H=X=0 in
+both cases. The frame N,A=0,L and all unrelated registers is retained.
+
+On equality the resulting store is(v,pair(0,w),v,0); on inequality it is
+(0,w,v,0). In both cases A=X=Y=0, with N=n and L the exact residual input.
+Appending jump3941 proves the finite positive actual MP trace to B(n,L,...).
+No formula syntax, nonzero, distinctness or proof-derivability premise is used.
+
+5. Full Shift branch
+
+Starting at3942 with arbitrary store(t,w,d,h), the10-row S36 drain reaches3952
+with T=h,H=t+h,X=0, preserving N,W,A,D,Y,L. Its proof is the same finite
+counter induction as S36Drain.pre_guard, using the matched rows.
+Then3952 increments X and3953 jumps0. The unchanged guard0-10 examines t+h:
+ if t+h=1, it executes CH10 and reaches source halted;
+ if t+h<>1, it clears H,X and reaches11, retaining T=h.
+This is the literal trichotomy0,1,>=2 in NIPGuard's induction; it works for
+all input naturals and never treats a failed decoding as halt.
+The14-row stack reader11-24 then unpairs w, placing its first component in H
+and second in W, while restoring X=Y=0 and retaining the other registers.
+Thus the normal endpoint is B(n,l,(h,(decode w).2,d,(decode w).1)).
+The sum-one branch genuinely halts. Even raw w=0 is covered by decode0=(0,0).
+
+6. AX, exact parser and one-command result
+
+If the decoder's selector is c+2 and its residual is pair(y,pair(x,L)), the
+dispatcher supplies exactly the AX body's site50 interface. That all-input
+body, including its collision guard and return3941, yields
+  B(nextN(n,l),L,StepP(AX(c,x,y),s)'s output).
+For arbitrary residual numbers, Cantor.pair_decode supplies this operand
+decomposition; y precedes x in the stream exactly as Enumeration.parse.
+
+Let p=Enumeration.parse(seed(n,l)).
+Sections3-5 and the AX supplier prove for every n,l,s:
+ NORMAL: if StepP(p.command,s)=some out, there is d>0 with
+   Steps S d B(n,l,s) B(nextN(n,l),p.next,out);
+ HALT: if StepP(p.command,s)=none, SourceHalts(B(n,l,s)).
+Each normal return preserves all A=X=Y=0 and the exact counter, pointer and
+carried store. No candidate reset has been inserted. This is the interface
+used by the finite compiler/enumeration proof; it is now a derived source
+contract with all current bindings discharged.
+
+7. Checked uniform word identities
+
+The companion checker binds the actual current m12 arithmetic word algebra:
+  POP = AX(0,0,0); SHIFT^14;
+  PUSH = AX(0,0,0); SHIFT^12; MP(0);
+  DISCARD = MP(1); AX(1,0,0); SHIFT^13; MP(0).
+All11 selectors, the bridge selector and the three MP antecedent cases
+(0,1,>=2) give18 checked symbolic identities in total. The compiler proof
+explains their uniform arithmetic and halting guards separately; their
+generic checker alone is not counted as an end-to-end theorem.
+
+Finite evidence pra243-command-bindings-check.json SHA
+c777e761f912d4fb7a3db537f3c85a0f677b044eb22d28894d208897350ea55d
+contains all169 actual bound rows and all consumed source pins.
+A stale15-Shift POP is rejected. The bounded check took1.46 seconds.
+Reproduce:
+  python -X utf8 -B lanes/pra-lean/check-pra243-command-bindings.py

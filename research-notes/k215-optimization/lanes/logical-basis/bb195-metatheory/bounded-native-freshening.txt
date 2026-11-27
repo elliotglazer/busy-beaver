@@ -1,0 +1,123 @@
+Scope-aware freshening for the unchanged Q219 formula codec
+Recorded UTC: 2026-11-13T06:22:54.0444044Z
+Status: concrete conventional syntactic and bounded-arithmetic construction. No kernel theorem or complete Q219 bridge.
+
+Target and coding
+
+Q219 source SHA256 fbe5b7a86e142590cc8bbd919bcd32a3988c914e070933fd8b815e09da9a83c4; dense table SHA256 f52b53560563cfa35e5eb016d1f40c48564e4f2db04a617fcbfe8e6ffbf9bfad. The source change rearranges the conjunction, not the formula codec. All original sources remain unchanged.
+
+Use the positive-variable syntax F,I,R,Q,E of bounded-native-renaming.txt:
+ F=1; I(a,b)=4P(a,b); R(u,v)=4P(u,v)+1;
+ Q(u,a)=4P(a,u)+2; E(u,v)=4P(u,v)+3;
+ P(a,b)=(a+b)(a+b+1)/2+b.
+All source variable labels are positive. Code1 is the F leaf; code0 and atoms with zero variable labels are excluded. The separate native IRR/falsity supplier is unchanged.
+
+Input is a formula p of code c and a positive number H strictly greater than every variable label in p, including its binder labels. One may always choose H=c+1. More economical explicit bounds are permitted. Put
+
+ b=max(2,c,H+|c|),   m=|b|.
+
+1. Two exact definitions of freshening
+
+Write Rep(u,v,p) for replacement in atom labels only, leaving every binder label unchanged, as in the preceding renaming lemma.
+
+The bottom-up operation F_h is the existing Named.freshen pattern:
+
+ F_h(F)=F; F_h(R(u,v))=R(u,v); F_h(E(u,v))=E(u,v);
+ F_h(I(p,q))=I(F_h(p),F_h(q));
+ F_h(Q(u,p))=Q(h,Rep(u,h,F_(h+1)(p))).
+
+Inner binders move first. Sibling branches may reuse the same fresh labels.
+
+For a one-pass definition let Gamma=(a_0,...,a_(d-1)) be the original binder labels of the ancestors, outermost first. Its labels may repeat. Define lambda_Gamma(v) to be H+i for the GREATEST i<d with a_i=v, or v if no such i exists. Define L_H(Gamma,p) by:
+
+ - F is unchanged.
+ - R/E atom arguments v become lambda_Gamma(v).
+ - I recurses on both children with the same Gamma.
+ - Q(u,p) becomes Q(H+d,L_H(Gamma followed by u,p)).
+
+Thus a bound occurrence goes to its nearest original binder's new label. A free occurrence retains its original label.
+
+2. Exact identity with the existing bottom-up operation
+
+Let theta_Gamma be atom-only relabeling by lambda_Gamma, acting as identity on every label >=H. For p with original labels <H, the following stronger identity holds:
+
+ L_H(Gamma,p) = theta_Gamma(F_(H+d)(p)).
+
+Proof is structural. F, atoms and I are immediate. For Q(u,q), the bottom-up right side is
+
+ Q(H+d, theta_Gamma(Rep(u,H+d,F_(H+d+1)(q)))).
+
+Every atom label in the inner freshened q is either an original label <H or an inner fresh label >=H+d+1. On an original label equal to u, Rep sends it to H+d and theta_Gamma leaves it there. On an original label different from u, Rep does nothing and theta_Gamma gives the previous nearest ancestor. On an inner fresh label both maps do nothing. These are exactly theta_(Gamma followed by u) on every possible atom label. Binder labels are unchanged by these two atom maps. Therefore the displayed body equals
+
+ theta_(Gamma followed by u)(F_(H+d+1)(q)),
+
+which is L_H(Gamma followed by u,q) by the induction hypothesis. This proves the quantifier case. At the root Gamma is empty, so L_H(empty,p)=F_H(p) exactly as syntax, not merely as an unproved semantic equivalence.
+
+This argument also proves why the freshness hypothesis includes all original labels. If an original free label equals H, replacing an outer binder by H could capture it. The implementation rejects that input rather than assuming the resulting formula is alpha-equivalent.
+
+3. Lexical binding is preserved
+
+Encode an atom label relative to an ancestor stack Gamma as Bound(d-1-i), where i is its greatest matching ancestor index, or as Free(v) when it has no match. Drop binder names from Q nodes and retain the I/R/E/F shape. Call this syntactic representation DB_Gamma(p).
+
+Let Gamma*=(H,H+1,...,H+d-1). Then
+
+ DB_(Gamma*)(L_H(Gamma,p)) = DB_Gamma(p).
+
+For an atom with nearest matching ancestor i, its new label H+i has exactly that ancestor in Gamma*, so both sides give the same distance d-1-i. For an unmatched original label v<H, the unchanged v is absent from Gamma*, so both sides give Free(v). At Q, append the original binder on the right and its new label H+d on the left; these preserve the premise and the atom argument just proved. The remaining constructor cases are homomorphic.
+
+At the root this is literal equality of binding representations. It entails unchanged free variables and the same binding quantifier for every bound occurrence. Nested binders have distinct new labels. Reuse by incomparable sibling binders is harmless because neither is in the other's ancestor stack. No model, truth predicate, choice of representatives, or semantic completeness theorem occurs in this proof.
+
+4. Exact numerical growth
+
+Freshening changes only variable-label leaves, including binder labels. It preserves formula shape and node count. There are at most |c| formula nodes by the previous numeric node-count bound, so at most |c| nested binders. Every new binder label is in [H,H+|c|), hence <=b. Every unchanged free label is also <=b.
+
+Replace EVERY numeric variable-label leaf in the original formula by one indeterminate X, including the binder-label field of Q. F remains the constant1. The resulting polynomial P_p(X) has nonnegative coefficients and P_p(1)<=c because every original label is positive. Its leading coefficient has the same lower bound 2^(d-1) for positive degree d proved in bounded-native-renaming.txt. Therefore d<=|c|<=m. Any particular relabeling whose labels are <=b, including lexical freshening, is bounded by P_p(b). Consequently
+
+ code(F_H(p)) <=P_p(b)<=c*b^d<=b^(m+1)<2^(2m^2).
+
+This also bounds each intermediate result. The bound concerns the single shape-preserving pass. It does not multiply a pessimistic bound once for every bottom-up Rep call.
+
+For a bounded internal proof, no polynomial needs to be stored. Every variable-label leaf is assigned degree1; F gets0; R/E get2; I gets twice the maximum child degree; Q gets twice the maximum of the body degree and1. The local invariants are original_value>=2^(d-1) when d>0 and new_value<=original_value*b^d. The numerical constructor scaling inequality from the preceding lemma verifies them at each return. Thus degrees and power exponents stay bounded by m or2m. All needed values are covered below.
+
+5. Concrete stack implementation
+
+bounded-native-freshening.py implements one pass with six fields per frame:
+
+ (original code, phase, saved left result, saved left degree,
+  newly allocated binder label, unused zero).
+
+There are four phases, exactly as in the preceding renamer. The global fields are stack length, returned value, returned degree and error flag. Original code determines the constructor and original binder label by bounded Cantor decoding.
+
+On a Q entry, count the existing phase3 frames. They are exactly the active ancestor quantifiers. Allocate H plus that count, store it, set the current frame to phase3, and push the original body. On an atom, find the last phase3 frame whose original binder equals each atom label and use that frame's stored fresh label; if absent, retain the original label. All original labels are checked positive and <H. A Q return combines the fresh binder with the returned body using the actual Q field order. Implication and F use the previous stack rules.
+
+The frame invariant is that active phase3 frames, in stack order, carry precisely Gamma and Gamma*. It is initially empty. Q entry extends both by the required binder; Q return removes that extension; implication entry/return does not change them. The atom lookup therefore implements lambda_Gamma exactly. Bounded induction on the transition trace proves the implementation returns L_H(empty,p), and section2 identifies that result with F_H(p).
+
+The pending-work potential is unchanged: phase0 contributes the original code length, phase1 contributes the pending original right-child length, and phases2/3 contribute0. It strictly decreases on each node entry. Each entry causes at most two later return events. Hence there are at most3m macro transitions and at mostm frames; pad to4m transitions.
+
+6. Bounded lookup and the full coding witness
+
+Counting active phase3 frames and selecting their last matching indices are bounded scans over at mostm frames. They are not assumed constant-time machine primitives. A scan record contains (position,count,last_match_a,last_match_b), with all four values <=m. With m-bit fields, at mostm+1 records occupy at most6m^2 bits. The recurrence updates count and the two indices from the next frame's decoded constructor and binder. This gives an explicit bounded certificate both for Q's depth count and for atom lookup. A Delta0 induction on the scan position proves existence, uniqueness and the nearest-binder property.
+
+A main configuration uses at most (6m+4)*2m^2<=16m^3 bits, just as before. Its optional scan certificate fits in the remaining space of a32m^3-bit block: 16m^3+6m^2<=19m^3 for m>=2. Therefore all4m+1 configurations WITH the bounded-scan witnesses fit below
+
+ 2^(256m^4).
+
+This is a bound on the complete arithmetic witness, including the otherwise easy-to-hide scan work. A trace storing the full main configuration after every low-level scan instruction could use a larger polynomial bound; that different runtime trace is not being substituted for this certificate.
+
+7. Omega1 and the internal construction
+
+Use omega(z)=z^|z|. As before, q=2^m exists from the binary length of b and q<=2b. Let u=q^16 and k=16m(16m+1). Two applications give
+
+ omega(u)=2^k,
+ omega(omega(u))=2^(k(k+1)),
+ k(k+1)>=256m^4.
+
+Fix this last number W. Conditional exponent laws and downward closure supply every block power and every small scan-table bound. All one-step checks are Delta0 using bounded unpairing, field extraction, integer arithmetic, and the bounded scan recurrence. First use bounded induction to construct the scan certificate for the current main configuration. Then append that configuration and the next one to a trace prefix bounded by W. Delta0 induction for at most4m steps supplies the complete trace, while maintaining the lexical-frame, pending-work and degree/output invariants.
+
+Thus the conventional totality argument is internal to the stated bounded construction. It does not infer a T theorem from external asymptotic complexity or postulate total unrestricted exponentiation. As in the preceding independently reviewed lemma, a kernel implementation still has to expand the basic bounded-power/block-coding lemmas and the arithmetic formulas for these exact records.
+
+8. Verification and remaining boundary
+
+The bounded implementation passed812 inputs,254328 padded transitions,194 tiny packed-trace checks, and5 negative controls. Numeric outputs agree with both bottom-up freshening and the independently defined lexical recursion; the lexical binding representations agree. Tests include repeated source binders, inner shadowing, sibling name reuse, free-variable retention, and rejection of a non-fresh H. Largest temporary packed trace was524546 bits. These diagnostics are supplementary; the general identities and bounds are proved above.
+
+This result supplies the actual freshened formula, its exact binding identity and a bounded construction suitable for the weak-base translator. It does not yet supply native derivations of p iff F_H(p). Those require the logical alpha-conversion templates and their quantified proof-rule adapters. Nor does it handle arithmetic term relationalization or the complete Q219 command/scheduler/literal trace bridge. No previously sealed theorem, fixed theory meaning, or candidate source was changed.

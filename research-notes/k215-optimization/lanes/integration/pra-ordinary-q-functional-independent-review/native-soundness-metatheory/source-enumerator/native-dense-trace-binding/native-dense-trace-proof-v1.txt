@@ -1,0 +1,367 @@
+Q218 native, dense, and exact arithmetic finite traces
+
+Scope
+
+This note proves the all-finite-run correspondence for the actual sparse
+native and dense Q218 tables, then binds the same runs to the existing
+square-pair HFS/Vec arithmetic trace convention. It does not run either
+machine, prove its blank startup, assume complete source Coverage, or change
+an approved declaration. Finite input traces are transformed or checked;
+no assertion that the Q218 machine halts is used. This is a conventional
+source proof and finite table check, not a new Lean theorem.
+
+1. Exact objects and the arithmetic declaration boundary
+
+The two immutable table files are under
+lanes/q-machine/viable-alternative/q-full218/:
+ machine.native.tm
+   c9f62f6f88158b5c64a40d0b699f9313e19ea14a9c81e6a85f74502088970b8f;
+ machine.tm
+   d147363c8afd6bcc352777c1ed3a76bfc2f02826120215e9a3c4d5311164302b.
+Both have exactly436 transition rows. The native table's working domain S
+contains218 labels, including74 and84, and excludes254. Each q in S has
+both read-bit rows. Every successor lies in S union {254}. The dense working
+domain is exactly0..217; terminal218 has no row. The finite checks bind every
+one of these statements to the actual bytes.
+
+The source Lean machine is Q218/Table.lean, SHA256
+a00853be8cac15f4cabeec614c90794a22e0b0519ea0537d1f68604baa421824.
+The checker independently parses its full conditional function and compares
+it with the native text rows. Every tested natural q through1366 matches.
+This is exhaustive for the function: its only state tests are q<k and q=k,
+all k<=1365, so every q>1365 makes exactly the same tests as1366. The parser
+accounts for every token of that definition. This pays all-natural agreement
+with the sparse text function, whose unlisted rows return none.
+
+The zipper semantics is M6/Zip.lean, SHA256
+45117844aa6d25ab92b05276a80d2931ea28a75c9ab98f0bd9e5b12b1683050a.
+It normalizes trailing zero bits; the right list starts at the current head.
+A successful step writes, moves left or right, and enters the successor state.
+A missing row returns none. run(0,c)=some c. Halts means a finite successful
+run reaches a configuration whose next step is none. Reach1 counts k+1
+successful transitions. These conventions are retained without change.
+
+The inspected arithmetic source is the exact approved PA196 convention,
+under lanes/bb196-lean-build/pa196/PA196/Arithmetic/Machine/Exact/:
+ PAStepFormula.lean
+   2f150e92350582fdb8d0fe61885950beb85f667aca9d34a639dad7ca96b816c8;
+ PAHaltingFormula.lean
+   3da08f49ee427e36a93d036be2cf7e9cf22d892a588af7dd957089f564d9c8d4.
+Their concrete table has392 rows and terminal196. They are NOT Q218 theorems.
+No Q218 arithmetic HaltingFormula declaration was found in the current Q218
+sources or the relevant source search. In this note Step218 and HFSHalt218
+mean the explicit source-level instances defined in sections4-5, with exactly
+the436 dense rows retained in binding.json and terminal218. The arithmetic
+row templates, variable order, vector constructors, nthDef graph, initial
+values and step indexing are unchanged. This defines a precise conventional
+formula instance; it neither rewrites the PA196 formula nor creates a frozen
+Lean endpoint. Any later Q218 declaration must be compared with this complete
+instance before claiming that this argument proves that declaration.
+
+All additional exact source pins, including Foundation Vec/Basic/Fixpoint/PRF,
+the square-pair definition, PA196's endpoint trace proof, and the prior inverse
+nth and growth arguments, are in check-receipt.json. The finite table map and
+all436 ordered dense rows are retained in binding.json. Neither metadata file
+is an inference premise. The proof below uses the actual definitions and the
+finite row equalities they record.
+
+2. Native-to-dense conjugacy, including its exact domain
+
+Let a0=74, followed by the increasing list of S minus {74}. Define
+pi(a_i)=i for i<218 and pi(254)=218. The checker proves that this is a
+bijection S union {254} -> {0,...,218}, by exact enumeration, and checks
+for each q in S and b in {0,1}:
+ native(q,b)=(w,d,r) iff dense(pi(q),b)=(w,d,pi(r)).
+The inverse is the actual finite inverse table, not an arithmetic guess
+such as subtracting one from the native label. In particular
+ pi(74)=0, pi(84)=75, pi(254)=218.
+Thus native blank74, engine root84 and terminal254 correspond respectively
+to dense0,75,218. Dense75 is not the blank start. The package's sorted label
+order and the independently parsed Lean workingLabels agree exactly.
+
+The domain qualification matters. Unlisted native labels such as7 also
+have no rows, but they are outside S union {254}. It is false that a native
+configuration at an arbitrary natural label halts only at254. What is true
+is that a configuration starting at a label in S union {254} stays in that
+domain on every successful step, and a missing row within that domain occurs
+exactly at254. Likewise the dense restriction is {0,...,218}. The all-row
+closure check supplies this invariant, including for arbitrary finite tapes.
+The graph search check that all218 working labels are rooted-reachable is
+only a finite table fact; no claim about which tapes realize graph paths is
+needed for conjugacy.
+
+For configurations define Pi(q,l,r)=(pi(q),l,r). Pi changes only the control;
+its inverse has the inverse finite map and the same lists. Since the write
+bit and direction agree, direct substitution into Zip.step gives
+ stepD(Pi c)=Option.map Pi (stepN c)
+for every c in the stated native control domain. The trimmed lists and zl's
+head transfer are identical on both sides. At terminal254 both sides are
+none. The inverse equation follows either by the same substitution or by
+injectivity and the inverse row equations. A successful successor is again
+in the domain.
+
+Induct on n in the literal run definition. At n=0 both sides return the
+unchanged input under Pi. At n+1 split on the first step. If it is none,
+both runs are none. If it is some d, use the one-step equation, domain
+closure and the induction hypothesis at d. This proves
+ runD(n,Pi c)=Option.map Pi (runN(n,c))
+for every natural n, and the inverse equation for every dense input in its
+domain. In particular a successful run of length n corresponds to a run of
+EXACTLY n transitions, in both directions. The same map on each entry of a
+finite path gives a bijection of valid n-step paths. It does not introduce
+stutters or collapse transitions.
+
+Consequently Reach, Reach1 and Halts correspond. A run entering254 or218
+has already made its final write and move. The following missing-row check
+does NOT append a configuration or contribute another successful transition.
+If run(n,c)=some terminal, run(n+1,c)=none. For the working blank start a
+halting run has n>0, because start and terminal are distinct. A run beginning
+at a terminal may have n=0. These observations fix the positive-step indexing
+independently of any runtime bound.
+
+The pure table theorem gives
+ Halts native (zc74 [] []) iff Halts dense (zc0 [] []).
+It needs neither source Coverage nor the128704-step startup assertion. To
+use a proved native startup prefix later, simply map that finite prefix by
+Pi. Its length and both tapes are unchanged; its endpoint control84 becomes75.
+The startup assertion itself is not established by this map.
+
+3. Normalized zipper tapes and two natural stacks
+
+Use the same bits function as the inspected EndpointZipNatTape source:
+ bits([])=0; bits(b::xs)=2*bits(xs)+b.
+The least significant bit is nearest the head. Trailing zeros do not affect
+bits. Induction on the list gives
+ bits(trim(xs))=bits(xs),
+ bits(xs) mod2=headD(xs,false), bits(xs)/2=bits(xs.tail).
+Every natural m has a unique normalized bit list B(m), obtained by repeated
+division by2 and stopping at0. The loop is bounded by m+1, so it is PR.
+Induction on that loop and on normalized lists gives bits(B(m))=m and
+B(bits(xs))=xs for normalized xs. Without normalization the latter equation
+is B(bits(xs))=trim(xs); no claim of an inverse on arbitrary padded lists is
+made. The blank and every Zip.zc frame are normalized, and successful steps
+return normalized frames.
+
+Define E(q,l,r)=(q,bits(l),bits(r)) on normalized dense configurations, and
+its inverse using B on both stack coordinates. Define the natural-stack
+machine by the actual dense row (w,d,q') at q and read bit r mod2:
+ if q=218, its step is none;
+ if d=R, successor is (q',2*l+w,r/2);
+ if d=L, successor is (q',l/2,2*(2*(r/2)+w)+(l mod2)).
+It is defined on controls0..218. This is the precise arithmetic convention
+of PANatTape/PAStepFormula with the new fixed row data, not a new tape model.
+
+For a right move, the zipper makes w the new nearest left bit and drops the
+old head from the right list. The two bits identities give 2*l+w and r/2.
+For a left move, zl drops the nearest left bit e, puts it at the new head,
+and places w immediately to its right. Its new right stack is therefore
+2*(2*(r/2)+w)+e. This accounts for both factors2 and their order. Empty left
+or right lists have e=0 or read0 as appropriate, so there is no missing edge
+case. Trimming does not change the numbers. Thus E and its inverse commute
+with step, including none at the terminal. The same induction as section2
+proves exact n-step run and finite-path correspondence in both directions.
+
+These maps forget absolute head position, exactly as the zipper does. If an
+absolute finite-tape presentation is desired, begin at head0 and accumulate
+the specified moves; the represented tape at offsets h+i and h-(i+1) is the
+corresponding bit of r and l. This is the explicit Represents convention in
+the read PANatTape source. It is not an identification of source registers
+with tape stacks.
+
+4. Literal row formula and exact transition checks
+
+Order the dense rows by q=0..217, then read b=0,1, as in binding.json. For a
+row (a,b,w,R,c) use the literal six-place formula
+ q=a AND q'=c AND exists t,
+ r=2*t+b AND l'=2*l+w AND r'=t.
+For a row (a,b,w,L,c) use
+ q=a AND q'=c AND exists t,u,e,
+ (e=0 OR e=1) AND l=2*u+e AND r=2*t+b AND l'=u
+ AND r'=2*(2*t+w)+e.
+Here each fixed table number is its arithmetic numeral; 2 is written1+1
+when forming the original language syntax. Step218 is the right-associated
+disjunction of these436 instances, with bottom as the empty disjunction.
+The free-variable order is exactly(q,l,r,q',l',r'), as in PAStepFormula.
+
+For every actual stack step the witnesses are t=r/2, u=l/2 and e=l mod2.
+They satisfy the selected row equations. Conversely r=2*t+b with b a bit
+forces t=r/2 and the correct read bit; likewise l=2*u+e with e a bit forces
+u=l/2 and e=l mod2. The row constants select the actual table successor.
+Therefore Step218 holds on six natural coordinates iff the first triple
+takes one successful natural-stack step to the second. This proves both
+directions, including q'=218 on a final transition. Every true row forces
+q<218 and q'<=218. There is no source row for218 and no arbitrary label
+defaulting to a terminal state. The witnesses are bounded by r,l,1, so the
+literal local row check has an equivalent bounded arithmetic check.
+
+This is the explicit source proof of the Q218 instance. The PA196
+formula_iff_step theorem has only been used as a read proof pattern; its
+hardcoded196 theorem is not imported as a Q218 axiom.
+
+5. The existing vector/nthDef convention and the precise Q218 sentence
+
+The vector pair is Foundation's square pair
+ Sq(a,b)=b*b+a if a<b, otherwise a*a+a+b.
+It is NOT Cantor pairing. Define adjoin(a,v)=Sq(a,v)+1, empty vector0, and
+Vec[a0,...,an] by right-associated adjoin in chronological order. The head
+and tail are the two inverse-square coordinates of max(v-1,0). In particular
+head(0)=tail(0)=0. Define Lookup(v,0)=head(v) and
+Lookup(v,i+1)=Lookup(tail(v),i). This is an ordinary PR iteration, with no
+requirement that i be less than a declared vector length. Induction gives
+Lookup(Vec[a0,...,an],i)=a_i for i<=n, and zero after the final tail.
+
+The arithmetic formula retained from Foundation is literally
+ nthDef(x,v,i) := exists p, pair3Def(p,v,i,x) AND graphDef(p),
+where pair3 uses Sq(v,Sq(i,x)), and graphDef is Nth.blueprint.fixpointDef.
+Its Phi clause is the zero case p=pair3(v,0,head(v)), or the successor case
+p=pair3(v,j+1,x) with pair3(tail(v),j,x) in the prior approximation.
+It is NOT replaced in the formula by a direct lookup oracle. The actual
+Vec.nth_defined theorem and graph_zero/graph_succ definitions show, over
+the natural numbers, nthDef(x,v,i) iff x=Lookup(v,i). Their stronger generic
+I-Sigma1 library assumptions are not silently weakened to weak T here.
+
+The exact conventional sentence HFSHalt218 is:
+ exists n,qs,ls,rs,
+   nthDef(0,qs,0) AND nthDef(0,ls,0) AND nthDef(0,rs,0)
+   AND nthDef(218,qs,n)
+   AND forall i<n, exists q,l,r,q',l',r',
+     nthDef(q,qs,i) AND nthDef(l,ls,i) AND nthDef(r,rs,i)
+     AND nthDef(q',qs,i+1) AND nthDef(l',ls,i+1)
+     AND nthDef(r',rs,i+1) AND Step218(q,l,r,q',l',r').
+
+Apart from the pinned table disjunction and terminal numeral, this is the
+exact formula displayed in the approved PA196 source. It uses three nested
+vectors, not a Cantor command code, a flat digit array, an unspecified trace
+predicate, or a different fixedpoint formula. The six local witnesses stay
+under their own bounded-index clause. No sentence-level collection of all
+their graph witnesses is added.
+
+For later comparison call the quantifier-free PR trace check Trace218:
+ Lookup(qs,0)=Lookup(ls,0)=Lookup(rs,0)=0,
+ Lookup(qs,n)=218, and for each i<n the Step218 row relation holds on the
+six successive Lookup values. The standard arithmetic equivalence of nthDef
+and Lookup proves HFSHalt218 iff there exist n,qs,ls,rs satisfying Trace218.
+The next section also describes explicit witnesses for the forward direction,
+so that this is not a reliance on successful direct-lookup computations alone.
+
+6. Both finite-trace maps, with no extra final step
+
+Given an n-step successful blank run ending in terminal218, retain its n+1
+configurations f(0),...,f(n). Construct
+ qs=Vec[q0,...,qn], ls=Vec[l0,...,ln], rs=Vec[r0,...,rn].
+The vector Lookup identities give the initial zeros, terminal218 and each
+actual adjacent row. Section4 supplies the local arithmetic witnesses. Thus
+Trace218 holds. Using the unchanged nthDef graph gives HFSHalt218. Neither
+an additional terminal test nor an additional padded state is encoded. In
+particular the vector length is n+1 and the row quantifier is i<n.
+
+Conversely fix any witnesses n,qs,ls,rs for HFSHalt218. For every i<=n set
+f(i)=(Lookup(qs,i),Lookup(ls,i),Lookup(rs,i)). Local nthDef soundness
+identifies every existential coordinate in that row clause with these exact
+values. The initial state is (0,0,0), and f(n) has control218. For each i<n,
+section4 supplies precisely the actual next stack step f(i)->f(i+1).
+Its source control is <218. Hence no earlier terminal configuration is
+followed by another successful row, and no out-of-domain state is decoded
+as halt. Induction on i gives the genuine n-step run with endpoint f(n).
+Unused vector entries after n have no effect. Since start0 differs from218,
+the n=0 case contradicts the two specified values of Lookup(qs,0); therefore
+every blank halting witness has n>0.
+
+Decode the two stacks using B and apply the inverse finite state map to get
+the corresponding normalized native zipper path of exactly n successful
+steps. Its final state is254. Thus altogether, over finite natural data,
+
+ Halts Q218.Table.machine (zc74 [] [])
+ iff Halts dense218 (zc0 [] [])
+ iff the dense natural-stack machine halts from(0,0,0)
+ iff HFSHalt218.
+
+The finite-run statements before existentially quantifying n are stronger:
+they preserve the exact n, the tape data at every position, and all row
+directions. The native/dense and zipper/stack maps are mutually inverse on
+their stated domains. Encoding vectors need not be injective if irrelevant
+suffixes are allowed in an arithmetic witness; decoding their specified
+prefix still produces the unique actual run. This is the only harmless
+nonuniqueness, and it does not alter a step count or a tape cell.
+
+7. Explicit finite nthDef witnesses and the resource boundary
+
+For completeness, the inspected growth and inverse-nth notes address the
+actual graph in section5 rather than a replacement. Their fixedpoint data
+can be described directly. For a correct Lookup query(v,i,x), make the chain
+p_j=Sq(tail^j(v),Sq(i-j,x)), 0<=j<=i. Each p_j is at most
+B=(v+i+x+3)^4. Define finite bitsets
+ A0=0,
+ A_(s+1)={p<=s: Phi(A_s,p)}.
+These are precisely the actual Fixpoint.succDef approximants, with the
+literal p<=s guard. Each next bitset is a finite bounded sum of powers2^p,
+and hence a PR function. Phi is a bounded test with square decoding and bit
+membership. Monotonicity of Phi and the increasing guard give A_s subset
+A_(s+1) by induction. The zero-index chain node p_i is in A_(B+1).
+The preceding node enters on each further round. Thus p0 is in
+A_(B+i+2), with one harmless extra round of slack.
+
+Put s=B+i+2 and form the finite HFS graph
+ U={Sq(j,A_j):0<=j<=s}.
+Square-pair injectivity makes this a functional sequence of domain0..s.
+Its initial value is0 and every next row satisfies the actual succDef.
+The exact Seq/PRF resultDef clauses therefore hold with this U and A_s.
+The bitset membership of p0 supplies graphDef, then nthDef. This constructs
+the actual existential graph witnesses for any finite query, rather than
+assuming that a direct Lookup value alone satisfies that formula. The HFS
+graph code U is a bitset, while qs,ls,rs are nested vectors; these two uses
+of square pairing are distinct and are not exchanged.
+
+For soundness of an arbitrary supplied graph witness, its Seq(U) gives a
+unique finite list of supplied stage values. Induct on that stage index.
+The invariant is that each bit-member Sq(v,Sq(i,x)) satisfies x=Lookup(v,i).
+Stage0 is empty. In the successor stage, succDef's forward half gives Phi.
+Its zero case is the head equality; its successor case applies the invariant
+to the preceding stage's pair3(tail(v),i-1,x) and then the Lookup recurrence.
+The supplied final member therefore has the correct value. All quantities
+in this invariant are bounded by the supplied U and its stage entries;
+no new sequence of unbounded witnesses is collected. This is the content
+of the read inverse-nth argument, specialized to the same graph.
+
+These explicit operations are PR, as are the vector encoder, finite state
+map, natural-stack conversions and finite row checks. Their equality and
+bounded-membership invariants admit the usual quantifier-free induction
+after introducing their PR characteristic functions. This gives a
+conventional PRA route for the finite witness conversions. It is not a
+claim that an imported I-Sigma1 instance is already a weak-T theorem, or that
+an arbitrary successful program execution automatically yields its HFS code
+within a small resource bound. The read growth note gives separate explicit
+E4-scale bounds for the exact graph witnesses; this note neither recomputes
+those bounds nor asserts their unguarded totality in T. A final weak-T
+statement must consume the actual resource-guarded construction and the
+full execution envelope, including startup and physical simulation.
+
+In particular this proof relates GIVEN finite runs and GIVEN arithmetic
+trace witnesses. It does not supply a bound on whether or when Q218 halts,
+and it does not supply a finite run from a source proof without the missing
+literal source-to-machine and startup steps. It may be composed with those
+results only at their exact table, frame and trace interfaces.
+
+8. Evidence and outstanding interface
+
+check_binding.py reads the actual tables and Lean conditional function without
+importing the package producer. It checks the complete row bijection, closed
+state domains, all-natural function agreement by its finite comparison
+partition, the exact blank/root/terminal maps, and the source coding pins.
+It checks small square-vector identities and rejects changed start, terminal,
+write, direction, successor, outgoing terminal row, Cantor pairing, reversed
+chronological order, old terminal196, an extra post-halt row, and the wrong
+left-move bit order. These are finite controls, not a long simulation or the
+universal induction proof. No machine step iterator is run by the checker.
+Its complete row manifest is only38,721 bytes. All artifacts are below3 MiB
+and50000 serialized terms. The source-check receipt records exact timings.
+
+What is paid here: the fixed-table relabeling, exact finite-run and positive-
+step transport in both directions, normalized tape-number correspondence,
+literal436-row arithmetic adequacy, and the concrete retained HFS trace
+schema's finite-run adequacy. What remains separate: actual blank startup,
+complete literal Coverage and its quantitative trace construction, reverse
+source-halt proof extraction, weak-T history existence/envelopes, and an
+approved Q218 Lean arithmetic declaration bound to this exact schema. This
+last item is a declaration-binding boundary, not a request to serialize a
+giant proof or a mathematical gap in the finite-run argument.

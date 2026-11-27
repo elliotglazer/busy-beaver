@@ -1,0 +1,238 @@
+A literal bounded-arithmetic checker for the freshening scan
+Recorded UTC: 2026-11-13T06:42:17.6554968Z
+Status: exact Delta0 formula and conventional I-Delta0 partial-correctness
+proof. No kernel theorem, trace-totality theorem, or complete Q bridge.
+
+This closes one previously opaque representation step in the accepted
+freshening notes. Every quantifier below has an explicit term bound. No
+variable exponentiation function, logarithm, sequence oracle, or truth
+predicate appears in the formula. Existing pinned files remain unchanged.
+
+1. Radix positions without an exponentiation symbol
+
+Work in arithmetic with 0,1,+,times,<=. Strict inequalities are definable.
+Finite powers such as B^6 abbreviate fixed multiplication terms.
+
+Div(d,n) := exists e<=n (n=d*e).
+Even(d) := exists h<=d (d=2*h).
+P2(n) := 0<n AND forall d<=n (Div(d,n) -> (d=1 OR Even(d))).
+
+For R>=4 define
+ Place(R,p) := P2(p) AND exists r<R exists k<=p
+                         (R=r+1 AND p=1+r*k).
+
+Externally P2 says that n is a positive power of two. Place says that p
+is a power of R when R itself is a power of two. The following proof uses
+the displayed formulas, not that external characterization.
+
+Elementary I-Delta0 lemmas:
+(a) P2(n) and n>1 imply n=2*q for some positive q<n with P2(q).
+    Apply P2 to divisor n for evenness. Every divisor of q divides n.
+(b) If P2(s), P2(t), and s<=t, then Div(s,t).
+    Prove by strong bounded induction on t. If s=1 this is immediate.
+    Otherwise write s=2*s', t=2*t' using (a). Then s'<=t'<t, and the
+    induction hypothesis gives s' dividing t', hence s dividing t.
+(c) Div(s,t) and P2(t) imply P2(s) and P2(t/s), for positive s.
+    Every divisor of either factor divides t. The slash denotes the
+    unique bounded witness q in t=s*q, not a new language symbol.
+(d) P2(s) and P2(t) imply P2(s*t).
+    Induct on s. For s=1 use P2(t). For s=2*s', an odd divisor d of
+    2*s'*t divides s'*t: in d*v=2*s'*t, parity forces v even since d
+    is odd. Apply the induction hypothesis. Every quantifier can be
+    bounded by the fixed ambient product bound of the lemma.
+
+Suppose P2(R), R>=4, and Place(R,p).
+If p>1 then p>=R: otherwise 0<p-1<R-1 cannot be a multiple of R-1.
+By (b), p=R*q. By (c), P2(q). Since R is 1 modulo R-1, the equation
+p=1+(R-1)*k implies q=1+(R-1)*k' for some k'<=q. This last elementary
+remainder fact follows by division with remainder by R-1. Thus
+
+ Place(R,p) -> p=1 OR exists q<p (p=R*q AND Place(R,q)).             (P)
+
+Conversely Place(R,q) implies Place(R,R*q), by (d) and multiplication
+of 1+(R-1)*k by R. If Place(R,p), Place(R,q), and p<=q, (b) gives q=p*t;
+(c) and the same remainder argument give Place(R,t). Consequently
+
+ Place(R,p) AND Place(R,q) AND p<q -> R*p<=q.                      (G)
+
+There is no Place strictly between p and R*p. This exact predecessor/gap
+pair replaces variable radix powers in the checker. Division with remainder
+by a positive parameter is an ordinary I-Delta0 theorem, proved by bounded
+induction on the dividend. No total exponentiation is needed.
+
+2. Literal digits, frames, and scan records
+
+For p>0 and B>=2 put
+ Dgt(A,p,B,v) := v<B AND exists q<=A exists t<=A exists r<=A
+                           (A=p*q+r AND r<p AND q=B*t+v).
+This is the base-B digit at place p, without assuming that p is a power.
+It is functional by uniqueness of quotient and remainder.
+
+Fix m>=2, ell<=m<B, P2(B), B>=4, and R=B^6. All these are formula
+parameters or fixed terms. Fix an input configuration C. Let D<=C be the
+unique witness to C=B^4*D+r, r<B^4, r<=C. Also require Dgt(C,1,B,ell).
+This extracts the accepted configuration's stack length and frame section:
+its first four B-fields are length, return value, degree and error; each
+frame then has six B-fields. It is exactly the current pack() layout.
+
+Frame(D,p;o,f,l,e,h,z) is the conjunction, for j=0,...,5, of
+ Dgt(D,p*B^j,B,v_j), where (v_0,...,v_5)=(o,f,l,e,h,z).
+All six displayed fields are bounded by B. This is a sixfold conjunction,
+not quantification over a syntactic list.
+
+QB(o,v) := exists t<=o (o=2*(t+v)*(t+v+1)+4*v+2).
+This is the exact positive-Q constructor's binder equation. In a phase3
+frame it identifies the original binder. Its uniqueness follows from
+Cantor pairing injectivity, which is an elementary polynomial-order proof.
+No computation of an integer square root is part of the checker.
+
+Active(D,p) := exists o,f,l,e,h,z<B (Frame(D,p;o,f,l,e,h,z) AND f=3).
+Match_v(D,p) := exists o,f,l,e,h,z<B
+                 (Frame(D,p;o,f,l,e,h,z) AND f=3 AND QB(o,v)).
+All variables within these macros are bounded as displayed. The free
+variable v is a parameter; its value need not be less than B for a failed
+match. Valid phase3 frames necessarily have their binder below B.
+
+Row(S,p;i,k,j_a,j_b) :=
+ Dgt(S,p,B,i) AND Dgt(S,p*B,B,k) AND
+ Dgt(S,p*B^2,B,j_a) AND Dgt(S,p*B^3,B,j_b) AND
+ Dgt(S,p*B^4,B,0) AND Dgt(S,p*B^5,B,0).
+
+Index(S,p,i) abbreviates exists k,j_a,j_b<=m Row(S,p;i,k,j_a,j_b).
+Count(S,p,k) abbreviates exists i,j_a,j_b<=m Row(S,p;i,k,j_a,j_b).
+The row fields correspond to the accepted scan's position, active count,
+last matching a-index and last matching b-index. The two extra zero fields
+let scan records share the frame radix. They do not change the scan.
+
+3. The exact Scan formula
+
+Scan(C,S,B,P,ell,a,b,m) is the conjunction of the parameter conditions above,
+Place(R,P), S<R*P, the configuration extraction condition for D, and
+
+ forall p<=P [Place(R,p) -> exists i,k,j_a,j_b<=m
+   Row(S,p;i,k,j_a,j_b) AND
+   k<=i AND j_a<=i AND j_b<=i AND i<=ell AND
+   (p=1 -> i=0 AND k=0 AND j_a=0 AND j_b=0) AND
+   (p=P -> i=ell) AND
+   (p<P -> Step(D,S,p;i,k,j_a,j_b))].
+
+Step is the following bounded disjunction. Existentially read one Frame
+with all fields<B, require f<=3, and use these alternatives:
+
+ f!=3:
+   Row(S,R*p;i+1,k,j_a,j_b).
+
+ f=3:
+   exists v<B (QB(o,v) AND
+     exists j'_a,j'_b<=m
+       ((v=a AND j'_a=i+1) OR (v!=a AND j'_a=j_a)) AND
+       ((v=b AND j'_b=i+1) OR (v!=b AND j'_b=j_b)) AND
+       Row(S,R*p;i+1,k+1,j'_a,j'_b)).
+
+R=B^6 and D are expanded by the fixed equations above. Every remaining
+quantifier is bounded by a parameter, product term, or previously bound
+variable. Therefore Scan is literally Delta0 in +,times,<=. It does not
+merely have a Delta0 informal algorithm description.
+
+4. Exact invariant and proof in I-Delta0
+
+For each Place p<=P define Prev(p,q) := q<p AND Place(R,q).
+Define Last_v(p,j) by this bounded formula:
+
+ [j=0 AND forall q<p (Place(R,q)->NOT Match_v(D,q))]
+ OR
+ exists q<p exists h<=m [Place(R,q) AND Match_v(D,q) AND
+   Index(S,q,h) AND j=h+1 AND
+   forall r<p ((q<r AND Place(R,r))->NOT Match_v(D,r))].
+
+The invariant says, for every decoded row (i,k,j_a,j_b) at p:
+
+ I.  Index maps the places q<p bijectively to the integers h<i.
+ II. Count maps the ACTIVE places q<p bijectively to h<k.
+ III.Last_a(p,j_a) AND Last_b(p,j_b).
+
+Here 'maps ... bijectively' is only a readable abbreviation for three
+bounded clauses. For I these are
+ forall q<p [Place(R,q)->exists h<i Index(S,q,h)],
+ forall h<i exists q<p [Place(R,q) AND Index(S,q,h)],
+ forall q,r<p forall h<i
+   [(Place(R,q) AND Place(R,r) AND Index(S,q,h) AND Index(S,r,h))->q=r].
+For II insert Active(D,q), Active(D,r) and replace Index,i by Count,k.
+Functionality of Index/Count comes from Dgt, so no fourth clause is needed.
+
+Proof: use strong Delta0 induction on p up to P. The induction predicate
+is the bounded universal closure over earlier places, rows and the three
+expanded invariant formulas above. At p=1 there are no earlier places;
+the initial zero row proves all clauses. For p>1, (P) supplies q<p with
+p=R*q and Place(R,q). By (G), the earlier places of p are exactly the
+places earlier than q together with q itself. Step(q) increases Index
+by one, proving I. If q is inactive it leaves Count unchanged and introduces
+no active place. If q is active it adds the new value old k, outside the
+old range [0,k), proving II. For each v=a,b, a match at q replaces j by
+old i+1, whose witness q is now the greatest matching place. If q does not
+match, the old Last witness or empty case remains valid. This proves III.
+
+At P, i=ell, so the final k counts exactly the phase3 frames among the
+ell input frames. Each final nonzero j_v is the one-based frame index of
+the last phase3 frame whose original binder is v. A zero j_v means none.
+The bijection in I makes the frame identified by that index unique.
+Thus the scan returns exactly the nearest enclosing binder, even with
+repeated/shadowed original names, and exactly the active-binder depth.
+
+This is a finite I-Delta0 proof of partial correctness of the literal
+checker. It does not infer internal correctness from Python tests or
+external polynomial time. Strong induction is its usual bounded-induction
+form, with all displayed parameters held fixed; every intermediate
+quantifier is bounded by P, R*P, B, C, S or m and fixed products thereof.
+
+The main freshening invariant separately says that each active frame's
+stored fresh name equals H plus its earlier active count. Under that
+premise, III identifies exactly the H+rank label used by lexical freshening.
+That premise is NOT asserted to follow from this isolated scan checker.
+
+5. Coding cost and remaining existence obligation
+
+The accepted main configuration can be read without conversion. The scan
+annotation uses six B-fields per row instead of four m-bit fields. It is
+a separate optional arithmetic annotation, not a change to the pinned
+algorithm or previous trace files. With B=2^(2*m^2), the scan uses at most
+12*m^2*(m+1)<=18*m^3 bits; the main block uses at most16*m^3. A 64*m^3-bit
+combined block suffices, and at most4*m+1 such blocks need fewer than
+512*m^4 bits. This modest enlargement stays under the previously supplied
+two-Omega1 bound: k=16*m*(16*m+1)>=256*m^2, so k*(k+1)>=65536*m^4.
+
+Those comparisons are conditional numerical bounds. This note does NOT
+claim the complete theorem that suitable B,P,S always exist in T. The
+next precise coding obligation is to derive the required radix B and a
+Place(R,P) endpoint for ell steps from the supplied bounded exponent
+witness, then append the successive rows within the stated bound by
+Delta0 induction. Once supplied, the present theorem applies with no
+further syntax, satisfaction, or formula-depth assumption.
+
+In particular no non-elementary truth evaluator or Herbrand expansion
+is hidden in this step. It is one scan with a completely explicit bounded
+checker and nearest-binder invariant. Full native template replay and the
+Q proof-search bridge remain separate unfinished tasks.
+
+6. Bounded diagnostics
+
+bounded-scan-arithmetic.py is standalone and imports no sibling generator.
+Its result is bounded-scan-arithmetic-check.json. The run checked the
+literal odd-divisor P2 condition on 2048 small numbers, the radix predecessor
+and gap properties on five radices, and 200 scan instances containing900
+rows. Eight corruptions were rejected, including a wrong nearest match,
+wrong count, repeated position, invalid endpoint place, wrong length,
+overflow, nonzero reserved field and a phase3 non-Q code. The largest scan
+was318 bits. These tests supplement the proof above and do not constitute
+a kernel certificate.
+
+Script SHA256:
+5abcdfa8fcf11b18e0b7c6ccbbce846bfd9a8b5c352719fc26227e9dda23a6aa
+
+Pinned algorithm/source inputs, read-only:
+bounded-native-freshening.py
+  687c1da46f82bfad56e728e5ece77ba80863ee5eed8e469e6a6637fcdd6ce04c
+bounded-native-freshening.txt
+  9911d384d506338439cecbd1cb550fac8f3d5b11ae2c05741e024d12872af4fa
+bounded-freshening-scan-check.py
+  4c8b759b63112490082dca2507c92e542025b9a1363d161772b1c7eddc457972

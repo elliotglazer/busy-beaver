@@ -1,0 +1,183 @@
+PRA243 current AX primitive: exact all-input producer and startup completion
+
+Status: complete conventional source leaf, pending independent audit; not a
+new Lean theorem. This proves the actual AX body from site50 and its return,
+including the initial source state reached by the literal startup. It does
+not assume an output stack, a clean top/stack, or a normal scheduler entry.
+
+1. Exact interface
+
+S is accepted PRA243 source SHA
+6d2d4d39ebfee6996ddc8a37c01748b3f27720a5f5c8ca229d146d888112ed6c.
+R0,...,R8 are N,T,W,A,D,H,X,Y,L in that order.
+For arbitrary naturals n,T,W,c,d,h,x,y,L, start at actual site50 with
+  [n,T,W,c,d,h,0,0,pair(y,pair(x,L))].                        [IN]
+Put a=d+x, b=h+y. Let f1,...,f11 be these exact current Horn constructors,
+with C=4pair, P=4pair+3, It=E=4pair+2, I=4pair, Z=0,Suc=5,Lft=1,Rgt=9,
+id=P(1,9), base=P(0,id), advance=P(C(5,1),9):
+  f1 = E(C(C(a,b),c), C(a,C(b,c)));
+  f2 = E(C(0,a),0);
+  f3 = E(C(1,P(a,b)),a);
+  f4 = E(C(9,P(a,b)),b);
+  f5 = E(C(It(a,b),base),a);
+  f6 = E(C(It(a,b),advance),C(b,It(a,b)));
+  f7 = I(E(c,a),I(E(c,b),E(a,b)));
+  f8 = I(E(a,b),E(C(a,c),C(b,c)));
+  f9 = I(E(a,b),E(C(c,a),C(c,b)));
+  f10= I(E(C(1,a),C(1,b)),I(E(C(9,a),C(9,b)),E(a,b)));
+  f11= I(E(C(a,base),b),
+          I(E(C(a,advance),C(c,a)),E(a,It(b,c)))).
+These are the eleven retained schemas of frozen PRA243.Horn.Derivation,
+in chronological emission order. The parameters are raw naturals, not
+well-formed-term codes or small inputs.
+
+Let
+  B=I(E(0,5),1)=13948,
+  G=if c=a or c=b then0 else13948,
+  W'=foldr pair W [f11,f10,...,f1,2,T].
+There is finite positive ordinary source Steps from[IN] to actual site3941
+with all nine registers
+  [n,G,W',0,0,0,0,0,L].                                    [OUT]
+The exact row3941 jumps to25 without a register change. Appending that step
+therefore proves the complete AX-body-to-command-boundary interface.
+
+No source root exit or cyclic wrap is used. X=Y=0 at entry is the actual
+routine interface and is restored at exit. All other listed inputs, including
+top T, stack bottom W, old caches d,h and selector c, are unrestricted.
+
+2. Exact binding to current primitive instructions
+
+check-pra243-ax-producer.py partitions current interval[50,3800) into356
+consecutive macros. It binds every opcode and EVERY resolved successor to
+the following old PA reference schemas, relative to the macro's own start:
+  push   [50,69)   19 rows, AXPushParam.Bound(offset=start-25);
+  copyH  [69,76)    7 rows, CopyToT.Bound(S,5,start);
+  copyD  [95,102)   7 rows, CopyToT.Bound(S,4,start);
+  copyA  [389,396)  7 rows, CopyToT.Bound(S,3,start);
+  cons   [102,129) 27 rows, UnpairPartial(start),
+                    AXPair(start-20), AXTimes4(start+21);
+  incT   [129,130)  1 row, inc1 with destination start+1;
+  readH  [131,145) 14 rows, Readers.Bound(readerH start);
+  readD  [224,238) 14 rows, Readers.Bound(readerD start).
+
+The observed counts are77 push,20 copyH,23 copyD,10 copyA,64 cons,
+160 incT, one readH and one readD:3750 primitive rows in total.
+Every component is confined to its own interval plus its designated exit.
+The parser fails if more than one macro signature fits. Its path resolver is
+the literal Syntax.resolve convention, with failed cut/locate and normal
+root exit kept distinct; neither kind of failure is accepted in these rows.
+
+The old sites196.json hash is
+7204b25d70f0bc6fbc5fbb19d0ccdcb3fa88f9d63fa3610ca0b1c950617d34f9.
+It is checked against the actual backend Program tree, whose Program.lean
+text equals the shared pinned PA196 Program text after newline decoding.
+Only local generic Bound schemas are reused. The old full PA AX theorem,
+its unrelated heads/rho, and its Program.sites argument are not substituted
+for the current source.
+
+The guard interval[3800,3835) is exactly old[3658,3693) relocated by+142,
+including all branch destinations. Its last instruction at3834 jumps to3941.
+The separately checked current return row3941 jumps25.
+Thus the producer and guard are bound to actual current control flow rather
+than merely to a flattened list of increment/decrement opcodes.
+
+3. Generic all-input macro proofs and exact symbolic evaluation
+
+M6.Source.AXMacroSound.Realizes quantifies over every abstract store, arbitrary
+stack bottom and untouched-register frame. Its push/cons/copy/inc results,
+and the generic Readers realizations, consume exactly the just-checked Bounds.
+All loop termination is by natural-counter/list induction: it does not
+require bounded input values. Readers use total Cantor decoding; pair's
+decode_pair identity applies to pair(y,pair(x,L)) for every y,x,L.
+
+Run the abstract macros on initial
+  t=T,a=c,d=d,h=h,l=pair(y,pair(x,L)),stack=[],
+with arbitrary bottom W. Their semantics are exactly AXMacro.exec:
+  push: save t on stack, then t=0;
+  cons: pop v and set t=4pair(v,t);
+  copyA/D/H: add that register to t, preserving the register;
+  incT: add1;
+  readH then readD: add the decoded field to h then d, advancing l.
+Every cons in the complete symbolic run has an explicit preceding stack
+entry. Hence stackCode(top::tail,W)=pair(top,stackCode(tail,W)) and
+decode_pair justify the pop even if pair(0,0)=0. No numeric stack-length or
+nonempty-code assumption is introduced.
+
+Concrete source boundaries recovered by that evaluation are:
+  69:  t0, stack[T];
+  71:  t2, stack[T];
+  85:  t2, stack[T], h=h+y, d still d, remaining fields[x,L];
+  99:  t2, stack[T], h=b,d=a, remaining stream L;
+  3800:t13948, stack[f11,...,f1,2,T], a-register c,d=a,h=b,l=L.
+All macro scratches are0 at each boundary. Register N is unchanged.
+The head formula tree calculation is symbolic in all six unrestricted
+inputs T,c,d,h,x,y; no enormous instance numeral is evaluated or sampled.
+Constant subtrees are simplified by their exact arithmetic definition, giving
+E(0,5)=82 and I(82,1)=13948.
+
+AXSymbolic.exec_sound/run_sound justify this evaluation under every valuation,
+and the finite plan composes the356 positive primitive realizations by
+Steps.append. Therefore the actual source reaches site3800 with precisely
+the displayed symbolic result and complete untouched frame.
+
+4. Collision guard, including every equality case
+
+Use the actual relocated35 rows and the generic comparison induction from
+AXGateCompare. The following source configurations list(t,A,D,H,X,Y);
+the frame N,W',L is unchanged throughout:
+  3800: (B,c,a,b,0,0);
+  3804: (B,0,a,b,c,c);
+  3816: (if b=c then0 else B,0,a,0,0,c);
+  3819: (if b=c then0 else B,0,a,0,c,0);
+  3822: (if b=c then0 else B,0,0,a,c,0);
+  3834: (if a=c then0 else if b=c then0 else B,0,0,0,0,0);
+  3941: the same tuple after the exact jump.
+The copy/transfer loops decrease their finite counters; the two12-row
+comparisons terminate for arbitrary unequal or equal inputs.
+No distinctness, positivity, or nonzero selector premise is imposed.
+The last nested conditional is exactly G. This proves[OUT] after composing
+with Section3, preserving the whole numeric stack W', not just its prefix.
+
+5. Actual startup state reaches the normal command boundary
+
+The literal/runtime comparison proved that blank startup yields source
+site50 with registers [4,0,0,0,0,0,0,0,0]. This is not a fetch boundary.
+It is nevertheless exactly[IN] with
+  n=4 and T=W=c=d=h=x=y=L=0,
+because pair(0,pair(0,0))=0.
+Apply the established all-input AX body theorem, without a preceding fetch.
+Both collision tests hold, so G=0. The source reaches3941 and then25 with
+  N4, T0, Wboot, A0, D0, H0, X0, Y0, L0,
+where
+  Wboot=foldr pair 0 [f11(0,0,0),...,f1(0,0,0),2,0].
+This is a fully specified carried stack. It is not silently reset to0.
+All eleven f_i entries are actual current Horn axiom instances. Dummy2 is
+E(0,0); a direct H11 proof is obtained by using projection-left with a=b=0
+to prove E(u,0), u=C(1,P(0,0)), and applying the common-origin instance
+I(E(u,0),I(E(u,0),E(0,0))) twice. No deleted right-identity row is needed.
+
+Thus the exact partial first pass from literal startup is closed by an
+actual finite source execution. Subsequent enumeration begins at site25
+with counter4, pointer0, all three A/X/Y scratch registers0, and the
+displayed carried store. Whether and how every needed proof word appears
+despite counters0..3 being absent remains the separate enumeration task.
+
+6. Scope, reproduction and negative checks
+
+This leaf establishes the actual current all-input AX body, all11 exact
+retained heads, one dummy2, guarded bridge13948, complete scratch cleanup,
+and the initial site50-to25 completion. It does not yet assert the MP body,
+Shift body, fetch semantics, finite command compiler or fair enumeration.
+Those must be bound to current remaining source intervals before using
+the abstract eighteen-word identities as a source-level theorem.
+
+The checker rejects a changed push branch destination, reversed head order,
+missing dummy, old duplicate dummy, and stale bridge268.
+Its exact finite evidence is pra243-ax-producer-check.json SHA
+a42451f1998ddc0b0354c7c5b36479d39ec9c45a9c0f9b3394d6753530df7271.
+The356 macro blocks, reference spans and all consumed source pins are saved.
+The bounded source calculation took1.48 seconds and wrote41169 bytes.
+No Lean module or frozen declaration changed.
+
+Reproduce:
+  python -X utf8 -B lanes/pra-lean/check-pra243-ax-producer.py

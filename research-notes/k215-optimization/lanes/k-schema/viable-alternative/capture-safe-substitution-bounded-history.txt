@@ -1,0 +1,276 @@
+Exact bounded history for capture-safe substitution on retained R-only syntax
+Recorded UTC: 2026-11-13T07:45:39.229892+00:00
+Author: q195_theory
+Status: complete conventional bounded-arithmetic construction, submitted for
+independent review. No kernel theorem or unbounded Python totality claim.
+
+1. Exact domain and fixed resources
+----------------------------------
+T denotes Q+I-Delta0+Omega1, with the pinned Exp/log definitions already used
+by the scan constructions. Start from an original positive Parse_H^R(c,T0)
+occurrence table. Let M>=max(2,c,all initially requested labels), b=|M|.
+The retained original topology has N<=b nodes and height h, with 2^h<=b.
+A current call may use a compacted original subtree of s<=N nodes and a
+CURRENT positive label array on that same topology. Its old numeric code
+fields are ignored. No primitive E or Top node belongs to this domain.
+
+Tags are F=0,R=1,I=3,Q=4. Child indices precede the parent, every nonroot
+has one parent, and root s-1 has parent sentinel s. A USED child0 is legal.
+Used slots are the two R operands and the single Q binder. Other slots
+are zero and remain zero. Requests x,y are positive. Let L0 dominate x,y
+and all current used labels. For the outer caller at depth d, assume
+ L0<=M+2*d*(N+1),   d+1<=2*(h+1).
+This is the concrete label invariant, not an arbitrary unbounded label
+promise. A single S call below increases the maximum by at most s, so all
+its labels are bounded by
+ L*=M+4*(h+1)*(N+1)<=16*M^2.
+The same construction also works without d if L0+s<=L* is supplied directly.
+
+Keep original N,h,b fixed throughout. Do not recompute a larger b from a
+renamed formula or assume an output code is bounded by the original c.
+Use the already available common
+ W=2^(65536*b^4), B=2^(2*b^2).
+The established finite Omega1/Exp construction supplies W and downward
+powers; its parameter is the ORIGINAL M. An unnecessarily large declared
+input H is not used as a fresh-name bound: actual input labels are <=c.
+Since L*<2^(2b+4)<=B for b>=2, every current label fits a B-field.
+
+2. Queries are finite current-label queries
+-----------------------------------------
+Construct the strict Anc(j,k) matrix in decreasing j from parent pointers:
+Anc(j,k) iff k=parent(j) or Anc(parent(j),k), with root row false.
+Define Desc_i(j) iff j=i or Anc(j,i). For current label array U,V, define
+ FreeAt(i,j,slot,v) iff Desc_i(j), tag_j=R, operand_slot(j)=v,
+ and no k<s satisfies Anc(j,k), Desc_i(k), tag_k=Q, U_k=v.
+Free(i,v) iff some j<s and slot<2 satisfies FreeAt. Max(i) is the maximum
+of all used U/V slots among Desc_i nodes, or0 if there are no labels.
+
+These are exactly epsilon's bounded-retained-syntax-queries.txt, including
+its mutable-label section7. Each quantifier is bounded by s. Free and Max
+are not queried on stale code fields. The nearest-binder/free-occurrence
+and maximum scans construct their bits and witnesses by bounded append;
+they do not presuppose a host-language FV oracle. A temporary query bundle
+has fewer than256*b^4 bits and can be discarded after its result is used.
+The final S history need not store every temporary query bundle.
+
+3. Concrete state and initial state
+----------------------------------
+A state has three length-s arrays U,V,A and eight scalar fields. U,V are
+current label slots; A consists of0/1 active flags. Scalar fields can be
+(next,mode,fresh,x,y,s,0,0). At stage t, next=s-t. If next>0 the node to be
+processed is i=next-1. Mode/fresh describe the transition that produced
+this state; initial mode=fresh=0. Modes have fixed codes0..8.
+
+Initially copy the input label arrays. Set only A_(s-1)=1, all other A=0.
+Use exactly s transitions, processing i=s-1,s-2,...,0. The history has
+s+1 full states. Input tags, edges and parents are immutable and stored
+once or referenced from the input. Formula code fields play no role here.
+
+4. Every transition, in exact decision order
+-------------------------------------------
+All tests and all right-hand-side values below read the OLD state. Unless
+explicitly changed, every label/flag is copied. Set A_i'=0 and next'=i.
+For inactive i this changes nothing because A_i was already0.
+
+- If A_i=0: mode INACTIVE; fresh=0; copy all arrays.
+- Else if x=y: mode SAME; fresh=0; do not activate children.
+- Else if tag_i=F: mode FALSE; fresh=0; no child update.
+- Else if tag_i=R: mode ATOM; fresh=0; replace each of U_i,V_i equal to x
+  by y. Other nodes are unchanged.
+- Else if tag_i=I: mode IMP; fresh=0; set both used child flags to1.
+- Else tag_i=Q. Let k=left_i and z=U_i.
+  If z=x: mode SHADOW; fresh=0; no child activation.
+  Else if not Free(k,x): mode VACUOUS; fresh=0; no child activation.
+  Else if z!=y: mode SAFE; fresh=0; set A_k'=1.
+  Else: mode CAPTURE. Put w=1+max(x,y,Max(k)); set fresh=w and U_i'=w.
+    Set A_k'=1. For EVERY R node j and slot<2, replace that operand by w
+    precisely when FreeAt(k,j,slot,y) holds in the OLD state.
+    All other used labels, including every Q binder strictly inside k,
+    are copied. V_i stays0. No nested call to S appears in this rule.
+
+At most the current node and its descendants are modified. A newly active
+child has smaller index and has not been processed. Even when unrelated
+subtree indices interleave, parent-before-child order and disjointness
+make this true. An UNPROCESSED inactive node cannot contain an active descendant:
+activation enters a subtree only by its unique active ancestor chain.
+A processed parent may of course have been cleared while its children
+remain active; this does not affect the assertion for unprocessed nodes.
+All tests are bounded arithmetic formulas. The output label in each slot
+is given by an exhaustive bounded case distinction. This defines the
+literal Delta0 relation Step_S over bounded state codes, not an oracle.
+
+5. Why the capture rule exactly implements the driver's first S call
+-------------------------------------------------------------------
+The actual driver's capture clause is
+ w=1+max({x,y} union Labs(B)); C=S(B,y,w); result Q_w S(C,x,y).
+Because w is absent from ALL labels of B, S(B,y,w) cannot encounter a
+binder equal to the target w. It never needs another fresh label. It only
+replaces free y operands by w, stopping under binders y and changing no
+binders. Structural induction on B proves this exact statement, including
+F, repeated atom slots, implication, shadowing and vacuous branches.
+Thus the simultaneous FreeAt rename in Step_S produces precisely C,
+using the same w, not merely an alpha-equivalent C.
+
+After that rename, the child activation continues request x->y on C.
+This is exactly the second S(C,x,y) in the driver's clause. In particular
+fresh names are local maxima of the CURRENT body. They are not allocated
+from a global monotonically increasing name supply. For example
+ S(Q2 Q2 R(1,2),1,2)=Q3 Q3 R(2,3).
+The outer repair leaves no free2 below the inner binder2, so the inner
+current body can also choose3. This deliberate reuse matches the driver.
+For S(Q2 I(R(1,2),Q4 R(1,2)),1,2), the unused-in-FV binder4 nevertheless
+belongs to Labs, so the first new name is5. The rule charges all labels.
+
+6. Exact output, shape and support
+---------------------------------
+For each active subtree, its first transition performs the corresponding
+outer clause of S. Subsequent work enters precisely the child subtrees
+required by that clause. Transitions in disjoint subtrees commute: their
+writes, query domains and local maxima involve disjoint used slots.
+Induct on retained subtree height, with the capture identity in section5.
+The restriction of the descending sweep to each subtree therefore has
+exact final decorated output S(A,x,y). This proof works for any postorder
+indexing satisfying the parent/child clauses, not only contiguous DFS
+subtree intervals. No claim that old lexical L_H equals S is used.
+
+This induction is also a bounded arithmetic invariant proof: for each
+height<=h and node<s, restrict the finite constructed history by Desc;
+compare its specified clauses and final slots. Every index, array, label
+and restriction code is bounded by W. The graph of S used internally is
+this explicit Step_S history, so no host tuple or unbounded satisfaction
+predicate is postulated in a nonstandard model. External agreement with
+the ordinary recursive S is the exact-clause induction just described.
+
+At termination every active flag is0. Tags/edges/parents never change;
+therefore shape, height and node count are exactly preserved. Used labels
+remain positive. The standard FV law is obtained by the same structural
+induction with FreeAt's bounded characterization:
+ FV(S(A,x,y))=(FV(A) minus{x}) union({y} if x in FV(A)).
+One may state its internal version for every queried v<=L*: membership
+on each side is the explicit bounded Free predicate. No new variable
+outside L* is introduced, so this covers the full finite support.
+The protected F tag stays F and its future numeric code stays1.
+
+7. Explicit existence of the entire history inside T
+---------------------------------------------------
+First construct Anc and any needed height/count arrays by the pinned
+bounded query procedures. At each stage the required Free/Max scans
+construct their results under W. For CAPTURE, the simultaneous array
+update uses OLD labels for every FreeAt test; store that state unchanged
+while constructing a fresh new state. This prevents partial updates from
+altering a later guard. A scan over3s+8 new fields constructs the next
+state from the explicit formulas in section4.
+
+Let P(b)=4b^2+14b+7 and q=P(b)+4. Choose R=2^q. Each state field is<R:
+labels<=L*, flags<=1, indices<=s, modes<=8. Powers R^j needed for field
+access are supplied by downward extraction from W. For an n-field table
+with n<=24b^2, use the literal guarded induction
+ t>n OR exists p<=U exists Z<U [Exp(q*t,p) and Z<p
+   and all fields before t obey their stated bounded clauses],
+where U=2^(512b^4), extracted from W. Base p=1,Z=0. Given the explicitly
+constructed next field a<R, set p'=R*p, Z'=Z+a*p. Then Z'<p'. Products
+and sums exist in Q; the previously proved exponent bounds give p'<=U.
+Digit equations preserve old fields. The induction formula is Delta0,
+with every witness and field index bounded by U or W.
+
+For a whole transition, apply this same field append to its fixed state
+width; then append that state block to the growing history. Equivalently
+flatten stage/field indices into one scan with quotient/remainder by
+3s+8. The previous full state is already stored when a new state begins.
+All per-transition query witnesses are bounded by W and constructed at
+that step; no unbounded collection of them is required. Hence the
+induction is a proof of existence of the full history, not just a claim
+that any successful history would be correct. No recursive S oracle
+occurs in its base, next-field supply or loop invariant.
+
+8. Bounds and new numeric output codes
+-------------------------------------
+Every CAPTURE chooses at most1+the previous global label/request maximum.
+No other transition increases that maximum. There are at most s captures,
+so all labels<=L0+s<=L*. This argument also bounds intermediate states and
+does not spend the allowance twice during the two-stage capture repair.
+
+A state has3s+8 fields and there are s+1 states. For s<=b,b>=2,
+ (s+1)(3s+8)<=12b^2.
+Anc uses s^2 fields. A newly encoded occurrence table uses8s+1 fields<=5b^2.
+Height/count/current-output scaffolding can use at most6b^2 more fields.
+Thus the retained combined data fits24b^2 R-fields. Since
+ q=4b^2+14b+11<=14b^2,
+its total bit count is at most336b^4, below512b^4. Temporary query data
+has fewer than256b^4 bits and is bounded separately by W. There is ample
+room to retain both a previous state and the next partial state within
+this accounting; the state history already stores them as separate blocks.
+This is a polynomial-bit construction, not iterated pairing of whole tails.
+
+After the label sweep, construct NEW code_i in increasing node order:
+ F:1; R:4P(U_i,V_i)+1; I:4P(code_left,code_right);
+ Q:4P(code_left,U_i)+2.
+The constructor equation P(a,b)=(a+b)(a+b+1)/2+b is checked by its integer
+multiplication/division graph. Used child0 is read as an actual child.
+All unused output fields are zero; retain the old shape/parent indices.
+
+Here each label has at most2b+4 bits. An R atom has at most4b+11 bits.
+Each additional syntax level transforms a bit bound t into2t+3. Since
+the preserved height h satisfies2^h<=b, every new code has at most
+ 2^h*(4b+14)-3<=4b^2+14b-3<P(b)
+bits. All products needed to construct/check these codes fit below W;
+P(b)<q leaves room for the actual code fields in R. This is a bound from
+ORIGINAL height and labels, not repeated squaring of a current global code
+bound at every outer recursive call. The postorder prefix induction
+therefore constructs the whole output code table under the same budget.
+
+Take H_out=L*+1, or1+the final maximum if an exact minimal label bound is
+desired. Define OccParse(H_out,R,code_root,T_out) by the SAME eight-field
+Parse clauses, with the radix R written as an explicit parameter. Thus
+field decoding uses R, rather than silently inferring a canonical radix
+from the new root code. Positivity and constructor equations give this
+genuine new occurrence certificate. To check its node-count bound, use the
+usual positive constructor length inequalities and a postorder induction
+on descendant counts; s<=|code_root| follows independently of old c.
+Child codes and atom/binder labels are bounded by their ancestor/root
+code via the same positive constructor inequalities. Thus no stale code
+field and no original input H/c bound is carried into the output claim.
+
+The original raw parser used its own common radix B=2^(2m^2). This output
+is not claimed to be byte-identical to that parser's canonical packing
+for a newly chosen m. Only its field clauses and retained syntax agree.
+The scheduler needs the explicit common-radix occurrence table/current
+labels/new code table supplied here. Any consumer insisting on a different
+canonical radix must separately budget and perform a digit-copy repacking;
+that is not smuggled into the present O(b^4)-bit claim.
+
+9. Exact theorem supplied to the outer scheduler
+-----------------------------------------------
+From the fixed positive topology, current labels and x,y satisfying
+section1, T proves existence of Hst and T_out below U (and hence below W)
+such that Init_S, every one of the s Step_S transitions, final empty active
+flags and the new postorder constructor equations all hold. Every formula
+used in this existence construction is explicitly bounded as above.
+The history is deterministic; its final retained syntax is the actual
+capture-safe S(A,x,y), with identical shape, exact local freshness and
+the FV law. The final code uses at most P(b) bits.
+This is the unconditional S-history supplier needed by the bounded
+V/T/Alpha scheduler, conditional only on its stated input-domain/resource
+invariants and the already constructed common Omega1 powers. It does not
+assume a successful S execution, an S output, or a compiled proof.
+
+This remains a conventional arithmetic construction pending independent
+review and formalization. The11-case diagnostic is evidence that the
+specified sweep matches the implementation, not its all-input proof.
+No claim about native primitive-E elimination or a new TM state count
+is made.
+
+Pins
+----
+lanes\k-schema\viable-alternative\build_native_recursive_example.py
+ SHA256 03b85864995b80f6248d2ae93c03b2bc5b3f4ea2aa587be18bf1f2ce9fddb5b3
+lanes\k-schema\viable-alternative\check_capture_substitution_history.py
+ SHA256 698ae83a5d140eec762fb2b95e1ff563b7851bee4e8be578dcbf20cc8d8e52d7
+lanes\k-schema\viable-alternative\capture-substitution-history-check.json
+ SHA256 f557a83d53896c16f9fd8ae1ad7d1fc1e13150abe842a735c5e3cc17b8df1ec4
+lanes\k-schema\viable-alternative\positive-driver-caller-preconditions.txt
+ SHA256 19f640feb475a5a3bc932ae73ce12528c2094efa4a05ce5d0936e35e57ee7658
+lanes\equality-seed\full-q-n-calculus\bounded-retained-syntax-queries.txt
+ SHA256 806d46085a32df717db4935affa72bf5482a57f3126d8994c8066e0a87bb952f
+lanes\equality-seed\full-q-n-calculus\positive-parse-retained-ast-interface.txt
+ SHA256 0bb8bedccf7e5ad65db0e86a440d6eb7fda2c0f4c4bba009fd375e43caa348db

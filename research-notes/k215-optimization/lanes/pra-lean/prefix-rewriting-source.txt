@@ -1,0 +1,58 @@
+Cast and actual one-witness prefix rewriting
+
+Source: indexed-tuple-extraction-source.txt, SHA256
+467c7c99ddd85339a69b00a939678aa2f8b760177615f8556de34bfca4bc57d6.
+This module closes CAST-REW (lines 30-34), applies QPUSH (68-75), and carries
+out the prefix/closure bookkeeping within ONE (112-121). It stops before
+QMAP's explicit last-slot description and before conversion to a closed
+term tuple. It must not be reported as the complete ONE or QMAP proof.
+
+Exact consumed APIs:
+Foundation/Syntax/Predicate/Rew.lean:
+  136-137 Rew.cast maps Fin.cast on bound variables and id on free variables;
+  148-162 q/qpow protect each newly introduced bound slot;
+  342-346 cast effects and cast_eq_id;
+  893-895 Rewriting.smul_exsItr;
+  961-963 ReflectiveRewriting.id_app;
+  965-971 TransitiveRewriting.comp_app (first map, then second map).
+Foundation/FirstOrder/Syntax/Classical/Rew.lean:
+  42-50 exact formula rewriting;
+  73-77 formula instance and substitution abbreviation;
+  169-176 actual reflective/transitive rewriting instances.
+The already AWS-checked ExistentialClosure module supplies all closure
+and arity-transport equalities. Its source bytes are pinned in the manifest.
+
+Implemented statements:
+- rewAux_cast_eq_indexCast uses equality elimination on the actual arity
+  equality, then the existing cast_eq_id and formula identity theorem.
+  Rew.cast is therefore connected to ordinary index transport, not merely
+  a semantic or alpha-equivalent replacement.
+- rewAux_exsItr instantiates the pinned theorem on the exact original
+  Semiformula families with arbitrary source/target free-variable types.
+  The operation is rho.qpow k, not an inverse or a free-variable rewrite.
+- exsItr_zero_eq_closure discharges the 0+k cast in the resulting prefix.
+- liftedWitnessMatrix is the fully explicit matrix after one outer witness:
+    cast(0+k=k) [
+      rewAux((subst sole-witness).qpow k) [
+        cast(k+1=1+k) A
+      ]
+    ].
+  It is defined for every actual A and t; no existence, truth, closedness,
+  extraction, or consistency predicate replaces its body.
+- instantiate_outerBody_eq_closure proves literal formula equality between
+  the actual outerBody instantiated by t and existential closure of that
+  exact smaller matrix. This is the next source index required by the
+  finite witness-list recursion.
+- liftedWitnessMatrix_eq_rewriting consumes CAST-REW and both applications
+  of the actual transitive rewriting law. It exposes exactly the composite
+  map in QMAP, with source k+1 -> 1+k -> 0+k -> k, in that order.
+
+Remaining substantive leaf: identify that explicit composite with bound
+substitution fixing all indices below k and mapping last index k to the
+lifted actual witness. Then use Ground to recover the closed witness,
+commute embedding/substitution, and derive exact original-matrix tuple
+provenance. None of those unproved steps is an input premise in this module.
+
+Validation status: ready for first AWS compile plus six exact type/axiom
+probes, not yet kernel checked. No local Lean invocation; no frozen Meaning,
+target, external source or previously accepted module was edited.

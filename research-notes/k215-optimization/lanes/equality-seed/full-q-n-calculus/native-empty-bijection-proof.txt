@@ -1,0 +1,127 @@
+The empty graph is a bijection between empty classes
+Recorded UTC: 2026-11-13T09:26:30.785364+00:00
+Status: fully expanded finite native implication, self-replayed; independent
+review pending. This proves no U-membership, existence of a U-typed graph,
+final arithmetic EqD/Z2, or kernel theorem.
+
+Pinned source and role
+----------------------
+Arithmetic-unit-laws.txt section1, SHA256
+bf2ded12cf89f6291e01844f4eb1d566492fb949108e989f2801c23e4feca371,
+uses the empty graph as a bijection between any two empty classes. This is
+part of the actual Z2 proof, and also part of the empty-domain constructions
+in delta-domain-nonempty. The definitions of Fun/Bij are from
+arithmetic-formulas.txt, SHA256
+3eb5c54edeb7bbf70601c9749cb4227bdd510388d40481be2f153fd16746f5bd.
+The range conjunct in Fun is retained explicitly.
+
+Exact local declaration
+-----------------------
+ emptyGraphIsBijectionBetweenEmptyClassesFixed:
+  NoApp_D(f3) -> EmptyClass_D(X11) -> EmptyClass_D(Y12)
+             -> Bij_D(f3,X11,Y12).
+This is an implication between actual fully expanded formulas. No property
+of a graph is supplied as a new native axiom. The three antecedents are
+literal object-language formulas, to be established for any eventual witness.
+
+Use the109 parent's underlying AS domain D, with d=1,w=2. The graph row f=3,
+class rows X=11,Y=12; quantifier labels u=6,v=7,j=13. Pair-code p=5,
+Pair singleton/doubleton witnesses8/9, member probe10, neighborhood probe100.
+The support coordinates do not occur in App or the local Bij formula.
+A possible later typing assignment is (f,4),(X,14),(Y,15), but no Well/U
+fact about those coordinates is inferred here.
+
+D(x)=Q_w(R(d,w)->R(x,w)).
+All_D x A=Q_x(D(x)->A); Ex_D x A=Ex_x(D(x) AND A).
+Iff(A,B)=AND(A->B,B->A); OR(A,B)=N(A)->B.
+Nb(a,b)=AND(Q_100 Iff(R(a,100),R(b,100)),
+            Q_100 Iff(R(100,a),R(100,b))).
+Sing(a,z)=All_D k Iff(R(z,k),Nb(k,a)).
+Dbl(a,b,z)=All_D k Iff(R(z,k),OR(Nb(k,a),Nb(k,b))).
+Pair(a,b,p)=Ex_D ps Ex_D pt
+ AND(Sing(a,ps),AND(Dbl(a,b,pt),Dbl(ps,pt,p))).
+App(row,a,b)=Ex_D p AND(R(row,p),Pair(a,b,p)).
+These are code expansions, not uninterpreted added symbols. R is container-
+first. Every AND uses N(I(A,N(B))); N(A)=I(A,NUM1).
+
+Put Fuv=App(f,u,v), F uj=App(f,u,j), F jv=App(f,j,v),
+Xu=App(X,u,u), Yv=App(Y,v,v). The exact expanded clauses are:
+ NoApp_D(f)=All_D u All_D v N(Fuv).
+ EmptyClass_D(X)=All_D u N(Xu).
+ EmptyClass_D(Y)=All_D v N(Yv).
+ Range=All_D u All_D v [Fuv -> AND(Xu,Yv)].
+ Unique=All_D j [F uj -> Nb(j,v)].
+ TotalUnique=All_D u [Xu -> Ex_D v AND(Fuv,Unique)].
+ Injective=All_D u All_D v [Fuv -> All_D j(F jv -> Nb(j,u))].
+ Onto=All_D v [Yv -> Ex_D u Fuv].
+ Fun=AND(Range,TotalUnique).
+ Bij=AND(Fun,AND(Injective,Onto)).
+Thus a function has the full range restriction and one output modulo the
+underlying AS-object equality Nb. Injectivity says common outputs force
+equal inputs; onto says every Y point has an f-preimage. These are precisely
+the standard clauses described by the pinned source. The definition does
+not replace point equality by cardinal EqD.
+
+The Pair/App(f,u,v)/NoApp(f) nodes are the exact accepted109 definitions.
+All displayed binders are distinct from the row parameters. Pair's local
+binders are distinct from u,v,j, so the repeated diagonal arguments Xu/Yv
+are intentional repetitions, with no capture. The output free-label set
+is exactly {1,3,11,12}.
+
+Finite native construction
+--------------------------
+For any formulas A,B, the actual H1-based explosion recipe gives the closed
+proof N(A)->(A->B). No assumption of ex-falso is added to the rule language.
+Apply it four times, with A respectively Fuv,Xu,Fuv,Yv and B respectively
+AND(Xu,Yv), Ex_D v AND(Fuv,Unique), All_D j(F jv->Nb(j,u)), Ex_D u Fuv.
+
+Given a closed proof A->B, use finite propositional deduction to obtain
+(D(x)->A)->(D(x)->B), apply GEN_x to that CLOSED theorem, then H6 and finite
+deduction to produce All_D x A -> All_D x B. This has no freshness side
+condition because the entire implication is under the quantifier before
+its two quantified endpoints are compared.
+
+Use this lift twice for Range, once for TotalUnique, twice for Injective,
+and once for Onto. The resulting four closed theorems are:
+ NoApp(f)->Range; EmptyClass(X)->TotalUnique;
+ NoApp(f)->Injective; EmptyClass(Y)->Onto.
+Conjunction introduction assembles exactly AND(Fun,AND(Injective,Onto))
+under the three displayed premises. Finite deduction removes every temporary
+hypothesis. All six GEN rows are on closed theorems. There is no quantifier
+specialization, raw-E substitution, new code alias, or use of a future graph
+fact in this construction.
+
+Checks and files
+----------------
+Parent native-empty-supported-row-certificate.json, SHA256
+abbc0db5586b933b23d1b152f59800dec8d35baa8a1c7ba9749fcd3c16c0af1b.
+New native-empty-bijection-certificate.json, SHA256
+1e6569cbc2f0de5d053c8e38c482e37e9f1c42b85e7f86184ec407bf14c048cc.
+Generator build-native-empty-bijection.py, SHA256
+e3d851de9e5329e43ddd69e4870a353a03f1005ba1a3a979feea7b7914c53101.
+Receipt native-empty-bijection-check.json.
+
+The570431-byte certificate has110 templates with literal109 parent prefix.
+The added root has562 rows:263 CALL,283 MP,6 H6,4 H1,6 closed GEN.
+It has no template parameters, guards, or disequalities. Whole-library
+symbolic replay passes. Its mathematical tree has5361853 nodes, depth77;
+the maximum in THIS branch remains the parent's97756142. No tree or numeric
+formula was expanded. These measurements say nothing about a later merge
+with the much larger supported-subset library.
+
+Eight invalid variants with valid acyclic term pools are rejected: removal
+of any one antecedent, altered outer or inner GEN binder, an open HYP,
+a circular MP, or a mismatching endpoint. Exact Pair/App/NoApp identity and
+the output free-label set are checked. This is the author's self-check;
+independent review must establish source definition agreement and replay.
+
+What remains at consumption
+---------------------------
+A final EqD claim still requires a relation witness in the permitted U
+domain and the actual class/domain context. The earlier empty109 theorem
+only supplies a supported empty row. Its P and U membership must be proved,
+not inferred from this local implication. Similarly, Cl(X),Cl(Y), cardinal-D
+and final delta_Q premises remain in the arithmetic proof. The local Bij
+implication is stronger than needed because its clauses follow from the
+three emptiness premises alone; this does not remove those separate typing
+obligations from the existence proof. No final Z2 completion is claimed.

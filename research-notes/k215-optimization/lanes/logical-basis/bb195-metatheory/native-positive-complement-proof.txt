@@ -1,0 +1,67 @@
+Native R-only complement witness with the exact Q218 computed binders
+Recorded UTC: 2026-11-13T08:53:28.8379872Z
+Status: compact native replay passed; independent review pending.
+
+Endpoint and numerical syntax
+
+For a natural numeric label x!=0, let z=E(x,x), u=R(x,x),
+ p=R(x,u), r=R(z,u), e=E(u,x), q=(p->e).
+Here E(x,x) and R(x,x) used as z,u are numeric object-variable labels;
+the only predicate atoms in the final body are R. In the actual codec,
+u=8*x*x+4*x+1 and z=u+2, hence x<u<z for every positive x.
+The root nativePositiveComplementExists(x) is exactly
+ Ex_z Q_u AND((N(p)->r),(r->N(p))).
+It is a genuine R-only complement of row x, with the native computed binders.
+No claim of arbitrary renamed binders or a full adjunction theorem is made.
+
+Raw CADJ and matrix conversion
+
+oldGateFromQ218(x,x,0) is a closed native proof under x!=0. It has the form
+ N(EqVac -> MemVac -> N(CADJ(x,x))).
+Two negated-implication-right projections and double-negation elimination
+supply the exact raw CADJ(x,x), without any use of the vacuity conjuncts:
+ Ex_z Q_u M, where M=AND((q->r),(r->q)).
+The two projections and DNE are existing native implicational derivations.
+
+Under M obtain q->r and r->q using the same conjunction projections.
+Under r and p, get e by r->q. H4(u,x,x) gives e->p->R(x,x).
+IRR(x) then yields F. Discharge r,p to obtain r->N(p).
+Under N(p), explode a hypothetical p to e, obtaining q. Apply q->r.
+Discharge N(p) to obtain N(p)->r.
+Introduce their exact encoded conjunction and discharge M. The resulting
+CLOSED proof is M->AND((N(p)->r),(r->N(p))). It is exported separately as
+nativeComplementMatrixTransport(x).
+
+Apply closed GEN_u and distribution to this matrix implication, obtaining
+Q_u M -> Q_u C. Contraposition, closed GEN_z/distribution, and another
+contraposition give Ex_z Q_u M -> Ex_z Q_u C. Apply the actual raw CADJ
+proof. Every GEN input is closed. No primitive-E quantifier is specialized;
+E is removed propositionally before any prospective R-only specialization.
+
+Artifacts and replay
+
+Parent: native-as-domain-irreflexivity-certificate.json
+ SHA256 cde5a8d709a520ddc1ee6794328197f55c19a9a2155a2187766db241edafcbaf
+ Its99 templates are preserved byte-for-byte in the new prefix.
+ It has passed the independent R00/IRR review510fe51e....
+
+native-positive-complement-certificate.json
+ SHA256 a6b45372c1d9a252d12f10410f3f2e5d47687852af5c5f0f18d0e4ece0984cb5
+ 460,446 bytes,101 templates.
+build-native-positive-complement.py
+ SHA256 b6147eeb997e06dca12996166a3f667d9b85f940ca324ed9563f0ee891c79b30
+native-positive-complement-check.json contains the full bounded receipt.
+The unchanged versioned R00 native reader replays all101 templates.
+
+The two new roots have366 and477 compact rows, with mathematical primitive
+tree sizes5,642,214 and7,605,100, respectively; depths80 and95. These are
+symbolic dependency counts, not expanded files. No proof tree was emitted.
+Four negative controls reject removal of x!=0, wrong H4 argument order,
+wrong inner GEN label and wrong existential binder.
+
+This artifact extends the99-template IRR branch independently of the105
+AS-empty branch. Their term indices must not be concatenated without the
+usual structural term reindexing. It uses the same R00 zero-row erasure
+through its IRR call; the actual numeric emitter still needs that erasure
+case integrated. Independent review is required before counting these new
+roots as accepted, and the interpreted adjunction axiom remains unproved.

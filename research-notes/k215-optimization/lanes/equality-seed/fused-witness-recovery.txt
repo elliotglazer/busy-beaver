@@ -1,0 +1,69 @@
+Fused witness replacing rho1 and rho3
+2026-11-13, draft for independent proof review
+
+Exact new emitted row
+  W(y,a,d) = N(Q_y(E(y,a) -> N(M(d,a)->M(d,y)))).
+This is the compact raw formula, not a syntactic abbreviation containing unexpanded double negations. By propositional DNE lifted through Q with retained rho2 and closed GEN, it is equivalent to
+  Ex_y(E(y,a) AND (M(d,a)->M(d,y))).
+In PA container-first notation, the two membership atoms are R(a,d),R(y,d).
+
+Replace old rho1 and rho3 by this one unrestricted three-parameter family. Retain rho2,rho4,rho5,rho6, the classical implication basis, Delta/V and the full safe K bundle. No other change is proposed.
+
+Two useful consequences
+Projection from the displayed existential gives old rho1=Ex_y E(y,a), with no freshness condition. Thus every already checked rho3-free proof depending on rho1 remains available after replacing its leaves by this projection.
+If y!=a,d, then M(d,a) has structural vacuity at y. The new witness and normal modal distribution therefore give
+  M(d,a) -> Ex_y(E(y,a) AND M(d,y)).                   (SyncE)
+This uses the conditional INSIDE the same witness, so no independent existential witnesses are combined. Specifically, under the y-vacuous premise M(d,a), pointwise E(y,a) AND (M(d,a)->M(d,y)) implies E(y,a) AND M(d,y); generalize that closed implication with the premise retained through its explicit vacuity, then use existential monotonicity/distribution.
+
+The already proved modal interfaces remain available
+Same-label T_i(A): Q_i A -> A is the checked request/DIAMOND theorem from K, rho1,rho2,rho4,rho6 and atomic vacuity. It does not use rho3. This is not ordinary variable-substitution. Every use below keeps the quantifier's own free label unchanged.
+The generic reverse-first theorem
+  E(a,b) -> (M(b,d)->M(a,d)), a!=b and d!=b,
+has a7268-node reachable proof with no rho3 leaves in combined-certificate.json. It may use the recovered rho1 above; no unproved old witness assumption is retained.
+
+Generic recovery of rho3, assuming d!=b
+Target E(a,b)->(M(d,a)->M(d,b)). Choose a fresh label h greater than a,b,d. Set
+  P = E(b,h) AND M(d,b),
+  c = native code of N(P).
+The exact positive-core conversion from the safe K bundle keeps private binder c fixed and uses effective positive matrix P. Because c exceeds all labels occurring in P, and h exceeds a,b,d, c is distinct from h,a,b,d. Use K input h and output b. The guards c!=h,b hold. No substitution of b by another label will be used.
+
+Fix E(h,a), E(a,b), and M(d,h) temporarily. From SyncE with y=b,target=h,member=d obtain Ex_b P. Its two freshness conditions are b!=h,d, both satisfied.
+
+Inside a K seed witness c, write Req and Clos for the original positive request and closure with matrix P. The following steps are closed implications with the displayed temporary assumptions discharged; all generalizations are applied only to closed theorems.
+
+1. The pointwise conjunction P AND M(b,c) implies M(h,c): P gives E(b,h), and retained rho5 moves the first membership coordinate from b to h. M(h,c) is b-vacuous because b!=h,c. Therefore
+     RawEx_b(P,M(b,c)) -> M(h,c).
+   Here RawEx_i(X,Y)=N(Q_i(X->N(Y))). This existential elimination is the already checked fresh-target modal rule, not arbitrary first-order substitution.
+
+2. Lift step1 and compose under the request
+     Req = Q_b(P -> RawEx_b(P,M(b,c))).
+   This yields Req -> Q_b(P->M(h,c)). Combine with Ex_b P and the b-vacuity of M(h,c) to obtain M(h,c).
+
+3. E(h,a) and E(a,b), each via rho5, yield M(a,c) and then M(b,c).
+
+4. The closure is
+     Q_b(M(b,c) -> RawEx_h(P, Q_h(Subset(h,b)->Req))).
+   Its inner conjunction implies M(d,b), by projection from P. The target M(d,b) is h-vacuous because h!=d,b. Thus fresh-target existential elimination, lifted under Q_b, gives
+     Clos -> Q_b(M(b,c)->M(d,b)).
+   Apply the already derived SAME-LABEL T_b to this implication. With M(b,c) from step3, obtain M(d,b).
+
+5. Eliminate the private seed binder c into the conclusion
+     E(h,a)->(E(a,b)->(M(d,h)->M(d,b))).
+   This conclusion is c-vacuous because c differs from all h,a,b,d. Hence this implication is a closed theorem.
+
+Finally assume E(a,b) and M(d,a). Outer SyncE, with y=h,target=a,member=d, yields Ex_h(E(h,a) AND M(d,h)). Step5 turns that conjunction into E(a,b)->M(d,b), a formula h-vacuous by the fresh choice of h. Eliminate h and apply E(a,b). Discharge both assumptions. This proves rho3 whenever d!=b, including the case d=a.
+
+Remaining collisions
+If a=b, rho3 is propositional identity and needs no construction.
+If a!=b and d=b, assume E(a,b) and M(b,a). The rho3-free reverse-first theorem at fixed column a gives M(a,a); its side conditions a!=b and a!=b hold. The generic result just proved at member d=a gives M(a,b). Retained rho5 moves first coordinate a to b, yielding M(b,b). Discharge the two assumptions. Thus all rho3 instances are recovered.
+
+Old-to-new direction
+The old complete K214 calculus has the already checked reverse-second membership theorem
+  E(y,a)->(M(d,a)->M(d,y))
+for every coincidence pattern. Combine it pointwise with E(y,a), then apply existential monotonicity to old rho1=Ex_y E(y,a). This gives the expanded existential form of W. Lift the propositional double-negation equivalence through Q_y and negate to obtain the EXACT compact emitted row above. No primitive E symmetry is assumed.
+
+Semantic upper validity, all parameter collisions
+Under actual equality, choosing the witness y=a makes E(y,a) true and the conditional M(d,a)->M(d,y) an identity. If y shares the source label d, the binder simultaneously replaces both occurrences of that label; the same witness still makes the conditional an identity. Thus unrestricted W is valid in the original intended irreflexive membership/equality models, with no guard on y,a,d.
+
+Status
+The mathematical recipe explicitly handles all freshness and collision cases and has been sent for independent review. A small core certificate, if emitted, will state any reused modal/seed/reverse interfaces separately; no large old proof is being replayed or assumed as a new source axiom. Source pricing is separate and cannot establish this argument.

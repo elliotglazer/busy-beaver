@@ -1,0 +1,172 @@
+EFA303 exact contamination and proof erasure
+
+Conventional source theorem, 2026-11-13. No new Lean module or endpoint.
+This argument is constructive; it uses no consistency hypothesis, excluded
+middle, model existence, completeness or deduction theorem.
+
+1. Exact fixed definitions
+
+p is Cantor pairing. E(a,b)=4p(a,b)+3 and I(a,b)=4p(a,b), exactly the frozen
+EFA303.Calculus.eqCode and imp. The term operations are separate uses of
+numbers; in particular the same integer can occur as a term or a formula.
+C(a,b)=4p(a,b), P(a,b)=4p(a,b)+3 and SUM(a,b)=4p(a,b)+2.
+The nineteen axioms are exactly EFA303.Calculus.axioms(a,b,c), in its frozen
+list order. All three raw parameters range over every natural number.
+
+Define Bare(f) to mean that f has a finite derivation from ONLY these same
+nineteen axiom schemes and the same numerical MP rule
+  Bare(a), Bare(I(a,b)) -> Bare(b).
+Bare contains neither an initial0 rule, a dummy2 rule, nor the bridge rule.
+No additional reflexivity, equality, substitution or logical axiom is added.
+
+Full(f) means the EXISTING frozen Calculus.Derivation f. It has Bare's axiom
+and MP constructors plus
+  zero: Full(0), dummy: Full(2), bridge: Full(B),
+where
+  G=E(0,C(1,0))=59, B=I(G,1)=7324.
+Indeed C(1,0)=4, p(0,4)=14 and p(59,1)=1831.
+
+The theorem is
+  Nonempty(Full(1)) iff Nonempty(Bare(59)).                        (T)
+More generally, for every pair of raw natural numbers a,b,
+  Nonempty(Full(E(a,b))) iff Nonempty(Bare(E(a,b))).                (E)
+The forward directions extract actual finite derivations; they do not just
+compare truth values or assert existence through completeness.
+
+2. A precisely defined formula class
+
+A retained Horn spine is the finite syntax
+  H ::= eq(a,b) | arrow(eq(a,b),H), a,b arbitrary natural numbers.
+Encode eq with E and arrow with I. Thus a spine is a list of equality
+antecedents followed by one equality conclusion. A length0 spine is allowed.
+
+Every encoded spine is positive. An equality is3 modulo4; an arrow is0
+modulo4. The arrow's two children are positive, so it never encodes0.
+Uniqueness follows by residue comparison and Cantor injectivity, then induction
+on the tail. In particular no spine encodes0,1 or2.
+
+Every retained axiom is such a spine for all raw parameter values. In original
+schema numbering, the unchanged retained rows0,1,2,3,4,6,7,8,9,10,11,12,13,14
+are length0; row15 has two equality premises; rows16 and17 have one each;
+row18 has two; row19 has three. The frozen list order is
+  10,0,1,2,3,4,6,7,8,9,11,12,13,14,15,16,17,18,19.
+For row19, with J=25, B_J=P(0,J), T=P(C(1,5),9), D(f)=P(5,P(f,9)),
+the premises and conclusion are exactly
+  E(C(a,B_J),C(b,B_J)),
+  E(C(a,T),C(c,D(a))),
+  E(C(c,D(b)),C(b,T)),
+  E(a,b).
+Only their being equality atoms is used here; their arithmetic truth is not.
+
+The bridge B does not encode a retained spine. If it did, its0 residue would
+make it an arrow. Cantor injectivity would then force its tail to encode1,
+which no retained spine does. Thus the following five alternatives are
+pairwise disjoint as numerical formula classes:
+  0; 2; a retained Horn spine; the exact bridge B; 1.
+This disjointness concerns formula coding only. It makes no assumption about
+extra term atoms or coincidences among evaluated term operands.
+
+3. MP inversion, including every special case
+
+Consider a legitimate numerical MP instance with minor a, major I(a,b), and
+result b. Classify the major by the five alternatives above.
+
+Major0. I(a,b)=0 implies p(a,b)=0, hence a=b=0. The result is0. This is the
+only implication self-alias; its minor is0, so it cannot consume dummy2,
+bridge B, target1 or an equality atom.
+
+Major2 or major1. Impossible, since I(a,b) is divisible by4. A major which is
+a length0 equality spine is also impossible, since it is3 modulo4.
+
+Major a positive retained spine. It must be an arrow, so write its unique
+form I(E(u,v),Htail). Cantor injectivity forces a=E(u,v) and b=Htail.
+The minor is therefore an equality spine, and the result is a retained spine.
+In particular the minor cannot be0,2,1, or B. This remains true even when raw
+term operands u,v are themselves numerically0,1,2,25,59 or7324.
+
+Major the exact bridge B. Cantor injectivity forces a=G=59 and b=1. Its minor
+is the equality spine E(0,4). No other antecedent can fire the bridge, and a
+bridge firing can produce only1.
+
+These cases exhaust all possible major formulas once the induction invariant
+below has been established. Numbers outside the five classes cannot occur as
+Full derivation conclusions: that statement is a consequence of the invariant,
+not an assumption restricting the supplied derivation.
+
+4. Induction on the actual finite Full derivation
+
+Associate the following certificate with each supplied Full(f) proof:
+  if f=0, mark zero;
+  if f=2, mark dummy;
+  if f encodes a retained Horn spine, give an actual Bare(f) proof;
+  if f=B, mark the exact bridge;
+  if f=1, give an actual Bare(G) proof.
+No other outcome is admitted. This is a dependent, witness-producing
+classification; its Horn alternative includes both the shape and the proof.
+
+For zero, dummy and bridge constructors use their corresponding marks.
+For an axiom constructor, the shape check in Section2 applies, and the same
+axiom instance is already a Bare proof with the SAME raw parameters.
+
+For MP, apply Section3 to the major's classification. A zero major yields the
+zero mark. A Horn-arrow major has a Bare proof of that major by induction.
+Its forced equality minor has a Bare proof of the minor by induction.
+Their ordinary Bare MP gives a Bare proof of the tail, yielding the Horn
+alternative for the result. A bridge major has forced minor G; induction
+supplies its Bare(G) proof. Retain that proof as the witness attached to result1.
+The other major cases are contradictory residue cases.
+
+This completes finite derivation induction. Every term/code comparison used
+for classification is decidable arithmetic on finite syntax. No truth oracle,
+classical principle or consistency assumption is needed.
+
+At f=1 only the target alternative can apply, giving Bare(59). This is the
+forward implication of (T). At f=E(a,b), only the retained-spine alternative
+can apply, giving Bare(E(a,b)); this proves the forward implication of (E).
+
+Conversely include every Bare axiom/MP recursively as the corresponding Full
+axiom/MP. A Bare(59) proof then gives Full(59); append the existing Full bridge
+and one MP to get Full(1). This proves (T). The same inclusion proves the
+reverse direction of (E).
+
+5. Literal line erasure and proof-size bounds
+
+For a topologically ordered finite Full proof, retain exactly its lines whose
+formulas encode retained Horn spines. Delete lines labelled0,2,B or1. Every
+retained axiom line is still a Bare axiom. Every retained MP result had a Horn
+major and an equality minor by Section3, so both cited predecessor lines are
+also retained. Reindexing the retained references therefore produces a valid
+Bare derivation with all its original retained conclusions.
+
+For a Full proof ending in1, its final creation is a bridge MP. Retain the Bare
+proof of its earlier G minor, including only its dependencies if desired.
+The extraction never adds an axiom or MP line: its length is at most the
+number of retained Horn lines in the original proof, hence at most the input
+length. A shared proof DAG can be pruned without duplication.
+For the reverse construction, a Bare proof of G gains only a bridge line and
+one MP line. These bounds count proof lines, not expanded Cantor numerals.
+
+This gives an effective proof transformation for the exact frozen calculus,
+not just a satisfiability argument. Target1 is a terminal marker: it cannot
+become the minor of any reachable positive implication, and cannot be a major.
+Dummy2 is equally inert. Zero may participate in repeated zero-to-zero MP
+loops, all of which the erasure deletes.
+
+6. Malformed formulas and limitations
+
+For example I(1,0), I(2,1), I(B,G), unused1-mod4 atoms, and all2-mod4 atoms
+other than2 are not extra accepted formulas. None can be introduced by an
+axiom, an added constructor, or any MP case above. Syntactically, arbitrary
+natural b may occur in the MP constructor, but its numerical major equation
+and the induction invariant force the cases already listed.
+
+Equality E(0,0)=3 is not formula0 or dummy2. The term collision C(0,0)=0 never
+changes E's3-mod4 outer tag and therefore does not affect this argument.
+Likewise formula code25 is not the term identity J25 for purposes of decoding
+formula shape. No term-normalization or representative-equality theorem is
+needed for this erasure result.
+
+The lemma removes the exact extra formulas in Calculus.Derivation. It does not
+prove that the runtime emits exactly that calculus, that the search is fair,
+or that Bare(G) is equivalent to a full EFA refutation. Those remain separate
+source/runtime and theory-comparison obligations. Frozen definitions stay fixed.

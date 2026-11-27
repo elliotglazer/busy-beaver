@@ -1,0 +1,74 @@
+Independent review: exact EFA1 Hilbert model existence
+
+Verdict: PASS for corrected conventional source
+78b48902c27158584b71de6df71e1fe098910ecaf7df94a4663377763d586104.
+The theorem compares absence of a finite EFA1.Derivation falsum with existence
+of a nonempty classical structure satisfying the exact frozen arithmetic and
+bounded-induction formulas under every assignment. Equality is identity.
+This is a source proof review; no Lean endpoint or kernel audit is supplied.
+
+I read the full corrected argument and the actual Meaning.lean EFA1 block.
+EFA1 is top-level, following end EFA303. Its six term and five formula
+constructors, partial named substitution, Bounded grammar, nine arithmetic
+axioms and every Derivation constructor match the proof. The corrected target
+uses this actual namespace. No source theory has been silently strengthened.
+
+The substitution proof accounts for shadowing, the no-free-variable early
+exit and the failed-capture branch. Its unused-variable support lemma is
+separate; no impossible substitution is used as an instantiate or Leibniz
+premise. Fresh-roundtrip changes free occurrences only, so it remains valid
+under repeated binders. Ground instances preserve logical complexity, which
+is the measure needed by the later quantified truth lemma.
+
+The auxiliary assumption calculus restricts GEN by all open assumptions.
+The deduction induction consumes exportImp exactly in its GEN case. The
+K/S/DNE derivations of explosion and case analysis suffice for the finite
+truth-table argument. ALL-DIST and paid ALPHA satisfy the GEN restrictions.
+Closing a frozen axiom and reopening its universal prefix by self-instantiation
+gives exact finite proof maps in both directions. Bounded induction witnesses
+and its two successful substitution equations are retained in these maps.
+
+Constant elimination is now sufficiently precise. Its finite support includes
+rule parameters even if absent from displayed syntax, particularly instantiate
+and Leibniz indices. Choosing new variables outside this support preserves the
+early-exit tests, capture tests and rule side conditions. Replacement commutes
+with subst? by the displayed Option.map equation. This proves conservative
+extension by fresh constants without assuming a model.
+
+For the negative-universal witness, inconsistency after adding
+not(all x A) -> not(A(c)) yields both not(all x A) and A(c). Replacing that
+same fresh c by a fresh variable y in its finite proof, then generalizing and
+using paid ALPHA, contradicts the first conclusion. Other existing constants
+are unaffected. T0 and the finite assumption list are closed and c-free, so
+this replacement and GEN step are legal.
+
+The enumeration uses finite dovetailed blocks bounding both string length
+and token values. Every closed formula is eventually considered, including
+ones mentioning future witness constants. At each stage classical consistency
+selects one of B/not B, and a fresh counterexample axiom is added for each
+universal. Any finite refutation of the union belongs to one consistent stage.
+Thus its consequence closure is both complete and consistent. No omega-rule
+or inference from all ground instances to a universal is used.
+
+Leibniz proves symmetry, transitivity and operation/predicate congruence for
+ground terms. The quotient by provable ground equality therefore interprets
+eq as actual identity, and lt is independent of representatives. In the
+universal truth lemma, the positive direction uses actual ground instances;
+the negative direction uses the particular fresh constant from the witness
+construction. Every quotient element has a ground representative. These
+facts prove both directions of the truth lemma, not merely model soundness.
+
+Forgetting the extra constants gives a model of the original closed axioms,
+hence of each exact frozen axiom under every assignment. Conversely, induction
+on frozen Derivation proves all-valuation soundness, including unrestricted
+generalize, partial instantiate and both Leibniz instances. This completes the
+claimed conventional equivalence with no unproved completeness premise.
+
+The three requested corrections were substantive precision fixes: top-level
+namespace, full rule-label freshness, and a genuine countable enumeration.
+The v1 files are retained. Foundation completeness declarations are discovery
+evidence only, not dependencies of this direct construction.
+
+Remaining: implementing these arguments in Lean, the exact Horn/EFA model
+compositions, source search and literal runtime. This review does not imply a
+uniform internal PA proof transformer or a numerical proof-size bound.

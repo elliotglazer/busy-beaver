@@ -1,0 +1,155 @@
+Q218 shared source and bounded coverage assembly plan
+Recorded UTC: 2026-11-13T09:21:00Z
+Status: exact source module authored; global runtime coverage remains open.
+
+1. What is already shared
+
+The accepted source has 4,702 leaf occurrences but only 176 distinct internal
+subtrees and 23 distinct leaf opcodes: 199 DAG nodes in the source cost metric.
+Its operation counts are CI1886, CD1407, CC1313, CB95, CH1, hence 6,109 runtime
+branches when both outcomes of CD are counted. Maximum path length is 37.
+
+Q218.Program represents each internal subtree once. M6.TreeSite.nthSite
+finds an ordinal without building the entire flat list. M6.FastResolve
+uses verified tree lookup to resolve destinations; its resolveTree_eq
+and nthSite_eq connect these operations to the complete source-array API.
+The Program module proves this connection uniformly, then connects the
+accepted SourceSite28 proof to the actual complete-array step and paths.
+
+A strict generator reconstructs the full binary tree from the pinned sites,
+hash-conses subtrees, emits the 176 definitions, independently parses the
+emitted definitions, and verifies that their flattening gives all 4,702
+original [path,opcode,arg] triples in order. No source or table is changed.
+This is exact source binding plus Lean API integration, not global coverage.
+
+2. Do not confuse source-DAG sharing with runtime-proof sharing
+
+An identical subtree may occur under different absolute path prefixes.
+The runtime input tape contains that prefix, and break/continue destinations
+can depend on its enclosing context. Therefore a theorem for one occurrence
+is not a theorem for every occurrence just because its opcode/subtree matches.
+No existing M6 API found in this inspection erases that dependency.
+
+The safe first assembly retains every distinct source occurrence and both
+CD branches. It shares the program representation, fast resolver, register
+semantics and all-input executor soundness once. This avoids thousands of
+separate hand-written simulation wrappers while preserving the obligations.
+A future reduction to one runtime certificate per DAG node would require an
+explicit contextual prefix/continuation theorem. It is not an available
+shortcut and should not block the bounded complete-check route.
+
+3. Reuse existing proof interfaces, not an additional framework
+
+The immediate common layer can use:
+ * M6.Source.instructionOutcome_sound for exact branch-specific register
+   effects, including the full spare tail.
+ * Q218.RuntimeContracts.sound and root_frame_effect for all natural gaps
+   and all valid full files.
+ * M6.Source.PathTrie.nthSite and M6.FastResolve.resolveTree for exact code
+   and path lookup in the shared Program.
+ * The small Coverage/checked_at/block_sound pattern in PA196.CheckCoverage,
+   ported with Q218's actual table, source count and 38-cell frame.
+ * The existing positive-invariant/compiler structure after full coverage
+   is supplied, rather than introducing an unchecked simulation axiom.
+
+The common statement must include the actual resolved instruction and its
+branch, target ordinal, target frame offset and physical effect. CD zero
+and nonzero conditions remain explicit. Source root exit/restart and
+explicit halt remain distinct. The one halt leaf additionally needs the
+Q218 terminal-row-based halt wrapper; RuntimeContracts currently proves
+positive reachability only, not that wrapper.
+
+4. Bounded checking and compilation strategy
+
+First compile Program and its audit alone against the accepted table,
+RuntimeContracts and SourceSite28 caches. No repeated dependency compilation.
+Then author ONE common instruction/coverage module and one small sample
+batch containing CI, both CD branches, and jump. Include the halt wrapper
+only after its exact finite check is available. Stop on the first failure.
+
+Use closed literal paths/instructions for the expensive executor checks,
+with small separately proved equalities connecting them to Program.path
+and codeAt. Do not force every executor reduction through a repeated full
+array search. Package several closed lemmas into each source file, then
+combine their proof constants using the common coverage lemma. A source
+file need not correspond to one leaf, and a single giant List.all reduction
+is not required to combine already accepted proofs.
+
+Start with four to eight branches in one sample module, with default Lean
+limits. Measure compile wall time and memory. If it stays below roughly
+20 seconds per module, retain or modestly enlarge that batch size. Keep
+only one unverified batch ahead of feedback; dispatch independent accepted-
+API batches to bounded AWS workers afterward. Do not copy PA196.Coverage's
+maxHeartbeats16000000 or maxRecDepth20000 overrides. Do not create hundreds
+of unchecked modules first. A bounded batch failure should identify a
+specific source site, not require replay of all 6,109 branches.
+
+Each successful closed checker theorem is consumed by all-input soundness,
+not interpreted as sampling register values. Final finite coverage is
+assembled from every accepted branch result and exact source resolution.
+A balanced finite index partition avoids a linear chain of 4,702 tactic
+branches. The final coverage proof must expose any uncovered index.
+
+5. Important existing-receipt limitation
+
+The historical 6,109-case Python runtime receipt for accepted Q218 records
+frame_gap_constant=64, max_symbolic_steps506, max_extra1. Its counts and
+observed resource use are useful for planning, but it is NOT coverage at
+our current exact Lean root frame38. A natural-gap quantifier at64 covers
+only frame38 gaps at least26 unless an additional theorem is proved.
+
+SourceSite28 was checked afresh at38:236 symbolic steps, no gap increase,
+physical register1 increment and spare1 append. It passed AWS batch19.
+Every new branch checker must likewise use the exact38 frame. No downward
+padding inference or unchanged old receipt is used as a substitute.
+
+6. First small integration module and pins
+
+Own lean/Q218/Program.lean
+ SHA256 2d70bf51a70007b169657843711e5ce0af5f33b00f890b987929650e788236c0
+Own lean/Q218/ProgramAudit.lean
+ SHA256 a2aa3ec338af2276f40681cb1d59bebb211804c9d0be7eae0d7f2bc26014d336
+Own lean/emit_q218_program.py
+ SHA256 bbda35d3aad75e0c025e5b5d264d51e09f8698480e164600e2dc3ec87904c1bd
+Own lean/Q218/Program.handoff.json
+ SHA256 a28991c323279a2c055806700af4552689cc52fd7e740ce44caa1e213d260bb1
+
+Existing reviewed source APIs:
+ M6/TreeSite.lean 5fc08252a2f63bf194b7fc7b2ee16be26a8b424c401f1649971feafd9bb26842
+ M6/FastResolve.lean 74df969b7689115942fcfd8befa41e1f8544cacbd16c56c3103377c8db411ae5
+ M6/Source/PathTrie.lean 962d2f9ea9917df0587dbc36cc0a0148599e579d49f7a50e9b41a3709566f869
+ PA196/CheckCoverage.lean a43404f17c512eb2bd2ee388ab0a46b97d2c43e6a4fd8d17f4fe75538abc1fe1
+ PA196/CompilerCorrectness.lean 11761f82f85c6b4111779387a4aa8692265f05ba5b702ceb79835a83bf053bfc
+ PA196/PrimitiveSimulation.lean 25a3779edde4514782faa28fc06475dcb1b36d81a50e55f2b1e25e4200880b92
+
+The latter PA196 modules are reference proof patterns, not proofs about Q218.
+No source-to-word arithmetic theorem, weak-base internalization, startup,
+dense-table conjugacy or full Q consistency comparison is closed by this plan.
+
+7. Pre-compilation path-carrier correction (2026-11-13T09:22Z)
+
+Root review correctly rejected the preliminary Nat-to-Path helper's
+getD[] fallback. It was removed before compilation. The current exported
+path takes Fin4702 and accesses the array with a bound proved from sites_count.
+The new path_lookup theorem identifies it with the successful Option-valued
+nthSite lookup. Invalid Nat ordinals remain explicit failures in the original
+nthSite/resolveAt APIs. The tree, instructions and site28 effect are unchanged.
+
+Current Program.lean SHA256
+ 1157bf1604ef8d07ce2ae3156a2afe7617b4af84e235444c79bcbe2a34b0a58b
+Current ProgramAudit.lean SHA256
+ 85aecbf9e2c3ad4b3397b856f7e0c9bfa259d2dc370b2c0c86e0d3bd0885eee4
+Current emit_q218_program.py SHA256
+ 8a130daa29cce89cfb9a2e366aaea6ae5b8fed78dc1e0c91aefbd631a1ad215a
+Current Program.handoff.json SHA256
+ a240abd625d65aa4a0179725e309df147740739f2b843221c861e44e4ee3601f
+
+Representative remote checker, not run locally:
+ lean/sample_q218_frame38_remote.py SHA256
+ e12d6cf24c16c3bccbb0e6502fa7ba6cd37e040f407e327a84fa438131810543
+It accepts --source, --table, --runtime-source, --output. Inputs must have
+exact pins SPIN/TPIN/RPIN embedded in the script. It extracts only the pure
+symbolic primitives from pinned runtime_footprint.py and imports no baseline.
+At most48 branches,600 symbolic steps each and15 seconds total; it covers
+every distinct opcode/register then deepest occurrences and fetch-boundary
+sites. A successful sample does not imply full coverage. Run only on AWS.

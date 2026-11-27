@@ -1,0 +1,90 @@
+All Boolean one-row/one-point update theories
+2026-11-13. Conventional classification plus a finite exhaustive cost check.
+
+Fix an ordinary first-order binary relation R, equality, and IRR. For each
+of the sixteen Boolean functions f(Y,Z), consider the single update axiom
+ forall x,y exists z forall u,
+ R(z,u) iff f(R(x,u),u=y).
+Write the two columns below for f(Y,false) and f(Y,true), respectively.
+F is the false constant in the implication-only encoding. A cost is the
+minimum number of binary implication nodes in any formula tree expressing
+X iff f(Y,Z), with leaves drawn from F,X,Y,Z. It is not a source DAG count
+or a state count.
+
+ f    off point   at point   min I    mathematical status
+ 0    false       false       1      one-element model
+ 1    notY        false       8      one-element model
+ 2    Y           false       6      one-element model
+ 3    true        false       4      one-element model
+ 4    false       notY        6      decidable successor model
+ 5    notY        notY        4      two-element model
+ 6    Y           notY       11      Q-interpreting toggle theory
+ 7    true        notY        7      inconsistent with IRR
+ 8    false       Y           8      one-element model
+ 9    notY        Y          12      one-element model
+10    Y           Y           5      one-element model
+11    true        Y           7      one-element model
+12    false       true        5      two-element model
+13    notY        true        7      Q-interpreting CADJ
+14    Y           true        8      Q-interpreting ADJ
+15    true        true        0      inconsistent with IRR
+
+Proof of the classifications needed for the cost conclusion
+----------------------------------------------------------
+Whenever f(false,true)=false, take a one-element domain and empty R. This
+handles rows0,1,2,3,8,9,10,11. In particular complement-minus-one-point,
+row1, has a one-element model and is NOT a Q theory by this route.
+
+For rows5 and12, take a two-element domain with R(x,u) iff x!=u. Its two
+rows are the two singletons. They are closed under complementation and
+include every singleton.
+
+For row4, use the natural numbers with R(z,u) iff z=u+1. If R(x,y) is
+false, choose z=y+1. If R(x,y) is true, choose z=0. This realizes exactly
+the demanded singleton or empty row. IRR holds. The complete theory of
+this structure is decidable because R is definable in Presburger arithmetic.
+Consequently the update theory cannot interpret Q. A decidable complete
+extension would otherwise yield a consistent decidable complete extension
+of Q by pulling back the fixed interpretation, contrary to essential
+undecidability. A primary source recording decidability of Presburger
+arithmetic is Fischer and Rabin, Super-exponential Complexity of Presburger
+Arithmetic, https://dspace.mit.edu/entities/publication/2f7b4975-459f-4dc7-9f70-2107d97bd8d1 .
+
+For row7, IRR at a proposed witness z forces z=y because the off-point
+value is true. Then IRR at y forces R(x,y). Since x,y were arbitrary this
+contradicts IRR. Row15 immediately demands a universal row and contradicts
+IRR.
+
+For row6, if R(x,y) already holds, x is an adjunction witness. Otherwise
+the toggle witness is an adjunction witness. Thus ordinary ADJ follows by
+classical cases. For row14, ADJ is the axiom itself. ADJ+IRR interprets AS
+via the domain of supersets of a fixed parameter, as proved separately.
+For row13, the two-instance CADJ-to-ADJ proof is in
+complement-adjunction-interpretation.txt. These are genuine full-first-order
+interpretations retaining quantified cuts.
+
+The three live Q-interpreting cases also have Q-relative models via the
+update-log construction from that note. For a default identity operation,
+retain the root color and append a fresh target update. For a default
+complement operation, flip the root color and append the target update.
+The update flag is chosen by finite Boolean cases to realize the desired
+point value. All existing rank and log-domain proofs apply unchanged.
+
+Cost certificate
+----------------
+boolean-point-update-classification.py computes minimal implication costs
+for all256 truth functions of X,Y,Z. It checks all65536 implications
+ d((NOT u) OR v) <= d(u)+d(v)+1,
+starts F,X,Y,Z at cost0, and supplies an expression attaining every d.
+The inequalities prove the lower bound by structural induction on any
+formula tree; the expressions prove the upper bound. Results are saved in
+boolean-point-update-classification.json.
+
+Conclusion within this family
+-----------------------------
+CADJ is the unique consistent Q-interpreting member with a seven-implication
+matrix. ADJ needs at least8 and toggle at least11. Every matrix cheaper
+than7 has a finite model or the displayed decidable successor model.
+This is a boundary on the narrowly specified Boolean family and cost model.
+It does not constrain other theories, other calculi, argument sharing in
+emitted code, or physical machine allocation.

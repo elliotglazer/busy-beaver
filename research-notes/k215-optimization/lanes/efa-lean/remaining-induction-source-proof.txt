@@ -1,0 +1,126 @@
+Remaining internal-induction derivation, exact raw EFA303 syntax
+
+Status: SOURCE_DERIVATION_ONLY. InductionBase was reported checked by root.
+InductionBoolean4f51bfa5 is still awaiting retrieved compiler feedback at this
+writing. Every use of that module below is conditional on its successful check.
+No second Lean module is authored, no local build is run, and no endpoint is
+claimed. The final intended local conclusion has only r : Nat as a parameter.
+
+Notation and definitions
+------------------------
+C=Calculus.comp, P=pairCode, E=eqCode; B=BooleanCases.basePair=P(0,I),
+T=BooleanCases.successorPair=P(C(S,L),R), I=P(L,R), S=1,L=5,R=9.
+N=ArithmeticBase.zeroTest, one=C(S,0).
+neg(x)=C(N,x); minus(x,y)=C(SUB,P(x,y)); meet(x,y)=minus(x,neg(y));
+implication(x,y)=neg(minus(x,y)). All these are the existing definitions.
+For arbitrary r : Nat use exactly InductionBase's definitions:
+ p=predicate r=neg(r), p0=C(p,B), pn=predicateNext r=C(p,T),
+ initial=neg(p0), implication_step=implication(p,pn),
+ bad=neg(implication_step), H=history r=SUM(initial,bad),
+ cond=condition r=neg(H), q=defect r=meet(cond,neg(p)).
+All equalities below are Bare(E(left,right)) proof objects, not semantic
+assertions, proof assumptions, or new inference rules.
+
+1. Exact Boolean step with raw next-predicate alignment
+----------------------------------------------------
+Set t=C(r,T). The already checked Cartesian.compAssoc N r T gives
+ hNext : E(pn,neg(t)).
+This equality is needed: pn and neg(t) are not silently identified as raw codes.
+Define actual proof objects:
+ hImp := compRight N (compRight SUB (pairCong (refl p) hNext))
+   : E(implication(p,pn), implication(p,neg(t))).
+ hNegNext := compRight N hNext : E(neg(pn),neg(neg(t))).
+ hLeft := meetCong (meetCong (refl cond) hImp) hNegNext
+   : E(meet(meet(cond,implication(p,pn)),neg(pn)),
+       InductionBoolean.booleanLeft H r t).
+The source Boolean lemma, if its pending module passes, supplies
+ hBoolean := inductionBoolean H r t
+   : E(booleanLeft H r t, booleanRight H r t).
+The right expression has q as its first outer argument, definitionally:
+ booleanRight H r t = meet(q,neg(neg(t))). Hence
+ hRight := meetCong (refl q) (symm hNegNext)
+   : E(booleanRight H r t,meet(q,neg(pn))).
+With the checked InductionBase.defectStepBeforeBoolean r, compose
+ qStep := trans (defectStepBeforeBoolean r)
+          (trans hLeft (trans hBoolean hRight))
+   : E(C(q,T), meet(q,neg(pn))).
+This is exactly sum_induction.py:103-107. The source's tuple substitution
+is represented by the proved all-raw-terms inductionBoolean interface, not
+an external Boolean truth principle. The explicit hNext accounts for its
+Cartesian canonicalization of C(p,T).
+
+2. Exact source witness and its frame calculation
+------------------------------------------------
+Use the existing SumCongruence.erase=P(L,C(R,R)) and frame(f)=P(L,P(f,R)).
+Use previous=C(L,R). Define the source witness at r by
+ w=meet(previous,neg(C(pn,erase))).
+This matches sum_induction.py:109-110, leaving composition syntax explicit.
+For every raw f : Nat:
+ previousValue f : E(C(previous,frame(f)),f)
+ is the checked SubtractionDiagonal.previousValue f.
+ eraseFrame f : E(C(erase,frame(f)),I)
+ is the checked BooleanCases.eraseFrame f.
+Construct
+ through := trans (compAssoc pn erase (frame f))
+             (trans (compRight pn (eraseFrame f)) (row1 pn))
+   : E(C(C(pn,erase),frame(f)),pn).
+Here row1 is the checked IdentityAdapters old-I right-identity adapter,
+not Cartesian.leftIdentity and not a new raw axiom.
+Apply zeroTestSubstitution to through, then the pending module's meetApplied:
+ witnessFrame f := meetApplied (previousValue f)
+                   (zeroTestSubstitution through)
+   : E(C(w,frame(f)),meet(f,neg(pn))).
+Every argument to meetApplied is the actual derivation named above.
+
+3. The three exact row19 inputs
+------------------------------
+The target comparison is a=q, b=0, c=w in IdentityAdapters.row19.
+Its three premises are supplied as follows, in the declared direction.
+
+ BASE : E(C(q,B),C(0,B))
+   = trans (InductionBase.defectBase r) (symm (zeroComp B)).
+
+ FIRST : E(C(q,T),C(w,frame(q)))
+   = trans qStep (symm (witnessFrame q)).
+
+ THIRD : E(C(w,frame(0)),C(0,T))
+   = trans (witnessFrame 0)
+       (trans (zeroSubtract (neg(neg(pn)))) (symm (zeroComp T))).
+Indeed meet(0,neg(pn)) is exactly minus(0,neg(neg(pn))), so the retained
+zero-subtraction consequence applies to the whole second argument.
+No Booleanity or well-formedness restriction on pn is required.
+
+ qZero := row19 q 0 w BASE FIRST THIRD : E(q,0).
+The third premise runs from the witness to the zero successor section, as
+required by the frozen Horn scheme. It is not reversed or omitted.
+This closes sum_induction.py:111-114 with source witness unchanged.
+
+4. Final implication equality
+-----------------------------
+The checked InductionBase.negStable r supplies
+ stable : E(neg(neg(p)),p), since p=neg(r).
+Lift it through proper subtraction with the unchanged condition:
+ qToSub := compRight SUB (pairCong (refl cond) stable)
+   : E(q,minus(cond,p)).
+Then
+ rawZero := trans (symm qToSub) qZero : E(minus(cond,p),0),
+ final := trans (compRight N rawZero) ArithmeticBase.zeroTestZero
+   : E(implication(cond,p),one).
+This is precisely sum_induction.py:116-120. In particular qToSub is reversed
+before composition with qZero, matching the source.
+
+Proposed bounded module after Boolean feedback
+---------------------------------------------
+Import Champion.EFA303.Proof.InductionBoolean only. Suggested exports:
+ defectStep (r) : Bare(E(C(defect r,T),meet(defect r,neg(predicateNext r))))
+ witness (r) : Nat, with the complete body from section2
+ witnessFrame (r f) : Bare(E(C(witness r,frame f),meet(f,neg(predicateNext r))))
+ defectZero (r) : Bare(E(defect r,0))
+ internalInduction (r) :
+   Bare(E(implication(condition r,predicate r),ArithmeticBase.one)).
+All r,f range over every Nat, including zero and aliased raw encodings.
+There is no assumption of induction, a model, soundness, consistency, or the
+Boolean identity. The last is consumed as a proved predecessor if and only if
+its pending compilation passes. Definitions and target files remain unchanged.
+This local equality is a source-calculus theorem. The separate translation of
+all EFA formulas/proofs and the literal machine endpoints remain unfinished.

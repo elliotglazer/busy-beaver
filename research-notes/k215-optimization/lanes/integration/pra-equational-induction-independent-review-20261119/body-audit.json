@@ -1,0 +1,484 @@
+{
+  "scope": "All 43 new top-level declarations and all 7 intermediate constructors; no elaboration/kernel assertion.",
+  "rows": [
+    {
+      "module": "Champion.PRA243.Proof.EquationCompiler.Goodstein",
+      "name": "goodsteinState",
+      "kind": "def",
+      "line": 15,
+      "header": "def goodsteinState (f : Nat) : Nat",
+      "source_path": "lanes/pra-lean/source-completion-20261119/positive-instance/equational-induction/Champion/PRA243/Proof/EquationCompiler/Goodstein.lean",
+      "review": "Literal D(f)=P(L,P(f,R)); data only, exact index/value/parameter tuple.",
+      "verdict": "CONVENTIONAL_SOURCE_BODY_ACCEPTED"
+    },
+    {
+      "module": "Champion.PRA243.Proof.EquationCompiler.Goodstein",
+      "name": "goodsteinStateBase",
+      "kind": "def",
+      "line": 18,
+      "header": "def goodsteinStateBase (f : Nat) : Derivation (equal (compose (goodsteinState f) base) (recInitial (compose f base)))",
+      "source_path": "lanes/pra-lean/source-completion-20261119/positive-instance/equational-induction/Champion/PRA243/Proof/EquationCompiler/Goodstein.lean",
+      "review": "Pair distribution then L B=Z and R B=I constructs D(f)B=P(Z,P(fB,I)).",
+      "verdict": "CONVENTIONAL_SOURCE_BODY_ACCEPTED"
+    },
+    {
+      "module": "Champion.PRA243.Proof.EquationCompiler.Goodstein",
+      "name": "goodsteinStateStep",
+      "kind": "def",
+      "line": 27,
+      "header": "def goodsteinStateStep (f : Nat) : Derivation (equal (compose (goodsteinState f) advance) (pairing (compose succ left) (pairing (compose f advance) right)))",
+      "source_path": "lanes/pra-lean/source-completion-20261119/positive-instance/equational-induction/Champion/PRA243/Proof/EquationCompiler/Goodstein.lean",
+      "review": "Pair distribution, associativity, L T=S L and R T=R constructs D(f)T.",
+      "verdict": "CONVENTIONAL_SOURCE_BODY_ACCEPTED"
+    },
+    {
+      "module": "Champion.PRA243.Proof.EquationCompiler.Goodstein",
+      "name": "goodsteinTransition",
+      "kind": "def",
+      "line": 37,
+      "header": "def goodsteinTransition (f w : Nat) : Derivation (equal (compose (recTransition w) (goodsteinState f)) (pairing (compose succ left) (pairing (compose w (goodsteinState f)) right)))",
+      "source_path": "lanes/pra-lean/source-completion-20261119/positive-instance/equational-induction/Champion/PRA243/Proof/EquationCompiler/Goodstein.lean",
+      "review": "Distribute the actual recTransition w over D(f); middle value is w D(f) and lastProjection yields R.",
+      "verdict": "CONVENTIONAL_SOURCE_BODY_ACCEPTED"
+    },
+    {
+      "module": "Champion.PRA243.Proof.EquationCompiler.Goodstein",
+      "name": "rawGoodstein",
+      "kind": "def",
+      "line": 50,
+      "header": "def rawGoodstein (f g w : Nat) (sameBase : Derivation (equal (compose f base) (compose g base))) (leftStep : Derivation (equal (compose f advance) (compose w (goodsteinState f)))) (rightStep : Derivation (equal (compose w (goodsteinState g)) (compose g advance))) : Derivation (equal f g)",
+      "source_path": "lanes/pra-lean/source-completion-20261119/positive-instance/equational-induction/Champion/PRA243/Proof/EquationCompiler/Goodstein.lean",
+      "review": "fb consumes sameBase; fs consumes leftStep; gs reverses rightStep. Two minor-first iterUnique applications share initial and transition; middleProjection recovers f=g.",
+      "verdict": "CONVENTIONAL_SOURCE_BODY_ACCEPTED"
+    },
+    {
+      "module": "Champion.PRA243.Proof.EquationCompiler.Goodstein",
+      "name": "goodsteinLiftBase",
+      "kind": "def",
+      "line": 83,
+      "header": "def goodsteinLiftBase (f : Nat) : Derivation (equal (compose (compose f left) base) (compose f zero))",
+      "source_path": "lanes/pra-lean/source-completion-20261119/positive-instance/equational-induction/Champion/PRA243/Proof/EquationCompiler/Goodstein.lean",
+      "review": "Associativity and L B=Z prove (f L) B=f Z.",
+      "verdict": "CONVENTIONAL_SOURCE_BODY_ACCEPTED"
+    },
+    {
+      "module": "Champion.PRA243.Proof.EquationCompiler.Goodstein",
+      "name": "goodsteinLiftStep",
+      "kind": "def",
+      "line": 89,
+      "header": "def goodsteinLiftStep (f : Nat) : Derivation (equal (compose (compose f left) advance) (compose (compose f succ) left))",
+      "source_path": "lanes/pra-lean/source-completion-20261119/positive-instance/equational-induction/Champion/PRA243/Proof/EquationCompiler/Goodstein.lean",
+      "review": "Associativity and L T=S L prove (f L) T=(f S)L.",
+      "verdict": "CONVENTIONAL_SOURCE_BODY_ACCEPTED"
+    },
+    {
+      "module": "Champion.PRA243.Proof.EquationCompiler.Goodstein",
+      "name": "goodsteinDropState",
+      "kind": "def",
+      "line": 96,
+      "header": "def goodsteinDropState (f : Nat) : Derivation (equal (compose recDrop (goodsteinState f)) (pairing left f))",
+      "source_path": "lanes/pra-lean/source-completion-20261119/positive-instance/equational-induction/Champion/PRA243/Proof/EquationCompiler/Goodstein.lean",
+      "review": "Pair distribution, L projection and middleProjection prove recDrop D(f)=P(L,f).",
+      "verdict": "CONVENTIONAL_SOURCE_BODY_ACCEPTED"
+    },
+    {
+      "module": "Champion.PRA243.Proof.EquationCompiler.Goodstein",
+      "name": "goodsteinLiftUpdate",
+      "kind": "def",
+      "line": 103,
+      "header": "def goodsteinLiftUpdate (f w : Nat) : Derivation (equal (compose (compose w recDrop) (goodsteinState (compose f left))) (compose (compose w (pairing identity f)) left))",
+      "source_path": "lanes/pra-lean/source-completion-20261119/positive-instance/equational-induction/Champion/PRA243/Proof/EquationCompiler/Goodstein.lean",
+      "review": "Associate w/recDrop, apply goodsteinDropState, compare with P(I,f)L using pair distribution and I L=L.",
+      "verdict": "CONVENTIONAL_SOURCE_BODY_ACCEPTED"
+    },
+    {
+      "module": "Champion.PRA243.Proof.EquationCompiler.Goodstein",
+      "name": "goodsteinEraseDummy",
+      "kind": "def",
+      "line": 116,
+      "header": "def goodsteinEraseDummy (f : Nat) : Derivation (equal (compose (compose f left) recEmbed) f)",
+      "source_path": "lanes/pra-lean/source-completion-20261119/positive-instance/equational-induction/Champion/PRA243/Proof/EquationCompiler/Goodstein.lean",
+      "review": "Associate f/L/recEmbed, project L recEmbed=I, then consume derived rightIdentity f.",
+      "verdict": "CONVENTIONAL_SOURCE_BODY_ACCEPTED"
+    },
+    {
+      "module": "Champion.PRA243.Proof.EquationCompiler.Goodstein",
+      "name": "rawGoodsteinZero",
+      "kind": "def",
+      "line": 123,
+      "header": "def rawGoodsteinZero (f g w : Nat) (sameBase : Derivation (equal (compose f zero) (compose g zero))) (leftStep : Derivation (equal (compose f succ) (compose w (pairing identity f)))) (rightStep : Derivation (equal (compose w (pairing identity g)) (compose g succ))) : Derivation (equal f g)",
+      "source_path": "lanes/pra-lean/source-completion-20261119/positive-instance/equational-induction/Champion/PRA243/Proof/EquationCompiler/Goodstein.lean",
+      "review": "Lift f,g through L and w through recDrop, transport all three supplied proofs, rawGoodstein, postcompose with recEmbed and erase both dummies.",
+      "verdict": "CONVENTIONAL_SOURCE_BODY_ACCEPTED"
+    },
+    {
+      "module": "Champion.PRA243.Proof.EquationCompiler.TermGoodstein",
+      "name": "goodsteinBase",
+      "kind": "def",
+      "line": 17,
+      "header": "def goodsteinBase {n : Nat} : Fin (n + 1) → StandardPRA.Term n",
+      "source_path": "lanes/pra-lean/source-completion-20261119/positive-instance/equational-induction/Champion/PRA243/Proof/EquationCompiler/TermGoodstein.lean",
+      "review": "Exact frozen Term vector (0, original parameters) into the smaller context.",
+      "verdict": "CONVENTIONAL_SOURCE_BODY_ACCEPTED"
+    },
+    {
+      "module": "Champion.PRA243.Proof.EquationCompiler.TermGoodstein",
+      "name": "goodsteinStep",
+      "kind": "def",
+      "line": 21,
+      "header": "def goodsteinStep {n : Nat} : Fin (n + 1) → StandardPRA.Term (n + 1)",
+      "source_path": "lanes/pra-lean/source-completion-20261119/positive-instance/equational-induction/Champion/PRA243/Proof/EquationCompiler/TermGoodstein.lean",
+      "review": "Exact frozen Term vector (S x0, x1,...), with recursion coordinate first.",
+      "verdict": "CONVENTIONAL_SOURCE_BODY_ACCEPTED"
+    },
+    {
+      "module": "Champion.PRA243.Proof.EquationCompiler.TermGoodstein",
+      "name": "goodsteinUpdate",
+      "kind": "def",
+      "line": 25,
+      "header": "def goodsteinUpdate {n : Nat} (f : StandardPRA.Term (n + 1)) : Fin (n + 2) → StandardPRA.Term (n + 1)",
+      "source_path": "lanes/pra-lean/source-completion-20261119/positive-instance/equational-induction/Champion/PRA243/Proof/EquationCompiler/TermGoodstein.lean",
+      "review": "Exact vector (x0, f, x1,...); inserts candidate value immediately after index.",
+      "verdict": "CONVENTIONAL_SOURCE_BODY_ACCEPTED"
+    },
+    {
+      "module": "Champion.PRA243.Proof.EquationCompiler.TermGoodstein",
+      "name": "goodsteinBaseZero",
+      "kind": "def",
+      "line": 30,
+      "header": "def goodsteinBaseZero : Fin 1 → StandardPRA.Term 1",
+      "source_path": "lanes/pra-lean/source-completion-20261119/positive-instance/equational-induction/Champion/PRA243/Proof/EquationCompiler/TermGoodstein.lean",
+      "review": "Exact closed zero base embedded into Term1 using Fin0 elimination.",
+      "verdict": "CONVENTIONAL_SOURCE_BODY_ACCEPTED"
+    },
+    {
+      "module": "Champion.PRA243.Proof.EquationCompiler.TermGoodstein",
+      "name": "goodsteinTailContext",
+      "kind": "def",
+      "line": 34,
+      "header": "def goodsteinTailContext : (n : Nat) → Derivation (equal (pack (n + 1) (fun i => projection (n + 2) i.succ)) right)",
+      "source_path": "lanes/pra-lean/source-completion-20261119/positive-instance/equational-induction/Champion/PRA243/Proof/EquationCompiler/TermGoodstein.lean",
+      "review": "One-coordinate tail is literal R. Larger tails reverse packComposition, use smaller packEta and leftIdentity R.",
+      "verdict": "CONVENTIONAL_SOURCE_BODY_ACCEPTED"
+    },
+    {
+      "module": "Champion.PRA243.Proof.EquationCompiler.TermGoodstein",
+      "name": "goodsteinBaseContext",
+      "kind": "def",
+      "line": 42,
+      "header": "def goodsteinBaseContext (n : Nat) : Derivation (equal (pack (n + 2) (fun i => termCode (goodsteinBase (n := n + 1) i))) base)",
+      "source_path": "lanes/pra-lean/source-completion-20261119/positive-instance/equational-induction/Champion/PRA243/Proof/EquationCompiler/TermGoodstein.lean",
+      "review": "Pair zero with all parameter projections; packEta yields B.",
+      "verdict": "CONVENTIONAL_SOURCE_BODY_ACCEPTED"
+    },
+    {
+      "module": "Champion.PRA243.Proof.EquationCompiler.TermGoodstein",
+      "name": "goodsteinStepContext",
+      "kind": "def",
+      "line": 48,
+      "header": "def goodsteinStepContext : (n : Nat) → Derivation (equal (pack (n + 2) (fun i => termCode (goodsteinStep (n := n + 1) i))) advance)",
+      "source_path": "lanes/pra-lean/source-completion-20261119/positive-instance/equational-induction/Champion/PRA243/Proof/EquationCompiler/TermGoodstein.lean",
+      "review": "Separate smallest context gives literal L/R; larger tail uses goodsteinTailContext, yielding T.",
+      "verdict": "CONVENTIONAL_SOURCE_BODY_ACCEPTED"
+    },
+    {
+      "module": "Champion.PRA243.Proof.EquationCompiler.TermGoodstein",
+      "name": "goodsteinUpdateContext",
+      "kind": "def",
+      "line": 55,
+      "header": "def goodsteinUpdateContext : (n : Nat) → (f : StandardPRA.Term (n + 2)) → Derivation (equal (pack (n + 3) (fun i => termCode (goodsteinUpdate f i))) (goodsteinState (termCode f)))",
+      "source_path": "lanes/pra-lean/source-completion-20261119/positive-instance/equational-induction/Champion/PRA243/Proof/EquationCompiler/TermGoodstein.lean",
+      "review": "Separate smallest context gives P(L,P(f,R)); larger tail uses goodsteinTailContext without swapping index/previous.",
+      "verdict": "CONVENTIONAL_SOURCE_BODY_ACCEPTED"
+    },
+    {
+      "module": "Champion.PRA243.Proof.EquationCompiler.TermGoodstein",
+      "name": "goodsteinBaseContextZero",
+      "kind": "def",
+      "line": 65,
+      "header": "def goodsteinBaseContextZero : Derivation (equal (pack 1 (fun i => termCode (goodsteinBaseZero i))) zero)",
+      "source_path": "lanes/pra-lean/source-completion-20261119/positive-instance/equational-induction/Champion/PRA243/Proof/EquationCompiler/TermGoodstein.lean",
+      "review": "Singleton pack of the nullary zero term is literal Z.",
+      "verdict": "CONVENTIONAL_SOURCE_BODY_ACCEPTED"
+    },
+    {
+      "module": "Champion.PRA243.Proof.EquationCompiler.TermGoodstein",
+      "name": "goodsteinStepContextZero",
+      "kind": "def",
+      "line": 70,
+      "header": "def goodsteinStepContextZero : Derivation (equal (pack 1 (fun i => termCode (goodsteinStep (n := 0) i))) succ)",
+      "source_path": "lanes/pra-lean/source-completion-20261119/positive-instance/equational-induction/Champion/PRA243/Proof/EquationCompiler/TermGoodstein.lean",
+      "review": "Singleton successor term code is C(S,I); consumes derived rightIdentity S.",
+      "verdict": "CONVENTIONAL_SOURCE_BODY_ACCEPTED"
+    },
+    {
+      "module": "Champion.PRA243.Proof.EquationCompiler.TermGoodstein",
+      "name": "goodsteinUpdateContextZero",
+      "kind": "def",
+      "line": 75,
+      "header": "def goodsteinUpdateContextZero (f : StandardPRA.Term 1) : Derivation (equal (pack 2 (fun i => termCode (goodsteinUpdate f i))) (pairing identity (termCode f)))",
+      "source_path": "lanes/pra-lean/source-completion-20261119/positive-instance/equational-induction/Champion/PRA243/Proof/EquationCompiler/TermGoodstein.lean",
+      "review": "Two-coordinate pack is exactly P(I,termCode f).",
+      "verdict": "CONVENTIONAL_SOURCE_BODY_ACCEPTED"
+    },
+    {
+      "module": "Champion.PRA243.Proof.EquationCompiler.TermGoodstein",
+      "name": "goodsteinTermAt",
+      "kind": "def",
+      "line": 81,
+      "header": "def goodsteinTermAt {k l : Nat} (t : StandardPRA.Term (k + 1)) (sigma : Fin (k + 1) → StandardPRA.Term (l + 1)) (code : Nat) (packed : Derivation (equal (pack (k + 1) (fun i => termCode (sigma i))) code)) : Derivation (equal (termCode (t.subst sigma)) (compose (termCode t) code))",
+      "source_path": "lanes/pra-lean/source-completion-20261119/positive-instance/equational-induction/Champion/PRA243/Proof/EquationCompiler/TermGoodstein.lean",
+      "review": "Compose termSubstitution with composeSecondEq packed; actual caller-supplied context theorem is consumed.",
+      "verdict": "CONVENTIONAL_SOURCE_BODY_ACCEPTED"
+    },
+    {
+      "module": "Champion.PRA243.Proof.EquationCompiler.TermGoodstein",
+      "name": "termGoodstein",
+      "kind": "def",
+      "line": 88,
+      "header": "def termGoodstein {n : Nat} (f g : StandardPRA.Term (n + 2)) (w : StandardPRA.Term (n + 3)) (sameBase : Derivation (equal (termCode (f.subst goodsteinBase)) (termCode (g.subst goodsteinBase)))) (leftStep : Derivation (equal (termCode (f.subst goodsteinStep)) (termCode (w.subst (goodsteinUpdate f))))) (rightStep : Derivation (equal (termCode (w.subst (goodsteinUpdate g))) (termCode (g.subst goodsteinStep)))) : Derivation (equal (termCode f) (termCode g))",
+      "source_path": "lanes/pra-lean/source-completion-20261119/positive-instance/equational-induction/Champion/PRA243/Proof/EquationCompiler/TermGoodstein.lean",
+      "review": "Each of three supplied compiled-term premises is transported inverse-left/premise/right into rawGoodstein with the exact context equalities.",
+      "verdict": "CONVENTIONAL_SOURCE_BODY_ACCEPTED"
+    },
+    {
+      "module": "Champion.PRA243.Proof.EquationCompiler.TermGoodstein",
+      "name": "termGoodsteinZero",
+      "kind": "def",
+      "line": 108,
+      "header": "def termGoodsteinZero (f g : StandardPRA.Term 1) (w : StandardPRA.Term 2) (sameBase : Derivation (equal (termCode (f.subst goodsteinBaseZero)) (termCode (g.subst goodsteinBaseZero)))) (leftStep : Derivation (equal (termCode (f.subst goodsteinStep)) (termCode (w.subst (goodsteinUpdate f))))) (rightStep : Derivation (equal (termCode (w.subst (goodsteinUpdate g))) (termCode (g.subst goodsteinStep)))) : Derivation (equal (termCode f) (termCode g))",
+      "source_path": "lanes/pra-lean/source-completion-20261119/positive-instance/equational-induction/Champion/PRA243/Proof/EquationCompiler/TermGoodstein.lean",
+      "review": "Same three transports with one-variable zero base, unary successor identity and P(I,f) update; calls rawGoodsteinZero.",
+      "verdict": "CONVENTIONAL_SOURCE_BODY_ACCEPTED"
+    },
+    {
+      "module": "Champion.PRA243.Proof.EquationCompiler.FiniteEquations",
+      "name": "EquationDerivation",
+      "kind": "inductive",
+      "line": 20,
+      "header": "inductive EquationDerivation : {n : Nat} → StandardPRA.Term n → StandardPRA.Term n → Type",
+      "source_path": "lanes/pra-lean/source-completion-20261119/positive-instance/equational-induction/Champion/PRA243/Proof/EquationCompiler/FiniteEquations.lean",
+      "review": "Seven-constructor Type-valued intermediate finite grammar indexed by frozen Term; all earlier proof trees explicit, no oracle/PREM constructor.",
+      "verdict": "CONVENTIONAL_SOURCE_BODY_ACCEPTED"
+    },
+    {
+      "module": "Champion.PRA243.Proof.EquationCompiler.FiniteEquations",
+      "name": "termSubstCompose",
+      "kind": "theorem",
+      "line": 40,
+      "header": "theorem termSubstCompose {n m l : Nat} (t : StandardPRA.Term n) (sigma : Fin n → StandardPRA.Term m) (tau : Fin m → StandardPRA.Term l) : (t.subst sigma).subst tau = t.subst (fun i => (sigma i).subst tau)",
+      "source_path": "lanes/pra-lean/source-completion-20261119/positive-instance/equational-induction/Champion/PRA243/Proof/EquationCompiler/FiniteEquations.lean",
+      "review": "Structural induction on frozen Term; every application child IH plus congrArg/funext yields exact simultaneous substitution composition.",
+      "verdict": "CONVENTIONAL_SOURCE_BODY_ACCEPTED"
+    },
+    {
+      "module": "Champion.PRA243.Proof.EquationCompiler.FiniteEquations",
+      "name": "closedGoodsteinBase",
+      "kind": "theorem",
+      "line": 51,
+      "header": "theorem closedGoodsteinBase (t : StandardPRA.Term 1) : (t.subst goodsteinBase).subst (fun i : Fin 0 => (Fin.elim0 i : StandardPRA.Term 1)) = t.subst goodsteinBaseZero",
+      "source_path": "lanes/pra-lean/source-completion-20261119/positive-instance/equational-induction/Champion/PRA243/Proof/EquationCompiler/FiniteEquations.lean",
+      "review": "termSubstCompose, equality of Fin1 vectors by Fin.cases, and termSubstZero align the actual empty-context embedding with baseZero.",
+      "verdict": "CONVENTIONAL_SOURCE_BODY_ACCEPTED"
+    },
+    {
+      "module": "Champion.PRA243.Proof.EquationCompiler.FiniteEquations",
+      "name": "finiteProofFamily",
+      "kind": "theorem",
+      "line": 61,
+      "header": "theorem finiteProofFamily : (n : Nat) → (a : Fin n → Type) → (∀ i, Nonempty (a i)) → Nonempty (∀ i, a i) | 0, _, _ => ⟨fun i => Fin.elim0 i⟩ | n + 1, a, h => by obtain ⟨head⟩",
+      "source_path": "lanes/pra-lean/source-completion-20261119/positive-instance/equational-induction/Champion/PRA243/Proof/EquationCompiler/FiniteEquations.lean",
+      "review": "Constructive finite induction: empty function; head Nonempty and recursive tail eliminated inside a Prop goal, then Fin.cases. No choice.",
+      "verdict": "CONVENTIONAL_SOURCE_BODY_ACCEPTED"
+    },
+    {
+      "module": "Champion.PRA243.Proof.EquationCompiler.FiniteEquations",
+      "name": "equationInstance",
+      "kind": "theorem",
+      "line": 72,
+      "header": "theorem equationInstance {n k : Nat} {s t : StandardPRA.Term n} (p : EquationDerivation s t) (sigma : Fin n → StandardPRA.Term (k + 1)) : Nonempty (Derivation (equal (termCode (s.subst sigma)) (termCode (t.subst sigma))))",
+      "source_path": "lanes/pra-lean/source-completion-20261119/positive-instance/equational-induction/Champion/PRA243/Proof/EquationCompiler/FiniteEquations.lean",
+      "review": "Structural recursion/induction on all seven actual constructors. Congruence gathers every child; substitution composes actual maps; both Goodstein arities compile three child IHs first and apply outer sigma afterward.",
+      "verdict": "CONVENTIONAL_SOURCE_BODY_ACCEPTED"
+    },
+    {
+      "module": "Champion.PRA243.Proof.EquationCompiler.FiniteEquations",
+      "name": "equationInContext",
+      "kind": "theorem",
+      "line": 130,
+      "header": "theorem equationInContext {k : Nat} {s t : StandardPRA.Term (k + 1)} (p : EquationDerivation s t) : Nonempty (Derivation (equal (termCode s) (termCode t)))",
+      "source_path": "lanes/pra-lean/source-completion-20261119/positive-instance/equational-induction/Champion/PRA243/Proof/EquationCompiler/FiniteEquations.lean",
+      "review": "Consume equationInstance at the literal variable identity substitution and termSubstIdentity.",
+      "verdict": "CONVENTIONAL_SOURCE_BODY_ACCEPTED"
+    },
+    {
+      "module": "Champion.PRA243.Proof.EquationCompiler.FiniteEquations",
+      "name": "closedEquation",
+      "kind": "theorem",
+      "line": 136,
+      "header": "theorem closedEquation {s t : StandardPRA.Term 0} (p : EquationDerivation s t) : Nonempty (Derivation (equal (closedTermCode s) (closedTermCode t)))",
+      "source_path": "lanes/pra-lean/source-completion-20261119/positive-instance/equational-induction/Champion/PRA243/Proof/EquationCompiler/FiniteEquations.lean",
+      "review": "Consume equationInstance at the empty variable embedding into Term1; termSubstVariables and closedTermCode give the exact closed endpoint.",
+      "verdict": "CONVENTIONAL_SOURCE_BODY_ACCEPTED"
+    },
+    {
+      "module": "Champion.PRA243.Proof.EquationCompiler.CounterConsumer",
+      "name": "counterStep",
+      "kind": "def",
+      "line": 17,
+      "header": "def counterStep : StandardPRA.Function 2",
+      "source_path": "lanes/pra-lean/source-completion-20261119/positive-instance/equational-induction/Champion/PRA243/Proof/EquationCompiler/CounterConsumer.lean",
+      "review": "Actual frozen composition S after second projection on Function2.",
+      "verdict": "CONVENTIONAL_SOURCE_BODY_ACCEPTED"
+    },
+    {
+      "module": "Champion.PRA243.Proof.EquationCompiler.CounterConsumer",
+      "name": "counterFunction",
+      "kind": "def",
+      "line": 21,
+      "header": "def counterFunction : StandardPRA.Function 1",
+      "source_path": "lanes/pra-lean/source-completion-20261119/positive-instance/equational-induction/Champion/PRA243/Proof/EquationCompiler/CounterConsumer.lean",
+      "review": "Actual frozen primRec zero0 counterStep, arity one.",
+      "verdict": "CONVENTIONAL_SOURCE_BODY_ACCEPTED"
+    },
+    {
+      "module": "Champion.PRA243.Proof.EquationCompiler.CounterConsumer",
+      "name": "counterTerm",
+      "kind": "def",
+      "line": 25,
+      "header": "def counterTerm : StandardPRA.Term 1",
+      "source_path": "lanes/pra-lean/source-completion-20261119/positive-instance/equational-induction/Champion/PRA243/Proof/EquationCompiler/CounterConsumer.lean",
+      "review": "Actual frozen Function application to the one-variable identity vector.",
+      "verdict": "CONVENTIONAL_SOURCE_BODY_ACCEPTED"
+    },
+    {
+      "module": "Champion.PRA243.Proof.EquationCompiler.CounterConsumer",
+      "name": "counterUpdate",
+      "kind": "def",
+      "line": 28,
+      "header": "def counterUpdate : StandardPRA.Term 2",
+      "source_path": "lanes/pra-lean/source-completion-20261119/positive-instance/equational-induction/Champion/PRA243/Proof/EquationCompiler/CounterConsumer.lean",
+      "review": "Actual Term2 successor of second variable, the previous-value argument.",
+      "verdict": "CONVENTIONAL_SOURCE_BODY_ACCEPTED"
+    },
+    {
+      "module": "Champion.PRA243.Proof.EquationCompiler.CounterConsumer",
+      "name": "counterBaseProof",
+      "kind": "def",
+      "line": 31,
+      "header": "def counterBaseProof : EquationDerivation (counterTerm.subst goodsteinBase) ((StandardPRA.Term.var (fzero : Fin 1)).subst goodsteinBase)",
+      "source_path": "lanes/pra-lean/source-completion-20261119/positive-instance/equational-induction/Champion/PRA243/Proof/EquationCompiler/CounterConsumer.lean",
+      "review": "Compose genuine recZero and zero0 DefiningEquation leaves; no supplied equation.",
+      "verdict": "CONVENTIONAL_SOURCE_BODY_ACCEPTED"
+    },
+    {
+      "module": "Champion.PRA243.Proof.EquationCompiler.CounterConsumer",
+      "name": "counterStepProof",
+      "kind": "def",
+      "line": 37,
+      "header": "def counterStepProof : EquationDerivation (counterTerm.subst goodsteinStep) (counterUpdate.subst (goodsteinUpdate counterTerm))",
+      "source_path": "lanes/pra-lean/source-completion-20261119/positive-instance/equational-induction/Champion/PRA243/Proof/EquationCompiler/CounterConsumer.lean",
+      "review": "Genuine recSucc leaf, actual composition leaf substituted at (x,counter(x)), actual second-projection leaf at the same args, successor congruence and two transitivity steps.",
+      "verdict": "CONVENTIONAL_SOURCE_BODY_ACCEPTED"
+    },
+    {
+      "module": "Champion.PRA243.Proof.EquationCompiler.CounterConsumer",
+      "name": "counterComparisonStep",
+      "kind": "def",
+      "line": 53,
+      "header": "def counterComparisonStep : EquationDerivation (counterUpdate.subst (goodsteinUpdate (.var (fzero : Fin 1)))) ((StandardPRA.Term.var (fzero : Fin 1)).subst goodsteinStep)",
+      "source_path": "lanes/pra-lean/source-completion-20261119/positive-instance/equational-induction/Champion/PRA243/Proof/EquationCompiler/CounterConsumer.lean",
+      "review": "Literal reflexivity of Sx supplies the third premise in its correct orientation.",
+      "verdict": "CONVENTIONAL_SOURCE_BODY_ACCEPTED"
+    },
+    {
+      "module": "Champion.PRA243.Proof.EquationCompiler.CounterConsumer",
+      "name": "counterEquation",
+      "kind": "def",
+      "line": 59,
+      "header": "def counterEquation : EquationDerivation counterTerm (.var (fzero : Fin 1))",
+      "source_path": "lanes/pra-lean/source-completion-20261119/positive-instance/equational-induction/Champion/PRA243/Proof/EquationCompiler/CounterConsumer.lean",
+      "review": "Actual no-parameter Goodstein tree with counterBaseProof, counterStepProof, counterComparisonStep.",
+      "verdict": "CONVENTIONAL_SOURCE_BODY_ACCEPTED"
+    },
+    {
+      "module": "Champion.PRA243.Proof.EquationCompiler.CounterConsumer",
+      "name": "counterCompiled",
+      "kind": "theorem",
+      "line": 64,
+      "header": "theorem counterCompiled : Nonempty (Derivation (equal (termCode counterTerm) identity))",
+      "source_path": "lanes/pra-lean/source-completion-20261119/positive-instance/equational-induction/Champion/PRA243/Proof/EquationCompiler/CounterConsumer.lean",
+      "review": "Consume equationInContext counterEquation; frozen projection1 is identity.",
+      "verdict": "CONVENTIONAL_SOURCE_BODY_ACCEPTED"
+    },
+    {
+      "module": "Champion.PRA243.Proof.EquationCompiler.CounterConsumer",
+      "name": "counterInstance",
+      "kind": "def",
+      "line": 69,
+      "header": "def counterInstance {n : Nat} (t : StandardPRA.Term n) : EquationDerivation (counterTerm.subst (finCase t (fun i => Fin.elim0 i))) t",
+      "source_path": "lanes/pra-lean/source-completion-20261119/positive-instance/equational-induction/Champion/PRA243/Proof/EquationCompiler/CounterConsumer.lean",
+      "review": "Actual EquationDerivation.subst of counterEquation for arbitrary t including context zero.",
+      "verdict": "CONVENTIONAL_SOURCE_BODY_ACCEPTED"
+    },
+    {
+      "module": "Champion.PRA243.Proof.EquationCompiler.CounterConsumer",
+      "name": "counterClosedCompiled",
+      "kind": "theorem",
+      "line": 74,
+      "header": "theorem counterClosedCompiled (t : StandardPRA.Term 0) : Nonempty (Derivation (equal (closedTermCode (counterTerm.subst (finCase t (fun i => Fin.elim0 i)))) (closedTermCode t)))",
+      "source_path": "lanes/pra-lean/source-completion-20261119/positive-instance/equational-induction/Champion/PRA243/Proof/EquationCompiler/CounterConsumer.lean",
+      "review": "Consume closedEquation(counterInstance t) with the exact existing closedTermCode.",
+      "verdict": "CONVENTIONAL_SOURCE_BODY_ACCEPTED"
+    },
+    {
+      "module": "Champion.PRA243.Proof.EquationCompiler.FiniteEquations",
+      "name": "EquationDerivation.defining",
+      "kind": "constructor",
+      "review": "Stores precisely frozen DefiningEquation s t in Prop; consumed by definingEquationInstance in the interpreter's Prop result.",
+      "verdict": "INTERMEDIATE_CONSTRUCTOR_ACCEPTED"
+    },
+    {
+      "module": "Champion.PRA243.Proof.EquationCompiler.FiniteEquations",
+      "name": "EquationDerivation.refl",
+      "kind": "constructor",
+      "review": "Literal t=t finite leaf; interpreter emits actual Horn eqRefl.",
+      "verdict": "INTERMEDIATE_CONSTRUCTOR_ACCEPTED"
+    },
+    {
+      "module": "Champion.PRA243.Proof.EquationCompiler.FiniteEquations",
+      "name": "EquationDerivation.symm",
+      "kind": "constructor",
+      "review": "Stores one strict child p; interpreter obtains its witness and reverses it.",
+      "verdict": "INTERMEDIATE_CONSTRUCTOR_ACCEPTED"
+    },
+    {
+      "module": "Champion.PRA243.Proof.EquationCompiler.FiniteEquations",
+      "name": "EquationDerivation.trans",
+      "kind": "constructor",
+      "review": "Stores two strict children with literal common middle t; interpreter consumes both witnesses.",
+      "verdict": "INTERMEDIATE_CONSTRUCTOR_ACCEPTED"
+    },
+    {
+      "module": "Champion.PRA243.Proof.EquationCompiler.FiniteEquations",
+      "name": "EquationDerivation.congr",
+      "kind": "constructor",
+      "review": "Stores one strict child p i for every Fin a; interpreter uses all through finiteProofFamily, including empty arity.",
+      "verdict": "INTERMEDIATE_CONSTRUCTOR_ACCEPTED"
+    },
+    {
+      "module": "Champion.PRA243.Proof.EquationCompiler.FiniteEquations",
+      "name": "EquationDerivation.subst",
+      "kind": "constructor",
+      "review": "Stores one strict child and full actual substitution; interpreter composes that map with the outer map via termSubstCompose.",
+      "verdict": "INTERMEDIATE_CONSTRUCTOR_ACCEPTED"
+    },
+    {
+      "module": "Champion.PRA243.Proof.EquationCompiler.FiniteEquations",
+      "name": "EquationDerivation.goodstein",
+      "kind": "constructor",
+      "review": "Stores the three exact prior trees at base context n and step contexts n+1. Interpreter's two arity branches consume all three before outer substitution.",
+      "verdict": "INTERMEDIATE_CONSTRUCTOR_ACCEPTED"
+    }
+  ]
+}

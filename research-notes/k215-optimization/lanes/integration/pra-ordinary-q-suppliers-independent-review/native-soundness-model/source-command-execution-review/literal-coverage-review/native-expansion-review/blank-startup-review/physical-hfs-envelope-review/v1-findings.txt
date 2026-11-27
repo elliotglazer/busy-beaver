@@ -1,0 +1,18 @@
+Independent physical/HFS envelope findings, preserved before correction
+
+Candidate guarded-physical-hfs-envelope-v1.txt
+SHA256 f7e7ccc86eaf0d6e1f4fb96fa9889ebf1fdf2c6a3e90a54801e97ea85edb2353.
+
+1. Section 3 states that each successful transition adds at most one to the sum of normalized tape-side lengths. This is false without an extra invariant. Starting from zc q [] [], a hypothetical left-moving row writing true gives zc q' [] [false,true]. The sum rises from 0 to 2. This is a direct application of the Zip definition, not an executed Q218 transition or a claim that Q218 visits that configuration.
+
+The needed global bound is valid. The exact initial one support lies in [-1,270] and the initial head is 0. Retain this whole interval together with all head positions already visited. A single move enlarges that historical interval by at most one. Every write occurs at the old head inside the retained interval; every other cell is unchanged. Thus all nonzero cells and the current head remain inside an interval of width at most 272+clock. The two normalized tape lengths sum to at most this width. This proves the intended 272+m final bound even if the current tape becomes empty midway.
+
+For a bounded construction before its final clock m is known, shift all positions by the prechosen K+1. Head and endpoints then stay nonnegative and below or equal to 2K+271. The same interval-length invariant is Delta0. No extra exponent resource is required.
+
+2. From m<=K and d=m+2048 one obtains d<=K+2048, not d<K+2048 as displayed. Since K<B and B>2048, the required d<2B still follows. This is a strictness typo with an unchanged sufficient bound.
+
+3. The phrase 'selected root1' is ambiguous in both source and contract. The actual hypothesis P218(packet,1) requires the selected root row's conclusion to be formula code 1. It does not require row index 1. The producer confirmed that meaning and agreed to state it explicitly.
+
+These issues were reported to the author and root before final acceptance. They do not change the proposed E6 flat-physical or E9 exact-HFS guard heights. The preserved v1 is not the final approved review target. All other mathematical claims are reviewed separately in the final note once the corrected immutable source is available.
+
+A PowerShell path-list syntax error occurred during read-only definition discovery and was corrected. It ran no source checker, machine or proof. The later definition reads succeeded. No machine transition or HFS witness expansion has been executed in this task.

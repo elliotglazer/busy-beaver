@@ -1,0 +1,32 @@
+Direct Q31 source review, closed at Q195 reprioritization
+2026-11-13 UTC; reviewer physical_folds
+
+The conventional register contract is sound by inspection: save body from1
+to7, copy the distinct binder3/4/5 into1 using scratch6, move saved7 into6,
+apply the exact pair-times4 core, increment1 twice. With initial6=7=0 the
+result is 4*pair(old_body,binder)+2 and every other register is preserved.
+The supplied loop invariant z+t+tri(t+x) proves the pair core and termination.
+Aliasing or dirty scratch is explicitly excluded, with negative diagnostics.
+
+The candidate source cb664edf3b72690bb896c095397e1716755706f17e57cbd75385781e2bd6f336
+replaces21 complete55-leaf binder-push/Q blocks by31-leaf blocks, only inside
+503:4209. I read price_direct_q31.py and result.json: they compare every old
+constructor to its exact closed macro CFG, reject external entries to a
+replacement interior, compare3208 outside CFG rows through an index map,
+and back-expand all replacements to the original full word and CFG. The
+sole external emitter entry is497->503. I did not repeat these full checks.
+
+The scratch precondition is justified compositionally: pinned
+M6.Source.AXMacro.registers explicitly puts6=7=0, and the published push,
+cons, copy and increment Realizes contracts preserve that representation.
+The unchanged AX prefix reaches this representation; every intervening
+bound constructor and the new Q31 contract preserves it. This applies at
+all21 named splice starts, including adjacent Q calls. The candidate does
+not rewrite GEN or unrelated prefix occurrences, and formula encoding is
+unchanged by the local contract.
+
+No mathematical source-contract defect found. This is a source/code review
+using the stored CFG evidence, not a new independent full replay or kernel
+proof. The measured result is noncompetitive:196->208 DAG,4363->3859 leaves,
+maximum zero run6->8. No allocation, runtime or promotion is justified or
+attempted. User priority changed to Q195; further K diagnostics stopped.

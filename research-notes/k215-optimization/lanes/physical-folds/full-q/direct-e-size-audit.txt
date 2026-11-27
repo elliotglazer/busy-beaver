@@ -1,0 +1,117 @@
+Direct-E logical size audit
+2026-11-13, independent physical_folds review.
+
+Reviewed logical-basis/full-q-trace/direct-e-logical-bound.txt, including the
+added exact capture-avoiding substitution endpoint. The reviewed snapshot
+SHA256 was db4f7b2057da7bc71849ed2b14d3372042a281d9fbb248053ec834d8850da444.
+Later wording may make the preallocated fresh-band choice more explicit.
+
+Verdict
+The stated construction admits a fixed-height elementary upper bound.
+I found no recursive call that feeds a newly expanded proof formula back
+into syntax recursion and creates a new exponential level per source step.
+This is a justified bound for the specified mathematical construction,
+conditional on implementing its direct-E interfaces and fixed suppliers.
+It is not a measured compiler bound or a theorem about a checked executable.
+
+Dependency and recursion inspection
+I read the actual pinned Deduction, Connectives, Relational/Substitution,
+Alpha, Freshening, and SourceInstantiation definitions, in addition to the
+independent seven-head proof recipe. Their relevant properties are:
+
+1. Strong-fresh vacuity recurses on immediate Named children. Implication
+   and negation may copy subproofs a bounded number of times. The quantified
+   case adds distribution and commutation to the child's proof. It does not
+   call vacuity recursively on the larger implication it has just proved.
+
+2. Conditional replacement produces both directions together. Its recursive
+   calls use original children. The quantifier case uses a fixed conditional
+   universal template and atomic EqVac, not a second general substitution
+   pass over the newly produced conditional formula.
+
+3. Guarded instance invokes replacement on p and vacuity on p.replace.
+   Variable-only replacement preserves nodeCount. The alpha template invokes
+   this instance on p and p.replace, again without increasing nodeCount.
+
+4. The actual relationalFreshening quantified clause recurses on p, then
+   calls universalAlpha on p.freshen(lo+1). The syntactic freshen_size theorem
+   makes the latter exactly the original child's size. It does not recurse
+   on the expanded formula asserting the freshening equivalence. Both
+   implication directions are joined by bounded proof templates.
+
+5. Deduction, cut, close and generalize traverse a Context proof structurally.
+   Deduction adds fixed wrappers. Cut/close can copy supplied proofs at each
+   assumption; generalize can copy its explicit vacuity supplier. These are
+   linear or multiplicative proof-size costs. They do not alter the source
+   Named syntax passed to the preceding recursions. A fixed bounded number
+   of such passes per constructor can be absorbed in the template constant.
+
+Thus recurrences with a fixed multiplicative constant and a fixed number of
+child-proof copies are appropriate. The displayed recurrences for V,R,U,
+Alpha,Fresh have exponential solutions in their syntax-size parameter.
+Joining at most O(s) alpha transports and fixed connective normalizations
+is dominated by H(s)=(8C)^(C*(s+10)^2) after choosing C sufficiently large.
+No exact minimal C is asserted. Its effective computation requires the
+actual finite direct-E and source-axiom template implementations.
+
+Exact endpoints and capture
+For a written capture-avoiding q=A[y/x], freshen A and q using the same H
+above every input name and x,y. Then
+  q.freshen(H) = A.freshen(H).replace(x,y)
+is the appropriate structural identity. Inner occurrences of a shadowed x
+have already moved to their fresh bound names; occurrences of a target y
+under a binder named y are likewise protected. Reversing q's proved
+freshening equivalence reaches exactly the source's chosen q, not merely
+an unspecified alpha-equivalent formula. For x=y, first alpha-change the
+outer binder to a genuinely fresh z, then use guarded instance and the
+replacement roundtrip. Source vacuity with an inner binder x similarly
+passes through a freshened formula with no occurrence of x. None of these
+steps requires unproved same-binder modal reflexivity or idempotence.
+
+This statement assumes a standard syntax-level capture-avoiding substitution
+operation preserving formula shape up to alpha conversion. It is not a
+uniform operation on raw numeric codes. In particular the logical falsity
+occurrence must remain fixed despite the code1=M(0,0) alias. The proposed
+positive-variable stage and separately derived IRR supplier address that
+boundary; the eventual implementation must preserve it explicitly.
+
+Separate sizes
+- Proof DAG: each source axiom contributes at most H(s) constructor nodes;
+  MP and GEN add a bounded number. Thus n*(H(s)+1) is conservative.
+- Unfolded proof tree: an acyclic sequence of n lines whose rules use at most
+  two earlier lines has at most 2^(n+1) occurrences of those source lines.
+  Multiplying by H(s)+1 bounds the expanded native proof tree. Cuts and
+  repeated lemma references are retained, never eliminated.
+- Intermediate formula trees: fixed templates may duplicate their formula
+  arguments, but the number of nesting/copying stages is structurally bounded
+  as above. The same loose H(s) is safe; it is not the original formula size.
+- Labels: allocate a fresh band from the input names and fixed structural
+  budgets before translation. Reuse labels in disjoint closed proofs. Do not
+  update the band from all labels in previously generated proof terms, and
+  do not use the canonical encode-based freshening wrapper. Under this
+  selected construction, a polynomial bound in V+n+s is feasible. The reset
+  schema's computed binders are quadratic in its argument labels and occur
+  only in a fixed supplier; they are not recursively fed into reset again.
+
+Numeric-code calculation
+With lambda polynomial in V+n+s and r<=H(s), the estimate
+  code+16 <= (lambda+16)^(4^(r+1))
+is a safe overestimate for the native quadratic constructors. Since
+H(s)=2^(poly(s)), log2(code+16) is bounded by two exponential levels in
+n+s+log2(V+2); code itself is bounded by three. The proof-tree bound has one
+level. A linearly long command compilation followed by iterated quadratic
+word pairing therefore still has three levels: its degree contributes
+2^(O(command length)), which has two levels, and multiplies log(code), also
+at most two levels. This product does not create a level per inference.
+
+The final E9 trace envelope is a conditional composition of this E3 bound
+with the earlier E6 scheduler/trace bound. I did not re-audit that separate
+runtime bound or a new selector constant. It must not be presented as a
+verified property of an unfrozen literal machine.
+
+Remaining implementation boundary
+The bound does not itself provide the direct-E compiler, exact finite AS
+axiom suppliers, arithmetic proof of the bounds inside a weak theory, or
+new command and physical-machine contracts. The existing Lean compiler is
+still neighborhood-based. No source edits, Lean compilation, or runtime
+replay were performed in this review.

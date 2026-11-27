@@ -1,0 +1,95 @@
+Review UTC: 2026-11-13T03:09:13.759856+00:00
+
+Guarded congruence merge for the accepted K214 calculus
+
+Baseline source:
+  lanes/formula-encoding/pa196-backend/pa-round2-0-0-h5swap.json
+  SHA256 cb95a219e1f4fd9fbd620fd1667312ef31975c24457adf23a01c45fa86aee8bb
+The existing 214-state source/table is untouched by this proposal.
+
+Change only the following accepted axiom families:
+1. Remove the standalone rho3 family
+     E(x,y) -> (M(z,x) -> M(z,y)).
+   In the PA-backed emitter this is head3, after the existing bijective
+   parameter and antecedent-exchange adapter. Do not remove head4/rho5.
+2. Inside the existing bundle, add one antecedent
+     C(a,b,c) = E(a,c) -> (M(b,a) -> M(b,c)).
+   For example replace
+     not(Delta -> (V -> KS))
+   by
+     not(Delta -> (V -> (C -> KS))).
+   Keep the exact existing guard c!=a and c!=b, matrix code c, K core,
+   equality vacuity, membership vacuity, other heads and inference rules.
+
+Exact PA-backed notation:
+  W(s,x) means x in s, Q(i,p) is encoded body-first, equality is untransposed.
+  C(a,b,c) = I(E(a,c), I(W(a,b), W(c,b))).
+  Bundle parameters remain a=H=h+y, b=D=d+x, c=the raw selector.
+  No new code-size or positivity guard is introduced.
+  Existing Vpa(a,b,c) is retained. The existing two-instance vacuity adapter
+  still converts old PA bundles to canonical K bundles after projection.
+
+Why this preserves the accepted calculus
+
+The merged bundle projects to the OLD bundle and C. The old bundle and C
+also imply the merged bundle. The old calculus already proves C as one of
+its unrestricted rho3 instances, so old-to-new proof translation is immediate.
+
+Conversely, take arbitrary natural labels x,y,z.
+- If x=y, rho3 is propositional identity under the premise E(x,x).
+- If x!=y and z!=y, use bundle(a=x,b=z,c=y). Its exact two guards are satisfied,
+  and C is the desired rho3 instance.
+- If x!=y and z=y, assume E(x,y) and M(y,x). The ALREADY CHECKED generic
+  first-argument reverse theorem at fixed column x gives M(x,x). The guarded
+  C from bundle(a=x,b=x,c=y) gives M(x,y). Retained rho5 gives M(y,y).
+  This proves the one missing rho3 case E(x,y)->(M(y,x)->M(y,y)).
+
+The crucial noncircularity check is explicit. The entire reachable dependency
+set of reverse_first_generic in combined-certificate.json has 7,268 nodes and
+zero rho3 leaves. Its allowed primitive families are K,S,DNE,rho1,rho2,rho4,
+rho5,rho6,SafeSeed, MP and closed GEN. Its original guards a!=b,d!=b become
+x!=y twice under a=x,b=y,d=x. Every old SafeSeed leaf is available from the
+merged bundle via the projection adapter; the PA vacuity-order adapter is
+unchanged. Thus the removed rho3 is not imported through the reverse lemma.
+
+Small check performed
+  python lanes/equality-seed/check_guarded_rho3_merge.py
+The stored adapter has 502 nodes, 21,286 bytes, and SHA256
+  92db7de969bd4e3a639a261e8dd29fe9ad66793b2080c5037e7943ea27574921.
+Independent formula/rule reconstruction and stored replay pass. Both a changed
+collision conclusion and a missing x!=y numerical guard are rejected.
+The prior reverse lemma remains a pinned derived dependency, SHA256
+  3dc6199b3b476ce91ea8b584027de540a90b85efc606fb56d4bb21a39d8df161.
+Its reachable subtree and exact output were checked without regenerating it.
+
+Predicted syntax/cost effect, before measurement
+
+The standalone congruence formula has five binary constructors: one E, two M,
+and two implications. Putting it in the bundle adds those five plus one
+implication. Total raw formula constructor count therefore INCREASES by one,
+while the number of AX alternatives drops from eight to seven. A standalone
+emitter/head stack entry disappears. Shared subexpressions and the shorter
+selection/cleanup paths may reduce source DAG size, but there is no guaranteed
+DAG or physical-state saving. The current head3 source span is 296 instructions
+before row-count and guard-branch adjustments; count this only after reparsing
+the concrete edited source and checking the existing source-expression map.
+
+The head deletion changes AX stack length and subsequent selector positions.
+Any implementation must update/recheck their concrete Shift/cleanup contracts,
+not merely remove source leaves. The guarded bundle must still enumerate every
+triple satisfying c!=a,b. Existing full K/ZFC calibration remains contingent on
+the current numeric/source/physical proof obligations, and this is an adapter
+for that target, not a claim of a new verified machine.
+
+
+Pricing feedback from formula_encoding
+
+The bounded implementation study did not improve the current machine. Its best
+DP-emitted form has 204 DAG nodes and 4,390 primitive instructions; the literal
+allocator produced 225 states with PREFIX_PASS. Surgical rehoming of the old
+head preserves the K core but leaves 202 DAG nodes and a zero run of length 7.
+Combining the added congruence with membership vacuity gives 4,377 instructions
+but 206 DAG nodes. The source AST and outside CFG were checked by that lane.
+See lanes/formula-encoding/guarded-rho3 for exact source/pricing records.
+These measurements do not affect the checked presentation equivalence. They
+show that this particular whole-head merge is not a state saving at present.

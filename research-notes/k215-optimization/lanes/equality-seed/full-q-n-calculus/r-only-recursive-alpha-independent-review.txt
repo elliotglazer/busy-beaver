@@ -1,0 +1,152 @@
+Recorded UTC: 2026-11-13T07:00:43.2283930Z
+Independent review of the decorated R-only alpha construction
+Verdict: PASS as a conventional finite native-proof construction.
+Reviewer: q195_epsilon
+
+Reviewed note
+lanes/k-schema/viable-alternative/r-only-recursive-alpha-construction.txt
+SHA256 4f5ad190bc2b83225bbbea03d505bd34e6d69613b50bffc74b545387b4a40e27
+
+I read the complete note and the exact pinned Vacuity.lean and Deduction.lean
+recipes, alongside this lane's accepted compact implication and quantifier
+transport reviews. Vacuity.lean has SHA256
+c43a783d0332def89dbaa736cad210afc9addea67b0d51695af4d248560f6eb9;
+Deduction.lean has SHA256
+14572f7de92160cc16df0bcadf79b02d2c933ac6e3450b3a2ef2c0842ef600f5.
+No new Lean compilation or all-input serialized proof replay was performed.
+
+1. Carrier and aliases
+The carrier is the freely generated decorated Top/Bot/Mem/Imp/All syntax,
+not the quotient by its numerical encoding. Keeping the object throughout
+substitution makes the displayed support and free-variable operations
+well-defined even when two objects have the same numeric encoding.
+Top0 and Imp(Top,Top) both encode0; Bot and Mem(0,0) both encode1.
+The native identity at argument0 proves I(0,0)=0. The h1-based explosion
+recipe proves 1->C. Therefore the distinct constant branches of the proof
+construction are legitimate for these values. A Mem(0,0) branch instead
+uses atomic transport and its explicit labels. No proof step assumes that
+its support can be recovered uniquely from its code.
+
+The proposed canonical intake terminates because formula-code children
+are smaller outside the explicit code0/1 cases. Atom arguments and Q's
+binder remain labels. Its image need not include the original decorated
+representative. The proof recursion does not re-decode after substitution,
+which would have invalidated its occurrence data. The positive numerical
+freshener is explicitly a different frontend.
+
+2. Capture-avoiding syntax recursion
+The definition S handles identity, shadowing and absent-free-variable
+cases before the capture case. In All(y,B), with x!=y free in B, the chosen
+w exceeds every label of B and both requested labels. Thus S(B,y,w) cannot
+capture anything in B, and the outer fresh binder w cannot bind a new y
+introduced by the second substitution. Both recursive calls are on bodies
+of lower height. The stated free-variable law and preservation of height
+and constructor count follow by the usual structural cases, including this
+capture branch. If x is absent from FV(A), S(A,x,y)=A, justifying the
+identity shortcut used later.
+
+3. Well-founded order of the proof constructors
+At height n, V and T use only V/T/Alpha results whose formula bodies have
+height below n. A freshened body has exactly the height of the old body,
+which is still below the enclosing quantified formula. After all V/T
+results at height n are available, Alpha at height n uses these results.
+The order (height, phase), with V/T before Alpha, therefore closes the
+mutual definition. The generic safe-quantifier assembly used in a capture
+branch is a fixed template application; it is not a recursive call to T
+on another formula of the same height.
+
+4. Vacuity and the same-binder case
+Atomic vacuity uses the actual GATE with its two disequalities, which are
+exactly supplied by z absent from the atom's free-label set. Constants use
+closed proofs and explosion as described. Implication vacuity agrees with
+the pinned finite recipe: derive both positive and negative antecedent
+branches, use the h1-based negation-vacuity lemma, and discharge the
+classical case split. The pinned Context calculus has no open-context GEN
+constructor. Its generalizations are imports of closed native theorems.
+
+For All(u,B) with u!=z, absence of z from FV(All(u,B)) implies absence
+from FV(B). Lifting V(B,z) under Q_u and using h2 gives the claimed result.
+For All(z,B), that implication about free variables would fail. The note
+instead chooses fresh w and obtains, on the smaller body, the alpha pair
+L=Q_z B and R=Q_w S(B,z,w). The freshened body's FV omits z, so its smaller
+V result gives R->Q_z R after lifting under Q_w and commuting by h2.
+Lifting the closed reverse alpha R->L under Q_z then gives Q_z R->Q_z L.
+Composing with L->R proves V(All(z,B),z). No modal-4 or quantified
+idempotence rule is assumed in this case.
+
+5. Pointwise transport
+The common condition is H=E(y,x). For a forward change x to y, SYM supplies
+E(x,y); for the reverse, H already has the needed orientation. Native H3
+moves the first R argument and H4 the second. Applying them successively
+handles a diagonal atom. Their labels may coincide, including0. This does
+not use arbitrary primitive-E substitution.
+
+The implication branch supplies the antecedent contravariantly and the
+consequent covariantly to the accepted conditional template. The shadow
+and absent-free-variable branches are literal identity cases. In a safe
+quantifier branch, z is distinct from x,y, so actual EqVac is available.
+The input conditional proofs are closed before GEN_z. The accepted
+quantifier template then supplies both output directions with the exact
+freshness guards.
+
+For target capture All(y,B), first use the smaller-body alpha pair to
+replace it by All(w,C), C=S(B,y,w). Apply the smaller T(C,x,y), then the
+fixed safe-quantifier template at w. Since w differs from x,y, that step's
+guards hold. Composing these unconditional alpha directions with the
+conditional directions gives precisely All(w,S(C,x,y)), the object chosen
+by S. The reverse composition has the required same endpoints. It does not
+assume that a second inverse-looking substitution restores the old syntax.
+
+6. Alpha specialization and the precise native heads
+When x!=y, the alpha premise says y is absent from FV(B). For C=S(B,x,y),
+the FV law says x is absent from FV(C). Hence both V(B,y) and V(C,x) are
+available before Alpha is built.
+
+Forward: exchange the closed H->(B->C) theorem to B->(H->C), generalize at
+x, and use h6 with Q_x B to obtain Q_x(H->C). The exact mirrored h5 gives
+Ex_x E(y,x), which is Ex_x H. The pinned existsElim recipe requires the
+closed V(C,x) proof and yields C in the Q_x B context. Discharge that
+context to obtain the closed specialization Q_x B->C. Lift V(B,y) under
+Q_x and commute by h2 to get Q_x B->Q_y Q_x B. Lift the closed
+specialization under Q_y and compose, obtaining Q_x B->Q_y C.
+
+Reverse: compose SYM E(x,y)->E(y,x) with the other pointwise direction,
+yielding E(x,y)->(C->B). Mirrored h5 now at y supplies Ex_y E(x,y).
+Use V(B,y) and existsElim to get the closed Q_y C->B. Lift V(C,x)
+under Q_y, commute by h2, and lift this closed specialization under Q_x.
+The result is Q_y C->Q_x B. The same B,C pair occurs in both directions;
+no inverse-substitution identity is invoked.
+
+The fixed existsElim proof uses h1 through negation vacuity and classical
+reasoning, and h6/distribution for universal modus ponens. h2 only supplies
+the displayed quantifier commuting. All GEN applications in this assembly
+are on already closed implications. The h6 order is the checked native
+antecedent-reversed order, corrected by the existing exchange template
+when using the conventional distribution shape.
+
+7. Finite proof count and its limits
+A fixed local recipe constant C can include all deductions, closed
+quantifier lifts and duplication of incoming finite proofs. V/T at a new
+height need at most four incoming smaller proof objects. Alpha combines
+the T pair and two V objects at its own height. Even counting the pair as
+two individual inputs, its bound is at most
+ C+4*C*(C+4*C*S_previous),
+which is at most 16*C^2*(1+S_previous) for C>=2. Thus the stated enlarged
+D recurrence is a valid coarse expanded-rule-node existence bound, with
+a sufficiently large fixed local C. The numerical value of C has not yet
+been extracted from every recipe.
+
+This proof count does not bound bit sizes of the actual numeral labels,
+encoded formula values, proof codes, or a whole runtime trace. Local S
+introduces at most one fresh label per conflicting binder, but the entire
+mutual proof recursion has further label-growth and serialization duties.
+The note correctly leaves them separate from this count recurrence.
+
+Conclusion
+No correction is required for the finite native-proof construction as
+stated. It provides an explicit conventional recursive alpha procedure
+for the decorated R-only carrier in the exact SYM calculus. A different
+native calculus must still provide its accepted interface adapter. The
+whole compiler has not been serialized and checked for all inputs, proved
+in a kernel, or internally bounded in Omega1. The result is not itself a
+complete Q-to-literal-machine proof-search bridge.

@@ -1,0 +1,74 @@
+Updated 2026-11-13T01:45:52.050668+00:00
+
+Allocator review and PA196 backend notes
+
+Status: bounded source/entry analysis, not a verified improved Busy Beaver machine.
+
+K215 allocator extensions
+- allocate_immutable.py adds complete immutable-subtree interpretations and chooses one fixed alternative while preserving all actual dependency rows. Original215 table is reproduced byte for byte.
+- Neither old201 nor combined200 has extra unchanged-table interpretations or alternative fixed entries, so those extensions alone do not fix Hall deficiency.
+- A concrete bug in the earlier parent allocator allowed q157 to be overwritten although retained q172's103-leaf subtree still executed it. Complete recursive execution footprints fix this. The final prefix check caught the faulty candidate.
+- Changing156/0 to(0,R,129) gives q189 a132-leaf role in combined200 while preserving its retained80-leaf role. This lowers the fresh-state control from221 to220 states. Both pass all exact source-prefix and guarded leaf-entry checks. The no-fresh allocation still fails; no improved K215 machine is claimed.
+
+PA196 guards
+- pa196-complete-entry-guards.json contains36 guarded roles on23states. It combines all13multi-role states with the folded singleton leaf entries. Every original occurrence passes.
+- pa196-inherited-alias-contexts.json records the exact internal-dispatch blocks. pa196-all-leaf-guards.json records all finite canonical-entry convergence witnesses.
+- PA native start state is74, decoder root84, halt254. The native table SHA256 is bd8d6561273cecd4468941ef99a5f0631bf2d229de5edd737a0722533cdb36c5.
+- q18/1's CC3 control optimization is conservatively restricted to its original full prefix10101; q108 uses the inherited suffix00(CB1)/10(CC2) distinction. Neither has been misrepresented as a proved raw-tape identity with a generic canonical return entry.
+- Exact local equivalences do not replace the canonical primitive contracts or full new-source runtime verification.
+
+Allocation-specific findings
+- The same CD6/CC2 abstract node has nine occurrences, jointly covered by q108 at eight suffix10 positions and q13 at one suffix1 position. No single old entry works everywhere. Each parent nevertheless has one uniform valid child entry. Collective per-occurrence fixed coverage removes an artificial new-role requirement.
+- pa-two-rotation-2 preserves more usable sharing than raw198 alternatives. The attempted pa-restore1355-1 restoration puts the74-leaf role at a prefix ending1, while its existing state1355 entry requires0; raw DAG retention is insufficient.
+- In raw198 pa-round2-1-0, the new101=(54,47) subtree could apparently reuse q1355 by changing1328/0 to1307. This is invalid: q1307's54-role itself uses1328/0 to emit27, so the change creates recursive wrong decoding. Preserving left27 and changing only the other branch is a better source-shape target.
+
+No broad blind search or large proof compilation was performed. All original tables and other lanes remain untouched.
+
+Update 2026-11-13T01:55:39.072582+00:00
+
+The earlier38-step startup observation was only the first intermediate root84 visit. Full canonical startup is now checked separately. The validated candidates below reach the exact published canonical frame in58142 steps.
+
+Concrete PA-backed K candidates
+- Root215-state table SHA3e2996ad8cfa09b2784311d6d1f4b41bb20eb91a1c9869edd606690a749e8dfc independently audited inpa215-independent-quotient-audit.json. It is an exact quotient of the217-state parent on432symbolically read parent rows, with only1350/0and1356/0excluded. All4362decoder prefixes match the quotient map. Root reports5672/5672symbolic runtime cases and exact startup. All430childrows are read; strong bisimulation has215distinctclasses.
+- Own alternate215-state table ispa196-h5alternate/folded215.native.tm, SHA778fd1a2997f9954d3dbf8e8c4dde24d9eac43e88c39c6517aa2b467fd142282. Sourcepa-round2-0-0-h5swap.json has196DAGnodes. Allocation216states becomes215via1356to213; all5672symboliccases andexactstartup pass. This ties215andisnotanew214-state result.
+- The genericCC3action was wrong at parentprefix10101. Reusing the original specialaction0L108there fixes the unique failing runtime case. The generic0L42action does not implement that source-specific control operation.
+
+Engine/entry normalization
+- pa_normalized_runtime.py proves by symbolic replay all4959originalPA sourcecases after16previously proved local entry normalizations. This reduces the conservative engine footprint from146to124rows. It is research checker evidence, not a kernel certificate.
+- Global entry simplification must exclude other uses of those rows. Five candidate rewrites outside124core failed together because72/1,81/0,and1345/0also implement decoder branches.
+- Two isolated singleton rewrites27/1to0L302 and101/0to0R17 pass all4959cases and exactstartup. Tablepa196-canonical-singletons.native.tm hasSHA85d598d4a12283c02402af71f2ddc981392d0f43f6fe36dcc8535c4bf6f5cf8a.
+- Allnineadditional single-valued canonicalizations inside124core fail the full baseline suite. Results arepa196-single-canonicalization-results.json.
+
+Further fold checks
+- Proposed1350helper rewrites fail retained-decoder dependencies:1306/0and1308/0stillserve79-leaf and135-leaf nodes. No784directreplacementactions for1350/0route the desirednew81/new229 pair correctly.
+- A targeted1355to1307merge, exploiting their already identicalread0row, found no one-row read1repair among856actions preserving all13relevant source-prefix branches. This is bounded negative evidence only.
+
+No kernel certificate, final K/ZFC comparison, or214-state machine is claimed by this lane.
+
+Focused context-merge followup
+Collected13-cell tape windows for six helper-state pairs across all5672symbolic runtime cases and exact58142-step startup. Unknown tape outside each finite window was left arbitrary; a local match required full configuration convergence before touching unknown cells. Twelve directed merges were tested with36-step trajectories. None covered every context.
+The closest137to20merge passed exactstartup and5665of5672complete runtime cases, failing seven cases near sourcepaths10101001101111*. Targeted repair of194/1 had no valid action among856possibilities across24actual decoder contexts. The other fully checked candidates128to31and1333to1342failed more broadly. No214-state machine resulted.
+Evidence:pa215-focused-contexts.json,pa215-focused-fullchecks.json,pa214-137-20-repair-search.json. These are bounded negative results, not optimality claims.
+
+Six contrapositive-K/head5 source variants
+Allsix216-state allocations listed underpa-v10-validation/summary.json passed5672/5672symboliccases andexact58142-step startup. Each had exactlyoneunreadrow1356/0. The quotient1356to213producedsix215-state tables; each preservedallreadrowsplusnativeboxrowsandall4362decoderprefixes, andeachpassedfullruntime/startupagain. All430remainingrowsareused, andstrongbisimulationleaves215classes. Exacthashesareinpa-v10-validation/folded-summary.json.
+A separateboundedsearch selectedsixnewdecoderpairswithoneidenticalrowanddisjointlast-bitentrycontexts, avoidingpreviousfailedpairs. Bothmerge directions and856possible replacement actionsforeach differingrow were checked. No local selector repair worked. Evidence:new-context-pairs.jsonandnew-context-repair-results.jsoninpa-v10-validation. No214-state resultornewkernelcertificateisclaimed.
+
+214-state milestone 2026-11-13T02:10:47.099532+00:00
+Emitter's selectively unfolded candidate is now independently checked. Table emitter-sharing/unfold1305-214/candidate.native.tm has SHA a5bcfb8b3dd9462719840c494665213fcbf4f1393584e3ef3e605bb6c21f01bf; unchanged source pa-round2-0-0-h5swap.json has SHA cb95a219e1f4fd9fbd620fd1667312ef31975c24457adf23a01c45fa86aee8bb.
+The change splits the two contextual roles of1305 into separate entries1305/1339, directly implements the single remaining1355role, and removes helper1338. It adds one decoder entry while removing two helper roles, for a net one-state saving. Six row edits reconstruct the candidate exactly from the independently checked215parent.
+Independent results:214reachableworkingstates,428rows; all4362decoderprefixes match, with only the intended202-leafentry moving1305to1339; all4363leaf-entry actions unchanged; all45nativeboxrows unchanged;5672of5672symbolic runtime cases pass; exact canonical startup passes in58142steps; every428remainingrow is read. Receipts are unfold1305-214-independent-runtime.json and unfold1305-214-independent-audit.json.
+This is research checker evidence, not a Lean/Rocq kernel certificate or a completed formal K/ZFC strength comparison. The214table is frozen in the emitter lane while further helper1357 ideas are investigated separately.
+
+Complete214alias/helper census
+The immutable214table has10contextual decoder aliases with20roles. Allincoming routes separate the two roles of each alias, so each can be split by literal incoming-row rewiring. Twenty-four states serve as detour helpers for these aliases. Only137and1357lack an additional retaineddecoder-entry or protectedengine obligation. Helper1357belongs solely to1331, giving one added entry for one removed helper, a neutral trade already investigated by the emitter. Removing137requires splitting122and194 and normalizing the corresponding leaf entries, costing two entries for one helper.
+Across all1,023alias subsets under this fixed-entry/core model, no positive saving bound appears. Directifying the roles yields no signature matching an existing decoder entry. Cross-role signature matches are only the already identical raw108pair and raw122pair; they create no new sharing. This does not prove global optimality or exclude changes outside the enumerated transformation class.
+Artifacts:214-alias-helper-census.json,214-alias-unfold-feasibility.json,census_214_alias_helpers.py.
+
+2026-11-13 bounded source plateau search
+Accepted214 remains immutable. A 24-level, width16 global closed-factor rotation beam temporarily allowed197 DAG nodes and retained all ten current contextual aliases in its score. 61,211 evaluated candidates,60,900 unique structures,22.48s; peak49,859 internal search nodes before round compaction. Five exported sources reach195 DAG nodes,4363 leaves,depth33,zero-run6, versus accepted source196/4363/37/6.
+Exports: plateau-layout2/beam-promising-0.json through -4.json; detailed moves and hashes in beam-result.json. Each saved source was checked against the complete original primitive word and both guarded-CFG implementations. Independent re-audit is independent-source-audit.json. Source0 SHA25633866ded52268faaaaeee1086843efc90b200d46b222d0e4f30f4febf64528e4 retains155 old source DAG nodes, replaces41 with40, and retains valid-suffix occurrences of all20 roles belonging to the ten existing aliases. This is a source-layout result, not a physical-state count. Emitter lane is allocating and adapting the accepted214 helper-unfold saving; physical tables require full startup/runtime validation.
+
+2026-11-13 02:30 UTC, source-layout follow-up
+Emitter allocation exposed a concrete cost omitted from the first heuristic: losing old1329's decoder role leaves1329 alive as a helper of retained1307. Thus the195-DAG source does not itself improve214 states. A second bounded beam charged this helper overhead for all retained alias roles. It evaluated63,087 candidates in18.84s,24levels, with no improvement in effective cost; no new sources saved. Report plateau-layout3/beam-result.json.
+The first allocated/unfolded beam195-0 table also failed one of5672 symbolic cases, CI1 at path10101001101000000. Its entry is the standard(0,R,61), but the six trailing zeros lead to the decrement endpoint at marked register2. Emitter is investigating. This table is rejected pending repair; accepted214 remains unchanged.

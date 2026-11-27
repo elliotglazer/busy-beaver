@@ -1,0 +1,256 @@
+K214 native push, closed GEN and MP words
+Status: source implementation ready for independent review; uncompiled.
+
+Scope
+
+This packet defines literal command lists for push, closed generalization and
+an MP suffix, proves their actual executeWord results, and consumes them in
+concrete row/reset words and one encoded fresh candidate. It introduces no
+derivation grammar and claims no compiler from frozen SetTheory.Prov/BProv.
+No source execution, certificate replay, Lean build or remote action was used.
+Only the new inference-words directory is owned; every earlier file is read-only.
+
+The finalized preceding proof-words packet is used at its exact handoff hash
+73195a61479ddb5dc2ba4f0afbf5f1551caaa77f8e9b12dae872c4669e504dae.
+Its independent conventional review subsequently passed at
+lanes/integration/k214-proof-words-independent-review-20261119/review-note-v1.txt,
+SHA256 66a61f774ccb988ed341a607c61cc1afe1390842b305a6d24941d82de9ace97a.
+That verdict excludes this new inference packet and does not promote kernel or
+axiom status. If a later review identifies a defect, corrections must be
+delivered in a new owned version with dependency pins updated.
+Root subsequently accepted the exact predecessor source scope in
+review/k214-proof-words-source-accepted-20261119.json,
+SHA256 6c44b243723ce8a666cea42b6ef96330d4d3fd483fe4d1bed62fb06672b3aeb0.
+This new inference packet is outside that earlier acceptance.
+
+Literal operations and source dependencies
+
+All command lists have the actual M6.Source.Enumeration.Command type. The
+executor is the existing K214.Source.executeWord, whose AX branch uses
+K214.Numeric.nativeAxOutput, MP uses K214.Source.mpOutput, and Shift uses the
+actual t+h=1 guard and exact halted/normal raw stores. The preceding module's
+ax_shift8, ax_shift9, command_shift_pair, offset_total and append_normal are
+consumed; their actual source branch/Program bindings remain unchanged.
+
+Numeric I(a,b)=4*pair(a,b), U(i,a)=4*pair(a,i)+2, and native H6(i,a,b) is
+I(U(i,a), I(U(i,I(a,b)),U(i,b))). These are exact existing definitions, not
+abstract constructors. PA196.Commands.Words was read as a structural recipe,
+but none of its PA196 AX, compiler, or proof-calculus lemmas is imported or used
+as a new proof ingredient. Shared raw definitions already present in the
+accepted import chain retain their exact bytes. The changed native H5 and gate
+remain the ones supplied by K214.Numeric.nativeHeads/nativeAxOutput.
+
+1. Push for every raw store
+
+push = AX(0,0,0); Shift^8; MP(0).
+
+For arbitrary t,w,d,h, the preceding native eight-Shift theorem returns
+  (rho8(d,0,h,d), pair(t,w), 0, U(d,h)).
+The MP comparison is I(rho8(d,0,h,d),0)=U(d,h). It always fails: the left
+side is divisible by4 and the right side is congruent2 modulo4. In the Lean
+source this is the concrete arithmetic contradiction
+  4*pair(rho8(d,0,h,d),0) = 4*pair(h,d)+2.
+The failure branch of the literal MP operation then returns
+  (0,pair(t,w),0,0).
+The original top t is saved intact, including t=0 or t=1; the original stack
+is its exact tail; and both original caches may be arbitrary. No code-validity,
+positivity, derivability, semantic soundness or consistency premise is used.
+
+2. Closed GEN for every raw cache pair
+
+generalize(i) = push; offset(i); Shift; AX(i,0,0); Shift^9.
+
+Starting at (a,w,d,h), push returns (0,pair(a,w),0,0). The preceding offset
+word returns (0,pair(a,w),i,0), including the i=0 empty-word branch. The single
+Shift compares0+0, so it is safe even when a=1, and returns (0,w,i,a).
+The literal AX nine-Shift theorem now returns (U(i,a),w,0,0). Thus GEN
+preserves the caller's w and is total for arbitrary a,w,d,h. This is the
+actual command word implementing closed generalization of a raw formula
+code; it does not assert that a is derivable or add a logical GEN rule.
+
+3. Ten-Shift cleanup with arbitrary AX parameters
+
+ax_shift10 generalizes the preceding pop proof to arbitrary c,x,y. Starting
+at (t,pair(a,w),d,h), AX(c,x,y);Shift^9 returns
+  (U(d,h),pair(a,w),0,t),
+independently of c,x,y. The tenth guard is U(d,h)+t !=1 because U(d,h)>=2
+and t is natural. Its exact result is (t,w,0,a). The cleanup consumes one
+existing Cantor item, retains every raw top, and clears d. It puts the removed
+item in h; it is not a general assertion that both caches become0.
+
+4. Actual MP success and actual Shift halt
+
+command_mp_success(a,b,w) is the direct MP(b) branch at (a,w,0,I(a,b)).
+Since d+b=b and AXCode.wim is the same literal implication constructor, the
+comparison succeeds definitionally. The exact result is
+  (b,pair(0,w),b,0).
+The pushed zero and d=b are retained until the subsequent cleanup; they are
+not silently discarded. This theorem has only its three data parameters.
+
+command_shift_halt(t,w,d,h,hs) unfolds the actual Shift when the genuine
+arithmetic guard hs:t+h=1 holds. Its result is halted(h,w,d,0), exactly as in
+the prior TotalCommand implementation. It does not assume an execution trace.
+
+5. MP suffix, including exact early halt
+
+mpRemainder(b) = MP(b); AX(b,0,0); Shift^10.
+mpSuffix(b) = Shift; Shift; mpRemainder(b).
+
+The input for the suffix is
+  (0,pair(a,pair(I(a,b),w)),0,0).
+This is a raw store expression parametrized by arbitrary a,b,w, not a premise
+that a successful proof inference exists. The first Shift compares0+0 and
+returns (0,pair(I(a,b),w),0,a).
+
+If a=1, the second Shift halts because0+a=1. Its exact final store is
+  (1,pair(I(1,b),w),0,0),
+and its exact unconsumed command list is mpRemainder(b). The second Shift
+itself has been consumed. The implication is STILL on the raw stack; the
+source halt does not perform its nonhalting decode/pop. The cache containing
+the antecedent becomes the final top, while h becomes0. mpSuffix_halt proves
+this branch directly from the actual two Shift operations.
+
+If a!=1, the second Shift is safe and returns (a,w,0,I(a,b)). The actual
+MP-success theorem then gives (b,pair(0,w),b,0). Applying ax_shift10 with
+c=b,x=y=0,t=b,a=0,d=b,h=0 consumes precisely that pushed zero and returns
+  (b,w,0,0).
+The final cleanup is safe even if b=1, because its last guard contains the
+universal code U(b,0)>=2. Therefore the consequent is unrestricted: zero,
+one and every other natural code are all covered. mpSuffix_normal has only
+the genuine arithmetic branch condition a!=1.
+
+mpSuffix_result combines the two branches by decidable a=1. Its theorem has
+no proof premise and retains the exact mpRemainder and halted raw store. It
+is stronger than an Option-valued theorem that would discard the halt tail.
+
+For any arbitrary appended command list tail, mpSuffix_append_result consumes
+executeWord_append. In the a=1 branch the remaining list is exactly
+mpRemainder(b)++tail, at the same halted store; tail is not executed. In the
+other branch the result is exactly executeWord(tail,(b,w,0,0)), which may
+itself halt or return normally. No claim of tail totality is smuggled in.
+
+6. An actual push/MP caller with unrestricted caches
+
+savedMP(b)=push;mpSuffix(b). Its input is (a,pair(I(a,b),w),d,h) with all
+five data parameters arbitrary. push provides exactly the suffix input and
+clears the actual caches. savedMP_result therefore has the same exact
+conditional result as mpSuffix_result. savedMP_append_result also retains
+every arbitrary caller tail and both outcomes. Neither theorem has an
+execution-equality assumption or an inference-correctness supplier.
+
+7. Actual row and generalization consumers
+
+generalizedHeadWord(row,D,H,A,i)=headWord(row,D,H,A);generalize(i).
+The six-row index row is the preceding finite stack-row index, not a proof
+grammar. headWord_total proves execution at every (t,w,0,0) returns the
+literal native code a=headFormula(row,D,H,A), preserving w and clean caches.
+The actual generalize_total result then returns (U(i,a),w,0,0).
+
+resetGeneralizedHeadWord adds the preceding AX reset. It works at every raw
+store s and returns (U(i,a),resetStore(s).w,0,0). The reset's exact expanded
+stack is preserved; it is not replaced by0 or by the original s.w. The
+previous HeadRow case analysis includes the changed native fifth row and all
+six native parameter orientations; no different PA196 row is substituted.
+
+8. A concrete H6 -> GEN -> MP consumer
+
+Define a=headFormula(row,D,H,A) and B=I(U(i,I(a,b)),U(i,b)).
+head6Consequent is only this displayed arithmetic definition.
+The literal native head H6(i,a,b) is exactly I(U(i,a),B).
+
+head6ApplyWord performs the following concrete list of commands:
+  select(1,i,b,a); push;
+  generalizedHeadWord(row,D,H,A,i); push;
+  mpSuffix(B).
+
+At (t,w,0,0), the actual select_head6 theorem returns H6(i,a,b), with w
+preserved. First push changes the state to (0,pair(I(U(i,a),B),w),0,0).
+The concrete generalizedHeadWord consumer generates U(i,a), while preserving
+that complete saved-implication stack. Second push gives
+  (0,pair(U(i,a),pair(I(U(i,a),B),w)),0,0).
+This is exactly the proved MP suffix input. Its antecedent U(i,a)>=2 cannot
+be1, so mpSuffix_normal returns (B,w,0,0). The side condition is discharged
+from universal_ge_two inside the proof. Every execution equality in this
+composition comes from a specific actual selector, push, GEN or suffix
+theorem; none is an assumption about a successful inference.
+
+The exact caller stack is restored, even though the proof-producing row
+word itself executes discard, AX and multiple pop words while the implication
+is saved underneath it. Preservation follows from the full stack contracts,
+not a reset between the two premises. The MP order is implication first,
+antecedent second, giving the literal pair(antecedent,pair(implication,w)).
+
+resetHead6ApplyWord prefixes only one actual reset. Its result for arbitrary s
+is (B,resetStore(s).w,0,0). This is a fixed concrete one-inference word
+construction; it neither declares a native derivation type nor compiles an
+arbitrary proof tree. Since B has an outer implication, this example also
+does not produce a refutation or a universally halting word.
+
+9. Actual encoded candidate and positive source consumer
+
+inferenceCandidate(row,D,H,A,i,b) is the explicit natural code
+  encodeWord(resetHead6ApplyWord(row,D,H,A,i,b),0)-1.
+The word starts with AX(0,0,0), hence is nonempty. The existing
+Enumeration.word_candidate identity decodes it to exactly the constructed
+word followed by residual(0)=[], with no search or execution oracle.
+executeCandidate_normal_iff and resetHead6ApplyWord_total yield its exact
+normal candidate result.
+
+inferenceCandidate_steps consumes candidate_normal_steps, hence the prior
+literal source refinements and finite residual execution. It gives positive
+primitive source time from commandConfig(25,candidate,0,0,s) to
+commandConfig(25,candidate+1,0,0,(B,resetStore(s).w,0,0)). The exact full
+registers, fresh counter increment, zero residual and scratch boundary are
+retained. This does not assert that blank startup reaches this candidate or
+that a proof refutation exists. No reverse-extraction theorem is needed.
+
+Binder and dependency audit
+
+All theorem binders are explicit finite data except command_shift_halt's
+t+h=1 guard and mpSuffix_normal's a!=1 branch. All main word results and
+concrete row/reset/candidate consumers are unconditional on proof objects.
+No newly added theorem accepts an execution equality as an input. The prior
+append_normal combinator is always consumed with supplied established facts.
+Every declaration header, binder type and classification is recorded in the
+full binder-audit.json; future #check/#print axioms probes cover every theorem.
+
+The dependency inputs are the previously pinned finite scheduler's Champion
+inventory plus the finalized three proof-word modules and these two modules.
+The actual import closure is separately traversed; the prior FiniteSchedule
+module is an accepted inventory entry but is not imported by these words.
+The new sources import no draft target/provider, reverse-extraction module,
+PA196 proof calculus or C222 rule. Historical declarations present transitively
+in old NumericEmitter dependencies are not used as inference constructors.
+The root stage5 record is pinned as prior source-only acceptance, without
+claiming that this new packet or its predecessor was accepted by that earlier
+record. Full input byte pins accompany the handoff.
+
+Exact remaining obligations
+
+An independently audited native finite derivation grammar is still required.
+It must mirror actual MP, closed GEN, the six native rows, dominated rho8 and
+the exact guarded gate/default-zero convention. This task deliberately does
+not introduce it. Once that grammar is accepted, the present actual words and
+the preceding axiom selectors provide the concrete branch ingredients for
+structural compilation, including exact early halt propagation through the
+recursive concatenations. The compiler theorem must preserve every caller w
+at clean caches and retain exact remaining tails/stores when an earlier
+subproof has already halted; those induction obligations are not proved here.
+
+At native conclusion1, use the arbitrary-store reset and actual final detector
+to prove a universally halting word, including the possible earlier halts;
+prove its encoded candidate lower bound and consume actual finite coverage.
+Native-command soundness remains separate. The frozen seventeen-constructor
+SetTheory.Prov/BProv calculus is still not the native numeric grammar. Its
+exact ZFC calibration, the physical runtime/startup bridge, and both frozen
+K214 endpoints remain open. Eight champion anchors stay frozen/unproved and
+three sealed BB196 targets stay unchanged.
+
+Status discipline
+
+The source contains no sorry, admitted proof or new axiom. Textual inspection
+and pin checks do not establish elaboration or kernel acceptance. Both new
+modules and their future probes are uncompiled; transitive axiom outputs are
+unobserved. Previously compiled receipts apply only to their pinned files.
+No cloud status was observed or requested. Builds, replays, source executions,
+machine runs, remote actions, node/endpoint promotions and sealings are all0.

@@ -1,0 +1,135 @@
+Actual P-typed witness for union with the empty relation
+UTC: 2026-11-13T09:32:26.571953+00:00
+Status: finite native source proof generated and replayed with bounded
+negative tests. Independent review is pending. No final U, arithmetic EqD,
+zero theorem or kernel verification is claimed.
+
+1. Exact source and formula
+
+P is the exact formula P_row3 in native-empty-p-domain-certificate.json,
+SHA256845078a073f85ff0dcaf6224f772a397d081b8fb91cbdcca8911d131ae2c0042.
+Its definition is
+ P(t)=All_D11 All_D12 [Well(11,12)->(Sub(11,t)->P0_bound11)].
+P0_bound11 is imported by a structural term map from that pinned file. All
+D/Well/Sub/App/Pair/Nb definitions are reconstructed directly, and P(3) is
+checked identical to its imported source node. No new interpretation is
+chosen here. Internal witness row3 in P0 remains bound locally at3.
+
+D(x)=Q_2(R(1,2)->R(x,2)); All_D x A=Q_x(D(x)->A).
+The complete Pair/App/Well expansions are those of accepted109 and the
+Gamma/P source; they occur as I/Q/R/NUM terms, not opaque definitions.
+Sub(s,t)=All_D6 All_D7(App(s,6,7)->App(t,6,7)).
+The pointwise relation union used below is
+ Union(3,40,t)=All_D6 All_D7 [App(t,6,7) iff
+                            (App(3,6,7) or App(40,6,7))].
+Iff(A,B)=AND(A->B,B->A); OR(A,B)=N(A)->B;
+AND(A,B)=N(A->N(B)); N(A)=A->NUM1.
+
+The actual new theorem is
+ NoApp(3) -> C -> Ex_42 A42,
+where, with exactly this association,
+ C = AND(D(40),AND(D(41),AND(Well(40,41),P(40)))),
+ A42 = AND(D(42),Ex_43 AND(D(43),
+                    AND(Well(42,43),AND(P(42),Union(3,40,42))))).
+Both witness coordinates are therefore actual existentially bound objects
+in D, their pair satisfies Well, the row satisfies the exact P, and its
+application extension is the requested union. This is an actual typed
+witness implication, not a hypothesis saying such a witness exists.
+The whole theorem has free labels exactly {1,3,40,41}.
+
+2. Binder fidelity
+
+The source relation is row40/support41; the fresh witness is42/43.
+The prior P0 binder names are3/14,11/12,20..30,5..10,100,2. None is40..43.
+The program's substitution is structural on R-only formulas, replacing
+free occurrences only. At any Q_x it uses the computed free-variable set
+before recursion, so a shadowing Q_x body is unchanged. Its safe branch
+requires every crossed binder distinct from both source and target labels.
+This is enough for the actual calls43->41,42->40, and the check3->40 on P3.
+No general capture case is silently supplied. In particular
+  subst(P3,3,40)=P40,  subst(P42,42,40)=P40
+are checked as symbolic identities, with the internal bound3 untouched.
+The goal A42 contains the fixed source row40 in Union as well as the variable
+witness42. Substituting42->40 is intentional identification of these two
+roles in the source instance. The reverse conditional transport is obtained
+from that same A42/input pair; it is not an inverse-substitution assumption.
+
+3. Actual proof
+
+First derive NoApp3->Union(3,40,40). Pointwise, under N(B),
+A implies (N(B)->A), while (N(B)->A) implies A by applying N(B).
+Their encoded conjunction gives A iff B or A. Lift the closed implication
+under the matching D-relative member quantifiers6 and7. This requires no
+raw equality substitution or existential witness.
+
+For the fresh support, define
+ B43 = AND(D43,AND(Well40,43,AND(P40,Union(3,40,40)))).
+ B41 is its literal capture-safe substitution43->41.
+The finite transport recursion actually builds both native proofs
+ E(41,43)->(B43->B41), E(41,43)->(B41->B43).
+It uses the reviewed R-atom first/second/diagonal transports, conditional
+implication construction, and guarded Q lift at every actual subformula.
+No transport premise appears in the exported theorem.
+
+Exchange the latter proof's first two antecedents. GEN43 of the resulting
+closed theorem, together with the actually built B41->Q43 B41 proof,
+feeds conditionalExistentialMapWithVacuity. H5(43,41) supplies
+Ex43 E(41,43). The result is the closed implication B41->Ex43 B43.
+This step transports D and Well rather than assuming the fresh support is
+typed. The source C and the established self-union supply B41.
+
+Let A40=AND(D40,Ex43 B43). The source C also supplies D40, so we obtain A40.
+The safe substitution of42->40 in the actual target A42 is exactly A40.
+Repeat the same finite transport/existential argument using H5(42,40),
+which supplies Ex42 E(40,42), and the constructed A40->Q42 A40 proof.
+This yields A40->Ex42 A42 and then the stated theorem.
+
+All vacuity proofs are actually emitted from the existing R atom,
+implication and Q-interchange lemmas. The vacuity variable is absent from
+ALL labels of the relevant formula in these two concrete calls, a stronger
+condition than free absence. There is no same-binder/modal4 shortcut.
+Every GEN is applied to a closed proof node, checked by the builder and
+native reader. H5 orientation is explicitly E(source,witness) for the two
+actual witness labels. No Nb->primitive-E principle is used.
+
+4. Existing library and checked size
+
+Base native-r-only-library-q218.json is pinned at
+3616f0eacb87e4f1261621014cd2fd47f825f99a93a7cf698bfa063a97e99c36.
+Only conditionalExistentialMapWithVacuity is structurally imported from the
+pinned P certificate. Its entire dependency set is already in base95.
+P's definition DAG is imported; its large existence proof is neither assumed
+nor copied, because the source relation's actual P40 is a displayed premise.
+Unused fixed templates are removed by exact root CALL reachability. Retained
+old rows and the old term prefix are unchanged; there is no change of rules.
+
+Certificate native-empty-union-p-witness-certificate.json
+ SHA2560f6f000fb40060638627d75e5e5f35b8c838ce16a6e99d61cfa5428041639828.
+Generator build-native-empty-union-p-witness.py
+ SHA256b7ef269c6ac933fa9c209ac7d17df8a08501cd1cbc532725bf07b97d6d24c94b.
+Checker check-native-empty-union-p-witness.py
+ SHA25656d75768f77682fdde7aeef31f8e03da325ad21ea0e1b6b790cac199ed60bf60.
+Receipts native-empty-union-p-witness-check.json and
+native-empty-union-p-witness-negatives.json.
+
+The file is944326 bytes, below the unchanged1MiB cap. The term pool has18671
+nodes and the builder8902 nodes, both below the unchanged25000 caps.
+There are75 retained templates and8487 rows in the new root. New row kinds
+are2661 CALL,4245 MP,1568 GEN,2 H5,9 H1,2 H6. No new rule or code alias.
+The62 required literal inequalities are all verified numerically.
+Mathematical tree nodes258702529103, tree depth409, computed by recurrence
+only. No flattened tree or numerical formula was generated; old small cost
+constants are inapplicable. No new uniform resource bound is claimed here.
+
+Ten invalid proofs are rejected with valid acyclic term pools: removal of
+either top premise, reversing either actual H5 orientation, omitting a
+guard, retaining P40 instead of P42 in the witness, exchanging either fresh
+existential label, circular MP, and an open HYP row.
+
+5. Next consumption
+
+To obtain NoApp3->U3 one must put the source relation coordinates40/41 under
+the exact D/Well/P guarded universal quantifiers and preserve the fixed P
+structure. Then an actual empty supported P witness can be fed to the U
+supplier. This local result itself does not close those quantifiers or
+assert U membership, cardinal-D membership, refined J, or final EqD/Z2.

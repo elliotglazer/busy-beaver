@@ -1,0 +1,154 @@
+Exact freshening control transitions and a decreasing arithmetic rank
+Recorded UTC: 2026-11-13T06:52:47.7675212Z
+Status: conventional finite control/structural preservation proof. This
+component is not yet the whole bounded main-trace existence theorem.
+
+The source is bounded-native-freshening.py, SHA256
+687c1da46f82bfad56e728e5ece77ba80863ee5eed8e469e6a6637fcdd6ce04c.
+No capped replacement machine or assumed execution array is introduced.
+This is the source's actual error-reporting step operation.
+
+1. Exact transitions
+
+A frame is (o,p,l,d,v,0): original code, phase, saved left result/degree,
+fresh binder and reserved zero. The global fields are length, return
+value r, return degree g and error flag e. H>=1 is fixed.
+
+Empty stack: leave the entire configuration unchanged.
+Nonempty stack: read its top frame. If o<1 or H<1, clear the stack and
+return (r,g,e)=(0,0,1). In the initial-state invariant below o>=1,H>=1,
+so these guards are present but do not fire.
+
+Phase0:
+ - If o=1, pop and return r=1,g=0, retaining e=0.
+ - Otherwise decode a,b by PairInv(floor(o/4),a,b), and t=o mod4.
+   If a=0 or b=0, clear and return error(0,0,1).
+ - If t=0, replace the top frame by (o,1,0,0,0,0), push
+   (a,0,0,0,0,0), and leave global r,g unchanged.
+ - If t=2 and b>=H, clear and return error.
+ - If t=2 and b<H, let k be the number of phase3 ancestor frames.
+   Replace the top frame by (o,3,0,0,H+k,0), push (a,0,0,0,0,0),
+   and leave global r,g unchanged.
+ - If t=1 or3 and a>=H or b>=H, clear and return error.
+ - Otherwise t=1 or3. Replace each of a,b by the stored fresh binder
+   of its last phase3 ancestor with that original binder, if any; retain
+   the original label if there is no match. Call the results a',b'.
+   Pop and return r=C_t(a',b'),g=2, retaining e=0.
+
+Phase1: the original code is C_0(a,b). Replace the top by
+ (o,2,r,g,0,0), push (b,0,0,0,0,0), retain global r,g.
+Phase2: pop and return C_0(l,r), degree2*max(d,g).
+Phase3: pop and return C_2(r,v), degree2*max(g,1).
+Here C_t(a,b)=2*(a+b)*(a+b+1)+4*b+t. It is body-first for Q.
+
+These are all source cases. Phase/constructor assertions are discharged
+by the structural invariant in section2. Scan and query results are those
+already proved arithmetically, not oracle operations.
+
+2. A structural invariant not mentioning reachability or syntax trees
+
+Fix initial c>=1. All stack originals lie in [1,c]; the bottom original
+is c. Every reserved field is0. Nonempty states have error0. A phase1/2
+frame has original C_0(a,b) with a,b>=1. A phase3 frame has original
+C_2(a,b) with a,b>=1 and b<H. Phases are0,1,2,3.
+
+For every pair of adjacent frames, the lower frame's phase is nonzero.
+The upper original is exactly its expected child:
+ phase1 -> a; phase2 -> b; phase3 -> a.
+The top frame may have any phase. The adjacency condition does NOT
+require a child above the top frame: phase1/2/3 at the top means its
+last scheduled child has just returned.
+
+This is a bounded arithmetic predicate on the stored frame fields,
+using the already constructed Cantor-decoding graph. In a configuration
+with ell frames, its quantifiers range over indices<ell and bounded
+radix places from the supplied Exp budget. It contains no inductive
+'valid execution' or 'valid syntax tree' predicate.
+
+Each transition preserves it:
+ - Entry into I installs phase1 and its exact left child; phase1 installs
+   phase2 and its exact right child; entry into Q installs phase3 and body.
+ - In all three cases positive children are strictly smaller originals.
+ - Pop exposes a previously non-top frame and imposes no new adjacency.
+ - Failure removes the whole stack; empty remains empty.
+ - No transition changes a lower adjacency relation or reserved field.
+The initial one-frame stack (c,0,0,0,0,0) satisfies it.
+
+3. Binary-length inequalities and the stack bound
+
+Write L(n)=log(n)+1 for n>0, using the existing bounded Log graph.
+For positive a,b,
+ C_0(a,b)>=8*a*b,
+ L(C_0(a,b))>=L(a)+L(b)+2,
+ L(C_2(a,b))>=L(a)+1.
+
+For the second inequality, choose the existing highest powers of two
+A<=a<2*A, B<=b<2*B. Then 8*A*B has exponent L(a)+L(b)+1 and is at
+most C_0(a,b). The logarithmic comparison gives the stated length bound.
+The third follows from C_2(a,b)>=2*a and the Exp successor comparison.
+Each fact is conditional arithmetic about existing bounded powers; no
+total exponentiation is invoked.
+
+Every adjacent child in section2 therefore has length strictly less
+than its parent's. Bounded induction on the frame index j proves
+ L(original at j)+j<=L(c).
+The top original is positive, so ell<=L(c). This independently proves
+the m-frame bound whenever L(c)<=m; the coarser rank bound is not used
+to assert a smaller stack capacity than it establishes.
+
+4. An exact rank which decreases on every working transition
+
+Assign the following nonnegative weight to each frame:
+ p=0: 3*L(o);
+ p=1: 3*L(b)+2, where b is the original right child;
+ p=2 or3: 1.
+Let rank be their sum, with rank0 for the empty stack.
+
+All frame weights are positive. The phase0 I-entry replaces weight
+3*L(o) by 3*L(a)+3*L(b)+2, strictly smaller by section3. Q-entry replaces
+it by 3*L(a)+1, strictly smaller. F/atom completion removes positive
+weight. Phase1 replaces 3*L(b)+2 by 1+3*L(b), decreasing by exactly1.
+Phase2/3 completion removes weight1. Failure takes positive rank to0.
+Every unaffected lower frame keeps exactly the same weight. Therefore
+rank strictly decreases at EVERY nonempty transition, not only at entries.
+Empty configurations are fixed points of rank0.
+
+The initial rank is3*L(c). Hence a run from c has at most3*L(c) working
+transitions, and padding to4*m transitions suffices when L(c)<=m.
+This statement is a rank proof, not an assumed existence of the run.
+The separate bounded existence argument must still construct its array.
+
+5. The sum in rank has an explicit bounded certificate
+
+For precision, rank is not an unbounded summation function added to the
+language. Use the same frame radix R=B^6 and endpoint P with
+Exp(12*m^2*ell,P). A rank record at frame place q has six B-fields
+ (index,partial_sum,0,0,0,0).
+At place1 its fields are0,0. At each Place q<P read the frame and its
+bounded Log witness, compute the displayed weight w, and require the
+record at R*q to have index increased by1 and sum increased by w.
+At P require index ell and sum r. Every quantifier is bounded by P,B or
+a fixed polynomial of c,m; the definition is Delta0.
+
+Since each weight is at most3*m+2 and ell<=m, every partial sum is at
+most m*(3*m+2)<B when B=2^(2*m^2),m>=2. Its rank-record array is less
+than R*P. Existence and uniqueness follow by the same explicit append
+induction as the one-scan theorem, now with update s'=s+w. The induction
+witness bound is R*P; the appended row remains<R. Old records are
+preserved because their full digit moduli divide the appended place.
+This is a fixed numerical update, requiring no new collection principle.
+
+The length and log witnesses exist by the already proved bounded Log
+construction. Thus the rank predicate and its totality on structurally
+valid stacks have a literal bounded-arithmetic realization. Rank additivity
+under replacing/popping the top follows from uniqueness of these prefix
+sums and one arithmetic cancellation. No full execution array is an input.
+
+6. Remaining data obligation
+
+Sections2-5 close control coherence, stack capacity and a strict step
+bound. They do not yet bound the formula values returned by phase2/3,
+or prove existence of the full encoded main trace. The next required
+preservation lemma is the numeric result invariant, followed by a single
+bounded prefix induction using these control and data facts together.
+The present lemma must not be counted as that final existence result.

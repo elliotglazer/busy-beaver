@@ -1,0 +1,137 @@
+Adjunction plus irreflexivity: fixed-size interpretation of AS+IRR
+=================================================================
+Date: 2026-11-12. Conventional first-order proof audit, not a kernel claim.
+Status: mathematically complete interpretation below. Ground_presentation
+owns source pricing. No PA196 reduction, accepted-machine edit or publication.
+
+The candidate target theory A consists of ordinary first-order logic with
+logical equality, a binary relation R(container,element), and just:
+
+ ADJ: forall x,y exists z forall u
+        [R(z,u) iff (R(x,u) or u=y)].
+ IRR: forall x not R(x,x).
+
+This is a theory with fully quantified proofs. It is not the universal ground
+N calculus and does not replace quantified cuts by ground expansions.
+The native full-FOL candidate already has IRR from its false/diagonal alias;
+therefore only ADJ need be emitted as the nonlogical axiom. That source fact
+must still be established through its complete logical adapter.
+
+1. Interpretation, using one arbitrary parameter a
+---------------------------------------------------
+For any a, put
+  D_a(x) := forall u [R(a,u) -> R(x,u)].
+The interpreted domain consists of the raw supersets of a. Interpret equality
+as ordinary equality, and membership by the unchanged R, with all quantified
+variables restricted to D_a. There is no equivalence quotient in THIS step.
+The existing native-to-ordinary-FOL adapter, if it uses a quotient, precedes
+this interpretation and remains a separate obligation.
+
+Nonempty domain: D_a(a) is a logical theorem.
+
+Empty: assume D_a(x) and R(a,x). Instantiate D_a(x) at u=x to obtain R(x,x),
+contradicting IRR. Hence A proves forall x[D_a(x)->not R(a,x)]. Together with
+D_a(a), this proves the interpreted empty axiom with witness a.
+
+Adjunction: assume D_a(x), D_a(y). By ADJ choose z with
+  forall u[R(z,u) iff (R(x,u) or u=y)].
+To show D_a(z), take any u with R(a,u). D_a(x) gives R(x,u), hence R(z,u).
+Thus D_a(z). Restricting the displayed ADJ equivalence to D_a(u) gives exactly
+the interpreted membership condition. No condition on whether a raw witness
+happens to belong to a is guessed: D_a(z) and IRR themselves rule that out.
+The hypothesis D_a(y) is part of the interpreted axiom, though closure of z
+already follows from D_a(x).
+
+Irreflexivity: raw IRR immediately gives forall x[D_a(x)->not R(x,x)].
+
+Equality: D_a and R respect ordinary equality by the ordinary equality rules.
+No set extensionality, choice, induction, transitivity of membership, finite
+set assumption, or actual empty object of the raw structure is used.
+
+Consequently A interprets AS+IRR. Conversely AS+IRR includes the two axioms
+of A unchanged. Their first-order refutation calculi therefore have explicit
+finite-proof reductions in BOTH directions. The lower reduction is the fixed
+interpretation here; the upper reduction is inclusion.
+
+2. Exact syntax translation and parameter handling
+---------------------------------------------------
+First rename every variable of the source proof v_i to v_(i+2), reserving
+v_0 for a and v_1 for the bound variable in D_a. Define the translation by:
+ - R(x,y)^a = R(x,y); (x=y)^a = (x=y); false^a=false;
+ - commute with propositional connectives;
+ - (forall x phi)^a = forall x [D_a(x)->phi^a];
+ - (exists x phi)^a = exists x [D_a(x) and phi^a].
+Use D_a(x)=forall v_1[R(v_0,v_1)->R(x,v_1)]. After the renaming, the reserved
+binder cannot capture x or a. Each domain insertion has fixed logical size.
+
+For open sequents add D_a(v) on the left for each free source variable v.
+Then translate the proof rule by rule. The propositional rules are unchanged.
+Universal-left and existential-right use the corresponding domain guard;
+universal-right and existential-left keep the original eigenvariable fresh,
+now also fresh for a. Weakening/contraction reconcile free-variable guard
+lists between premises. Atomic equality rules use congruence of D_a under
+logical equality. Quantified cuts remain quantified cuts on the translated
+formula. No Herbrand theorem, witness enumeration, or cut elimination occurs.
+The only nonlogical source leaves are replaced by the fixed empty/adjunction/
+irreflexivity derivations in section 1.
+
+All translated nonlogical axioms are theorems of A with a free parameter a,
+not assumptions about a. A closed AS+IRR refutation therefore translates to
+an A derivation of false with no free-variable domain assumptions: the final
+sequent has no free source variables and false^a=false. No designated raw
+constant must be chosen and no choice function is needed. If a sentence-only
+intermediate interface is desired, universally generalize a and specialize
+back at any fresh variable; alternatively add an unused constant and erase
+it by the standard fresh-variable replacement. Either is a fixed proof step.
+
+3. Proof-size and weak-base interface
+--------------------------------------
+Let N be the total symbol length of a conventional source sequent proof,
+including its formulas. There is an absolute constant C for fixed choices of
+source/target sequent calculus such that the direct translation has at most
+C*(N+1)^2 proof nodes and C*(N+1)^3 total symbols. This deliberately loose
+polynomial bound follows as follows: each source formula grows linearly;
+there are at most N free-variable guards at a rule boundary; each source rule
+uses a fixed logical template and at most O(N) structural operations; every
+resulting sequent has O(N) symbols. The three nonlogical replacement proofs
+have fixed size. Binary variable-index encoding changes this only by a fixed
+factor under i->i+2. Shared formula representations permit smaller bounds,
+but are not required for the stated one.
+
+Thus this new reduction is a bounded syntactic proof transformation. It does
+not introduce the nonelementary expansion that made an external comparison
+with a ground-only search insufficient. Formalizing this transformation in
+the selected weak arithmetic still requires ordinary coding details; no such
+internal theorem is claimed here. Its polynomial construction is the right
+kind of input for that task, unlike an invocation of unrestricted Herbrand
+expansion.
+
+The previously reviewed AS+IRR -> ar+nu -> Q interpretation composes with
+this fixed interpretation. Its Gamma11 domain and arithmetic definitions
+remain fixed formulas. At the conventional syntactic level, replacing each
+of finitely many translated Q axioms by its fixed derivation and retaining
+quantified cuts yields another polynomial proof transformation. A complete
+formal result still needs those finite derivations and the native full-FOL
+adapter, not merely the semantic statement that both theories are consistent.
+
+4. Source candidate and boundaries
+----------------------------------
+Use the existing full-FOL AS source/calculus, retaining its complete equality
+and quantifier treatment, but replace RESET (which conditionally empties a
+container) by ordinary ADJ. With open universally closable parameters x,y,
+the nonlogical formula is
+  exists z forall u [R(z,u) iff (R(x,u) or u=y)].
+This removes the RESET guard and its Boolean conjunction. It adds no new
+syntax constructor, rule family, or nonlogical axiom. Native alias collisions,
+parameter freshness, and exact emitted numeric coding must still be checked
+by the source owner; this note does not waive those checks.
+
+Rejected shortcut: use all raw objects outside a as the interpreted domain.
+A raw adjunction witness need not lie outside a by that assumption alone.
+The domain of supersets solves the problem by making closure immediate.
+Rejected shortcut: omit IRR in the proof above. The empty argument then has
+no contradiction, and D_a objects can be members of a. This note does not
+assert that bare ADJ without IRR interprets AS.
+
+No literal state-count prediction is made. The current accepted Q195 ground
+machine and all sealed Lean targets remain unchanged.

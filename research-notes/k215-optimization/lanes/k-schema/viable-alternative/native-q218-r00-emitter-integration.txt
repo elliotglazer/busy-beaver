@@ -1,0 +1,178 @@
+Versioned Q218 numeric emission with exact R00 erasure
+Recorded UTC: 2026-11-13T09:03:30.955409+00:00
+Status: implemented bounded successor, four actual primitive proof packets
+checked, independent review requested. No full-Q, full-AS-empty or kernel
+completion is claimed. Original emitters, validators and accepted sources
+remain byte-for-byte unchanged.
+
+1. Exact consumed source and changed files
+------------------------------------------
+The new emitter consumes only the pinned native-as-domain-empty-certificate
+at32de16c03f1fd67c9542166c1edefae5bea3f47b51a65f6dbfd33751b2505612.
+It has105 accepted templates, including the Q218-rebased library, IRR with
+CODE_ALIAS_R00, and the AS-empty suppliers. The source is the same accepted
+Q218 source at70cfd2c7fb18e49ac47d0e2ce9b578f4d3ef69943a8bad1efd72d167cea5ddfd.
+No template is silently reinterpreted as an old Q219 axiom.
+
+emit-native-q218-r00-v1.py is derived from the existing bounded guarded
+emitter, with the new fixed certificate pin, a private versioned validator,
+GATE_Q218, exact alias handling, and a time bound. It retains actual numeric
+guard checking BEFORE committing a context to the cache. Failed contexts
+therefore cannot be reused as if their guards had passed.
+
+packed-native-proof-q218-r00-v1.py preserves the old12-field format and all
+its logical rules. Only GATE's fixed arithmetic formula changes from
+ N(I(Ev,I(Mv,N(CADJ))))
+to the already accepted Q218 formula
+ N(I(CADJ,I(Ev,N(Mv)))).
+Head8 retains c!=a,c!=b and all zero-padding conditions. Heads1..7,9, MP,
+GEN, packing, unpacking, headers and root semantics are unchanged. The
+regression test compares every function's Python AST; only GATE and main
+(the latter's versioned test-output filename) differ. No alias tag is added
+to the primitive format. A packet pretending alias is tag3 is rejected.
+
+The new GATE AST was independently compared to the parsed exact Q218 source
+and numerically checked at three small parameter triples. A native G219
+head8 row is rejected by Valid218, and the emitted G218 packet is rejected
+by the old Valid219. This is a genuine predicate version, not a renamed old
+checker.
+
+2. Exact alias acceptance and erasure implementation
+---------------------------------------------------
+The normalization pass walks term DAG entries in increasing order. It uses
+canonical integer IDs for normalized nodes, so it neither expands a term
+into a tree nor recursively hashes a repeated subtree. Its sole reduction
+is the literal closed node R(NUM0,NUM0) to NUM1; I,Q,R,E otherwise preserve
+their constructor with normalized child IDs. It checks every child index
+is earlier, all numeric literals are natural integers, and variable names
+remain variables. It does not evaluate a variable valuation or simplify I00.
+
+For CODE_ALIAS_R00 at source row j, validate_alias checks one genuine integer
+prior index0<=p<j and equality of the two canonical normalized term IDs.
+This check happens before any numeric-conclusion shortcut for that alias.
+The emitter then emits/reuses row p, computes both numeric endpoints in the
+same actual environment, asserts exact equality, and records j at the SAME
+primitive proof reference. It never calls append for an alias.
+
+The accepted arithmetic identity is R(0,0)=I(0,0)+1=1. Induction over the
+term DAG proves eval_sigma(t)=eval_sigma(norm(t)) for every natural parameter
+valuation sigma, including when a normalized subterm is a Q label. Thus
+normal-ID equality implies exact numeric equality. It is not a logical
+formula-equivalence inference or a rule of substitution for primitive E.
+The accepted independent R00 proof/erasure review supplies this universal
+identity; the implementation matches its exact restricted normalization.
+
+3. Uniform correctness invariant for successful emissions
+----------------------------------------------------------
+For a fixed accepted certificate, use well-founded recursion on earlier
+template order, then earlier source-row references, with instantiated
+parameters. A context stores only actual natural numbers, and its declared
+order/disequality guards have been checked numerically. At each completed
+emit(name,actuals,row), its returned index k is in the current primitive list,
+that list satisfies Valid218's local AX/MP/GEN rule equations, and row k's
+conclusion equals evaluation of the requested source formula.
+
+AX evaluates the exact head parameters and expected output, and append
+checks the ordinary primitive validator. MP recursively obtains both
+premises, checks the major equals I(minor,out), then appends the ordinary
+MP row. GEN obtains its earlier closed premise and checks out=Q(label,old)
+before appending. CALL recurses to an earlier accepted template, checking its
+actual guards and exact output. Alias uses the preceding identity and the
+same reference, adding zero rows. There is no HYP or assumed theorem input.
+
+The source-instance cache only returns a previously completed instance.
+The conclusion cache only returns a previously emitted valid primitive row
+with the EXACT same natural-number conclusion. This is proof reuse, not an
+axiom or semantic cast. The existing optional prune uses a reachable source
+AX row with the identical source formula term ID, then verifies its actual
+primitive row. It is valid even if it bypasses a larger proof of the same
+conclusion. The accepted source prefix justifies the finite source rules;
+the numeric local validator independently checks every emitted primitive row.
+
+The final prune takes the root's primitive premise closure. Increasing old
+indices give a topological order; remapping preserves every earlier-row
+reference and literal formula equality. The unchanged pack/unpack round trip
+then supplies the12-field packet with exact width/header/root. A separate
+validator instance with unmodified arithmetic checks every saved packet.
+Alias provenance references in metadata are explicitly PRE-final-pruning
+indices; the packet root is the correctly remapped final index.
+
+This is a conventional proof of the implementation's successful-return
+invariant. A cap raises Limit and produces no final proof packet for that
+attempt. It is not an all-input totality theorem about the capped program,
+a new T-internal source-history proof, or an extension of the logical rules.
+The earlier uniform finite-template expansion theorem extends with
+L(alias)=L(prior) and E(alias)=E(prior), but remeasured constants and a formal
+arithmetized implementation remain separate tasks.
+
+4. Strict bounded policy and actual successful packets
+-------------------------------------------------------
+Each attempt limits128 primitive rows,65536 bits per numeral,8388608 total
+bits in distinct retained numeral payloads,10000 term evaluations,2048
+contexts, depth160,2097152 packet bits and12 seconds. The time check is
+performed before retaining/evaluating new numbers. This is a program-level
+budget, not an OS memory quota. Container/object overhead is not included in
+the numeral-bit counter. The fixed input has fewer than7000 term nodes and
+about0.4 MB of JSON. No large proof tree is generated.
+
+The bounded test produced and independently numerically checked:
+- step3 instance:3 primitive rows, width122, packet3905 bits.
+- closed truth GEN node:2 rows, width4, packet85 bits.
+- actual GATE_Q218 node:1 row, width10518, packet126217 bits.
+- zero-label IRR root:46 rows, width1319, packet722818 bits.
+For the last case the prior source row was first emitted, then its alias.
+The returned primitive reference and row count were unchanged. Its output
+is exactly16=I(1,1)=I(R(0,0),1), not falsity1. One alias was recorded as
+zero cost. This is a complete actual emission of that small IRR endpoint.
+
+The full AS-empty root at positive distinct labels1,2,3,4 stopped before a
+large multiplication: the next constructor's conservative upper bound was
+71235 bits, beyond65536. No AS-empty packet was written or counted. A cap
+hit is not proof invalidity and is not completion of that root.
+
+Eighteen invalid cases were rejected, including old GATE as new head8,
+failed GATE/rho guards, an alias primitive tag, wrong MP/GEN, nonzero padding,
+wrong width, I00 and nonzero/parameterized R aliases, bad alias indices and
+repeated failed context guards. Four forced cap tests checked row,time,
+numeral and context limits. No enormous numeric value was needed for these
+controls. The complete results, packets and source-row provenance are saved
+under q218-r00-v1-* in this lane; their hashes are in the result receipt.
+
+5. Remaining integration boundary
+----------------------------------
+This replaces the old94/GATE219 numeric-emitter mismatch with an actual
+bounded Q218/alias-capable implementation. It demonstrates emission of
+small roots and source-node slices from the accepted105 certificate. It does
+not emit the large AS empty/positive IRR proofs, close AS adjunction, supply
+all twenty arithmetic graph facts, implement the whole ordinary-Q compiler,
+or simulate a command word or binary machine. Those are not inferred from
+these successful small packets. Independent implementation review is pending.
+
+Reproduce the bounded batch once, in a clean copy of this lane's output
+filenames, by running Python with -B on test_emit_native_q218_r00_v1.py.
+The test deliberately refuses to overwrite any saved packet or receipt.
+Read-only reruns can instead import the emitter and inspect saved packets
+through its private validator, without rebuilding or overwriting evidence.
+
+Input and implementation pins
+-----------------------------
+lanes/logical-basis/bb195-metatheory/native-as-domain-empty-certificate.json
+ SHA256 32de16c03f1fd67c9542166c1edefae5bea3f47b51a65f6dbfd33751b2505612
+lanes/equality-seed/full-q-n-calculus/native-r00-erasure-independent-review.txt
+ SHA256 510fe51ebfa1aef9090f7b64a9f3712ab4ff4e7017b3a3c66eb2ee2437ccf359
+lanes/equality-seed/full-q-n-calculus/native-as-empty-independent-review.txt
+ SHA256 a251f22bc0d0a78efa99ce498226c044057df952ac09cce70839d4ebb7cecbbc
+lanes/q-machine/viable-alternative/positive-native-compiler-q218-transfer.txt
+ SHA256 6dabe785ea8103d2f1169386a6cd0ab399eaf4b0309c682ca6cad0de13f28932
+lanes/logical-basis/bb195-metatheory/emit-bounded-native-rows-guarded.py
+ SHA256 de2757298faf560429a0f4bed1c788d72e03f65412f25c9740f4a2a84b23a479
+lanes/logical-basis/bb195-metatheory/packed-native-proof-bounded.py
+ SHA256 0ce79792750944a13ca292667bb912b4f31239b4fd0704a24f14ccd3959db81f
+lanes/k-schema/viable-alternative/packed-native-proof-q218-r00-v1.py
+ SHA256 eb9537dc55b8df6b5cf39dec79e3ffbac6cfd624803dba56b10d2159a61f9248
+lanes/k-schema/viable-alternative/emit-native-q218-r00-v1.py
+ SHA256 62fc1382cb199044210c4f8e0a7a207cfca1c76433909047654f22931687c1cf
+lanes/k-schema/viable-alternative/test_emit_native_q218_r00_v1.py
+ SHA256 c742c55fe9129e6d71c8625582575d6353de27b37d2aa553814b4de23a23991d
+lanes/k-schema/viable-alternative/q218-r00-v1-emitter-results.json
+ SHA256 9512a9c919005a4a3c24f9eabaeea6d806e10d52609eb393a88d7583cdade194

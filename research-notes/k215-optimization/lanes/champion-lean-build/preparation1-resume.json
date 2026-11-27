@@ -1,0 +1,20 @@
+{
+  "DocumentName": "AWS-RunPowerShellScript",
+  "InstanceIds": [
+    "i-0d554310f02f6be10"
+  ],
+  "Comment": "Bounded Lean champion definition and reusable helper checks",
+  "Parameters": {
+    "commands": [
+      "$ErrorActionPreference=\"Stop\"",
+      "if ((Get-FileHash -LiteralPath \"C:/K215Proof/champion-preparation1.zlib\" -Algorithm SHA256).Hash.ToLower() -ne \"cc25a5422e5a7da554d8c8fbf132849fbdb6e825c98707689ccb08af16bd868f\") {throw \"transfer hash mismatch\"}",
+      "[IO.File]::WriteAllText(\"C:/K215Proof/champion-preparation1-launcher.py\", 'from pathlib import Path; import zlib; exec(zlib.decompress(Path(\"C:/K215Proof/champion-preparation1.zlib\").read_bytes()))')",
+      "& C:/K215Proof/tools/python314/python.exe C:/K215Proof/champion-preparation1-launcher.py",
+      "if($LASTEXITCODE -ne 0){throw \"Lean checks failed; retained per-file logs\"}"
+    ],
+    "executionTimeout": [
+      "1200"
+    ]
+  },
+  "TimeoutSeconds": 1200
+}

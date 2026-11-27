@@ -1,0 +1,344 @@
+Concrete full-FOL scheduler and approved nthDef growth audit
+2026-11-13 UTC
+
+Result
+
+The inspected scheduler, numerical command encoding and exact approved
+HFS/Vec nthDef admit fixed-height bounds. None inherently requires a tower
+whose height grows with proof length. The current missing function is the
+complete abstract first-order proof to native numerical-calculus command-word
+adapter. No implemented adapter with an elementary size bound was found.
+The standard fixed Q-to-AS interpretation compiler does not supply that bound.
+The follow-up in section 6 now bounds the EXISTING native derivation-to-word
+half explicitly. Only the full-first-order-to-native-derivation half remains
+unbounded, together with adapting the fixed selectors to the new AS row list.
+
+Write E_0(x)=x and E_(h+1)(x)=2^(E_h(x)). The concrete conclusions are:
+  - A physical R-step trace has approved Vec/nthDef witnesses bounded by
+    E_4(8*(R+n+10)), with n the fixed working-state count, as derived below.
+  - A native command word of length L, fields at most A and tail at most1 has
+    candidate code c bounded by (A+9)^(32^L). This is an exact conservative
+    recurrence bound, not a statement that c is polynomial in L.
+  - Through numeric candidate c, the scheduler executes O((c+1)^2) commands.
+    Its fixed arithmetic macro interface yields an E_2(C*(c+1)^2) envelope for
+    registers and time, with a source-dependent constant C. The current source
+    has no allocated literal table, so its finite physical-path constant is
+    not yet pinned. This is a source-level growth argument, not a kernel bound.
+  - Combining those bounds yields E_6(C'*(c+1)^2) for approved trace witnesses.
+    Six fixed exponential levels in numeric candidate c are sufficient for
+    the inspected parts. A bound in the ORIGINAL abstract proof code remains
+    conditional on the missing native proof adapter.
+
+These are mathematical bounds to formalize by bounded induction under the
+appropriate cut hypotheses. Existing imported I-Sigma-1/PA totality theorems
+do not already establish their versions in T. No Lean files or targets changed.
+
+Authoritative source and variable distinctions
+
+The current proposal is lanes/q-machine/full-first-order/as_baseline.py,
+not the older flat-stream checker quantified_q.py. The proposal retains native
+GEN, dominated rho8, six logical rows, command parsing and MP; it adds an
+outgoing common-target equality row and the closed AS-plus-irreflexivity bundle.
+Its current separate source is as-separate.sites.json, 4813 leaves, SHA256
+  506ea93d64e9d81115c0c08690b1a9a94ad23c394d498436660c1b0b335cd02b.
+Builder SHA256:
+  202a52bd19aa62ef9a2e6a8209799b1fe1783e7703e644f70109d0543575a7ac.
+
+Use these different variables:
+  N = bit length of an ordinary encoded first-order proof;
+  p = that proof's numerical code, so N is of order log(p+1);
+  L = length of a compiled native AX/MP/SHIFT word;
+  A = largest numerical selector, offset or field appearing in that word;
+  c = candidate number that encodes the entire native word;
+  R = literal binary-machine runtime through candidate c;
+  v = one approved quadratic-pairing vector code;
+  i,x = nth index and returned entry.
+Bounds in c do not become bounds in N without a bound on the adapter's L,A.
+
+1. Exact scheduler enumeration and numerical encoding
+
+Read-only source M6/Source/Enumeration.lean, lines36-104, SHA256
+  ad4c8114db396437df2dce651efe76621b8ed37320abdfd14faf87609f9b41f8.
+Its pairing P is Cantor pairing. The definitions are
+  residual(0)=[];
+  residual(n+1)=parse(n).command :: residual(parse(n).next);
+  word(n)=parse(n).command :: residual(parse(n).next).
+The proved parse_next_le and residual_length_le give |word(n)|<=n+1.
+The command encodings are
+  enc(SHIFT,t)=P(0,t);
+  enc(MP(x),t)=P(1,P(x,t));
+  enc(AX(a,x,y),t)=P(a+2,P(y,P(x,t))).
+encodeWord adds1 after each command. A fresh candidate is encodeWord(word,tail)-1.
+
+For fields<=A and B=t+A+8, each one-command extension satisfies
+  enc(command,t)+1+A+8 <= B^32.
+This follows by at most three quadratic pairings, with the additive constants
+absorbed into B>=8. Thus a length-L word with tail<=1 gives
+  c+A+8 <= (A+9)^(32^L).
+Equivalently its double logarithm is O(L+loglog(A+9)).
+
+SourceEnumerationSuffix.lean defines fromValue by candidateRun(base+j) at
+step j. SourceEnumerationFromTwo.lean starts at candidate2 and stops no later
+than the compiled refuting candidate. Hence through c there are at most c
+candidate runs and sum(k+1,k<=c) <= (c+1)^2 parsed commands. The source's
+credit/drain bookkeeping adds only a fixed linear number per command: each
+AX creates a fixed number of heads and SHIFT consumes one. It does not add an
+independent unbounded search. The new head count must replace the old count
+in the exact source simulation, but remains a fixed constant.
+
+Every decoded numerical field is<=c. The command state may persist between
+candidates, so its registers are NOT assumed bounded by c. Let B_j bound all
+current logical registers, c+4, stack code, and fixed-source constants after
+j commands. Every AX is a fixed finite arithmetic expression using addition,
+quadratic pairing and fixed constants. MP has the same property; SHIFT only
+unpairs a stack and transfers values. Therefore a fixed D gives
+  B_(j+1) <= B_j^D.
+The new finite bundle changes D, not the form of this inequality. After at
+most K*(c+1)^2 command and cleanup stages,
+  log2 B_j <= D^(K*(c+1)^2)*log2 B_0,
+and consequently B_j <= E_2(C*(c+1)^2) for a fixed C.
+
+The low-level pair/copy/compare routines also have fixed polynomial costs in
+their input/output magnitudes. In particular M6/Source/Unpair.lean explicitly
+gives roundCost(a,b)=3b+8 for a=0, otherwise5, and loopCost sums at most the
+input many rounds. This gives a quadratic conservative unpair bound. The
+other fixed macros are bounded draining/copying/pairing loops. Composing a
+fixed number of these per command preserves the E_2 envelope.
+
+For a future allocated binary table, the existing weighted physical-path
+argument adds polynomial overhead in total source steps and initial file
+length, including all accumulated spare cells. Such overhead again preserves
+height2. The finite constants and unchanged-box assumptions must be checked
+against that actual table. Current source size alone is not this check.
+
+2. Exact approved vector code, not source Cantor pairing
+
+The approved arithmetic trace uses Foundation HFS/Vec.nthDef. Foundation's
+pair here is the square pairing from IOpen/Basic.lean, line537:
+  pair(a,b)=b*b+a if a<b, otherwise a*a+a+b.
+It is NOT the source Cantor pair. Both satisfy a quadratic upper bound, but
+their codes must not be identified. Vec.adjoin is pair(entry,tail)+1.
+
+A blank binary R-step run has tape-stack numbers<=2^(R+1), and control<=n.
+Put d=R+n+10. Every entry is<=2^d and every trace vector has length<=R+1<=d.
+If v is a partial vector and M bounds entries, then
+  v_next+M+3 <= (v+M+3)^3.
+Starting from v=0 gives log2(v_final+M+3) <= 3^d*(d+1) <= 2^(3d).
+Thus every trace vector code is below E_2(3d). This accounts for the first
+two levels, independently of any proof-calculus normalization.
+
+3. The actual nthDef witness adds two fixed levels
+
+Read Vec.lean lines114-162 and281-283. For a triple code r=pair(v,pair(i,x)),
+the Nth operator Phi says either
+  i=0 and x=fstIdx(v),
+or
+  i>0 and pair(sndIdx(v),pair(i-1,x)) belongs to the preceding set.
+The graph is the Fixpoint construction, not an unspecified oracle for nth.
+
+For a correct nth query, its dependency chain has i+1 nodes. All tail vector
+codes are<=v. Every triple in the chain is at most
+  B=(v+i+x+3)^4.
+Choose s=B+i+2. Write L_0=empty and
+  L_(j+1)={r<=j : Phi(L_j,r)}.
+These are EXACTLY the approximants from Fixpoint.succDef and prBlueprint.
+At stage B+1 the chain's base case is present. Each following stage adds the
+next chain node, and already established nodes persist. Therefore the root
+triple belongs to L_s. No general least-fixpoint totality theorem is needed.
+
+The guard r<=j is decisive. It gives the integer bitset bound
+  L_j < 2^j.
+Although the library has a generic primitive-recursion construction, these
+particular approximants do not iterate an unbounded-growth numeric function.
+
+Read PRF.lean lines29-38. limSeqDef is resultDef for that recurrence. Its
+witness is an HFS sequence U whose members are pair(j,L_j), for 0<=j<=s.
+The constituent Seq, lh, pair and membership checks are bounded. Since
+  pair(j,L_j) <= (s+2^s+1)^2,
+the bitset U can be chosen below
+  2^((s+2^s+1)^2+1) <= E_2(C*(s+1))
+for a fixed small C. U verifies every recurrence row and the required result
+row; graphDef then uses s,L_s,U, and nthDef adds the bounded root triple.
+
+For the trace vectors above, v<E_2(3d), i<=d and x<=2^d. The displayed B and
+s are below E_2(4d), for d>=10. Thus U and all explicit unbounded witnesses
+in these nthDef instances fit below the conservative common bound E_4(8d).
+Any bounded auxiliary witnesses are polynomially bounded in these values
+and fit within the slack in that bound. Each of the finitely many nth calls
+at a time index may use its own witness. No additional vector of all nth
+witnesses is required by the approved trace formula.
+
+This proves a concrete fixed-height existence recipe. Formalization must
+verify the displayed bounds and expand the exact bounded abbreviations; it
+must also prove any required uniqueness/soundness facts in T rather than
+importing their I-Sigma-1 versions. The recipe concerns actual finite traces
+and their intended witnesses, not arbitrary truth of a Sigma1 sentence.
+
+Source hashes for this calculation:
+  HFS/Vec.lean
+    e089bad01950e3f7217bc46cb77f7ca64765e5dd2077d30b723d2a8feb3450c4
+  HFS/Fixpoint.lean
+    2757f3e17a0822181945d73f11d8951ca73fddd16fbd890364e3fa8600f1f9a9
+  HFS/PRF.lean
+    cd221db743cd073ecb0640fbb32ab4b0b9f02c6420391c67ec634edd0ab0ff97
+
+4. The exact remaining adapter obligation
+
+Ground-presentation confirmed that the proposal uses the native scheduler.
+Equality-seed confirmed that no complete native adapter with size bounds has
+yet been identified. The known Q-to-AS interpretation gives an abstract
+full-first-order proof translation; it does not by itself bound a translation
+into this nonstandard numerical Hilbert calculus and its command selectors.
+
+The missing functions are
+  Hilbert proof p -> native derivation -> realizing command word W(p),
+with a uniform bound on |W(p)| and loglog(maximum field of W(p)+9).
+These must include fresh-variable choices, dominated rho8 instantiation,
+quantifier/equality derivations, any schema extraction, and command-word
+realization. A semantic completeness theorem alone gives no such estimate.
+If the adapter uses cut elimination, it may introduce variable-height towers.
+No cut elimination occurs in the inspected scheduler or proposed source.
+
+If an explicit adapter supplies
+  |W(p)| + loglog(A(p)+9) <= E_h(poly(p))
+for a fixed h, numerical encoding, scheduler execution and exact approved
+trace witnesses require only a fixed additional number of exponential levels.
+If it instead supplies polynomial bounds in ordinary proof bit length, with
+native formula fields of double-exponential size, c is double-exponential in
+that bit length. Composing the concrete estimates still gives a fixed tower.
+This is conditional; no such native-adapter result is claimed completed.
+
+The older quantified_q.py is a separate flat-stream prototype. Its explicit
+substitution only copies a literal input term into a literal input body; MP
+takes a subformula and GEN adds one binder. Its stored formulas have polynomial
+bit size in input length, so that checker itself has a polynomial-time
+implementation. It does not establish the bound for the current native AS
+proposal and is not substituted for the missing native adapter.
+
+5. Cut consequence and current stop point
+
+For each fixed height H, iterating the construction 'take the logarithmic cut,
+then its C1 subcut modeling T' gives an initial T-subcut with H levels of
+exponential headroom in the ambient model. The fixed-height bounds above can
+therefore be used in a cut-relative search-to-approved-Halt theorem once the
+adapter bound and literal constants are supplied. A single Log layer has not
+been justified and is not claimed sufficient.
+
+The exact blocking function is the native proof adapter W(p), not nthDef or
+the scheduler. The exact additional unpinned numerical data are the allocated
+table's finite physical-path constants and the revised head-count simulation.
+No claim that the whole BB195 theorem is now formalized follows from this note.
+
+Small independent arithmetic diagnostics are in check_bounds.py. They check
+the two pairing conventions, one-command coding inequality, Vec recurrence,
+and the actual finite Phi approximants on small nth queries. They deliberately
+do not allocate huge HFS witnesses or execute proof search. These diagnostics
+supplement the symbolic argument and do not establish a kernel theorem.
+
+6. Existing native derivation-to-command compiler: explicit bound
+
+Follow-up source inspection, 2026-11-13 UTC. This section concerns original
+PA196 Commands.compile and its arithmetic version. It does not assume that
+full first-order AS proofs already translate into that numerical calculus.
+
+Let n be the number of constructor OCCURRENCES in a finite Logic.Derivation
+tree. Let A>=1 bound every numeric annotation: leaf schema parameters, GEN
+indices and the consequent b at every MP node. A bounds numerical formula
+parameters, not merely individual variable labels. Directly expanding
+Commands/Words.lean and Commands/Selectors.lean gives these command counts:
+  pop = 11; push = 10; discard = 12;
+  generalize(i) = 21 + [i!=0]; mpSuffix(b) = 14;
+  select(j,D,H,A) = 102-10j for 1<=j<=6;
+  selectRho8(a,b,c,u) = 32 + [u!=0]; selectGate(a,b,c) = 112.
+Thus the six logical leaves have sizes 42,52,62,72,82,92 in head order.
+
+Commands/Compiler.lean lines30-42 is exactly
+  compile(MP(p,q)) = compile(q) ++ push ++ compile(p) ++ push ++ mpSuffix(b);
+  compile(GEN(i,p)) = compile(p) ++ generalize(i).
+Each premise occurs once. Hence, for L=length(compile(p)),
+  L_MP = L_p+L_q+34; L_GEN<=L_p+22; L_leaf<=112,
+and induction gives L<=112n. haltWord adds one reset AX and one final SHIFT,
+so its length is at most112n+2. All its command fields are<=A: the only new
+positive constant is1, and rho8 uses a-u<=a. No search for fresh indices,
+formula normalization or substitution occurs in this compiler.
+
+The stack contracts matter here. push saves one current formula; it does not
+inline a proof word. compile_result preserves an arbitrary incoming stack.
+At MP, q's formula is saved, p is run once, p's formula is saved, then the
+fixed14-command suffix consumes the two formulas and restores the old stack.
+The AX selector words temporarily add the fixed nine-item stack and remove
+it. This creates no extra recursively copied proof. Ordinary immutable-list
+append can recopy prefixes during construction, but at most O(n^2) list cells
+for the explicit tree, with O(n) output length. Repeated premises in an input
+DAG are a separate issue; unfolding a binary DAG of m nodes can have up to
+2^m-1 constructor occurrences, still a single exponential.
+
+Combining the exact word bound with section1 gives the explicit candidate
+bound for a native derivation tree:
+  c+A+8 <= (A+9)^(32^(112n+2)).
+Thus this compiler and numerical re-encoding add at most two exponential
+levels to the number of tree nodes and the bit size of its annotations.
+
+The actual arithmetic compiler also has a uniform bound without assuming
+that its input is a well-founded accepted tree. Write its input code as
+p=P(f,b), with f=decodeLeft(p) and b=decodeRight(p). Arithmetic/Compiler.lean
+computes f tables, each with b+1 rows; every row only looks into the PREVIOUS
+table. The initial table contains empty words. Let M_f be the largest word
+length in table f. Arithmetic/CompilerRule.lean has only the above leaves,
+GEN with one lookup, and MP with two lookups. Failed tuple/guard tests give
+the empty word. Consequently
+  M_0=0; M_(f+1)<=max(112,M_f+22,2M_f+34)<=2M_f+112;
+  M_f<=112*(2^f-1).
+This includes repeated child indices and even malformed cyclic row indices.
+Fuel, not a claim of strict child-code decrease, terminates this argument.
+All numeric command fields are<=B=max(1,b), because each row's payload and
+its decoded components are<=its index<=b. There are only f*(b+1) row steps;
+all word copying is accounted for by the displayed doubling recurrence.
+
+The command atoms are bounded by K=(B+9)^32, since each uses at most three
+Cantor pairings. The Foundation vector encoding of any compiled word obeys
+  word+K+3 <= (K+3)^(3^M_f).
+The outer row table is itself a vector of b+1 such word codes. Applying the
+same quadratic-pairing estimate to this fixed row count gives
+  table+W+3 <= (W+3)^(3^(b+1)),
+where W bounds the compiled words. This does not add a new tower level at
+each fuel step: the flat-word-length invariant bounds every table afresh.
+Since f,b<=p, compiled word codes, row-table VALUES and the final numerical
+candidate all fit a conservative E_3(16*(p+10)) bound. In particular
+  c+B+8 <= (B+9)^(32^(112*(2^f-1)+2)).
+The table compiler's use of generic PR definitions does not imply variable
+tower growth of these values. These value bounds do not yet bound every
+witness inside its imported Sigma1 graph; a T-level implementation can use
+the explicit bounded word/table construction instead of importing I-Sigma1
+totality. No new kernel theorem is asserted here.
+
+For ofDerivation's explicit certificate encoder, leaf fuel is1, GEN adds1,
+and MP adds the two premise fuels plus1. Thus its fuel is exactly n. Its
+tree coordinate nests only a fixed number of Cantor pairs per constructor.
+This confirms separately that the supplied numerical certificate is an
+elementary encoding of a native derivation tree. It does not provide a bound
+on obtaining that derivation from an ordinary first-order proof.
+
+The remaining mathematical size obligation is now precise:
+  full first-order AS derivation -> native numerical derivation,
+with a fixed-height bound on constructor occurrences and numeric annotations.
+The subsequent derivation-to-command compilation is bounded above. The new
+AS emitter changes leaf selectors and stack counts, so those fixed constants
+and correctness contracts must be rebound to its actual row order; no new
+logical-completeness theorem is hidden in that finite operational adjustment.
+
+Pinned files, under lanes/bb196-lean-build/pa196/PA196/:
+  Commands/Compiler.lean
+    a0e9c01e1dbfdaad7763fd1f807553940fb82be920188c2b7c72d6f83ac69221
+  Commands/Words.lean
+    56758ba474dba5ddc162edb034eccde3b0d11f55da3474e06f77e2ca8419480e
+  Commands/Selectors.lean
+    42d7eef60899a1960030e4c2d4e7ff443eb6fae2949c9f08819fbeb4003b64ae
+  Arithmetic/CompilerRule.lean
+    d6a223a4228c878534697d1c4de81c625335ab7cc3179834760e6e60b5053fbe
+  Arithmetic/CompilerRows.lean
+    e591324b83c22d3c9479fdebc3a91083057d21e74b516a2c224929adc82f0e85
+  Arithmetic/Compiler.lean
+    5838f4ac2b4eb62e71c841a380b8f7be731afb5fe98543218df911190e0e9927
+  Arithmetic/Certificates/MPGen.lean
+    aca2ed7d784f7022ec78cfbcfd49fe29e536bb4e0f8f1a43a127a1c78aabc8d2

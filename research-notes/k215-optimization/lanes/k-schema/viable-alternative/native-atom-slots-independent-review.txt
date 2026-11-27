@@ -1,0 +1,111 @@
+Independent review of first-slot and diagonal native atom alpha proofs
+=====================================================================
+Date: 2026-11-13T06:45:13.433117+00:00
+Verdict: PASS by an independent compact proof-DAG replay and mathematical
+review. This is not a kernel or internal-arithmetic certificate.
+
+Exact reviewed certificate
+--------------------------
+lanes/equality-seed/full-q-n-calculus/native-atom-slots-certificate.json
+SHA256 e89ed5a5aac76e4b6a8a65129070e6054a15b3c1bdb874be20105df8d5fa44a7
+Bytes 222546; shared terms 3405; templates 66.
+Its first 60 templates and first 1558 terms are identical to accepted parent
+651d85d614c0a98e5a39c0b96d82d301ab79b9bc4ba72a7d277019a924082bb1.
+The independent reader replays the entire 66-template certificate anyway,
+without importing or executing either producer or the author's checker.
+
+Exact endpoint and hypothesis audit
+-----------------------------------
+The four nonidentity roots are precisely:
+  Q_x R(x,a) -> Q_y R(y,a), and its reverse,
+    under a!=x, a!=y, x!=y;
+  Q_x R(x,x) -> Q_y R(y,y), and its reverse,
+    under x!=y only.
+The two same-binder roots are identities Q_x R(x,a)->Q_x R(x,a) and
+Q_x R(x,x)->Q_x R(x,x), with no disequality assumptions.
+All six have empty numerical-order guard lists. The reader reconstructs
+these exact formulas and exact disequality sets independently of their
+root names. Reverse roots have their own replayed proofs.
+
+Native primitive and source identity audit
+-----------------------------------------
+The reader accepts only MP, closed GEN, backward CALL, restricted R8,
+H1-H6, SYM and GATE. No HYP, SUBST, alpha rule, MemVac oracle, equality
+substitution, extensionality or arbitrary tautology rule is accepted.
+
+I independently decoded all eight source formulas from the pinned actual
+Q219 source fbe5b7a86e142590cc8bbd919bcd32a3988c914e070933fd8b815e09da9a83c4.
+The newly used H3 is exactly
+  R(i,d) -> (E(i,j) -> R(j,d)).
+H4 is exactly E(i,j)->(R(d,i)->R(d,j)). H5 is the mirrored Ex_x E(y,x),
+not its reverse orientation. H6 retains its actual antecedent order.
+GATE is the full Q219 EMT bundle, with the original single-E CADJ point,
+ER computed binders, and reversed internal biconditional conjunction.
+The reader reconstructs that full formula and checks each GATE instance's
+own c!=a,b evidence. It does not trust the author's source-audit flag.
+The currently used Q218 or future m8 source requires a separate adapter;
+this certificate remains bound to Q219.
+
+First-slot and diagonal mathematical review
+-------------------------------------------
+For the first slot, SYM plus exchanged H3 supplies
+  E(y,x)->(R(x,a)->R(y,a)).
+The proof generalizes this closed implication, uses mirrored H5, and
+uses actual target vacuity from GATE(y,a,x) to eliminate the witness.
+Initial vacuity comes from GATE(x,a,y); H2 then interchanges the two
+quantifiers before lifting the closed specialization theorem.
+
+For the diagonal, under E(x,y) and R(x,x), H3 first gives R(y,x).
+H4 then gives R(y,y). This is two explicit elementary transports; the
+reader does not accept a simultaneous variable merge as an axiom.
+Compose with SYM for the mirrored witness orientation and use the same
+specialization/alpha construction. GATE(y,y,x) and GATE(x,x,y) are legal:
+the source guard permits repeated first two parameters and requires only
+the third parameter to differ. Both obligations reduce to x!=y.
+No IRR argument is used to trivialize the diagonal universal formula.
+
+All GEN premises are earlier closed rows. Closure follows inductively from
+the actual rule constructors, not from a producer annotation. Producer
+hypotheses have been eliminated by replayed deduction proofs. Every CALL
+uses an earlier checked template, instantiates its actual output, and
+rechecks all disequalities and numerical guards after substitution.
+Restricted R8 bounds use only explicit I-subterm paths or a declared
+order premise composed with such paths. Formula replacement is never
+assumed to preserve a numerical inequality without a checked witness.
+
+Capture partition
+-----------------
+For a requested change Q_x R(x,a) to binder y, the exhaustive partition is:
+  x=y: same-binder identity, including a=x;
+  x!=y and a=x: diagonal theorem, target Q_y R(y,y);
+  x!=y and a=y: reject because the source free variable would be captured;
+  otherwise: pairwise-distinct first-slot theorem.
+The diagonal case genuinely changes both bound occurrences. It does not
+leave the old x behind as a free parameter. The capture case is rejected
+rather than silently identifying free and bound variables. The independent
+reader compares bound/free descriptors on all 216 triples from 0 through5,
+obtaining 36 identities, 30 diagonal cases, 30 rejections and 120 distinct
+first-slot cases. The stated exhaustive equality partition proves the
+classification independently of that finite illustration.
+
+Replay result and boundary
+--------------------------
+All 66 templates passed. Rule totals: R8 2, CALL 1383, MP 1456, H6 19,
+H1 42, GATE 12, GEN 30, H2 6, H5 6, SYM 6, H4 4, H3 4.
+Independent corruptions of H3 argument order, H4 argument order, a GEN
+forward reference, and diagonal freshness were all rejected.
+No expanded proof tree was constructed or written. The reader operates
+only on compact term nodes, compact rows, and instantiated term references.
+
+These proofs complete the requested nonvacuous first-slot and diagonal
+R-atom cases, supplementing the previously checked member-slot case.
+They do not by themselves prove arbitrary-formula alpha conversion,
+primitive-E substitution, a numeric proof compiler, or a machine theorem.
+Vacuous-atom/falsity dispatch and compositional implication/quantifier
+steps retain their separate obligations.
+
+Independent review files
+-------------------------
+review_native_atom_slots.py SHA256 6d80edba181aa537b91d48ed05ee4a084fbbb2895a6e8f010ae150e2e485f65d
+native-atom-slots-independent-audit.json SHA256 579a9fca258a5cbe93d4b7ebb70f76c367f61b13c52a29e5fc0600e9ed0c3c11
+Run the reader with Python -B. Add --write to update only its own receipt.

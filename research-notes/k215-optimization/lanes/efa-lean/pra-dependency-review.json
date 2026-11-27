@@ -1,0 +1,492 @@
+{
+  "utc": "2026-11-13T06:46:13.987460+00:00",
+  "reviewer": "/root/efa_optimizer",
+  "verdict": "FAIL_COMPLETE_CLOSURE_PENDING_FOUR_CORRECTIONS",
+  "scope": "Independent source/topology review of a deliberately partial 38-node PRA packet. This is not a finding that the PRA theorem is false; no implementation proof status is assessed.",
+  "packet_sha256": "e6b2499750b51376edd0767304ae2f869ee04c40caec297d1bcf96684849c204",
+  "manifest_sha256": "9cb6ce8dffcf673e0842b420b2fc26008c9722c945e9196e1cb5a2efeefc2bf7",
+  "source_pins_all_match": true,
+  "frozen_root_identity_contract_and_abi_all_match": true,
+  "standing_assumptions_empty": true,
+  "no_conclusion_shaped_root_hypotheses_found": true,
+  "alternative_routes_are_OR": true,
+  "runtime_gaps_explicit": true,
+  "issues": [
+    {
+      "id": "PRA-GRAPH-R1",
+      "severity": "required",
+      "nodes": [
+        "pra243#raw-coding",
+        "pra243#h11-pra"
+      ],
+      "finding": "raw-coding claims the current H11 comparison but has no dependencies and cites an H12 proof using historical E=2pair+1/Imp=2pair. The note says to compose row/atom changes but the graph omits that composition. TAG starts from E3=4pair+3 and proves E3/E2 conversion; it does not supply the missing historical binary-formula-to-four-tag conversion.",
+      "source": [
+        "lanes/pra-machine/calibration-audit.txt:79-95",
+        "lanes/pra-machine/pra-equation-tag2-calibration.txt:4-29",
+        "lanes/emitter-sharing/pra-next/delete-right-id-calibration.txt:16-19"
+      ],
+      "correction": {
+        "replace_raw_coding_conclusion": "At historical atom assignment Z,S,L,R=0,1,5,9 and formula coding E=2pair+1, Imp=2pair, numerical H12 target derivability is equivalent to symbolic H12 target derivability, with arbitrary extra atoms and the C00 alias handled.",
+        "add_node": {
+          "NODE": "pra243#current-code-transport",
+          "SOURCE_CONCLUSION": "Current H11 E2=4pair+2/Imp=4pair target derivability, at the old atom assignment, is equivalent to historical H12 E=2pair+1/Imp=2pair target derivability.",
+          "DEPS": [
+            "pra243#raw-coding",
+            "pra243#right-id"
+          ],
+          "NOTE": "SOURCE_GAP: provide the exact four-tag/historical formula translation or a direct current-code symbolic H12 interpretation; TAG alone begins after this missing coding change. Do not infer it merely from the old residue argument."
+        },
+        "h11_pra_replace_dep": {
+          "old": "pra243#raw-coding",
+          "new": "pra243#current-code-transport"
+        },
+        "h11_pra_keep_deps": [
+          "pra243#atom-swap",
+          "pra243#right-id",
+          "pra243#h12-upper",
+          "pra243#h12-lower",
+          "pra243#exact-presentation"
+        ]
+      }
+    },
+    {
+      "id": "PRA-GRAPH-R2",
+      "severity": "required",
+      "nodes": [
+        "pra243#propositional-equations",
+        "pra243#finite-cases-route",
+        "pra243#hilbert-route"
+      ],
+      "finding": "The owner proposition includes both tautology equations and proof-producing MP. Its finite-cases route concludes only the former, so that route does not discharge the entire owner. The source gives MP explicitly and it should be represented.",
+      "source": [
+        "lanes/pra-machine/conventional-pra-calibration.txt:154-167",
+        "lanes/pra-machine/boolean-substitution-transport.txt:59-64"
+      ],
+      "correction": {
+        "add_node": {
+          "NODE": "pra243#equation-mp",
+          "SOURCE_QUANTIFIERS": "For every common nonempty context k, quantifier-free A,B in that context, and actual earlier equation proofs p:b_(A->B)=1 and q:b_A=1.",
+          "SOURCE_HYPOTHESES": "The two stated proof objects, in the same context with exact matching A.",
+          "SOURCE_CONCLUSION": "An equation proof of b_B=1.",
+          "PROOF_SOURCE": "lanes/pra-machine/boolean-substitution-transport.txt:59-64",
+          "DEPS": [],
+          "NOTE": "Use source congruence, the defining identity Imp(1,t)=t, and transitivity. No Booleanity assumption or unproved logical premise."
+        },
+        "owner_add_dep": "pra243#equation-mp",
+        "routes_remain_OR": true,
+        "clarify_route_scope": "Both alternative routes supply the tautology component; the common equation-mp dependency supplies MP independently."
+      }
+    },
+    {
+      "id": "PRA-GRAPH-R3",
+      "severity": "required_for_complete_closure",
+      "nodes": [
+        "pra243#equality-guard",
+        "pra243#boolean-characteristic"
+      ],
+      "finding": "The packet explicitly defers guard arithmetic but the omitted sources are available and directly consumed. Also boolean-characteristic uses max at CAL84, yet has no edge to that lemma. Acknowledging the omission is honest; it still prevents complete root-closure acceptance.",
+      "source": [
+        "lanes/pra-machine/conventional-pra-calibration.txt:80-89",
+        "lanes/pra-machine/first-order-comparison.txt:130-146",
+        "lanes/pra-machine/induction-equality-checkpoint.txt:52-58"
+      ],
+      "correction": {
+        "add_sources": [
+          "lanes/pra-machine/guarded-shift-construction.txt",
+          "lanes/pra-machine/max-identity-construction.txt",
+          "lanes/pra-machine/equality-guard-construction.txt"
+        ],
+        "add_nodes": [
+          {
+            "NODE": "pra243#literal-max",
+            "SOURCE": "lanes/pra-machine/max-identity-construction.txt:21-67",
+            "CONCLUSION": "For all a,b, a+(b monus a)=b+(a monus b), by the displayed accumulator invariants and literal substitution.",
+            "DEPS": [
+              "pra243#goodstein"
+            ]
+          },
+          {
+            "NODE": "pra243#guarded-shift",
+            "SOURCE": "lanes/pra-machine/guarded-shift-construction.txt:5-44",
+            "CONCLUSION": "For every supplied m>=1 term context F and all z,y,parameters, N(z)*F(y+z,parameters)=N(z)*F(y,parameters).",
+            "DEPS": [
+              "pra243#goodstein"
+            ]
+          },
+          {
+            "NODE": "pra243#literal-equality-guard",
+            "SOURCE": "lanes/pra-machine/equality-guard-construction.txt:19-58",
+            "CONCLUSION": "For every finite PR term context F, EQ(a,b)*F(a,parameters)=EQ(a,b)*F(b,parameters).",
+            "DEPS": [
+              "pra243#literal-max",
+              "pra243#guarded-shift",
+              "pra243#goodstein"
+            ],
+            "NOTE": "Expand arithmetic prerequisite subnodes for the displayed associativity/distributivity and N-absorption obligations if the central graph adopts the single-independently-failing-lemma threshold."
+          }
+        ],
+        "equality_guard_add_dep": "pra243#literal-equality-guard",
+        "boolean_characteristic_add_dep": "pra243#literal-max",
+        "use_sites": [
+          "lanes/pra-machine/induction-equality-checkpoint.txt:52-58",
+          "lanes/pra-machine/conventional-pra-calibration.txt:84-89"
+        ]
+      }
+    },
+    {
+      "id": "PRA-GRAPH-R4",
+      "severity": "metadata",
+      "nodes": [
+        "PRA243.halts_iff_horn_refutable",
+        "PRA243.halts_iff_pra_inconsistent",
+        "PRA243.nonhalting_iff_pra_consistent",
+        "pra243#term-compiler",
+        "pra243#boolean-substitution",
+        "pra243#goodstein",
+        "pra243#runtime-contracts"
+      ],
+      "finding": "The shared SOURCE_QUANTIFIERS value says only uniformly for every finite input named in the conclusion; it does not record the exact context/order restrictions. For the three closed roots it invents a generic input quantifier where there are no binders.",
+      "correction": {
+        "root_SOURCE_QUANTIFIERS": "none",
+        "term_compiler_SOURCE_QUANTIFIERS": "For each finite PR description f of arity n; each nonempty source context k>=1 and well-scoped term t; each nonempty target context l>=1 and simultaneous substitution of exactly k l-context terms. The recursion index is first and its step arguments are index,previous,parameters.",
+        "boolean_substitution_SOURCE_QUANTIFIERS": "For each k>=1, l>=1, quantifier-free k-context formula phi and exactly k well-scoped l-context substitution terms sigma, with all parameters retained.",
+        "goodstein_SOURCE_QUANTIFIERS": "For each k>=2; f,g in context k; w in context k+1 ordered index,previous,parameters; then the three actual prior derivations of the exact base,step-f,step-g equations in the source-specified contexts. k=1 requires the explicit dummy-parameter wrapper.",
+        "runtime_contracts_SOURCE_QUANTIFIERS": "For every current source site, every allowed decrement outcome and every complete valid frame meeting the yet-to-be-specified current path/gap/file bounds; there exists a positive finite native trace to the stated frame or halt."
+      }
+    }
+  ],
+  "node_verdicts": [
+    {
+      "node": "pra243#raw-coding",
+      "verdict": "FAIL_REQUIRES_CORRECTION",
+      "source_spans": [
+        "lanes/pra-machine/calibration-audit.txt:77-95",
+        "lanes/pra-machine/calibration-audit.txt:79-95"
+      ]
+    },
+    {
+      "node": "pra243#right-id",
+      "verdict": "PASS_SOURCE_INTERFACE",
+      "source_spans": [
+        "lanes/emitter-sharing/pra-next/delete-right-id-calibration.txt:3-5",
+        "lanes/emitter-sharing/pra-next/delete-right-id-calibration.txt:7-19"
+      ]
+    },
+    {
+      "node": "pra243#atom-swap",
+      "verdict": "PASS_SOURCE_INTERFACE",
+      "source_spans": [
+        "lanes/emitter-sharing/pra-next/pra243-calibration.txt:3-7",
+        "lanes/emitter-sharing/pra-next/pra243-calibration.txt:9-29"
+      ]
+    },
+    {
+      "node": "pra243#h11-pra",
+      "verdict": "FAIL_REQUIRES_CORRECTION",
+      "source_spans": [
+        "lanes/pra-machine/conventional-pra-calibration.txt:6-22",
+        "lanes/emitter-sharing/pra-next/pra243-calibration.txt:19-29"
+      ]
+    },
+    {
+      "node": "pra243#exact-presentation",
+      "verdict": "PASS_SOURCE_INTERFACE_WITH_EXPLICIT_GAP",
+      "source_spans": [
+        "lanes/pra-machine/first-order-comparison.txt:51-80",
+        "lanes/pra-machine/first-order-comparison.txt:62-80"
+      ]
+    },
+    {
+      "node": "pra243#pairing",
+      "verdict": "PASS_SOURCE_INTERFACE",
+      "source_spans": [
+        "lanes/pra-machine/conventional-pra-calibration.txt:32-41",
+        "lanes/pra-machine/conventional-pra-calibration.txt:34-41"
+      ]
+    },
+    {
+      "node": "pra243#iteration-interpretation",
+      "verdict": "PASS_SOURCE_INTERFACE",
+      "source_spans": [
+        "lanes/pra-machine/conventional-pra-calibration.txt:43-56",
+        "lanes/pra-machine/conventional-pra-calibration.txt:43-56"
+      ]
+    },
+    {
+      "node": "pra243#h12-upper",
+      "verdict": "PASS_SOURCE_INTERFACE",
+      "source_spans": [
+        "lanes/pra-machine/conventional-pra-calibration.txt:30-60",
+        "lanes/pra-machine/conventional-pra-calibration.txt:43-60"
+      ]
+    },
+    {
+      "node": "pra243#boolean-characteristic",
+      "verdict": "FAIL_REQUIRES_CORRECTION",
+      "source_spans": [
+        "lanes/pra-machine/conventional-pra-calibration.txt:76-89",
+        "lanes/pra-machine/conventional-pra-calibration.txt:80-89"
+      ]
+    },
+    {
+      "node": "pra243#witness",
+      "verdict": "PASS_SOURCE_INTERFACE",
+      "source_spans": [
+        "lanes/pra-machine/conventional-pra-calibration.txt:64-106",
+        "lanes/pra-machine/induction-equality-checkpoint.txt:12-22"
+      ]
+    },
+    {
+      "node": "pra243#universalization",
+      "verdict": "PASS_SOURCE_INTERFACE",
+      "source_spans": [
+        "lanes/pra-machine/conventional-pra-calibration.txt:62-116",
+        "lanes/pra-machine/conventional-pra-calibration.txt:99-116"
+      ]
+    },
+    {
+      "node": "pra243#herbrand-external",
+      "verdict": "PASS_SOURCE_INTERFACE",
+      "source_spans": [
+        "https://www.andrew.cmu.edu/user/avigad/Papers/nonstandard2.pdf printed p.3; https://webpages.ciencias.ulisboa.pt/~fjferreira/yet.pdf printed pp.3-4",
+        "https://webpages.ciencias.ulisboa.pt/~fjferreira/yet.pdf section 2, printed p.4, paragraphs on Gentzen and equality axioms"
+      ]
+    },
+    {
+      "node": "pra243#herbrand",
+      "verdict": "PASS_SOURCE_INTERFACE",
+      "source_spans": [
+        "lanes/pra-machine/conventional-pra-calibration.txt:118-133",
+        "lanes/pra-machine/first-order-comparison.txt:209-227"
+      ]
+    },
+    {
+      "node": "pra243#boolean-substitution",
+      "verdict": "PASS_SOURCE_INTERFACE",
+      "source_spans": [
+        "lanes/pra-machine/boolean-substitution-transport.txt:13-39",
+        "lanes/pra-machine/boolean-substitution-transport.txt:16-39"
+      ]
+    },
+    {
+      "node": "pra243#equality-guard",
+      "verdict": "FAIL_REQUIRES_CORRECTION",
+      "source_spans": [
+        "lanes/pra-machine/first-order-comparison.txt:128-163",
+        "lanes/pra-machine/induction-equality-checkpoint.txt:35-95"
+      ]
+    },
+    {
+      "node": "pra243#axiom-wrappers",
+      "verdict": "PASS_SOURCE_INTERFACE",
+      "source_spans": [
+        "lanes/pra-machine/conventional-pra-calibration.txt:139-152",
+        "lanes/pra-machine/axiom-wrappers-checkpoint.txt:6-84"
+      ]
+    },
+    {
+      "node": "pra243#propositional-equations",
+      "verdict": "FAIL_REQUIRES_CORRECTION",
+      "source_spans": [
+        "lanes/pra-machine/conventional-pra-calibration.txt:154-167",
+        "lanes/pra-machine/conventional-pra-calibration.txt:154-167"
+      ]
+    },
+    {
+      "node": "pra243#finite-cases-route",
+      "verdict": "FAIL_REQUIRES_CORRECTION",
+      "source_spans": [
+        "lanes/pra-machine/conventional-pra-calibration.txt:154-161",
+        "lanes/pra-machine/first-order-comparison.txt:103-126"
+      ]
+    },
+    {
+      "node": "pra243#hilbert-route",
+      "verdict": "PASS_SOURCE_INTERFACE_WITH_EXPLICIT_GAP",
+      "source_spans": [
+        "lanes/pra-machine/conventional-pra-calibration.txt:162-167",
+        "lanes/pra-machine/conventional-pra-calibration.txt:162-167"
+      ]
+    },
+    {
+      "node": "pra243#recursion",
+      "verdict": "PASS_SOURCE_INTERFACE",
+      "source_spans": [
+        "lanes/pra-machine/calibration-audit.txt:25-47",
+        "lanes/pra-machine/compiler-construction.txt:80-111"
+      ]
+    },
+    {
+      "node": "pra243#goodstein",
+      "verdict": "PASS_SOURCE_INTERFACE",
+      "source_spans": [
+        "lanes/pra-machine/calibration-audit.txt:49-56",
+        "lanes/pra-machine/equation-calculus.txt:74-131"
+      ]
+    },
+    {
+      "node": "pra243#term-compiler",
+      "verdict": "PASS_SOURCE_INTERFACE",
+      "source_spans": [
+        "lanes/pra-machine/compiler-construction.txt:18-39",
+        "lanes/pra-machine/compiler-construction.txt:41-140"
+      ]
+    },
+    {
+      "node": "pra243#equation-compiler",
+      "verdict": "PASS_SOURCE_INTERFACE",
+      "source_spans": [
+        "lanes/pra-machine/equation-calculus.txt:14-41",
+        "lanes/pra-machine/equation-calculus.txt:43-131"
+      ]
+    },
+    {
+      "node": "pra243#target-conversion",
+      "verdict": "PASS_SOURCE_INTERFACE",
+      "source_spans": [
+        "lanes/pra-machine/conventional-pra-calibration.txt:179-182",
+        "lanes/pra-machine/first-order-comparison.txt:229-235"
+      ]
+    },
+    {
+      "node": "pra243#h12-lower",
+      "verdict": "PASS_SOURCE_INTERFACE",
+      "source_spans": [
+        "lanes/pra-machine/conventional-pra-calibration.txt:137-186",
+        "lanes/pra-machine/conventional-pra-calibration.txt:137-182"
+      ]
+    },
+    {
+      "node": "pra243#source-shape",
+      "verdict": "PASS_SOURCE_INTERFACE_WITH_EXPLICIT_GAP",
+      "source_spans": [
+        "lanes/pra-machine/pra-equation-tag2-calibration.txt:19-53",
+        "lanes/emitter-sharing/pra-next/delete-right-id-calibration.txt:23-28"
+      ]
+    },
+    {
+      "node": "pra243#source-sound",
+      "verdict": "PASS_SOURCE_INTERFACE",
+      "source_spans": [
+        "lanes/pra-machine/pra-single-dummy-review.txt:52-63",
+        "lanes/pra-machine/pra-single-dummy-review.txt:52-63"
+      ]
+    },
+    {
+      "node": "pra243#commands",
+      "verdict": "PASS_SOURCE_INTERFACE_WITH_EXPLICIT_GAP",
+      "source_spans": [
+        "lanes/emitter-sharing/pra-next/delete-right-id-calibration.txt:23-28",
+        "lanes/emitter-sharing/pra-next/pra243-calibration.txt:31-36"
+      ]
+    },
+    {
+      "node": "pra243#scheduler",
+      "verdict": "PASS_SOURCE_INTERFACE_WITH_EXPLICIT_GAP",
+      "source_spans": [
+        "lanes/pra-machine/pra-single-dummy-review.txt:45-50",
+        "lanes/bb196-lean-build/pa196/paper/pa196.tex:471-475"
+      ]
+    },
+    {
+      "node": "pra243#source-iff",
+      "verdict": "PASS_SOURCE_INTERFACE",
+      "source_spans": [
+        "lanes/emitter-sharing/pra-next/pra243-calibration.txt:24-36",
+        "lanes/pra-machine/pra-single-dummy-review.txt:45-64"
+      ]
+    },
+    {
+      "node": "pra243#runtime-contracts",
+      "verdict": "PASS_SOURCE_INTERFACE_WITH_EXPLICIT_GAP",
+      "source_spans": [
+        "lanes/emitter-sharing/pra-next/delete-right-id-calibration.txt:30-32",
+        "lanes/bb196-lean-build/pa196/paper/pa196.tex:533-568"
+      ]
+    },
+    {
+      "node": "pra243#runtime-invariant",
+      "verdict": "PASS_SOURCE_INTERFACE_WITH_EXPLICIT_GAP",
+      "source_spans": [
+        "lanes/bb196-lean-build/pa196/paper/pa196.tex:525-531",
+        "lanes/bb196-lean-build/pa196/paper/pa196.tex:541-557"
+      ]
+    },
+    {
+      "node": "pra243#startup",
+      "verdict": "PASS_SOURCE_INTERFACE_WITH_EXPLICIT_GAP",
+      "source_spans": [
+        "lanes/emitter-sharing/pra-next/checkpoint-pra243.txt:8-15",
+        "lanes/emitter-sharing/pra-next/checkpoint-pra243.txt:13-15"
+      ]
+    },
+    {
+      "node": "pra243#relabel",
+      "verdict": "PASS_SOURCE_INTERFACE_WITH_EXPLICIT_GAP",
+      "source_spans": [
+        "lanes/emitter-sharing/pra-next/checkpoint-pra243.txt:13-15",
+        "lanes/emitter-sharing/pra-next/checkpoint-pra243.txt:13-15"
+      ]
+    },
+    {
+      "node": "pra243#runtime-join",
+      "verdict": "PASS_SOURCE_INTERFACE_WITH_EXPLICIT_GAP",
+      "source_spans": [
+        "lanes/bb196-lean-build/pa196/paper/pa196.tex:588-598",
+        "lanes/bb196-lean-build/pa196/paper/pa196.tex:588-598"
+      ]
+    },
+    {
+      "node": "PRA243.halts_iff_horn_refutable",
+      "verdict": "PASS_FROZEN_IDENTITY_FIX_QUANTIFIER_METADATA",
+      "source_spans": [
+        "lanes/pra-lean/final-file-layout/Champion/PRA243/HaltsIffHornRefutable.txt:1-9",
+        "lanes/pra-lean/final-file-layout/Champion/PRA243/HaltsIffHornRefutable.txt:1-9"
+      ]
+    },
+    {
+      "node": "PRA243.halts_iff_pra_inconsistent",
+      "verdict": "PASS_FROZEN_IDENTITY_FIX_QUANTIFIER_METADATA",
+      "source_spans": [
+        "lanes/pra-lean/final-file-layout/Champion/PRA243/HaltsIffPRAInconsistent.txt:1-10",
+        "lanes/pra-lean/final-file-layout/Champion/PRA243/HaltsIffPRAInconsistent.txt:1-10"
+      ]
+    },
+    {
+      "node": "PRA243.nonhalting_iff_pra_consistent",
+      "verdict": "PASS_FROZEN_IDENTITY_FIX_QUANTIFIER_METADATA",
+      "source_spans": [
+        "lanes/pra-lean/final-file-layout/Champion/PRA243/NonhaltingIffPRAConsistent.txt:1-8",
+        "lanes/pra-lean/final-file-layout/Champion/PRA243/NonhaltingIffPRAConsistent.txt:1-8"
+      ]
+    }
+  ],
+  "additional_read_sources": [
+    {
+      "path": "lanes/pra-machine/guarded-shift-construction.txt",
+      "sha256": "962bc19730d41c07d3493e6c48a598cf642553e3f7935e36d39efb5cb658b3f5"
+    },
+    {
+      "path": "lanes/pra-machine/max-identity-construction.txt",
+      "sha256": "3c64a1efec0c5102e9e34e70234b56f4ebe494d358baae728e75fab8db45a5ef"
+    },
+    {
+      "path": "lanes/pra-machine/equality-guard-construction.txt",
+      "sha256": "52f2d1fc05190630c3236ee08dbcdf16116eba9ceacba646f0010456719fef10"
+    }
+  ],
+  "external_sources_rechecked": [
+    {
+      "url": "https://www.andrew.cmu.edu/user/avigad/Papers/nonstandard2.pdf",
+      "scope": "Section2, printed p3, full first-order PRA and universalization."
+    },
+    {
+      "url": "https://webpages.ciencias.ulisboa.pt/~fjferreira/yet.pdf",
+      "scope": "Printed pp2-4, first-order universal PRA and Herbrand equality treatment."
+    }
+  ],
+  "coverage_verdict": "The listed local ranges form an inventory, but the root closure is incomplete until the acknowledged guard sources and the missing coding bridge are represented. Existing excluded experiment/reproduction passages need not become proof nodes.",
+  "no_lean_implementation_read": true,
+  "no_graph_or_frozen_file_edited": true,
+  "first_right_id_instance_task": "Unaffected: its direct finite-certificate leaf remains independently suitable for bounded proof work. Full old-proof transport still needs its source induction."
+}

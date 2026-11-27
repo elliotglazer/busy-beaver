@@ -1,0 +1,86 @@
+{
+  "utc": "2026-11-13T11:13:33.643815+00:00",
+  "status": "READY_FOR_FIRST_AWS_CHECK_NOT_COMPILED",
+  "module": "Champion.EFA303.Proof.InductionBoolean",
+  "source_path": "lanes/efa-lean/Proof/InductionBoolean.lean",
+  "sha256": "4f51bfa510de9b9014210a26f9c157bff4dac64a4d2cfc354d8398a4f7150e62",
+  "bytes": 8949,
+  "exports": [
+    "EFA303.Proof.InductionBoolean.meetCong",
+    "EFA303.Proof.InductionBoolean.meetApplied",
+    "EFA303.Proof.InductionBoolean.implicationApplied",
+    "EFA303.Proof.InductionBoolean.boundedSubtractionFirst",
+    "EFA303.Proof.InductionBoolean.boundedSubtraction",
+    "EFA303.Proof.InductionBoolean.booleanLeftApplied",
+    "EFA303.Proof.InductionBoolean.booleanRightApplied",
+    "EFA303.Proof.InductionBoolean.booleanAtZero",
+    "EFA303.Proof.InductionBoolean.booleanAtSuccessor",
+    "EFA303.Proof.InductionBoolean.parameterStep",
+    "EFA303.Proof.InductionBoolean.parameterBase",
+    "EFA303.Proof.InductionBoolean.booleanOnTriple",
+    "EFA303.Proof.InductionBoolean.inductionBoolean"
+  ],
+  "audit_queries": [
+    "#print axioms EFA303.Proof.InductionBoolean.meetCong",
+    "#print axioms EFA303.Proof.InductionBoolean.meetApplied",
+    "#print axioms EFA303.Proof.InductionBoolean.implicationApplied",
+    "#print axioms EFA303.Proof.InductionBoolean.boundedSubtractionFirst",
+    "#print axioms EFA303.Proof.InductionBoolean.boundedSubtraction",
+    "#print axioms EFA303.Proof.InductionBoolean.booleanLeftApplied",
+    "#print axioms EFA303.Proof.InductionBoolean.booleanRightApplied",
+    "#print axioms EFA303.Proof.InductionBoolean.booleanAtZero",
+    "#print axioms EFA303.Proof.InductionBoolean.booleanAtSuccessor",
+    "#print axioms EFA303.Proof.InductionBoolean.parameterStep",
+    "#print axioms EFA303.Proof.InductionBoolean.parameterBase",
+    "#print axioms EFA303.Proof.InductionBoolean.booleanOnTriple",
+    "#print axioms EFA303.Proof.InductionBoolean.inductionBoolean"
+  ],
+  "source_pins": [
+    {
+      "path": "lanes/efa-machine/sum_boolean.py",
+      "sha256": "b459abc7765931767ba7d9afc7b84dd171f443d1a51443edc92ee29fa2d91092"
+    },
+    {
+      "path": "lanes/efa-machine/sum_induction.py",
+      "sha256": "a20aa653b3c9571e2e4018bbb8fb1732f7bba5c6393c6475ec12e928b23f1862"
+    },
+    {
+      "path": "lanes/efa-lean/Proof/InductionBase.lean",
+      "sha256": "a89d8fa3ea7eec4d22c6607854bfcb7d07acd2c10d2659651ae1f803fafd64ec"
+    },
+    {
+      "path": "lanes/efa-lean/Proof/ZeroTestAddition.lean",
+      "sha256": "8ca4fde7ea8b0f40c87be0c9caad09d99429434cedbc96ea3a1d87083c5bc69b"
+    },
+    {
+      "path": "lanes/efa-lean/Proof/BooleanCases.lean",
+      "sha256": "f1231ad1552a7f45ec05c825b5662ea7ddc643719d963ca7594a2ab64928b541"
+    },
+    {
+      "path": "lanes/champion-lean-build/project/Champion/EFA303/Meaning.lean",
+      "sha256": "7c8d1171c84d1179f2846df73550b03c836ee1582586df1b7119fc709a756efe"
+    }
+  ],
+  "source_map": {
+    "booleanLeft,booleanRight,inductionBoolean": "sum_boolean.py:48-51 exact And(And(a,Imp(b,c)),N(c))=And(And(a,N(b)),N(c)), with Boolean a=N(raw_a), etc; consumed sum_induction.py:105-107",
+    "boundedSubtractionFirst,boundedSubtraction": "The same source case method sum_boolean.py:21-44, specialized to (N(x) proper-minus y) proper-minus 1=0. Both branches are expanded using checked zero-test/subtraction laws; this is derived here, not an external assumption.",
+    "booleanAtZero,booleanAtSuccessor": "Explicit source zero/successor case proof. N cubed=N simplifies the final subtraction; zero case uses the proved bound and successor case reduces implication to N(b).",
+    "booleanOnTriple": "Source finite case mechanism, applied to the third raw variable as first coordinate; parameter coordinates are preserved explicitly. The conclusion is identical to the source three-variable identity.",
+    "inductionBoolean_substitution": "Compose the triple identity with P(c,P(a,b)), proving all three projection equalities; no term-code well-formedness restriction."
+  },
+  "binder_audit": {
+    "SOURCE": [
+      "a,b,c,p,h : Nat unrestricted raw codes",
+      "Congruence/substitution helpers accept only actual equality proof objects"
+    ],
+    "EXCESS": []
+  },
+  "new_axioms": [],
+  "local_build": false,
+  "remaining_source_obligations": [
+    "Consume this Boolean identity in the exact InductionBase defect step",
+    "Construct the explicit source defect witness and row19 conclusion",
+    "Convert defect zero to the final implication equality"
+  ],
+  "scope": "The actual Boolean identity needed for the internal induction step, not the complete induction theorem or EFA consistency comparison."
+}

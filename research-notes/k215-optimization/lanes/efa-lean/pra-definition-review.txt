@@ -1,0 +1,88 @@
+Independent pre-approval review of the PRA243 definitions
+Reviewer: /root/efa_optimizer
+
+Verdict: the reviewed definitions faithfully state the intended standard PRA
+and eleven-schema Horn targets. I found no excess endpoint hypothesis, no
+restriction of first-order PRA to ground proofs, and no changed arithmetic
+language. This is source review before freezing, not a proof of any endpoint.
+Exact hashes and the486-row machine comparison are in pra-definition-review.json.
+
+Standard PRA
+
+Function has zeros at every arity, successor, all finite projections, positive
+arity composition, and primitive recursion with first coordinate as index.
+The positive outer arity is the pinned compiler-construction convention;
+constant outer composition is normalized by the documented lift. It omits no
+primitive recursive function. Duplicate descriptions remain distinct symbols.
+Finite function-valued child families express finitely branching syntax.
+
+The recursive equations are correctly typed and ordered. recZero states
+f(0,x)=g(x); recSucc states f(Sk,x)=h(k,f(k,x),x). The step constructor passes
+the index first, the previous value second, then every parameter. The zero,
+projection and composition equations are universal closures at their full
+arities. Successor separation and injectivity are both present.
+
+Formula indices describe finite variable contexts. Bound variable0 and the
+Fin.succ shift implement the usual de Bruijn convention. rename lifts the
+variable map under each binder. subst lifts each substituted free term once
+and leaves the newly bound variable0 fixed. instantiate removes the bound
+coordinate and shifts remaining coordinates back by finCase. These are
+capture-avoiding definitions, not textual substitution.
+
+The induction axiom ranges over every quantifier-free Boolean combination of
+equalities in Formula(n+1), for every n, with arbitrary PR symbols and all
+parameters. It states the implication from the base and universally quantified
+successor step to universal truth, then closes the parameter context. It is
+not merely an external rule for already-provable base and step equations.
+
+LogicalAxiom contains the exact fixed classical Hilbert basis: propositional
+tautologies, universal instantiation, restricted universal implication export,
+and equality reflexivity/symmetry/transitivity/function congruence. The export
+side condition is enforced structurally by renaming A through Fin.succ.
+The tautology premise evaluates only the Boolean connective structure, treating
+equations and quantified formulas as arbitrary atoms. It is not an arithmetic
+truth predicate. Its finite support allows a finite truth-table decision in a
+future serialization proof. Derivation is a finite proof tree, uses only closed
+PRA nonlogical axioms, and permits generalization on theorem proofs.
+
+Horn calculus
+
+The eleven constructors match old schemas0,2,3,4,5,6,7,8,9,10,11 in the pinned
+pra12_calibration.py. Deleted right identity has not silently reappeared.
+Term atoms are Z0,S5,L1,R9, and term constructors are composition=4pair,
+pairing=4pair+3,iteration=4pair+2. Logical equality=4pair+2 and implication=4pair
+are separate coding roles. The target equality is E(Z,S), with code82 after
+the accepted S/L swap. The proof calculus contains only these schemas and MP.
+The later machine theorem must account for the inert numeric0, dummy2 and
+fixed bridge; their omission from the core Horn target is intentional and
+mathematically appropriate. Dummy2 is an already derivable E(0,0), while0
+cannot consume an equality premise or produce a new positive target.
+
+Machine and endpoint binders
+
+Every one of the486 generated transitions agrees with the accepted dense
+PRA243 table. The public start is0 and the only explicit working labels are
+0 through242. Undefined labels, including243, halt. The reviewed endpoint
+uses the fully blank zipper configuration zc0[][], and genuine M6.Zip.Halts.
+
+Five-bin endpoint input audit:
+
+Declaration                         SOURCE STANDING TYPING RULED EXCESS
+halts_iff_horn_refutable             0      0        0      0     0
+halts_iff_pra_inconsistent           0      0        0      0     0
+nonhalting_iff_pra_consistent         0      0        0      0     0
+
+There are no explicit, implicit or instance binders on these declarations.
+All required source objects are named complete definitions, not hypotheses
+asserting simulation, consistency, soundness or a missing interpretation.
+Consistent unfolds to absence of a finite derivation of falsity in the full
+StandardPRA system. No meaningful distinction is hidden in that abbreviation.
+
+Audit boundaries
+
+I have not certified the future proofs, their consumption of the intended
+calibration, or their axiom closure. Full M6 elaboration and exact-type checking
+are separate pending checks. The Init-only definition audit supplied by the
+PRA worker is useful, but not a substitute for this source review. After
+approval, root must bind frozen declaration bytes and later check that proof
+bodies actually use the required machine and theory comparisons.

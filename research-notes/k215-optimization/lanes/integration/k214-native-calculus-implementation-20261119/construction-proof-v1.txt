@@ -1,0 +1,109 @@
+K214 native/canonical finite-calculus adapter: construction and review boundary
+
+Status: complete finite-proof adapter SOURCE implementation and conventional proof, submitted for independent source review. Lean elaboration has not been run. There is no new frozen endpoint, no proof of equivalence with the existing Prov/BProv definitions, no command or machine execution theorem, and no claim that these files are kernel checked. The files are quarantined in this lane. No K production worker should import them before independent review and the later authorized validation.
+
+The two implementation modules are K214NativeCalculus.Adapter and K214NativeCalculus.SourceBinding. The former imports only PA196.Logic.Basic and M6.Logic.RestrictedImplication. The latter additionally imports the existing NumericEmitter solely for definitional bindings and finite-proof consumers of its actual expressions. No PA196.Logic.Derivation value, first-order completeness theorem, equality theorem, or tautology oracle is used as a producer.
+
+1. Exact numeric formulas and source identity
+
+The recipe is lanes/k214-lean/native-canonical-calculus-adapter.txt, SHA256 7433b8e29b89ec3abea1a32d34e36827065b5aae860481fe77054ac3e9d37d3a. The actual source bindings are NumericEmitter at b4ab08c5a61a57f05676b676565456df465e939cc7e9d6514a83f5086fddb363 and NumericSeed at ede82198a0fc5d0c51d555705de06860bdc4bb26e1ec431dfe689740b1c3be43. The static receipt pins their full files, numeric Basic, Cantor, generic basis, toolchain and Lake source.
+
+Use the exact imported arithmetic constructors
+ I(a,b)=4*pair(a,b), W(a,b)=4*pair(a,b)+1,
+ Q(a,b)=4*pair(b,a)+2, E(a,b)=4*pair(a,b)+3,
+ F=1, N(a)=I(a,1), Ex(a,b)=N(Q(a,N(b))).
+Canonical membership is R(x,y)=W(y,x). No formula code changes between proof presentations. Native head5(d,h) is EXACTLY Ex(h,E(h,d)), as in the accepted emitter. It is not PA196.Logic.head5 and does not reuse that old constructor.
+
+The helper copies NumericSeed's literal definitions for subset, request, response, closure and core. SourceBinding gives an rfl equality for each complete body. In both gates P is coreCode(a,b,c,c). Write D=eqVac(a,b,c), Vp=memVac(a,b,c), Vk=memVac(b,a,c) and B(D,V,P)=N(I(D,I(V,P))). Native BP is B(D,Vp,P); canonical BK is B(D,Vk,P). The second gate leaf may have different coreCode(b,a,c,c). No equality with that second core is asserted or used.
+
+The guards on both primitive gate leaves are precisely c!=a and c!=b. There is no a!=b, positivity, c!=0, independent matrix freshness, parameter-domain premise, or private-label renaming. In particular the coincident-role case a=b is included.
+
+2. The finite proof types
+
+NativeProof and CanonicalProof are Nat-indexed Types of finite derivation trees. Both contain MP, closed GEN, six literal heads, dominated rho8 with u<=a, and a guarded gate. They contain no hypothesis row, truth/zero primitive, equality symmetry, replacement rule, substitution row, extra G, arbitrary tautology, or semantic-soundness constructor.
+
+The native heads are H1,H2,H3,H4,acceptedH5,H6. Native H3/H4 preserve their actual H,D,A order. The canonical heads are the six exact r1...r6 from the recipe with the member-first R abbreviation. MP takes a major proof of I(a,b) and a minor proof of a; its constructor result is b. GEN takes a completed finite proof of b and returns Q(a,b). Since neither proof type has an open-hypothesis constructor, this is closed GEN even if b has free object labels.
+
+Each type instantiates the existing generic RestrictedImplication.Rules with its own actual MP and r8 constructors. Reflexivity is Nat.le_refl. The left/right dominance requirements are Nat.le_trans followed by the corresponding component of the existing arithmetic wim_bounds. That arithmetic theorem follows from the actual Cantor component bounds. It supplies no derivation in a foreign proof calculus.
+
+All K, S, Peirce and exchange producers are the imported generic basis instantiated with these actual constructors. The generic basis consists of fixed finite MP trees and dominated r8 rows with proved bounds. Its complete pinned source was read. No constructor injectivity is assumed; numeric aliases therefore cause no problem.
+
+The instance r8(0,0,0,0) has guard 0<=0 and literal conclusion0 by reduction of pair(0,0) and I(0,0). nativeZero and canonicalZero are exactly these constructor terms. They are not additional proof rules.
+
+3. Finite propositional deduction and explosion
+
+Temporary ContextProof is an auxiliary finite tree with only a closed actual proof leaf, a positional hypothesis reference, and MP. It has no GEN rule. Positional Hyp is a Type-valued list reference, so the implementation need not eliminate a logical disjunction into proof data or decide whether syntactically equal labels denote different hypothesis positions.
+
+selfImp(a) is S(a,I(a,a),a) detached against K(a,I(a,a)) and K(a,a), giving I(a,a). Deduction removes the first hypothesis a by structural recursion on ContextProof. A closed proof of b becomes a proof of I(a,b) using K(b,a). The head hypothesis becomes selfImp(a). A tail hypothesis b remains in the shorter context and is prefixed using K(b,a). At MP, apply S(a,b,c) to the two recursively discharged premises. Thus deduct produces the exact implication, preserving the remaining hypotheses and introducing no theorem oracle. close evaluates an empty-context tree using actual closed proofs and actual MP; an empty-context Hyp is impossible.
+
+For explosion at arbitrary numeric p, put x=Q(0,N(Q(0,p))) and e=Ex(0,Q(0,p))=I(x,1). K(1,x) is a proof of I(1,e). Actual H1(0,p) proves I(e,p). Prefix that theorem by1 using K, then detach S(1,e,p) and I(1,e) to get I(1,p). This construction uses H1, K, S and MP only. In the native instantiation H1 is NativeProof.h1; in the canonical instantiation it is the exact r6 leaf. The generic h1 parameter is therefore paid at both concrete uses, not left as an adapter hypothesis.
+
+For DNE, temporarily assume N(N(p)). Under a further N(p), MP gives1 and the derived explosion gives p. Discharge N(p) to I(N(p),p); Peirce(p,1) gives p. Discharge N(N(p)) and close. The output is a finite closed proof of I(N(N(p)),p). All temporary hypotheses have been removed before a native/canonical proof is returned.
+
+4. Exact bundle tools
+
+The implementation returns proof values, not just logical implications between theorem predicates. For any actual closed proof h of B(d,v,p):
+
+- bundleLeft assumes N(d), then d, obtains1, and uses explosion to obtain I(v,p). Discharge d, contradict h, discharge N(d), and detach DNE(d). The output is a proof of the literal d.
+- bundleMiddle assumes N(v), then d, then v. The two v formulas give1 and then p by explosion. Discharge v and d, contradict h, discharge N(v), and detach DNE(v). The output is v. The core p may be any number; it is not compared with a different gate's core.
+- bundleNeg assumes p and prefixes it by v and then d using K. This gives I(d,I(v,p)), contradicting h. Discharging p produces N(p).
+- bundleIntro takes actual closed proofs of d,v,N(p). Under I(d,I(v,p)), two MPs give p and a third gives1. Discharge that assumption and close to obtain B(d,v,p).
+
+These are the explicit finite natural-deduction templates from the recipe, compiled by the proved K/S deduction function. They involve no equality of logically equivalent formulas. Numerical conclusion equality is checked by the declared constructor expressions, including all negations and nesting order.
+
+5. Gate conversion in both directions
+
+To produce canonical BK(a,b,c) in the native proof type, take actual native BP(a,b,c) and BP(b,a,c), with guards (hca,hcb) and (hcb,hca). From the first obtain eqVac(a,b,c) and N(coreCode(a,b,c,c)). From the second take only memVac(b,a,c). bundleIntro assembles exactly BK(a,b,c). This is canonicalGateOfNative.
+
+To produce native BP(a,b,c) in the canonical proof type, take actual canonical BK(a,b,c) and BK(b,a,c), again with swapped guard witnesses for the second leaf. Extract eqVac(a,b,c) and the negative original core from the first. Extract only memVac(a,b,c) from the second. Reassemble BP(a,b,c). This is nativeGateOfCanonical.
+
+These definitions are not mutually recursive and do not call either proof-tree adapter. Every leaf is a target-calculus primitive gate or an actual derived propositional proof. Both gate leaves are legal even when a=b. The code never transposes the first gate's core, appeals to equality symmetry, or changes c.
+
+6. Six-row conversions and identical-conclusion proof maps
+
+The canonical-to-native conversion uses the following actual producers:
+ r1(a,b) is native H5(b,a);
+ r2(a,b,c) is exchange applied to H6(a,b,c);
+ r3(a,b,c) is exchange applied to H3(a,c,b);
+ r4(a,b,c) is H2(a,b,c);
+ r5(a,b,c) is H4(c,a,b);
+ r6(a,c) is H1(a,c).
+
+The native-to-canonical conversion uses:
+ H1(d,h) is r6(d,h);
+ H2(d,a,h) is r4(d,a,h);
+ H3(h,d,a) is exchange applied to r3(h,a,d);
+ H4(h,d,a) is r5(d,a,h);
+ H5(d,h) is r1(h,d);
+ H6(d,a,h) is exchange applied to r2(d,a,h).
+
+The exchange calls explicitly name their three numeric formulas. Each is one MP with the derived exchange proof. In particular no H3 conversion swaps equality arguments by a hidden equality symmetry rule. The static symbolic check expands the actual row definitions and validates all six equations and their inverse equations without evaluating their potentially enormous natural-number values.
+
+nativeToCanonical : NativeProof n -> CanonicalProof n and canonicalToNative : CanonicalProof n -> NativeProof n recurse only on strict source proof subtrees. MP maps both premises and reapplies target MP. GEN maps its premise and keeps the same label. A dominated r8 leaf reuses the exact four numbers and its original inequality witness. Each head leaf uses the finite producer above. A native gate leaf uses nativeGateOfCanonical; a canonical gate leaf uses canonicalGateOfNative. The returned index remains the SAME n in every case.
+
+This is a conventional proof of the complete finite-calculus adapter, stronger than an equiconsistency assertion. The implementation also states its Nonempty equivalence for every Nat n, using the two actual maps. This statement refers only to these newly defined finite types, not to frozen Prov or BProv.
+
+7. Actual gateValue and head-stack consumers
+
+nativeGateValue(a,b,c) splits the exact NumericEmitter branch condition c=a or c=b. In a collision branch it returns nativeZero, whose proof is the literal r8 zero instance. Otherwise it constructs the native guarded gate using the two negated equalities extracted from that branch condition. canonicalGateValue applies the actual finite adapter to that proof. Thus the guarded presentation handles every gateValue, including all zero/collision cases, without adding a default-value axiom. Under the guard, the conditional expression is exactly BP; this also explains the equivalence of the two gate presentations at the rule level.
+
+Proofs is a finite dependent list of actual closed proof values. nativeHeadPacket produces the exact top-to-bottom list
+ [H6(D,A,H), acceptedH5(D,H), H4(H,D,A), H3(H,D,A),
+  H2(D,A,H), H1(D,H), rho8(D,A,H,d), Q(d,h)].
+Its only premises are the source's dominance d<=D and an actual closed NativeProof h for the incoming generalization premise. The last item consumes that proof with closed GEN. canonicalHeadPacket maps the produced list through nativeToCanonical; it does not merely rename the theorem predicate.
+
+SourceBinding contains complete definitional equalities to actual NumericSeed and NumericEmitter bodies. Its actualNativeHeadPacket and actualCanonicalHeadPacket return the dependent proof lists indexed by Numeric.nativeHeads itself. Its actualNativeGateValue and actualCanonicalGateValue return proof values indexed by Numeric.gateValue itself. These are concrete consumers of the new maps. They still prove no command execution, scheduler invariant or frozen logical calibration.
+
+8. Import closure and verification scope
+
+The static import traversal found27 repository modules and two installed boundaries, Std and Std.Tactic. The receipt lists every local module, exact file hash and direct imports. The core adapter's closure is only itself, numeric Basic, Cantor and generic RestrictedImplication, with Std.Tactic as its external boundary. Basic defines PA196.Logic.Derivation, but the adapter never calls it or its logical producers. Only its exact numeric definitions and wim_bounds are used.
+
+SourceBinding additionally inherits NumericEmitter's existing semantic closure, including Champion.K214.Meaning and the existing named-theory modules. The new file consumes only the numeric definitions through rfl and the new finite-proof producers. It does not call the inherited completeness/soundness theorems or mention Prov/BProv in a declaration. No frozen endpoint module is imported. The old Meaning file is read-only. A static import listing is not a kernel axiom audit; that remains part of later authorized validation.
+
+Both files follow module/public import/@[expose] public section conventions. All definition bodies required by the definitional bindings are exposed. No Lake or toolchain file was edited. The existing project directory did not contain its own lakefile.toml or lean-toolchain; the initial two reads failed and the actual shared pa196 configuration/toolchain was then located and pinned. The toolchain is Lean4 v4.35.0.
+
+The initial, unexecuted adapter draft used a namespace-alias spelling that had not been verified. It is retained as Adapter-draft-namespace-alias.lean.txt. The final code uses fully qualified RestrictedImplication names. An optional rintro step was replaced with basic intro/cases before final pinning. No compiler failure or successful compilation is claimed for either spelling.
+
+The bounded static checker verifies exact rule inventories, guard pairs, zero producers, closed GEN map shape, source definition bindings, twelve row equations, unchanged core orientation, exact collision condition, delimiters, forbidden-placeholder absence, file/token caps and import closure. Six source-definition mutations are rejected. These checks inspect syntax and definitions only; no finite proof producer, Lean process, source proof, native replay or machine step is executed. The mathematical proof is the construction explained in sections2-7, not those finite checks.
+
+Independent source review is the next gate. Until it and authorized elaboration are complete, all helper APIs are candidate source interfaces and must not be imported into K production work. This handoff therefore goes to root; it does not notify the K worker to use an unreviewed helper. The remaining equivalence with the exact frozen Prov/BProv meanings and final intended-theory calibration is separate and has not been assumed or implemented here.

@@ -1,0 +1,88 @@
+Next source-translation closure: explicit alpha coherence
+Recorded UTC: 2026-11-13T08:07:53.714749+00:00
+Status: precise conventional construction for review; no implemented
+all-input normalizer certificate is claimed by this note.
+
+Problem
+One proof-global probe q makes the N equality axioms unambiguous. It does
+not by itself imply that native capture-safe S of a translated formula is
+syntactically the chosen translation of a source substitution. Native S
+uses local maxima, whereas the source may use different fresh binders.
+The earlier lexical freshener L_H is also not identical to S. Equality of
+those outputs must not be assumed in a source quantifier-rule compiler.
+
+Explicit comparison construction
+Let A be positive R-only syntax. Choose H strictly above every explicit
+label in A and any comparison formula, with H>0. Normalize A by structural
+recursion at depth d, leaving free variables fixed and replacing the d-th
+currently entered binder by H+d. Two independent branches may reuse labels
+at the same depth, because their binder scopes are disjoint.
+
+At an atom or F, do nothing. At implication, normalize both children and
+combine their two implication proofs using the accepted contravariant/
+covariant composition template with a closed true condition, or ordinary
+finite implication congruence. At Q_x B choose w=H+d. All original labels
+are<H and the already introduced enclosing labels are<H+d, so w is absent
+from the CURRENT body B. Apply the actual Alpha(B,x,w) constructor to get
+ Q_x B <-> Q_w C, where C=S(B,x,w).
+This use of S cannot need any inner capture repair: its target w is absent
+from all body labels. Now normalize C at depth d+1, and lift the two CLOSED
+child implications under Q_w using GEN and H6. Compose with the displayed
+Alpha pair. This returns explicit closed native proofs between A and its
+normalized output, not just an external assertion of alpha equivalence.
+
+The recursion is on unchanged syntax height. The exact normal-form output
+is proved by a simultaneous lexical-binding invariant: each occurrence
+bound by an original enclosing binder goes to H plus its lexical binder
+depth; a free occurrence keeps its original label. S at the current binder
+renames only its own free occurrences in B and stops under shadowing binders.
+Thus repeated binders are handled correctly. This proves agreement with
+L_H only for this stated normalization traversal; it never claims L_H=S.
+
+Two alpha-equivalent formulas A,D with the same free labels have the same
+such normal form for one H>max(Labs(A),Labs(D)). Their two closed native
+normalization equivalences compose to A<->D. Alpha equivalence here can
+be defined syntactically by de Bruijn bound indices plus literal free
+labels, and its check uses only finite occurrence/ancestor tables. No
+semantic completeness or primitive-E equality elimination is involved.
+
+How the source compiler uses this
+For a fixed relational source formula translation F_q, prove by structural
+binding induction that
+ S(F_q(B),x,y) and F_q(sourceSubst(B,x,y))
+have the same de Bruijn form, provided q is outside all original source
+labels and both source substitutions are capture-avoiding. Their generated
+binder names may differ. The normalization construction above supplies
+an actual native equivalence. Compose its forward implication with the
+already proved native UI conclusion to obtain the exact translated source
+quantifier-inference endpoint.
+
+This is the missing comparison lemma, not an assumption to hide in the
+existing UI supplier. It also isolates the source syntax/translation
+contract: the source substitution operation and its freshness policy must
+be fixed before claiming the displayed structural binding induction.
+There is no such chosen all-source-derivation implementation yet in this
+lane, so the full compiler statement remains open.
+
+Bounds to preserve when implementing
+There is at most one Alpha request per Q node and one closed-lift/composition
+step per syntax constructor. All normalization labels are<H+height(A).
+Use the original retained shape and an explicitly enlarged common label
+budget. Invoke actual bounded S/Alpha histories and prefix append for the
+at mostN requests; do not infer totality of the capped Python script.
+The resulting polynomial-bit history estimate must be worked out and
+checked before calling this a completed T-internal normalization compiler.
+No literal proof-search time bound follows from these syntactic sizes.
+
+Pins
+----
+build_native_recursive_example.py
+ SHA256 03b85864995b80f6248d2ae93c03b2bc5b3f4ea2aa587be18bf1f2ce9fddb5b3
+capture-safe-substitution-bounded-history.txt
+ SHA256 8dd94d2d97caafb872aa568cea1e0d2122e88bc385727b3f0f64f86114ba1c31
+uniform-universal-instantiation.txt
+ SHA256 7ee8b7856e885ae8d6f8252f5a97a6d72e80a3a50b4fb2e12dc90faf7743a95c
+uniform-ui-current-label-addendum.txt
+ SHA256 fbb1b739fbd142dc60ed2f6532185545426216b3e13ec5d2f60626ab4a4446ae
+source-equality-neighborhood-axiom-recipes.txt
+ SHA256 cffb1b6ef3a2b747d228c792fcf1a99369274e11b798c6e1eff892bdbf7f32d9

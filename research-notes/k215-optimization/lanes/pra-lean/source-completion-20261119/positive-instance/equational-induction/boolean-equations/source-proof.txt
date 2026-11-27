@@ -1,0 +1,209 @@
+PRA243 Boolean equations, first finite source block, 2026-11-19
+
+Status and exact scope
+
+SOURCE_PREPARED_PENDING_DEPENDENCY_REVIEW_AND_LEAN. These are proof sources,
+not a successful elaboration receipt. The direct dependency is the pending
+parent equational-induction packet, pinned in input-pins.json and handoff.json.
+No Lean/Lake command, source proof checker, generator, interpreter, machine,
+proof replay or remote action was run. The static checker reads source text,
+checks hashes/imports/binders, and tests its own rejection predicates only.
+No frozen target, meaning, previous source packet or sealed BB196 file changed.
+
+The deliverable is concrete finite EquationDerivation data for the next Boolean
+arithmetic block, plus consumers of the existing equation compiler. It does
+not define a second PRA or weaken the frozen first-order theory. In particular,
+it does not establish the full StandardPRA.Derivation translation, arbitrary
+Boolean equality comparison, full quantifier-free induction, or an actual
+closed contradiction input for ConstantOneConversion. Nothing is promoted.
+
+Sources and orientation
+
+The authoritative carriers are StandardPRA.Function and StandardPRA.Term in
+Champion/PRA243/Meaning.lean:18-46, and the five defining certificates at
+102-116. StandardPRA.Formula and its quantifier-free test at 49-77, Axiom at
+118-127 and the first-order Derivation at 144-154 are unchanged and are not
+identified with the intermediate EquationDerivation grammar. The latter is
+exactly the pinned parent's FiniteEquations.lean:20-37. Its compiler consumes
+all seven constructors and keeps the frozen Prop-to-Type boundary in Prop as
+Nonempty (Horn.Derivation ...).
+
+The historical source descriptions are pra12_boolean.py:11-13 and 17-21.
+ONE(a)=Comp(Succ,Zero(a)); N=Rec(ONE(0),Zero(2)); Pred=Rec(Zero(0),Proj(2,0));
+C=Rec(Proj(2,0),Proj(4,3)); Imp=Comp(C,Proj(2,0),ONE(2),Proj(2,1)).
+The new Lean definitions instantiate those constructors literally in the frozen
+arity-indexed language. The historical source uses a twelve-schema compiler;
+that compiler is only a source reference. It is not executed or imported as a
+proof dependency. Our derivation producers use the parent's retained-calculus
+compiler, including its derived right identity, without restoring an axiom.
+
+Truth is 1=S(0); falsehood is 0. N is a zero test and serves as Boolean negation
+on bits. The Booleanization reference treats equality with a literal zero as
+N(t), and implication as Imp. This packet proves the relevant term equations;
+it does not yet provide a correctness theorem for that formula translation.
+
+1. Direct equation instances in every finite context
+
+Write D_n(s,t) for the exact intermediate EquationDerivation s t, where both
+terms have frozen carrier Term n. An arity-a argument vector is an actual
+function args:Fin a -> Term n. There is no assumption that args is valid or
+that a compiler succeeds; those facts are enforced by the carrier.
+
+zero_at(args) is SUBST(DEF.zero a,args), with its target zero substitution
+identified by the existing proved termSubstZero. Thus Z_a(args)=0.
+projection_at(i,args) is SUBST(DEF.proj i,args), hence P_i(args)=args(i).
+composition_at(g,fs,args) is SUBST(DEF.comp g fs,args), hence
+  Comp(g,fs)(args)=g(i |-> fs(i)(args)).
+The outer arity is b+1, exactly as frozen Function.comp requires. No forbidden
+zero-ary outer composition is invented.
+
+recursion_zero_at(g,h,args) substitutes args into the frozen REC0 certificate.
+The explicit head/tail substitution lemma and termSubstZero give
+  Rec(g,h)(0,args)=g(args).
+recursion_succ_at(g,h,t,args) substitutes the literal vector [t,args] into
+RECS. The exact result is
+  Rec(g,h)(S(t),args)=h(t,Rec(g,h)(t,args),args).
+Its source context is the number of parameters plus one before substitution;
+the new target context n is arbitrary, including 0. termSubstAppFinCase,
+termSubstFinCase and termSubstSucc justify the syntactic transports. The order
+of the update vector is index, previous result, parameters.
+
+fin_case_empty proves [t] = (fun _:Fin 1 => t) by Fin.cases; its successor
+branch is eliminated by Fin.elim0. This closes the zero-parameter vector
+identity explicitly, rather than silently assuming that two lambda terms are
+identical. unary_congr is the actual one-coordinate CONG proof. binary_congr
+uses Fin.cases to select exactly the two supplied earlier proofs. These are
+local rule premises, fully consumed, not theorem correctness assumptions.
+
+2. The defining arithmetic equations
+
+one_at composes COMP for ONE(a) with ZERO(a), lifted through Succ by CONG:
+  ONE(a)(args)=Succ(Z_a(args))=S(0)=1.
+
+For N(0), use REC0 to get ONE(0)() and then the preceding one_at at the empty
+argument vector. Therefore N(0)=1. For N(S(t)), RECS gives
+Z_2(t,N(t)), and ZERO(2) gives 0. Therefore N(S(t))=0 for arbitrary t:Term n.
+Taking t=0 gives N(1)=0. These are finite syntax proofs, not numerical tests.
+
+Pred(0)=Z_0()=0 follows from REC0 and ZERO(0). RECS for Pred(S(t)) produces
+P_0(t,Pred(t))=t by PROJ. The chosen coordinate is the old index, not the old
+recursion value. No separate predecessor semantics is assumed.
+
+REC0 for C(0,a,b) produces P_0(a,b)=a. RECS for C(S(t),a,b) produces
+P_3(t,C(t,a,b),a,b)=b. Both facts use the supplied parameter terms, in their
+original order. They hold in every source context without induction.
+
+COMP for Imp(s,t), followed by CONG with proofs of P_0(s,t)=s,
+ONE(2)(s,t)=1, and P_1(s,t)=t, yields Imp(s,t)=C(s,1,t).
+All three component equations are produced and selected by two nested finite
+case splits. No component identity is a caller assumption. Consequently,
+  Imp(0,t)=C(0,1,t)=1,
+  Imp(S(s),t)=C(S(s),1,t)=t.
+These two equations alone do not assert a Booleanity property of an arbitrary
+term. The next section proves two particular identities for the output N(x).
+
+3. Concrete parameter-free Goodstein consumers
+
+The pinned rule requires exactly
+  D(f[0],g[0]), D(f[Sx],w[x,f(x)]), D(w[x,g(x)],g[Sx]).
+In the zero-parameter case f,g:Term 1 and w:Term 2. Its substitutions are the
+actual goodsteinBase, goodsteinStep and goodsteinUpdate definitions in the
+parent packet. All three premises below are finite values produced here.
+No induction equation or Boolean truth lemma is passed as a parameter.
+
+First choose f(x)=N(N(N(x))), g(x)=N(x), and w(index,old)=0.
+The base calculation is the literal two-step congruence chain
+  N(N(N(0))) = N(N(1)) = N(0).
+The first equality applies N(0)=1 under two N applications. The second applies
+N(1)=0 under one N application. This proves the required base with the exact
+right side g(0), without assuming a general bit-normalization theorem.
+
+For the left step, apply the following three proved equations in order:
+  N(N(N(Sx))) = N(N(0)) = N(1) = 0.
+The first is N(Sx)=0 under two applications; the second is N(0)=1 under one;
+the third is N(1)=0. Substitution leaves the update term 0 unchanged.
+For the right step, reverse the already constructed N(Sx)=0 to obtain
+  0=N(Sx).
+This is precisely w[x,g(x)]=g(Sx), with the required orientation. The concrete
+.goodstein constructor consumes triple_base, triple_step and
+triple_comparator_step and produces N(N(Nx))=N(x). This is Boolean double
+negation applied to N(x). It is not the false identity N(Nx)=x for all numbers.
+
+Second choose f(x)=Imp(N(x),N(x)), g(x)=1, and w(index,old)=1.
+The base is
+  Imp(N(0),N(0)) = Imp(1,1) = 1.
+The first equality uses both copies of N(0)=1 in binary CONG; the second is
+Imp(S(0),1)=1 from the defining successor branch above.
+The left step is
+  Imp(N(Sx),N(Sx)) = Imp(0,0) = 1.
+Both N(Sx)=0 proofs are supplied to CONG; Imp(0,0)=1 follows from the false
+antecedent branch. The right step is literal reflexivity of the constant-one
+term after its two substitutions. The second .goodstein constructor consumes
+these three concrete proofs and produces Imp(N(x),N(x))=1.
+
+This consumer is the historical zero-equality self-implication term. It does
+not treat every source formula as a bit by assumption. Full Booleanization,
+including equality between two general terms, is still a later obligation.
+
+4. Actual substitutions and compiled consumption
+
+The equations one_subst, zero_test_subst, predecessor_subst,
+conditional_subst and implication_subst use the frozen simultaneous Term.subst
+function. The one equation uses termSubstSucc and termSubstZero. Unary
+applications are definitionally compatible with substitution. The conditional
+and implication equations use the exact finite head/tail substitution lemma.
+They apply to arbitrary sigma:Fin n -> Term m, including empty contexts; no
+numerical interpretation, environment, injectivity or quotient is supplied.
+
+zero_test_triple_at(t) and zero_test_self_implication_at(t) instantiate their
+actual finite induction trees by SUBST with the one-coordinate vector
+(fun _:Fin 1 => t). The syntactic substitution equations identify the endpoints
+with N(N(N(t)))=N(t) and Imp(N(t),N(t))=1 respectively. Every term t:Term n is
+allowed, including n=0. This is a substitution producer, not a hypothetical
+statement that a source equation could be substituted.
+
+For t:Term(k+1), the two compiled theorems call equationInContext on those exact
+proof values. For t:Term 0, the two closed theorems call closedEquation on the
+same exact values. Thus their displayed endpoints use termCode and
+closedTermCode from the pinned predecessor, respectively. No fresh encoding,
+dummy convention or assumed compiler output is introduced. Their results are
+Nonempty(Horn.Derivation(equal ... ...)), respecting the frozen Prop certificate
+in the .defining constructor. No choice or proof extraction is used.
+
+5. Binder and local-premise audit
+
+The accompanying binder-audit.json lists every written top-level binder, with
+implicit arities included. Nat indices are typing data. Function descriptions,
+Term values, finite coordinates and finite argument/substitution vectors are
+source data. Only unary_congr and binary_congr have external proof binders;
+these are exactly the local congruence premises and are consumed as children
+of .congr. They are not final correctness, Booleanity, equality reflection,
+consistency or translation assumptions. All other proof-producing exports
+have only source-data inputs, or no inputs at all.
+
+There are no new datatypes, structure fields, axioms, opaque constants,
+noncomputable declarations, Classical choice, typeclass prerequisites or new
+calculus rules. Function aliases are definitions in the frozen syntax.
+The proof-local p values are the explicit finite chains described above.
+The local args and fs values are literal input vectors. Local x is variable
+zero. The finite indices introduced by funext or Fin.cases merely enumerate
+Fin 0, Fin 1, Fin 2 or Fin 3. They contribute no hypotheses. In particular,
+there is no caller-provided proof in either .goodstein invocation.
+
+The audit is a source binder census, not an elaborated-type/axiom receipt.
+Lean elaboration, inferred hidden dependencies and exact axiom closure still
+require a separately authorized run. The import scan is pinned and checks the
+Champion source closure only; the outside Lean/Mathlib frontier is recorded.
+
+6. Remaining work and handoff boundary
+
+This block is ready for independent source review, but its parent compiler
+and this new source have not been elaborated under this instruction. There is
+no accepted-frontier advancement and no claim of frozen target completion.
+Next substantive work includes the exact subtraction/addition equations,
+diagonal subtraction, the max identity, general EQ comparison and guarded
+substitution, recursive Booleanization, and the original arbitrary-formula
+induction-witness equations. StandardPRA universalization, Hilbert/LK finite
+extraction, closed contradiction production and frozen endpoint assembly also
+remain open. The present consumer identities supply small concrete pieces of
+that route and cannot replace any of these obligations.

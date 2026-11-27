@@ -1,0 +1,256 @@
+Existence of the exact bounded scan from the frozen Omega1 axiom
+Recorded UTC: 2026-11-13T06:46:30.8177699Z
+Status: closed quantitative conventional theorem in I-Delta0+Omega1,
+using explicitly identified existing I-Delta0 exponential-graph lemmas.
+Not a kernel theorem or a complete internal Q proof-search bridge.
+
+This note closes the trace-existence boundary left open by
+bounded-scan-arithmetic-invariant.txt, SHA256
+e2f6540a85009535079bd9d7cce459c404abf87273b1be2be63b31f7bcc3bfe0.
+That pinned note is unchanged. Its independent partial-correctness review
+is bounded-scan-arithmetic-independent-review.txt in the epsilon lane,
+SHA256 ee76dabfb95154736646c3b31f79d28080c9f8074d4d7eef37e78e3526b6d6ab.
+
+1. Exact arithmetic convention and inherited lemmas
+
+Let Exp(e,v) be the actual Delta0 exponentialDef graph in the pinned
+Foundation Exponential/Exp.lean. It represents v=2^e. Let Log(l,x) be
+its actual Delta0 logDef graph. For positive x it is
+ l<x AND exists v<=x [Exp(l,v) AND x<2*v].
+The frozen Omega1 sentence is exactly
+ forall x exists l exists y [Log(l,x) AND Exp(l*l,y)].                 (O)
+
+Thus this proof uses floor-log-square Omega1 directly. It does not assume
+an equivalence with a different presentation x^|x|. The earlier broad
+renaming notes used that padded presentation for estimates; no such
+presentation change is needed for the closed theorem here.
+
+The following exact existing lemmas lie in Exp.lean's ISigma0 section,
+which ends before the ISigma1-only range_exists declaration:
+ - exponential_zero_one; exponential_succ_mul_two;
+ - exponential_succ, including its predecessor implication;
+ - Exponential.uniq and Exponential.inj;
+ - range_pos, range_pow2 and lt;
+ - monotone, monotone_le and add_mul.
+In Log.lean's ISigma0 section use log_exists_unique_pos and
+Exponential.log_eq_of_exp. These are inherited explicit base-arithmetic
+lemmas, not hypotheses asserting total exponentiation. In particular
+Exp.lean's ISigma1 range_exists is NOT used anywhere in this note.
+The P2 predicate of the scan note is extensionally the pinned Pow2
+predicate: positive n and every divisor greater than1 is even.
+
+Pins, all read-only:
+_OmegaProbe.lean
+  45b84f9026a35e088aecb8c2eb088deec4cd89327fed1c5977ac0eb9ea18f59e
+reference/vendor__Foundation__Foundation__FirstOrder__Arithmetic__Exponential__Exp.lean
+  16b0e560464126d33d6a140fa2853c27834e281885e4b5bb97db1f42528a6082
+reference/vendor__Foundation__Foundation__FirstOrder__Arithmetic__Exponential__Log.lean
+  0e334f86caddb1eb205909738096e73d9ec80a2c9b57f8c7469086f0da9be5d5
+reference/vendor__Foundation__Foundation__FirstOrder__Arithmetic__Exponential__Pow2.lean
+  9f3208e1d811ebd6acc54fa504d8de85346f8962da727454266036c3d2862934
+These paths are relative to lanes/bb196-lean-weak-theory/.
+
+2. Two small bounded-power lemmas, with their induction formulas
+
+Downward extraction:
+ I-Delta0 proves Exp(N,W) -> forall e<=N exists v<=W Exp(e,v).          (D)
+
+Hold N,W fixed. The exact Delta0 induction formula is
+ Phi(i) := exists e<=N exists v<=W [e+i=N AND Exp(e,v)].
+For i<=N, the base i=0 uses Exp(N,W). If i<N and Phi(i), then e>0.
+Write e=e'+1. exponential_succ gives v=2*v' and Exp(e',v'). Positivity
+implies v'<=v<=W. Hence e'+(i+1)=N proves Phi(i+1). Bounded induction
+up to N, followed by i=N-e, proves (D). Exp is Delta0, including its
+explicit bounded internal sequence witnesses, so this is a legitimate
+I-Delta0 induction formula. No sequence-collection principle is used.
+
+For clarity, existence of a floor log also needs no total exponentiation.
+For positive n use the Delta0 predicate
+ Theta(n) := exists l<n exists v<=n [Exp(l,v) AND n<2*v].
+At n=1 take l=0,v=1. For n+1, take the witness for n. If n+1<2*v keep
+it. Otherwise discreteness and n<2*v give n+1=2*v; use l+1,2*v and
+the exponential successor lemma. This reproduces the existence part of
+log_exists_unique_pos by bounded induction. The uniqueness and exact
+Log( e, v ) consequence of Exp(e,v) are the pinned comparison lemmas.
+
+3. Closed quantitative statement
+
+Use the definitions Dgt, Frame, QB, Row, Place and Scan from the pinned
+scan-invariant note. Let HeadLen(C,B,ell) mean Dgt(C,1,B,ell).
+For D=floor(C/B^4), let
+
+ FrameOK(C,B,P) := forall p<P [Place(B^6,p) ->
+   exists o,f,l,d,h,z<B (Frame(D,p;o,f,l,d,h,z) AND f<=3 AND
+     (f=3 -> exists v<B QB(o,v)))].
+
+The quotient D is eliminated into the formula by its bounded graph
+C=B^4*D+r, D<=C, r<=C, r<B^4. Thus FrameOK is Delta0. It merely says
+that each supplied frame has a permitted phase and that a phase3 frame
+has a Q code whose original binder can be read. Valid freshening
+configurations satisfy this, but that separate main-loop fact is not
+assumed without being displayed.
+
+THEOREM. I-Delta0 plus the frozen axiom (O) proves the following closed
+sentence. Fixed numeral powers below mean multiplication terms.
+
+ For every b>=2 there exist m<=b, q<=2*b, Y, W, B<=W such that
+   2<=m,
+   exists l<b [m=l+1 AND Log(l,b)],
+   Exp(m,q),
+   Exp(256*m^2,Y),
+   Exp(65536*m^4,W),
+   Exp(2*m^2,B),
+ and, writing R=B^6,
+   for every ell<=m there exists P<=W such that
+     Exp(12*m^2*ell,P), Place(R,P), R*P<W,
+     and for every C,a,d,
+       HeadLen(C,B,ell) AND FrameOK(C,B,P)
+       imply exists S<W [S<R*P AND Scan(C,S,B,P,ell,a,d,m)].          (T)
+
+The variables a,d in the last line are the two labels being looked up;
+d is not a frame's degree field. They may coincide and have no extra
+freshness condition. The theorem allows arbitrary C: only its indicated
+frame section is read. It does not assume a prior code for the scan.
+Every variable introduced as an induction witness below has a fixed
+term bound before that induction starts.
+
+4. Exactly where the two Omega1 applications occur
+
+From Log(l,b), take v<=b with Exp(l,v) and b<2*v. Put m=l+1 and q=2*v.
+Then Exp(m,q), q<=2*b, m<=b. Since b>=2, l>=1 and m>=2.
+Set U=q^16, a fixed multiplication term. Four applications of the
+existing Exp bit-doubling lemma, or repeated add_mul, prove Exp(16*m,U).
+Therefore Log(16*m,U).
+
+Apply (O) at U. Log uniqueness gives a witness Y with
+ Exp((16*m)^2,Y), that is Exp(256*m^2,Y).
+Consequently Log(256*m^2,Y). Apply (O) at Y. It gives W with
+ Exp((256*m^2)^2,W), that is Exp(65536*m^4,W).
+These are the only two applications of Omega1.
+
+Put N=65536*m^4. Apply (D) to Exp(N,W) to get B<=W with Exp(2*m^2,B).
+For each ell<=m apply (D) again to get P<=W with Exp(12*m^2*ell,P).
+These are bounded predecessor extractions from W, not new Omega1 uses.
+From add_mul and R=B^6 obtain Exp(e,R), where e=12*m^2. Then
+ Exp(e*(ell+1),R*P).
+For m>=2,
+ e*(ell+1)<=12*m^2*(m+1)<=18*m^3<65536*m^4=N.
+Monotonicity proves R*P<W. Also Exp.lt and 2*m^2>=m give m<B;
+Exp.range_pow2 and m>=2 give P2(B) and B>=4.
+
+It remains to construct the scan. This is handled entirely in I-Delta0
+with the supplied B,P and the fixed bound R*P. It is not hidden in the
+preceding existence of the numerical size bound.
+
+5. Isolated bounded-recursion lemma inside I-Delta0
+
+The precise lemma used for the last part of (T) is
+
+ m>=2, ell<=m, Exp(2*m^2,B), Exp(e*ell,P), e=12*m^2,
+ HeadLen(C,B,ell), FrameOK(C,B,P)
+  -> Place(R,P) AND exists S<R*P Scan(C,S,B,P,ell,a,d,m),
+ where R=B^6.                                                    (S)
+
+Fix all displayed inputs before induction. Let Core(D,S,B,p,i,a,d,m)
+be the pinned Scan formula with its configuration-length extraction
+removed, with its source-frame section fixed to D, and with endpoint
+length ell replaced everywhere by i. In detail it requires Place(R,p),
+S<R*p, initial zero Row, terminal Index i, every Row index<=i, and the
+same bounded Step recurrence on all earlier Place positions. Therefore
+Core is Delta0; it does not impose HeadLen(C,B,i), which would incorrectly
+change the input's actual length at intermediate stages.
+
+The exact bounded induction formula, for i<=ell, is
+
+ Psi(i) := exists p<=P exists S<R*P
+             [Exp(e*i,p) AND Core(D,S,B,p,i,a,d,m)].                (I)
+
+All quantifiers in Core and Exp are bounded. Since their numerical
+arguments p,S are bounded before induction, their expanded internal
+bounds are fixed polynomial terms in P,R and the other fixed inputs.
+Thus (I) is a single Delta0 induction instance with parameters. There
+is no induction over an external list and no unbounded sequence witness.
+
+Base i=0: take p=1,S=0. Exp(0,1) and Place(R,1) hold. The sole Row is
+(0,0,0,0,0,0); there is no Step premise. This proves Core.
+
+Step i<ell: suppose (I), and decode the endpoint row
+ (i,k,j_a,j_d,0,0) at p. Define p'=R*p. Exp.add_mul gives
+ Exp(e*(i+1),p'). Comparing with Exp(e*ell,P) gives p'<=P. Comparing
+Exp(e*i,p) with that endpoint gives p<P. Core already gives Place(R,p),
+so FrameOK supplies the next frame at p and, if its phase is3, a bounded
+original binder v. Compute the next row by exactly the pinned Step:
+ i'=i+1;
+ k'=k+1 if phase3, otherwise k;
+ j'_a=i+1 if phase3 and v=a, otherwise j_a;
+ j'_d=i+1 if phase3 and v=d, otherwise j_d.
+All these values are<=i+1<=ell<=m<B.
+
+Let the next row's fixed polynomial encoding be
+ H=i'+B*k'+B^2*j'_a+B^3*j'_d.
+Its two highest B-fields are zero, and H<R=B^6. Define
+ S'=S+H*p'.                                                      (A)
+Since S<R*p=p' and H<R, we have S'<R*p'<=R*P. This establishes the
+explicit induction witness bound before any correctness argument.
+
+6. Exact append law, not an assumed sequence-coding theorem
+
+The small I-Delta0 digit lemma is:
+ if p'>0, S<p', and H<R, then the six digits of S+H*p' at
+ p',p'*B,...,p'*B^5 are the six digits of H at 1,B,...,B^5.
+It follows by dividing first by p'; the quotient is H and remainder S.
+Division by fixed B-powers then extracts each field. Therefore the new
+endpoint has exactly the prescribed Row.
+
+For an old Place q<=p, P2-comparability gives q dividing p. For each
+fixed j=0,...,5, q*B^(j+1) divides p*B^6=p'. Hence H*p' is divisible
+by the full modulus of the j-th B-digit at frame place q. Adding it
+changes none of the old six digits. In equations, if M=t*B and M divides
+A, then Dgt(S,t,B,v) iff Dgt(S+A,t,B,v); prove this by adding the
+multiple to the quotient and retaining the same two remainders.
+No variable power table is invoked in either digit argument.
+
+Place closure gives Place(R,p'), and the predecessor/gap lemma says
+that no Place lies strictly between p and p'. Thus every old Row/Step
+in Core remains valid, the previously terminal Row at p now satisfies
+Step by construction, and p' is the new terminal Row with index i+1.
+This proves Core(D,S',B,p',i+1,a,d,m), completing (I).
+
+At i=ell the obtained p satisfies Exp(e*ell,p). Uniqueness with the
+supplied Exp(e*ell,P) gives p=P. Core together with HeadLen reconstructs
+exactly Scan(C,S,B,P,ell,a,d,m). It also proves Place(R,P), so that fact
+was not smuggled in via an externally interpreted exponentiation symbol.
+This proves (S), and sections3-4 prove the closed statement (T).
+
+7. Scope and next boundary
+
+Combining (T) with the independently reviewed invariant theorem gives
+uniform existence and correctness of this bounded stack scan in T.
+The proof handles nonstandard values of all parameters: its two Omega1
+instances and every induction formula have been specified internally.
+It uses no satisfaction evaluator, induction on formula truth, Herbrand
+expansion, completeness theorem, or total exponential function.
+
+The inherited Exp/Log graph lemmas are already proved in the pinned
+I-Delta0 development. They are genuine mathematical dependencies, not
+new derivations authored here. A kernel implementation must instantiate
+those lemmas and formalize the displayed Scan/Core formulas and inductions.
+No such Lean/Rocq/MM0 implementation is claimed by this note.
+
+This closes existence for one scan. It does not yet build the entire
+freshening trace, identify a main-loop result with the syntactic function
+inside arithmetic, replay native proof templates, or compile an arbitrary
+Q refutation. Those are separate obligations. The main-loop block budget
+from the prior note remains below W, but that numerical inequality alone
+is not counted as a proof of main-loop trace existence.
+
+8. Bounded checks
+
+bounded-scan-existence-check.py imports the scan helper without executing
+its reporting block. It checks the exact append equation on720 steps,
+verifies2400 old-row preservations, and checks499 exponent-budget cases.
+No Omega1 output is numerically expanded; the largest concrete scan is
+360 bits. Result: bounded-scan-existence-check.json.
+Script SHA256:
+37ea4776c502b9f2c69a5850cb9abfa25958097dc4f974de1b737df748a34180
+These diagnostics supplement the conventional arithmetic proof.

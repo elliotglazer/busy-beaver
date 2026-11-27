@@ -1,0 +1,209 @@
+Exact Hsym12/FOPRA and universal-instance interfaces
+2026-11-13 -- source preparation, no new Lean file
+
+Scope
+
+This note separates two different reductions. Hsym12 -> FOPRA interprets each
+of twelve Horn schemas as a first-order theorem. FOPRA -> Hsym12 first removes
+the finitely many induction axioms in a proof, then extracts finite instances
+of universal axioms, and only then applies Boolean/equation compilation.
+There is no Boolean value assigned to an arbitrary quantified formula.
+
+A. Hsym12 -> named FOPRA: the twelve exact obligations
+
+Use the fixed free symbolic terms Z,S,L,R,C,P,It and I=P(L,R), B=P(Z,I),
+T=P(C(S,L),R). Interpret a symbolic term a as an actual finite unary PR
+function description a*. Define the formula
+  Equal(a,b) := forall x (a*(x)=b*(x)).
+Interpret Horn implication as first-order implication. The interpretation is
+structural on the supplied finite symbolic term; it does not quantify over
+all functions inside FOPRA.
+
+The pairing functions are the explicit PR descriptions in CAL32-41:
+p(x,y)=Tri(x+y)+y; Tri(0)=0, Tri(Sn)=Tri(n)+Sn; s(n) is the bounded largest
+triangular index; r(n)=n-Tri(s(n)), l(n)=s(n)-r(n).
+The required finite FOPRA theorems are exactly
+  l(p(x,y))=x, r(p(x,y))=y, p(l(z),r(z))=z.
+CAL34-41 gives the bounded-search/triangular-interval proof. The inequalities
+can be expressed by PR characteristic terms, hence their induction instances
+remain quantifier-free. No pairing inverse law is added as an axiom.
+
+Interpret It(a,b)(p(n,u)) by primitive recursion
+  J(0,u)=a*(u), J(Sn,u)=b*(J(n,u));
+thus It(a,b)*(z)=J(l(z),r(z)). Both J and its composition with l,r are ordinary
+finite Function descriptions, whose defining equations are FOPRA axioms.
+
+For rows0-11, the exact translated formulas and proof ingredients are:
+0 associativity: Equal(C(C(a,b),c),C(a,C(b,c))). Unfold composition definitions.
+1 right identity: Equal(C(a,I),a). Use p(l(x),r(x))=x and function congruence.
+2 zero: Equal(C(Z,a),Z). Use the zero defining equation.
+3 left projection: Equal(C(L,P(a,b)),a). Use l(p(x,y))=x.
+4 right projection: Equal(C(R,P(a,b)),b). Use r(p(x,y))=y.
+5 iteration base: Equal(C(It(a,b),B),a). Pair inverses and J(0,u)=a*(u).
+6 iteration step: Equal(C(It(a,b),T),C(b,It(a,b))). Pair inverses and J's step.
+7 common origin: Equal(c,a) -> (Equal(c,b) -> Equal(a,b)). Pointwise symmetry
+  and transitivity, then universal generalization.
+8 compose first: Equal(a,b) -> Equal(C(a,c),C(b,c)). Specialize the premise
+  at c*(x), unfold definitions, then generalize x.
+9 compose second: Equal(a,b) -> Equal(C(c,a),C(c,b)). Use the actual function
+  congruence axiom for the finite unary description c*, then generalize x.
+10 pair extensionality: Equal(C(L,a),C(L,b)) ->
+  (Equal(C(R,a),C(R,b)) -> Equal(a,b)). Apply congruence for p and pair recovery.
+11 iteration uniqueness: Equal(C(a,B),b) ->
+  (Equal(C(a,T),C(c,a)) -> Equal(a,It(b,c))). For fixed a*,b*,c* and parameter u,
+  use the quantifier-free induction matrix
+       a*(p(n,u)) = J_b,c(n,u).
+  The two antecedents give its base and step by specialization; equality
+  congruence for c* transports the induction hypothesis. Generalize n,u and
+  specialize to l(x),r(x); pair recovery yields the conclusion for arbitrary x.
+  This is one ordinary QF-induction instance for each fixed triple of finite
+  descriptions. No function quantifier or uniqueness axiom is introduced.
+
+These finite proofs can be put in implication form using propositional
+composition, allSpec, gen and allDist; generalized variables are fresh from
+the universally closed Equal premises. Translate a symbolic proof by replacing
+each AX row with its corresponding finite FOPRA proof and each MP row by MP.
+The target Equal(Z,S) specializes at0 to0=S0 and contradicts successor
+separation. CAL30-60 already supplies this conventional interpretation proof.
+The smallest still-unexpanded arithmetic leaf is the literal PR pairing proof
+above, especially the bounded-search characterization of s. It is an ordinary
+arithmetic proof task, not a missing theory-strength assumption.
+
+B. The exact universal theory U used in the reverse reduction
+
+Its signature is the SAME countable PR-description signature, with closed
+constant Zero(0). Only finitely many descriptions occur in any supplied proof.
+A quantifier-free formula may use falsity, implication and arbitrary equations;
+conjunction, negation and other Boolean connectives are abbreviations.
+
+U contains the universal closures of exactly these arithmetic matrix families:
+D0: Zero_n(x0,...,x[n-1])=Zero_0(), for each n>=0.
+DP: Proj(n,i)(x0,...,x[n-1])=xi, for n>=1 and i<n.
+DC: Comp(g,f0,...,f[m-1])(x)=g(f0(x),...,f[m-1](x)), for m>=1.
+DR0: Rec(g,h)(0,x)=g(x), with g arity n and h arity n+2.
+DRS: Rec(g,h)(Sn,x)=h(n,Rec(g,h)(n,x),x), in that exact argument order.
+S0: not(Sx=0).
+SI: Sx=Sy -> x=y.
+W_phi: (phi(0,a) and not phi(n,a)) ->
+       (phi(w_phi(n,a),a) and not phi(S(w_phi(n,a)),a)),
+  for every original quantifier-free phi(n,a), with every parameter retained.
+
+Here w_phi is not a Skolem-choice symbol. It is the actual PR description
+constructed from p_phi=b_phi by
+  d(n,a)=AND(p_phi(n,a),NOT p_phi(Sn,a));
+  w(0,a)=0; w(Sn,a)=COND(d(n,a),w(n,a),n),
+with the exact COND convention used by the source. The input formula may use
+all existing PR descriptions. For a parameter-free input, the implemented
+source constructor pads with one unused parameter and then substitutes0;
+this changes neither W_phi nor the allowed induction schema.
+
+For extraction, equality is treated as a binary predicate and U additionally
+contains these universally closed matrices:
+ER: x=x.
+ES: x=y -> y=x.
+ET: x=y -> (y=z -> x=z).
+EC_f: x0=y0 -> ... -> x[k-1]=y[k-1] -> f(x)=f(y), for every finite description f
+  of arity k. At k=0 this is f()=f(), with no premises.
+These are the source's ordinary logical equality axioms moved to the universal
+premise list. There is no extra equation-substitution rule to preserve.
+The source's allSpec/allDist, gen and propositional logic remain LOGICAL rules;
+they are not new members of U and are not Booleanized as arithmetic axioms.
+
+C. Explicit finite replacement of an induction-axiom use
+
+Fix phi and its actual w_phi. Put, for fresh n and fixed parameters a,
+ P=phi(0,a), H=forall m(phi(m,a)->phi(Sm,a)), N=phi(n,a),
+ A=phi(w_phi(n,a),a), B=phi(S(w_phi(n,a)),a).
+From the U axiom W_phi by repeated allSpec and MP obtain
+ X: (P and not N) -> (A and not B).
+The logical allSpec instance for H at the concrete term w_phi(n,a) gives
+ Y: H -> (A -> B).
+The following is a propositional tautology (all32 assignments to P,H,N,A,B):
+ X -> (Y -> ((P and H) -> N)).
+Apply MP twice. Generalize at n and use allDist, since n is not free in P,H.
+This yields (P and H) -> forall n phi(n,a). Generalize the parameters to get
+the exact induction axiom, adjusting only bound names by the already explicit
+finite alpha-conversion construction. No least-counterexample theorem,
+semantic witness choice, or deduction theorem is required.
+
+Traverse a supplied finite FOPRA proof and replace EACH induction axiom row
+by this finite U-proof. Other arithmetic axiom rows already belong to U;
+logical equality rows become the listed universal equality premises and
+specializations. MP/gen rows are copied with references adjusted. The result
+is a finite first-order U-refutation, using only finitely many W_phi and PR
+symbols. CAL108-116 contains the source argument; this section specifies its
+actual propositional and quantifier steps.
+
+Conversely FOPRA proves every W_phi: CAL64-106 and IEQ12-22 give the exact
+last-downstep construction, including the Booleanization substitutions at
+0,w,Sw. This converse is relevant to full equivalence of the presentations,
+but extracting FOPRA refutations into U needs only the finite replacement
+above, not a circular assumption of universal-theory consistency.
+
+D. The precise remaining generic first-order extraction obligation
+
+Input:
+- a finite first-order signature with at least one closed constant;
+- a finite list U_i = forall x_i1 ... forall x_ik_i A_i, each A_i quantifier-free;
+- a finite classical named Hilbert proof of falsity from those U_i, with
+  propositional tautologies, allSpec, allDist, MP and gen only.
+Equality has already been replaced by a predicate and the matrices ER/ES/ET/EC_f.
+
+Required output:
+- finitely many pairs (i_j,sigma_j), where sigma_j assigns a CLOSED term in the
+  same finite signature to each variable of A_i_j;
+- a finite PROPOSITIONAL derivation of falsity from the concrete matrices
+  A_i_j[sigma_j], treating their ground predicate applications as atoms.
+The exact substitutions, complete axiom identities and finite proof must be
+retained. The output is not an oracle saying the instances are inconsistent.
+
+Because the chosen propositional calculus admits every proved tautology as an
+axiom, an external Herbrand theorem may equivalently return the finite
+instances together with their truth-functional inconsistency. Form the single
+right-associated implication A_1[sigma_1] -> ... -> A_r[sigma_r] -> falsity.
+The returned inconsistency proves this finite formula is a tautology. Insert
+it as one allowed tautology axiom and apply the r actual instance proofs by MP.
+This explicitly constructs the propositional refutation; no separate
+propositional proof-search or completeness implementation is needed.
+
+This is the precise finite-universal-instance form of Herbrand's theorem.
+The primary sources already cited by CAL118-135 are Avigad, Weak theories of
+nonstandard arithmetic and analysis, section2 printed p.3, and Ferreira,
+A simple proof of Parsons' theorem, section2 printed pp.3-4. They justify the
+ordinary metatheorem; no matching implemented extractor is present in the
+opened project source. FOL218-227 names one syntactic route: translate the
+finite Hilbert proof to sequents, eliminate logical cuts, then collect the
+universal instances at the quantifier-free midsequent. Eigenvariables must be
+renamed apart; any residual free variables can be replaced uniformly by the
+closed zero term, preserving the propositional proof. These operations are
+not yet a completed local proof-producing implementation.
+
+This is the smallest remaining generic logical obligation after SectionC.
+It has no PRA-specific induction axiom or function semantics left in it.
+Stating it precisely is not accepting it as a new assumption of the endpoint;
+it must be imported from an exact proved theorem or supplied by a proved
+finite proof transformation before closing the reverse comparison.
+
+E. What consumes the output, with exact existing source interfaces
+
+For D0/DP/DC/DR0/DRS, WRAP56-76 inserts an actual source DEF/REC0/RECS proof,
+then literal_to_boolean plus EQ reflexivity; no numerical PR evaluation.
+For S0/SI, WRAP40-52 gives zero-test and successor-subtraction source proofs.
+For ER/ES/ET, IEQ35-98 gives literal EQ reflexivity, symmetry and transitivity.
+For EC_f, WRAP5-20 composes one-coordinate congruence for the supplied finite
+function description; the nullary case is included explicitly.
+For W_phi, IEQ12-22 supplies b_(W_phi)=1 for the actual original formula.
+For EVERY sigma_j, SUB29-39 and51-57 transport the actual source proof through
+simultaneous substitution, including both syntactic EQ-zero branches.
+For each propositional tautology use CAL154-161's finite zero/successor case
+construction. The four-atom experimental limit is not a mathematical bound.
+For each propositional MP row use SUB59-64: actual earlier proofs of
+IMP(b_A,b_B)=1 and b_A=1 yield b_B=1 by congruence and IMP(1,t)=t.
+Thus the final propositional falsity gives the literal source equation0=1.
+EQ43-131 compiles its complete finite equation derivation to Hsym12; the
+separate target conversion gives E(Z,S), not merely E(Z,C(S,Z)).
+
+Remaining formal work is therefore localized: exact generic universal-instance
+extraction; general correctness of these already described uniform source
+constructors; and their finite composition. None is hidden in the word PRA,
+and none is discharged merely by the bounded example certificates.

@@ -1,0 +1,80 @@
+Independent preparatory audit of the three approved BB196 targets
+Reviewer: physical_folds
+
+Scope and current verdict
+The source comparison passes. All targets remain DRAFT_SORRY/FROZEN_UNPROVED;
+this note does not certify their proofs. Final compiled consumption and axiom
+verdicts await the successful provider and sealed-anchor receipts. No target,
+provider, or approved definition was edited in this audit.
+
+Exact identity checks
+Manifest: targets/manifest.json, version 1, author approval at
+2026-11-13T04:00:59.592991+00:00. FullDeclarationReview.txt matches its approved
+SHA256 36c2899db48e8081fd7cd7833317150f6f3cb50a583188ade8ad15630e19d003.
+Approved meaning inputs match independently recomputed file hashes:
+_OmegaProbe.lean: 45b84f9026a35e088aecb8c2eb088deec4cd89327fed1c5977ac0eb9ea18f59e
+DefinitionsProposal.lean: 2622a3b8ce9154c864ea589b592e2ae05b5de91deb91da77ae7d58ca9695a15c
+All three full frozen files match manifest hashes, and their displayed theorem
+statements agree verbatim with the approved review packet:
+NoUpperBound.lean: 2bb74fc9baffec47d78eed2dc5eea362c7ed8261867d38e3450a5b7a0c06aa77
+NoValue.lean: 16aa363bc610013772366539a9be6d727d253ce88b2edb37f0644c4a8ada6e13
+TrueValueIndependent.lean: 6507281c1d4d8cc043887bf6b54827223d37b94cd7b59f76cac4ae883c2b1ecc
+Reviewed ordinary provider SHA256:
+d8c8f01563a85fd5b09f58e0e1d345901fc95a89fd35941b3c1cd5fa8dd183da
+Source pin: jamesyc/BusyBeaver@407cdc356f6b586635e71ac92be394255f4bfea4.
+
+Binder and premise audit
+no_upper_bound has one explicit binder k : Nat, classified SOURCE. Its
+conclusion is theory not-proves upperBoundSentence k.
+no_value has one explicit binder k : Nat, classified SOURCE. Its conclusion
+is theory not-proves valueSentence k.
+true_value_independent has no input binders. Its existential witness k : Nat
+is part of the SOURCE conclusion, followed by standard truth, unprovability,
+and unprovability of the negation of valueSentence k.
+Input-binder totals: SOURCE 2, STANDING 0, TYPING 0, RULED 0, EXCESS 0.
+There are no extra section variables, typeclass parameters, consistency,
+soundness, PA-containment, table-correctness, or bridge premises at the targets.
+The theory and BB family are concrete frozen constants, not hypotheses.
+
+Actual provider proof consumption
+Provider.peano_no_upper_bound applies
+BusyBeaver196.pa_proves_upperBound_nonhalting k to a hypothetical PA proof,
+then applies pinned PA196.Arithmetic.nonhalting_unprovable.
+Provider.no_upper_bound transfers that contradiction using the checked
+weaker_than_peano theorem through unprovable_of_peano_unprovable.
+Provider.no_value first applies pa_proves_value_upperBound k and then the
+same PA contradiction. These are internal PA implications, not inferences
+from standard truth alone. LiteralBound actually consumes the all-model
+published-halting-to-generic-halting theorem in LiteralBinding.
+Provider.true_value_independent consumes StandardMeaning.exists_true_value,
+Provider.no_value k, and irrefutable_of_standard_truth hk. The last theorem
+uses the proved inclusion in PA and PA soundness in the standard Nat model.
+
+Meaning and dependency audit
+The frozen enumeration covers every total 196-state binary table. Generic
+trace and tape helpers preserve the exact transition count, including the
+transition into halt. StandardMeaning.upperBoundSentence_iff characterizes
+the conventional all-machine runtime upper bound. exists_true_value consumes
+that characterization, allMachines coverage, and a finite-list least-bound
+proof. The zero and successor branches of valueSentence match leastness.
+No artificial PA196 conjunct or external truth conditional defines the BB
+formula. The third target concerns the true numerical equation only.
+The new-module import graph is acyclic. EndpointProvider imports
+WeakTheoryTransfer, LiteralBound, StandardMeaning, and pinned
+PA196.Independence. Its helpers import no draft anchor or EndpointProvider.
+No new helper declares an axiom, sorry, or unsafe proof. Pinned dependencies
+still require the pending actual endpoint build/axiom receipt.
+
+Checked bridge evidence
+provider2-bound-pass.json and LiteralBound-provider2-pass.log record a
+successful 6.007-second check of LiteralBound SHA256
+00b5f64d05a4e631736f7409805dba3b2429a8f468be996c5531449c7e680fa6.
+Both internal PA bridge exports report precisely
+[propext, Classical.choice, Quot.sound]. This confirms the bridge, not yet
+the eventual final exports.
+
+Final audit still required
+Compare sealed theorem statement bytes and both meaning-input hashes again;
+confirm only the registered proof body and allowed provider import changed;
+check all three exact frozen exports and exact-type consumers; inspect their
+complete printed axiom sets. No endpoint completion claim precedes these.

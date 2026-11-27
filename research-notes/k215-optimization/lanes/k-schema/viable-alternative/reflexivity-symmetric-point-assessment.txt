@@ -1,0 +1,78 @@
+Replace SYM by reflexivity and use a symmetric point predicate
+2026-11-13. Assessment of the bounded alternative. Status: native witness
+lemma unresolved; this is not an approved source replacement.
+
+Proposed change
+---------------
+Drop SYM(a,b): E(a,b)->E(b,a). Add the head REFL(a): E(a,a).
+Replace the raw CADJ point atom E(u,y) by
+ F(u,y) := E(u,y) AND E(y,u).
+Retain the six existing logical heads, including h5: Ex_x E(y,x), and
+EqVac, MemVac, GEN, and rho8.
+
+What works directly
+-------------------
+F(a,b) supplies E(a,b) and E(b,a), so the retained one-way membership heads
+supply both directions of R rewriting in both coordinates under F(a,b).
+EqVac for both conjuncts, conjunction vacuity, and paid generalization give
+ F(a,b)->N(a,b;q)
+for fresh q. No primitive E atom is substituted in this derivation.
+
+The raw-CADJ-to-N supplier would then copy the reviewed proof, provided one
+also had Ex_u F(u,y). Under a proposed CADJ witness, normal lifting gives
+ forall u[R(z,u)->(NOT R(x,u) OR N(u,y;q))],
+ forall u[NOT R(x,u)->R(z,u)],
+ forall u[F(u,y)->(R(z,u) AND N(u,y;q))].
+An F witness would provide the pointed N-member as before. This part is a
+fixed formula transformation, with no problem caused by F being a compound.
+
+The missing step
+----------------
+REFL proves F(y,y) by conjunction introduction. It does NOT by itself license
+Ex_u F(u,y) in the currently available native rules. The usual existential
+introduction theorem relies on the substitution/instantiation machinery that
+the N witness is meant to establish. Calling that theorem here is circular.
+The retained h5 supplies only Ex_u E(y,u), with no reverse E(u,y) conjunct.
+The below model demonstrates that this is a real gap in the logical fragment,
+not just a missing obvious use of its existing rules.
+
+A countermodel to the claimed logical-fragment witness inference
+---------------------------------------------------------------
+Use assignments from the native variable labels to the integers. Evaluate
+E(a,b) as value(a)<=value(b), every R atom as false, and implication
+classically. For a quantified formula Q_x A at assignment g, require A at
+every assignment g[x:=n] with n!=g(x). Thus a variable ranges over all integer
+values except its current value. Its existential dual has the corresponding
+meaning. This is a semantics used to test derivability, not ordinary FOL.
+
+Every retained logical head is valid:
+ - REFL holds because integer <= is reflexive.
+ - h5 holds when its two labels differ by choosing an integer n at least the
+   value of y and distinct from the current x. When the labels coincide,
+   E(x,x) is true at every alternative value.
+ - h3 and h4 hold because all R atoms are false.
+ - h6 is normal universal distribution.
+ - Different-variable quantifiers commute because their updates and excluded
+   old values are independent. Equal-variable h2 is identical on both sides.
+ - h1, Ex_x Q_x A -> A, holds by symmetry of the change relation: if n differs
+   from g(x), then the old value g(x) is among the values quantified over by
+   Q_x at g[x:=n]. Thus its assumed Q_x A already includes the original g.
+ - EqVac and MemVac hold whenever the quantified label is not an atomic
+   argument, since then its truth value does not change.
+ - Closed GEN preserves validity; rho8 and MP are classically valid.
+ - The native false alias R(0,0) is always false, and code0 is true.
+
+Here F(a,b) means equality of their values. At any assignment with g(x)=g(y),
+Ex_x F(x,y) is false: every allowed alternative x differs from g(y). Hence
+Ex_x F(x,y) is not derivable from the listed logical fragment plus REFL.
+
+The proposed F-CADJ axioms are not true in this countermodel (R is empty).
+It therefore does not refute the complete proposed theory or rule out a new
+witness proof that uses F-CADJ essentially. It precisely refutes the shortcut
+that reflexivity supplies the needed F witness using the already established
+logical machinery. A CADJ-dependent native proof must be supplied before
+this replacement is treated as calibrated or priced as an accepted route.
+
+A stronger alternative would replace h5 itself by Ex_x F(x,y). That directly
+repairs the witness interface but has a larger compound head and is a
+different proposal. No source saving is asserted for it.

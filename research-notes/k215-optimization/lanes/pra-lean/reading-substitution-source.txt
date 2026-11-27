@@ -1,0 +1,36 @@
+Grounding component: exact substitution of finite readings
+
+Source: herbrand-cut-free-route.txt, the grounding step after finite expansion;
+next-lk-extraction-map.txt, section C. Rew L Nat 0 Nat 0 is the actual pinned
+Foundation term-rewriting type, not an arbitrary relabeling of logical atoms.
+Its substitution instance Rew.rewrite sigma is defined in
+Syntax/Predicate/Rew.lean:104-106 and fixes the (empty) bound-variable context.
+The source formula map Semiformula.rewAux is defined at
+FirstOrder/Syntax/Classical/Rew.lean:42-50.
+
+ReadingSubstitution.rew applies this exact rho to every argument of each
+positive and negative atom, preserving verum, falsum, and, or. rew_toFormula
+proves constructor by constructor that the output's original-language
+formula is exactly Semiformula.rewAux rho applied to the old formula.
+Thus the operation is source syntax substitution, not a semantically similar
+replacement of the reading by another formula.
+
+Given any target Boolean atom valuation v, pullback rho v evaluates the
+old atom (r,ts) as v(r,rho composed with ts). Induction on the finite Boolean
+reading proves rew_holds. Universal validity then gives rew_valid. If two
+old atoms collapse under rho, their pulled-back values agree automatically;
+there is no assumption that term rewriting or the induced atom map is
+injective. Positive and negative occurrences use the SAME pullback atom.
+
+The module folds the already extracted ContextExpansion into a single Qf
+reading by a finite disjunction ending in falsum. reading_holds proves that
+this fold has the existing context semantics. rewritten_reading_valid then
+applies rew_valid to this entire finite reading, consuming only the context
+validity actually proved by the checked CutFreeExtraction recursion.
+
+This is a validity-preserving substitution component, not a completed
+Herbrand theorem. A later step must choose the represented closed zero
+term, rewrite witness terms and their dependent expansion indices under
+binders, and prove the resulting terms are ground. Original universal-axiom
+indices and tuples still need to be recovered. The module does not assume
+those steps or claim the frozen PRA243 endpoints.

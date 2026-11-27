@@ -1,0 +1,162 @@
+Independent PRA243 ConstantOneConversion source review
+
+Verdict: PASS_SOURCE_ONLY_CONDITIONAL_HELPER. No source-level mathematical,
+binder, coding, import, or proof-consumption defect found. This verdict applies
+to the exact producer hashes below. It is not Lean elaboration, axiom closure,
+proof of the missing input derivation, or completion of a frozen endpoint.
+
+Reviewed producer pins
+
+ConstantOneConversion.lean:
+593cbfea0483d3ea57e27103db45e7b6adf854b510d37fe64695378ab8acf590.
+source-proof.txt:
+ec9c5510b6fa07a3b2e68ac21ad38f9aaf0c094a7a3580710e937c641eee9893.
+ConstantOneConversionAudit.lean:
+8217e454d8f808e810ffc737b3a943d5f82e060754a203f782e6cd03134042bf.
+All are beneath lanes/pra-lean/source-completion-20261119/; the helper is in
+Champion/PRA243/Proof/. No producer file was edited.
+
+1. Frozen identity and coding
+
+Recomputed the PRA243 Meaning hash against targets/champions-manifest.json:
+4a42a573f519c809de9b7aa8bdb347468ce1ea210786d155b5084101f7ca8fb2.
+The three PRA243 anchor hashes also match the manifest and remain DRAFT_SORRY.
+No frozen declaration or meaning file was edited or used as a proof input.
+
+Meaning.lean:155-199 defines the exact carrier Horn.Derivation : Nat -> Type.
+Its pair is (a+b)(a+b+1)/2+b. C and implication use 4*pair; pairing uses
+4*pair+3; iteration and equality use 4*pair+2. These are raw numeric meanings,
+including their intentional collisions; the helper assumes no injectivity.
+Z=0, S=5, L=1, R=9; I=P(L,R), B=P(Z,I), T=P(C(S,L),R).
+Consequently E(Z,S)=82 and E(Z,C(S,Z))=7562, with C(S,Z)=60.
+The two exported maps use exactly these frozen expressions and this carrier.
+They do not use old target5/10/29, a literal halt marker, or an alternate code.
+
+2. Reconstructed source obligation
+
+The reference is pra-machine/check_iter12_target_equivalence.py:23-43.
+Its forward function starts with an explicit supplied proof of Z=C(S,Z),
+constructs two solutions to the same iteration problem, derives L=Z and I=Z,
+and uses right identity to derive Z=S. The reverse function starts with Z=S
+and uses composition congruence. The underlying helpers in
+pra-machine/pra_iter_horn12.py:83-97 derive equality operations from AX and MP.
+
+This is intrinsically a map on supplied finite proof objects. Its input is a
+SOURCE premise for this internal transformation. It would be an excess
+premise if substituted for a frozen refutation endpoint. The producer does
+not do that: its comments and handoff explicitly leave the input producer
+open, and neither exported definition has the name or type of an endpoint.
+
+3. Original-rule and consumption audit
+
+Meaning.lean:181-199 provides zero, left, commonOrigin, composeFirst,
+composeSecond, iterUnique, and mp with the exact argument orientations used.
+MP has minor proof first and implication proof second. Every invocation in
+the new helper respects that order. No extra equality inference is assumed.
+
+eqRefl(a) uses p : E(C(L,P(a,Z)),a) twice with commonOrigin(a,a,C(L,P(a,Z))).
+eqSymm(h:a=b) applies commonOrigin(b,a,a) first to h, then to eqRefl(a).
+eqTrans(hab:a=b,hbc:b=c) applies commonOrigin(a,c,b) to eqSymm(hab), then hbc.
+The composition helpers consume their h directly through the corresponding
+frozen congruence schema and MP. Each helper therefore has an AX/MP expansion.
+
+In fromConstantOne at lines50-77:
+- zBase is C(Z,B)=Z from zero B.
+- zStep composes zero T with the supplied h, proving C(Z,T)=C(S,Z).
+- iterUnique Z Z S consumes zBase and zStep, proving Z=It(Z,S).
+- left Z I and left (C(S,L)) R are exactly C(L,B)=Z and C(L,T)=C(S,L).
+- iterUnique L Z S consumes those two proofs, proving L=It(Z,S).
+- Transitivity through the same It(Z,S) gives L=Z.
+- With a=P(I,Z), reversed left projection gives I=C(L,a); composeFirst
+  sends L=Z to C(L,a)=C(Z,a); zero a gives C(Z,a)=Z. Thus I=Z.
+- Reversed rightIdentity S gives S=C(S,I); composeSecond sends I=Z to
+  C(S,I)=C(S,Z); reversed h gives C(S,Z)=Z. Symmetry yields Z=S.
+
+Thus h is consumed twice. Its first use reaches zSolution, leftZero,
+identityZero and the final term. Its second use closes succZero. Neither
+path discards a required proof or assumes its output as a schema.
+
+In toConstantOne at lines80-82, reversed zero Z gives Z=C(Z,Z), while
+composeFirst sends the supplied Z=S to C(Z,Z)=C(S,Z). Transitivity yields
+the exact output. This use of the zero constructor explicitly handles the
+numeric C(0,0)=0 alias without relying on reduction of opaque code operators.
+
+4. One row per input binder
+
+SOURCE citations below refer to the source proof-object operations just
+described and to the reference lines in section2. TYPING denotes unrestricted
+raw natural parameters of the frozen schemas. There are no instance binders.
+
+Declaration        Binder       Bin      Meaning
+eqRefl             a            TYPING   arbitrary raw Nat
+eqSymm             implicit a   TYPING   source equality operand
+eqSymm             implicit b   TYPING   source equality operand
+eqSymm             h            SOURCE   supplied proof of a=b
+eqTrans            implicit a   TYPING   source equality operand
+eqTrans            implicit b   TYPING   shared middle operand
+eqTrans            implicit c   TYPING   source equality operand
+eqTrans            hab          SOURCE   supplied proof of a=b
+eqTrans            hbc          SOURCE   supplied proof of b=c
+composeFirstEq     implicit a   TYPING   source equality operand
+composeFirstEq     implicit b   TYPING   source equality operand
+composeFirstEq     h            SOURCE   supplied proof of a=b
+composeFirstEq     c            TYPING   unrestricted composition argument
+composeSecondEq    implicit a   TYPING   source equality operand
+composeSecondEq    implicit b   TYPING   source equality operand
+composeSecondEq    h            SOURCE   supplied proof of a=b
+composeSecondEq    c            TYPING   unrestricted composition argument
+fromConstantOne    h            SOURCE   supplied proof of Z=C(S,Z)
+toConstantOne      h            SOURCE   supplied proof of Z=S
+
+Counts: SOURCE7, TYPING12, STANDING0, RULED0, EXCESS0. The two public maps
+have one explicit input each and no hidden produced premise. The private
+helpers are uniform in all raw Nat values, including zero and collisions.
+
+BODY_MATCH: OK for the literal proof-object constructors.
+PUBLIC_CARRIER: OK; the frozen Horn.Derivation carrier is retained.
+WELL_DEFINEDNESS: N/A_LITERAL.
+CHARACTERIZATION: N/A_LITERAL.
+CHOICE_INDEPENDENCE: N/A; no choice is used.
+DEFINITION_VERDICT: PASS_SOURCE_ONLY.
+
+5. Right identity and prior compiler evidence
+
+The current imported RightIdentity.lean hash is
+ee75246c48b80e0497d57e0baecc332eb1f2b2e6e141009f9bd0a4592a0f056f.
+This exactly matches the pass:true entry in
+lanes/champion-lean-build/first-lemmas2-results.json, whose current hash is
+f0a8b404e47351b23593cec81960811626f6e037b988adc58a28debbb52531be.
+The same receipt's passing FirstLemmasAudit log prints the uniform type
+Derivation(E(C(a,P(L,R)),a)) and states that rightIdentity has no axioms.
+The actual helper uses the original retained constructors and MP; it imports
+only frozen Meaning. No deleted right-identity schema is added to Derivation.
+This was a read of an existing exact-hash compiler receipt, not a new replay.
+
+The new import is proof-only RightIdentity; public Meaning supplies the type.
+The body needs no imported definition to expose a new source meaning. The
+new file has no draft target/provider import, custom axiom, sorry, admit,
+unsafe code, native_decide or proof-limit override.
+
+6. Exact consumers and limits
+
+ConstantOneConversionAudit.lean:11-15 supplies the exact frozen input to
+fromConstantOne and asks for Derivation(E(Z,S)). Lines17-21 supply the exact
+reverse input and ask for Derivation(E(Z,C(S,Z))). Both applications pass the
+actual h to the advertised function and add no premise. Its #check and
+#print axioms commands have not been run in this review.
+
+The new conversion and both exact-type consumers remain UNCOMPILED. Their
+kernel axiom closures remain UNOBSERVED. RightIdentity's older successful
+receipt does not establish either new result. No cloud status was queried;
+no statement is made about batches69/70 or staged packet72.
+
+The remaining mathematical obligation is to supply the actual closed proof
+of E(Z,C(S,Z)) from the positive-instance equation compiler and consume it at
+fromConstantOne. That producer and the full PRA/machine endpoints remain open.
+This independent review permits source acceptance of the internal conversion
+only. It does not promote any source graph node or frozen target to PROVED.
+
+DRAFT_ANCHORS: 3 PRA243 anchors, unchanged.
+UNREGISTERED_SORRIES: 0 in the reviewed helper; scoped textual check only.
+DRAFT_IMPORT_VIOLATIONS: 0 in the reviewed helper and exact direct dependency.
+SEALED_THIS_TURN: 0.

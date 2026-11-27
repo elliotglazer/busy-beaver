@@ -1,0 +1,183 @@
+OMEGA1 NORMALIZATION REVIEW — MATHEMATICS CLOSED, LEAN CHECK PENDING
+2026-11-12. Independent source review by formula_encoding.
+
+Verdict
+-------
+Retain the proposed omegaOneSentence. It is a standard Omega1 presentation,
+not merely a conveniently weaker PA-provable axiom. Its equivalence to the
+binary-length-square and binary-smash presentations is provable in I-Delta-0
+itself. Below is an explicit construction using existing Foundation lemmas
+whose only arithmetic-model assumption is I-Sigma-0. No full exponentiation,
+Sigma1 induction, or PA equivalence is used.
+
+This closes mathematically the convention warning in PREAPPROVAL.txt. It does
+not assert that a new Lean equivalence theorem has been elaborated or checked.
+Do not edit an approved definition silently; no definition change is needed.
+
+Primary sources and the prior context
+------------------------------------
+1. Konrad Zdanowski, joint work with Zofia Adamowicz, 'Upper and lower bounds
+   for proving Herbrand consistency in weak arithmetics', Oberwolfach Report
+   52/2006, printed p3127 (PDF page41), gives
+     |x|=ceil(log2(x+1)); omega1(0)=0;
+     omega1(x)=2^((|x|-1)^2) for positive x.
+   This is exactly floor-log-square on positive inputs. Its arbitrary zero
+   output0 rather than our output1 makes no difference to a totality axiom:
+   the exceptional case has an explicit witness in I-Delta-0 in either graph.
+   URL: https://publications.mfo.de/bitstream/handle/mfo/2982/OWR_2006_52.pdf?isAllowed=y&sequence=1
+   Verified text at lines1855-1863 of web extraction; cited report names HP93.
+
+2. S. Buss, 'First-Order Proof Theory of Arithmetic', Handbook of Proof Theory,
+   section1.3.1, printed pp97-98, uses the related two-variable presentation
+   x^floor(log2 y). Section1 opening defines binary length and smash
+   x#y=2^(|x|*|y|). These are conventional presentations, not literally identical
+   integer-valued functions. Avoid writing x^floor(log x)=2^(floor(log x)^2)
+   for general x: that equality is false unless x is an appropriate power of2.
+   URL: https://www2.karlin.mff.cuni.cz/~krajicek/Buss-Handb2.pdf
+
+3. Ferreira–Ferreira, 'Interpretability in Robinson's Q', section4,
+   printed pp11-12, uses totality of x^|x|, with usual binary length. The prior
+   Q-cut chat follows this convention and separately supplies totality of
+   square-smash and binary-smash. The local source is complete-construction.txt
+   lines569-589 (length),699-724 (graphs),726-767 (power convention/comparison).
+   URL: https://webpages.ciencias.ulisboa.pt/~fjferreira/RobinsonQ.pdf
+   The prior cut used an explicit full-sequence witness graph. That stronger
+   coding convention should not be identified syntactically with our bounded
+   graph; the current project deliberately uses the standard bounded graph.
+
+Exact abbreviations for this proof
+----------------------------------
+Work inside an arbitrary model of I-Delta-0. Write E(a,b) for Foundation's
+bounded exponentialDef graph, i.e. partial base2 exponentiation. Write L(x)
+for log x with L(0)=0, and len(x) for binaryLength x. Both are already total,
+bounded, uniquely defined functions in I-Delta-0, so this is an abbreviation
+by a conservative definitional extension, not an extra axiom.
+
+F := forall x exists y E(L(x)*L(x),y).
+D := forall x exists y E(len(x)*len(x),y).
+S := forall x forall y exists z E(len(x)*len(y),z).
+
+Our actual sentence has explicit l and y and logDef(l,x). The already proved
+log_defined graph equivalence and uniqueness turn it into F IN I-Delta-0,
+not just in the standard model. Similarly use lengthDef(output,input) for D,S.
+
+A. The only partial-exponent restriction lemma needed
+---------------------------------------------------
+If E(a,Y) and b<=a, then there exists Z<=Y with E(b,Z).
+Proof: E.length_eq gives len(Y)=a+1, hence b<len(Y). Apply
+brange_exists_unique Y b to obtain E(b,Z). E.le_of_lt_length then gives Z<=Y.
+All three lemmas are in the I-Sigma-0 section of Log.lean. In particular this
+argument does not infer the existence of a power merely from an informal
+numeric inequality, and does not invoke Exp.range_exists (which requires
+I-Sigma-1 and is forbidden here).
+
+B. F implies D, explicitly including zero
+----------------------------------------
+Fix x. If x=0, len(x)=0 and choose Y=1 using exponential_zero_one.
+If x>0, apply F to 2*x. Log.log_two_mul_of_pos gives
+  L(2*x)=L(x)+1=len(x),
+where the final equality is length_of_pos. The SAME witness supplied by F(2*x)
+therefore proves E(len(x)*len(x),Y). No exponent comparison or new recursion
+is required in this direction.
+
+C. D implies F
+---------------
+Fix x and obtain E(len(x)*len(x),Y) from D(x). For x=0 both exponents are0.
+For x>0, len(x)=L(x)+1, so L(x)<=len(x); nonnegative multiplication gives
+L(x)*L(x)<=len(x)*len(x). Apply restriction lemma A. The resulting witness
+proves F(x). All arithmetic is available in I-Delta-0.
+
+Thus I-Delta-0 proves F iff D, with explicit witnesses in arbitrary, including
+nonstandard, models. No appeal to PA or standard-model-only agreement occurs.
+
+D. D is also equivalent to ordinary binary smash totality S
+----------------------------------------------------------
+S implies D by the diagonal x=y. Conversely, given x,y, let t=x+y.
+Monotonicity of binaryLength gives len(x),len(y)<=len(t), hence
+len(x)*len(y)<=len(t)*len(t). D(t) supplies E(len(t)^2,Y), and lemma A restricts
+it to exponent len(x)*len(y). Again the available witness bound is Y and no
+unbounded induction or global exponentiation is needed.
+
+E. Relation with x^floor(log x) / x^len(x) conventions
+----------------------------------------------------
+For a conventional Delta0 general-base power graph P(a,n,z), I-Delta-0 proves
+the usual bounded comparison laws: if E(b*n,Y) and a<=2^b exists, then there
+is z<=Y with P(a,n,z). This follows by bounded induction on i<=n, bounding each
+partial output by the existing 2^(b*i), obtained from lemma A. The formula
+being inducted on quantifies z and all comparator outputs below Y. Recursion
+and uniqueness of the fixed standard partial-power graph supply the step.
+This is the bounded-output power construction, not an inference from growth
+rate alone. Buss section1.3.1 documents these Delta0 power-graph laws.
+
+Applying this with b=len(x), n=len(x), using x<2^len(x), gives x^len(x) from D.
+The floor-exponent variant follows by restricting n. Conversely, for positive
+x put l=L(x), and obtain p=2^l<=x by log_pos. The general-power axiom at p
+provides p^L(p)=p^l=2^(l*l); the equality of these partial graphs is proved by
+bounded induction with the provided output as a bound. Thus unary floor-power
+implies F. Length-power implies it too by restriction of its exponent from
+len(p)=l+1 to l. For the reverse floor-power->length-power route one can pass
+through F->D above. The zero cases use exponent0/output1 as usual.
+
+Foundation in the pinned checkout has base2 Exp.lean, not an already located
+arbitrary-base power graph/API with these comparison lemmas. Therefore this
+paragraph is an explicit ordinary I-Delta-0 proof construction, not a claim
+that the x^log comparison is already compiled in our Lean project. We do NOT
+need that additional port to justify the present definition: primary source1
+uses our exact convention, and the fully existing base2 API closes F<->D<->S.
+
+Exact pinned Foundation lemma inventory
+--------------------------------------
+Repository jamesyc/BusyBeaver 407cdc356f6b586635e71ac92be394255f4bfea4.
+Base path vendor/Foundation/Foundation/FirstOrder/Arithmetic/Exponential/.
+All line numbers below are in the pinned sources recorded in source-pins.json.
+
+Log.lean:
+  18: section model assumption V models I-Sigma-0.
+  54-58 log_exists_unique; 60 log; 62 log_zero; 65 log_pos.
+  76-83 log_graph, logDef, log_defined.
+  100-103 log_two_mul_of_pos.
+  110-111 Exponential.log_eq_of_exp.
+  155 binaryLength; 161 length_zero; 163 length_of_pos.
+  176-180 lengthDef, length_defined.
+  188-189 Exponential.length_eq.
+  207-211 length_monotone.
+  237-242 lt_exp_len_self (power-vs-input bound).
+  262-263 Exponential.le_of_lt_length.
+  304-320 brange_exists_unique (bounded induction proof).
+  473 end ISigma0; none of the above uses I-Sigma-1.
+Exp.lean:
+  25: section model assumption V models I-Sigma-0.
+  131-144 exponentialDef and exact graph correspondence.
+  228 exponential_zero_one.
+  571 exponential_succ; 620 exponential_succ_mul_two.
+  660 Exponential.uniq.
+  755-771 Exponential.add_mul.
+  775 end ISigma0.
+  784 range_exists is I-Sigma-1 and NOT used in this comparison.
+
+Base-presentation/formalization distinction
+------------------------------------------
+Foundation's named I-Sigma-0 uses its PeanoMinus ordered-semiring base plus
+bounded induction. The displayed project B uses Q plus bounded induction.
+Mathematically these are the usual equivalent I-Delta-0 presentations:
+bounded induction proves the semiring, cancellation and discrete-order laws
+from Q, while PeanoMinus already entails Q. No Omega1 is needed for that base
+comparison. The converse model/typeclass adapter Q+bounded-induction ->
+Foundation I-Sigma-0 was not located in the pinned library; only the easy
+PeanoMinus -> Q direction is already exposed (PeanoMinus/Basic.lean377+).
+
+Consequently: the convention is mathematically settled; to CHECK the F<->D
+comparison as a theorem over the project's literal Q-union base, supply that
+standard base adapter, or prove the short comparison directly there. Do not
+present the existing I-Sigma-0 library instance as already inferred from B.
+This adapter is unnecessary for the current B<=PA endpoint and does not make
+its exact Omega1 formula a weaker convention. It only affects which optional
+normalization theorem has actually been formalized.
+
+Recommendation
+--------------
+Keep the source-facing definition unchanged. Document its exact floor-log
+convention and cite the primary report. If adding a Lean normalization theorem,
+first use the existing I-Sigma-0 API for F<->D; separately decide whether the
+standard Q+bounded-induction base adapter is worth formalizing. No change to
+BB196, machine semantics, final quantifiers, or theory strength is warranted.

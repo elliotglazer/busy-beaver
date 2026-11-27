@@ -1,0 +1,62 @@
+Independent binary-Q and unguarded-N1 source audit
+2026-11-13
+Reviewer lane: physical-folds
+
+Verdict: PASS for the conventional finite-proof/source changes described here. No new Lean theorem, kernel certificate, or unbounded binary-TM simulation is claimed.
+
+Inputs:
+- Accepted Q198 prefix-seed source d314395efe4bad1a6bba13e8de4976f3839522f7c50706c7fafb58d73df7bdc2.
+- Binary source d0932824189b8687463049cf2455f62e3732d947848b8d6b405355544091ec0c.
+- Binary builder 19f9d5288f5dcf88921a22ba482308fe9f9697d3915421ee55ffde010f83957f.
+- Unguarded source 9ce76bc3a739a7e655d5bcccf7646085fba8ad7f3049b4c13f5161afb7d67b33.
+- Unguarded builder a32a3aea448e9e2a50f89b3a669ed2bd94e447442b403fa81d0b1a5f02650917.
+- Pinned PA196 Program.lean, sites196.json, AXMacro.lean and AXMacroSound.lean.
+- Earlier binary finite-proof recoding audit q-binary-formula-audit.txt, SHA 87993446846e4869c942651baa82e7506d014e918b19b7e1aec9da771a2cd639.
+
+1. Independent whole-source check
+
+I independently parsed the pinned Program.lean node definitions in JavaScript. The original I macro has 27 leaves and a unique four-increment subtree. Replacing that subtree by two increments gives the 25-leaf I2 constructor. Replacing it by one increment and then appending an increment gives the unchanged dense term B constructor. The substitutions do not touch the stack decoder or pairing loops.
+
+I reconstructed the actual six formula ASTs from prefix-seed-n-source.json and their 78 postfix tokens. The macro table uses I2=2P, E2=2P+3, B=P+1, the original parameter-copy macros, and the original Z plus constant increments. I then assembled the complete expected word using exactly:
+  seed span 50:131;
+  rho8 I spans 197:224, 264:291, 343:370, 422:449, 449:476, 476:503;
+  emitter span 503:3658;
+  MP I span 3733:3760.
+Coordinates in this paragraph are original PA196 coordinates.
+
+I independently resolved the exported source trees by prefix intervals and outward ancestor walking. For each replacement macro I resolved its local CFG with a separate terminal sentinel; for every retained row I mapped its original outgoing destinations. Every one of the binary source's 2,589 instructions and outgoing edges agrees: 387 retained rows and 2,202 macro rows. No retained row enters a replaced interior. The new emitter spans 432:2437. The MP entry is 2472; its I2 constructor spans 2512:2537. Dispatch remains 25.
+
+This is stronger than inspecting only the builder's assertions. It checks the exported word and entire source CFG against an independently reconstructed expected program. It does not rerun the binary runtime checker.
+
+2. Exact arithmetic meaning
+
+The I change modifies only the final loop which drains the computed pair value from scratch7 into top1. That loop now performs two, rather than four, increments per decrement. The preceding stack unpairing and pair calculation are identical. Its exit still clears scratch6/7. Thus the existing macro argument gives I2(left,right)=2P(left,right), with the same stack pop and preservation of every other register. E adds exactly three increments. B retains P(left,right)+1.
+
+All six rho8 constructors change together with the emitter and the MP matching constructor. The MP condition is consequently h=I2(t,d+offset), with the original success/failure register effects. No stack encoding, command encoding, parameter accumulation, or dense term operation is rescaled. The initial seed remains literal3=E2(0,0). Formula0 and target1 retain their meanings. The unrelated unused old formula atoms are handled by the earlier formula-only finite-proof recoding; term payloads remain opaque.
+
+3. Guard removal and exact cleanup
+
+Independently comparing the binary and unguarded exported sources gives all 2,555 retained instructions and their mapped CFG edges exactly. The deleted interval is 2437:2471. The new six rows are:
+  2437 CD3: zero->2439, positive->2438
+  2438 CC1 ->2437
+  2439 CD4: zero->2441, positive->2440
+  2440 CC1 ->2439
+  2441 CD5: zero->2443, positive->2442
+  2442 CC1 ->2441.
+The original CB1 is now 2443 and returns to mapped 2548.
+
+For arbitrary natural initial registers, this block terminates in
+2*(old r3 + old r4 + old r5)+3 primitive steps. It sets precisely r3,r4,r5 to zero and preserves every other register. In particular it PRESERVES scratch6/7; it does not clear arbitrarily dirty scratch. The required AX boundary has scratch6=7=0, so the result also has scratch6=7=0. AXMacro.registers states that boundary explicitly. Original push/copy constructors and the modified pair/drain constructors preserve it.
+
+The old guard compared selector c to accumulated D and H, sometimes replacing the already computed top by0. The new block leaves that top, N1(D)=I2(E2(B(0,D),0),1), untouched. This is an axiom for every numerical term D; neither c nor H occurs in it. Thus no new nonlogical assumption is emitted. Its minimum is N1(0)=44, so it cannot be mistaken for target1 or trigger the shift halt guard with zero cache.
+
+4. All proof words, not only sample words
+
+The AX stack still has m=7 heads: five unchanged nonlogical rows, dominated rho8, seed3, then the saved top. The unconditional N1 becomes the separate top. The existing word arguments depend on the top never being1 and on these slot counts, not on a suppressed top being0. The first shift replaces top by the cleared cache, and the subsequent indexing of all heads is unchanged. POP, PUSH, DISCARD, five row selectors, seed selection, N1 selection, dominated-rho8 selection and MP therefore have the same generic register effects. The builder's 19 symbolic identities explicitly check these cases; I reviewed their exact class/residue assumptions after the binary modulus replacement.
+
+For arbitrary proof words the soundness invariant uses an N1 axiom, instead of a possible truth0 default, in the AX case. Completeness recompiles a finite proof through the selectors. N1 remains selectable for every D using the old c=D+1,H=0 selector, though freshness is no longer needed. Truth0 remains derivable by the logical basis. This is a finite-proof recompilation argument, not a claim that every old raw command word has identical execution.
+
+5. Remaining physical obligations
+
+Changing I2 also changes the physical execution of the MP routine. A literal candidate must have its own full source-runtime and exact blank-startup checks; an old Q198 startup receipt cannot be reused. This audit deliberately does not duplicate those checks. It establishes exact exported source/CFG changes and the conventional finite-proof interpretation. Any stronger kernel/internal-arithmetic or unbounded runtime claim remains separate.
+

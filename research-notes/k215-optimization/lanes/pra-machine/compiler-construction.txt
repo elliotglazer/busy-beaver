@@ -1,0 +1,175 @@
+PRA twelve-schema term compiler, 2026-11-12
+
+Scope
+
+This construction translates primitive-recursive function descriptions and
+free-variable terms into the exact twelve-schema iteration algebra. It provides
+AX/MP proofs of the defining equations and substitution interface. It does not
+translate arbitrary classical first-order PRA derivations. That logical
+translation is a separate remaining obligation.
+
+Notation
+
+Write fg for C(f,g), pair(f,g) for P(f,g), I=pair(L,R), B=pair(Z,I),
+T=pair(SL,R), and D(f)=pair(L,pair(f,R)). The written juxtaposition is
+composition, with the right operand applied first. Equality here means an
+E-formula derivable by the exact twelve emitted schemas and MP.
+
+Source language and arities
+
+A function description is built from zero of any arity n>=0, unary successor,
+projection pi(n,i) with n>=1 and 0<=i<n, composition of an m-ary outer function
+with m functions of a common arity n, and primitive recursion. Composition uses
+m>=1. To admit the conventional degenerate composition with a zero-ary outer
+function and result arity n, first lift that constant description to arity n.
+Define Lift_n(Zero(0))=Zero(n), and
+ Lift_n(Comp(0,g,f_i))=Comp(n,g,Lift_n(f_i)).
+These are the only possible shapes of a zero-ary description. This syntactic
+normalization preserves its value and does not evaluate the constant.
+
+If g has arity n and h has arity n+2, Rec(g,h) has arity n+1, with equations
+ f(0,x)=g(x), f(Sk,x)=h(k,f(k,x),x).
+The recursion coordinate is first. A presentation using the last coordinate is
+translated by a finite coordinate permutation before this compiler is used.
+
+A term is a variable or an application of a function description to its exact
+number of arguments. Every term is compiled in a nonempty context of k variables.
+A closed term uses one unused dummy variable. Bound variables do not occur in
+this source interface. A first-order proof translation must deal with binders
+before calling this interface; no capture convention is left implicit here.
+
+Tuple representation
+
+Define pack([])=Z, pack([a])=a, and
+ pack([a0,...,an])=pair(a0,pack([a1,...,an])) for n>=1.
+There is no terminal zero after the last coordinate of a nonempty tuple.
+Define projections Q(n,i) by
+ Q(1,0)=I; Q(n,0)=L for n>=2; Q(2,1)=R;
+ Q(n,i)=Q(n-1,i-1)R for n>2 and i>0.
+
+The following equations have structural AX/MP proof constructors:
+ 1. Q(n,i) pack(a0,...,a[n-1]) = ai.
+ 2. pack(Q(n,0),...,Q(n,n-1)) = I.
+ 3. pack(a0,...,a[n-1]) v = pack(a0 v,...,a[n-1] v).
+ 4. Component equations ai=bi imply equality of their packed tuples.
+For 1, use the L/R projection axioms, associativity and induction on i and n.
+The n=1 case uses left identity, derived from distribution and pair eta.
+For 2, n=1 and n=2 are literal I=I. For n>2, distribute composition with R,
+apply the induction hypothesis to the tail, use IR=R, and retain the leading L.
+For 3, use pair distribution recursively. The empty case is Zv=Z.
+For 4, use derived pair congruence recursively. Neither pair eta nor pair
+congruence is an extra axiom; their proofs use the two projection axioms and
+pair extensionality, schema 10.
+
+Compiled functions
+
+Write F_f for the compiled algebra term. Zero compiles to Z, successor to S,
+and pi(n,i) to Q(n,i). Composition of g with f0,...,f[m-1] compiles to
+ G pack(F_f0,...,F_f[m-1])
+when its result arity is positive. For result arity zero, append composition
+with Z. This forces structural independence of the dummy input.
+
+Every zero-ary description is either zero or a zero-ary composition; recursion
+always has positive output arity. Thus structural inspection proves
+ F_f v = F_f
+for all zero-ary f and all v. The zero case is schema 2. In the composition case
+F_f=AZ, so (AZ)v=A(Zv)=AZ. The zero-ary defining composition equation is also
+derivable: (G pack(F_i))Z = G pack(F_i Z) = G pack(F_i).
+No zero-ary program is evaluated to a numeral during compilation.
+
+Primitive recursion from the checked iteration certificate
+
+For any G,H define
+ init=pair(Z,pair(G,I)),
+ advance=pair(SL,pair(H,RR)),
+ state=It(init,advance),
+ rawrec(G,H)=LR state.
+The previously independently checked 1,429-row certificate proves
+ rawrec(G,H) B = G,
+ rawrec(G,H) T = H D(rawrec(G,H)).
+The compiler substitutes its actual G,H terms into every AX row of that fixed
+certificate and replays every MP row. This is proof substitution, not a new
+axiom for primitive recursion.
+
+For Rec(g,h) with at least one parameter, compile directly to rawrec(G,H).
+The packed tuple of inputs is pair(index,packed_parameters); the packed tuple
+for the step is pair(index,pair(previous,packed_parameters)). The two displayed
+equations therefore are exactly the compiled ordinary recursion equations.
+
+For a recursion with no parameters, the ordinary step H expects only the pair
+(index,previous). Set
+ W=H pair(L,LR), E=pair(I,Z), X=rawrec(G,W), F=XE.
+E embeds an ordinary input as pair(index,zero dummy). W discards the carried
+dummy. Postcompose the checked base equation XB=G with Z. The identities
+ EZ=BZ and GZ=G yield FZ=G. Postcompose the checked step XT=W D(X) with E.
+The identities ES=TE and
+ pair(L,LR) D(X) E = pair(I,XE)
+yield FS=H pair(I,F). All these finite tuple calculations use only the four
+structural laws above, associativity and Zv=Z. They establish the no-parameter
+case without an appeal to evaluation, induction, or a hidden constant axiom.
+The current implementation expands those finite calculations with its cartesian
+proof constructor, whose individual output lines the independent checker checks.
+
+Terms and substitution
+
+In context k>=1, compile variable xi to Q(k,i). Compile a positive-arity
+application f(t0,...,t[n-1]) to F_f pack(T_t0,...,T_t[n-1]). Compile a nullary
+application f() to F_f. This last case is valid in every nonempty context by
+the constant equation above.
+
+Let sigma give k terms in a nonempty target context l, and put
+ V=pack(T_sigma0,...,T_sigma[k-1]). Then
+ T_(t[sigma]) = T_t V.
+Proof is structural induction on t. A variable uses tuple projection. A nullary
+application uses F_f V=F_f. For an application, apply the induction hypotheses
+componentwise, use tuple congruence, reverse tuple-composition distribution,
+and reverse associativity. The implementation follows these cases directly;
+it does not search for a common normal form in this substitution proof.
+
+Uniformity and operational limits
+
+All function construction, tuple construction, variable substitution and
+proof-building recursions operate on finite syntax. The recursion bridge is a
+fixed finite certificate copied after substitution of terms. There is no
+universal primitive-recursive evaluator and no evaluation-dependent termination
+claim. With ordinary finite-tree or shared-DAG coding, these are primitive-
+recursive syntactic transformations. The Python implementation caps its arena
+and proof length at 30,000 entries to bound local experiments. It can therefore
+reject sufficiently large inputs for resource reasons; the mathematical
+construction has no such cap. This document supplies a source-level structural
+proof, not a formal totality theorem about that Python implementation.
+
+Measured checked example
+
+pra12-compiler-example.json has 4,078 AX/MP rows, 4,769 shared nodes, 152,039 bytes,
+no premises, and ten exact endpoints. Its SHA256 is
+61088be56f81ce8b16b9b9b1cb75e4167792c076306419d588f568e638ebb607.
+It compiles count(n)=Rec(0,successor_of_previous), one()=S0, and ordinary
+addition with one parameter. Endpoints include both recursion equations for
+count and addition, the nullary composition equation for one, all three
+three-variable projections, three-variable tuple eta, and substitution of
+(one(),x1) into count(x0).
+
+check_pra12_compiler.py independently reconstructs the exact descriptors,
+compiled definitions and ten endpoint formulas. It then checks every proof
+line against the actual twelve emitted schema ASTs. It imports the checker,
+not the proof generator. A changed endpoint is rejected. The generator also
+rejects four malformed arity descriptions.
+
+The dependency slice for the substitution endpoint has 28 AX/MP rows. It also
+passes the production numeric check_steps and check_code functions. Its largest
+numeric node has 10,090 bits; the framed proof has 284,434 bits. The checked
+expanded numeric values are discarded, so no large numerical proof file is
+saved. An invalid reference is rejected. This numeric example checks the actual
+coding boundary but does not replace the structural theorem for all terms.
+
+Remaining comparison work
+
+The typed term interface and its source-level structural proof are now explicit.
+A kernel formalization of that argument is still absent. Translating the full
+Curry/Goodstein proof calculus requires its rule cases and context management,
+using the already checked Goodstein certificate. Translating classical
+first-order PRA proofs into that precise equation calculus remains a separate
+logical step. Numerical decoding/zero-erasure, exact AX/MP source search
+calibration and final machine-theorem composition also remain. No full
+Con(PRA) equivalence or proof-assistant verification is claimed here.

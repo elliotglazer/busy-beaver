@@ -1,0 +1,269 @@
+PRA frontier: existing Horn consumer and exact Hilbert-to-LK adapter
+
+Status: source construction only, no new Lean module or kernel completion.
+This task found that the downstream propositional/Horn proof construction is
+already established in the accepted conventional source. It therefore closes
+the narrower upstream API gap requested by root: exact quantifier-rule inputs,
+variable scopes and repeated-context consumption in the existing LK library,
+while retaining the same finite universal-axiom occurrence list for extraction.
+
+1. The downstream construction is already present; do not duplicate it
+hsym-fopra-interface.txt:79-108 enumerates EXACTLY D0, DP, DC, DR0, DRS, S0,
+SI, W_phi, ER, ES, ET and EC_f. The original index j identifies a family and its
+actual finite description/matrix, not just an assertion that the instance is
+an axiom. Its arity and all parameters stay in the occurrence record.
+
+The existing consumers are concrete source proof constructors:
+- D0/DP/DC/DR0/DRS: actual DEF/REC0/RECS row, then literal_to_boolean.
+- S0/SI: successor_axioms with the literal zero-test/subtraction calculations.
+- ER/ES/ET: the proved Booleanized equality equations.
+- EC_f: multi_congruence on the ACTUAL finite f, including nullary f.
+- W_phi: induction_witness on the original quantifier-free phi and its actual
+  PR last-downstep description, with substitution at0,w,Sw already justified.
+For every extracted tuple, universal_instance consumes the actual earlier
+matrix proof, emits SUBST, then uses boolean_substitution to handle the two
+syntactic EQ-zero branches. Closed terms use target context1 with an unused
+dummy variable. Source contexts of arity0 are padded before the same call;
+this is syntactic weakening, not evaluation of a closed PR function.
+
+Three different equalities must stay separate:
+(a) First-order equality is an Eq predicate atom during LK/Herbrand extraction.
+    Its reflexivity/transitivity/function-congruence laws occur as universal
+    matrices in that SAME list, not as a hidden LK equality rule.
+(b) b_(s=t) is an arithmetic PR term, generally EQ(s,t), with actual N(s)/N(t)
+    syntax when one side is literally zero. No semantic equality reflection
+    turns a Boolean value into a source equation.
+(c) A source equation proof b_C=1 compiles to the formal Horn equality
+    E(T_1(b_C),T_1(1)). T_1 is a code for a unary function on the packed/dummy
+    input. Numerical equality of codes or equality of numerical evaluations
+    is never substituted for an E derivation.
+
+After the tuple result, the finite chain C_1 -> ... -> C_r -> falsum is a
+propositional tautology over its actual ground Eq atoms. Existing finite-case
+construction produces b_chain=1. It works mathematically for any finite atom
+list; the Python experiment's four-atom cap is not a theorem or a total
+implementation for larger inputs. Actual theorem-level modus_ponens consumes
+both prior source proofs at each step. The result is the source equation0=1.
+No open-assumption/deduction oracle is inserted into the Horn calculus.
+
+The existing equation compiler then gives E(Z,C(S,Z)), NOT yet E(Z,S).
+check_iter12_target_equivalence.py:23-38 supplies the latter finite adapter:
+from0=constant-one, uniqueness makes both Z and L the same iterate, whence
+L=Z, then I=Z by applying both to P(I,Z), and finally S=Z by composition and
+the supplied contradiction. Its one temporary assumption is replaced by the
+ACTUAL preceding E(Z,C(S,Z)) proof, so no assumption survives the splice.
+current-code-comparison.txt:142-174 then supplies numerical E4 encoding,
+right-identity deletion by the194-line proof, and the total S/L swap. The exact
+frozen Horn target is82. None of these steps is machine runtime verification.
+
+Thus no missing ground-completeness principle was found at SOURCE level.
+Their uniform kernel proofs remain open; bounded certificates are examples,
+not general Lean theorems. The new work below does not reprove these producers.
+
+2. Fix the original finite universal list BEFORE translating proof lines
+Take the actual finite named U-proof obtained by the already described finite
+replacement of every induction use. Record a list of all universal premise
+OCCURRENCES used by that proof, keeping repeats. An entry is(j,k_j,A_j,U_j),
+where U_j is the universal closure in its actual named binder order and A_j
+is its quantifier-free matrix in matching de Bruijn order. Each premise line
+carries an actual occurrence index j. Do not replace this list by a set.
+Its families are exactly those in Section1; allSpec/allDist/GEN are logical
+rules, not additional Booleanized arithmetic matrices.
+
+A finite sublanguage may be obtained by enumerating the function descriptions
+in that transformed proof and in the premises, plus closed Zero_0. Use symbols
+indexed by their arity and their position in this finite enumeration. Distinct
+PR descriptions remain distinct even if they compute the same function. There
+is one relation symbol Eq of arity2. The finite lookup maps and their inverse
+preserve every term constructor and each exact instance; they do not require
+any theorem about evaluation. This supplies the existing [L.DecidableEq] input.
+The extraction output can be mapped back by that literal inverse on symbols.
+
+3. Explicit named-to-NNF translation and the three needed identities
+For a stack beta of bound NAMES, translate a source variable y to the de Bruijn
+slot of its FIRST occurrence in beta, if any, and otherwise to free variable &y.
+Applications preserve the finite function description and argument order.
+Let P_beta and N_beta translate formulas simultaneously:
+  P(bot)=bot; N(bot)=top;
+  P(s=t)=rel Eq [s*,t*]; N(s=t)=nrel Eq [s*,t*];
+  P(A->B)=N(A) OR P(B); N(A->B)=P(A) AND N(B);
+  P_beta(all x A)=all(P_(x::beta) A),
+  N_beta(all x A)=exs(N_(x::beta) A).
+Then N_beta A=neg(P_beta A), by all four source constructor cases.
+
+The following are exact syntactic identities, proved by induction on terms
+and formulas with the bound-name stack carried throughout.
+[SPEC] If the SOURCE substitution A[t/x] is free-for, then
+  P_[](A[t/x]) = (P_[x] A)/[t*].
+At a source binder all y, the y=x case stops free substitution; the y!=x case
+uses its free-for condition and the lifted bound map. Stack lookup uses the
+new slot0 and shifts each earlier slot. This is the same two-branch check as
+Rew.q; there is no substitution of numerals for bound-variable code labels.
+[FRESH] If x is not free in A, then
+  P_[x] A = Rew.bShift ▹ P_[] A.
+Again a source binder can shadow x; first-match lookup handles that case.
+[ABS] Set F=P_[x] A and a=P_[] A. For a fresh FREE label m and
+rho(y)=&m if y=x, otherwise &y, then
+  Rew.rewrite rho ▹ a = F/[&m].
+Prove this on the same lookup cases. This equality rewrites the NNF formula
+directly; no named substitution A[m/x] with a possible capture is performed.
+Named bound occurrences already occupy de Bruijn slots and are untouched by
+rho. Freshness is chosen from the finite free-label support of a and F.
+
+Under all/exs, use rewAux's exact .q clause; rewriting negation commutes by
+Semiformula.rewAux_neg. Therefore these identities also hold for N and under
+arbitrarily nested source binders. No alpha-equivalent formula is asserted
+literally equal merely because of its interpretation.
+
+For entry j with named outer-to-inner closure variables beta, the matrix is
+translated with stack reverse(beta). Thus its innermost variable is slot0.
+The closed translation satisfies
+  P_[] U_j = emb(allClosure A_j),
+  N_[] U_j = exsClosure(emb(neg A_j)).
+These are the exact closure identities consumed by the tuple extractor.
+The reversal here agrees with its proven outer-witness SNOC convention.
+
+4. Fixed sequent and actual structural APIs
+Let Glist be [N(U_0),...,N(U_(s-1))] in original occurrence order, and Gamma its
+multiset. Translate EVERY Hilbert line A to a value of the actual Type
+  LK.Derivation (Gamma + singleton(P_[] A)).
+Each U_j is closed, so every member of Gamma has empty freeVariables. The
+literal embedding lemma FirstOrder/Syntax/Classical/Rew.lean:354-361 supplies
+this fact, and formula negation/closure preserve it.
+
+Construct Gamma.Traversal directly from Glist. The inspected APIs are
+  Structural.weakenMany : traversal Delta -> D Gamma -> D(Gamma+Delta),
+  Structural.contractMany : traversal Gamma -> D(Delta+Gamma+Gamma)
+                             -> D(Delta+Gamma),
+from Logic/Calculus.lean:48-62. These preserve the requested target multiset
+multiplicities. For repeated source formulas, each occurrence in the supplied
+traversal triggers its own contraction; no deduplication is performed.
+Use explicit associative/commutative multiset equalities with Derivation.cast
+for permutations, not a new structural inference rule or an assumed tactic.
+
+A premise occurrence j uses LK.Derivation.eta(P(U_j)). Split Glist at that
+EXACT index, weaken by the pre/post lists, then cast the resulting sum. The
+conclusion is Gamma+{P(U_j)} with every original occurrence present.
+
+5. allSpec: exact substitution principal, no equality rule
+Let F=P_[x] A : Semiproposition L 1 and B=F/[t*]. SPEC identifies B with the
+positive translation of the source instance. eta B has sequent{B,neg B}.
+rewAux_neg identifies neg B with (neg F)/[t*]. Apply the actual constructor
+  LK.Derivation.exs (Gamma:={B}) (phi:=neg F) (t:=t*)
+to obtain{B,exs(neg F)}. Reorder those two occurrences and apply or to obtain
+  singleton(exs(neg F) OR B),
+which is exactly P((all x A)->A[t/x]). Weaken Gamma. The witness in the rule
+is the SAME supplied source term, including all of its PR symbols.
+
+6. allDist: both freshness checks and complete side context
+The source axiom is all x(A->B) -> (A->all x B), with x not free in A.
+Put a=P_[] A, F=P_[x] B and
+  D := (Rew.bShift ▹ a) AND neg F : Semiproposition L 1.
+FRESH identifies this D with N_[x](A->B), so its target NNF is exactly
+  exs D OR (neg a OR all F).
+Choose m outside the finite freeVariables of a and F, for example one greater
+than the maximum of their enumerated free labels. This is computed internally,
+not accepted as a new hypothesis of the final translator. Let Fm=F/[&m].
+
+Use eta a and eta Fm, each with weakening and permutation, to obtain
+  {neg a,Fm,a} and {neg a,Fm,neg Fm}.
+The SIDE CONTEXT in both is Delta0={neg a,Fm}. The and constructor gives
+  {neg a,Fm,a AND neg Fm}.
+The pinned subst_bShift_app, lifted from terms to formulas, proves
+  (Rew.bShift ▹ a)/[&m] = a.
+Its formula proof is substitution-map composition and the Fin0 bound case;
+under any internal quantifier the maps lift by .q. Thus the last principal
+formula is exactly D/[&m]. Apply exs with witness&m to get
+  {neg a,Fm,exs D}.
+
+Now use Basic.lean:300-306, whose ACTUAL type is
+  generalizeByNewVar
+    (hp : not F.FVar? m)
+    (hDelta : forall psi in Delta, not psi.FVar? m)
+    (d : Derivation(Delta+{F/[&m]}))
+      : Derivation(Delta+{all F}).
+Set Delta={neg a,exs D}. hp follows from the choice of m. For hDelta:
+freeVariables(neg a)=freeVariables(a), and
+freeVariables(exs D)=freeVariables(D)=freeVariables(a) union freeVariables(F),
+because bShift changes bound indices only. Both omit m. These prove BOTH
+actual side conditions, not just absence from the sequent's named antecedent.
+Reorder the prior derivation and apply the helper, obtaining
+  {neg a,exs D,all F}.
+Two or rules yield exactly exs D OR (neg a OR all F). Weaken Gamma.
+
+Do not apply LK.all directly to the unshifted sequent: its actual constructor
+requires Delta shifted plus F.free. generalizeByNewVar performs the necessary
+whole-derivation map (m->0, every other free label y->y+1) and proves those
+indices internally. The adapter above meets its exact public type.
+
+7. GEN: rewrite the complete predecessor; the premises stay fixed
+For a source GEN from A to all x A, the induction hypothesis supplies
+  d : Derivation(Gamma+{a}), with a=P_[] A.
+Choose m fresh for a and F=P_[x] A, and define rho as in ABS. Use the actual
+LK.Derivation.rewrite rho, Basic.lean:205-237, on the WHOLE d. Its conclusion is
+  (Gamma+{a}).map (Rew.rewrite rho ▹ ·).
+Every Gamma formula is a closed embedding, so pinned rew_emb_eq_emb and
+rewAux_neg identify its mapped formula with itself. ABS identifies the mapped
+principal with F/[&m]. After these equalities the result is exactly
+  Derivation(Gamma+{F/[&m]}).
+The helper's hp is the computed freshness for F. Its hDelta follows from the
+closedness of EVERY original Gamma occurrence. generalizeByNewVar therefore
+returns Gamma+{all F}, exactly the translation of the GEN result.
+This does not weaken A before generalizing; that would bind no occurrence of
+its free x. It also does not rely on capture-prone named renaming.
+
+8. MP and propositional axioms use existing rules, with actual contexts
+The inspected OneSidedLK.modusPonens at Logic/Calculus.lean:128-137 accepts
+  Gamma+{neg a OR b} and Gamma+{a}
+and constructs Gamma+Gamma+{b} by two actual cuts. Its implication notation
+is definitionally neg a OR b for Foundation Semiformula. Cast to
+{b}+Gamma+Gamma, apply Structural.contractMany with the original Gamma
+traversal, and cast back. This gives exactly Gamma+{b}, preserving multiplicity.
+
+For a propositional tautology, use the finite truth-table LK constructor
+already specified in herbrand-cut-free-route.txt:83-95; its exact primitive
+rules are identity/eta, verum, weakening, and, or, cut and contractMany.
+To make its contexts precise, take the finite distinct opaque-atom list Q_i
+from the source propositional skeleton. These include outermost all-formulas.
+At assignment nu let C_nu have neg P(Q_i) when true and P(Q_i) when false.
+Induction on the skeleton gives C_nu plus its true signed translation:
+- an opaque atom uses eta(P(Q_i)), then weakens the other occurrences;
+- negative falsity uses verum;
+- a true implication chooses its false antecedent or true consequent, then
+  weakening and or;
+- a false implication combines its true antecedent and false consequent by
+  and with IDENTICAL C_nu contexts.
+For each assignment pair differing on Q_i, cut on P(Q_i) with the false
+branch first and true branch second. The remaining context and target are
+duplicated; contractMany along their actual list restores one copy. Eliminate
+all assigned atoms this way. This is a finite proof value, not a use of
+semantic completeness as an extra premise. P can identify distinct source
+opaque atoms without invalidating the construction: eta and cut still apply
+to the actual formulas. Finally weaken Gamma.
+
+9. Result and exact connection to downstream extraction
+Induction on the finite Hilbert proof, replacing each line by the constructed
+LK proof, yields d : Derivation(Gamma+{bot}). Arithmetic and equality axiom
+uses were already included as premise occurrences, so there is no unhandled
+logical equality inference or arithmetic-truth case. Every source rule has
+been consumed with actual earlier derivations.
+Pass this exact d to the already checked Canonical.hauptsatz. Its output has
+the SAME end sequent, now cut-free; the known standard three Lean axioms of
+that library input remain the declared trust boundary. The root formulas are
+exactly the negative universal closures from Section3, plus bot. The checked
+finite expansion recursion therefore applies, followed by original-list
+alignment, grounding, and indexed tuple extraction. That ordering preserves
+the original j used by the existing universal-instance Horn producers.
+
+Concrete gap closed by this note
+The earlier route named generalizeByNewVar and modusPonens but left their
+precise shifted-input, body-freshness and duplicated-context adapters for
+implementation. Sections5-8 now give their actual types, principal formulas,
+all side-condition proofs and occurrence-preserving structural operations.
+It also fixes the same universal-list identity at the named/NNF boundary.
+This is a conventional, complete local proof argument. No Lean syntax module,
+NNF translation module, or adapter kernel theorem has been compiled in this
+task, and no current endpoint status is advanced. The next eventual bounded
+implementation prerequisite is the structural named-stack translation with
+SPEC/FRESH/ABS, before the explicit quantifier rule adapters. Root controls
+that scheduling after the pending cloud result.

@@ -1,0 +1,56 @@
+Output freshness for the functional substitution proof
+Recorded UTC: 2026-11-13T08:37:06.463077+00:00
+Applies to functional-term-value-substitution-proof.txt,
+SHA256 4f87e431ef162f11681c1b8e44eb63e73904c6961bae86b6e235cc257c599c52.
+The original bytes are preserved. This addendum states a necessary scope
+condition for its VI/TS and related parameterized value formulas.
+
+For each call to the term/formula proof construction, first form the finite
+set S of source labels from ALL input and output syntax, all substitution
+terms, and all requested substitution-variable labels. In particular x is
+in S even when x is absent from a term u being compared. Include fresh labels
+already introduced by source capture repair and every binder/eigenvariable
+annotation in the enclosing source proof. Let C(S) be both coordinates of
+every source label in S, under the fixed map i->(2i+3,2i+4).
+
+All explicit free output/value tuples used together in a local lemma, such
+as z,w,r,s, must have pairwise distinct component labels, must be disjoint
+from one another, and must be disjoint from C(S), the interpretation parameter
+a, and all fixed reserved labels. In particular, for VI and TS:
+  components(z) are disjoint from components(X_x), components(r),
+  and components(s) when s occurs.
+These conditions apply even if x is absent from u. They make substitutions
+in V_u(z)[X_x:=r] replace only the intended source-coordinate occurrences;
+the displayed free output parameter z is left unchanged.
+
+Local bound value witnesses and all binders in inserted graph formulas are
+chosen hygienically, disjoint from these explicit free tuples and the entire
+reserved/source-coordinate set. Independently expanded copies are aligned
+by the actual alpha-conversion construction already described in section9,
+not by silently identifying names. Support includes ALL labels when choosing
+fresh names; the proved free-variable support bounds are then used to check
+GEN and existential-elimination side conditions. When the final N_q expansion
+is applied, q is also outside the completed relational proof's input/output
+syntax and annotations, as in the original binding theorem.
+
+For FS/UI the chosen value tuple r avoids all labels of t,B,B[t/x], all source
+coordinates including X_x, and every parameter/reserved label. In UI it also
+avoids G_V,U,T(B[t/x]), permitting the stated final existential elimination.
+Fresh tuples satisfying these conditions are obtained by taking successive
+positive labels above a finite maximum; no choice principle is involved.
+This adds no claim about the separate T-internal numerical history bound.
+
+Why the condition is necessary
+If u=t=Zero and output z is literally X_x, then substituting X_x:=r on the
+right of TS also changes its output argument. In an ordinary arithmetic
+interpretation with old X_x nonzero and r zero, V_Zero(r) is true, but
+V_Zero(z) is false and V_Zero(z)[X_x:=r] is true. Thus the old wording about
+freshness only for a term's own occurring coordinates was insufficient.
+The corrected global freshness condition rules out exactly this case.
+
+With these conditions, the existing induction is unchanged: constant and
+unaffected-variable cases have identical output arguments, the Var(x) case
+uses VU/VO, and all quantified lifts retain their stated vacuity conditions.
+The correction restricts the parameterized helper contract; it does not
+change the exact source Hilbert calculus, arithmetic interpretation, machine,
+or any frozen endpoint.

@@ -1,0 +1,279 @@
+PRA243: exact source dispatch, blank startup and arbitrary finite-run comparison
+
+Status: complete conventional source proof using explicit finite symbolic
+coverage and a finite literal startup trace; pending independent review and
+Lean implementation. No frozen endpoint has been proved in Lean by this file.
+
+0. Inputs and exact theorem
+
+Use the frozen public machine D, accepted native table N and Frame64 notation
+of pra243-runtime-leaf-source.txt SHA
+f3b697d4ecd03f60d2eb1a87e3b77ca893f21f4d642ad96902227eb25c4ae203.
+Root independently accepted that packet in review/pra243-runtime-leaf-
+independent-review.txt SHA
+43b0b0d15b55b4cd5cba5d55722c738db4a0f1e23d40f0de20bc9d1212047b31.
+Its 44 engine rows, append-one tail, full-file invariant and global dense/native
+finite-run equivalence remain the suppliers. This file discharges the
+candidate-specific dispatch and startup boundaries left in its Section6.
+
+S is the exact3954-site source
+  lanes/emitter-sharing/pra-next/pra243-S-L/source.sites.json,
+SHA256 6d2d4d39ebfee6996ddc8a37c01748b3f27720a5f5c8ca229d146d888112ed6c.
+Interpret every path and opcode literally by M6.Source.Syntax.resolveAt and
+M6.Source.Semantics.execute/step. A missing resolution is malformed, not halt.
+A genuine root exit is exited, not halt. Both are excluded by the actual
+finite resolution calculation below, not identified with a useful control.
+
+For i<3954 let p_i be its complete path, and write
+  F(i,n,vs)=zc84 [true]
+    (p_i ++ replicate(n+64-length(p_i))false ++ [true] ++ sepsR vs).
+All paths have length<=40. Let readFile be the exact nine-register projection
+through rho=[6,2,0,4,3,7,8,5,1]. Define source halting by the actual source
+small-step semantics:
+  SourceHalts(c) iff there exist k and r' with
+    Steps S k c (Configuration halted r').
+
+The all-run theorem proved below is
+  for every i<3954, natural n and full natural file vs with length(vs)>=10,
+    Halts N F(i,n,vs)
+      iff SourceHalts(Configuration(at i)(readFile vs)).     [FRAME-IFF]
+There is no dispatch-correctness assumption in this statement.
+
+Its exact blank specialization is
+  Halts D (zc0 [][])
+    iff SourceHalts(Configuration(at50)([4,0,0,0,0,0,0,0,0])). [BLANK-SOURCE]
+The right side is at actual CD1 site50, not a renamed normal scheduler
+boundary. Its comparison to the Horn refutation predicate remains separate.
+
+1. Exact finite source resolution
+
+check-pra243-runtime-source-bridge.py SHA
+8cba4292bc0a3d7cc8aae657c684a28e5894695a8f1553e04622556d77749922
+constructs targets directly from the frozen source path rules:
+  successor: change the rightmost0 to1 and replace all following bits by0;
+    if no0 exists, return the genuine None exit;
+  cut(p,b,k): remove the suffix through the kth b counted from the right,
+    returning p for k=0; fail if fewer than k selected bits occur;
+  locate(p): first source row whose path extends p, or whose path is a
+    prefix of p with an entirely0 remaining suffix.
+These equations are the literal definitions in M6.Source.Syntax.lean34-90,
+including the distinction between failed decoding and normal root exit.
+
+It checks all CI/CD register arguments are below9 and every required cut
+succeeds. CI resolves to after(p), CD to after(cut(p,0,1)) and after(p),
+CBk to after(cut(p,0,k)), CCk to locate(cut(p,1,k)), and CH to halt.
+Every nonhalting destination is an actual index<3954; there are zero root
+exits and zero malformed resolutions. The direct results also agree with
+both existing interval and arithmetic graph constructions, but agreement
+with those auxiliary implementations does not define the source semantics.
+
+Exact opcode counts are CI1626, CD1163, CC1084, CB80, CH1.
+Thus complete branch coverage is1626+2*1163+1084+80+1=5117.
+The source's sole CH row is included; it is not replaced by an assumed
+terminal program outside the actual array.
+
+2. Exact5117 symbolic contracts; fixed effects and fixed gap change
+
+Every case starts at the complete symbolic root frame R64(p_i,0,none), state84,
+left [bit1], with the complete file as its final box. There is no prefix
+decoder shortcut, instruction-entry shortcut, zeroed scratch file, or assumed
+return state.
+
+For each case the intended destination j is the literal resolution in1.
+Before executing, the checker fixes the one exact expected frame:
+  CI r:    R64(p_j,0,inc(rho r));
+  CD r=0:  R64(p_j,0,none), j=its zero target;
+  CD r>0:  R64(p_j,1,dec(rho r)), j=its positive target;
+  CB/CC:   R64(p_j,0,none).
+In particular extra is not selected by searching for some matching number.
+It is1 exactly on the positive CD branch and0 otherwise. CI appends the
+one-valued spare through its exact file effect, not through a gap change.
+
+The checker evaluates two direct one-step implementations at every visited
+symbolic state:
+  runtime_footprint.step, SHA03498df399102a943cb5954cc3a8a92fc9cf42390f884328b817dae3eb476a05;
+  symbolic_step in the K214 generic checker,
+  SHA1fd0ba55dd72f8ceb6d097a76beecf5b0cfc1d150cfeb0dd9aa033622b1c22ba.
+Their next state and moved flag agree in every visited case. Only the generic
+one-step functions and normalizer are reused. K214's source sites, dispatcher
+table, finite case records and base48 frame are not reused as PRA evidence.
+
+Here is the precise connection to M6.Runtime.sstep140-167, not an appeal to
+two implementations agreeing:
+- left empty/bit: change the zipper view, without a physical step;
+- left/right affine run: scan only a literal self-loop in the matching
+  direction; otherwise peel a constant cell, remove a zero run, or reject an
+  unpeelable unknown run exactly as peelLeft/peelRight;
+- bit: read this N row and perform exactly its write/direction/target;
+  an absent row fails;
+- final file box: use exactly Runtime.oracle with the branch's physical
+  register and zero flag, backed by the discharged BoxLemmas N;
+- no oracle case: use the actual read0 row only when it writes0 and moves left;
+- unsupported empty-right or nonfinal/left box states fail.
+These are all the constructors/cases of the pinned sstep definition. The
+tuple encodings are merely ('b',b), ('r',b,a,c), and ('x',box), not additional
+machine instructions.
+
+For non-CH cases the acceptance test is the exact fold-right Runtime.sMatches
+normal form of the predetermined target. The generic normalizer implements
+Runtime.tokOf/push/norm/normL464-489 literally. Adjacent same-bit runs add
+their affine coefficients; zero runs disappear; the single trailing left
+blank run is ignored because Zip.trim removes those blanks.
+Runtime.sMatches_conc539-550 then gives full tape equality for every n and vs.
+No corresponding right/file suffix is dropped.
+
+The loop starts moved=false and accepts only after moved=true. For a case
+with t recorded symbolic steps, it therefore establishes the exact finite
+calculation
+  exec N br target (t+1) R64(p_i,0,none) false = some s',
+where target is the exact frame matcher, or state=254 for CH.
+All5117 succeed; the maximum t is533. The JSON records every i, branch,
+destination, fixed extra, t and t+1. Replaying those finite calculations is
+deterministic and requires no mathematical search or arbitrary gap witness.
+
+Apply the already discharged Runtime.exec_sound at arbitrary n,vs.
+For CD choose the branch from the actual value readFile(vs)(r). The
+valid_branch_iff supplier proves Valid precisely; CI/CB/CC/CH use Valid none.
+Every resulting physical reach is strictly positive by the moved=false
+input to exec_sound. This positivity is available even when scan lengths
+vanish. The ancillary duration coefficients are retained in the packet,
+but no numerical-time formula is needed by the proof below.
+
+Frame64 effect normalization from the accepted source leaf now turns each
+non-CH result into the exact contract
+  Reach1 N F(i,n,vs) F(j,n+delta,effectFile(e,vs)).             [ONE]
+Here delta and e are the preselected entries above. File length remains>=10,
+the entire spare suffix is retained, and the readFile projection is exactly
+the source execute result. The CH case instead reaches a configuration
+with state254 in3 literal steps; both N254 rows are absent, so it halts.
+
+The6 negative controls reject: the old48-cell header, a wrong zero-branch
+gap, a wrong zero-branch file effect, an omitted positive-branch gap, omitted
+decrement, and omitted increment/spare. These are guards against nearby
+wrong contracts, not proofs replacing the all-natural argument.
+
+3. Forward arbitrary finite source execution
+
+Suppose SourceHalts(Configuration(at i)(readFile vs)).
+Induct on a source Steps witness, generalizing i,n,vs. At an at-control the
+zero-step case cannot already equal halted. Every source resolution is valid.
+If the current opcode is CH, its literal contract in2 already gives Halts.
+Otherwise the exact execute result is Configuration(at j)(readFile vs'),
+where vs'=effectFile(e,vs), and j<3954. Contract[ONE] gives a positive literal
+reach to F(j,n+delta,vs'); full length validity is preserved.
+The remaining source Steps witness is shorter. The induction hypothesis
+gives literal halting from that exact frame; compose with[ONE].
+This establishes SourceHalts -> Halts for every finite source run, without
+fixing the file length, the number of increments, or the growing gap.
+
+4. Reverse arbitrary finite literal execution
+
+Suppose Halts N F(i,n,vs). Choose a literal witness T,c with
+  run N T F(i,n,vs)=some c and step N c=none.
+Prove SourceHalts by strong induction on T, universally over i,n,vs satisfying
+the frame domain. The input control84 has both rows, so it is not itself a
+terminal configuration.
+
+If the current source opcode is CH, one actual source execute step gives
+halted, so SourceHalts follows immediately. Otherwise choose the unique
+CD branch from vs, if applicable, and use[ONE]:
+  run N d F(i,n,vs)=some F(j,n+delta,vs'), with d>=1.
+
+Necessarily d<=T. If T<d, Zip.run_add splits the successful d-step computation
+after T at c. Since d-T>=1 and step N c=none, the remaining partial run is
+none, contradicting its successful endpoint. This explicitly rules out a
+literal halt hidden inside a macro; no assumption of macro nonhalting is
+added.
+
+By determinism and run_add, the T-step witness factors through the exact
+endpoint of the d-step contract:
+  run N (T-d) F(j,n+delta,vs')=some c.
+The same terminal row proves Halts from that new frame in T-d<T steps.
+We have j<3954 and length(vs')>=10, so the induction hypothesis applies.
+Prepend the actual source execute step from i to j. Its logical register
+state is exactly readFile(vs') by the full-file projection lemmas, not merely
+a file with the same first observed value. This proves SourceHalts.
+
+Steps at halted are absorbing in the source; none is terminal in the literal
+partial machine. The argument never turns none into an absorbing physical
+transition or counts a nonexistent later physical step as successful.
+Sections3-4 prove[FRAME-IFF] unconditionally for this S and N.
+
+5. Exact literal startup consumption
+
+The same checker independently executes the accepted N on a blank tape,
+using an integer absolute head h and a finite set O of positions containing1.
+It starts q=74,h=0,O=empty. At each of exactly128704 transitions it reads
+the actual membership bit, asserts that row is present, writes that bit and
+moves h by the row's direction. It obtains q=84,h=-2.
+
+The loop's formal meaning is immediate by induction: encode(q,h,O) as the
+trimmed left/right lists of bits read away from h (the right side includes h).
+For a present transition, set insert/delete and h+-1 give exactly Zip.step's
+zc/zl update and trim. At time0 the encoding is zc74 [][].
+Thus each finite loop iteration is one successful literal Zip step.
+
+The retained checkpoint file has504 snapshots, including time0, every256
+steps, and final time128704. Each snapshot records the elapsed time, exact
+q,h, and all absolute1 positions. These are recheckable finite computation
+inputs, not a trace of selected registers. No unrecorded infinite tape
+content exists: the set representation starts empty and updates exactly
+one cell on each step.
+
+At the final snapshot, convert O to relative positions x-h. The checker
+constructs the expected full right tape independently from
+  p50=101010010000,
+  V0=[0,0,0,0,0,0,4,0,0]++replicate57 1,
+  p50 ++ replicate(77-length(p50))false ++ [true] ++ sepsR(V0),
+and the one left bit at relative-1. It checks equality of the COMPLETE sets
+of relative1 positions, not a finite window around the head. It also compares
+this result with the prior accepted startup record; neither equality discards
+the57 spares. There are133 nonblank cells; the full file has66 cells.
+
+Since 77=13+64, this establishes the exact finite identity
+  run N 128704 (zc74 [][]) = some F(50,13,V0).               [STARTUP]
+The absolute final head-2 is recorded; the zipper state uses its relative
+position as required by Zip semantics.
+
+For any deterministic partial machine, a successful finite prefix from a
+to b gives Halts a iff Halts b. The backward direction composes a prefix with
+a halting witness at b. Forward: a halting witness shorter than the successful
+prefix is impossible by the same run_add argument used in4; otherwise split
+it at the prefix length. Apply this fact to[STARTUP], then[FRAME-IFF], then
+the previously proved global public/native relabeling. Since readFile(V0)
+is exactly[4,0,0,0,0,0,0,0,0], we obtain[BLANK-SOURCE].
+
+At source site50 the CD1 register is0, so its ACTUAL next source site is53,
+with unchanged registers and unchanged gap13. The positive case would go
+to51 with decrement of physical2 and gap+1. Both were checked independently.
+Nothing in this statement identifies site50 or53 with a different scheduler
+boundary; the exact source-to-Horn proof must consume this starting control.
+
+6. Completion boundary and evidence
+
+Conventional result now closed: the exact frozen public PRA243 blank halting
+predicate is equivalent to source halting from the precise site50 state.
+The full standard-PRA/Horn consistency comparison was a different source
+proof; this runtime comparison does not silently use or prove the missing
+site50 source-search-to-Horn interface. The frozen HaltsIffHornRefutable
+target still requires that composition and its Lean implementation.
+
+No new Lean module was created. No Lean kernel check is claimed for the
+finite dispatch equations or startup checkpoints. The generic Lean sources
+supply the exact semantics and reusable theorem statements; the new
+candidate-specific calculations and all-run proof are conventional evidence
+for subsequent implementation.
+
+Finite packet:
+  pra243-runtime-source-contracts.json
+  SHA f0fda2c321d04e11de14b165935681f6d8cdc0fb959b3f34dbd50eeec2a68555
+  279768 bytes; all5117 cases and startup passed in11.20 seconds.
+Startup checkpoints:
+  pra243-startup-checkpoints.json
+  SHA7572d74d816b975295a14ed073c64d80d1129936651d4daeca1d5a750b1c0532
+  194183 bytes.
+Each is below3MiB. The checker enforces a24-second bound during dispatch
+and never invokes Lean, prefix-skipping run, or decode_prefix.
+
+Reproduction:
+  python -X utf8 -B lanes/pra-lean/check-pra243-runtime-source-bridge.py

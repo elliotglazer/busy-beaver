@@ -1,0 +1,72 @@
+Explicit native proof template for universal distribution
+Recorded UTC: 2026-11-13T06:29:46.3797857Z
+Status: independently replayable finite AX/MP template. Not a Lean theorem, literal command word, or complete alpha-conversion proof.
+
+Exact endpoint
+
+For arbitrary natural parameters A,B,x, without any freshness or ordering assumptions, the certificate proves
+
+ I(Q(x,I(A,B)), I(Q(x,A),Q(x,B))).
+
+Here I(a,b)=4P(a,b), Q(x,a)=4P(a,x)+2 and P is the source Cantor pair. Thus it is exactly
+
+ forall x (A implies B) implies (forall x A implies forall x B).
+
+A and B are numeric formula parameters, not decoded well-formedness assumptions. The algebraic proof works for every natural substitution because each underlying native axiom is numerical.
+
+The root proof has three macro lines:
+
+ 0. exchange(Q(x,A), Q(x,I(A,B)), Q(x,B));
+ 1. head6(x,A,B) = I(Q(x,A),I(Q(x,I(A,B)),Q(x,B)));
+ 2. MP(0,1), obtaining the displayed endpoint.
+
+Exchange is NOT trusted as an additional native axiom. Its complete finite proof-template dependencies are in the same certificate. Ultimately they use only the actual dominated rho8 axiom and modus ponens.
+
+Files and pins
+
+ - native-distribution-template-certificate.json
+   SHA256 7ef4ad6ec1af6adb910899c944f97e950fd552192de08c88f409f1bac8f6e236
+ - export-native-distribution-templates.py
+   SHA256 30494c4e8df6aeff1f08f4dffbdebc2c8a5e04dc3343b9fb134aa98636d55c65
+ - native-distribution-template-result.json records the bounded check.
+
+The source of the finite propositional recipes is the read-only file
+lanes/bb196-lean-build/pa196/M6/Logic/RestrictedImplication.lean,
+SHA256 279a4c43fa64d8f1e1032d9bcee571eb1d40937ad0e860c0af7ebfedf8411eee.
+The actual numeric axioms and MP are in PA196/Logic/Basic.lean. Its head6 has the antecedents in the reversed order shown on line1 above. PA196/Logic/Deduction.lean, definition r2, confirms the same exchange-based construction. The current Q219 source retains these six old logical heads and rho8; its added symmetry head is unused by this proof.
+
+Certificate grammar and replay
+
+The JSON contains a shared term DAG with VAR,I,Q nodes and 57 ordered proof templates. A template has formal natural parameters, zero or more arithmetic ordering guards, an output formula and a small line DAG. Each proof line is one of:
+
+ R8(a,b,c,u,order_witness), with formula
+   I(I(I(c,u),a),I(I(a,c),I(b,c)));
+ H6(x,A,B), with exactly the formula shown above;
+ MP(major,minor), with prior local references and exact antecedent matching;
+ CALL(name,arguments,guard_witnesses), naming an EARLIER checked template.
+
+The checker does not trust the names k, peirce, exchange, or any other helper. For CALL it substitutes the actual argument terms into the earlier template's formal guard/output formulas, checks every required guard in the current context, and returns precisely that substituted output. No source proof parser is needed for replay.
+
+Why CALL does not add a substitution rule
+
+Induct over the finite ordered template list. Assume earlier templates each denote an actual finite native proof for every natural parameter assignment satisfying their explicit arithmetic guards. For a new template, assign arbitrary natural values satisfying its guards. Each R8/H6 line is an actual native axiom by the checked formula and ordering witness. Each CALL can be replaced by the earlier finite proof with the assigned values; its guard witnesses establish that the earlier proof is applicable. Each MP is the literal native rule. Expanding all CALLs therefore leaves only R8,H6 and MP, with no inference that arbitrarily renames a previously instantiated native proof.
+
+The substitution occurs in the finite proof-generating template before numeric axiom instantiation. Each leaf's u<=a condition is re-established after that substitution. This is precisely the restriction missing from an unrestricted native substitution rule.
+
+Explicit order witnesses
+
+A path witness is a finite L/R path through I nodes from the larger expression to the smaller one. It proves u<=a because P(s,t)>=s,t and I(s,t)=4P(s,t), so every I child is <=its parent. The empty path is reflexivity. A guard witness uses one declared guard v<=w, a path proving u<=v, and a path proving w<=a. Transitivity yields u<=a. These arguments hold for all natural valuations, including zeros and numeral collisions. They do not assume that formula codes preserve a free syntactic ordering after substitution.
+
+At the root there are no arithmetic guards. Only two primitive rho8 templates occur: the reflexive case and the explicit-order case. All other propositional helpers are checked CALL/MP compositions of those templates.
+
+Size and expansion
+
+The stored certificate is 26115 bytes, with 663 shared term nodes. Across its 57 reusable templates there are 2 R8 lines, 55 MP lines, 109 earlier-template calls and 1 H6 line. Direct recurrence counting, without constructing any expanded formulas or files, gives a full proof tree of 22365 nodes and depth36 for the root: 11182 rho8 leaves, 1 H6 leaf and 11182 MP nodes. These are fixed constants independent of A,B,x. A first attempted flat export stopped at its15000-row safety cap; it produced no accepted flat certificate. The reusable certificate avoids that unnecessary expansion while preserving a finite expansion justification.
+
+Checks changed the final MP references and a primitive ordering path; both altered certificates were rejected. These are proof-structure checks, not semantic truth-table tests.
+
+Use after freshening
+
+Given an actual closed native proof d of I(A,B), append GEN(x,d) to obtain Q(x,I(A,B)). Instantiate this certified distribution template at A,B,x, then apply one MP. The result is a proof of I(Q(x,A),Q(x,B)). Performing the construction in each direction transports an already proved equivalence under one quantifier.
+
+This does not supply the initial alpha-equivalence I(A,fresh(A)) or its reverse. It also does not specialize primitive E or assume E-substitution. The remaining alpha step must use the valid neighborhood equality/instance interfaces and its explicit freshness hypotheses. Literal AX selector words for the template leaves, numeric proof encoding and the Q219 execution bridge remain separate tasks.

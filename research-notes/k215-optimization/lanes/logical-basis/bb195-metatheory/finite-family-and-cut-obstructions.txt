@@ -1,0 +1,154 @@
+BB195 metatheory: finite-family criterion and closure obstructions
+UTC: 2026-11-13T05:59:00Z
+Author lane: q195_metatheory
+Status: conventional mathematical proofs, not kernel-checked theorems.
+
+Scope
+
+T denotes Q + I-Delta-0 + Omega-1, using the ordinary arithmetic meaning of these axioms. BB(n) is the blank-input, binary-symbol, n-working-state running-time Busy Beaver function, with a separate halting state. No PA196 reduction is used. The sealed BB196 Lean results are unchanged.
+
+The literal ground Q195 machine already has a conventional proof of nonhalting in T. The evidence is review/q195-weak-base-nonhalting.json and lanes/equality-seed/q195-weak-base-closure/conventional-closure.txt. This note assumes that completed chain. It does not identify ground-calculus consistency with full first-order Con(Q).
+
+1. A precise finite-family criterion
+
+Fix a standard n. Let M_n be the finite set of all transition tables under the stated convention. Padding relates the versions with exactly n and at most n working states. For each M let H_M be its arithmetical halting statement, and H_M[<=k] its bounded-time version. Set
+
+  U_n(k) := conjunction over M in M_n of (H_M -> H_M[<=k]).
+
+Required coding fact: for every fixed standard M and k, T proves the correct truth value of H_M[<=k]. This is numeralwise adequacy, not a claim that T can classify unbounded halting. For a coding with existential trace auxiliaries, the false case needs the finite determinism/trace-decoding argument; Sigma-1 completeness alone only supplies the true case. The project has the relevant short-trace decoding analysis for its HFS coding.
+
+THEOREM. Under this numeralwise adequacy,
+
+  T proves U_n(k) for some standard k
+  iff
+  T proves not H_M for every actually nonhalting M in M_n.
+
+Forward proof. Suppose T proves U_n(k). For an actually nonhalting M, its finite k-step computation does not halt, so T proves not H_M[<=k]. The M-conjunct of U_n(k) gives T proves not H_M.
+
+Reverse proof. There are only finitely many M. Put B equal to the actual BB(n) value. Every actual halter has a concrete standard trace of length at most B, so T proves H_M[<=B], hence its implication in U_n(B). Every actual nonhalter has a T-proof of not H_M by the hypothesis, hence its implication. A finite assembly of these proofs proves U_n(B).
+
+The reverse construction is external and nonuniform. It does not provide an algorithm that identifies the nonhalters or finds their proofs. Nevertheless, it proves the exact equivalence and its contrapositive:
+
+  no standard numerical BB(n) upper bound is T-provable
+  iff
+  some actually nonhalting n-state table has T-unprovable nonhalting.
+
+Thus a global proof of BB195 unprovability can avoid naming its witness, but cannot avoid establishing the existence of such a witness. A proof based solely on the already T-provable nonhalting of ground Q195 does not suffice.
+
+For a true exact value BB(n)=B, unprovability of every upper bound implies unprovability of that value equation, provided the agreed equation entails U_n(B) in T. Since ordinary N satisfies T, T cannot prove the negation of the true value equation either. This last two-sided conclusion uses external soundness of T in N.
+
+2. The existing Q195 machine cannot acquire the missing strength by a usual cut bridge
+
+Call M0 the exact ground Q195 table. Suppose J is a T-definable initial domain for an interpretation of at least S^1_2, and the interpretation of the ordinary Q proof predicate agrees with its restriction to J. Suppose, further, that T proves
+
+  for every p, J(p) and Prf_Q(p, false) imply H_M0.
+
+The completed T-proof of not H_M0 then proves Con(Q) on J. Consequently J interprets S^1_2 + Con(Q) in T. But Q interprets T. Composing interpretations would interpret S^1_2 + Con(Q) in Q, contrary to Ferreira and Ferreira, Lemma 2.
+
+This is a contradiction in ordinary metatheory. It excludes a global bridge as well as an adequate definable-cut bridge for this exact M0. The assumptions about the interpreted arithmetic and proof predicate are essential. A much smaller cut that does not interpret S^1_2, or a different predicate not correctly translating ordinary Q proofs, is not excluded; it also does not supply this independence argument.
+
+Reference: Fernando Ferreira and Gilda Ferreira, Interpretability in Robinson's Q,
+https://webpages.ciencias.ulisboa.pt/~fjferreira/RobinsonQ.pdf
+Theorem 3 states that I-Delta-0 + Omega_n is interpretable in Q. Lemma 2 states that S^1_2 + Con(Q) is not interpretable in Q. The latter follows from the feasible consistency consequence of a finite interpretation and the second incompleteness theorem.
+
+3. True numerical Busy Beaver bounds do not force total exponentiation
+
+THEOREM. There is a model of
+
+  T + all true arithmetical Pi_1 sentences + not Exp.
+
+Here Exp is totality of x |-> 2^x, using the usual bounded graph of exponentiation. This is a semantic existence theorem in ordinary external model theory.
+
+Proof. Take a nonstandard elementary extension A of the standard arithmetic structure N. Fix a nonstandard positive a in A. Define the external initial cut
+
+  I = { x in A : x < 2^(a^k) for some standard integer k >= 1 }.
+
+I contains N and is closed under successor, addition and multiplication. For example, if x,y < 2^(a^k), their product is below 2^(2*a^k), which is below 2^(a^(k+1)) because a is nonstandard. Its inherited arithmetic therefore satisfies Q.
+
+Every bounded arithmetic formula is absolute between I and A, including formulas with parameters in I. Bounded induction in I follows from least-counterexample reasoning in A. Thus I satisfies I-Delta-0.
+
+If x < 2^(a^k), its binary length is at most a^k + 1, and x^|x| is bounded by 2^(a^k*(a^k+1)). This lies below 2^(a^(2*k+1)). Thus I is closed under the Omega-1 function and satisfies Omega-1. Equivalent conventional versions of Omega-1 have the same closure estimate.
+
+Every true Pi_1 sentence holds in A. Such a sentence is universal with bounded matrix. Restricting its universal variables to I preserves its truth, by bounded absoluteness. Therefore I satisfies every true Pi_1 sentence.
+
+On the other hand x=2^a belongs to I, since it is below 2^(a^2). For every standard k, A satisfies 2^a > a^k, so 2^x > 2^(a^k). Consequently 2^x is absent from I. Bounded absoluteness of the usual exponentiation graph excludes a different internal witness. Therefore I does not satisfy Exp.
+
+Application to BB. Use an efficient flat trace predicate first. Its nonhalting sentence is Pi_1, so I satisfies that sentence for every actual nonhalting machine. The project''s proved inverse-HFS implication, HFS halting implies an efficient flat halting trace, then gives exact HFS nonhalting in I. For each actual halter, its concrete standard trace supplies a T-proof of the exact fixed finite Within statement at any true BB upper bound. These two cases for the finite family of tables show that I satisfies each true fixed numerical BB bound, including the correct bound at n=195, while failing Exp.
+
+Coding qualification. The exact HFS halting formula contains bounded universal quantification over Sigma-1 auxiliary witnesses. No reverse implication from efficient flat traces to exact HFS witnesses has been assumed or established here. In particular this note does not claim that the exact HFS nonhalting formula is Pi_1 or T-equivalent to a Pi_1 sentence. The cut argument uses true Pi_1 flat nonhalting followed only by the available HFS-to-flat implication.
+
+Hence a true BB195 bound cannot supply full-universe exponential closure over T. In fact adding all the true fixed numerical BB bounds as an external axiom set still does not suffice. This does not prohibit a useful restricted cut interpretation. It does not show that BB195 is T-decidable. It only blocks an attempted proof that gets arbitrary global coding space from one true numerical bound.
+
+4. Minimal sufficient contract for a replacement machine
+
+To prove BB195 has no T-provable numerical upper bound through a new <=195-state table M, it is sufficient to establish all of the following.
+
+(a) The literal M actually does not halt.
+(b) There is a T-definable interpretation J of S^1_2, with ordinary Q proof coding correctly translated to J.
+(c) T proves that a Q-refutation whose code lies in J causes literal M to halt.
+(d) The agreed arithmetic BB195 bound implies not H_M in T after the correct finite run checks.
+
+If T proved not H_M, clauses (b) and (c) would interpret S^1_2+Con(Q) in T and hence in Q, contradiction. Clause (d) transfers this unprovability to every numerical BB195 bound. Actual nonhalting and soundness give independence of the true value.
+
+A global T-proof of H_M iff not Con(Q) is stronger than this contract and is not needed. Neither a uniform total evaluation of arbitrary candidate proof searches nor a proof that every M6 command terminates on arbitrary data is needed if a suitable partial-trace argument and cut-local forward construction suffice. The new machine must, however, restore the part of full first-order proof search that ground Q195 lacks. External equiconsistency without the cut-local forward implication does not establish the target.
+
+Practical next check
+
+For each new complete Q, N, AS, or epsilon-calculus candidate, state exactly how ordinary first-order Q proof codes translate to its accepted refutations. Determine whether the translation has a fixed elementary height and whether the chosen cut can support its source runtime and literal trace coding. Do this before treating a smaller physical table as an independence witness. No result here requires the new search to prove an entire global consistency equivalence inside T.
+
+5. Exact fixed-height cut construction for the sufficient contract
+
+This specifies the cut promised by a fixed-height proof/trace construction. It does not establish correctness of any particular proposed compiler.
+
+Work in any M satisfying T. Let J_0 be the whole domain. Given an initial T-submodel J_i, take its logarithmic cut L_i, with its formula and all exponentiation witnesses interpreted inside J_i. L_i is closed under addition and multiplication, because J_i satisfies Omega-1. It is therefore an initial model of I-Delta-0. Apply Ferreira-Ferreira Proposition 3 inside L_i and let
+
+  J_(i+1) = C1 interpreted inside L_i,
+  C1(x) := for every y there exists w with w = 2^(|y|*|x|).
+
+Every J_i is an initial T-submodel. For fixed standard i, its defining formula is a finite first-order formula obtained by explicit relativization. No assertion uniform in a nonstandard number of iterations is used.
+
+For a in J_(i+1), the logarithmic-cut condition supplies 2^a in J_i. Hence, for a in J_H, successively taking these witnesses gives
+
+  2^a in J_(H-1), 2^(2^a) in J_(H-2), ..., E_H(a) in M.
+
+If P is any fixed polynomial with nonnegative standard coefficients, a in J_H implies P(a) in J_H by arithmetic closure, so E_H(P(a)) also exists in M. The same applies to any fixed finite tuple of inputs bounded within J_H.
+
+This argument uses nested T-subcuts. It does not assume that the raw H-fold logarithmic cut of M is closed under multiplication or satisfies T.
+
+Suppose a proposed compiler has the following *internally proved guarded contract*: under the existence of a number b=E_H(P(p)), bounded induction constructs its complete output and a literal halting trace from Prf_Q(p,false), and verifies all the required witness relations using bounds at most b. Then T proves
+
+  J_H(p) and Prf_Q(p,false) imply H_Machine.
+
+The required checking witnesses, scratch tables, source runtime, physical runtime, and exact HFS auxiliary witnesses must all be included in the selected b. The output value alone is not an adequate bound.
+
+This yields the sufficient cut-local implication of section 4. A loose fixed value H is acceptable. There is no need to optimize H to one, or to establish total exponentiation throughout M. An external elementary running-time estimate by itself does not prove the guarded contract; the compiler's correctness proof must also use only the indicated bounded constructions and established finite templates.
+
+For the full first-order AS alternative, the existing conventional source analysis in lanes/logical-basis/full-q-trace/direct-e-logical-bound.txt proposes a conservative E_9 bound. Its applicability to a changed native calculus or changed literal table still requires the exact source/selector/physical constants and proof templates to be rebound. For a proposed epsilon calculus the same criterion applies, but epsilon elimination or Herbrand expansion must not be silently introduced because that can change fixed-height growth to a variable-height tower.
+
+6. Verification that the iterated domains really are inherited T-subcuts
+
+The needed property is stronger than mere interpretability of T. Here are the closure details for the exact construction in section 5.
+
+First let A satisfy I-Delta-0. Use its usual bounded exponentiation graph, the provably total binary length |x|, and the standard conditional exponent laws of I-Delta-0. Define
+
+  C(x) := for every y there exists w, w=2^(|y|*|x|).
+
+C is an initial cut. Zero belongs to C. If z<=x and C(x), then |z|<=|x|; exponentiation downward closure supplies the witness for C(z) from the witness for C(x). For successor, |x+1|<=|x|+1. Multiply the supplied 2^(|y|*|x|) by the always-existing 2^|y|, then use exponentiation downward closure. This proves C(x+1).
+
+Fix x in C. For every y, the value y^|x| exists because its exponential bound 2^(|y|*|x|) exists. In particular z=x^|x| exists. The finite cases x=0,1 are immediate, so assume x>=2. Then |z|<=|x|^2.
+
+To show z belongs to C, fix y and let
+
+  v=(2^|y|+1)^|x|.
+
+The base 2^|y|+1 exists in I-Delta-0, and v exists by the preceding consequence of C(x). Also |v|>=|y|*|x|. Apply C(x) to v. This supplies 2^(|v|*|x|), whose exponent dominates |y|*|x|^2 and hence |y|*|z|. Exponentiation downward closure supplies 2^(|y|*|z|). Thus C(z).
+
+This proves closure of C under Omega-1's function, with the value in C itself. For x,y in C, m=max(x,y,4) belongs to C. Its Omega-1 value lies in C and dominates both x+y and x*y. Initiality therefore gives closure of C under inherited addition and multiplication. The bounded-formula absoluteness argument then gives inherited I-Delta-0. Thus C with its inherited arithmetic is an actual initial model of T, not merely a domain for an unrelated arithmetic interpretation.
+
+This is the explicit construction in Ferreira-Ferreira, Proposition 3, printed page 12, PDF page 11. The preceding logarithmic-cut discussion is on printed page 11, PDF page 10. Their proof of Proposition 3 uses the same auxiliary value (2^|y|+1)^|x|.
+
+Now let J be an inherited initial model of T. Work internally in J. Its logarithmic cut L={x:2^x exists in J} is initial and closed under successor and addition by the elementary exponential laws. To verify multiplication closure, let x,y be in L. Choose a,b in J whose binary lengths dominate x,y, and put l=max(|a|,|b|). The number c=2^l exists in I-Delta-0. Omega-1 supplies c^|c|=2^(l*(l+1)), which dominates 2^(x*y). Therefore x*y lies in L. Bounded-formula absoluteness gives inherited I-Delta-0 on L.
+
+Apply the preceding C construction inside L, relativizing all its quantifiers and exponentiation witnesses to L. Its domain is an inherited initial T-subcut of L and hence of J and M. Its membership in L ensures that the next outer J contains 2^x for every element x of the new subcut. This verifies every premise used by the finite iteration in section 5.
+
+All iterations here have a fixed standard length H. The proof does not assert existence of a single definable cut simultaneously supplying every nonstandard-height tower.

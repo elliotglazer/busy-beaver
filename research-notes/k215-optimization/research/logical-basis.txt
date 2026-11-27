@@ -1,0 +1,290 @@
+Logical-basis research for primary K215
+Date: 2026-11-12
+Owner: logical_basis
+
+Baseline
+--------
+Pinned source: VladimirReshetnikov/ProveIt c9dc79323429112c698100f3226a6e4d56c8b782.
+Native I(A,B)=4*P(A,B); Q(i,A)=4*P(i,A)+2; R(i,j)=4*P(i,j)+1;
+E(i,j)=4*P(i,j)+3; F=1; N(A)=I(A,F); Ex_i(A)=N(Q_i(N(A))).
+Retained B6 is I(Ex_i(Q_i(A)),A). Retained rho1 is Ex_i(E(i,b));
+rho2 is Q_i(A->B)->(Q_i A->Q_i B). GEN only applies to closed theorems.
+K215 uses dominated rho8; the existing calibration recovers unrestricted rho8.
+
+Prior results read before proposing changes
+------------------------------------------
+1. k218-quantifier-stability: K/S plus QS=NN(Q_i A)->Q_i A preserves the
+   unrestricted native calculus. Explicit finite Hilbert proofs plus a
+   strong induction over native codes. Bounded physical pricing of this
+   replacement failed: 3,888 recipes, valid zero-run sources 221 DAG, eight
+   attempted allocations failed startup.
+2. k218-k-membership-obstruction: replacing fourth rho8 argument by R(A,B)
+   is too weak even with K and QS; a three-valued all-natural model exists.
+   Do not assume a deduction theorem or arbitrary implication transport.
+3. k215-residual-parameter: parameter-free MP with additive AX has a sound
+   all-natural argument, but tested source/physical prices exceed K215.
+
+New checked alternative: K/S + QI
+---------------------------------
+Replace QS in the known K/S+QS alternative with
+
+  QI(i,A) := Q_i A -> Q_i Q_i A.
+
+All other native rows, merged equality G, literal K seed bundle, gate, MP
+and closed GEN are retained. This is ordinary universal-quantifier
+idempotence in the soundness interpretation.
+
+The file ../lanes/logical-basis/qi-certificate.json contains 255 retained
+closed Hilbert nodes deriving BOTH
+
+  NN(Q_i A) -> Q_i A
+  Q_i A -> A
+
+for arbitrary native numeric parameters i,A. The only primitive schemas
+used are K, S, QI, rho1, rho2, rho6. There are no freshness side conditions,
+no generalization of an open assumption, and no Q-stability axiom.
+The certificate is 164,909 bytes; SHA256 is
+2f5e12f6ee108689e7d5ab48f9c3d333c0b1eb258ece6719935fe9a21e6d112d.
+
+check_qi.py constructs the derivation using a copied pinned upstream
+Hilbert builder and independently reconstructs the allowed axiom formulas.
+verify_qi.py imports NO generator, reads the saved certificate, checks each
+primitive/MP/GEN step and both exact conclusions, and rejects a deliberately
+changed final conclusion. Its fresh run reported PASS_STORED_QI_CERTIFICATE.
+This is an executable schematic Hilbert check, not a Lean/Rocq kernel proof.
+
+Mathematical derivation
+-----------------------
+The retained axioms yield explosion F->A using K and B6, and seriality
+Q_i F->F using rho1, rho2 and closed GEN. The known persistence argument
+proves NN X->X whenever NN(X->Q_i X) is a closed theorem. Set X=Q_i A.
+QI itself supplies X->Q_i X, hence its double negation by intuitionistic
+logic, so the persistence argument yields QS. This is the 255-node check.
+
+Universal elimination is even more direct. Under Q_i A and Q_i N(Q_i A),
+QI gives Q_i Q_i A. Distribution gives Q_i F, then seriality gives F.
+Therefore Q_i A implies Ex_i Q_i A, and B6 yields A.
+
+Calibration scope
+-----------------
+Since QI derives QS, the prior all-native-code induction and proof
+translation for K/S+QS applies unchanged. Its equality case still uses
+merged G; it cannot simply be combined with an unproved removal of G.
+Every old native derivation therefore has a translation to K/S+QI.
+Conversely, QI is valid in every original Tarski model, so adding it is
+sound for the same irreflexive K-seed models. This suffices for the same
+consistency comparison using the existing model construction. No claim
+is made here of an explicit primitive-recursive reverse proof translator
+for QI itself, or of a checked Lean/Rocq endpoint for this variant.
+
+Pricing interface
+-----------------
+Use I(Q(i,A),Q(i,Q(i,A))) as replacement for NN(Q(i,A))->Q(i,A).
+At the expanded formula level QI uses three Q constructors and one I;
+QS uses two Q constructors and three I. QI also avoids explicit F loads
+inside the replacement row. Physical price depends on register scheduling,
+source-DAG sharing, zero-run bounds, allocation, and existing helper reuse.
+Both formula_encoding and emitter_sharing received the exact expression.
+No reduced-state machine is claimed from these formula counts.
+
+Negative result: fixing rho8's fourth argument to F
+--------------------------------------------------
+A tempting distinct variant is L_F(A,B,C)=((C->F)->A)->((A->C)->(B->C)).
+A complete three-element implication-table search found countermodels to
+its standalone propositional completeness even after explosion and K.
+One table (rows antecedent 0,1,2; columns consequent 0,1,2) is
+
+  1 1 1
+  0 1 0
+  1 1 0
+
+F=0; T=1; designated set {1}. It validates I(T,T)=T, MP, explosion,
+all L_F instances, and K, but rejects S at A=2,B=0,C=2.
+The exact bounded search and results are search_fixed_f.py and
+fixed-f-matrix-results.json. This is a propositional obstruction only:
+it has NOT been extended to all native quantifier/equality/K-seed rows.
+Thus it refutes the easy propositional calibration, not the consistency
+strength of the full proposed native system.
+
+Next useful work
+----------------
+Price K/S+QI against the same frozen source/compiler used for K215.
+If still uncompetitive, keep it as a calibrated library variant rather
+than repeatedly searching invalid K/S-only or membership-fourth systems.
+Examine any smaller candidate against the exact existing negative models.
+
+Follow-up: modal/vacuity obstruction to K/S-only calibration
+---------------------------------------------------------
+The K/S-only route cannot obtain quantified stability just by projecting
+NN atomic persistence from the bundle and applying B6/normality/seriality.
+An explicit six-element Heyting algebra refutes that proposed inference.
+Its elements are the upsets of the three-point poset {0<1} plus isolated 2,
+encoded as bit masks [0,2,3,4,6,7]. The box operation on element indices is
+[0,0,1,3,3,5]. It preserves top and bottom, validates modal normality and
+B6, and satisfies NN(A->Box A)=top at every regular value A in {0,2,3,5}.
+Nevertheless Box(2)=1 is nonregular: NN(Box(2))=2 is not <=1. QI fails too.
+
+check_modal_obstruction.py independently verifies the Heyting adjunction,
+all modal rows, every regular-value persistence instance, and the failure.
+modal-obstruction-certificate.json records the complete small algebra.
+No membership/equality operations or literal K-seed interpretation were
+provided. This is NOT a consistency proof for the full K/S-only native
+calculus. It establishes that any successful removal of QI must exploit
+actual seed request/closure content or stronger facts than those projections.
+
+A separate exploratory K+shortened-Lukasiewicz condensed-detachment search
+saved a bounded result: 1,600 formulas in 39.65 seconds, none of the target
+I/S/B/full-rho8 formulas found. A subsequent silent process handle was
+terminated. No alternate-basis completeness result follows from this search.
+
+Negative-translation interpretation route (open)
+---------------------------------------------
+Pointwise recovery of every old native code is stronger than preserving
+Con(ZFC). A K/S-only calculus might suffice through an intuitionistic
+negative translation of classical K, even if full QS is underivable.
+Atomic membership stability is already derived in the upstream K/S-only
+portion of the calibration, so replacing M by NN M does not itself change
+subsethood when that proof is retained. The unresolved part is the behavior
+of universal quantification and the lack of actual atomic vacuity before QS.
+
+The seed bundle intuitionistically gives only NN(V), not V itself. From
+NN(P->Box P), the retained rows can produce double-negated vacuity for
+negation and implication. The universal-quantifier induction case would
+require moving double negation through a box, which is precisely not
+justified by the available modal laws. Using the classical DIAMOND/T
+argument from equality_seed to solve this would be circular because that
+argument explicitly uses the classical propositional interface.
+
+Thus no K/S-only equiconsistency claim has been established. A successful
+interpretation proof must handle quantified translated formulas and the
+exact seed schema without importing classicality at that step.
+
+Checkpoint before reassignment to EFA (2026-11-12)
+------------------------------------------------
+Bundled QI is now checked. Instead of a standalone QI axiom family, use
+  NewB(a,b,c) = N I(QI(a,b), I(Vrel(a,b,c), nks(a,b,c))),
+  QI(a,b) = I(Q(a,b), Q(a,Q(a,b))), with the original c!=a,b gate.
+For any i,A take c=max(i,A)+1. NewB intuitionistically gives NN(QI),
+which suffices for persistence_stable at X=Q_i A, hence all QS. It also
+implies the old negative bundle directly: under Tail=Vrel->nks,
+K gives QI->Tail, contradicting NewB; discharge Tail.
+This recovers old seed/atomic-stability premises before deriving QS.
+
+verify_bundle_qi.py independently checks bundle-qi-certificate.json:
+249 nodes, 246,297 bytes, SHA256
+b9b6ce1c7f5e0b38a705c35b8e76a4fb5f540269cd2453e6a615fde6fba805f8.
+Whitelist K,S,rho1,rho2,rho6,BundleQI; no standalone QI/QS.
+Changed final conclusion rejected. Pricing lanes received the expression.
+
+Atom-only negative translation tau preserves each literal K instance:
+replace M/E by NN M/NN E, preserve implication/quantification and indices.
+Atomic stability is already available before QS. Closed equivalences lift
+through I via K/S and through Q via normality+closed GEN, so induction gives
+A iff tau(A). Apply to the existing literal bundle rather than changing its
+private label to tau(c); this preserves the numeric matrix/binder issue.
+This does NOT prove the classical proof translation: tau(Q A)=Q tau(A)
+need not be stable. Under an outer-double-negation/Glivenko translation,
+propositional rho8 and MP translate, but GEN requires double-negation shift
+Q_i NN A -> NN Q_i A, refuted by the modal counterexample. This is the
+specific unresolved rule, not preservation of individual seed leaves.
+
+Signed-code feasibility sketch (NOT implemented or measured):
+P = Cantor pair;
+R(i,j)=8P(i,j)+1, Q(i,A)=8P(i,A)+2, E(i,j)=8P(i,j)+4;
+I(A,B)=A xor 1 if B=1, otherwise 8P(A,B)+6.
+Decode residues 0/1 as not-M/M, 2/3 as forall/not-forall,
+4/5 as equality/inequality, 6/7 as implication/not-implication.
+Then T=0, F=1=R(0,0) under irreflexivity, and N(A)=I(A,F)=A xor1,
+so NN A=A definitionally. K/S identity gives the DNE formula exactly;
+rho6 plus K/S still supplies explosion. Classical Tarski soundness of
+normalized implication uses the sign-toggle semantics, including double
+negation. No claim of intuitionistic semantic soundness is intended.
+All raw positive codes still have their occurring variable labels below
+the code. Old strict growth under negation fails; fresh-padding repair is
+Padded(A)=I(6,A), since 6=I(0,0) is true. If A=1 this is 7; otherwise it
+is at least 8P(6,A)+6. Thus every formula has an equivalent code >1.
+
+Costs are unresolved and material: generic I must test consequent B=1;
+normal constructors scale by8 instead of4; I's ordinary tag becomes+6;
+and xor1 is NOT a free operation on the current unary registers. It needs
+parity detection and restoration, or another register representation.
+Known negative subexpressions can call a negation helper without the B=1
+test; I with Q/E consequents is statically safe. Fixed even matrix variants
+may avoid many remaining tests. No signed-encoding source, table, numerical
+benchmark, or formal endpoint was produced before reassignment.
+
+Signed-code follow-up, 2026-11-13
+--------------------------------
+The codec is now specified and tested in lanes/logical-basis/signed_codes.py.
+Its saved result covers4096 code cases and57344 small-model comparisons.
+The precise named-formula completeness route is documented in
+lanes/logical-basis/signed-named-completeness.txt. It uses direct structural
+encoding of named proofs, the existing indiscernibility interpretation,
+and canonical matrix padding J->A with enc(J)=6. No exact homomorphism from
+old numeric proofs exists, because old0=Iold(0,0), while newI(t,t)!=t.
+Raw decoder/reencoder identity also fails:62 normalizes to3.
+
+Equality_seed independently certified K/S identity, DNE, QS, fullrho8 and
+padding in a260-node schematic certificate. EFQ is directly K(1,N(A));
+rho6 is not needed for it. Allrho1-rho6 and the current guarded fused
+K/Delta/V row remain, with closed GEN. No additional row deletion is proved.
+
+Emitter-sharing measured actual helpers. The xor helper needs10 source
+instructions and7 newDAG nodes. The generic stack-I helper needs104 source
+instructions/56DAG, adding24 newDAG relative toK214. MP tests cover128 stack
+inputs and200 successful/failing combinations. Virtualrho8 deletion gives
+only an optimistic5DAG credit before K/S and violates the prior zero-run
+bound. Thus this bounded study found a coherent mathematical codec but no
+cost-supported route to a smaller literal machine. No full source rewrite
+or allocation is warranted from the current evidence.
+
+Further equality-free calculus work, 2026-11-13
+----------------------------------------------
+Independently confirmed equality_seed's full recursive Boolean valuation
+for the current K214 calculus with rho3 removed. It respects the actual
+body-first/container-first PA fields: Q is identity, E always true, and
+R(i,j)=not v(j). The safe core has SR=RR=SC=true, KS=false, so every
+remaining axiom and rule is sound while1 is false and synchronization fails.
+It already has full modal T. See asymmetric-countervaluation-review.txt.
+
+The alternative explicit-instantiation calculus is now specified in
+equality-free-instantiation.txt. It is genuinely complete equality-free FOL,
+with typed capture-free substitution and free-variable vacuity. It can keep
+the current codes and goal1 by supplying occurrence annotations distinguishing
+bottom from R00. The exact typed formula R00->bottom has rawcode16 and mask1;
+GEN and annotated instantiation give R(j,j)->1, so no extra irreflexivity row
+is then needed. Uniformly freezing or renaming every code1 does not give
+this instance. The small specification passed3008 semantic checks and
+rejected five capturing examples. No register-machine traversal is built.
+
+Reserving label0 as a constant instead removes that ambiguity, but Q0 then
+becomes identity and the old derivation of global irreflexivity disappears.
+A positive-variable irreflexivity axiom repairs this. Proving it unnecessary
+would require a new K interpretation, not merely selecting an empty constant
+in the intended upper model. Separate falsecode3 is also viable; current
+goal1 can still be retained via EFQ and an explicit irreflexivity instance.
+
+Actual source pricing: rho1/rho3/rho5 occupy823 instructions in1085..1908,
+but only six closed DAG nodes are exclusive to them. Virtual removal changes
+196 to187 DAG nodes. Removing the first five logical heads gives179; all
+six gives173 but zero-run8. The new substitution/control code must be priced
+against those credits. Pair/unpair/stack helpers exist; traversal, capture,
+FV flags and alias annotation processing do not. No physical saving claimed.
+
+Modal-T replacement audit, 2026-11-13
+------------------------------------
+Independently confirmed the stronger equality_seed countermodel for replacing
+rho6 by Q_i A->A. From any ordinary irreflexive K model, use worlds(t,g) with
+two times, membership empty at0 and ordinary at1, and R_i allowing time to
+advance while resetting only variablei. All R_i are reflexive, transitive
+and commute. Equality witnesses, both membership compatibility rows and the
+guarded Delta/V hold. Every K outer existential jumps to time1, where the
+ordinary K witness and numeric self-label freshness apply. F remains false.
+
+For i fresh in an atom A that becomes true at time1, Ex_i Q_i A is true at
+time0 while A is false. Thus rho6 cannot be recovered, even relative to
+F=false. The exact failing old interface is negative fresh-variable vacuity,
+whose existing proof uses rho6 in check_modal.py::negvac. T only supplies
+unboxing and does not repair this. See modal-t-countermodel-review.txt.
+This blocks direct reuse of the existing K interpretation, not every
+possible new equiconsistency interpretation of the weaker calculus.

@@ -1,0 +1,214 @@
+Consumption of internal history by the exact frozen EFA1 induction schema
+
+Status: source-level proof continuation, not a new Lean module or a completed
+EFA comparison. Existing final declarations and Meaning are unchanged.
+The pending local history theorem and all not-yet-ported children are identified
+below. None is introduced as a new axiom or a hypothesis of the final endpoint.
+
+1. The exact frozen schema and the scope distinction
+
+Meaning.lean:3481-3485 declares inductionSchema i a base step with
+ Bounded a,
+ subst? a i zero = some base,
+ subst? a i (succ(var i)) = some step,
+and concludes
+ base -> ((forall i, a -> step) -> forall i, a).
+Bounded includes falsum, equality, strict order, implication, and bounded
+universal formulas forall j,(j<t -> b) when j is absent from termVars(t).
+Its terms include binary pow. This is not restricted to quantifier-free bodies.
+The outer universal step and conclusion are genuinely unbounded quantifiers.
+They will receive ordinary first-order model semantics, never a fictitious
+finite-SUM characteristic function. All other free variables remain parameters.
+
+2. A complete literal bounded-history consumer
+
+Use the exact InductionBase definitions and its planned internalInduction r:
+ p=N(r), p0=C(p,B), pn=C(p,T), g=N(p0), s=Imp(p,pn), h=N(s),
+ H=SUM(g,h), cond=N(H).
+The pending theorem is Bare(E(Imp(cond,p),one)), for every raw r:Nat.
+Here B=P(0,I), T=P(C(S,L),R), D(f)=P(L,P(f,R)) and I=P(L,R).
+
+First derive, for every raw f,h, the split-initial identity
+ E(SUM(f,h), Add(C(f,R),SUM(0,h))).                         [SPLIT]
+This is not a SUM distributivity assumption. Its exact row19 proof is:
+ A=SUM(f,h), V=SUM(0,h), G=Add(C(f,R),V),
+ W=Add(C(L,R),C(h,erase)), erase=P(L,C(R,R)).
+The existing SumCongruence.witness h is exactly W, and its witnessLayout
+supplies E(C(W,D(z)),Add(z,h)) for every z.
+At B, the left expression is f by old row6. The right expression is Add(f,0)=f:
+ C(C(f,R),B)=f follows by associativity, R-projection and old row1;
+ C(V,B)=0 is row6. Hence the exact base premise E(C(A,B),C(G,B)).
+At T, C(A,T)=Add(A,h) by row7, giving the first premise through the inverse
+witnessLayout h A.
+For G, parameterStep f gives C(C(f,R),T)=C(f,R), and row7 for V gives
+ C(G,T)=Add(C(f,R),Add(V,h))=Add(G,h).
+The last equality is addition associativity. Thus witnessLayout h G followed
+by the inverse of this equality is precisely the THIRD row19 premise
+ E(C(W,D(G)),C(G,T)), in its required direction. Apply row19 A G W.
+This is sum_induction_calibration.py:6-19 with no change of witness or premises.
+
+The only extra arithmetic identity needed for SPLIT is associativity. Its
+complete source recipe, sum_diagonal.py:12-15, is itself a row19 instance:
+ set a=C(L,R), b=C(R,R), F=Add(Add(a,b),L), G=Add(a,Add(b,L)),
+ W=C(S,C(L,R)). At B both sides are Add(L,R), using right-zero addition.
+At T, retained addition-successor twice gives C(F,T)=C(S,F) and
+C(G,T)=C(S,G). The proved previousValue z followed by successor composition
+gives C(W,D(z))=C(S,z). These are the three row19 inputs. Substitution with
+P(c,P(a0,b0)) yields Add(Add(a0,b0),c)=Add(a0,Add(b0,c)) for all raw a0,b0,c.
+No numerical order, arithmetic model, or inductive hypothesis is needed.
+This is a concrete next proof child, not yet a Lean result.
+
+Now specialize SPLIT to f=g, h=h and put V=SUM(0,h). Compose its literal
+equality with N and apply accepted zeroTestAddition to obtain
+ E(cond, Meet(N(C(g,R)),N(V))).
+The term C(p0,R) is still a Boolean value. The accepted negStable r, composed
+with B and then R, and explicit associativity give
+ E(N(C(g,R)),C(p0,R)).
+Thus define the source bounded antecedent
+ A_bounded=Meet(C(p0,R),N(SUM(0,N(Imp(p,C(p,T)))))).
+The result is the actual equality E(cond,A_bounded). Lift this equality through
+Imp(-,p). Reverse that lifted equality before composing with internalInduction r:
+ E(Imp(A_bounded,p),one).                                  [BH]
+This matches sum_induction_calibration.py:20-36 and 71-78. Its reading is
+ (P(0,x) and forall j<n (P(j,x)->P(Sj,x))) -> P(n,x).
+The explicit C(p0,R) is essential: p0 receives x, while the whole expression
+receives (n,x). Neither p0 nor g may be used without this parameter projection.
+BH is a closed Bare theorem schema over raw r, not a proof operation that
+assumes P(0)=one or the whole successor implication equals one.
+
+3. Exact variables, capture avoidance and compiled predicates
+
+For a fixed bounded Formula a and induction label i, choose a finite list of
+its other free labels, retaining their order. Put i in coordinate0 and the
+remaining labels in coordinates1,...,k. Pack an environment as
+ P(n,P(x1,...P(xk,0)...)); coordinate j is C(L,R^j), with coordinate0=L.
+Every extra parameter xi is arbitrary. No parameter is set to zero; only the
+unused terminating tail is zero. If i is absent from a, its slot is simply unused.
+
+The bounded-formula compiler must construct a concrete raw body r_a and prove
+that P_a=N(r_a), after composing with this tuple, represents a in the fixed
+numerical quotient model. This is by induction on the given Bounded proof,
+not a hypothesis that every raw code is quotient-congruent. Equality uses
+Delta(f,g)=N((f-g)+(g-f)); strict order uses LT(f,g)=NN(g-f), with its
+proved equivalence to the target strict-order definition retained.
+A bounded binder moves its own variable to coordinate0, retains the others
+in the parameter tuple, and uses N(SUM(0,N(child))) at the represented bound.
+The Bounded.all freshness premise makes that bound independent of the new
+coordinate. Both parameter and bound congruence are proved and consumed.
+
+The exact semantic substitution lemma required is
+ Sat(rho, subst?(a,i,t).get) iff Sat(rho[i:=evalTerm(rho,t)],a)
+when the supplied subst? equality says that result exists. Its cases follow
+the frozen definition, including stopping under a binder i, the no-free-i
+branch, and rejecting capture when a different binder occurs in termVars(t).
+The actual two schema equalities then give, for every quotient value v,
+ Sat(rho,base) iff Sat(rho[i:=0],a),
+ Sat(rho[i:=v],step) iff Sat(rho[i:=S(v)],a).
+The second identity uses evalTerm(rho[i:=v],succ(var i))=S(v), followed by
+update shadowing. It does not evaluate the successor using the old rho(i).
+The two special substitutions introduce no foreign variable labels, but the
+formal proof must still consume their exact supplied subst? equalities.
+
+4. The full unbounded schema in the fixed quotient model
+
+Use the same Boolean algebra B, ultrafilter U, and numerical quotient
+ M=F/(f~g iff U(Delta(f,g))) throughout. Literal Horn equality implies equality
+of Boolean classes. A proved Boolean equation p-minus-q=0 gives U(p)->U(q).
+Every quotient value is represented by a raw term; pairing/projections are
+only parameter machinery and need not descend as arithmetic operations on M.
+All of these construction/truth-law obligations are explicit children below.
+
+Fix rho, the bounded body a and the two actual antecedents of the induction
+axiom: Sat(rho,base) and Sat(rho,forall i,(a->step)). These are introduced
+locally to prove the semantic implication, not added to the final theorem.
+Choose representatives of the finitely many parameter values. For arbitrary
+n in M choose a representative n0. The bounded truth/substitution lemma gives
+U(P_a(0,x)) and identifies Sat(rho[i:=n],a) with U(P_a(n0,x)).
+
+Source downstep consumer, efa-conventional-calibration.txt:142-149:
+Suppose the latter is false. Ultrafilter complement yields U(N(P_a(n0,x))).
+Apply the literal full-downstep proof to the same r_a and compose with
+P(n0,x). Its exact conclusion, complete-downstep-witness.txt:3-16, is
+ Meet(P_a(0,x),N(P_a(n0,x))) minus
+ Meet(LT(w,n0),Meet(P_a(w,x),N(P_a(Sw,x)))) = 0,
+where w is the explicit nested-SUM term specialized at (n0,x).
+Since the antecedent belongs to U, so does the right conjunction. Thus
+U(P_a(w,x)) and U(N(P_a(Sw,x))). The truth/substitution lemma gives
+ Sat(rho[i:=[w]],a) and not Sat(rho[i:=S([w])],a).
+The assumed unbounded successor premise at the actual value [w] gives
+Sat(rho[i:=[w]],step), and the exact successor-substitution identity above
+turns it into Sat(rho[i:=S([w])],a), contradiction.
+Therefore Sat(rho[i:=n],a) for every n, proving the full forall i a.
+The below-n part of the downstep conclusion is preserved but is not needed
+for this contradiction. No standardness of M or external induction on n was used.
+No quotient function W is required: the particular raw witness merely supplies
+one representative [w]. Congruence is required of the compiled formula, not
+of every arbitrary raw term or of an unproved global witness operation.
+
+Equivalent bounded-history consumer (an alternative, not an extra requirement):
+For the same n, the unbounded successor premise implies truth of its restriction
+j<n. The bounded truth lemma makes the corresponding ALL term belong to U.
+The base also belongs to U, so the antecedent of BH does. BH then gives
+U(P_a(n0,x)), hence the conclusion. This avoids a second use of downstep at this
+last induction step, but the bounded truth lemma itself still requires the
+explicit counterexample/downstep witnesses. It does not remove that dependency.
+Neither route Boolean-encodes either unbounded universal quantifier.
+
+5. Binary power and genuine consumption by refutation comparison
+
+The compiler/model just described is initially for the unary-EA language.
+The frozen Term.pow is binary power, not the primitive EXP=2^x. The source
+selected route is efa-conventional-calibration.txt:153-162 and 185-194:
+construct unary EA M first, then prove its conservative elementary-function
+expansion Mplus, including binary bounded product Pow(a,n), its equations,
+and bounded induction in the expanded language. The exact strict-order
+translation is bounded as proved in source lines166-191. Applying the schema
+argument in that expansion, or transporting its derived bounded induction,
+covers every frozen Bounded body including pow. A candidate Pow term whose
+correctness is marked false is NOT used as an operation or as a proof premise.
+This elementary-extension theorem still needs a genuine Lean proof or a checked
+library theorem of the exact strength; citing it is not a kernel result.
+
+Assume the Horn contradiction E(0,one) has no Bare proof. The Boolean quotient
+then has distinct zero and one; its ultrafilter/numerical quotient construction
+and the proved expansion give one fixed nonempty model of every exact EFA1
+arithmetic axiom and every inductionSchema instance. The semantic proof above
+is the inductionSchema branch of the soundness induction on EFA1.Derivation.
+K/S/DNE, instantiate, exportImp, reflexivity, Leibniz, MP and generalize use
+their exact named-variable semantics and substitution laws. In particular MP
+consumes the two earlier truth proofs; generalize keeps arbitrary valuations.
+A Derivation falsum would imply Sat(falsum), which is False. Contraposition in
+the allowed classical metatheory therefore yields an actual existence result:
+ EFA1 refutation -> Nonempty(Bare(E(0,one))).
+HornErasure.full_target_iff_bare then yields Full target1 derivability.
+This is the intended semantic refutation transfer, not a literal finite proof
+compiler. The opposite consistency direction and runtime remain separate.
+
+6. Exact concrete children still needed, rather than hidden hypotheses
+
+A. Pending local assembly: remaining-induction-source-proof.txt, giving
+internalInduction r after pending InductionBoolean feedback. All row19 inputs
+and predicateNext alignment are explicitly supplied there.
+B. Addition associativity and SPLIT: complete row19 recipes in section2 and
+sum_diagonal.py:12-15 / sum_induction_calibration.py:6-19. Then BH follows by
+accepted N-add and stability. No semantic input is needed for these children.
+C. Boolean algebra/ultrafilter and Delta numerical quotient: exact operations,
+Boolean identities, nontriviality and arithmetic congruence, not merely the
+already checked literal-equality quotient. See calibration lines36-68.
+D. Structural bounded compiler, coordinate updates, guarded quotient congruence,
+truth and capture-avoiding substitution: calibration lines72-121 plus the
+frozen syntax/definitions. The source explicitly says the recursive front end
+has not been implemented. The complete-downstep proof is a real closed
+AX/MP source derivation to port, not a new assumption of that front end.
+E. Full downstep and bounded counterexample witnesses: complete-downstep-witness
+and sum_downstep.py:37-86,128-144; literal witness orientation is fixed above.
+Its supplied uniform certificate/generator is conventional evidence, not yet
+a generic Lean theorem. Needed for D, even if the alternative BH consumer is used.
+F. Exact binary-power/elementary expansion and strict-order bounded translation:
+calibration lines153-194. This is a substantial unported source theorem, not
+supplied by unary EXP equations or by the unproved candidate Pow term.
+G. Hilbert model soundness for the frozen named calculus, consuming its actual
+axiom truths, including this schema branch, and the exact subst? equalities.
+
+The task advances the precise next consumer and the final schema's semantic
+proof. It does not mark any of A-G proved merely by listing or naming them.

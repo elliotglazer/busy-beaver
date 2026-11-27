@@ -1,0 +1,182 @@
+Next EFA semantic construction after the binary-power source proof
+
+Status: dependency-ready construction specification, not a Lean result.
+Binary-power expansion constructs Mpow FROM a unary-EA model M. It does
+not supply that model. The next work must construct the fixed Boolean
+ultrafilter and numerical quotient, then prove bounded truth there.
+The checked LiteralQuotient is only equality modulo Bare derivability.
+It must not be relabeled as the arithmetic model or used as its equality.
+
+1. Immediate small semantic construction with available predecessors
+
+Let N(a)=comp zeroTest a, one=comp1 0, Add(a,b)=comp13(pairCode a b).
+Use the current exact Bare calculus and its checked LiteralQuotient.related.
+Define on raw parameters
+ BooleanRelated(a,b) := Nonempty(Bare(eqCode (N a) (N b))).
+Its setoid laws follow directly from related_refl/symm/trans. Let B be its
+quotient. The intended Boolean represented by the parameter a is N(a).
+This has an injective map into LiteralQuotient.Carrier, sending [a] to
+ofCode(N a); injectivity is ofCode_eq_iff and quotient exactness.
+
+Define bottom=[one], top=[0], complement[a]=[N a], meet[a][b]=[Add(a,b)].
+The actual interpretations are respectively0,1,N(Na), and N(a+b).
+Complement is well-defined by compRight zeroTest on the supplied equality.
+For meet, ZeroTestAddition.zeroTestAddition a b supplies the actual proof
+ N(Add(a,b)) = minus (N a) (N(N b)).
+Given proofs Na=Na' and Nb=Nb', pair congruence followed by SUB composition,
+and N composition on the second equality, identify the right-hand sides.
+Compose the two N-add identities around that equality. Thus meet descends
+without assuming a=a' or b=b' and without postulating numerical congruence.
+Join can then be defined by complement and meet.
+
+ArithmeticBase.zeroTestZero and BooleanCases.zeroTestOne identify the
+images of top/bottom with literal one/zero. LiteralQuotient's exact
+zero_ne_one_iff_consistency therefore separates them under the local
+assumption that the current calculus has no target1 derivation.
+No independent model of the calculus or standard evaluation is used.
+
+These setoid, embedding, operations and nontriviality facts consume checked
+APIs now. The next necessary proof family is the Boolean algebra laws for
+these operations. They must be derived by the existing finite Boolean
+case method, using N^3=N and the accepted case-split constructor, then
+quotient induction. Their intended truth tables are not proofs. The exact
+conventional generator is sum_boolean.py and the selected model source is
+calibration:36-48. Only after those actual laws are supplied can a Boolean
+ultrafilter theorem be applied. No ultrafilter U or BooleanAlgebra instance
+has yet been constructed by the existing Lean LiteralQuotient module.
+
+2. One fixed U and a DIFFERENT numerical quotient
+
+After constructing that nontrivial Boolean algebra choose one proper
+ultrafilter U on it in the allowed classical metatheory. Retain this same
+U for every later definition. Put
+ delta(a,b)=N(Add(minus a b,minus b a)),
+ a ~U b iff the Boolean class of delta(a,b) belongs to U.
+If a Boolean expression is already N(r), its class means [r] in the above
+parameter presentation. For a general Boolean expression use a proved
+literal normalization to that form, never an implicit evaluation at an input.
+
+The exact inputs needed to make ~U an equivalence are retained-calculus
+proofs of delta(a,a)=one, symmetry, and
+ minus(meet(delta(a,b),delta(b,c)),delta(a,c))=0.
+An ultrafilter carries each such proved Boolean implication to implication
+of membership. Do not replace these with literal equality a=b. The
+numerical model is the new quotient Nat/~U; its carrier is not B.
+
+Its operations are induced by the following representative expressions:
+ zero=0, succ a=comp1 a, add a b=comp13(pairCode a b),
+ mul a b=comp(sumCode0 9)(pairCode a b), exp a=comp21 a,
+ minus a b=comp17(pairCode a b).
+Every operation needs its actual delta guard, for example
+ minus(meet(delta(a,a'),delta(b,b')),
+       delta(add(a,b),add(a',b')))=0.
+For <= use U(N(minus a b)), with the corresponding representative guard.
+Those guards are supplied conventionally by sum_quotient.py,
+sum_subtraction_quotient.py and sum_exponent_quotient.py; they have not all
+been ported to Lean. These are concrete predecessor proofs to implement,
+not fields that may be assumed in the final model-existence theorem.
+Pairing/projections and arbitrary raw function composition are NOT claimed
+to descend to arithmetic operations on this quotient.
+
+3. The exact syntax-recursive guard construction still needed
+
+Compile bounded formulas of the UNARY-EA language, not arbitrary new
+binary-power function terms. The binary-power packet is consumed only
+after the unary-EA model is constructed; it eliminates nested binary
+power by bounded graphs in this old language. Frozen definitions stay intact.
+
+For a finite ordered list of variables and arbitrary raw representatives
+x_0,...,x_(k-1), pack Tuple(x)=P(x_0,P(x_1,...P(x_(k-1),0)...)).
+Projection terms select the entries. They are environment machinery on
+raw representatives, not operations on the numerical quotient.
+For two tuples let e be the conjunction of delta(x_i,y_i), with the empty
+conjunction one. The compiler must return a term together with ACTUAL
+Bare proofs of these endpoints for arbitrary raw representative tuples:
+
+ Arithmetic term t:
+   minus(e,delta(t(Tuple(x)),t(Tuple(y))))=0.
+ Boolean formula phi, compiled as P_phi=N(r_phi):
+   minus(e,delta(P_phi(Tuple(x)),P_phi(Tuple(y))))=0.
+
+For a variable these are the appropriate finite-conjunction projections.
+Arithmetic nodes compose their child guards with the specific arithmetic
+guards from section2 and delta transitivity. Atomic equality/order use
+the proved delta and subtraction/zero-test guards. Connectives use finite
+Boolean derivations. No stage receives an oracle asserting that an arbitrary
+raw function respects numerical equality.
+
+For a bounded universal i<t, reorder the raw environment as (i,parameters).
+The bound is independent of i by its syntactic side condition. The body is
+P(i,parameters)=N(r(i,parameters)), and the output is
+ A_P(t,parameters)=N(SUM(0,N(P)) applied to P(t,parameters)).
+Preserve its representative guard in two separate steps:
+ (a) Hold the numerical bound fixed. Specialize the child guard with equal
+     first coordinates. The remaining guard e(parameters) is independent
+     of that coordinate. Pass its actual proof to quantifier_context.
+ (b) Hold all parameters fixed. Specialize the same child guard with only
+     first coordinates a,b allowed to differ. It supplies exactly
+     delta(a,b)-delta(P(a,parameters),P(b,parameters))=0.
+     Pass that proof to quantifier_bound. Combine with the bound term's
+     representative guard from its own recursive result.
+Compose (a),(b) by the proved delta-transitivity guard. Coordinate changes
+use explicit Cartesian identities; they never assert that P,L,R descend.
+This is the specific missing recursive front end described in
+bounded-formula-interface:89-100 and calibration:82-101. It returns ordinary
+proof objects with exact endpoints, not a schema-shaped assumed premise.
+
+4. Truth of the bounded quantifier, with every quotient value covered
+
+Once the actual quotient and guards have been constructed, use structural
+induction on the finite bounded formula to prove
+ U(P_phi evaluated at raw representatives) iff
+ phi is true in the numerical quotient at their classes.
+The guard proves independence from representative choices. The atomic
+cases use the quotient relation and its order definition; the propositional
+cases use the actual ultrafilter laws.
+
+Universal forward case: suppose U(A_P(t,x)). For any quotient value [s]
+with [s]<[t], the order definition and its proved equivalence give U(LT(s,t)).
+The literal arbitrary-index clause
+ meet(A_P(t,x),LT(s,t)) minus P(s,x)=0
+then gives U(P(s,x)), and the child truth induction gives the body.
+Every quotient value has some raw representative s by quotient induction.
+The clause consumes the bound/index guards from section3, rather than
+assuming them for arbitrary r.
+
+Universal reverse case: if the universal body holds but A_P(t,x) does not
+belong to U, the ultrafilter gives U(N(A_P(t,x))). The explicit nested-SUM
+counterexample clause supplies one actual raw w with
+ U(LT(w,t)) AND U(N(P(w,x))).
+Its class [w] is a value of the SAME quotient. The child truth statement
+then contradicts the universal premise at [w]. No globally well-defined
+witness function on quotient classes is required. The exact source clause
+is sum_quantifier_witness.py and calibration:106-114. Existential cases
+are the proved duality, or the corresponding positive-witness clause.
+
+This truth proof cannot be replaced by a truth table of standard inputs:
+the quotient may be nonstandard and U need not correspond to an evaluation
+point. It also cannot use induction in the numerical model before that
+model's bounded induction has been proved. Its induction is over the
+finite FORMULA syntax; nonstandard bounds are handled by literal
+arbitrary-index/counterexample certificates.
+
+5. Exact final consumption and present status
+
+The same truth construction plus the full downstep certificate proves
+bounded induction in the unary model, using the source argument in
+remaining-induction/schema-consumer notes. Binary-power expansion then
+extends this same model to satisfy every exact frozen EFA1 bounded
+induction instance. The local no-refutation assumption is discharged by
+contraposition in the consistency comparison; it is not appended to the
+approved final endpoint.
+
+Next small dependency-ready Lean task: construct the Boolean parameter
+setoid and its well-defined meet/complement and faithful literal embedding
+from section1, together with the required Boolean identity proofs. Begin
+with one bounded Boolean-operation/law module using existing actual Bare
+constructors, and await compile feedback before the ultrafilter/model layer.
+The next substantive source task after that is the proof-producing recursive
+guard front end in section3. Its truth consumer is exactly section4.
+No new Lean module, model instance, ultrafilter, or closure claim is made by
+this task-selection note. The remaining arithmetic guard/downstep/Boolean
+predecessors are listed as proof obligations rather than assumed results.

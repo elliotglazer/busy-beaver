@@ -1,0 +1,404 @@
+A PRA compiler for an explicit intermediate relational derivation format
+
+Status: conventional source theorem for independent review. This is a new,
+versioned intermediate frontend. It is not the unchanged ordinary-Q verifier.
+The ordinary-Q integration contract in section 9 remains a separate obligation.
+No new final Lean declaration, numerical proof expansion or machine claim occurs.
+
+0. Dependencies and scope
+
+The source UI and packet operations are in ../ui-normal-form-consumer/
+pra-ui-normal-form-consumer-v2.txt, SHA256
+cfed43604a0db171450538b98d0b913437f0a2da2d53cd653ce959256b75e9a4.
+Its fixed-library append dependency is ../fixed-library-instantiation-append-lemma.txt,
+SHA256 493e289904945ec4a99e45cdc6b18d8a8c3ee3496d8efa8d66374983ac65a36d.
+Its positive helper dependency is ../pra-positive-vta-corollary.txt, SHA256
+d3792cfe61e1ff759078d713df5ba9e6b6dd327c1d3e4b9002304761d6f8fe9b.
+The UI and helper arguments retain their own independent-review status. This
+note derives its conclusion using their stated mathematical results. A review
+receipt is not a premise of an object proof. The finite Check218(L97) condition
+is the explicit library source-check obligation retained by those results.
+The actual finite library and its paid L99 extension are not new theory axioms.
+
+P218, enc, SubR, VacP, UISchema, Fix, Pack, Unpack, Join and Comp mean exactly
+those functions. All native conclusions are numerical formulas in the Q218
+calculus, with F=1 and exact Q218 TEM gate order. Native primitive proof rows
+are AX/MP/GEN. HYP, CALL and LEAF are not primitive native proof rows. A expands
+all finite-library CALLs to actual primitive rows with evaluated guards.
+
+The unchanged ordinary verifier is
+lanes/logical-basis/bb195-metatheory/ordinary-q-flat-verifier.py,
+SHA256 25ad17631deb177a4f53f0c2a6850d8843b66bafb217e2dbfe5d6535b7fb3284.
+It has F/Eq(function terms)/I/Q, allows object label 0, and its theory rows 7/8
+are exactly six EQ and seven Q formulas. It has no R atom or supplied-leaf rule.
+The present executable frontend is intermediate_relational_frontend_v1.py,
+SHA256 f9dfb0de7625644b85ce1d738b6ab77951fbefb3cc8ccc290b80ea77e85a0dbd.
+It imports the original verifier read-only and preserves applicable branches.
+The capped Python check is evidence for the definitions below, not a premise
+that an arbitrary uncapped execution terminates successfully.
+
+1. Exact intermediate syntax, field framing and rule predicate
+
+Intermediate formulas are F, Eq(v_i,v_j), R(i,j), I(A,B), Q(i,A), with every
+label strictly positive. There are no Zero, Succ, Add or Mul terms. Prefix tokens:
+ F: [0]; Eq(v_i,v_j): [1,0,i,0,j]; R(i,j): [4,i,j];
+ I(A,B): [2] ++ tok(A) ++ tok(B); Q(i,A): [3,i] ++ tok(A).
+The two 0 tags inside Eq are the retained variable-term tags, not labels.
+Unknown tags, zero operands/binders and trailing tokens are rejected.
+
+The field stream is the original exact framing:
+ [n] ++ concat_i ([length(record_i)] ++ record_i),
+ record_i=[rule_i,length(tok(A_i))] ++ tok(A_i)
+          ++ [length(ann_i)] ++ ann_i.
+Require n>=1 and exact consumption of every block and the whole stream. Counts
+are checked against available fields before loops. All fields are naturals.
+Rows use the original IDs and annotations where their languages permit them:
+ 0: K, A -> B -> A, [];
+ 1: S, (A -> B -> C) -> (A -> B) -> A -> C, [];
+ 2: Peirce, ((A -> B) -> A) -> A, [];
+ 3: EF, F -> A, [];
+ 4: variable UI, Q(x,A) -> B, [2,0,y], requiring Match(A,x,y,B);
+ 5: QK, Q(x,I(A,B)) -> Q(x,A) -> Q(x,B), [];
+ 6: V, A -> Q(x,A), [], requiring x notin FV(A);
+ 9: MP, B, [j,k], where j,k<i and A_j=I(A_k,B);
+ 10: GEN, Q(x,A_j), [j,x], where j<i;
+ 11: LEAF, L_j, [j], where j<length(L).
+IDs 7 and 8 are rejected. They have not been renamed or repurposed.
+
+Match replaces free x by variable y, and checks the literal displayed result.
+Its equations on F/Eq/R/I are the corresponding exact replacements. At Q(z,C),
+the output must have the same binder z. If z=x require the entire quantified
+formula unchanged. Otherwise reject if z=y and x is free in C; recurse on C in
+all other cases. In the vacuous x-absent case the recursive result is precisely C,
+even if z=y. Thus this is the same predicate as the explicit intermediate MatchUI
+of the corrected UI note after section 2's recoding. No alpha variant is accepted.
+
+FV is empty for F, the operand set for Eq/R, union for I and removal of the
+binder for Q. Labs also includes all bound labels. A GEN row is not permitted
+from an open hypothesis. There is no HYP row here. LEAF will be backed by a
+closed native derivation, even when its displayed formula has free labels.
+
+Write RPrf_L(p,A) when p decodes to this accepted intermediate field stream
+and its last formula is the literal A. It is not named OrdinaryQProof.
+The outer numeric storage is G(xs)=the natural whose bits are
+ 1 gamma(length(xs)+1) gamma(xs[0]+1) ... gamma(xs[m-1]+1),
+where gamma is Elias coding. Decode exactly and reject trailing/truncated bits.
+This is the G storage in ordinary-q-proof-code-alignment.txt, SHA256
+d347c335ddf7415b463d695f9684639f3c6cb8ebf32e462f61287fed97aef788.
+Only the storage convention is reused; its original formula grammar is not.
+
+All these are total PR predicates/functions without Python caps. Implement
+prefix parsing by a stack with at most the number of input tokens pushes and
+pops, and reject when token fuel is exhausted before a complete tree. All
+remaining loops are bounded by decoded list lengths or input bit length. A
+characteristic function checks every parsed row. Malformed data return 0.
+The Python resource exception is distinct from invalidity; it is never used to
+turn the uncapped predicate into a finite restriction.
+
+2. A paid intermediate recoding and exact translated formulas
+
+Use nil=0, cons(a,s)=1+CantorPair(a,s) for internal sequences and tuples, as in
+A and the UI note. Define DecRel on the intermediate prefix formula tokens by
+  F -> [0]; R(i,j) -> [1,i,j]; Eq(v_i,v_j) -> [2,i,j];
+  I(A,B) -> [3,DecRel(A),DecRel(B)]; Q(i,A) -> [4,i,DecRel(A)].
+The bracketed lists here are cons codes, not the prefix field list. Inverse
+EncRel returns the prefix tokens above; invalid input returns 0/failure with
+a separate success flag. The root tag is never confused with that flag.
+
+A postorder scan computes this map with one frame per parsed node. By induction
+on that finite tree, EncRel(DecRel(tok(A)))=tok(A); the source constructor, all
+operand/binder labels, Labs and FV are preserved exactly. The same induction
+proves that Match(A,x,y,B) implies MatchUI(DecRel(A),x,y,DecRel(B)). In the Q
+case, both sides stop at x. If x is absent, the child induction returns the
+identical body. If x is present and binder=y both reject; otherwise both
+recurse with the unchanged binder. There is no rename in this comparison.
+This supplies the coding correspondence for THIS intermediate frontend. It
+makes no assertion about original functional terms or the original Q theory.
+
+Define T_q(A)=enc(F_q(DecRel(A))) using the exact UI note. In particular
+ T_q(F)=1, T_q(I(A,B))=I(T_q(A),T_q(B)),
+ T_q(Q(x,A))=Q(x,T_q(A)), T_q(R(i,j))=R(i,j),
+ T_q(Eq(v_i,v_j))=Nb_q(i,j).
+Nb is exactly the two-sided neighborhood formula of the retained source, with
+And and Iff expanded to their fixed I/F abbreviations. It is not native E or
+the arithmetic EqD relation. No free-variable permutation occurs in T_q.
+
+Require q>0 and q absent from Labs of every source row and leaf formula, and
+from every source UI/GEN annotation label. These are finite PR tests called
+ProbeFresh(p,L,q). Taking 1+the finite maximum, with maximum of the empty set 0,
+is a PR sufficient choice. Check both the UI antecedent and its displayed
+output, which are subformulas of the same source row. Internal native helper
+labels need not be smaller than q. They do not change the probe in T_q.
+
+Tree induction gives positive RawR(T_q(A)) and FV(T_q(A))=FV(A) under these
+conditions. The Eq step uses q distinct from both operands and bound in the
+two neighborhood halves. All other cases commute literally with FV. Therefore
+row6's condition implies the exact VacP condition, and row4's Match plus this
+probe exclusion implies the UI note's Good predicate after DecRel.
+
+3. Leaf input is a finite list of actual closed packets
+
+The argument leaves is an internal cons-coded finite list of pairs
+ (tok(L_j),p_j). Require each L_j to parse as an intermediate formula and
+  P218(p_j,T_q(L_j)).
+Call this PR condition LeafValid218(q,leaves). The first projection gives L.
+It is allowed in this intermediate theorem because its inputs are actual
+native proof packets, not unproved source axioms. In the resulting proof a
+LEAF row copies those packets' primitive rows and uses the selected root.
+The source leaf index alone is never interpreted as a native axiom or proof.
+
+The retained source-equality-neighborhood-axiom-recipes.txt, SHA256
+cffb1b6ef3a2b747d228c792fcf1a99369274e11b798c6e1eff892bdbf7f32d9,
+explains specific reusable leaf suppliers for universally closed Nb reflexivity,
+symmetry, transitivity and R congruence. Their closed pointwise implications
+are generalized, rather than generalizing assumed Nb hypotheses. R congruence
+uses two actual UI calls and allows repeated operands distinct from q. These
+recipes can instantiate this interface once their actual packet functions are
+supplied. The compiler theorem does not assume all equality or arithmetic
+formulas are leaves automatically. In particular the original EQ3..5 involving
+function graphs require their arithmetic interpretation proofs; they are not
+replaced by these relational Nb axioms.
+
+4. Exact per-row native packet suppliers
+
+Write a=T_q(A), b=T_q(B), c=T_q(C). Use Fix from the actual L99 extension in the
+UI note. Its listed public interfaces are guard-free; all internal numeric
+order/disequality guards are still checked and paid by the append theorem.
+The table is a definition of the packet supplier, not a semantic inference.
+
+For row0 return Fix(k,[a,b]), with endpoint I(a,I(b,a)).
+For row1 return Fix(nativeS,[a,b,c]), with endpoint
+ I(I(a,I(b,c)),I(I(a,b),I(a,c))).
+For row2 return Fix(peirce,[a,b]), with endpoint I(I(I(a,b),a),a).
+
+For row3 the following finite construction explicitly pays explosion. Put
+ T=Q(0,N(Q(0,a))) and X=Ex(0,Q(0,a))=I(T,1). The actual native H1(0,a) is
+ X->a. Fix(k,[1,T]) proves 1->(T->1), exactly 1->X. Comp with the single H1
+row gives 1->a. This uses the unconditional numeric H1 rule, not a positivity
+assumption on its binder. Numeric 0 is legal for native rule parameters even
+though the present source frontend uses positive labels. No constructor alias,
+unchecked universal elimination or new EF axiom is used.
+
+For row4 with displayed Q(x,A)->B and annotation [2,0,y], return
+ UISchema(DecRel(A),x,y,DecRel(B),q). Sections 1/2 prove Good exactly. Its
+endpoint is I(Q(x,T_q(A)),T_q(B)), including the literal requested output B.
+The helper may use native alpha implications internally but does not replace
+B by an alpha-equivalent source field without a proof.
+
+For row5 return Fix(distribution,[a,b,x]), with endpoint
+ I(Q(x,I(a,b)),I(Q(x,a),Q(x,b))). Native H6 has the other premise order;
+this derived distribution interface pays the exchange. Calling raw H6 here
+would not give the displayed source row.
+
+For row6 return VacP(a,x); section 2 proves x notin FreeR(a).
+For row11 return the actual supplied p_j after checking its exact endpoint.
+Rows7/8 or any other ID return failure. No source theory row is silently lost.
+
+For row9 and row10 use the existing common native history instead of making
+an arbitrary packet supplier. If the source row9 has ann=[j,k], append a
+native MP with major=root[j], minor=root[k] and conclusion T_q(A_i).
+The source check and the induction invariant give the exact numerical equation
+ conclusion(root[j])=I(conclusion(root[k]),T_q(A_i)).
+For row10 with ann=[j,x], append native GEN at label x from root[j], concluding
+Q(x,T_q(A_j))=T_q(A_i). No extra freshness rule is imposed on native GEN.
+All earlier source roots represent closed derivations, so no open assumption
+is generalized. Object labels may remain free in their conclusions.
+
+5. Explicit total RelCompile and primitive-row append
+
+RelCompile(p,q,leaves) is the following mathematical PR function. It is not an
+assertion that a capped script has completed or that some proof can be found.
+
+Precheck decodes p and leaves; checks RPrf_L(p,A) for its last A, ProbeFresh and
+LeafValid218. It constructs the parsed source row table and all T_q(A_i).
+If any check fails return 0. All checks are PR, including P218 as given by the
+fixed packed proof predicate. Native inputs have no blanket positivity test.
+
+Initialize state (input,row table,translated table,q,leaves,i=0,D=[],roots=[],ok=1).
+For each i<n:
+ a. For IDs0..6 or11 obtain the exact packet of section 4. Unpack it at T_q(A_i)
+    by the bounded witness selection of the UI note, with search box (packet+1)^13.
+    If it fails set ok=0 and enter a fixed failure state. Otherwise append all
+    its primitive rows to D using Join's exact index shift. Add length(old D)
+    only to used MP/GEN predecessor fields. AX's unused zeros stay zero, and
+    no numeric label, conclusion or gate parameter is renamed. Record the
+    shifted actual root in roots[i]. It need not be the packet's last row.
+ b. For ID9 append the single actual MP row of section 4 and record its index.
+ c. For ID10 append the single actual GEN row of section 4 and record its index.
+ d. Any malformed current state, rule or endpoint check sets ok=0. A failure
+    state remains failure under every subsequent step.
+
+Run this Step exactly n times. Finish returns 0 unless ok=1, i=n, roots has
+length n, and every actual primitive row in D passes CheckRows218. Otherwise
+return Pack(D,roots[n-1]). The precheck required n>=1. A valid first source row
+cannot be MP/GEN; a source supplier packet has at least one native row. Thus
+D is nonempty under the theorem's hypotheses. Pack retains exactly the native
+12-field rows and header [length(D),width,selected_root,length(D)], using the
+UI note's explicit width function. It does not flatten formulas by an alias
+or substitute a different root when a check fails.
+
+Unpack's bounded search is for decoding a supplied packet under the existing
+P218 predicate. It is not proof search for an arbitrary desired formula. Fix
+is the finite-library expander, UISchema and VacP are the stated total helper
+functions. No call returns to RelCompile. An inefficient but explicit PR
+implementation is enough here; no sharp elementary resource bound is claimed.
+
+6. Row induction, exact endpoint and PRA resource bound
+
+The invariant after i source rows is:
+ (i) all D rows satisfy the actual native218 AX/MP/GEN equations and guards;
+ (ii) roots has length i, each root is within D, and for every j<i its literal
+      conclusion is T_q(A_j);
+ (iii) every D row is from a closed primitive native derivation; no HYP,
+       source LEAF, metadata theorem name or unexpanded CALL occurs;
+ (iv) all source formula/annotation fields remain exactly the prechecked input.
+Encode this invariant by a PR characteristic function of finite tables. The
+bounded 'every j<i' is a finite scan, not an extra induction schema.
+
+Base i=0 is immediate. For a supplier row, section 4 gives the exact P218
+packet. The fixed-library theorem or the helper theorem proves its validity,
+or LeafValid supplies a checked closed packet. Unpack therefore finds its
+bounded witness. Join's index-shift proof preserves all native equations and
+predecessor inequalities. It extends roots at exactly the selected conclusion.
+For MP, earlier source indices are <i, so their stored roots exist; their
+actual native row positions are <length(D). The displayed source implication
+and homomorphic T_q give precisely the MP equation. For GEN the same index
+argument and literal quantifier equation apply. The no-HYP property excludes
+a hidden generalization-over-assumptions step. Thus no internal failure branch
+is taken on an admitted input. Finish's CheckRows succeeds and the packing
+lemma gives the exact selected endpoint. This proves the intermediate theorem:
+
+ PRA proves
+ RPrf_L(p,A) AND ProbeFresh(p,L,q) AND LeafValid218(q,leaves)
+   -> P218(RelCompile(p,q,leaves), T_q(A)),
+ where L is the parsed first projection of leaves.
+
+For a refutation A=F the endpoint is literally 1. The conclusion is a derivation
+from the native calculus alone. The supplied packets are consumed, not left as
+premises in the produced native history. They remain input conditions of this
+intermediate compiler theorem; section 9 states how the final Q theorem must
+remove them by actual fixed suppliers.
+
+For completeness, an explicit noncircular PR majorant is available without
+asserting that a numeric run was executed. Encode all immutable inputs and
+mutable state as cons tuples, so every component is bounded by the state code.
+Step is total PR from the definitions above, including failure on malformed
+state. Init is total PR, storing n or returning the failure state; Finish is
+total PR. Let t=Init(p,q,leaves), n=the decoded number of source rows, or 0 on
+precheck failure. Define
+ B(0,t)=t,
+ B(k+1,t)=B(k,t)+1+max_{s<=B(k,t)} Step(s),
+ O(p,q,leaves)=1+max_{s<=B(n,t)} Finish(s).
+Bounded maximum is a finite primitive recursion. The definition of Step uses
+only already-defined helpers, never B or RelCompile. Induction gives each
+iterated state <=B(k,t); hence RelCompile<=O. If using a separate explicit
+precheck failure flag, its final output 0 has the same bound. Both B and O are
+PR with no minimization or successful-execution condition.
+
+All syntax, packet and row inductions above use PR characteristic functions
+and finite state invariants. They are quantifier-free induction instances in
+PRA's definitional extension by the indicated PR functions. The source UI and
+positive helper theorems already supply the nested structural recursion and
+its totality. This proof adds finite proof-length induction and exact packet
+assembly. No semantic completeness or reflection is used to produce a row.
+The formula/label recoding induction is another finite PR table invariant.
+
+7. A checked connection to actual original logical rows
+
+There is a limited, explicit source bridge, rather than an identification of
+the new frontend with the original verifier. Restrict an accepted original
+proof to IDs0..6,9,10, require every equality term and UI term to be a variable,
+and use no original theory row7/8. Define Lift by i|->i+1 on every variable
+operand, Q binder, UI variable annotation and GEN annotation. Leave indices
+and rule IDs unchanged and recompute all prefix record lengths.
+
+This is a total PR partial-domain operation, returning failure outside those
+conditions. Injection of the label map preserves equality of labels, membership
+in FV and binding. Structural induction proves the exact matching-substitution
+condition, including same-binder, shadowing and capture branches. K/S/Peirce/EF
+and QK have the same syntactic matcher; V preserves its FV test; MP and GEN
+preserve literal equality and earlier indices. Proof-length induction therefore
+gives RPrf_empty(Lift(p),Lift(A)) for this actual original fragment. It uses no
+R or LEAF extension. This explicit fragment lemma does not cover original
+functional terms, six fixed EQ formulas or seven arithmetic axioms.
+
+A second, useful slice applies to actual original MP even when its formulas
+contain functional terms. The original row9 equation is A_j=I(A_k,B). Let tau
+be a deterministic graph interpretation with one proof-global reserved label
+set and literal tau(I(A,B))=I(tau(A),tau(B)). Let G be the same domain guard for
+the prefix. If the graph compiler has already produced closed intermediate
+derivations of
+ M=G->(tau(A_k)->tau(B)) and N=G->tau(A_k),
+append three actual intermediate rows:
+ S: M -> N -> (G->tau(B)); MP with the M endpoint;
+ MP with the N endpoint.
+The result is literally G->tau(B). The S instance uses parameters G,tau(A_k),
+tau(B); both references are to existing closed prefixes. This is an exact
+source-rule translation, not an invented inference or an assumed validity
+of its conclusion. The frontend test checks this S/MP/MP pattern. Its two test
+LEAF rows stand only for pre-existing closed prefix endpoints in this slice;
+the general construction appends to that prefix and introduces no new leaves.
+It leaves the graph/value definitions and fixed axiom suppliers to section 9.
+
+8. Bounded evidence and what it does not establish
+
+frontend-check-v1.json records 11 positive checks and 13 rejected corruptions,
+including actual original variable-fragment prefixes, every logical rule,
+capture, zero labels, forged leaf, forward references and repurposed theory IDs.
+It generates zero native packets. This is a small diagnostic check of the
+source definitions. It does not replace the conventional row induction or the
+proofs of the native helper functions and finite library. The accompanying
+source check also compares the native public interfaces and the finite EF
+construction symbolically, without numerical expansion or a full native replay.
+All original sources and existing accepted files remain unchanged.
+
+9. Exact outstanding ordinary-Q integration contract
+
+To obtain a translator FROM the unchanged original Q verifier, it remains to
+supply and prove a total PR GraphCompile on its original G-coded proofs. Its
+output must be an accepted derivation of THIS explicit intermediate format,
+with the exact final displayed F for an original refutation. It must construct
+a finite leaf list together with actual total PR native218 packet suppliers,
+and choose q fresh across the final intermediate rows/annotations/leaf formulas.
+The final theorem may not retain an arbitrary LeafValid premise.
+
+The retained ordinary-q-hilbert-native-rule-inventory.txt, arithmetic-formulas,
+supported-relations, graph-fact-supplier-inventory, functional-term-value-
+substitution proof and its freshness addendum contain the conventional recipes.
+They do not change the endpoint to a theory of bare relational variables.
+Their remaining code-level composition must explicitly provide:
+
+(a) Parse the actual 0-based functional syntax. Represent an arithmetic source
+    variable i by the fixed positive coordinate pair (2i+3,2i+4), with parameter
+    a=1 as in the source inventory. Treat the source term Zero as its saved value
+    formula, not label0 or native F. Expand every fixed graph/domain macro with
+    exact operand order and membership orientation.
+(b) Use deterministic PR value-formula expansion and a proof-global reserved
+    coordinate set. Reserve local binders above it and obey the addendum's
+    freshness for every requested substitution input/output, including source
+    coordinates absent from a particular term. Translation of Imp must be
+    literal. Label reuse across different source rows must not change endpoints.
+(c) Realize the retained VT/VE/VU/VO and TS/FS proof recursions as actual finite
+    intermediate rows, with variable-only UI endpoints as specified here.
+    Functional source UI is paid by that graph/value proof, not fed directly
+    to this variable-only rule4. Guarded GEN must consume the exact two-coordinate
+    domain/eigenvariable derivation; unguarded GEN is not its replacement.
+(d) Replace each of the original six EQ and seven Q rows by the exact fixed
+    graph interpretation proof. Preserve Q's function orientation and original
+    quantifier order. Supply the 20 graph facts and underlying AS/CADJ+IRR and
+    neighborhood-equality facts by actual finite proof-producing functions.
+    The source interpretations provide recipes; packet absence alone is not a
+    mathematical counterargument. The obligation is their exact PR realization
+    and composition with the field grammar, not a new semantic axiom.
+(e) Consume domain nonemptiness, the saved final-domain closure and interpretation
+    parameter discharge to derive the literal F, rather than stopping at G->F.
+    Supply every intermediate leaf by a concrete native packet function, check
+    its exact translated endpoint, and eliminate the generic leaf premise.
+
+Once (a)-(e) are established, define FullTr(p) by GraphCompile, its actual leaf
+suppliers, the finite fresh-probe selection, and RelCompile. OrdinaryQRef(p)
+would then imply P218(FullTr(p),1) by the two proved code-level inductions. This
+last implication is a precise remaining composition contract here, not a theorem
+already proved by introducing an intermediate datatype. No additional kernel
+build is needed for a conventional mathematical proof; the substantive question
+is whether each displayed source transformation and supplier has been paid.

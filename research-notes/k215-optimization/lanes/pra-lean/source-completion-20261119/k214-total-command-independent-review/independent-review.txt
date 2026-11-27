@@ -1,0 +1,246 @@
+Independent K214 total-command source review, 2026-11-19
+
+Verdict: SOURCE_REVIEW_PASS_PENDING_LEAN.
+No substantive source, carrier, selector, register, premise, or consumer defect
+was found in the two fixed new modules. No producer correction is requested.
+This is a conventional source review, not compilation, a kernel axiom result,
+proof-graph node closure, frozen endpoint acceptance, or source-to-machine proof.
+
+Reviewer: /root/pra243_source_completion.
+Producer: /root/k214_source_completion.
+Ownership: only lanes/pra-lean/source-completion-20261119/
+k214-total-command-independent-review/ was written.
+No producer file, old package, frozen file, or dependency artifact was edited.
+
+Exact reviewed packet
+Base: lanes/k214-lean/source-completion-20261119/total-command/
+handoff.json:
+c0a951d2cebccba1ff64b291f5dcffafe26995cc88745dab7888985abe8a2561
+Champion/K214/Source/TotalCommand.lean:
+0d133fb34e76358899baab200646b0d492431aa9d58b923b6d021e2b04b560ab
+Champion/K214/Source/CommandScheduler.lean:
+b3999928c1fc199f550ab6ff2c3f68547746e6b257b24b962528c1a5fee1baaf
+source-proof.txt:
+6bd835ec4f336b0b30b764782c2dadcb68cc7c3475a471179e8f5a540d2880a6
+future-compilation-map.json:
+b6318eb9a047a5878ce60fd41f9f29e8df792b9f4235cf68e56daae9ffbb078f
+All packet files, all 44 Champion import modules, the 16 external import-frontier
+files, directly read source semantics, manifest, all eight anchors, and all three
+Meaning modules are hash-recorded in independent-check.json.
+
+Prerequisite evidence and limits
+The root prerequisite is its communicated prior source acceptance after reading
+the nine MP modules and full proof. The producer reports that this was a direct
+coordination message; no separate root acceptance artifact was supplied. I do
+not invent one or turn that source acceptance into compiled evidence.
+I independently read the existing MP review at
+lanes/efa-lean/source-completion-20261119/k214-mp-independent-review/independent-review.txt,
+SHA256 ce4b79db2ba80817599f3043180177d4d163ce417d5cfcf0dfa5b43f982547bd.
+Its nine-module handoff remains
+428b84ded727c2ce987e548317e7cdc0a83f4c64219df948cb9d8073d2ca42e1.
+That review checked all 4363 source leaves, all 107 MP rows, the 25 fetch/selector
+rows, and full register identities. Those checks are inherited source evidence
+at the unchanged pins; I did not execute its checker or replay its comparisons.
+I read the new modules in full, their proof note, actual M6 parser/encoder,
+source step semantics, four-field Store, complete MPFetch, and the consumed
+AX/Shift/fetch definitions and command proofs. I do not claim to have repeated
+the prior audit of every low-level AX, Shift, or MP induction in this task.
+
+Physical program and boundary
+The proof is over K214.Source.Program.sites, SHA256
+260290b7d67b98b8cf738c3a935c78af1c973d841e74ef56510f619ce63f4643.
+Its sites are the flattening of the unchanged source trie, with 4363 leaves.
+The accepted source JSON remains
+lanes/formula-encoding/pa196-backend/pa-round2-0-0-h5swap.json,
+SHA256 cb95a219e1f4fd9fbd620fd1667312ef31975c24457adf23a01c45fa86aee8bb.
+The new packet introduces no instruction, relocation, or source replacement.
+Fetch/dispatch are at 25..49; AX starts at 50 and returns through 4243;
+MP starts at 4244 and returns through 4350; Shift starts at 4351 and uses the
+root guard and decoder. Dispatch.target is 4351 for selector zero, 4244 for
+selector one, and 50 for selector >=2, preserving the residual selector c.
+
+M6.Source.Registers is Fin 9 -> Nat. Configuration has separate at, halted,
+exited, and malformed controls. Steps is the actual iteration of step: resolve
+an instruction at an ordinal, execute it, and use absorbing terminal controls.
+Nothing equates a missing source target or normal exit with a halt.
+commandRegisters n l a s is exactly [n,s.t,s.w,a,s.d,s.h,0,0,l].
+The getD default is unreachable for Fin 9. commandConfig pc n l a s uses .at pc.
+The public entry is exactly commandConfig 25 n l 0 s. Thus selector A and
+scratch X,Y are zero at entry, as explicit boundary data. This is not a theorem
+for arbitrary nine-register configurations. The existing four Store fields and
+n,l are arbitrary naturals; no positivity, parity, canonical stack, formula
+validity, proof validity, reachability, or consistency assumption is imposed.
+
+Definitions and arithmetic outcomes
+CommandResult is a two-constructor record of either normal or halted together
+with the complete four-field output Store. executeCommand is exhaustive on the
+existing Enumeration.Command carrier and uses the actual K214 operation:
+- Shift: if t+h=1, halted (h,w,d,0); otherwise normal
+  (h,(decode w).2,d,(decode w).1).
+- MP x: normal mpOutput x s. With v=d+x and J=4*pair(t,v), output is
+  (v,pair(0,w),v,0) on J=h, and (0,w,v,0) otherwise.
+- AX c x y: normal nativeAxOutput c x y s, literally
+  (gateValue(h+y,d+x,c),
+   foldr pair w (nativeHeads(d+x,h+y,c,d,h) ++ [t]),0,0).
+AX retains the actual K214 emitter, raw numeric collisions and unrestricted
+parameters; it does not substitute the different PA196 AX interpreter.
+commandResultConfig sends normal to .at 25 with the supplied n,l and A=X=Y=0,
+and halted to .halted with precisely the same complete register encoding.
+parsedCommandTarget uses the actual seed, next counter, parsed command and tail.
+commandStep only projects this result to Option Store; none means exactly the
+Shift halt, not an undefined or rejected MP/AX operation.
+These definitions introduce no alternative frozen endpoint or proof predicate.
+
+Parser partition and inverse proof
+The literal fetch definitions are seed(n,l)=if l=0 then n else l-1 and
+nextN(n,l)=if l=0 then n+1 else n. The parser first decodes u as (selector,tail):
+0 selects Shift with next=tail;
+1 decodes tail=(x,next), selecting MP x;
+c+2 decodes tail=(y,rest), rest=(x,next), selecting AX c x y.
+encodeCommand exactly reverses this: pair(0,tail), pair(1,pair(x,tail)),
+or pair(c+2,pair(y,pair(x,tail))). In particular AX's y is decoded before x.
+encode_parsed_command splits an arbitrary natural selector into 0,1,c+2,
+uses pair_decode for the outer decomposition, and twice for the AX inner
+pairs. All raw naturals are covered, including zero and degenerate raw pairs.
+No restriction to pre-encoded valid words or injective term codes is assumed.
+The encoded branch theorem's hseed is consequently discharged for every actual
+seed by the symmetric inverse equation in total_command_steps.
+
+Theorem binder audit
+Each row below classifies every explicit theorem binder separately. D means
+ordinary data on the stated existing carrier. C means the exact computational
+case identity used in the proof, not a correctness supplier. The carrier and
+purpose apply independently to each named row.
+
+Declaration                         Binder   Class  Carrier/purpose
+commandResultConfig_shift           n        D      Nat counter
+commandResultConfig_shift           l        D      Nat pointer
+commandResultConfig_shift           s        D      raw four-Nat Store
+encode_parsed_command               u        D      arbitrary raw Nat
+encoded_command_steps               c        D      Enumeration.Command
+encoded_command_steps               n        D      Nat counter
+encoded_command_steps               l        D      Nat current pointer
+encoded_command_steps               tail     D      Nat decoded residual
+encoded_command_steps               s        D      raw four-Nat Store
+encoded_command_steps               hseed    C      actual seed = encode c tail
+ total_command_steps                n        D      Nat counter
+ total_command_steps                l        D      Nat pointer
+ total_command_steps                s        D      raw four-Nat Store
+fresh_total_command_steps           raw      D      Nat fresh candidate
+fresh_total_command_steps           s        D      raw four-Nat Store
+positive_total_command_steps        n        D      Nat carried counter
+positive_total_command_steps        raw      D      Nat consumed pointer-1
+positive_total_command_steps        s        D      raw four-Nat Store
+positive_command_pointer_decreases  raw      D      arbitrary raw Nat
+commandStep_some_iff                c        D      Enumeration.Command
+commandStep_some_iff                s        D      input Store
+commandStep_some_iff                out      D      candidate output Store
+commandStep_none_iff                c        D      Enumeration.Command
+commandStep_none_iff                s        D      input Store
+normal_command_steps                n        D      Nat counter
+normal_command_steps                l        D      Nat pointer
+normal_command_steps                s        D      input Store
+normal_command_steps                out      D      candidate output Store
+normal_command_steps                hstep    C      computed commandStep = some out
+halted_command_steps                n        D      Nat counter
+halted_command_steps                l        D      Nat pointer
+halted_command_steps                s        D      input Store
+halted_command_steps                hstep    C      computed commandStep = none
+ total_command_cases                n        D      Nat counter
+ total_command_cases                l        D      Nat pointer
+ total_command_cases                s        D      raw four-Nat Store
+
+Total: 36 explicit theorem binders, 33 data and 3 case premises. There are no
+section-level hidden variables or typeclasses adding mathematical assumptions.
+Definition inputs are likewise raw commands, counters/pointers, result tags and
+Stores, not evidence. Existential duration m and output out are produced by the
+proofs. No assumed Steps witness or desired simulation/halting result appears
+as an input. No frozen endpoint has been strengthened with a new premise.
+
+Proof and actual consumption
+commandResultConfig_shift splits internally on t+h=1 and identifies the
+new result encoding with the existing exact shiftTarget, including registers.
+encoded_command_steps cases on c and consumes shift_command_steps,
+mp_command_steps or ax_command_steps with exactly n,l,decoded data,s,hseed.
+The branch contracts all start at port25 and carry the same raw s. Their
+positive duration is retained. MP and AX targets reduce definitionally;
+the Shift target is converted through commandResultConfig_shift.
+No imported branch is left as an unconsumed convenience theorem.
+
+total_command_steps derives hseed from encode_parsed_command and consumes the
+encoded result for the actual parsed command and tail. Its public type has
+only n,l,s. fresh_total_command_steps consumes it at l=0, retaining the incoming
+store and using raw itself as seed; the output counter is raw+1. The positive
+wrapper consumes it at l=raw+1, uses seed=raw, and preserves n. Neither fresh
+fetch nor the result encoding resets the carried Store.
+positive_command_pointer_decreases applies Nat.lt_succ_of_le to the existing
+parse_next_le. It proves parsed.next < raw+1; it does not assert parsed.next<raw
+or decrease of a zero fresh pointer.
+
+commandStep_some_iff is an exhaustive case split on executeCommand. The normal
+case is injectivity of some/normal; the halted case is constructor disjointness.
+commandStep_none_iff cases on the actual command and, for Shift, its guard.
+It establishes exactly c=Shift and t+h=1; MP and AX cannot return none.
+normal_command_steps and halted_command_steps both obtain an actual witness
+from total_command_steps n l s before rewriting its target. The former uses
+the some equivalence to identify out. The latter uses the none equivalence
+to obtain the Shift command equality and the arithmetic guard, then produces
+.halted with registers [nextN,s.h,s.w,0,s.d,0,0,0,parsed.next].
+In particular w and d remain on a halt. Both t,h=(0,1) and (1,0) are included;
+sum0 and sums>=2 take the normal branch. Zero raw stacks are allowed.
+The normal output has registers [nextN,out.t,out.w,0,out.d,out.h,0,0,parsed.next]
+at port25. No stale top, stack, accumulator or guard field is reintroduced.
+
+total_command_cases splits on the actual commandStep value, keeps its equation,
+and supplies it to the corresponding consumer. Thus its public disjunction is
+unconditional. The hstep premises classify a computed result and are discharged
+there; they do not assume the execution theorem the package is meant to prove.
+Both branches retain strictly positive duration and the complete physical
+endpoint. This is one-command scheduler input, not finite-word execution.
+
+Independent bounded checks
+The separate checker only reads sources, hashes files, scans imports/declarations,
+and checks actual call sites. It does not import or execute the producer script,
+call Lean, interpret a machine, enumerate traces, or access a remote service.
+It checked the complete 44-module Champion import closure against the fixed
+future map, with no frozen draft/provider import, sorry, admit, custom axiom,
+unsafe or implemented_by occurrence after comment removal. The two new modules
+also contain no native_decide or set_option. The 16 non-Champion import frontier
+files are pinned but not recursively audited or claimed kernel-clean here.
+The checker completed in 0.312594400020316 seconds. File-read/write commands
+and that single checker invocation stayed below the 25-second process budget;
+no heavy computation or generated proof terms were used. Artifacts are far
+below 3 MiB. The pinned old source code may contain existing tactics and options;
+none was executed or modified. Static text absence is not an axiom-closure proof.
+
+Precise remaining checks and mathematical obligations
+1. In a separately authorized isolated Lean environment, stage the exact 44
+   mapped Champion modules, including MPGuard's canonical module path and the
+   nine new MP modules. Preserve exact external dependencies and all frozen pins.
+   The map is a proposed staging map, not evidence files are installed/importable.
+2. Elaborate the dependency closure, TotalCommand, then CommandScheduler. Check
+   the actual elaborated types of all 12 theorems against this binder review.
+   In particular inspect definitional reduction of encodeCommand in branch
+   application, pair_decode simplification at selector c+2, simplification under
+   parsedCommandTarget, the Option case equation used with rfl, and fresh versus
+   successor-pointer reductions. No source concern was found, but these tactics
+   and imports have not been observed to compile at these bytes.
+3. Print/check the exact declarations' transitive axioms. No new axiom is visible
+   in the scanned sources; a kernel dependency audit has not run. Earlier branch
+   or similar-file compiler receipts cannot be transferred to these declarations.
+4. Prove finite residual-word composition through Enumeration.residual, preserving
+   the carried n, Store and final pointer and propagating the exact early halt.
+   The new strict pointer result supplies a measure, not this composition proof.
+5. Prove the fresh-candidate scheduler, residual exhaustion, candidate enumeration,
+   extraction/coverage and universal incoming-store refutation compiler. The
+   command's arbitrary-store scope does not by itself establish that compiler.
+6. Complete the distinct literal runtime/startup and source-to-frozen-machine
+   bridges and the exact full ZFC comparisons. Program.sites and the frozen
+   K214.Literal.machine are different semantic layers; no equivalence follows
+   merely from accepted source identity. Neither K214 frozen endpoint is proved.
+
+DRAFT_ANCHORS: 8 unchanged, DRAFT_SORRY/FROZEN_UNPROVED.
+FROZEN_MEANINGS: 3 unchanged.
+UNREGISTERED_SORRIES: 0 in the checked 44-module Champion source closure.
+DRAFT_IMPORT_VIOLATIONS: 0 in that checked closure.
+SEALED_THIS_TURN: 0. No kernel node or proof status was promoted.

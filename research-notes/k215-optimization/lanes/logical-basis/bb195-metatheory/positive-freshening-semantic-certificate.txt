@@ -1,0 +1,265 @@
+Semantic correctness of freshening on its exact positive syntax
+Recorded UTC: 2026-11-13T06:59:16.9956413Z
+Status: conventional source/arithmetization proof, pending independent
+review. No kernel theorem or arbitrary-native-formula frontend is claimed.
+
+The numerical main execution is now independently reviewed. Its review is
+lanes/equality-seed/full-q-n-calculus/freshening-main-trace-independent-review.txt,
+SHA256 2cb7df1f0bf54899ac7f7f8fc44009ee0612261b605a71448a147c0403f481c2.
+The source remains bounded-native-freshening.py, SHA256
+687c1da46f82bfad56e728e5ece77ba80863ee5eed8e469e6a6637fcdd6ce04c.
+
+1. Exact grammar, including exclusions
+
+Fix H>=1. The finite positive named syntax P_H has constructors
+ F;
+ I(p,q), where p,q are in P_H;
+ R(u,v), E(u,v), where 1<=u,v<H;
+ Q(u,p), where 1<=u<H and p is in P_H.
+
+Its encoding is exactly
+ enc(F)=1;
+ enc(I(p,q))=4*pair(enc(p),enc(q));
+ enc(R(u,v))=4*pair(u,v)+1;
+ enc(E(u,v))=4*pair(u,v)+3;
+ enc(Q(u,p))=4*pair(enc(p),u)+2.
+
+Every code is positive. Code1 is only F in this grammar; an R atom with
+positive labels has a larger code. Distinct constructors have distinct
+tags except that special F/R residue, which the positivity condition
+separates. Cantor injectivity and structural induction therefore prove
+that this encoding is injective on P_H.
+
+Code0 is excluded. So are R/E atoms with a zero argument and Q binders0.
+In particular this grammar does not treat the decorated atom R(0,0) as F,
+although their raw native codes both equal1. It does not parse native
+code0 as a recursively self-referential implication or as Top. These are
+frontend issues, not cases silently included in the theorem below.
+
+Let L_H(Gamma,p) be the already defined lexical freshening operation:
+Gamma is the outer-to-inner list of original enclosing Q binder labels.
+An atom label v goes to H+j for its GREATEST matching index j in Gamma,
+or stays v if there is no match. I is homomorphic. Q(u,p) goes to
+ Q(H+length(Gamma), L_H(Gamma followed by u,p)).
+This is the exact function in bounded-native-freshening.txt, independently
+reviewed before. The present proof connects the actual execution to it.
+
+2. A bounded input certificate, not an undefined parse predicate
+
+For the arithmetic statement let c>=1, Lc=log(c)+1, and use the established
+parameters b>=2,c,H+Lc, m=log(b)+1, B=2^(2*m^2), W=2^(65536*m^4).
+A positive parse certificate T consists of s records, 1<=s<=Lc, in
+postorder. Every record has eight B-fields
+ (tag,code,u,v,left,right,parent,0).
+Tags are F=0,R=1,E=2,I=3,Q=4. The last record s-1 is the root and has
+code c and parent s. Every other record i has a parent strictly between
+i and s. All codes lie in [1,c]. Used labels lie in [1,H) and are<=c.
+
+For F the code is1 and the unused fields are0. For R/E the code is the
+exact constructor on u,v and child fields are0. For I, left,right<i are
+distinct and code=C_0(code_left,code_right). For Q, left<i, the binder
+is u, and code=C_2(code_left,u); v and right are0. Unused fields are0.
+Each nonroot index occurs exactly once as a child slot of its declared
+parent, and every child slot has the displayed child's matching parent.
+Thus this is an occurrence tree, not a DAG which reuses one occurrence
+under distinct binder environments.
+
+All these clauses are bounded index/field equations. The eight-field
+record accesses use powers with exponents<=16*m^3+2*m^2, available from W.
+They define a literal Delta0 certificate predicate Parse_H(c,T). The
+length is one leading B-field; the fixed table bound is2^(32*m^3).
+No successful execution is mentioned in this predicate.
+
+Each ordinary p in P_H supplies such a certificate by postorder listing.
+Its number of occurrence nodes is<=Lc by the positive-code node bound
+already proved from the constructor length inequalities. Conversely the
+strict child indices and unique parent clauses describe exactly a finite
+positive occurrence tree rooted at c. Internally, bounded induction on
+the index verifies these clauses; no unbounded tree-recursion principle
+is needed to consume the certificate.
+
+The arithmetic theorem is explicitly conditional on Parse_H(c,T).
+It does not yet claim that the raw parser's acceptance predicate is
+arithmetically equivalent to existence of this certificate.
+
+3. Bounded ancestor/depth/output tables are constructed
+
+The following auxiliary tables are obtained from T, rather than assumed.
+Every table entry has a B-field bound. If p_i is the parent of i, define
+Ancestor(i,j), for i,j<s, by
+ - false when i is the root;
+ - j=p_i OR Ancestor(p_i,j) otherwise.
+Process i in decreasing order. Its parent has larger index, so the needed
+row is already available. Each entry is0 or1. A bounded induction over
+at most s*s cells constructs the whole table. Store rows in decreasing
+index order so each new cell is appended at the next known B-place.
+The standard fixed-bound append proof applies unchanged.
+
+The depth D_i is the number of Q-tagged ancestor records of i. A bounded
+prefix sum over j<s constructs it, with every sum<=s. The ancestor table
+and sums have at most s*s and s*(s+1) B-fields respectively. These are
+explicit bounded computations; they are not an unbounded transitive-
+closure or counting oracle. The parent recurrence proves that Ancestor
+is exactly the strict parent-chain relation and that a Q child has depth
+one greater than its parent, while an I child has the same depth.
+
+For an atom occurrence i and original label v, define rename_i(v) as
+ v, if no Q ancestor of i has original binder v;
+ H+D_j, where j is the LEAST index of such an ancestor, otherwise.
+Along a postorder parent chain, indices strictly increase toward the
+root, so its least matching ancestor is the nearest. A bounded least-
+element search over j<s supplies this value. It lies in [1,H+Lc], below
+q=2^m, and the original free label stays below H.
+
+Construct an output table O_i and degree table g_i in increasing index
+order, using the already built ancestor/depth data:
+ F: O_i=1, g_i=0;
+ R/E: O_i=C_tag(rename_i(u),rename_i(v)), g_i=2;
+ I: O_i=C_0(O_left,O_right), g_i=2*max(g_left,g_right);
+ Q: O_i=C_2(O_left,H+D_i), g_i=2*max(g_left,1).
+The tag in the R/E line means the native remainder1/3, not its table tag.
+
+The previously reviewed Value lemmas apply at each index: each child's
+original code is exactly the constructor argument in Parse; each renamed
+label is positive and<=b. Hence Value(code_i,O_i,g_i), in particular
+O_i<B and g_i<=m. This proves the bounds BEFORE appending each new row.
+A Delta0 prefix induction with all output-table witnesses bounded by
+2^(32*m^3) therefore constructs O,g. It does not appeal to the yet-to-be-
+proved semantic correctness of the main execution.
+
+For full boundedness, use B-fields throughout. T needs at most8*m+1
+fields; Ancestor at mostm^2; the depth sums at mostm*(m+1); O,g at most2*m.
+An optional frame-ID annotation for all4*m+1 main states needs at most
+m*(4*m+1) fields. Their total bit count, including fixed headers, is
+less than64*m^4 for m>=2. The corresponding bound is extracted from W.
+Each construction's induction predicate quantifies its partial tables
+below that fixed bound and checks only already processed entries. Thus
+there is no unbounded collection or variable-height power sequence here.
+
+4. The operational semantic invariant
+
+Use the already CONSTRUCTED actual main execution of4*m steps. Add a
+bounded stack of node indices from T, aligned with its actual frames.
+Initially it contains only root index s-1. On I/Q entry or phase1's right
+child push, push the corresponding child index from T. On return, pop it.
+This auxiliary stack has at mostm entries and does not change the machine.
+
+The invariant states:
+(a) Each frame's original code is code_i of its associated node. Adjacent
+    indices follow the exact parent-child slots currently being evaluated.
+    Thus the stack is the complete root-to-current-node path.
+(b) A frame for an I node has phase0,1 or2. A frame for a Q node has phase0
+    or3. An F/R/E node can only have phase0.
+(c) Every non-top ancestor Q frame is phase3. Its stored fresh label is
+    exactly H+D_i. Therefore the phase3 frames below the current top are
+    precisely its Q ancestors in outer-to-inner order.
+(d) A phase2 I frame's saved left value and degree are O_left,g_left.
+(e) At a top phase1 I frame the global return is O_left,g_left; at a top
+    phase2 frame it is O_right,g_right; at a top phase3 Q frame it is
+    O_body,g_body. A top phase0 frame may retain stale globals, as in
+    the numerical invariant; no incorrect result equation is imposed.
+(f) An empty successful state returns O_root,g_root. No error flag is set.
+
+All statements are bounded field/table equations. At each execution
+index an existential node-index stack below the fixed bound is maintained
+by Delta0 induction; no pre-existing annotation array is assumed. The
+arithmetic parent/ancestor table proves clause(c), rather than inferring
+it from a semantic model.
+
+5. Every source transition preserves the invariant and avoids error
+
+At phase0 F, the special code1 branch returns1,0, exactly the output row.
+At any other node the certificate gives positive constructor arguments,
+so the zero-argument error guard does not fire. At Q its original binder
+is<H; at R/E both original labels are<H. Thus all remaining error guards
+also fail. Codes are positive and H>=1, so the leading guards fail too.
+
+I-entry pushes its certified left child and changes the parent's phase
+from0 to1. Q-entry sees exactly D_i phase3 ancestors by(c); the reviewed
+scan returns that count, so it installs H+D_i and pushes the certified
+body. These agree with the table definitions and preserve the path.
+
+At R/E entry the reviewed nearest-binder scan searches exactly the Q
+ancestors in(c). Its last matching stack entry is the least matching
+parent-chain index in the output-table definition. Its stored fresh
+label is H+D_j. If no match exists, the source retains the original
+label. Hence its two replacements are exactly rename_i(u),rename_i(v),
+and the returned value and degree are O_i,g_i.
+
+Phase1 takes O_left,g_left from(e), stores them in the phase2 frame, and
+pushes the certified right child. Phase2 combines O_left and O_right by
+the exact output-table I equation. Phase3 combines its O_body with its
+stored H+D_i by the exact output-table Q equation. Each return exposes
+the parent whose child slot is the popped index, giving precisely the
+new instance of(e). Popping the root gives(f). The empty state remains
+fixed. These are all cases of the actual source step relation.
+
+The invariant is true at the initial one-frame state. Its bounded
+induction over the constructed execution therefore proves that the
+final state has error0 and returns O_root,g_root. No extra assumption of
+successful parsing or a previously existing semantic run is used.
+
+6. Output identity and capture avoidance
+
+The ancestor/depth definitions give the exact lexical environment of
+each occurrence. For node i its ancestors' original binder list Gamma_i
+is ordered outermost first. Its j-th binder's new label is H+j. Thus the
+output-table equations are precisely the recursion equations of
+L_H(Gamma_i, subtree_i). Bounded induction over the postorder table proves
+ O_i=enc(L_H(Gamma_i,subtree_i));
+in an external finite-syntax presentation this is ordinary structural
+induction, and in the arithmetic statement the output-table equations
+are the finite certificate for that identity. In particular the root
+has the empty environment, so the actual result is enc(L_H(empty,p)).
+
+For binding preservation, an originally bound occurrence has a unique
+nearest matching ancestor j. Its new label H+D_j equals that ancestor's
+new binder. Distinct enclosing Q ancestors have distinct depths, so no
+other enclosing binder has that label. An originally free label stays
+below H, whereas every new binder is at least H, so it stays free. This
+proves exact preservation of nearest-binder identity and free labels.
+Sibling reuse of a new name is harmless because siblings are not ancestors.
+This is a syntactic binding proof; it invokes neither logical equality
+substitution nor semantic completeness.
+
+The earlier independently reviewed identity between the lexical operation
+and the saved bottom-up fresh(f,h) operation now identifies the actual
+returned code with enc(fresh(p,H)) as well. That earlier source theorem
+is reused, not counted as a new proof here.
+
+7. Exact theorem scope and remaining frontend work
+
+For every positive certificate Parse_H(c,T), T=Q+I-Delta0+Omega1 proves
+that the constructed bounded execution has error0, that its final code
+is the root of the constructed lexical output certificate, and that the
+input/output certificates have identical binding incidence and free labels.
+This is a conventional arithmetic certificate proof. Its predicates and
+induction bodies still require formal implementation for a kernel theorem.
+
+It covers P_H, including positive-label primitive E as SYNTAX. It does
+not by itself produce a native proof of alpha equivalence for primitive E.
+The native compiler must use its separate E-to-neighborhood translation
+or supply the required logical adapter. No arbitrary-E specialization
+is inferred from the syntactic result.
+
+The distinct decorated frontend is pinned at
+lanes/k-schema/viable-alternative/r-only-recursive-alpha-construction.txt,
+SHA256 4f5ad190bc2b83225bbbea03d505bd34e6d69613b50bffc74b545387b4a40e27.
+It has Top,Bot,Mem(i,j),Imp,All with arbitrary natural labels and retains
+decorators through recursion. It must not be fed directly to this parser.
+
+A proposed separate bridge for closed R-only decorated formulas is:
+ - use the native alpha construction to replace zero binders by fresh
+   positive binders; since there is no free0, all atom arguments then
+   become positive;
+ - replace decorated Top by Imp(Bot,Bot), whose positive code is16;
+ - retain Bot as F and translate the other positive constructors directly.
+Theory's lane owns the native proof-preserving bridge. It is not silently
+assumed by this theorem. Open formulas with free0 need an explicit free-
+parameter renaming or conditional equality/interpretation adapter.
+
+The alias enc(Bot)=enc(Mem(0,0))=1 cannot be resolved by examining that raw
+number alone. The frontend must retain its intended decorator until its
+separate proof-preserving conversion is complete. The same caution applies
+to code0 and any other decorator collisions. This note neither asserts
+raw-numeral parser completeness nor changes any native formula meaning.

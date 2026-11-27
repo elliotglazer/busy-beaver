@@ -1,0 +1,150 @@
+An explicit proper ultrafilter for the EFA Boolean parameter quotient
+
+Status: complete conventional construction, pending independent review.
+This is a source proof, not a Lean module or kernel theorem. The numerical
+quotient and its arithmetic/truth theorem remain separate obligations.
+
+1. Exact dependency and statement
+
+Use the Boolean algebra B constructed in
+lanes/efa-lean/boolean-parameter-quotient-source-proof.txt, SHA256
+f1c11ded8e94b9343872bcd2912dcb9c9d4e5c16ef166600d8ab218cdb893b18.
+This producer is currently under independent review. Its construction, not
+an unproved BooleanAlgebra assumption in a final endpoint, is the supplier
+of every algebraic law used below. The present local argument requires:
+ - B is the quotient of raw Nat parameters by proofs N(a)==N(b);
+ - enum(n)=[n] is surjective;
+ - the specified meet, complement, bottom and top obey its proved laws;
+ - bottom=top iff there is an actual finite target1 derivation.
+
+Under the local hypothesis that there is no target1 derivation, we construct
+one definite subset U of this exact B, containing top, excluding bottom,
+closed under meet and upward closure, and deciding b versus complement(b)
+for every b. The absence of refutation is used solely to establish
+bottom!=top. It remains local to the later contraposition, not an extra
+hypothesis of an approved endpoint.
+
+2. Deciding finite constraints
+
+Write 0B,1B for the Boolean bottom/top, not raw numeric codes. Let e(n)=[n].
+Define a single sequence in B by ordinary Nat recursion:
+ m(0)=1B;
+ m(n+1)= if meet(m(n),e(n)) != 0B
+          then meet(m(n),e(n))
+          else meet(m(n),compl(e(n))).
+The condition is decided in the classical metatheory. This definition uses
+no selected representative of a quotient class, no enumeration of all
+subsets, no arbitrary choice of a filter and no well-founded choice over
+models. It is literal recursion over the displayed total operations.
+Surjectivity of e follows by quotient induction; it is not a chosen inverse.
+
+For every n, m(n)!=0B and m(n+1)<=m(n).
+Base: m(0)=1B!=0B.
+Nonzero branch: nonzero is exactly the branch condition; meet is below its
+first argument.
+Zero branch: put a=m(n), b=e(n). If a meet b=0B, distributivity and complements
+give
+ a = a meet 1B
+   = a meet (b join compl(b))
+   = (a meet b) join (a meet compl(b))
+   = a meet compl(b).
+Thus this branch's next value is a itself, so it is nonzero, and is below a.
+This explicitly discharges the zero branch rather than assuming an
+extension of a proper filter exists.
+
+By induction on k-n, for n<=k, m(k)<=m(n). The zero-length case is
+reflexivity; the successor uses transitivity and the preceding inequality.
+
+3. The actual filter and all its properties
+
+Define U(b) iff there exists n:Nat with m(n)<=b. This is one subset of B.
+It uses the same sequence for every Boolean value.
+
+Top belongs, with witness0. Bottom does not: m(n)<=0B would imply
+m(n)=0B by the least-element law, contradicting section2.
+Upward closure follows by transitivity of <= using the same witness.
+
+If U(b) with witness i and U(c) with witness j, let k=max(i,j).
+Then m(k)<=m(i)<=b and m(k)<=m(j)<=c, hence m(k)<=meet(b,c).
+Therefore U(meet(b,c)). Conversely, meet below each coordinate and upward
+closure show U(meet(b,c)) implies U(b) and U(c). The natural maximum is
+computed from the supplied finite witnesses; no family of choices is used.
+
+For any b choose an existential witness n of e(n)=b by quotient induction.
+At step n, the nonzero branch puts m(n+1)<=b, and the zero branch puts
+m(n+1)<=compl(b). Thus U(b) or U(compl(b)).
+They cannot both hold: meet closure would give U(b meet compl(b))=U(0B).
+We obtain U(compl(b)) iff not U(b).
+
+For a join, if U(b) or U(c), upward closure gives U(b join c).
+Conversely, if neither belongs, both complements belong, so their meet
+belongs. De Morgan, obtained from the already proved Boolean laws, says
+this meet is complement(b join c). Properness then excludes U(b join c).
+Thus U(b join c) iff U(b) or U(c).
+
+These properties prove maximality among proper filters directly. If a
+proper filter V contains U and contains b not in U, then compl(b) is in U,
+hence in V; meet closure places bottom in V, a contradiction. Every member
+of V therefore lies in U. This supplies the standard ultrafilter contract
+without an external maximal-filter or ultrafilter-existence theorem.
+
+4. Explicit connection to raw Boolean proof parameters
+
+Use == only for an actual current Bare equality derivation. Put
+ Np=comp N p as in the supplier, and define Bool(p) to mean existence of
+an actual proof N(Np)==p. Define beta(p)=[Np] in B.
+The supplier's faithful embedding J satisfies
+ J(beta(p))=ofCode(N(Np)).
+For Bool(p), the actual witness identifies this with ofCode(p).
+Thus beta is the Boolean value of a stabilized raw expression p. It is
+not the unqualified parameter class [p], whose image is Np.
+
+For p=N(a), the proved N-cubed identity gives beta(p)=[a]:
+the quotient relation between representatives N(N(a)) and a is precisely
+N(N(N(a)))==N(a). Hence this notation agrees exactly with the supplier's
+Boolean parameter interpretation, including raw aliases.
+
+If Bool(p), Bool(q), and a literal proof p==q are supplied, then
+J(beta(p))=J(beta(q)), and injectivity of J gives beta(p)=beta(q).
+More generally compRight N applied to p==q, followed by compRight N
+again, proves their quotient relation directly, so beta respects actual
+raw equality proofs even without the two stabilization hypotheses.
+
+The constants satisfy beta(0)=0B and beta(one)=1B, by the actual
+N(0)==one and N(one)==0 proofs and quotient congruence.
+Complement is exact by definition:
+ beta(Np)=[N(Np)]=compl([Np])=compl(beta(p)).
+For stabilized p and q, their meet term is and(p,q)=sub(p,Nq).
+The finite Boolean identity procedure in the supplier, with Boolean
+variables N(Np) and N(Nq), supplies stability of this term and the
+literal equality needed to show
+ beta(and(p,q))=meet(beta(p),beta(q)).
+Its child proofs first replace N(Np),N(Nq) by p,q using the given actual
+stabilization witnesses. This invokes the explicit proof-producing
+procedure, not an arbitrary arithmetic-normalization oracle.
+
+In particular a current Bare proof sub(p,q)==0 for stabilized p,q gives
+ beta(p)<=beta(q).
+Indeed and(p,Nq)=sub(p,N(Nq))==sub(p,q)==0, using Bool(q).
+The meet/complement equations identify its beta value with
+meet(beta(p),compl(beta(q)))=0B.
+Distributing beta(p) across beta(q) join compl(beta(q)) now yields
+beta(p)=meet(beta(p),beta(q)), which is exactly the defined order.
+Consequently U(beta(p)) implies U(beta(q)).
+This is the precise interpretation of proof-producing Boolean
+implications used by the forthcoming arithmetic/truth construction.
+
+5. Scope and next dependency
+
+The argument constructs an actual proper ultrafilter on the exact Boolean
+parameter quotient whenever the actual numerical proof calculus has no
+refutation. It does not rely on countable choice or an arbitrary selected
+ultrafilter. Classical decision of meet-equality is still used, so no
+empty-axiom Lean claim is made.
+
+The next numerical quotient must prove its exact delta equivalence and
+all operation congruences using this SAME U. Its bounded truth lemma and
+unary arithmetic axioms remain open. The local no-refutation hypothesis
+is discharged only after those producers give a model and the final
+consistency comparison uses contraposition. None of those conclusions
+is introduced into this ultrafilter proof as an assumption.

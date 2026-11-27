@@ -1,0 +1,264 @@
+Complete raw-code identity translation for the nineteen-rule EFA calculus
+
+Status: conventional source proof only. No new Lean module is supplied.
+The frozen Meaning and targets are unchanged. HornRules.lean at
+565855d46bd865784d9bafbf5cf9d3508e57b15f490e4e4fa42f03f92bb1a3e1
+has passed independent source review but its compilation is pending. Where
+its extraction theorem is used below, that is a source-level proof step,
+not a claim that an imported Lean theorem has already passed. The six
+IdentityAdapters exports at f383454b4b7ee7164966bfde997be85bae89a0b1b7d720e5d0d946f1b938f74b
+have root-reported AWS checks and empty axiom audits.
+
+1. Exact two calculi and the claims
+
+Keep the frozen numeric constructors, all on Nat:
+ p(a,b)=tri(a+b)+b; C(a,b)=4p(a,b); P(a,b)=4p(a,b)+3;
+ SUM(a,b)=4p(a,b)+2; E(a,b)=4p(a,b)+3; Imp(a,b)=4p(a,b).
+C/P/SUM are term constructors; E/Imp are formula constructors. The same
+number can have different roles. In particular P=E and C=Imp numerically,
+but their recursive translation clauses are different.
+
+Constants are Z=0, S=1, L=5, R=9, ADD=13, SUB=17, EXP=21, J=25.
+I=P(L,R)=459 is the old composite identity. Write
+ B_x=P(Z,x), T=P(C(S,L),R), D(f)=P(L,P(f,R)).
+
+Let H_J(a,b) be the finite equality-rule datatype Equation from the pending
+HornRules module: exactly the nineteen frozen schemes, with current literal
+identity J, and their indicated zero to three equality-proof children.
+Let H_I(a,b) be the same explicit nineteen constructors with ONLY the
+literal identity occurrences in the six affected schema rows changed from
+J to I. Their original row numbers
+are 0,1,2,3,4,6,7,8,9,10,11,12,13,14,15,16,17,18,19.
+Row5 is absent. The two use the same unrestricted Nat parameter carrier.
+No default equality rule, congruence oracle, or semantic rule is present.
+The fixed frozen list order is 10,0,1,2,3,4,6,7,8,9,11,12,13,14,15,16,17,18,19.
+
+Bare_J(f) is the checked HornErasure.Bare. Define Bare_I analogously with
+those literal old nineteen formulas and MP. Full_J is frozen Derivation;
+Full_I adds to Bare_I the identical zero0, dummy2 and bridge7324 rules.
+These old objects are conventional definitions for this comparison only,
+not edits to frozen Lean definitions or a claim that their files exist.
+
+We construct:
+ (A) H_J(a,b) -> H_I(h(a),h(b)), by recursion on the finite equality proof;
+ (B) Bare_J(f) -> Bare_I(F(f)), by recursion on the finite AX/MP proof;
+ (C) Full_J(f) -> Full_I(F(f)), including every zero/dummy/bridge/MP case;
+ (D) H_I(a,b) -> Bare_J(E(a,b)), by recursion using the checked row adapters;
+ (E) Nonempty(Bare_I(E(a,b))) <-> Nonempty(H_I(a,b)), by the explicit
+     Horn extraction argument also used in the pending current HornRules.
+Consequently Full_J(1) and Full_I(1) have finite proofs simultaneously.
+Statements (A)-(D) are constructive proof transformations at source level.
+Statement (E) asserts inhabitedness, exactly matching the current pending
+Lean interface; that interface is not mislabeled a computable extraction.
+
+2. Explicit total raw-term recursion h
+
+Use the exact Cantor decoder in M6.Source.Cantor:
+ decode(0)=(0,0);
+ decode(q+1)=advance(decode(q));
+ advance(0,b)=(b+1,0); advance(a+1,b)=(a,b+1).
+The pinned pair_decode and decode_pair prove it is a two-sided inverse.
+This is an entirely specified finite computation, not a choice function.
+
+For n in Nat define h(n) by strong recursion, in this order:
+ h(0)=0;
+ if n mod4=1: h(n)=459 if n=25, and h(n)=n otherwise;
+ otherwise let (a,b)=decode(n div4):
+   if n mod4=0, h(n)=C(h(a),h(b));
+   if n mod4=2, h(n)=SUM(h(a),h(b));
+   if n mod4=3, h(n)=P(h(a),h(b)).
+The last three branches are exhaustive after excluding 0 and residue1.
+They have no fallback output. In a Lean match on a Nat remainder, the
+extra impossible remainder branch must be discharged by n mod4<4;
+it must not silently return0 on an unproved case.
+
+For totality, tri(s)>=s follows by induction on s, so
+p(a,b)=tri(a+b)+b>=a and >=b. Pair_decode gives a,b<=n div4.
+For n>0, n div4<n. Thus every recursive argument above is strictly smaller.
+The special initial n=0 clause removes the sole self-reference C(0,0)=0.
+P(0,0)=3 and SUM(0,0)=2 are positive and have both children0, already smaller.
+The output h(n) need not be smaller than n. Only INPUT children decrease.
+
+Every possible atomic code is handled. The residue1 branch protects all
+named old atoms 1,5,9,13,17,21, and also every unused residue1 atom such as29.
+The only replaced atom is25. In particular neither a default-to-Z rule nor
+a finite whitelist of recognized atoms is used. Zero is protected before
+constructor decoding. There is no term atom2: as a TERM it is SUM(0,0).
+Likewise a code that names an exceptional FORMULA is still decoded according
+to its term role if it occurs as an equality operand or raw schema parameter.
+
+3. Exact constructor and constant laws
+
+For every a,b, without well-formedness restrictions:
+ h(C(a,b))=C(h(a),h(b));
+ h(P(a,b))=P(h(a),h(b));
+ h(SUM(a,b))=SUM(h(a),h(b)).
+For P and SUM the output tag is3 or2, is positive, and integer division by4
+recovers p(a,b). Decode_pair then recovers the exact operands. For C with
+p(a,b)>0 use the positive residue0 branch. For C=0, pair_zero_iff forces
+both a=b=0, and both sides of the claimed law are C(0,0)=0. No equality
+axiom or symbolic zero-normalization lemma is needed for these NUMERIC laws.
+
+Therefore h fixes Z,S,L,R,ADD,SUB,EXP and I, sends J to I, and satisfies
+ h(B_J)=B_I, h(T)=T, h(D(a))=D(h(a)).
+It also fixes raw0,1,2,59,7324. The last two fixed points follow from their
+particular term decompositions; they are not granted by a special whitelist.
+Induction gives h(n)=0 iff n=0. It also gives h(h(n))=h(n), using the
+constructor laws and h(I)=I. h is not injective: h(25)=h(459)=459.
+No part of the translation cancels h from an equality.
+
+4. All nineteen equality constructors, in original numbering
+
+In this table A=h(a), B=h(b), C0=h(c); the letter C0 is a parameter,
+not the composition constructor C. Every displayed child is supplied by
+the recursive call on the corresponding actual child proof. The resulting
+old constructor is used with exactly those children and these raw parameters.
+All equations are in H_I. A zero-child row is an axiom constructor.
+
+row0:  C(C(A,B),C0)=C(A,C(B,C0)). Use old row0(A,B,C0).
+row1:  C(A,I)=A. Use old row1(A).
+row2:  C(Z,A)=Z. Use old row2(A).
+row3:  C(L,P(A,B))=A. Use old row3(A,B).
+row4:  C(R,P(A,B))=B. Use old row4(A,B).
+row6:  C(SUM(A,B),B_I)=A. Use old row6(A,B).
+row7:  C(SUM(A,B),T)=C(ADD,P(SUM(A,B),B)). Use old row7(A,B).
+row8:  C(ADD,P(I,Z))=I. Use old row8.
+row9:  C(ADD,P(L,C(S,R)))=C(S,ADD). Use old row9.
+row10: C(SUB,P(I,Z))=I. Use old row10.
+row11: C(SUB,B_I)=Z. Use old row11.
+row12: C(SUB,P(C(S,L),C(S,R)))=SUB. Use old row12.
+row13: C(EXP,Z)=C(S,Z). Use old row13.
+row14: C(EXP,S)=C(ADD,P(EXP,EXP)). Use old row14.
+row15: children C0=A and C0=B; conclude A=B by old row15(A,B,C0).
+row16: child A=B; conclude C(A,C0)=C(B,C0) by old row16(A,B,C0).
+row17: child A=B; conclude C(C0,A)=C(C0,B) by old row17(A,B,C0).
+row18: children C(L,A)=C(L,B) and C(R,A)=C(R,B);
+       conclude A=B by old row18(A,B).
+row19: children C(A,B_I)=C(B,B_I), C(A,T)=C(C0,D(A)),
+       and C(C0,D(B))=C(B,T); conclude A=B by old row19(A,B,C0).
+       The third child has exactly this reversed orientation, unchanged.
+
+These are precisely the current rows after h is applied to every term and
+its raw parameters. Each equality follows from Section3 by syntax induction
+on that fixed row expression. Term occurrences of a parameter remain
+h(parameter) even if the raw parameter happens to equal25 or contain25.
+Thus the generality includes all numeric collisions between parameters,
+between children, or between parameter values and named constants.
+
+Define TJ recursively: TJ(row_i(parameters; children)) is
+old_row_i(h(parameters); TJ(children)). Its output type is exactly
+H_I(h(left endpoint),h(right endpoint)), by the checked nineteen matches.
+It has one output rule application per input rule application, although
+translated numeric labels can grow. A stored shared proof DAG can retain
+all sharing by memoizing this one-pass recursion. No runtime or PA proof-size
+bound on encoded numerals is asserted here.
+
+5. A separate total FORMULA recursion F, covering arbitrary Nat
+
+Define F(0)=0. At positive n:
+ - residue0: with (a,b)=decode(n div4), F(n)=Imp(F(a),F(b));
+ - residue3: with (a,b)=decode(n div4), F(n)=E(h(a),h(b));
+ - residue1 or2: F(n)=n.
+This is exhaustive with no fallback. The same strict child bounds justify
+formula recursion. The residue3 branch calls the already total h on its
+term operands; it does NOT call F on them.
+
+Thus F(25)=25 as a formula, while h(25)=459 as a term. As formula2 is an
+ordinary fixed atom it is not recursively interpreted as a bounded sum.
+For example F(E(25,0))=E(459,0), but F(Imp(25,0))=Imp(25,0).
+Confusing h and F would invalidate the unrestricted MP translation.
+
+For all a,b, F(E(a,b))=E(h(a),h(b)) and
+F(Imp(a,b))=Imp(F(a),F(b)). The latter uses the positive residue0 branch
+unless Imp(a,b)=0; pair_zero_iff then gives a=b=0 and both sides are0.
+Induction also shows F(n)=0 iff n=0 and F(F(n))=F(n), although neither
+reflection nor idempotence is needed to preserve a forward proof.
+
+Let G=E(Z,C(S,Z))=59 and K=Imp(G,1)=7324. Since F fixes the inner term
+constants, F(G)=G and F(K)=K. Also F(1)=1,F(2)=2,F(0)=0. These establish
+the exact three exceptional Full-constructor cases without a truth oracle.
+
+6. AX/MP and full-calculus proof recursion
+
+For every current frozen axiom formula AxJ_i(a,b,c), the Section4 row
+matches and formula laws give literal numeric equality
+ F(AxJ_i(a,b,c))=AxI_i(h(a),h(b),h(c)).
+For a current Bare axiom witness choose the same list position in the old
+nineteen-list; parameters that the row ignores are still translated, which
+is harmless because the old schema ignores them too.
+
+Define TB on a current Bare proof:
+ axiom a b c at position i -> old axiom h(a) h(b) h(c) at position i;
+ mp(d : Bare_J(x), e : Bare_J(Imp(x,y))) ->
+   old_mp(TB(d), TB(e)), using the exact formula constructor law.
+The result is Bare_I(F(y)) in the MP case. This works for EVERY numeric x,y;
+no well-formedness premise, Horn restriction or discarded special case is
+assumed. In particular Imp(0,0)=0 maps to itself, so any zero-on-zero loop
+is translated literally. Such a loop cannot magically produce another code.
+
+TF extends the same recursion to Full proofs, mapping zero to old zero,
+dummy to old dummy, bridge to the identical old bridge, and axiom/MP as above.
+At target1 it returns an actual old target1 proof. There is no appeal to
+semantic completeness, consistency of either theory, injectivity of F,
+or the pending HornRules theorem in THIS current-to-old direction.
+
+7. Complete old-to-current firing translation and partial applications
+
+For an old equality-rule proof construct a current Bare equality proof U:
+ - old rows0,2,3,4,7,9,12,13,14 are the exact unchanged current axioms;
+ - old rows1,6,8,10,11 use the corresponding checked IdentityAdapters export,
+   at the SAME raw parameters, without any translation of those parameters;
+ - old rows15,16,17,18 use the unchanged current implication axiom followed
+   by MP on the recursively constructed one or two child proofs;
+ - old row19 invokes IdentityAdapters.row19 a b c on the three recursively
+   constructed old-premise equality proofs.
+This covers all nineteen constructors. Its result has the SAME numeric
+endpoints as the old proof. The stored 25 in an arbitrary old raw parameter
+is not replaced by459 in this direction. Only the distinguished literal I
+inside a schema is handled by a row adapter.
+
+This does not claim that current Bare proves an old row19 implication.
+To turn an ARBITRARY old Bare equality proof into equality-rule firings,
+use the following complete extraction induction. A spine is either E(a,b)
+or Imp(E(a,b),tail). Interpret its leaf as Nonempty(H_I(a,b)), and its
+arrow as the function from Nonempty(H_I(a,b)) to the tail interpretation.
+For each raw formula f track an existential spine with encode(spine)=f
+and its interpreted value. The nineteen old axiom cases follow by currying
+the nineteen actual H_I constructors, keeping their supplied equality
+proofs as arguments. In MP, a leaf major is impossible since E is3 mod4
+and Imp is0 mod4. An arrow major uniquely identifies its equality antecedent
+and tail by Cantor injectivity. Interpret the minor as that exact equality
+and apply the stored function. This preserves partial applications of
+row15, row18 and row19 rather than deleting them or presuming a final firing.
+At an equality result, the spine must be a leaf and gives Nonempty(H_I(a,b)).
+The converse maps each H_I constructor to its old axiom plus all its MPs.
+
+This is exactly the pending current HornRules proof with J replaced by the
+fixed literal I in its nineteen rule definitions. No hypothesis asserting
+closure, validity, or successful extraction is required. It proves (E) at
+source level. Formal reuse or a separate old-side Lean instantiation still
+has to be implemented and checked; the current module alone does not
+already supply the old theorem.
+
+For Full_I(1), the five-class erasure proof applies unchanged: old axioms
+are positive equality-ended Horn spines, zero0 and dummy2 cannot make an
+equality, the bridge uniquely consumes G and produces1, and target1 cannot
+feed any reachable rule. It yields Nonempty(Bare_I(G)). Apply (E), then U,
+then the checked current Bare.toFull, and finally the identical bridge MP.
+This produces Nonempty(Full_J(1)). Combined with TF it establishes the
+claimed equivalence of target-proof existence at source level.
+
+8. Exact remaining formalization boundary
+
+The present note is not a new consistency theorem in Lean. The required
+Lean work is (i) complete the pending current HornRules check, (ii) define
+and prove total h/F with their exact constructor equations, (iii) represent
+the old nineteen rules and their Bare/full calculi, and (iv) implement the
+four structural proof translations and old extraction/erasure. These are
+numeric syntax/proof tasks. The further relation of old H_I to full EFA1
+and the literal machine simulation remain separate obligations.
+
+The first dependency-ready bounded item is the total h recursion and its
+zero/atom/constructor laws. It can use the pinned explicit Cantor decoder;
+there is no need to change frozen definitions or introduce a semantic model.
+Only one pending Lean module, HornRules, remains queued by this lane.

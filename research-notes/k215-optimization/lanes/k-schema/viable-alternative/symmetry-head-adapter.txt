@@ -1,0 +1,155 @@
+Replace outgoing common-target by symmetry in the full-FOL ADJ source
+=====================================================================
+Date: 2026-11-12. Status: explicit conventional finite-rule adapter.
+No new Lean build, literal machine, or kernel certificate is claimed.
+
+Candidate change: retain the original six native logical heads, GEN, rho8,
+EqVac, MemVac, and the full quantified ADJ axiom. Replace only the added head
+  E(a,c) -> (E(b,c) -> E(a,b))
+by
+  SYM(a,b): E(a,b) -> E(b,a).
+This is 2 E constructors and 1 implication rather than 3 E and 2 implications.
+Source cost is for ground_presentation to measure; no state saving is asserted.
+
+Notation: R is container-first. Q_x is the native universal constructor;
+Ex_x is its classical dual. N(a,b;q) is the existing neighborhood formula
+  Q_q(R(a,q)<->R(b,q)) AND Q_q(R(q,a)<->R(q,b)).
+All arguments below are named native formulas, not semantic oracle rules.
+
+1. Direct native membership and neighborhood adapter
+----------------------------------------------------
+The existing heads give, by the same propositional rearrangements already
+used in PA196/Logic/Reverse.lean:
+  E(a,b) -> (R(d,a)->R(d,b)),
+  E(a,b) -> (R(a,d)->R(b,d)).
+Compose SYM(a,b) with these heads instantiated at (b,a,d). This gives
+  E(a,b) -> (R(d,b)->R(d,a)),
+  E(a,b) -> (R(b,d)->R(a,d)).
+Only propositional implication composition and MP are used. Labels may
+coincide: neither SYM nor these two heads has a freshness guard.
+
+Conjoin the forward/reverse directions. For q distinct from a,b, EqVac gives
+E(a,b)->Q_q E(a,b), so the existing paid-generalization rule lifts both
+membership equivalences under q. Hence E(a,b)->N(a,b;q).
+This is exactly the proof of primitiveToNeighborhood in Neighborhood.lean,
+with the two reverse rewrite inputs replaced by the SYM compositions above.
+It does NOT use pointed separation or the outgoing common-target head.
+
+The native mirrored witness Ex_x E(y,x), followed by existential monotonicity
+of SYM, gives Ex_x E(x,y). Alternatively follow E->N, then symmetry of N.
+Either route supplies the existing neighborhoodWitness. Thus the three
+interfaces R (two-way membership), N (E->neighborhood), W (neighborhood
+witness) are present.
+
+The proof recipes in PA196/Logic/Relational/Interface.lean use only these
+interfaces, EqVac/MemVac, normal universal lifting, and propositional logic.
+They give neighborhood reflexivity, symmetry, transitivity, R-congruence,
+quantifier specialization, alpha conversion and freshness vacuity. They do
+not require primitive E reflexivity, transitivity, or E-atom substitution.
+Read-only implementation pins for the proof shapes are:
+ lanes/bb196-lean-build/pa196/PA196/Logic/Neighborhood.lean
+ lanes/bb196-lean-build/pa196/PA196/Logic/Relational/Interface.lean
+ lanes/bb196-lean-build/pa196/PA196/Logic/Vacuity.lean
+The generalized conclusions below therefore concern the language with R and
+neighborhood equality, not arbitrary primitive-E formulas.
+
+2. Raw-E ADJ must be translated; E->N alone is insufficient
+---------------------------------------------------------
+The emitted axiom still has primitive E on the right of its biconditional.
+We cannot simply replace E by N in that biconditional. In particular, we do
+not assume N->E and do not specialize a quantified E-atom by an unavailable
+E-substitution theorem.
+
+Choose pairwise distinct bound labels u,z and a probe q, all fresh for the
+free labels x,y. The source may use fixed u=1,z=2, x,y>=3; choose q later
+above all labels. Under a prospective ADJ witness z let
+  F(u):= R(z,u) <-> (R(x,u) OR E(u,y)),
+  H:=Q_u F(u).
+
+By propositional reasoning and the proved E(u,y)->N(u,y;q), followed by
+normal universal lifting, H yields each of:
+ (i)   Q_u [R(z,u) -> (R(x,u) OR N(u,y;q))],
+ (ii)  Q_u [R(x,u) -> R(z,u)],
+ (iii) Q_u [E(u,y) -> (R(z,u) AND N(u,y;q))].
+These steps transform formulas UNDER the quantifier; they never instantiate
+an E-containing quantified formula.
+
+Head5 plus SYM gives Ex_u E(u,y). Normal K and classical quantifier duality
+turn (iii) and that witness into
+  Ex_u [R(z,u) AND N(u,y;q)].
+This is the standard quantified modus ponens template
+ Q_u(A->B) -> (Ex_u A -> Ex_u B), derivable by contraposition and K.
+It is valid in the native modal proof rules without a substitution operation.
+
+Take v fresh for u,z,x,y,q. Neighborhood symmetry/transitivity and membership
+congruence give the pointwise theorem
+ [R(z,u) AND N(u,y;q)] -> [N(v,y;q) -> R(z,v)].
+The conclusion contains no u; its syntactic vacuity follows from MemVac,
+EqVac where applicable, and the existing closure lemmas. Generalize the
+pointwise implication at u and apply the existing existsElim rule. We get
+  N(v,y;q) -> R(z,v).
+Generalize at v, paying vacuity of H at v. Here H may contain E, but v is
+fresh from every index in it, so EqVac/MemVac and universalVacuity suffice;
+no E-substitution is involved.
+
+Formulas (i) and (ii) are now entirely in R/N, so the recovered neighborhood
+specialization/alpha rules legitimately rename their u binder to v. Combine
+them with the last conclusion to obtain
+  Q_v [R(z,v) <-> (R(x,v) OR N(v,y;q))].
+Finally existential monotonicity at z transforms the native Ex_z H into
+  Ex_z Q_v [R(z,v) <-> (R(x,v) OR N(v,y;q))],
+which is precisely ADJ for the neighborhood interpretation.
+
+All steps are finite uniform proof recipes, using the retained primitive
+rules and their already displayed finite derivations. Fresh q and v can be
+chosen as max(existing labels)+1 and +2. No recursion over proof search, no
+Herbrand expansion, and no unbounded assertion that a premise is compilable
+is used in this nonlogical adapter.
+
+3. Full-theory consequence and exact boundary
+---------------------------------------------
+The interpreted R is well defined on N-equivalence classes by the recovered
+congruence facts. Its IRR follows from the native diagonal-false theorem and
+R-congruence. The adapted ADJ therefore supplies the ordinary full first-order
+ADJ+IRR theory on that interpretation. Compose with the fixed-parameter
+D_a(x)=[a subset x] interpretation in adjunction-irr-interpretation.txt, then
+with the reviewed AS+IRR-to-Q interpretation.
+
+Upper validity is straightforward: interpret E as ordinary equality and R
+as a standard irreflexive adjunction structure. SYM and all retained native
+rules are valid. Thus the proposed weaker added head is sufficient for the
+same intended Q-strength route; it is not claimed equivalent to outgoing
+common-target on every raw primitive-E formula.
+
+A literal source change must still verify the emitted SYM formula, guard
+bindings, command stack contracts, and table runtime. A checked implementation
+must instantiate these recipes in the modified derivation datatype. None of
+those engineering checks is replaced by this conventional adapter.
+
+4. Why deleting the head completely does not recover this interface
+--------------------------------------------------------------------
+Here is a model of all six native logical heads, atomic vacuity, ADJ and IRR
+with ordinary quantifiers, in which E->neighborhood is false. It is stronger
+than an isolated-ghost counterexample, which only refutes E reflexivity.
+
+Objects are pairs (X,C), with X a hereditarily finite set and C a subset of X.
+Call (X,X) canonical. Define
+ E((X,C),(Y,D)) iff X=Y AND D=Y;
+ R((X,C),(Y,D)) iff Y is in X AND (D=Y OR Y is in C).
+E has an outgoing witness (X,X) for every object. Both R-monotonicity heads
+hold: replacing either argument along E only fills in additional membership.
+IRR holds because X is not a member of itself. Usual quantifiers validate the
+other logical heads, vacuity, GEN and rho8.
+
+For ADJ with old object (X,C) and point (Y,D):
+ - if D=Y, choose (X union {Y}, C union {Y});
+ - if D differs from Y, choose (X,C), since E(u,(Y,D)) is always false.
+The displayed R definition verifies the exact primitive-E ADJ biconditional
+in both cases. No infinite set object is needed.
+
+Nevertheless take Y={empty}, X={Y}, a=(X,empty), b=(X,X), d=(Y,empty).
+Then E(a,b) and R(b,d) hold, but R(a,d) fails. The reverse-container rewrite
+and E(a,b)->N(a,b;q) thus fail in this model. Consequently the original six
+heads plus ADJ do not derive the current neighborhood equality interface.
+This does not preclude a different interpretation on a definable subdomain;
+it does justify keeping an additional head for the present direct adapter.

@@ -1,0 +1,163 @@
+Native Q218 numbers to a fixed universal first-order theory
+
+Status: new conventional PRA source proof, submitted for independent review.
+This is not pre-existing acceptance, an expanded proof, a kernel theorem, or
+an assertion about the literal machine. Read the companion model and
+metatheory notes. Existing accepted files are unchanged.
+
+1. Exact input and the previous evidence boundary
+
+P218(p,A) is PackedNativeProof218 in positive-native-compiler-q218-transfer.txt
+section 1, with the twelve-field format in packed-native-proof-delta0.txt.
+Only head 8 of that older layout is replaced by the exact Q218 TEM gate.
+The source pin is 70cfd2c7fb18e49ac47d0e2ce9b578f4d3ef69943a8bad1efd72d167cea5ddfd.
+The executable small-format counterpart is packed-native-proof-q218-r00-v1.py,
+pin eb9537dc55b8df6b5cf39dec79e3ffbac6cfd624803dba56b10d2159a61f9248.
+Its Python size caps are not part of the mathematical predicate.
+
+Given p, let Z=(p+1)^13. Search the finite box n,w,B,W,r0,r1<=Z for a
+witness to exactly P218(p,1), including p>0, Exp(w,B), Exp(w*(4+12n),W),
+p<W, the stored width, all zero padding, all rows and the root0 conclusion.
+Use the first witness, or return a fixed failure record. This is bounded PR
+search. PRA proves Exp agrees with its total power function by the pinned
+Exp defining equations and the existing elementary uniqueness argument.
+For a successful witness, digits give n genuine AX/MP/GEN rows. References
+are earlier; root0<n has conclusion 1. Root1 may equal n. It is not selected
+by P218, and the proof is not assumed to end at root0. All n rows are checked.
+No uniqueness of the width across different witnesses is needed.
+
+The old complement-adjunction interpretation e890ab6d... and its root review
+review/cadj-conventional-review.json establish a conventional interpretation.
+That review explicitly has weak_base_compiler=false. The current dependency
+map also distinguishes the opposite direction from FullTr. The audit found
+no consumed current PRA proof of this direction in those sources. The new
+argument below supplies one without assuming the published interpretation
+can automatically be promoted to an internal theorem.
+
+2. Fixed auxiliary theory U
+
+Use classical equality-free first-order LK, with equality represented by a
+binary predicate e. Signature: e, R, binary function c, constant b, and falsity.
+U is this finite list of universally closed, quantifier-free matrices:
+ e(x,x);
+ e(x,y) -> e(y,x);
+ e(x,y) -> e(y,z) -> e(x,z);
+ e(x,y) -> R(x,z) -> R(y,z);
+ e(x,y) -> R(z,x) -> R(z,y);
+ e(x,x') -> e(y,y') -> e(c(x,y),c(x',y'));
+ not R(x,x);
+ R(c(x,y),u) iff (R(x,u) -> e(u,y)).
+All variable names in this displayed definition are distinct where primed;
+closure order is their first occurrence. Iff is a conjunction of its two
+implications. Constant b ensures a ground term; there is no axiom for b.
+Falsity is the logical false constant, not R(b,b). U's equality predicate
+will be interpreted as actual equality in the companion model.
+
+Working with U as fixed closed assumptions in pure LK avoids appealing to
+free-cut elimination with nonlogical initial sequents. Every compiled proof
+has endsequent U => D(A). Logical initial sequents remain A => A. U has no
+induction, reflection, comprehension, or parameter assumption.
+
+3. Total native decoder, including both aliases
+
+Let J(a,b)=(a+b)(a+b+1)/2+b. Native I(a,b)=4J(a,b),
+Q(x,A)=I(A,x)+2, R(a,b)=I(a,b)+1, E(a,b)=I(a,b)+3.
+Labels i map injectively to ordinary variables v_(i+1). Define Top=(F->F).
+Decode D by course-of-values recursion on its natural argument:
+ D(0)=Top; D(1)=F;
+ for n>0, n=4J(a,b): D(n)=D(a)->D(b);
+ for n>1, n=4J(a,b)+1: D(n)=R(v_(a+1),v_(b+1));
+ for n=4J(A,x)+2: D(n)=forall v_(x+1) D(A);
+ for n=4J(a,b)+3: D(n)=e(v_(a+1),v_(b+1)).
+Every recursive formula child is smaller than n. Atom labels are labels,
+not recursive formula children. Inverse pairing is bounded search. A table
+up to n, or an explicit bounded stack with memoization, makes D total PR.
+No native number is rejected as a malformed formula.
+
+There are paid first-order implications both ways between D(I(a,b)) and
+D(a)->D(b). They are identity except a=b=0, where Top and Top->Top are
+both propositional theorems. Likewise D(R(a,b)) and R(v_(a+1),v_(b+1))
+agree except a=b=0. In that case F->R(v1,v1) is explosion and R(v1,v1)->F
+is the IRR instance from U. D(E(a,b)) agrees literally with e; D(Q(x,A))
+agrees literally with the displayed universal. Native F=1 decodes literally
+as logical falsity. Setting D(0)=F would be wrong: R8(0,0,0,0) proves code 0.
+
+For each fixed constructor expression in an axiom, propagate these paid
+comparisons through implication and universal quantification. Under I use
+ordinary propositional congruence. Under forall derive the universally
+quantified implication from a derivation relative only to the closed U,
+then universal distribution. Thus this is a syntactic proof constructor,
+not an unproved claim that numerical aliases have interchangeable meanings.
+N, Ex and And use their exact native expansions N(A)=I(A,1),
+Ex(x,A)=N(Q(x,N(A))), And(A,B)=N(I(A,N(B))).
+
+4. Every actual primitive head
+
+The fixed LK derivations below first prove the ordinary displayed schema,
+then consume the constructor comparisons to reach D of the exact numeric
+head. Formula arguments are D of the corresponding natural input; labels
+are mapped by i+1. Bound auxiliary labels are chosen above all labels in
+the actual displayed formulas and U's fixed variables before substitution.
+The required maximum and finite renaming are PR.
+
+H1: Ex_x forall x A -> A. Ex_x forall x A implies forall x A because the
+outer x is vacuous in forall x A and the domain is nonempty. Formally use
+exists-left with an eigenvariable fresh in A,U and then universal-left at
+x. The target A may have free x; the inner quantifier shadows the outer x.
+H2: forall x forall y A -> forall y forall x A, including x=y, by two
+universal instantiations and fresh eigenvariable generalizations.
+H3 in STORED order (a,b,c): R(a,b) -> e(a,c) -> R(c,b). This is the first
+R-congruence axiom of U with a paid propositional antecedent exchange.
+H4: e(a,b) -> R(c,a) -> R(c,b), the second R-congruence axiom.
+H5: Ex_a e(b,a), using reflexivity e(b,b) and witness b; a=b is allowed.
+H6: forall a A -> forall a(A->B) -> forall a B, ordinary distribution
+with the antecedents in exactly that order.
+SYM: e(a,b)->e(b,a), from U.
+R8: ((C->V)->A)->((A->C)->(B->C)). This is a classical tautology for
+all A,B,C,V. If C is false, C->V is true; the first premise gives A and
+A->C then gives a contradiction. If C is true the result follows. A fixed
+truth-table derivation or this classical propositional derivation supplies
+the LK schema. The native guard V_numeric<=A_numeric is still validated
+on intake; no unsound semantic use of that numerical order is needed.
+
+GATE uses z=E(a,b), t=R(a,b) as NUMERICAL labels. J(a,b)>=a,b, and
+4J(a,b)+1>a,b, so z,t exceed a,b and differ by 2. Their mapped variables
+therefore do not capture the two free argument variables, including a=b=0.
+Instantiate U's last axiom at a,b and use witness c(a,b). Generalize the
+fresh t and existentially introduce z. This proves exactly the raw CADJ
+matrix order (R(a,t)->e(t,b))->R(z,t), then its converse. Ordinary
+existential introduction of the c-term is harmless: c is an auxiliary
+Skolem function, and the resulting conclusion has no occurrence of c.
+The two vacuities are e(a,b)->forall h e(a,b) and
+R(a,b)->forall h R(a,b), with the checked native guard h!=a,b. Compose
+these three proved components into precisely
+ N(I(CADJ(a,b),I(Ev(a,b,h),N(Mv(a,b,h))))).
+No Q219 EMT gate or neighborhood equality is substituted. Finally consume
+the alias comparisons. In particular a=b=0 does not authorize a raw
+R(v1,v1) theorem: that atom is replaced by F through its two paid arrows.
+
+5. MP, GEN and selected endpoint
+
+For MP, intake gives numeric major I(A,B) and minor A. The major's compiled
+proof yields D(I(A,B)); use the paid forward constructor comparison to get
+D(A)->D(B), then MP with the minor. This includes I(0,0)=0: Top yields
+Top->Top by a logical theorem, and the minor is Top.
+For GEN(x,j), a proof U=>D(A_j) yields U=>forall v_(x+1) D(A_j) by the
+ordinary rule. U is closed, so no eigenvariable is free in any assumption.
+D(Q(x,A_j)) is that exact formula. Free labels in D(A_j) are permitted.
+No generalization under an unclosed native hypothesis is used.
+
+Maintain for every processed native row its closed-assumption LK derivation
+U=>D(conclusion). Induct on the finite row index. AX uses section 4; MP/GEN
+use already constructed proofs. Array appends, proof grafting, renumbering,
+and copying make an explicit PR NativeLK(p). Invalid inputs return a fixed
+non-proof. PRA proves the prefix invariant by quantifier-free induction on
+the coded finite arrays and their PR proof checker. Its assertion is only
+syntactic validity, not truth of arbitrary first-order formulas.
+Select the proof for root0, not an assumed last row. Since its numeric
+conclusion is exactly 1, the result is a pure LK proof of U=>F.
+
+This construction never calls FullTr, the positive native libraries, an
+ordinary-Q compiler, the external AS interpretation, or a machine simulator.
+Its only nonlogical leaves are the eight fixed universal axioms U above.
+The companion notes prove that no such LK refutation exists in PRA.

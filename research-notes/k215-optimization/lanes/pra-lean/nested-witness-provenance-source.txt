@@ -1,0 +1,139 @@
+Exact nested witness tuples and original universal-axiom provenance
+
+Status: SOURCE ANALYSIS ONLY. ClosedSourceIndices97e0 remains uncompiled
+because AWS session expiry prevented batch35 submission. No second Lean
+module is authored, and no closure/tuple result is counted as checked.
+
+1. Original indexed data and the sign of the root
+
+Represent each actual universal axiom occurrence by its ORIGINAL list index
+j, arity k_j, and quantifier-free matrix A_j : Semisentence L k_j. Its sentence
+is allClosure A_j, not an abstract predicate assumed to have enough instances.
+The source families are exactly D0, DP, DC, DR0, DRS, S0, SI, W_phi, ER, ES,
+ET, EC_f from hsym-fopra-interface.txt:79-108. Logical allSpec, allDist and
+gen remain rules and are never mistaken for additional universal matrices.
+Each actual finite first-order proof determines its finite occurrence list.
+
+Use the existing NNF negation and embedding. The root corresponding to j is
+  neg(emb(allClosure A_j)) = exsClosure(neg(emb A_j)).
+These are exact syntax equalities, using Rewriting.emb_allClosure and
+Semiformula.neg_allClosure, plus the embedding homomorphism's negation law.
+Thus the expansion matrix is NEGATIVE, N(A_j), not A_j. The output record
+must eventually retain j and a tuple tau : Fin k_j -> ClosedTerm L such that
+its leaf formula is exactly emb(subst (neg A_j) tau), equivalently
+neg(emb(subst A_j tau)). This equality, not mere equisatisfiability, is the
+interface needed to derive a propositional refutation of POSITIVE instances.
+
+2. Exact sequential-to-simultaneous law
+
+For all l,k,n, A : Semiformula L Nat l,
+  v : Fin l -> Semiterm L Nat k,
+  w : Fin k -> Semiterm L Nat n,
+the required equality is
+  subst (subst A v) w = subst A (fun i => Rew.subst w (v i)).       [COMP]
+It holds for arbitrary A, including nested binders; no injectivity or
+closedness assumption is needed. The proof is a direct consumption of
+TransitiveRewriting.comp_app and Rew.subst_comp_subst. The latter says
+  (Rew.subst w).comp (Rew.subst v) = Rew.subst (Rew.subst w o v).
+As in ExpansionSubstitution, the proof must explicitly bridge Rewriting.app
+to rewAux and constant Fin1 functions to singleton vectors as needed.
+
+For a particularly useful one-binder specialization, take
+A : Semiproposition L (k+1), v : Fin k -> SyntacticTerm L, and t : SyntacticTerm L.
+Then
+  instantiate (rewAux (Rew.subst v).q A) t =
+  subst A (Fin.cases t v).                                      [CONS]
+Here v already gives values for the outer slots, and the newly consumed
+inner slot is index0. The proof uses q_subst:
+  (Rew.subst v).q = Rew.subst (Fin.cases (#0) (bShift o v)),
+then [COMP], subst_bvar, and subst_comp_bShift_eq_id / subst_bShift_app.
+The vector equality is proved pointwise by Fin.cases. It is not rfl by
+wishful identification of different bound-variable conventions.
+
+3. Binder order: chronological outer-to-inner is reversed in Fin indices
+
+Foundation allClosure/exsClosure wraps the formula by successive .all/.exs.
+The newly bound variable is #0, as witnessed by Rew.q and q_subst. Therefore
+for a k-variable matrix whose arguments are indexed #0,...,#(k-1), the
+outermost witness fills #(k-1), and the innermost fills #0.
+
+For k=2, chronological witnesses u (outer), v (inner) produce tuple [v,u].
+Indeed outer instantiation under the remaining existential maps the matrix
+slots by [#0,bShift u]; inner instantiation v composes this to [v,u]. For
+k=3, chronological u,v,w produces [w,v,u]. Passing [u,v,w] directly to the
+original matrix is generally WRONG. The accompanying bounded AST examples
+check arities0..4 and reject the naive tuple at arities2..4.
+
+A safe general implementation keeps a substitution map from original slots
+to current slots and composes it at each actual branch, using [COMP]. An
+outermost witness t passes beneath every still-unopened existential via
+qpow; Rewriting.smul_exsItr states exactly that commuting law. The equality
+between exsClosure and the selected exsItr view, including Nat index casts,
+still needs a short explicit proof. No uninspected convenience lemma for
+that view or for qpow's final tuple is being assumed.
+
+If tuples are stored during the OUTER-to-INNER traversal, retain that ordered
+list and reverse it only once, with a proved Fin index relation. Alternatively
+append each outer witness at the LAST Fin slot when recursively returning
+an inner tuple. A simple Fin-cons operation is correct for the [CONS] law's
+inner-extension convention, but not for outer-extension without that reversal.
+
+4. Actual finite branch extraction, with original index j retained
+
+At a root expansion of exs B, exsNil contributes no branch. exsCons t head
+tail contributes the actual stored pair (t, head), then every pair of tail.
+Use this finite list and its exact reading-as-disjunction theorem. The
+source-index preservation supplied by ClosedSourceIndices will keep this
+root equal to the original negative axiom occurrence. A record j is threaded
+unchanged through every descendant; duplicates are retained.
+
+Iterate only through the ORIGINAL finite existential prefix. For each
+chosen head, compose its actual typing equality with the current original-
+slot substitution map. At the end, [COMP]/[CONS] gives the original negative
+matrix under the exact tuple. Since that matrix is quantifier-free, its
+Expansion has no exs branch and its reading.toFormula equals its index by
+structural induction. This last quantifier-free rigidity lemma is a real
+small obligation, not an assumed characterization of arbitrary expansions.
+
+Ground supplies freeVariables=[] for every stored witness. Convert each
+such witness to ClosedTerm using the pinned Semiterm.toEmpty, and retain
+Semiterm.emb_toEmpty to identify its embedding with the ACTUAL stored term.
+Then Rewriting.emb_subst_eq_subst_emb identifies simultaneous substitution
+on the original Empty-free-variable matrix with substitution of the embedded
+ground tuple in the Nat-free-variable syntax. No witness is chosen by choice,
+no new function symbol is introduced, and no term evaluation is performed.
+
+A quantifier-free root (k=0) contributes one empty tuple. An empty existential
+witness list contributes no instance. The separate bot root reads false and
+contributes none. Duplicate axioms and duplicate tuples may remain; using a
+list indexed by original occurrences avoids an unjustified set quotient.
+The final finite disjunction consists of NEGATIVE original matrix instances.
+Its Boolean validity implies that the right-associated implication from the
+corresponding POSITIVE instances to bot is a tautology. Exact NNF negation
+commutation with substitution is supplied by Semiformula.rewAux_neg, followed
+by a Boolean induction on the quantifier-free matrix.
+
+5. Reusable pinned declarations and remaining implementation boundary
+
+Syntax/Predicate/Rew.lean:
+  :330-332 Rew.subst_comp_subst [COMP's term-map identity].
+  :481-483 Rew.q_subst [exact binder lift].
+  :612-616 Rew.subst_comp_bShift_eq_id; :634-635 Rew.subst_bShift_app.
+  :893-895 Rewriting.smul_exsItr [passing a map under k existentials].
+  :970-971 TransitiveRewriting.comp_app [formula composition].
+  :1121-1122 Rewriting.emb_allClosure.
+  :1135-1146 Rewriting.emb_subst_eq_subst_emb.
+  :826-835 Semiterm.toEmpty; :837-840 Semiterm.emb_toEmpty.
+FirstOrder/Syntax/Classical/Formula.lean:
+  :123 Semiformula.neg_all; :149-150 Semiformula.neg_allClosure.
+FirstOrder/Syntax/Classical/Rew.lean:
+  :52-54 Semiformula.rewAux_neg; :172-176 formula TransitiveRewriting instance.
+Syntax/Predicate/Quantifier.lean:
+  :130-141 allClosure; :163-189 exsClosure/exsItr and their exact recursion.
+
+Recommended next bounded module AFTER the pending index check: prove [COMP]
+and [CONS] plus negation/substitution commutation, with explicit original
+matrix and Fin-vector types. This is the dependency-ready law needed by the
+original-axiom tuple extractor, not another untyped semantic replacement.
+Then build the actual finite branch records with j, tuple and matrix equality.
+No extra theorem-shaped premise is introduced at any stage.

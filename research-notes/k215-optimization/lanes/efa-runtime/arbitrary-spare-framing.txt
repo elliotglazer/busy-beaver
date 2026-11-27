@@ -1,0 +1,48 @@
+Arbitrary physical spare-tail framing for the EFA bootstrap adapter
+
+The quantity max_extra=1 in the runtime receipt refers only to zero-padding
+between the encoded source path and the file. It does not bound the number of
+spare registers. The complete file is represented symbolically by BOX.
+
+Pinned source: jamesyc/BusyBeaver407cdc356f6b586635e71ac92be394255f4bfea4.
+M6/Runtime.lean:
+- lines57-60: boxList(.plain none,vs)=sepsR(vs);
+  boxList(.plain(inc r),vs)=sepsR(incr r vs ++[1]);
+  boxList(.plain(dec r),vs)=sepsR(decr r vs).
+- lines66-70: Valid(br,vs) requires only length(vs)>=10 plus the selected
+  zero/nonzero branch condition. There is no upper bound on file length.
+- lines217-226: all four BoxLemmas quantify over arbitrary complete vs.
+- exec_sound transfers successful symbolic replay to every such vs.
+M6/Native.lean, boxLemmas: the generic file excursions apply to every table
+agreeing on boxRows and the append-one tail. The381-state table has exactly
+all required native-box rows unchanged; the checked row count and file hashes
+are recorded in efa20-bootstrap381/artifact.json.
+
+Framing argument:
+Write vs=u++sigma where length(u)=9 and length(sigma)>=1. All source registers
+have physical indices below9. Thus incr/decr at a source index changes only u,
+preserving all of sigma; increment additionally appends[1]. This follows from
+the recursive definitions directly. PhysicalRegisters.readFile_append and
+readFile_increment_with_spare formally establish the register projection;
+readFile_decr establishes decrement. FileInvariant.effectFile_valid_length
+establishes preservation of length>=10 after every primitive. Consequently
+induction over any finite execution carries the entire old tail, plus the
+one-valued cells appended by each increment. No tail is discarded or bounded.
+The symbolic executor never instantiates vs to a ten-element list.
+
+Exact bootstrap accounting:
+At step4066 the prefix has a ten-entry physical file, including one spare,
+and logical registers[0,0,1,0,0,1,0,0,2], gap21.
+The adapter performs48 increments of register1 and2 increments of register0:
+50 increments append50 spare cells. It performs4 initial positive decrements
+and48 clearing decrements:52 positive decrements increase the gap52 cells.
+The exact complete native tape at step56104 therefore has gap73, nine logical
+registers[2,0,0,0,0,0,0,0,0], and51 one-valued spares (file length60).
+All of these cells, including the full51-cell tail, are compared by the blank
+startup checker. The full8,797-case symbolic replay applies to that file and
+to every larger file generated subsequently.
+
+Status boundary:
+This explains the arbitrary-tail meaning of the reused pinned theorem and
+checks its native-row premise for this table. The new candidate replay is
+still a Python research check; no new Lean/Rocq kernel theorem is claimed.

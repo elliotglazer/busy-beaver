@@ -1,0 +1,111 @@
+Independent one-congruence audit for dense Q210/N
+2026-11-13 UTC; reviewer: physical_folds
+
+Conclusion
+Deleting RIGHT congruence while retaining LEFT preserves the conventional
+N-model/finite-refutation comparison. The omitted row need not be derived.
+A selected-representative quotient interprets the exact original N theory.
+Deleting LEFT while retaining RIGHT instead admits a concrete four-element
+model of all remaining rows with target false; the omitted LEFT row fails.
+All four elements are term-generated. This is a meaningful asymmetry, not
+an artifact of adding unreachable elements to a finite test structure.
+No source allocation or runtime replay was performed in this audit.
+
+Exact remaining schemas and the target-false setting
+Use the dense term constructor B(x,y)=pair(x,y)+1. Let E be the binary
+predicate assigned to equality atoms by a classical propositional valuation.
+The target formula 1 is false. The retained guarded family supplies, for
+every t, not E(B(0,t),0); its zero instance makes F=E(B(0,0),0) false.
+Hence the three retained N2 clauses say precisely
+ E(B(B(a,b),c),B(a,b)) iff E(B(a,c),a) or E(c,b).
+Also retain seed E(0,0), common-origin
+ E(c,a) and E(c,b) imply E(a,b),
+and LEFT: E(a,b) implies E(B(a,c),B(b,c)).
+RIGHT, the row proposed for deletion, is
+ E(a,b) implies E(B(c,a),B(c,b)).
+The guard presents every required instance via c=t+1 after cache reset.
+This proof consumes the already audited unrestricted-rho8 calibration and
+classical propositional completeness; it assumes no new proof rule.
+
+1. Equality on all codes with LEFT only
+Every positive dense term code is uniquely B(x,y), with x,y strictly
+smaller. Strong induction therefore gives E(t,t): use the seed at zero;
+from E(x,x), LEFT at x,x,y gives E(B(x,y),B(x,y)). Common-origin plus this
+reflexivity gives symmetry (use c=a and pair b,a) and transitivity (first
+reverse E(a,b), then use common origin c=b). Thus E is an equivalence
+relation on all natural codes, not just a tested or selected subfamily.
+
+2. Exact direct N model, without descending the old B operation
+Let X be the quotient of natural codes by E, write [t] for a class, and
+let r(C) be its least natural representative. Every class is nonempty, so
+r exists without an additional choice premise. In particular r([0])=0.
+Define zero_X=[0] and
+ f_X(C,D) = [B(r(C),r(D))].
+This is a total function defined on classes by selected representatives;
+it is not a claim that arbitrary representatives give the same B value.
+For classes C,D,H choose a=r(C), b=r(D), c=r(H). Put u=B(a,b) and d=r([u]).
+Then E(d,u). LEFT yields E(B(d,c),B(u,c)), so
+ f_X(f_X(C,D),H) = [B(B(a,b),c)].
+The retained N2 equivalence now gives exactly
+ f_X(f_X(C,D),H)=f_X(C,D)
+   iff f_X(C,H)=C or H=D.
+The retained N1 instance at b gives f_X(zero_X,D)!=zero_X. These are the
+two exact axioms of the previously calibrated Minimal Predicative Set
+Theory N, with actual equality interpreted as equality of quotient classes.
+X is nonempty because [0] exists. No extensionality, symmetry of B, or
+RIGHT congruence was assumed, and the potentially problematic second
+argument is always supplied by the fixed representative function.
+Consequently consistency of the reduced ground theory gives an N model.
+Conversely any N model evaluates the closed terms and satisfies all the
+remaining ground rows, including LEFT and the seed. With the retained
+propositional-completeness step, this gives the same conventional finite
+refutation comparison and hence the same prior N/Q comparison. It does
+not claim pointwise derivability-equivalence of the removed row.
+
+3. Independent relational cross-check
+Set M(z,x):=E(B(x,z),x). N1 gives an empty zero; N2 gives
+ M(z,B(x,y)) iff M(z,x) or E(z,y).
+LEFT and equivalence of E make M invariant under E in the container x.
+Induction on the closed container term x makes it invariant under E in z:
+zero is empty, and the B(u,v) step uses the displayed equation, the
+induction hypothesis for u, and E(z,v) iff E(z',v) when E(z,z').
+Thus membership descends to the E quotient, which satisfies relational
+empty-set existence and exact adjunction. This confirms the same semantic
+mechanism independently, but the direct N construction in section 2 is
+the shortest route to the exact previously cited theorem.
+
+4. Four-element obstruction to deleting LEFT instead
+Ground_presentation proposed the following structure; I checked it
+independently and exhaustively. Domain elements are subsets of {0,1},
+encoded by bit masks 0,1,2,3. Let p(S)=|S| mod 2, let zero be empty, and set
+ E(S,T) iff p(S)=p(T),
+ B(S,T)=S union {p(T)}.
+The B table, with rows and columns in order 0,1,2,3, is
+  1 2 2 1
+  1 3 3 1
+  3 2 2 3
+  3 3 3 3.
+E has classes {0,3} and {1,2}. Interpret target 1 as false; F is false
+since B(0,0)=1 and E(1,0) fails. N1 holds because adjoining to empty gives
+a singleton. Moreover E(B(S,U),S) is equivalent to p(U) in S, so N2 is
+exactly p(U) in S union {p(T)} iff p(U) in S or p(U)=p(T).
+RIGHT holds because equal-parity second arguments produce identical
+outputs. Seed and common-origin hold since E is an equivalence relation.
+LEFT fails at a=0,b=3,c=0: E(0,3), but B(0,0)=1 and B(3,0)=3 have different
+parity. All elements are generated by zero: 1=B(0,0), 2=B(0,1), 3=B(1,1).
+
+Independent exhaustive check in the functions JavaScript runtime:
+ N1: 4 assignments;
+ each of N2-forward, N2-left, N2-right: 64 assignments;
+ seed: 1 assignment;
+ common-origin and RIGHT: 64 assignments each.
+Total 325 checks, zero failures. The stated LEFT counterexample also
+checked. The structural argument above explains every check; the result
+is not inferred solely from finite sampling.
+
+Scope
+The positive result is an external model/finite-proof comparison using
+ordinary natural term codes and existing propositional completeness. No
+new PA-internal theorem or Lean/Rocq certificate follows automatically.
+The reduced source and literal machine, if generated, still need their
+own source binding, state count and runtime evidence.

@@ -1,0 +1,92 @@
+C1 Gamma0: exact forward clause conversion
+2026-11-13
+
+Status: producer native replay PASS, awaiting independent review. This is the single clause8764 ->6141, not the eleven-clause P0, full P, U, X0, a Lean theorem, or a final weak-arithmetic compiler theorem.
+
+1. Exact source and endpoint
+
+Read-only full-X0 definition block:
+ x0-full-definition-block-v1.json
+ SHA25607b40d6a66748d09154a2a0b7f2dc04f113438071c86cd6a022521f86731541f.
+Actual reconstructed C1 same-witness proof:
+ native-c1-whole-witness-coordinate-certificate.json
+ SHA2564ff4d4064fb41f21e6b4ca360881751c964aeec0e96ad37a9a7103c3f57c3c86.
+Paid whole-P binder conversion:
+ native-c1-whole-p-both-outer-certificate.json
+ SHA25639b2264ae1ec5c42bb94046fc34131b0e13379e047595ed27c57508259271ebd.
+
+The first conjunct of aligned old P0_9149 is8764. The first conjunct of canonical C1 P0_7073 is6141. Definition-only source recovery also checks that8764 is capture-safe S(actual old witness clause6617,17,29). Both source formulas have free variables exactly{1,29}. The proof does not use that substitution computation as an inference.
+
+Writing the relation under consideration as r29, both clauses assert the existence of the supported intersection of r29 with an arbitrary supported relation. In abbreviated notation:
+ All_D A All_D a (Well(A,a) -> Ex_D T Ex_D t
+   (Well(T,t) AND All_D x All_D y
+     (App(T,x,y) IFF (App(r29,x,y) AND App(A,x,y))))).
+Every D, Well and App is fully expanded in the actual certificates. No abbreviation is added as an axiom.
+
+The old roles are A20/a12,T27/t28,x6/y7. The canonical roles are A31/a32,T33/t34,x35/y36. The actual old whole-P context has a separate capture repair29->101 inside Gamma5. That context is preserved. Gamma0 does not acquire or remove that other clause's binder.
+
+2. Native children
+
+All new children retain an exact finite previously checked parent, replay every native row, and export closed implications. All local unequal-label requirements are explicit literal disequalities. No unrestricted object-label substitution rule occurs.
+
+(a) Outer binder conversion
+ native-c1-gamma0-outer-certificate.json
+ SHA25620f8e61a675fcea1c9d012a18666c42c8f0374a9cb3824c3b567b1442345d08d.
+ Root c1Gamma0OldToOuterAligned.
+ This pays Alpha20->31,12->32,27->33,28->34 with the recursive native proof mechanism, retaining the old internal D/Well/App layouts and members6/7. All four selected binders occur exactly once in this clause; the definition-only middle is checked separately. 98templates,6594new rows,100guards,1047865bytes. Six negative controls reject.
+
+(b) Contravariant input Well
+ native-c1-gamma0-well_param-certificate.json
+ SHA2566e1a5605040f8910ceea26a2006cfd43ce51a28f0423f50dbd2d8fabccff2eff.
+ Root c1Gamma0CanonicalWell31_32ToOld.
+ Exactly canonical Well(31,32) -> old Well(31,32). 98templates,8777new rows,118guards,1241512bytes. Six negative controls reject.
+
+(c) Covariant output Well
+ native-c1-gamma0-well_output-certificate.json
+ SHA2569d2190756f894105f5baa874c2d26050c7c8a7f65cecc487290bac35bf8c0bd8.
+ Root c1Gamma0OldWell33_34ToCanonical.
+ Exactly old Well(33,34) -> canonical Well(33,34). 98templates,8722new rows,110guards,1236597bytes. Six negative controls reject.
+
+(d) Shared App at fixed members35/36
+ native-c1-gamma0-app-certificate.json
+ SHA256c578f14bb45918671b36453a7ad3e1dc82dfa1b80375d502dc9376ae0480c541.
+ Roots c1Gamma0AppRowToCanonical and c1Gamma0CanonicalAppToRow.
+ These have only the guarded formal parameter row, with row!=5 and row!=37. Old internal Pair labels5/8/9/10 and probe100 are converted to canonical Pair37/38/39/40 and probe4096. Every descendant proof row and argument is reconstructed from the actual smaller symbolic-row App source and replayed against the unchanged generic parent. The stored instances explicitly check rows29,31,33 against the actual source App occurrences. This is not an imported C2+5 proof inference. 99templates,6210/6216new rows,76guards each,1416608bytes. Eight negative controls reject.
+
+(e) Filter conversion
+ native-c1-gamma0-filter-certificate.json
+ SHA256d0a5757846a8d8fc78c3eaca8e6ab5cf61fa03bea856c7c15c1f294f6e8ddac1.
+ Root c1Gamma0FilterToCanonicalAppsOldDomains.
+ The source is the exact outer-aligned old Filter. The target is
+ Q35(Dold(35) -> Q36(Dold(36) -> canonical Matrix)),
+ where Dold(v)=Q2(R(1,2)->R(v,2)).
+ Native Alpha pays6->35 and7->36. Exactly three calls in each App direction supply the variance through the biconditional/intersection matrix. The old D2 guards remain until the final link converts them. 100templates,3795new rows,115guards,1750987bytes,23089terms,4000authoring proof nodes. Seven negative controls reject, including a forbidden symbolic App row. Generation plus replay and controls took2.312seconds.
+
+3. Complete linked proof
+
+ native-c1-gamma0-linked-certificate.json
+ SHA2565533182adc3cf5d62d2df595a684cb9ae71565f81991185fab248bfa6218aa59.
+ 18418bytes,863local terms,90closed proof rows.
+
+The link actually replays all six finite parents: outer, filter, both Well conversions, the domain schema and the native implication-congruence library. The filter parent includes and replays both shared App proofs. The existing generic domain roots domainProbe2ToFresh and domainFreshToProbe2 are instantiated at rows31..36 and k=row+1, with all numerical guards checked. Native implication congruence respects contravariant antecedents, so existential encoding and input guards are handled with their actual polarity. Six closed GEN rows followed by native distribution lift the supplied implications through the six quantified variables. No GEN is applied to open assumptions. Composition joins the paid outer alpha proof to this matrix/domain/Well proof.
+
+Exact final output: I(old aligned clause8764, canonical clause6141).
+
+Ten link negative controls reject: bad parent hash, invented rule, invented export, MP self-reference, GEN future-reference, wrong GEN binder, domain guard collision, wrong source clause, wrong final formula and wrong final dependency. All finite parent replay plus construction and controls took0.785seconds. The numeric constructor/proof-size constants of this expanded collection have not been measured here.
+
+4. Reproduction and scope
+
+setup_native_c1_gamma0.py
+ SHA25621de01eb59f43d9181a801ee0da049df1259fdd6d821459a9f80385c6983be2d.
+build_native_c1_gamma0_local_child.py
+ SHA256816277d2ef4f5658677b2554c454dad8c1f0d601f2154961e46bae2efb456982.
+build_native_c1_gamma0_app.py
+ SHA25634ab11094b30f9abf4cd7d30809776efcfeb47443a5754e1306061bc222d79dc.
+build_native_c1_gamma0_filter.py
+ SHA256a9700dc0bef9bac7f58517aaf36db18dc9ec4ee345db61b086a483b0e907cba5.
+build_native_c1_gamma0_linked.py
+ SHA2561b78b19a6d5c6b2b05ea2ff490ee99c81eb0e905ffd7a6077bc0d3c1d2aa0cf4.
+
+Each producer is bounded by25seconds and3MiB output, with at most50000 authoring terms/nodes. Files use fail-if-existing outputs to preserve pinned evidence. The final native reader is review_native_empty_relation_steps.py SHA256c4058807e8ae9eb19d45662e52bc4e8b84bca72ec5fa000e96040c2893cca9d1, loading its fixed reader prefix before SUBPIN. No expanded proof tree or numeric formula code is generated.
+
+The completed implication is directly consumable as the first C1 P0 conjunct conversion. Gamma4 was previously completed independently. No other new C1 clause, full eleven-clause conjunction, full P, U or final X0 result is claimed by this package.

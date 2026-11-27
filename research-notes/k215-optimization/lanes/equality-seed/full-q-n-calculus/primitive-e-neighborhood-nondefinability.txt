@@ -1,0 +1,161 @@
+Recorded UTC: 2026-11-13T07:10:37.0254802Z
+Primitive E cannot be eliminated by R-only native equivalences
+Status: explicit conventional countermodel for the exact computed-binder calculus.
+Author: q195_epsilon
+
+Question and answer
+Can every auxiliary primitive E(a,b) be replaced by the actual R-only
+neighborhood formula through closed native proofs in both directions?
+No. E(a,b)->N(a,b;q) remains available for q distinct from a,b. The converse
+fails for the full six-head + SYM + guarded computed-CADJ source, already at
+positive labels a=2,b=4,q=6. More strongly, this calculus cannot give a
+uniform R-only definition of E(2,4). The countermodel below is explicit;
+it invokes soundness only, not semantic completeness or a consistency
+assumption about Q.
+
+Exact definitions and source pins
+I(a,b)=4P(a,b); R(a,b)=4P(a,b)+1;
+Q(x,A)=4P(A,x)+2; E(a,b)=4P(a,b)+3.
+False is1; Neg(A)=I(A,1); And(A,B)=Neg(I(A,Neg(B)));
+Iff(A,B)=And(I(A,B),I(B,A)). The actual neighborhood is
+ N(a,b;q)=And(Q(q,Iff(R(a,q),R(b,q))),
+              Q(q,Iff(R(q,a),R(q,b)))).
+This matches PA196/Logic/Neighborhood.lean, SHA256
+f16f643c9313582f499282947f0052be225c397c38d2d63ebe8ad496a3dfcdd6.
+The intended probe freshness is q!=a and q!=b.
+
+The exact checked Q219 source has SHA256
+fbe5b7a86e142590cc8bbd919bcd32a3988c914e070933fd8b815e09da9a83c4.
+Its CADJ part, for natural label parameters a,b, is
+ Ex_z Q_u Iff(R(z,u), I(R(a,u),E(u,b))),
+where z=4P(a,b)+3 and u=4P(a,b)+1 are OBJECT LABELS selected from the
+numeric constructors, not variables ranging over labels. The conjunction
+order in the source may reverse the two displayed implications; this is
+the same truth condition. Its guarded bundle also contains EqVac(a,b,c)
+and MemVac(a,b,c) when c differs from a,b. The exact source is the one
+parsed in q219-logical-delta-audit.json and used by the accepted finite
+native certificate chain. This note does not replace its computed binders
+by an unrestricted arbitrary-label CADJ schema.
+
+1. An explicit ordinary irreflexive complement-adjunction structure
+Let D be the natural numbers, U_0 the even numbers and U_1 the odd numbers.
+Let S consist of U_e symmetric-difference F, for e in {0,1} and F finite.
+Every row in S and its complement are infinite. S is countably enumerable,
+closed under complement and under adjoining one point. Distinct pairs
+(e,F) describe distinct rows.
+
+Construct a bijection f:D->S with n not in f(n), by a definite back-and-
+forth algorithm on fixed enumerations. At every even stage, assign the
+least unused natural n to the least unused row excluding n. There are
+infinitely many such rows, so a choice remains after finitely many prior
+assignments. At every odd stage, assign the least unused row to the least
+unused natural outside it. Its complement is infinite, so this also works.
+Every natural and every row is eventually assigned. Thus f is a bijection
+with the stated exclusion, constructed by least searches rather than a
+choice principle.
+
+Define R0(n,t) iff t belongs to f(n). Then not R0(n,n) for all n. For any
+n,m, the row S*=(D minus f(n)) union {m} belongs to S, so choose its unique
+z=f^{-1}(S*). For every t,
+ R0(z,t) iff (R0(n,t) implies t=m).
+This is exactly ordinary CADJ with actual equality. No empty or universal
+row is introduced: all rows remain finite perturbations of an infinite
+coinfinite parity set. The existence of this base structure is an explicit
+set construction, not an assumption that the target theory is consistent.
+
+2. Label-sorted semantics with one exceptional pair
+For each native object label i, take its own sort D_i=D x {0,1}.
+Assignments give label i a pair (n_i,epsilon_i). Q_i quantifies over all
+of this sort; implication has ordinary classical truth. Define
+ R(i,j) iff R0(n_i,n_j).
+Thus R ignores the auxiliary bit and the sort names.
+
+Define E(i,j) iff n_i=n_j, with the additional requirement
+ epsilon_i=epsilon_j ONLY when the unordered pair of label names is {2,4}.
+For every other pair of label names, E ignores the bits.
+This is a family of atomic interpretations indexed by the literal native
+labels, which is legitimate for a countermodel of this restricted numeric
+calculus. It is not a claim that primitive E is ordinary logical equality
+in an unrestricted first-order language.
+
+3. Every exact native rule and source axiom is valid
+- H1: Ex_i Q_i A -> A is valid because each sort is nonempty and the full
+  Q_i A does not depend on the current assignment to i.
+- H2 commutes independent universal assignments; when the two labels are
+  equal it is the same quantified formula. H6 is ordinary universal
+  implication distribution in its exact source argument order.
+- H3/H4 hold because E(i,j) always implies n_i=n_j, so replacing either
+  endpoint of R preserves its truth.
+- H5, Ex_i E(j,i), holds. For distinct labels choose n_i=n_j and, if the
+  pair is exceptional, also epsilon_i=epsilon_j. If i=j the atom is true
+  identically. The same argument validates a mutual witness Ex_i
+  [E(j,i) and E(i,j)], since this E is symmetric.
+- SYM holds for all labels. E(i,i) is also true, so adding a reflexivity
+  head would not remove this countermodel.
+- EqVac and MemVac hold whenever their quantified label differs from
+  the two atomic labels: varying that other assignment changes neither
+  atomic truth value.
+- Every admitted rho8 instance is classically valid. MP preserves truth,
+  and GEN preserves validity under all assignments.
+
+For CADJ, P(a,b)>=a,b, hence its u and z are distinct from a,b and from
+each other. Most importantly, u is1 modulo4 and is neither2 nor4.
+Therefore the particular atom E(u,b) used by CADJ is NEVER exceptional:
+it says exactly n_u=n_b. Use the base structure's CADJ witness for n_a,n_b
+as the first coordinate of label z, with either bit. This makes the full
+Q_u matrix true. The guarded bundle consequently has all of its conjuncts
+true for every permitted c. This verifies CADJ even when a or b is2 or4.
+It also verifies the F-point variant if F is E in both directions, because
+E is symmetric in the model. No renamed CADJ instances are assumed.
+
+The numerical aliases are consistent with this truth interpretation.
+Code0 is assigned true, and I(0,0)=0 has that same truth. Code1 is false,
+and its only atomic alias R(0,0) is always false by irreflexivity of R0.
+Other formula codes are recursively evaluated through their unique tag
+and smaller formula-code arguments. Thus this is a valuation of the
+numeric formulas themselves, not merely of a nonfaithful decorated syntax.
+
+4. Concrete failure with only positive labels
+Assign labels2 and4 the same first coordinate, say0, and different bits.
+Assign all other labels arbitrarily. For q=6, every outgoing and incoming
+R comparison in N(2,4;6) compares equal first coordinates. Hence N is true.
+But E(2,4) is false. Therefore N(2,4;6)->E(2,4) is false in a model of the
+full exact source calculus and cannot have a closed native derivation.
+Its universal closure also fails. E(2,4) has numeric code103 and its
+corresponding R constructor has code101; neither is a zero-code anomaly.
+All explicit labels of N and E lie in the positive grammar with H=7.
+Positive frontend normalization therefore does not repair the converse.
+
+More strongly, every R-only formula has truth independent of every
+auxiliary bit, by structural induction including Q over D x {0,1}.
+Holding all first coordinates fixed while toggling epsilon_4 can change
+E(2,4) and cannot change any R-only formula. Consequently no R-only formula
+can be uniformly native-equivalent to this E atom, even with other fixed
+free parameters. This rules out a different R-only formula as an escape
+from the failure of the particular neighborhood definition.
+
+5. Repeated and zero labels, and the surviving one-way interface
+The standard E->N proof remains valid for every a,b, including a=b or0,
+provided the probe q is fresh from both. H3/H4 plus SYM give both directions
+of each R comparison, and actual EqVac pays the quantified lifting.
+The model does not refute a special diagonal theorem E(a,a); its E(a,a)
+is true. That does not supply a uniform elimination for distinct labels.
+If a zero-label example is desired, use exceptional pair {0,2} instead of
+{2,4}. The CADJ probe is still never exceptional, the R00/false alias stays
+valid, and N(0,2;4)->E(0,2) fails. The positive counterexample already
+settles the question without relying on this variant.
+
+6. Consequence for the proof project
+Do not try to erase every auxiliary target-language E atom by an
+unconditional native equivalence. The R-only alpha compiler is still
+usable by translating SOURCE logical equality directly to the R-only
+neighborhood interpretation and proving the source logical rules under
+that interpretation. Auxiliary native E may remain inside the fixed
+transport/witness recipes and the separately reviewed CADJ adapter.
+That strategy needs the already available one-way E->N interface, not
+N->E or arbitrary E substitution.
+
+This countermodel does not disprove the existing Q-strength interpretation,
+prove weak-arithmetic consistency of the native calculus, or establish any
+new TM/BB result. It identifies a false proposed strengthening and keeps
+the source-equality interpretation separate from target E definability.

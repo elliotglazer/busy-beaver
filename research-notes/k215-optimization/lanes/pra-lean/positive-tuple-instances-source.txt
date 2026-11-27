@@ -1,0 +1,46 @@
+PositiveTupleInstances source map and downstream handoff
+Status: source prepared, not compiled. No local Lean was run.
+Authoritative source: indexed-tuple-extraction-source.txt lines232-240,
+SHA256467c7c99ddd85339a69b00a939678aa2f8b760177615f8556de34bfca4bc57d6.
+
+1. QfFormula.neg is the six-constructor finite NNF complement. Its embedding
+is proved equal to the original Semiformula.neg. A structurally recursive
+decision procedure evaluates the actual Boolean atom valuation, so the
+De Morgan proof does not invoke a new semantic model or classical oracle.
+
+2. TupleLeaf.negative_origin consumes the actual stored provenance field.
+Foundation Classical/Rew.lean52-54 proves rewriting commutes with negation.
+It is used once for the exact closed-tuple substitution and once for the
+Empty-to-Nat embedding. This produces literal NEG-ORIGIN in the original
+language, with all relation and function symbols unchanged.
+
+3. TupleLeaf.positive returns a real TupleLeaf for the POSITIVE matrix A.
+It copies the exact sourceIndex, sourceIndex_eq and closed tuple. Its reading
+is the finite complement of the actual negative reading. The provenance
+field is proved using NEG-ORIGIN and the pinned Semiformula.neg_neg theorem
+(Classical/Formula.lean65-66). The two preservation exports are reflexive.
+No tuple is synthesized, removed, identified or reordered.
+
+4. allPositive is the finite conjunction of these exact positive readings.
+listHolds_iff_not_allPositive is proved by list induction with the same
+atom valuation throughout. It covers the empty list and retains duplicates.
+The final tupleLeaves_holds_iff_not_allPositive theorem consumes the accepted
+actual tupleLeaves and unconditional tupleLeaves_holds, both at neg A.
+
+The new module imports only IndexedTupleReading, already accepted in AWS63.
+It does not depend on OccurrenceTupleAssembly or the batch69 result still
+being recovered when this packet was prepared.
+
+Downstream API:
+- A negative leaf l : TupleLeaf L j (neg A) gives l.positive : TupleLeaf L j A.
+  The positive record carries its literal instance provenance and unchanged
+  tuple/index. Its reading is contradictory to the actual negative reading
+  at exactly the same original atom valuation.
+- The final theorem is the per-occurrence conversion for the actual output
+  of tupleLeaves. Once batch69 evidence is retained, the next consumer can
+  apply it across the actual OccurrenceTupleFamily at negative source matrices
+  and use the family's proved validity. The separate falsum entry has no
+  positive instance. A zero-arity falsum MATRIX remains an ordinary leaf.
+- No final Horn theorem is a premise here. Transport from positive original
+  instances to the exact PRA243 Horn calculus remains an explicit downstream
+  project obligation. The frozen three champion targets remain unproved.

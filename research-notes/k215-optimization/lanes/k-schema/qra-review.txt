@@ -1,0 +1,72 @@
+Independent mathematical review of the finite QRA/K candidate
+Reviewer lane: k_schema
+Date: 2026-11-12
+Scope: parameter lift, upper model, lower K interpretation. No machine costing or proof compilation.
+
+Conclusion
+
+I found no missing strength assumption in the corrected ordinary-model-theoretic argument. The finite QRA avenue is sound enough to retain for bounded engineering experiments. This is a mathematical source review, not a proof-assistant verification. Tarski's QRA representation theorem remains an external theorem. The upper construction should use a model of ZFC+V=L when citing the exact pinned KUpper222 result. The agent owning the proposal agreed to that correction.
+
+A. Relation-algebra and representation assumptions
+
+The 10 equations in the generated proposal match the relation-algebra axioms in Roger Maddux, Relation algebras containing Thompson groups, arXiv:2309.13366v2, section4, equations4-13. The three quasiprojection equations match section8 Definition5. Theorem1 states every QRA is representable under precisely those hypotheses. Totality and uniqueness of pair codes are NOT additional hypotheses of this representation theorem. Domain/Unicity assumptions appearing elsewhere in the paper belong to stronger constructions.
+
+A representation may have an equivalence relation as unit. Restricting every represented relation to a nonempty equivalence class is a homomorphism for Boolean operations, converse and composition because no relation crosses classes. It preserves all proposed identities and the quasiprojection equations. The restricted unit is a nonempty square, so 0 and1 remain distinct in the image. It is therefore legitimate to work on one ordinary nonempty base U.
+
+B. Parameter lift checked directly
+
+Write p0,p1 as partial functions from pair codes to components. Functionality follows from p_i^;p_i <= I. The equation p0^;p1=1 says every ordered pair (x,y) has at least one common-domain code u with p0(u)=x and p1(u)=y.
+
+Let D restrict identity to their common domain and E=D;p0;p0^;D. Then E is equality of first projection on D, hence an equivalence relation. Its class U_p at first projection p maps onto U by pi=p1. Surjectivity follows from pair coverage. No injectivity is needed.
+
+On U_p, m'=E intersect(p1;m;p1^) is exactly the pullback of m along pi. Consequently:
+  x subseteq_m' y iff pi(x) subseteq_m pi(y).
+The reverse implication is direct. For the forward implication, every base witness w has a preimage in U_p by surjectivity. This addresses the universal quantifier in the subset condition.
+
+For a relation r satisfying r(u,y) iff phi(p0(u),p1(u),y), the lifted r'=E intersect(r;p1^) is the pullback of Q_p(x,y)=phi(p,x,y). The lifted seed axiom supplies a container code C in the same E-class. Projecting C and each range/root/closure witness by pi supplies exactly the original SeedProp on U. For a requested base subset x', choose any preimage in U_p and apply the lifted closure; surjectivity plus pullback preserves the subset hypothesis. Duplicated pair codes create no ambiguity because the chosen r is projection-invariant.
+
+C. Explicit first-order definability argument
+
+This construction can replace the proposal's black-box appeal to the QRA first-order translation theorem. Only the representation theorem itself need remain external.
+
+Construct right-nested n-tuple codes using p0,p1. For n=1, take D_1=I and pi_0^1=I. Inductively, for n+1:
+  pi_0^(n+1)=p0;
+  pi_(i+1)^(n+1)=p1;pi_i^n;
+  D_(n+1)=I intersect(p0;p0^) intersect(p1;D_n;p1^).
+D_n is the identity on codes where all these component functions are defined. Every n-tuple has a code, by repeated pair coverage. Distinct codes for the same tuple are allowed.
+
+Fix a first-order formula using variable names among 0,...,n-1. Its satisfaction diagonal T_phi, a subrelation of D_n, is defined by induction with relation-algebra terms:
+- For an atomic binary predicate R(x_i,x_j),
+    T_phi = D_n intersect(pi_i;R;pi_j^).
+  Equality uses R=I. Any of m,p0,p1 and previously given algebra relations is allowed as a predicate.
+- Negation: T_not_phi = D_n intersect(-T_phi).
+- Conjunction: T_(phi and psi)=T_phi intersect T_psi.
+- Existential x_k: let
+    E_k = D_n ; (intersection over i!=k of pi_i;pi_i^) ; D_n,
+  where the empty intersection is1. Then
+    T_exists = D_n intersect(E_k;T_phi;1).
+  E_k relates precisely codes with the same coordinates except possibly k. Pair coverage guarantees a code for every replacement of coordinate k. This proves the existential step, even with duplicate codes.
+
+The usual induction gives T_phi(u,u) iff phi holds at the tuple decoded from u. It also proves code invariance. For a formula psi(x0,x1) with only two free variables but any finite collection of bound variables, its binary relation is
+  r = pi_0^ ; T_psi ; pi_1.
+Dummy coordinates are existentially projected; their values do not affect psi. The nonempty base supplies values for them. Thus every binary first-order definable relation without individual parameters, over the represented algebra predicates, is itself an algebra element.
+
+To handle phi(x,y,z0,...,zk), choose one valid tuple code p for the actual parameters. Form a two-free-variable formula psi(u,y) saying that u has projections p',x and phi holds of x,y and the components decoded from p'. Projection graphs are first-order definable and functional. The construction above gives its r. On the E-class with first coordinate p, this r is the desired parameter section and is invariant under the choice of u with fixed projections. This proves the exact parameterized K requirement; no singleton relation for arbitrary parameters is presumed.
+
+D. Upper construction
+
+From Con(ZFC), take a model M of ZFC+V=L, using the standard constructible-model comparison already employed in the pinned K upper chain. Let the algebra be the externally collected binary relations on |M| definable by first-order formulas WITH individual parameters from M. This is a set when M is a set-sized model; it is closed under all relation-algebra operations.
+
+Use actual internally defined ordered-pair projection graphs for p0,p1. ZFC proves uniqueness of ordered-pair components and existence of every pair. Unlike the lower direction, this upper construction can and does use unique pair codes. For a fixed parameter p, the E-fiber is therefore in bijection with |M| through p1.
+
+Every algebra element r is definable in M with parameters, so Q_p(x,y):=r(<p,x>,y) is also definable with parameters. The exact KUpper222 seed theorem applies in M. Its seed container pulls back to a pair code in that fiber, proving the lifted equation for this arbitrary r.
+
+It would be a mistake to use ALL external binary relations on |M| instead of definable ones. KUpper222 does not promise the seed property for those. It would also be a mistake to assume arbitrary r is code-invariant in an arbitrary QRA lower model. The proposal correctly uses different arguments: definability plus unique codes above, specially chosen invariant r below.
+
+E. Status and boundaries
+
+The short RA equation for K, its relative-unit use, and the parameter lift withstand this review. The finite checks are useful syntax tests but do not replace sectionsA-D. No literal TM bound, internal PA proof, or certified formalization follows from this review alone. An engineering cost experiment remains justified, but physical state savings remain unknown.
+
+Reference consulted directly:
+https://arxiv.org/html/2309.13366v2
+sections4,6,8; in particular Definition5, Proposition3 and Theorem1.

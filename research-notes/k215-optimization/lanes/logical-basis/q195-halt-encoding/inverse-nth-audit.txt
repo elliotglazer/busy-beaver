@@ -1,0 +1,244 @@
+Exact HFS halting formula: bounded inverse lookup audit
+2026-11-13 UTC
+
+Status and scope
+
+This is a conventional proof of the weak-arithmetic encoding lemma, not a
+Lean theorem or a completed literal-machine nonhalting certificate. It uses
+the exact Foundation HFS/Nth syntax imported by the approved BB196 endpoint.
+The prospective Q195 endpoint changes the transition table and the nonzero
+halting label from 196 to 195. No approved target or Lean file was changed.
+
+The conclusion is one-way. T proves that every supplied nthDef witness agrees
+with an efficient bounded direct lookup, and hence that the exact HFS halting
+sentence implies an ordinary bounded-checkable finite run. This direction
+does not require B-Sigma-1 collection or construction of large HFS fixpoint
+witnesses. The converse direct-lookup-to-nthDef direction is not asserted.
+
+T is the approved Robinson Q plus bounded induction and omegaOneSentence.
+The latter is the totality of 2^(floor(log2(x))^2), expressed with the existing
+logDef and exponentialDef, including the log(0)=0 convention. We use its
+already reviewed normalization to ordinary I-Delta-0+Omega-1. Every induction
+below has all quantifiers bounded after fixing the displayed numerical bounds.
+An unbounded existential witness is first fixed as a parameter; it is never
+collected across a bounded universal quantifier.
+
+Source paths are relative to lanes/bb196-lean-build/pa196, whose pinned commit
+is 407cdc356f6b586635e71ac92be394255f4bfea4. See source-pins.json for hashes
+of the actual files used below.
+
+1. Exact syntax being analyzed
+
+PA196/Arithmetic/Machine/Exact/PAHaltingFormula.lean:16-23 defines
+
+  exists n qs ls rs,
+    nthDef(0,qs,0) and nthDef(0,ls,0) and nthDef(0,rs,0)
+    and nthDef(H,qs,n)
+    and forall i<n, exists q l r q' l' r',
+      nthDef(q,qs,i) and nthDef(l,ls,i) and nthDef(r,rs,i)
+      and nthDef(q',qs,i+1) and nthDef(l',ls,i+1)
+      and nthDef(r',rs,i+1) and Step(q,l,r,q',l',r').
+
+Here H is the nonzero halting label. Exact/PAStepFormula.lean:29-39 defines
+each of the finitely many Step disjuncts by linear arithmetic and existential
+t,u,e. They can be bounded by r,l,1 respectively from the same equations.
+No collection is needed to make this fixed transition predicate Delta-0.
+
+Foundation/FirstOrder/Arithmetic/HFS/Vec.lean:281-282 defines
+  nthDef(x,v,i) := exists p, pair3(p,v,i,x) and graphDef(p).
+Its graphDef is blueprint.fixpointDef, not the alternate fixpointDefDelta1.
+After expanding HFS/Fixpoint.lean:40-51 and HFS/PRF.lean:29-38, this is
+
+  exists p,s,L,U,
+    p=pair3(v,i,x), CSeq_Nth(U), pair(s,L) is a bit-member of U,
+    and p is a bit-member of L.
+
+Nth's core is explicitly the promotion of a Delta-0 formula, Vec:132-138:
+  Phi(C,p) iff
+    p=pair3(v,0,head(v)) for some v<=p,
+    or p=pair3(v,i+1,x) and pair3(tail(v),i,x) is in C,
+    with all displayed variables bounded by p,C,v.
+
+Consequently CSeq_Nth(U), despite its general API's Sigma-1 type, expands to
+a Delta-0 formula. Its stage-zero clause is value=0. Its successor clause is
+
+  Succ(A,C,j):
+    forall p<A+(j+1),
+      (p in A -> p<=j and Phi(C,p))
+      and (p<=j and Phi(C,p) -> p in A).
+
+Only the first implication is used for inverse soundness.
+
+The supplied CSeq uses the bitset graph of a finite sequence, not the nested
+vector representation of qs,ls,rs. Seq(U) supplies a domain {0,...,ell-1},
+ell<=2U, and exactly one value A<U for each index in that domain. It supplies
+the successors by bounded existential quantifiers u<U. See HFS/Seq.lean:31-32,
+88-89 and HFS/Basic.lean:298-299,454-455. These are genuine Delta-0 formulas.
+
+2. Existing low-arithmetic arithmetic, without the global I-Sigma-1 instances
+
+The square pairing is P(a,b)=b*b+a if a<b, otherwise a*a+a+b.
+The vector head and tail decode max(v-1,0); see HFS/Basic.lean:703-729.
+These are bounded uniquely defined functions already available in I-Delta-0.
+P is injective, its coordinates are <=P, and P(a,b)>=b*b. In particular
+
+  tail(0)=0, head(0)=0;
+  v>0 -> 2*tail(v)<=v.
+
+For tail(v)=b>=1, use v=P(a,b)+1>=b*b+1>=2*b; the b=0 case is immediate.
+
+The bit predicate is also literally bounded:
+  Bit(i,A) := exists z<=A, exponentialDef(i,z) and LenBit(z,A).
+Its expDef is just exponentialDef with its arguments reversed.
+Exponential/Exp.lean proves the partial exponential's zero law, successor
+law, uniqueness, monotonicity and multiplication law under I-Sigma-0, before
+the stronger global-totality section starts at line777. In particular the
+relevant laws do not require the I-Sigma-1 instance used to define a total
+Lean function Exp.exp. Exponential/Log.lean:20-83 proves existence, uniqueness
+and the exact floor-log graph already under I-Sigma-0.
+
+When a partial exponent Exp(h,B) has been supplied, its downward closure is
+also proved by bounded induction: descend from h, keeping the next value <=B,
+using the partial successor law. Thus forall j<=h, exists z<=B, Exp(j,z).
+All bit, domain, under, mapping and sequence facts needed here use only such
+supplied exponents. For example underDef(d,ell) supplies Exp(ell,d+1), which
+proves Bit(i,d) iff i<ell. The argument never invokes global exp totality.
+
+3. A direct tail table in T
+
+For v>0 set w=floor(log2(v))+1; for v=0 set w=1. Let b=2^w. Its existence
+already follows from the bounded logarithm witness and one doubling.
+We have v<b. Fix Omega-1 at (v+2)^4, obtaining k=floor(log2((v+2)^4)) and
+B=2^(k*k). Elementary arithmetic gives k>=2w, including v=0,1 separately.
+Hence w*(w+1)<=k*k and b^(w+1)<=B. Powers here are abbreviations for the
+bounded partial-exponential graph; they are not added function symbols.
+
+Use a base-b integer A<B to store w+1 values
+  a_0=v; a_(j+1)=tail(a_j), 0<=j<w.
+All values are <b. The table exists by bounded induction on j<=w:
+the induction predicate says there is a prefix code <B with the specified
+initial digit and transition clauses. Append the next digit using
+  prefix' = prefix + a_(j+1)*2^(w*(j+1)).
+The required exponent has exponent <=w*(w+1), so is boundedly available
+below B. The prefix stays below its next place value. Division/remainder
+extract each digit by Delta-0 formulas. This is a concrete bounded sequence
+construction, not an appeal to closure under arbitrary polynomial algorithms.
+
+Bounded induction also gives 2^j*a_j<=v, for j<=w. Since 2^w>v, a_w=0.
+For j<w this uses 2*a_(j+1)<=a_j; after a zero digit the tail stays zero.
+
+Define D_A(i)=head(a_min(i,w)). This is a bounded total lookup for every i,
+including i>=w, when it is exactly0. The table uniquely determines its digits
+by bounded induction, so lookup is independent of the valid table or larger
+padding bound used. For a shifted tail we will use
+  F_A(k,i)=head(a_min(w,k+i)), 0<=k<=w.
+Its two literal laws are
+  F_A(k,0)=head(a_k),
+  F_A(k,i+1)=F_A(min(k+1,w),i).
+The second law holds also at k=w because a_w=0.
+
+4. Soundness of any supplied nthDef witness
+
+Fix v and one valid table A as above. Fix an arbitrary actual nthDef witness
+p,s,L,U. We do not put a bound on U in terms of v,i,x. It is an already given
+parameter of the implication being proved. Seq(U) gives ell<=2U, a zero
+stage and the bounded unique stage values. Every member p of any value C<U
+has p<C<U; the coordinates of pair3 are <=p.
+
+For C<U use the bounded invariant
+
+  Good(C): for every k<=w and i,x<U,
+    if pair3(a_k,i,x) is a bit-member of C,
+    then x=F_A(k,i).
+
+For syntax with only + and *, write the antecedent using an extra p<C with
+pair3Def(p,a_k,i,x) and Bit(p,C). Digit, head and F extractions are all
+bounded by A+B+U+v+1. Thus Good is genuinely Delta-0 even though U was not
+originally bounded by the trace parameters.
+
+Prove by Delta-0 induction on j, up to ell, that the supplied stage value
+at index j is Good. Stage0 is0 and has no bit-members. For j+1<ell, Seq(U)
+supplies its predecessor C<U. CSeq_Nth's bounded successor condition supplies
+A'<U with Succ(A',C,j); sequence uniqueness identifies A' with the actual
+next-stage value. If pair3(a_k,i,x) belongs to A', the forward half of Succ
+gives Phi(C,p).
+
+In Phi's zero case, injectivity of pair3 gives i=0 and x=head(a_k), exactly
+the required result. In the successor case i=i0+1, and C contains
+  pair3(tail(a_k),i0,x).
+The table gives tail(a_k)=a_min(k+1,w). Good(C) therefore gives
+  x=F_A(min(k+1,w),i0)=F_A(k,i0+1).
+All the predecessor coordinates stay <U, so no bound is lost. This proves
+Good for the next supplied stage. At the supplied index s, Good(L) with k=0
+proves x=D_A(i).
+
+For complete precision, the induction predicate can be
+  j<ell -> forall C<U, (Bit(pair(j,C),U) -> Good(C)).
+At j+1<ell its predecessor exists from the domain condition; at j+1>=ell
+the statement is vacuous. It does not quantify over a new unbounded sequence.
+
+We have proved the uniform implication in T:
+
+  ValidTailTable(A,v,w,b,B) ->
+    forall i x, (nthDef(x,v,i) -> x=D_A(i)).
+
+The proof does not use the imported graph_case, graph_exists, graph_unique,
+the generic fixpoint equality, finite_upperbound, or finite comprehension.
+Those library results have stronger assumptions; weakening their typeclass
+assumptions would not be a valid substitute for the argument above.
+
+5. Removing the nested Sigma-1 witnesses from the exact halting sentence
+
+After fixing n,qs,ls,rs from that sentence, construct one valid tail table
+for each of its three vectors. This is only three existential instantiations.
+For an arbitrary i<n, instantiate the sentence's local six output values and
+their nthDef witnesses. Apply section4 separately to identify each value
+with the appropriate direct lookup. Discharge these local existentials and
+generalize i. This proves a bounded-universal statement about the three
+fixed tables. It does not produce or require one sequence of all the local
+nthDef witnesses. No B-Sigma-1 collection has occurred.
+
+The resulting transition formula has only bounded quantifiers. Its six
+configuration fields are <=max(qs,ls,rs); Step's extra fields are bounded as
+in section1. Its initial values are0 and D_qs(n)=H.
+
+Since H is nonzero, D_qs(n)=H implies qs>0 and
+  n < floor(log2(qs))+1.
+This bound follows from the supplied terminal nthDef witness, not from any
+assumption about how fast the machine executes. It is the useful extra
+strength of the exact nested-vector representation.
+
+Let S=qs+ls+rs+2. Every extracted configuration field is <S and there are
+at most floor(log2(S))+1 configurations. A flat, fixed-width table of these
+configurations uses O(log(S)^2) bits. Omega-1 at S^C, for a fixed constant C,
+provides its bound. Bounded induction appends the deterministic digits from
+the three direct tables, exactly as in section3. Thus T proves:
+
+  ExactHFSHalt_H(table) ->
+    exists S,ordinary finite bit/string trace satisfying that literal table,
+    with <=O(log S) steps, values<=S, and code<2^(C*log(S)^2).
+
+The existential bound is constructed from already supplied qs,ls,rs; it is
+not the generally much larger HFS fixpoint-sequence witness. This also lets
+the physical/source soundness audit use one bounded actual run, with bounded
+prefixes, instead of proving uniform forward execution from arbitrary input.
+
+6. What this settles and what it does not
+
+The proposed collection obstruction is absent for inverse soundness of the
+exact approved formula. A concrete I-Delta-0+Omega-1 proof construction was
+given, including the otherwise problematic supplied-stage invariant. There
+is no need to build the enormous Nth fixpoint approximation sequence.
+
+To conclude T proves not ExactHFSHalt_195 for the current Q195 table, one must
+combine this lemma with the independently reviewed bounded source truth
+invariant and the literal-table-to-source inverse simulation. Their exact
+machine/source pins must match. This note alone is not that full conclusion.
+If those two audits succeed, the combination is an ordinary mathematical
+proof that a finite T derivation exists, even before it is written in Lean.
+It still must not be reported as an existing kernel-checked T proof.
+
+In particular this audit neither proves the stronger global statement
+forall v i exists x nthDef(x,v,i), nor a T-provable equivalence between
+arbitrary efficient traces and this HFS halting sentence. Those forward
+claims could require large witnesses and are unnecessary for nonhalting.

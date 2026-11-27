@@ -1,0 +1,303 @@
+Q195 Lean readiness and the bounded ground-N truth construction
+2026-11-13 UTC
+
+Scope
+
+This is a mathematical and source-readiness audit. It records a concrete
+bounded-arithmetic proof recipe and its remaining formalization obligations.
+It is not a new Lean theorem, a kernel certificate, an internal PA proof, or a
+completed theorem that T proves literal Q198 nonhalting. No Lean target, source,
+dependency, or build was changed for this audit. The completed BB196 result is
+preserved. Optimizing the separate conventionally calibrated Con(Q) machine
+may continue, but its state count does not supply the missing BB195 theorem.
+
+Here T is exactly the approved theory in _OmegaProbe.lean:
+  RobinsonQ + all bounded induction + omegaOneSentence,
+where omegaOneSentence says that for every x there are l,y with
+  logDef(l,x) and exponentialDef(l*l,y).
+The logarithm is the existing floor-log2 graph, including its zero convention.
+No unrestricted induction, total exponentiation, or new function symbol is
+being added. Elementary bridges between this presentation and conventional
+I-Delta-0+Omega-1 must be proved when implementing the argument in Lean.
+
+Readiness verdict
+
+The present dense ground-N calculus admits a small finite truth evaluation.
+Its correctness can be expressed and proved with bounded induction using an
+Omega-1 bound. This is a concrete obstruction to using its nonhalting as the
+T-unprovability witness for a smaller Busy Beaver theorem. It is stronger than
+an analogy with the earlier Q316 feasible-valuation obstruction.
+
+The conclusion has distinct levels:
+  (1) The finite evaluation construction and its soundness argument are given
+      below as ordinary mathematics, with explicit bounds and local laws.
+  (2) These give a T proof recipe for consistency of the ground calculus under
+      an ordinary bounded-checkable finite-proof encoding. An exact arithmetic
+      proof predicate and all representability details have not been frozen
+      or checked by Lean here.
+  (3) The actual PA-driver source has the truth invariant below. Internalizing
+      that invariant and the physical machine simulation should yield literal
+      T-nonhalting. That internalization is NOT an existing kernel theorem.
+  (4) Nothing here disproves BB(195) independence by another machine or proof.
+
+1. Exact ground presentation being audited
+
+The Q198 package is lanes/q-machine/q198-prefix_seed_n-summary.json. Its source
+is prefix-seed-n.sites.json, SHA256
+  d314395efe4bad1a6bba13e8de4976f3839522f7c50706c7fafb58d73df7bdc2.
+The dense 198-state table has SHA256
+  a677ef92ad229bb2d77d191483a0c307f487c35965fa65bc32de5093a182d961.
+
+The term constructor is B(a,b)=P(a,b)+1, with P Cantor pairing and constant0.
+Every natural number is a closed finite B term. The formula constructors are
+  I(a,b)=4P(a,b), E(a,b)=4P(a,b)+3.
+Formula0 is the true I(0,0) alias. Goal1 is false. Other raw propositional atoms
+may receive arbitrary fixed Boolean values consistent with any emitted seed;
+for example non-equality residue1 atoms false and residue2 atoms true.
+The actual initial seed is E(0,0)=3. Formula2 is no longer an emitted truth seed.
+Terms with numerical label2 remain terms and are never changed by an atom map.
+
+The nonlogical content consists of LEFT congruence, common-origin equality,
+three clauses for N2, and guarded N1, together with seed E(0,0). Writing B for
+the interpreted operation and E for equality, these express:
+  E(a,b) -> E(B(a,c),B(b,c));
+  E(c,a) -> (E(c,b) -> E(a,b));
+  E(B(B(a,b),c),B(a,b)) iff E(B(a,c),a) or E(c,b);
+  not E(B(0,x),0).
+In the source N2 is split into three implications. The updated forward clause
+uses goal1 as false. Earlier relative-false code7 is also false in the model.
+The numerical guard only omits some N1 emissions and cannot harm soundness.
+The rho8 prefix is a classical implicational tautology for arbitrary numerical
+formula arguments. Its domination side condition is irrelevant to truth.
+
+This note does not automatically cover an uninspected later formula recoding.
+An injective recoding or a change of false-code aliases requires its exact
+truth assignment and rule preservation to be checked. The companion evaluator
+named below separately tests both its old four-tag and binary configurations.
+
+2. Dense codes have short complete syntax trees
+
+For n=P(a,b)+1, direct arithmetic gives
+  2(n+1)-3(a+1)(b+1) = a*a-a*b+b*b-2*a+1 >= 0.
+For b=0 this is (a-1)^2. For b=1 it is (a-1)(a-2), nonnegative on natural a.
+For b>=2, four times the expression is
+  (2*a-b-2)^2 + 3*b*b-4*b >= 0.
+Thus
+  (n+1)^2 >= 2*(a+1)^2*(b+1)^2.
+
+Let s(n) count internal B nodes in the fully expanded tree, with s(0)=0.
+Structural induction gives 2^s(n) <= (n+1)^2, hence
+  s(n) <= 2*log2(n+1).
+The full tree has 2*s(n)+1 nodes, bounded by 4*ceil(log2(n+1))+1. Sharing is
+therefore optional for this bound; balanced branches do not cause a blowup.
+
+The same estimate applies to the mixed formula/term parse. A positive formula
+constructor I has P(a,b)>=1, so 4P(a,b)>=P(a,b)+1; E also dominates P+1.
+Formula0 is handled directly as true, not recursively decoded into itself.
+An E node changes the parser to term mode for its two children. Other raw
+atoms are leaves. A fixed finite tuple of formulas has total parse size bounded
+by a fixed constant times the sum of their bit lengths.
+
+Inside arithmetic, this is not an invocation of unbounded recursive-function
+totality. A bounded top-down parser stores pending nodes and a potential
+product of their squared (code+1) values. Each internal expansion consumes a
+factor at least2 while preserving the initial polynomial bound. Its loop and
+arrays therefore have explicit bit-length bounds. One can equivalently verify
+a supplied topological parse table and prove existence by bounded induction.
+
+3. A finite extensional evaluation certificate
+
+List all term occurrences in dependency order, with a node for empty0. There
+is no need to identify extensionally equal terms while parsing. For each term
+node i store a bit row M_i of earlier term nodes. Set
+  M_0 = empty;
+  M_i = M_a union {b} when node i is B(a,b).
+Every member of M_i has index less than i. These are finite graph edges, not
+the expanded transitive closure or an Ackermann number for the HF value.
+
+Store an equality matrix D with
+  D(i,j) iff
+    every k in M_i has some l in M_j with D(k,l), and
+    every l in M_j has some k in M_i with D(k,l).
+Each referenced pair has smaller maximum index than max(i,j). Build D by
+increasing maximum index. This gives existence and uniqueness by bounded
+induction. Symmetry is explicit. Reflexivity follows by matching each member
+with itself and using the induction hypothesis. For transitivity, match a
+member of M_i into M_j and then M_k; the needed transitivity assertion for the
+three matched members has strictly smaller maximum index. This is again
+bounded induction, with all row quantifiers bounded by the table length.
+
+The exact absorption lemma is
+  D(B(a,c),a) iff there is u in M_a with D(c,u).
+In its forward direction the newly adjoined c must match an old member of a.
+In its reverse direction, old members match themselves and c uses that match.
+It immediately gives N1, since the empty row has no member. It gives N2 by
+expanding M_B(a,b)=M_a union {b}. LEFT congruence follows by matching the old
+members using D(a,b) and matching the common new member with itself.
+Common-origin follows from symmetry and transitivity. Seed D(0,0) is true.
+
+Add formula truth bits, using D at equality atoms and Boolean implication at
+I nodes. The zero alias is consistent since true implies true. Goal1 is false.
+The rho8 Boolean tautology and modus ponens now have their ordinary truth laws.
+
+Two parse tables can be combined by a disjoint topological union. Evaluation
+of an old node is unchanged when unrelated nodes are added. Duplicate parses
+of the same term are D-equivalent, by induction along their matching syntax.
+These facts prove context coherence: the truth of a formula evaluated alone
+equals its truth when it occurs inside a larger formula or an MP triple.
+This coherence lemma is part of the required proof; it must not be replaced
+by an unproved global equality-reflection assumption.
+
+For k parse nodes of bit length at most L, the node-code list uses O(k*L) bits.
+The membership and D matrices use O(k^2) bits and Boolean values O(k) bits.
+Since k=O(L), the whole certificate has O(L^2) bits. Checking its constraints
+uses only bounded quantifiers and elementary arithmetic/bit operations.
+
+4. What T needs, and what is not being assumed
+
+For a numerical bound b on formula codes, choose a fixed constant A large
+enough for the preceding finite tuple and certificate bounds. Apply Omega-1
+to (b+2)^A. Its witness supplies a number W at least
+  2^(C*ceil(log2(b+2))^2)
+for the required fixed C, after increasing A and treating the finitely many
+small inputs explicitly. This uses the approved floor-log convention.
+All array entries, bit masks, and intermediate partial tables are below W.
+Bounded induction with b,W as parameters constructs the parse, matrices and
+truth values. No total exponentiation on arbitrary exponents is required.
+
+Let Eval(f,v,e) be the bounded local certificate relation and define
+  Truth_W(f) iff there is e<=W with Eval(f,true,e).
+Prove totality for f<=b, uniqueness of v, coherence across combined tables, and
+the axiom/MP laws within one sufficiently padded W. The standard elementary
+arithmetic, pairing, division and bit facts used here must be connected to the
+exact RobinsonQ-plus-bounded-induction presentation in Lean. Existing library
+theorems carrying I-Sigma-1 hypotheses cannot simply be applied in T.
+
+Given any already coded finite proof, take a bound b on all its formulas.
+Using W as an extra parameter, induction over its line index proves all lines
+true. This induction formula is bounded. The final code cannot be1. There is
+no need to store a simultaneous valuation of every proof line, and no need to
+assume the proof contains only polynomially many lines in its code's bit
+length. A fixed bounded-checkable proof-sequence representation is required.
+The numerical proof predicate still needs to be chosen and audited explicitly.
+
+This establishes the metamathematical bounded-soundness route for the ground
+calculus. It does not prove uniform soundness of quantified first-order Q.
+The formulas here are propositional combinations of closed term equalities.
+Bounded universal checks in the certificate verifier are arithmetic checks;
+they are not object-language first-order quantifiers being evaluated.
+
+5. Exact source invariant and the separate literal-machine obligation
+
+Read-only source interface: lanes/q-machine/check_q_pa_words.py, function step.
+Its state is (t,w,d,h): top formula, stack, numerical counter, delayed cache.
+Use the invariant
+  Truth(t) and Truth(h) and every formula stored in w is true.
+No truth condition is imposed on d. Formula0 is true and an empty pop yields0.
+
+AX(c,x,y) sets D=d+x and H=h+y, pushes the old true top and the emitted true
+heads, then returns a valid guarded N1 instance or0 with counter/cache0.
+SHIFT can halt only when t+h=1. Over naturals this would make t or h equal1,
+contradicting the invariant. Otherwise it transfers h to top and a true stack
+entry to the cache, with0 for an empty stack.
+MP(x) sets y=d+x. If I(t,y)=h, truth of t and h yields truth of y; it pushes0.
+If the comparison fails it returns true0. The updated counter remains free.
+Thus the invariant holds for arbitrary command sequences. No well-formed
+certificate enumeration or search-completion theorem is needed for soundness.
+
+For an internally given execution trace, choose b bounding its interpreted
+formula registers and stack codes and use a common W. Stack components are
+bounded by their pairing code. Bounded induction on the given trace verifies
+the invariant. It does not need to produce a new exhaustive-search trace.
+
+The physical conclusion still requires the exact source-to-literal simulation,
+blank startup, malformed-candidate/reset behavior, and trace-code interpretation
+to be proved inside T. Existing finite Python source/runtime/startup checks are
+evidence about the candidate, not this internal theorem. In particular the
+approved BB arithmetic uses HFS nth formulas whose existing model lemmas often
+assume I-Sigma-1 or PA. Their T-level properties or a proved internal comparison
+with a suitable bounded trace representation remain implementation obligations.
+Until then, do not label the literal T-nonhalting statement kernel-verified.
+
+6. Why external Con(Q) calibration does not settle this
+
+The current ordinary-mathematics calibration passes from propositional
+consistency through a chosen-representative quotient to the universal theory N,
+then uses the published mutual interpretability of N and Q. This is a valid
+external consistency comparison if its stated ingredients hold. It supplies
+no controlled internal translation of arbitrary quantified Hilbert-Q proofs
+to these ground proofs.
+
+Hilbert and Herbrand consistency can differ inside weak arithmetic. See
+Z. Adamowicz and K. Zdanowski, "Lower bounds for the provability of Herbrand
+consistency in weak arithmetics", introduction, pp1-2:
+  https://www.impan.pl/~kz/files/AdamZdan_HerbConsII.pdf
+They explain the role of superexponential cut elimination and why the usual
+Hilbert consistency of Q is not interchangeable with ground/Herbrand notions
+over the bounded theories. This is background for the distinction, not a cited
+theorem specifically about the present six-row N source.
+
+The older alternative weak-Q plan used a full quantified proof search and a
+cut-relative implication
+  T proves J(p) and Prf_Q(p,false) -> Halt(M),
+with an initial T-subcut J inside the logarithmic cut. It also needed a finite
+interpretability/Godel argument. See q-bb-independence/revised-theorem-architecture.txt
+and proof-package-contract.txt. Those are unimplemented mathematical interfaces,
+not consequences of the current N quotient calibration. The primary background
+is F. Ferreira and G. Ferreira, "Interpretability in Robinson's Q": Proposition3,
+Theorem 3 and Lemma 2, https://webpages.ciencias.ulisboa.pt/~fjferreira/RobinsonQ.pdf.
+The old Q316 valuation obstruction concerned a different arithmetic ground
+calculus. The argument in sections 2-5 above independently addresses dense N.
+
+7. Existing Lean result and reusable parts
+
+The sealed manifest is targets/manifest.json. The approved source is PA196 at
+jamesyc/BusyBeaver commit 407cdc356f6b586635e71ac92be394255f4bfea4, Lean 4.35.0,
+Mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679. The completed exports are
+WeakArithmeticBB196.no_upper_bound, no_value, and true_value_independent.
+Their recorded axiom closure is propext, Classical.choice and Quot.sound,
+with no project axiom or sorry. This audit checked source hashes, not a new build.
+
+Read-only approved meaning hashes:
+  _OmegaProbe.lean
+    45b84f9026a35e088aecb8c2eb088deec4cd89327fed1c5977ac0eb9ea18f59e
+  DefinitionsProposal.lean
+    2622a3b8ce9154c864ea589b592e2ae05b5de91deb91da77ae7d58ca9695a15c
+  EndpointProvider.lean
+    d8c8f01563a85fd5b09f58e0e1d345901fc95a89fd35941b3c1cd5fa8dd183da
+
+EndpointProvider proves PA cannot prove an upperBoundSentence using the PA196
+nonhalting-unprovability theorem. WeakTheoryTransfer then uses T<=PA. That
+PA-unprovability argument is specific to the stronger PA contradiction search.
+It cannot be reused merely by substituting a conventionally Con(Q) machine.
+
+Reusable material includes the exact definition of T, T<=PA, standard-model
+soundness and true-value irrefutability, finite-family least-bound argument,
+all-machine enumeration ideas, standard BB meaning, and final value assembly.
+DefinitionsProposal, LiteralBinding, LiteralFiniteTrace, GenericTape and their
+dependencies hardcode196 in the state type, rows, halt sentinel or imports.
+Changing only the numeral in an endpoint would not change those meanings.
+A smaller theorem needs a versioned all-machine definition, a pinned literal
+table, and a genuinely valid T-unprovability argument. Preserve approved files.
+
+8. Independent bounded evidence and outstanding work
+
+The companion worker produced
+  lanes/equality-seed/q195/hf-ground-n-evaluator.py
+  lanes/equality-seed/q195/hf-ground-n-evaluator.json.
+The reported independent run checks 3618 raw-formula/axiom cases across its two
+codecs, 2048 arbitrary implication pairs, 16 rho8 Boolean cases and 16384 dense
+size inequalities. It implements the noncanonical membership/equality matrix
+construction. These examples support the source audit; the universal argument
+is sections 2-5, and no finite test count substitutes for internal correctness.
+
+Remaining formal tasks, if this obstruction itself is to be formalized, are:
+  - Fix the exact bounded parse/evaluation/proof or trace predicates and constants.
+  - Derive elementary pairing/bit/array facts from the exact approved T.
+  - Prove totality, coherence, axiom truth and bounded proof/command soundness.
+  - Lower the exact physical simulation and approved HFS trace semantics to T,
+    or prove and consume an internal equivalence with a new trace representation.
+
+The immediate project decision does not require completing that formalization.
+Do not promise a BB195 Lean update from this ground-N optimization. Preserve the
+BB196 theorem and distinguish the separate Con(Q) state-minimization result.

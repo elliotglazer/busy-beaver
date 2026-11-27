@@ -1,0 +1,203 @@
+Next named-global-completeness integration review
+
+Status: bounded source-level audit. No new Lean module, proof claim, build,
+frozen declaration or original source change. Await exact batch8 compiler
+feedback before authoring the next port.
+
+Verdict
+
+The pinned named-calculus completeness route supplies exactly the global
+model contract needed by the no-G K214 seed argument. No additional semantic
+assumption was found. The full route is TarskiLeibniz -> TarskiClean ->
+TarskiComplete -> Lukasiewicz.complete. The last step is essential: stopping
+at TarskiComplete leaves hC and hC0 as explicit premises. The no-G numeric
+interpretation and restricted numerical basis still require implementation;
+none is discharged merely by compiling the named-calculus modules.
+
+1. Exact calculus and the two classical interfaces
+
+Throughout, Thm Ax is TarskiCalculus.Thm on the fixed named syntax NF. It has
+thirteen constructors: ax, mp, gen, rho8, rho2, rho4, rho6, rho1, rho7, rho5,
+rho3, vacRel, vacEq. The hC used by TarskiDerived, TarskiLeibniz and TarskiClean
+is Kalmar.Classical NF.imp NF.bot (Thm Ax). Its fields are MP, K, S, Peirce
+and ex falso. This is an object-calculus interface, separate from the classical
+metatheory used by the completeness proof itself.
+
+TarskiComplete.completeness520-524 requires both
+  hC : Kalmar.Classical NF.imp NF.bot (Thm Ax),
+  hC0 : Kalmar.Classical NF.imp NF.bot (Thm (fun _ => False)).
+The second is used at528-536 to prove semantic equivalence to clean formulas
+without any theory assumptions, then embedded into Thm Ax via Thm.mono.
+It cannot be replaced with hC without a justification that removes Ax.
+
+Both inputs are discharged in Lukasiewicz.lean493-522. The private
+implicational interface493-496 uses only Thm.mp and Thm.rho8. The finite
+Lukasiewicz proofs yield K,S,Peirce. Ex falso499-507 additionally uses the
+original rho6 rule. Thus the comment claiming that the entire classical
+interface follows from rho8 alone is too strong; the actual implementation
+correctly uses rho6. Tarski.classical510-515 constructs hC for every Ax,
+including Ax=false. Tarski.complete518-522 calls completeness with both.
+There is no module cycle: TarskiComplete is conditional; Lukasiewicz imports
+it and supplies the missing interfaces afterwards.
+
+For C214, Tarski.classical is not a proof that its raw number predicate has
+these properties. Its separate restricted-basis application must derive
+unrestricted rho8 and the numerical classical rules from the actual emitted
+row and its parameter bounds. Retained rho6 can supply explosion once K,S
+are available. The direct translated-Thm induction then maps a named proof
+into the exact C214 predicate. These remain explicit obligations.
+
+2. Freshness and clean forms
+
+TarskiLeibniz.leibniz228-265 assumes neither x nor y is rebound in the
+formula. Its quantified case252-264 derives the binder inequalities from
+those Bound hypotheses, uses vacEq only with those inequalities, and lifts
+through rho2. spec283-295 additionally assumes y!=x and derives its result
+using rho1 and existential elimination. spec_self298-317 uses the explicit
+fresh label z=max(top f,x+1), proves z!=x and no occurrence of z, then makes
+two valid specializations. alpha_fwd320-327 and alpha_bwd330-340 require
+no rebinding of the old label and no occurrence of the new label.
+
+TarskiClean.cl52-57 first recursively cleans the body, then renames its
+binder to K+depth. Its structural facts are:
+  bound_cl59-74: new bound labels are at least K+depth;
+  occurs_cl119-143: occurrences are original labels or new high binders;
+  clean_cl145-154: the resulting formula is Clean.
+cl_equiv210-234 requires only top f<=K. In the quantified case212-225,
+K+depth differs from the old binder; bound_cl proves the old label is not
+rebound in the already-cleaned body; occurs_cl proves the new label does
+not occur there. Those are precisely the alpha lemma premises. No global
+freshness assumption about the theory Ax is made or needed.
+
+The semantic renaming lemma sat_rn172-193 explicitly needs both labels not
+rebound. It proves binder inequalities before commuting updates. This is
+not unrestricted capture-avoiding substitution. The actual completeness
+consumer supplies the needed hypotheses, as detailed next.
+
+3. Henkin witnesses and global satisfaction
+
+TarskiComplete.der_gen123-129 only generalizes a finite hypothesis list G
+when the chosen label occurs in no member of G. Theory axioms Ax are already
+closed theorems and do not require a common fresh label. This distinction
+permits an infinite theory containing every parameter name.
+cons_witness149-172 needs no rebinding of the rejected universal's binder,
+a distinct witness label, no occurrence in its body, and no occurrence in G.
+step_cons242-269 supplies them with
+  c=max(topL(all a chi :: G), stage).
+If a is rebound in chi, the rejected formula is simply negated, not given an
+invalid witness. The clean formulas used in the truth lemma do not have
+that rebinding. No omitted assumption about all formulas being clean exists.
+
+gam_witness369-393 revisits a formula at Cantor(code(formula),N), so its fresh
+witness can be chosen above arbitrary N. gam_rich396-409 uses rho1 to obtain
+representatives equal to any given label above every bound. In the universal
+truth case443-483, Clean supplies not Bound a chi. For the forward direction,
+the fresh witness's no-occurrence property implies not Bound c chi. For the
+reverse direction, gam_rich chooses c>=top(all a chi), yielding c!=a and no
+occurrence/rebinding in chi. Consequently every use of spec and sat_rn has
+the exact required premises. Quotient representatives are not assumed to
+already have fresh numerical labels.
+
+The canonical truth lemma initially concerns only e0 and clean formulas.
+The global strengthening occurs explicitly in completeness546-562:
+  close(top a,a) universally closes each theory axiom;
+  thm_close494-496 derives the closure using closed GEN;
+  cl_equiv and truth prove its truth in the canonical model;
+  sat_close498-514 varies all coordinates below top a;
+  free_lt_top516-517 and sat_ext remove any dependence on higher coordinates.
+The resulting hAx is forall a, Ax a -> forall e:Nat->Dom, Sat memD e a.
+Thus the final complete518-522 in Lukasiewicz has the exact premise
+  forall D:Type, forall mem:D->D->Prop,
+    (forall a, Ax a -> forall e:Nat->D, Sat mem e a) ->
+    forall e:Nat->D, Sat mem e f.
+It concludes Thm Ax f. It is not a selected-valuation model theorem.
+
+4. Applying the exact wrapper to no-G K214
+
+Let T(f) mean C214(kappa(th f)) and define Ax(f)=T(f) or f=irNF, where
+irNF=all0(neg(rel0,0)). Use Tarski.complete at f=NF.bot.
+If Ax has a globally satisfying model and a valuation e, irNF at e implies
+forall x, not mem x x. Its T part is globally satisfied. Therefore the
+assumption that no such irreflexive global T model exists supplies the
+semantic premise required by complete, and yields a finite Thm Ax bot proof.
+The valuation e supplies an inhabitant e(0); no countability or extra
+Nonempty instance is needed. The explicit canonical model is a quotient of
+Nat and lies in Type, which suffices for the universe-polymorphic lower route.
+
+Translate that finite proof directly by the thirteen Thm constructors.
+The ax case uses T by definition, and the extra irNF case has numeric code
+Q(0,I(F,F)), derivable by propositional identity followed by closed GEN.
+The other cases use the exact retained rows and the six independently
+certified Eind interfaces. In particular rho7 maps to Eind_euclid, rho5/rho3
+to the correctly oriented transports, and vacEq to guarded Eind_vac including
+its auxiliary-bound collision. Do not route through old ThmK/c222_of_thmK;
+those insert the removed G-dependent helper/rho7 calibration.
+
+No claim that th commutes with cl, rn or alpha-conversion is needed. The
+completeness construction returns a proof of the original exact f, and the
+translation acts on primitive proof constructors. Thus cleaned intermediate
+formulas, their extra names and equality atoms are harmless. No direct
+numeric alpha-conversion of the fixed private safe-seed binder is performed.
+
+Contraposing this result classically under not C214(F) supplies one domain V,
+one irreflexive mem, one inhabitant and global satisfaction of all T formulas.
+For arbitrary EqFree psi and arbitrary e, choose m=not psi and c=kappa(m)>1,
+project the exact equality-free safe core from the guarded gate, and retain c.
+The no-G source note proves its SeedProp interpretation and pointwise DNE
+transport. The universal e is exactly what fullSeed_quotient needs.
+
+The existing KIndisc222.fullSeed_quotient113-142 can then be used directly.
+It applies hseed to th psi, chooses representatives for all parameter values,
+and obtains FullSeed on the same indiscernibility quotient. Reuse this generic
+lemma, not the old C222-specific fullSeed_of_derivable145-147 wrapper. The
+result's irr projection and the image of the original inhabitant supply the
+remaining KLower inputs. Actual equality appears only in these model proofs,
+not as a new equality instruction or axiom in numerical C214.
+
+5. Gaps and next actions
+
+No new mathematical mismatch was found in the clean/global-completeness
+chain. The prior external-named-completeness source-contract gap is now
+identified exactly by Tarski.complete and the classical model-existence
+contrapositive above. Updating its graph status is a source-contract change,
+not permission to mark it Lean-proved.
+
+Still required: compile and audit TarskiClean, then TarskiComplete, then
+Lukasiewicz; implement the numerical restricted-basis/row adapters; interpret
+the linked no-G neighborhood proofs in C214; implement the direct Thm
+translation and new full-seed wrapper. No source-only audit certifies those
+formalization tasks. The exact runtime/command bridge remains separate.
+
+The classical model construction contains noncomputable consistency tests,
+classical contradiction and quotient machinery. Its axiom boundary must be
+reported from the final compiled closure; this report does not assert an
+empty axiom audit. The actual all-valuation, freshness and row assumptions
+are explicit and are discharged at the locations listed above.
+
+Source pins
+Pinned ProveIt revision c9dc79323429112c698100f3226a6e4d56c8b782.
+TarskiCalculus: Computability/BusyBeaver/Lean/BusyBeaver/ZFC/TarskiCalculus.lean
+SHA256 5c7079151e9deb06014deec4f03c3990cff96556d347b501d15106d895447e06
+TarskiDerived: Computability/BusyBeaver/Lean/BusyBeaver/ZFC/TarskiDerived.lean
+SHA256 2a7edf1180e4553cb1990d45c1fe755aa74c3e86f5e9862181118470c1727178
+TarskiLeibniz: Computability/BusyBeaver/Lean/BusyBeaver/ZFC/TarskiLeibniz.lean
+SHA256 45d8bbf29fbd7ee51ee08b4017f549a6e54120dc62728584ed8d8c11153a5df8
+TarskiClean: Computability/BusyBeaver/Lean/BusyBeaver/ZFC/TarskiClean.lean
+SHA256 6d06107dfc84bea7e8c42b484fecf718b41b964d95a26293767a6fc5db83cd36
+TarskiComplete: Computability/BusyBeaver/Lean/BusyBeaver/ZFC/TarskiComplete.lean
+SHA256 be7b860d750bd176bb332e4d331c4bb67550ef41e98b330df7a5ebb298dbb7ae
+Lukasiewicz: Computability/BusyBeaver/Lean/BusyBeaver/ZFC/Lukasiewicz.lean
+SHA256 5bae5186d702414adc6f1f7006d241a48ef9f24e53de48c90f84394ce3c500d3
+KEind222: Computability/BusyBeaver/Lean/BusyBeaver/ZFC/KEind222.lean
+SHA256 1a825b843a2d1da11486ae428bdab5b64785615a7ce2edf3c1a9090078eda036
+KIndisc222: Computability/BusyBeaver/Lean/BusyBeaver/ZFC/KIndisc222.lean
+SHA256 c3f95b4c789175c259bdf3b0b94a6cf85966227e7fe6ca34e1d809a29df80120
+lanes/integration/k214-conventional-calibration.txt
+SHA256 01d2a167730a0c18be32c6d568f859b16b88afdb9cb8779bb5cb219fb0846009
+lanes/equality-seed/generalized-safe-seed.txt
+SHA256 7f0d0367de19975bc905308e3b6efd7f99a23ff2e12812b0d38834e79d6d7f73
+lanes/k214-lean/no-g-interface-review.txt
+SHA256 6756e2b2a1faa26a5a9103612b52da4b9ea4d19e4517b7ef1322bd3257aba7e6
+lanes/k214-lean/source-dependencies.json
+SHA256 bc667fe095015a173e1436f603e8c1d5cd609199f689ce051fbadf259d6c296a
+Review UTC 2026-11-13T07:48:24.230865+00:00

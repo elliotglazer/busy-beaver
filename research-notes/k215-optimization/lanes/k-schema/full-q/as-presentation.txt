@@ -1,0 +1,157 @@
+Full first-order AS presentations, 2026-11-13
+
+Scope
+This note preserves unrestricted classical first-order reasoning. Axioms may
+use four variable names, but proof search must range over arbitrary formulas
+and variable indices. No ground-only calculus or finite-variable completeness
+claim is used. Ground_presentation owns actual emitter pricing; all counts
+below are formula constructors, not source DAG nodes or literal TM states.
+
+Primary reference
+Zlatan Damnjanovic, Mutual Interpretability of Robinson Arithmetic and
+Adjunctive Set Theory with Extensionality, arXiv:1707.03531:
+https://arxiv.org/pdf/1707.03531
+Section6, printed pp24-25, defines AS by NULL and ADJ. Section13, printed
+p50, states mutual interpretability of Q, QT+, AS and AS+EXT. Section14,
+printed pp51-58, gives functional alternatives, including N and PS0.
+These are ordinary first-order interpretation theorems. The exact internal
+weak-arithmetic proof-code translation is a separate formalization obligation.
+
+Notation
+Write M(x,a) for x in a. The native emitter writes R(a,x), container first.
+Ec(x,y) := forall z (M(z,x) iff M(z,y)).
+Primitives for the attached ASTs are implication I, universal quantifier Q,
+and falsity F. Not(P)=I(P,F), Exists(v,P)=Not(Q(v,Not(P))),
+And(P,Q)=Not(I(P,Not(Q))), Or(P,Q)=I(Not(P),Q),
+Iff(P,Q)=And(I(P,Q),I(Q,P)).
+The native alias F=R(0,0) is justified only when global irreflexivity is added.
+Our reset axiom does NOT by itself prove irreflexivity.
+
+1. One-axiom replacement of ordinary AS
+RESET := forall a,b exists c forall d
+ [ M(d,c) iff (not M(b,a) and (M(d,a) or d=b)) ].
+This is exactly equivalent, in the original equality language, to NULL+ADJ.
+
+AS -> RESET. Fix a,b. If M(b,a), use the empty set for c. If not M(b,a), use
+ordinary adjunction. In either case the displayed biconditional follows.
+
+RESET -> NULL. Pick any a,b, using the nonempty-domain convention. If M(b,a),
+its RESET witness is empty. Otherwise its witness c contains b, because b=b.
+Applying RESET to c,b then gives an empty witness. At most two axiom instances
+are needed; there is no induction, choice, comprehension or completeness step.
+
+RESET -> ADJ. Fix a,b. If not M(b,a), the RESET witness is the desired adjoint.
+If M(b,a), choose c=a. Equality substitution gives d=b -> M(d,a), so
+M(d,a) iff M(d,a) or d=b. This is the required adjunction matrix.
+
+This proof is a fixed classical first-order derivation and can be inserted
+into an ordinary proof translation. Adding the same irreflexivity axiom to
+both presentations preserves this equivalence.
+
+2. Five-variable shared-witness alternative
+MERGED := exists e forall a,b exists c forall d
+ [ not M(d,e) and (M(d,c) iff M(d,a) or d=b) ].
+Parentheses around the last right side mean M(d,a) OR d=b.
+This is also exactly AS: one empty e works for all a,b; conversely project
+emptiness and adjunction, using nonempty domains to instantiate a,b.
+It shares the final forall d but adds a fifth variable label. It has no choice
+principle: each c remains existentially bound after its parameters.
+
+3. Equality-free variant with an explicit quotient interpretation
+Replace d=b in RESET or ADJ by Ec(d,b), and delete logical equality machinery.
+Call these theories RESETc and ASc. They are not claimed identical as raw
+theories. The following argument interprets AS in either, and is entirely
+first-order once the displayed abbreviations are expanded.
+
+Define the interpreted domain by
+ Good(a) := forall x,y [(Ec(x,y) and M(x,a)) -> M(y,a)].
+Interpret equality as Ec restricted to Good, and membership as raw M.
+
+(a) Ec is reflexive, symmetric and transitive by propositional logic and
+universal instantiation. No set axiom is needed for these three properties.
+(b) Empty containers exist in ASc directly. In RESETc they exist by exactly
+the two-instance proof above, now using reflexivity Ec(b,b). An empty
+container satisfies Good. Thus the interpreted domain is nonempty.
+(c) Good is invariant under Ec: Ec(a,a') equates all memberships into a,a',
+so the displayed saturation property transfers.
+(d) Membership respects Ec in its container argument directly from Ec.
+It respects Ec in its element argument for Good containers by definition,
+and the reverse implication follows by symmetry. Thus quotient membership
+is well-defined; a quotient is not being presumed before this proof.
+(e) For Good a,b, ASc gives c with column col(a) union [b]_Ec. This c is Good:
+if Ec(x,y) and x is in c, either x is in a and saturation gives y in a, or
+Ec(x,b) and transitivity/symmetry give Ec(y,b).
+(f) For RESETc the same argument works when not M(b,a). When M(b,a), choose
+c=a; Good(a) gives Ec(d,b) -> M(d,a), so the required adjunction already holds.
+(g) Therefore Good/Ec satisfies the original full AS axioms with actual
+identity on equivalence classes. If raw global irreflexivity is present,
+it descends as well. The interpretation proof is finite and uses no new axioms.
+
+Upper comparison without irreflexivity: AS+EXT interprets ASc and RESETc
+by the identity domain, because EXT makes Ec equal literal equality. The
+published mutual interpretation AS+EXT <=I Q therefore completes ordinary
+mutual interpretability with Q, after composing the explicit lower above.
+
+With global irreflexivity: for the BB unprovability direction, the lower
+Q <=I AS <=I RESETc+IRR still suffices. Standard HF is an external model of
+RESETc+IRR. An exact reverse interpretation RESETc+IRR <=I Q is a separate
+obligation; do not cite AS+EXT <=I Q as already proving the added IRR.
+The current equality_seed audit owns that distinction.
+
+Ec uses only one local binder and can reuse label a=0 inside its occurrence
+Ec(d,b). The parameters d,b use labels3,1, so this shadowing is capture-free.
+The outer a occurs elsewhere in the matrix and is not captured by this local
+binder. Thus RESETc still uses only four distinct variable names in its axiom.
+Its proofs still need unrestricted first-order syntax.
+
+4. Why a cheaper row-based equality is not enough by itself
+Define Er(x,y):=forall z(M(x,z) iff M(y,z)), or its one-way implication version.
+These do not give membership congruence in the container argument. Without
+IRR, a two-element model e,u with col(e)=empty and col(u)={e,u} has universal
+Er and satisfies the weakened NULL+ADJ, so it cannot be treated as ordinary
+AS by a naive quotient. The attached script checks this countermodel.
+
+Even with IRR, raw container congruence does not follow. A concrete model has
+domain {(n,F): F subset {0,...,n-1}} and M((n,F),(m,G)) iff n is in G.
+Er identifies exactly equal first coordinates. Empty exists and adjunction
+with Er is witnessed by (k,F union {m}) for sufficiently large k. IRR holds.
+But (2,empty) and (2,{0}) are Er-equivalent and have different columns.
+This refutes the naive quotient argument; it is not a proof that every more
+elaborate interpretation from that theory is impossible.
+
+5. Three-variable alternatives
+No binary-relational three-variable replacement is established here. Merely
+reusing an outer variable while it still occurs in the adjunction matrix
+captures it and changes the statement.
+
+A functional Skolem presentation uses a constant0 and binary function A:
+ forall d not M(d,0),
+ forall a,b,d [M(d,A(a,b)) iff (M(d,a) or d=b)].
+It has at most three variable names per axiom, but adds term syntax and
+function congruence. A definable choice of adjoints is not supplied by AS
+without EXT; do not call this a definitional extension of bare AS. In AS+EXT
+the witnesses are unique and the functional extension is legitimate.
+
+Damnjanovic's Section14 also supplies the known three-variable functional
+N presentation with only equality, constant0 and binary A:
+ A(0,x) != 0;
+ A(A(x,y),z)=A(x,y) iff (A(x,z)=x or z=y).
+Its full first-order theory is mutually interpretable with Q by the cited
+paper. This is not a new ground-calculus shortcut, and does not itself remove
+the need for the complete proof-search and internal translation obligations.
+
+6. Exact primitive counts
+The executable as_formulas.py writes as-formulas.json and as-formula-counts.json.
+For logical equality, before common IRR:
+ separate NULL & ADJ: Q6,I17,F11,R5,E2; unique formula nodes25.
+ RESET:              Q4,I19,F12,R6,E2; unique formula nodes22.
+ MERGED:             Q5,I17,F11,R5,E2; unique formula nodes25.
+Adding And(IRR,...) adds Q1,I4,F3,R1.
+Replacing logical equality by Ec adds Q2,I10,F4,R8 and removes E2.
+These are expanded formula-constructor counts, not primitive-register counts.
+Common subexpression sharing is reported separately. The actual emitter cost
+may reverse their ordering. No machine was changed or allocated in this lane.
+
+The script also checks530 finite structures for equality of the three ordinary
+logical-equality presentations. AS has no finite models, so these checks are
+only regression checks; the explicit proof above is the substantive evidence.

@@ -1,0 +1,15 @@
+from pathlib import Path
+import json,hashlib,ast,re,base64,zlib
+R=Path(r'C:\Users\glaze\Documents\Codex\2026-11-12\k215-optimization');B=R/'lanes/champion-lean-build';P=B/'project';sha=lambda b:hashlib.sha256(b).hexdigest()
+raw=Path(r'C:\Users\glaze\Downloads\champion-lemmas30-evidence.json').read_bytes();assert sha(raw)=='b17677ae9fcf559cd81063ebe6a4f5f7e4b9df96dd747768b7f4f5cecc3fbb8b'
+rs=json.loads(raw)['results'];pins=json.loads((B/'next-lemmas30-inputs.json').read_text());assert all(pins[x['name']]==x['sha256'] for x in rs)
+(B/'next-lemmas30-complete.json').write_bytes(raw);(B/'next-lemmas30-results.json').write_text(json.dumps(rs,indent=2)+'\n');(B/'next-lemmas30-handle.txt').write_text('e71057cf-959f-4e81-9e19-ea5926b5e489\n')
+pairs=[('lanes/k214-lean/Semantic/NumericSeed.lean','Champion/K214/Semantic/NumericSeed.lean','ede82198a0fc5d0c51d555705de06860bdc4bb26e1ec431dfe689740b1c3be43'),('lanes/pra-lean/Proof/ExpansionSubstitution.lean','Champion/PRA243/Proof/ExpansionSubstitution.lean','c552e9dc705c72bcb362d1e0b585bde620fca10271072d7def2706941123dda2')]
+for source,dest,pin in pairs:
+ raw=(R/source).read_bytes();assert sha(raw)==pin;(P/dest).write_bytes(raw)
+names=[x[1]for x in pairs]+['NumericSeedAudit.lean','ExpansionSubstitutionAudit.lean'];DATA={n:base64.b64encode((P/n).read_bytes()).decode()for n in names};HASHES={n:sha((P/n).read_bytes())for n in names}
+t=(B/'remote_next_lemmas30.py').read_text();t=re.sub(r'^DATA=.*$',lambda m:'DATA='+repr(DATA),t,flags=re.M);t=re.sub(r'^HASHES=.*$',lambda m:'HASHES='+repr(HASHES),t,flags=re.M);t=t.replace("OUT=Path('C:/K215Proof/Champions20261113/next-lemmas30')","OUT=Path('C:/K215Proof/Champions20261113/next-lemmas31')")
+compile(t,'remote_next_lemmas31.py','exec');(B/'remote_next_lemmas31.py').write_text(t,encoding='utf-8',newline='\n');(B/'next-lemmas31-inputs.json').write_text(json.dumps(HASHES,indent=2)+'\n')
+packed=zlib.compress(t.encode(),9);payload=base64.b64encode(packed).decode();out='C:/K215Proof/Champions20261113/next-lemmas31'
+commands=["$ErrorActionPreference = 'Stop'",f"New-Item -ItemType Directory -Force -Path '{out}' | Out-Null",f"[IO.File]::WriteAllBytes('{out}/payload.zlib', [Convert]::FromBase64String('{payload}'))",f"if ((Get-FileHash -LiteralPath '{out}/payload.zlib' -Algorithm SHA256).Hash.ToLowerInvariant() -ne '{sha(packed)}') {{ throw 'Payload hash mismatch' }}",f"[IO.File]::WriteAllText('{out}/launcher.py', 'from pathlib import Path; import zlib; exec(zlib.decompress(Path(\"{out}/payload.zlib\").read_bytes()))')",f"& 'C:/K215Proof/tools/python314/python.exe' '{out}/launcher.py'","if ($LASTEXITCODE -ne 0) { throw 'Lean checks failed; evidence retained' }"]
+req={'InstanceIds':['i-0d554310f02f6be10'],'DocumentName':'AWS-RunPowerShellScript','Comment':'Focused K numeric seed and PRA typed substitution repairs','Parameters':{'commands':commands}};raw=json.dumps(req,indent=2).encode();(B/'next-lemmas31-ssm.json').write_bytes(raw);print('REQUEST31',len(raw),sha(raw))

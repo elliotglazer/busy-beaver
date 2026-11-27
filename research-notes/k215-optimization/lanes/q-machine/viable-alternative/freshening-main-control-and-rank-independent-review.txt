@@ -1,0 +1,180 @@
+Independent review of freshening control, stack depth, and rank
+Recorded UTC: 2026-11-13T06:56:59Z
+Reviewer: /root/q195_machine
+Verdict: PASS as a conventional source-level proof of this component.
+This is not a Lean/Rocq theorem or a completed main-trace existence proof.
+
+Exact reviewed inputs, relative to the workspace:
+1. lanes/logical-basis/bb195-metatheory/freshening-main-control-and-rank.txt
+   SHA256 fcf610a38dd0acae1c0994d65e77ff1ccac2dbec66a74108d067011d52ad1fcc
+2. lanes/logical-basis/bb195-metatheory/bounded-native-freshening.py
+   SHA256 687c1da46f82bfad56e728e5ece77ba80863ee5eed8e469e6a6637fcdd6ce04c
+3. lanes/logical-basis/bb195-metatheory/bounded-scan-existence-from-omega1.txt
+   SHA256 23b439c95be1ce06e9a3d0fe41af0e67d40e13758c8e6705901f3ce504165c79
+4. lanes/logical-basis/bb195-metatheory/bounded-scan-induction-guards.txt
+   SHA256 d099377f9ec3cf73dd8d2830139348a341039f60d16bc64454f43fd97309c66a
+
+Method and scope
+I read the actual step definition at Python lines 57-90 and the complete
+control/rank note. I checked each branch algebraically, including the
+exception assertions, and checked the rank-certificate construction against
+sections 5-6 of input 3 and the literal induction guards in input 4. This
+verdict does not use sampled executions, random tests, the Python diagnostic
+assertions, or a presumed correct structural recursive freshener.
+The inherited Cantor-decoding, bounded Log, radix-place and digit lemmas
+remain explicit dependencies. This review does not re-prove their library
+implementations or certify a formalization of the prose.
+
+1. Complete source transition comparison
+The claimed frame (o,p,l,d,v,0) corresponds exactly to Python's
+(n,phase,left,ldeg,new,unused). Global degree is Python d, not frame ldeg.
+C_t(a,b)=2(a+b)(a+b+1)+4b+t is exactly 4*pair(a,b)+t.
+
+Empty: line 59 returns the entire cfg unchanged, including error and return
+fields. This includes the empty error state. Note lines 17 and 114 agree.
+Nonempty: unused==0 at line 62 is discharged by the reserved-field
+invariant. Line 64 handles n<1 or h<1 by the empty error result (0,0,1).
+These guards cannot fire under c>=1, positive originals and H>=1, but the
+note correctly retains them in the source description.
+
+Phase 0, F: line 66 tests n==1 BEFORE decoding. It pops and explicitly
+sets return=1, degree=0, error=0. The note's wording 'retaining e=0' is
+extensionally exact on its invariant, where every nonempty state has e=0.
+This ordering matters: decoding 1 first would give two zero arguments.
+
+Phase 0, decode: lines 67-68 decode floor(n/4), retain the tag n%4, and
+fail if either argument is nonpositive. Over the natural-valued invariant
+this is exactly the note's a=0 or b=0 test. There is no omitted zero case.
+
+Phase 0, I: lines 69-70 replace only the top by phase 1 with the same
+original n and five prescribed fields, then push original a in phase 0.
+They do not evaluate or push the right child yet. Global return, degree,
+and error remain unchanged. Note lines 26-27 agree.
+
+Phase 0, Q: lines 71-74 reject b>=H. Otherwise depth counts precisely
+phase-3 frames in frames[:-1]. These are the lower frames, not the old
+top. The top becomes (n,3,0,0,H+depth,0) and its body a is pushed.
+The binder is original argument b, and the body is a: the encoding is
+body-first. Note lines 28-31 agree.
+
+Phase 0, atoms: after tags 0 and 2, the exhaustive remaining tags are 1
+and 3. Lines 75-80 reject a>=H or b>=H, and independently map each label
+by searching lower frames in reverse order. The first matching phase-3
+frame has that original binder (the second Cantor argument) and supplies
+its stored fresh field. Hence this is exactly the last matching ancestor,
+with the old label retained if none exists. Line 81 constructs C_t of
+the two mapped labels, sets degree 2, and pops. Note lines 32-36 agree.
+
+Phase 1: lines 82-84 decode the same original n and assert tag 0. The
+invariant requires precisely C_0(a,b) with positive a,b, so the assertion
+cannot fail. The top becomes phase 2, saving the CURRENT return and
+degree, and the right child b is pushed in phase 0. The globals are
+retained. Note lines 38-39 agree; no stale left result is used.
+
+Phase 2: lines 85-86 pop after returning C_0(saved-left,current-return)
+and 2*max(saved-degree,current-degree). Note line 40 is exact.
+Phase 3: lines 87-88 pop after returning C_2(current-return,fresh-binder)
+and 2*max(current-degree,1). Note line 41 is exact.
+Invalid phase: line 89 is impossible because the invariant restricts
+phases to 0,1,2,3. These exhaust all branches. Apart from F and failures,
+line 90 retains the old error, which is 0 in every nonempty input.
+
+2. Structural preservation and stack capacity
+The initial singleton with c>=1 satisfies the displayed invariant.
+Every push preserves all lower originals and their reserved fields; its
+new positive original is a or b decoded from the old positive parent.
+For positive a,b, both a and b are strictly smaller than C_0(a,b), and
+a is strictly smaller than C_2(a,b). Thus originals remain in [1,c].
+The old top receives the phase whose expected child is exactly the pushed
+original: left a for phase 1, right b for phase 2, body a for phase 3.
+The phase-3 binder guard b<H is established before creating that frame.
+Existing lower adjacency constraints depend on originals and the LOWER
+frame's phase; replacing the top's phase does not disturb them.
+
+A pop removes the top without creating a new adjacent pair. A previously
+non-top frame can therefore be exposed in phase 1,2,3 without a child
+above it. The note explicitly allows this and does not confuse a resumed
+frame with an incomplete adjacency condition. Bottom original c persists
+until the stack is empty. Failure clears the stack; empty is fixed.
+The invariant need not bound saved results or stored fresh fields for
+these structural claims. Those are separate numeric preservation duties.
+
+Length algebra: putting s=a+b,
+C_0(a,b)-8ab = 2(a-b)^2+2a+6b >= 0.
+Existing highest powers 2^(L(a)-1)<=a and 2^(L(b)-1)<=b therefore give
+2^(L(a)+L(b)+1)<=C_0(a,b), hence L(C_0)>=L(a)+L(b)+2.
+The required power exists as 8 times the product of those existing
+powers; this does not assume total exponentiation. Likewise C_2>=2a
+gives L(C_2)>=L(a)+1 using the existing power for a.
+Every adjacent child's length is strictly smaller. Bounded induction
+along the stored frame indices gives L(original_j)+j<=L(c). At the top,
+L(original)>=1, so the exact frame count ell satisfies ell<=L(c)<=m.
+This depth bound is independent of the coarser rank estimate.
+
+3. Every nonempty step decreases the proposed rank
+The new rank is NOT Python's diagnostic potential at lines 92-97.
+It is an additional arithmetic measure of the same step operation.
+Its positive weights are 3L(o) in phase 0, 3L(b)+2 in phase 1, and 1
+in phases 2 and 3. Direct differences are:
+- I entry: 3L(o) - (3L(a)+3L(b)+2) >= 4.
+- Q entry: 3L(o) - (3L(a)+1) >= 2.
+- F completion: removes weight 3.
+- Atom completion: removes positive weight 3L(o).
+- Phase 1: (3L(b)+2) - (1+3L(b)) = 1.
+- Phase 2 and phase 3 completion: each removes weight 1.
+- Failure: clears a nonempty stack of positive weights, giving rank 0.
+All untouched lower frames have unchanged weights. Empty stays rank 0.
+Thus every working transition drops rank by at least 1. Initially it is
+3L(c); any actual sequence has at most that many working transitions.
+Since m>=L(c), padding to 4m steps suffices for an empty stack. This
+alone is not an existence proof for a numerically encoded sequence.
+It also does not establish the separate result-size/degree assertions
+in Python run() line 108 or the stronger entry-count assertion line 110.
+Those are not claimed by the control/rank component under review.
+
+4. Bounded arithmetic realization of the rank
+Input 3, sections 5-6, proves the exact append construction needed here,
+with all witnesses bounded before induction. For this specialization
+fix the source frame section D, B, R=B^6, ell<=m, and
+Exp(12*m^2*ell,P). The rank row is (i,s,0,0,0,0).
+Let W0=3m+2. Each weight is positive and <=W0; after i rows,
+0<=s<=i*W0. The bound m(3m+2)<2^(2m^2)=B holds for m>=2.
+
+The precise bounded induction can use
+ i>ell OR exists p<=P exists S<R*P
+   [Exp(12*m^2*i,p) AND RankCore(D,S,B,p,i)
+    AND terminal-sum(S,p)<=i*W0].
+RankCore is the scan Core with the fixed source D, initial zero row,
+index i at its endpoint, six-field rows, and update s'=s+w at every
+previous Place position. Its terminal sum is expressed by a bounded
+row witness, not a new unbounded function. The extra inequality simply
+records the partial-sum estimate already stated in the reviewed note.
+All quantifiers have fixed polynomial bounds in the supplied inputs.
+
+Base: i=0, p=1, S=0, including the ell=0 case. Step: p'=R*p;
+the next row Hrow=(i+1)+B*(s+w) is <R, because i+1<=m<B and
+s+w< B. With S<R*p=p', put S'=S+Hrow*p'. Then
+S'<R*p'<=R*P. At p', division first by p' gives exactly Hrow.
+For every old row place q<=p and field j=0,...,5, its full modulus
+q*B^(j+1) divides p'=p*B^6, so the appended multiple leaves that digit
+unchanged. The Place gap lemma rules out missing intermediate rows.
+This is exactly input 3's append law. At i=ell, uniqueness of Exp gives
+p=P. Thus there are ell+1 rows, including the terminal sum, and the
+bound <R*P accounts for all of them.
+
+Row recurrence and bounded induction give unique indices and sums;
+ordinary radix digit uniqueness gives the canonical encoded record.
+Consequently unchanged lower prefixes contribute the same sum before
+and after a step. Cancellation then justifies the local rank differences
+above as differences of the full bounded rank certificates. No full
+freshening execution array is used to construct an individual rank.
+
+Conclusion and remaining boundary
+No correction to the four reviewed inputs is required for this scope.
+All source exits and assertions are accounted for; child scheduling,
+stack depth, exact rank drop, and a bounded rank-certificate construction
+are justified without executing test cases. The reviewed note correctly
+leaves returned-formula bounds and whole main-trace existence to further
+lemmas. Semantic correctness of lexical freshening, the general native
+calculus translation, and the final weak-arithmetic BB result are also
+outside this component. PASS must not be reported as their completion.

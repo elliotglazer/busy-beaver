@@ -1,0 +1,88 @@
+"""Exact rowwise App36/37 reconstruction for forward output-PT Gamma2."""
+from pathlib import Path
+from functools import lru_cache
+from datetime import datetime,timezone
+import ast,copy,hashlib,json,time
+H=Path(__file__).resolve().parent;W=H.parents[2];E=W/'lanes/equality-seed/full-q-n-calculus';K=W/'lanes/k-schema/viable-alternative';M=W/'lanes/logical-basis/bb195-metatheory';start=time.monotonic()
+setup=H/'setup_native_u_pt_gamma2.py';SETUP='0fbbe8d1ccfcb6eadc7275f590e131193582f3ca88987c28eceb05202d9488df';assert hashlib.sha256(setup.read_bytes()).hexdigest()==SETUP
+ctx={'__file__':str(setup)};exec(compile(setup.read_text(encoding='utf-8-sig'),str(setup),'exec'),ctx)
+def load(p,pin):
+ raw=p.read_bytes();assert len(raw)<3*1048576 and hashlib.sha256(raw).hexdigest()==pin;return json.loads(raw)
+BP='65bb0af135fd81aabc88e318e691d2bb9c319aadce5bc00eee4ce28f4828e23c';base=load(K/'native-neighborhood-probe-change-certificate.json',BP)
+SP='6a324cff301d9f8e5b3b0fcfba56d18e441a19b0521fe3ed9bed68c601d7c1ba';src=load(E/'native-c2-gamma0-shared-app-certificate.json',SP)
+oldnames=['gamma0AppRowToCanonical','gamma0CanonicalAppToRow'];names=['outputPTGamma2AppOldToActual','outputPTGamma2AppActualToOld'];perm={30:36,31:37,32:38,33:39,34:40,35:41,36:42}
+assert src['templates'][:97]==base['templates'];terms=copy.deepcopy(base['terms']);ix={tuple(t):j for j,t in enumerate(terms)}
+def term(k,*args):
+ z=(k,*args)
+ if z not in ix:assert len(terms)<50000;ix[z]=len(terms);terms.append(list(z))
+ return ix[z]
+@lru_cache(None)
+def trans(j):
+ z=src['terms'][j]
+ if z[0]=='NUM':return term('NUM',perm.get(z[1],z[1]))
+ if z[0]=='VAR':return term('VAR','outputPTGamma2App',z[2])
+ return term(z[0],trans(z[1]),trans(z[2]))
+added=[]
+for on,nn in zip(oldnames,names):
+ s=copy.deepcopy(next(s for s in src['templates']if s['name']==on));s['name']=nn;s['parameters']=[trans(j)for j in s['parameters']];s['output']=trans(s['output'])
+ for key in('guards','disequalities'):s[key]=[[trans(a),trans(b)]for a,b in s[key]]
+ for r in s['proof']:
+  r['formula']=trans(r['formula']);args=r['args'];rule=r['rule']
+  if rule=='CALL':r['args']=[args[0],[trans(j)for j in args[1]],args[2]]
+  elif rule=='MP':pass
+  elif rule=='GEN':r['args']=[trans(args[0]),args[1]]
+  elif rule=='R8':r['args']=[*[trans(j)for j in args[:4]],args[4]]
+  else:r['args']=[trans(j)for j in args]
+ added.append(s)
+@lru_cache(None)
+def enc(a):
+ if a[0]=='F':return term('NUM',1)
+ if a[0]=='R':return term('R',term('NUM',a[1]),term('NUM',a[2]))
+ if a[0]=='I':return term('I',enc(a[1]),enc(a[2]))
+ assert a[0]=='Q';return term('Q',term('NUM',a[1]),enc(a[2]))
+row=added[0]['parameters'][0]
+for sc in added:
+ gs=[]
+ for x,y in sc['disequalities']:
+  if row in(x,y):z=y if x==row else x;assert terms[z][0]=='NUM';gs.append(terms[z][1])
+  else:assert terms[x][0]==terms[y][0]=='NUM'and terms[x][1]!=terms[y][1]
+ assert sorted(gs)==[5,38]
+@lru_cache(None)
+def inst(j,n):
+ if j==row:return term('NUM',n)
+ z=terms[j]
+ if z[0]in('NUM','VAR'):return j
+ return term(z[0],inst(z[1],n),inst(z[2],n))
+instances={}
+for n,key in[(28,'AppR'),(30,'AppA'),(32,'AppB'),(34,'AppT')]:
+ a,b=enc(ctx['pmm'][key]),enc(ctx['pb'][key]);assert inst(added[0]['output'],n)==term('I',a,b)and inst(added[1]['output'],n)==term('I',b,a)
+ instances[str(n)]={'old':a,'actual':b,'old_clause_term':ctx['oldparts'][key],'actual_clause_term':ctx['newparts'][key]}
+cert={**copy.deepcopy(base),'format':'native-output-pt-gamma2-app-reconstruction-v1','terms':terms,'templates':base['templates']+added,'roots':names,'parent_certificate_sha256':BP,'source_certificate_sha256':SP,'reconstruction_map':perm,'source_Gamma2_terms':[6716,12655],'actual_PT_P0':[13164,13158],'definitions':{'row_parameter':row,'members':[36,37]},'instances':instances,'meaning':'Fully reconstructed native App(row,36,37) directions with explicit row!=5,38 guards. Exact four outputPT Gamma2 source instances; no unproved substitution rule or wholePT claim.'}
+rp=M/'check-native-library-q218.py';assert hashlib.sha256(rp.read_bytes()).hexdigest()=='b7b3c98b8c87cd5981e54bc103a64e9ac96430772d3e09fbfce0642d07c55750';body=[]
+for st in ast.parse(rp.read_text()).body:
+ if isinstance(st,ast.Assign)and isinstance(st.targets[0],ast.Tuple):break
+ body.append(st)
+env={'__file__':str(rp)};exec(compile(ast.Module(body=body,type_ignores=[]),str(rp),'exec'),env);replay=env['ns']['replay'];done,_,_,counts=replay(cert);assert len(done)==99 and not counts.get('CODE_ALIAS_R00',0)
+negative=[]
+for mode in('reverse','false','HYP','SUBST','selfMP','GEN_forward','guard_first','guard_last'):
+ c=copy.deepcopy(cert);s=c['templates'][-1]
+ if mode=='reverse':z=terms[s['output']];s['output']=term('I',z[2],z[1]);c['terms']=copy.deepcopy(terms);s['proof'][s['endpoint']]['formula']=s['output']
+ elif mode=='false':s['output']=term('NUM',1)
+ elif mode in('HYP','SUBST'):s['proof'][0]['rule']=mode
+ elif mode=='selfMP':j,r=next((j,r)for j,r in enumerate(s['proof'])if r['rule']=='MP');r['args'][0]=j
+ elif mode=='GEN_forward':next(r for r in s['proof']if r['rule']=='GEN')['args'][1]=len(s['proof'])
+ else:del s['disequalities'][0 if mode=='guard_first'else -1]
+ try:replay(c)
+ except(AssertionError,KeyError,IndexError,ValueError,TypeError):negative.append(mode)
+ else:raise AssertionError(('accepted corruption',mode))
+for idx in(97,98):
+ for forbidden in(5,38):
+  c=copy.deepcopy(cert);s=c['templates'][idx];j=next(j for j,p in enumerate(s['disequalities'])if row in p and any(c['terms'][z]==['NUM',forbidden]for z in p));del s['disequalities'][j]
+  try:replay(c)
+  except(AssertionError,KeyError,IndexError,ValueError,TypeError):negative.append(str(idx)+'_missing_symbolic_guard'+str(forbidden))
+  else:raise AssertionError('accepted missing symbolic guard')
+raw=(json.dumps(cert,separators=(',',':'))+'\n').encode();assert len(raw)<3*1048576 and time.monotonic()-start<25
+with(H/'native-u-output-pt-gamma2-app-certificate.json').open('xb')as f:f.write(raw)
+report={'utc':datetime.now(timezone.utc).isoformat(),'status':'FORWARD_OUTPUT_PT_GAMMA2_APP_NATIVE_REPLAY_PASS_PENDING_REVIEW','certificate_sha256':hashlib.sha256(raw).hexdigest(),'bytes':len(raw),'templates':len(done),'terms':len(terms),'rows':[len(s['proof'])for s in added],'guards':[len(s['disequalities'])for s in added],'negative_controls':negative,'seconds':time.monotonic()-start,'generator_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),'setup_sha256':SETUP,'source_certificate_sha256':SP}
+with(H/'native-u-output-pt-gamma2-app-generation.json').open('x',encoding='utf-8')as f:f.write(json.dumps(report,indent=2)+'\n')
+print(json.dumps(report))

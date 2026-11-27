@@ -1,0 +1,147 @@
+Closed native Q219/Q218 bundle permutation and actual library rebase
+Recorded UTC: 2026-11-13T07:54:03.8674587Z
+Status: bounded pure-adapter replay and full rebased-library replay passed.
+Independent review of these new artifacts is pending. No kernel claim.
+
+1. Exact source difference and the rule-count distinction
+
+The source pins are
+ Q219 fbe5b7a86e142590cc8bbd919bcd32a3988c914e070933fd8b815e09da9a83c4
+ Q218 70cfd2c7fb18e49ac47d0e2ce9b578f4d3ef69943a8bad1efd72d167cea5ddfd.
+The existing independent source audit is
+ lanes/k-schema/viable-alternative/q218-logical-delta-review.txt,
+with executable audit_q218_logical_delta.py, SHA256
+07f98fa1278ad36f4e677759f5ade3ba4d801a1e322850fe89bfe1f606083624.
+A bounded read-only rerun again verifies2,603 identical instructions and
+ordinal control edges outside the final bundle, and identical total4,702
+source leaves. The final interval[2449,4548) alone changes its formula.
+The six original head intervals and SYM interval[2258,2449) are unchanged.
+The earlier GEN/rho8 logic, numerical guard, cleanup and MP code are also
+unchanged. No machine optimization or binary simulation is rerun here.
+
+There are two different counts that must not be conflated. The nine
+pre-bundle MACHINE stack entries include GEN, rho8, H1--H6 and SYM.
+In the primitive12-field proof format, GEN is a RULE rather than an AX
+head. Of its nine AX families, eight are unchanged: H1--H6, SYM and rho8.
+Its head8 GATE DOES change. Therefore the full old library cannot be used
+verbatim as primitive Q218 proofs; every old GATE leaf needs the adapter.
+
+Let E,M,T be opaque NATURAL FORMULA CODES, and write F for native numeral1.
+The exact old and new bundles are
+ Old=((E -> (M -> (T -> F))) -> F),
+ New=((T -> (E -> (M -> F))) -> F).
+The opaque E parameter here is not the primitive binary relation symbol.
+For source application substitute E=EqVac(a,b,c), M=MemVac(a,b,c), and
+T=the exact ER/CADJ formula from the pinned source. All three component
+syntax trees are unchanged by the source permutation.
+
+2. Actual closed native proofs, with no GATE dependency
+
+q218-bundle-adapter-certificate.json
+ SHA256 7d1ffe677a0f02ba42f13e2ec695e936676fcf40b98c2869080904065d36ebb1
+has45,117 bytes,59 templates and948 shared terms. Its two roots are
+ q219BundleToQ218(E,M,T): Old -> New,
+ q218BundleToQ219(E,M,T): New -> Old.
+Each has127 compact rows and no guards, disequalities or proof assumptions.
+The entire transitive dependency slice contains ONLY rho8, MP and earlier
+CALLs. It contains no GATE, quantifier axiom, GEN, HYP or SUBST. It is thus
+available unchanged in BOTH native calculi without circularity.
+
+The generator starts from the actual finite implication-introduction
+recipes
+ lambda p h. p(lambda e m t. h(t)(e)(m)),
+ lambda q g. q(lambda t e m. g(e)(m)(t)),
+and discharges every temporary assumption through the already checked K/S
+native templates. No assumptions survive export. These lambda expressions
+explain the construction; the JSON contains the resulting actual native
+proofs, not lambda terms accepted as extra inference rules.
+
+Every residual rho8 dominance condition is verified by the compact checker
+through the original explicit guard/path witnesses. It does not assume an
+unrestricted primitive implication schema or invoke semantic completeness.
+The fixed F is NUM1 throughout; the checker rejects replacing it byNUM0.
+Opaque E/M/T may be ANY natural codes, including aliases or equal values.
+
+The independently written local replay is check-q218-bundle-adapter.py,
+ SHA256 8bdc78d8d6024333913f481a55c43b7e784c1623fcb6cd5227b258c4ca7299cf.
+Seven negative controls reject wrong falsum, reversed endpoint, HYP, GATE,
+false order witness, forward CALL and reversed MP. Each root has1,176,855
+primitive tree nodes and numeric constructor depth39, computed by DAG
+analysis without materializing the tree or evaluating large numerals.
+
+3. One derived old-GATE instance in Q218
+
+For actual source parameters a,b,c define the original component codes
+ e=I(E(a,b),Q(c,E(a,b))),
+ m=I(R(a,b),Q(c,R(a,b))),
+ t=the unchanged CADJ(a,b).
+The Q218 native GATE axiom supplies New(e,m,t), under c!=a and c!=b.
+The pure reverse permutation supplies New(e,m,t)->Old(e,m,t).
+One MP gives precisely the OLD GATE statement Old(e,m,t), with no added
+hypothesis. This is exported as the closed template oldGateFromQ218(a,b,c).
+It has exactly three compact rows:
+ 0. primitive GATE_Q218(a,b,c),
+ 1. CALL q218BundleToQ219(e,m,t),
+ 2. MP row1,row0.
+Its two disequality guards are exactly c!=a,c!=b. It introduces no stronger
+freshness or order condition. Its primitive tree size is1,176,857.
+
+4. The actual95-template Q218 library
+
+native-r-only-library-q218.json
+ SHA256 3616f0eacb87e4f1261621014cd2fd47f825f99a93a7cf698bfa063a97e99c36
+has395,937 bytes,95 templates and6,076 shared terms. It combines the pure
+adapter dependency slice, the derived old-GATE wrapper, and the old local
+library with all14 old GATE leaves changed to CALLs to that wrapper.
+There is exactly ONE primitive GATE_Q218 row, in the wrapper. No primitive
+old GATE row remains. Pure common templates are shared, and every CALL
+still targets a strictly earlier template.
+
+All92 original template parameter lists, numerical/disequality guards and
+output formulas are preserved exactly under structural term reindexing.
+Hence every existing V/T/Alpha consumer can retain its theorem interface.
+Its proof dependencies now refer to genuinely Q218-native derivations.
+This is a proof rebase, not a claim that the old primitive rows were valid
+in Q218 without modification.
+
+check-native-library-q218.py
+ SHA256 b7b3c98b8c87cd5981e54bc103a64e9ac96430772d3e09fbfce0642d07c55750
+replays all95 templates. It uses the independently authored native row
+semantics, with only the GATE name/formula changed to the exact TEM source
+formula. It binds that formula to the existing parsed Q218 source audit,
+checks every CALL/MP/GEN, and structurally compares all old statements and
+guards to the original92 library. Six negative controls reject an old
+primitive GATE, missing wrapper freshness, wrong permutation direction,
+wrong H3 argument order, changed old statement and circular wrapper CALL.
+
+New measured maximum primitive tree size is6,303,316 (<2^23); maximum
+substituted numeric depth remains52. These numbers replace the old exact
+C*=5,197,194 in the generic fixed-library emitter theorem when using Q218.
+The theorem's coarse assumptions C*<2^23 and d<=52, and therefore the
+explicit three-Omega1 envelope, remain unchanged. The earlier sharp
+97,520,250*b^3 coefficient was measured for the old proof bodies. It should
+not be reasserted for the rebased bodies without remeasuring the outer
+recipe constants. The generic source bound C* n is already sufficient.
+
+5. Uniform transfer and what remains unchanged mathematically
+
+A direct finite-proof translation leaves every non-GATE axiom instance
+unchanged. It replaces each old GATE instance by the three-row construction
+above; MP references the translated premises; GEN applies to the translated
+closed premise. Induction on a proof DAG or proof tree preserves its exact
+numeric conclusion and closedness. This proves Q219-derivability implies
+Q218-derivability without semantic completeness. The opposite translation
+uses q219BundleToQ218 and the old GATE axiom. Thus the two retained native
+calculi prove the same numeric formulas, with the same source guard.
+
+The new library concretely realizes the direction required by the R-only
+compiler. Its finite row checker, and the uniform-emission predicate, must
+use head8's NEW TEM formula. Previously saved Q219 primitive packets and
+checkers retain their old pins and are not relabeled as Q218 packets.
+The CALL wrappers bridge the theorem interfaces, not an unchecked source
+alias. No full numeric expansion or new machine table was generated.
+
+This transfer does not establish the literal machine simulation theorem,
+complete the Q-to-AS interpretation, or supply a kernel proof of the weak-
+arithmetic compiler. It closes the fixed native-library dependence on the
+Q219 bundle order using the actual accepted Q218 source instead.

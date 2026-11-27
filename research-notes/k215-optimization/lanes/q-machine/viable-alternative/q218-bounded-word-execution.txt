@@ -1,0 +1,278 @@
+Recorded UTC: 2026-11-13T08:32:20.6303163Z
+Bounded execution of a variable Q218 compiler word
+Status: conventional resource-guarded construction in T=Q+I-Delta0+Omega1,
+for independent review. This is not a Lean theorem, an exhaustive-search
+proof, or a simulation theorem for the binary machine.
+
+1. Exact inputs and statement
+
+Consume q218-bounded-command-word-construction.txt,
+SHA256 531c03138095545e2e02564af7d0d2d236b6edf211c446a3b25ac967521df990,
+and q218-uniform-selector-correctness.txt,
+SHA256 aaa053775d4a70572b18a69b510d1be14eaee1d2e0ab4344fee73bd6f8753c6f.
+Their independent reviews are respectively
+9f8e5da0ec292f8cedfd90c69b4a493016527d9b98966979af34aa9f1d46561f and
+9c019ac1e63d063975fa342e5de0c70d0f58ba60c414fcc5f6a4fce73e4a69b5.
+All paths above are in this lane; reviews are in the equality-seed lane.
+The source is the unchanged Q218 pin70cfd2c7...cea5ddfd.
+
+The input is an exact Valid218 primitive packet, with n>=1, width w>=4,
+radix B=2^w, root r<n, and every formula and command parameter <=A=B-1.
+The existing format includes its exact packet-power witness. It is not an
+arbitrary old-radix encoding. Let v>=4 and let the arbitrary incoming store
+(t0,s0,d0,h0) have all four entries <S, where Exp(v,S). The second register
+is named s here to distinguish it from the packet width w; it is the
+register called w in the selector note. No cache, stack-shape, or truth
+assumption is imposed on this incoming store.
+
+Put p=n+w+v+256. Require the following three exact resource witnesses:
+ Exp(p^4,U1), Exp(U1,U2), Exp(U2,W).                       (R)
+S itself can be extracted from these witnesses. These are input guards,
+not a theorem that T has three-level exponentiation on every argument.
+
+The conclusion constructs the prior command table, wrapped word C of
+length ell, its exact source Cantor code c, and its parser-tail certificate;
+then an actual ell+1-state arithmetic execution history. If the packet's
+root conclusion is1, a prefix of this history reaches HALT, from the stated
+arbitrary incoming store, while reading an initial segment of word(c).
+All witnesses constructed here are <W, except exact bounds which may be
+written <=W. The result neither runs earlier enumeration candidates nor
+interprets a source arithmetic step as a binary-table step.
+
+2. Resources and one-step growth, without variable-height powers
+
+Use bounded downward Exp extraction to obtain
+ V1=2^(p^2), V2=2^V1, R=2^V2, N2=2^n.
+The letter R here is a radix, not the relation-formula constructor below.
+All three displayed equalities abbreviate exact Exp graph witnesses.
+Let L=134*(N2-1)+2. The earlier word proof gives ell<=L<2^(n+8).
+Since p0=n+w+16<p, the old E3(p0^4) guard is obtained by three successive
+bounded downward extractions from(R). Thus the prior construction applies
+without assuming its output table or Cantor code already exists.
+
+For one arithmetic command let Z=max(t,s,d,h)+A+16, so Z>=16. There is the
+following fixed polynomial estimate, valid for every natural store and
+command parameter <=A:
+ max(t',s',d',h')+A+16 <= Z^(2^128).                       (G)
+This concerns an ordinary returned store; at HALT we keep the old store
+for certificate padding, and the same inequality holds.
+
+Here is a direct justification of the fixed exponent, not an assumption
+about a generic primitive-recursive evaluator. Treat each +, P, I, Q,
+R_formula, E as one constructor, with
+ P(a,b)=((a+b)(a+b+1))/2+b,
+ I(a,b)=4P(a,b), Q(x,F)=I(F,x)+2,
+ R_formula(a,b)=I(a,b)+1, E(a,b)=I(a,b)+3.
+If inputs are <=Z^a, a>=1, each constructor is <=Z^(8a):
+P<= (2Z^a+1)^2; the factor4 and tags<=3 leave ample slack for Z>=16.
+Constants and original inputs have depth0. N=I(_,1), Ex=N Q N, and
+And=N I(_,N(_)) are expanded when counting depths. The preliminary
+D=d+x,H=h+y additions have depth1. For the actual Q218 AX formulas the
+nine head depths, in stack order, are
+ 3,5,5,4,4,4,6,4,1;
+the ten nested pairings including the saved old top give depth13, and the
+TEM gate gives depth14. These numbers follow by replacing each displayed
+constructor in the selector note and the exact CADJ formula by
+1+max(child depths). The guarded zero gate only reduces its value.
+For clarity, CADJ uses z=E(H,D), u=R_formula(H,D),
+X=R_formula(z,u), Y=R_formula(H,u), Z0=E(u,D), then
+C0=Ex(z,Q(u,And(I(I(Y,Z0),X),I(X,I(Y,Z0))))).
+The final gate is N(I(C0,I(Ev(H,D,A),N(Mv(H,D,A))))).
+The MP equality test uses a fixed I term; its returned fields and P(0,s)
+have smaller depth. SHIFT's decoded components are <=s and its other
+fields are old registers. Consequently depth24 is already a conservative
+bound for every computed/returned field. Adding A+16 afterwards costs at
+most one further factor in the exponent, still less than2^128. The
+quantity2^128 is a fixed standard numeral, so(G) is a fixed polynomial
+inequality, not an invocation of total exponentiation.
+
+For each j<=ell, obtain
+ sj=2^(128j), ej=(v+w+8)*sj, bj=2^ej.
+These are extracted exact powers, not an iterated total function. Indeed
+ 128L+(v+w+8)<V1,
+ ej <=2^(128L+v+w+8)<V2,
+so bj<R. The first inequality follows from L<2^(n+8), p>=n+264,
+and p^2>n+17. For example128L<2^(n+15), v+w+8<p<2^p,
+so their sum<2^(p+1)<2^(p^2). All relevant exponents are bounded.
+For the initial store, Z0<=2^(v+w+8)=b0. At a command step, if Zj<=bj,
+(G) and Exp addition give Z(j+1)<=bj^(2^128)=b(j+1).
+Only128 fixed squarings are involved in this equation; the index j is
+handled by the exact witnesses sj,ej,bj. If already halted, the store
+stays fixed and bj is monotone. Thus every stored field is <R before it
+is appended, not merely retrospectively.
+
+3. The concrete execution relation
+
+A state record has five R-fields(q,t,s,d,h), q in{0,1}. The initial q is0.
+Read Cmd(C,j) with the prior exact four-field command accessor. Define
+Step(q,t,s,d,h,cmd;q',t',s',d',h') by the following finite Delta0 cases:
+
+ q=1: q'=1 and all four registers are unchanged.
+ q=0, cmd=SHIFT, t+h=1: q'=1 and registers are unchanged.
+ q=0, cmd=SHIFT, t+h!=1: q'=0, t'=h, d'=d, and
+       exists a,b<=s [P(a,b)=s AND s'=b AND h'=a].
+ q=0, cmd=MP(k): q'=0, put z=d+k;
+       if I(t,z)=h then(t',s',d',h')=(z,P(0,s),z,0),
+       otherwise(t',s',d',h')=(0,s,z,0).
+ q=0, cmd=AX(A0,x,y): q'=0, D=d+x,H=h+y;
+       t'=gate218(H,D,A0), d'=h'=0, and s' is the exact
+       ten-pair stack from the selector note above the old s.
+
+All case distinctions are exclusive and exhaustive for the well-formed
+commands of C. Cantor inversion is the bounded total unique decoder; its
+outputs are <=s, including s=0. All other expressions are fixed arithmetic
+terms. Their values fit the bounds of section2. This proves existence and
+uniqueness of each next record under the maintained bound.
+
+The q=1 case is CERTIFICATE PADDING. It does not claim that a halted source
+machine takes further transitions. The live prefix up to the first q=1
+is the actual arithmetic command execution. In particular a HALT event
+is not replaced by a failed MP or a zero store.
+
+4. Actual history construction by bounded append
+
+Set F=5*(ell+1) and extract the exact history bound E with Exp(V2*F,E).
+It exists below W because
+ 5*(ell+1)<2^(n+12),
+ V1+n+12<U1,
+ V2*5*(ell+1)<2^(V1+n+12)<U2.
+All needed position powers are bounded downward extractions from E.
+State j occupies fields5j,...,5j+4. Dgt(X,pos,R,z) is the same literal
+bounded quotient/remainder predicate as in the proof-packet note; position
+pos has exact witness Exp(V2*(5j+k),pos). Thus reading an arbitrary state
+and checking Step are concrete Delta0 relations with all digit and decoder
+witnesses bounded by W.
+
+For j<=ell let Good(j,H,pos) say:
+ pos=R^(5*(j+1)) by its exact Exp graph; H<pos;
+ its first state is(0,t0,s0,d0,h0);
+ every adjacent pair with index k<j satisfies Step for Cmd(C,k);
+ each state k<=j has q<=1 and max(registers)+A+16<=bk,
+ with the exact bounded sj,ej,bj witnesses of section2.
+The quantifiers k, digit positions, records, powers and decoder outputs
+are explicitly bounded. So the formula
+ j>ell OR exists H<E exists pos<=E Good(j,H,pos)
+is available for I-Delta0.
+
+At j=0, encode the five known fields in base R; each is<R, so H<R^5.
+At j<ell, bounded extraction reads the last state and Cmd(C,j). Section3
+supplies its unique next state and section2 proves its fields<R. Let
+z=q'+R*t'+R^2*s'+R^3*d'+R^4*h', so z<R^5. Append
+ H'=H+pos*z, pos'=pos*R^5.
+Then H'<pos', its old digits are unchanged, and its new block has the
+required Step and bound. Multiplication is by the fixed term R^5 and
+all products are <=E. This proves Good(j+1,H',pos') before the next step.
+At ell it supplies the full history, with no recursive execution oracle,
+no unbounded collection, and no sequence of unbounded power choices.
+
+The usual digit uniqueness argument makes this padded history unique at
+the stated length and initial store. More generally any two bounded
+histories with the same initial store and matching command subwords agree
+at corresponding positions, by I-Delta0 on their common length. This
+finite determinism lemma is sufficient to apply the reviewed fixed-word
+selector identities to segments of the constructed history.
+
+5. Internal compiler correctness from intervals of ONE history
+
+The proof of this section does not assert total execution for every
+arbitrary store below a giant bound, which would need a larger bound.
+It uses only the already constructed history H and its existing intervals.
+Let li be the length of the earlier-constructed word for proof row i.
+For u+li<=ell, Match(i,u) says every command in C[u,u+li) equals its
+corresponding command in that row's stored word. This is Delta0 with the
+exact digit accessors. Let Fi be row i's primitive conclusion.
+
+Prove by strong bounded induction on i<n the following bounded statement,
+quantified over every u<=ell satisfying Match(i,u):
+ - if q(u)=1, then q(u+li)=1;
+ - if q(u)=0 and d(u)=h(u)=0, then either q(u+li)=1, or
+   (t,s,d,h)(u+li)=(Fi,s(u),0,0).                         (P_i)
+This is a statement about a finite interval of H, not a quantified
+function mapping all stores to new histories. Strong induction is ordinary
+I-Delta0 applied to 'all i<k satisfy(P_i)'. Halt-flag monotonicity follows
+immediately from Step and bounded induction on the interval length.
+
+AX row: Match supplies exactly the fixed selector word, including its
+optional offset and its actual guards. The earlier uniform selector
+proof, instantiated on this existing segment, gives(P_i). The finite
+contracts are polynomial identities/guard proofs; the available history
+and finite determinism lemma identify their intermediate values. No
+fresh segment history outside E is requested.
+
+GEN row with predecessor a<i: its word is word_a++GENERALIZE(g), so its
+first la commands match word_a. Apply(P_a) to that interval. A halt stays
+halted. Otherwise its output is(Fa,s(u),0,0); the fixed GENERALIZE contract
+on the remaining interval returns(Q(g,Fa),s(u),0,0)=the row conclusion.
+
+MP row with major a<i, minor b<i, antecedent A0 and consequent Fi:
+its word is word_a++PUSH++word_b++PUSH++MPSUFFIX(Fi).
+Each child interval lies inside the whole interval by the explicit length
+sum, and matches its earlier row by the stored compiler equations.
+Apply(P_a), propagate a halt or obtain(I(A0,Fi),s(u),0,0).
+The next11 commands give(0,P(I(A0,Fi),s(u)),0,0).
+Apply(P_b) at the next interval; a halt propagates, or the output is
+(A0,P(I(A0,Fi),s(u)),0,0). The second PUSH gives
+(0,P(A0,P(I(A0,Fi),s(u))),0,0).
+The final15-command suffix halts if A0=1 and otherwise returns
+(Fi,s(u),0,0). These are precisely(P_i)'s alternatives. The two references
+may be equal; both use an already proved universally quantified(P_a), at
+two different existing intervals. No proof-tree unfolding is presumed.
+
+This finishes the bounded induction. If the packet root Fr=1, C begins
+with AX(0,0,0), followed by word_r and a final SHIFT. The first AX cannot
+halt and clears both caches, regardless of all four original registers.
+Match(r,1) is exact. By(P_r), at index1+lr either already halted or the
+store is(1,s(1),0,0). In the latter case the final SHIFT has t+h=1 and
+halts. Hence q(ell)=1 for EVERY initial store satisfying its stated width
+bound. A symbolic claim that the standard finite proof tree exists was
+not used in this internal induction.
+
+6. Exact source-word decoding and the live prefix
+
+The prior tail certificate has t_tail(0)=0 and
+ t_tail(k+1)=ec(C[ell-1-k],t_tail(k))+1.
+To avoid name collision with the top register, write pj=t_tail(ell-j).
+Then p0=c+1, pj>0 for j<ell, pell=0, and
+ parse(pj-1)=(Cmd(C,j),p(j+1)).                           (D)
+These are the exact source parser equations, including its residual
+minus1 convention. There is no silent replacement by a simpler list codec.
+All pj already fit the word-construction guard, hence W. The execution
+history at live index j uses the command in(D), so it follows exactly the
+same word(c), in the correct order, until it halts or exhausts the word.
+
+If q(ell)=1, bounded minimization yields the least k<=ell with q(k)=1.
+The initial flag is0, so1<=k<=ell. All earlier flags are0. Step at k-1
+therefore identifies Cmd(C,k-1)=SHIFT and t(k-1)+h(k-1)=1. Every earlier
+adjacent state is a genuine returned command step. Truncate the stored
+history by its remainder modulo the extracted R^(5*(k+1)) to obtain an
+explicit bounded live-prefix/terminal-event certificate. The remaining
+word may be nonempty; it is not executed after this event.
+
+The parser tail may still certify all remaining syntactic commands, but
+that is not a sequence of post-halt machine actions. This distinction
+also covers early halts inside an MP subword. If the root is not1, the
+same construction and(P_i) still give the early-halt-or-return statement;
+no halt is then inferred merely from a valid proof packet.
+
+7. Height and precise remaining obligations
+
+We have constructed fixed-radix histories under E3((n+w+v+256)^4), using
+only explicit Delta0 predicates, bounded append and bounded induction.
+The maximum register grows at most by the fixed-power recurrence(G), and
+its index-dependent bound is witnessed by sj,ej,bj. Both this recurrence
+and the variable word can have a three-level upper bound in n,w,v; an
+additional tower level was not silently supplied by Omega1. No assertion
+of global T-totality of this three-level guard is made.
+
+This is arithmetic COMMAND execution of the exact decoded word, from an
+arbitrary width-bounded incoming store. Still separate are:
+ - a complete ordinary-Q proof translation to the native packet;
+ - reaching this candidate in the actual enumeration, including credits,
+   earlier candidates' residues and their computation/decoding histories;
+ - each source arithmetic command's implementation by actual Q218 macros;
+ - exact allocated binary-table simulation and the agreed literal trace
+   encoding, with its own fixed-height resource witnesses;
+ - the cut-local transfer and eventual kernel formalization.
+The universal reset contract is useful for the enumeration residue, but
+does not itself show that enumeration reaches the candidate. No accepted
+source/table or frozen theorem was modified.

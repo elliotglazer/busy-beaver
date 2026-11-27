@@ -1,0 +1,422 @@
+Bounded Boolean representation and truth in the one-U numerical quotient
+
+Status: COMPLETE_CONVENTIONAL_LOCAL_CONSTRUCTION_PENDING_INDEPENDENT_REVIEW.
+This is a source proof, not a Lean module or a kernel closure claim. It consumes
+numerical-quotient-delta-source-proof.txt b51a635c... and the same B,U,M in that
+packet. No frozen definition or target is changed. Its completed local result
+is bounded unary-EA representation/guards/truth. Section9 states exactly how
+that result is consumed for the frozen binary-power EFA1 language, and which
+model predecessors are still needed before that consumption is available.
+
+1. Scope, notation and actual proof operations
+
+Retain ALL raw natural-number codes, current Bare derivations, the Boolean
+quotient B, its one proper countable ultrafilter U, and M=Nat/R_U with quotient
+map q from the numerical packet. Use its C,P,SUM,0,S,L,R,I,one,N,+,-,*,e,
+delta,LT and beta(p)=[N(p)]_B without changing any of them. Write p==q0 for
+an actual Bare(eqCode p q0) proof, not U-membership. A displayed guard
+p -> q0 abbreviates an actual proof p-q0==0 with supplied Bool witnesses.
+All uses of a guard at U are the already proved Boolean order implication.
+
+The literal proof operations are composition/pair congruence, Cartesian
+projection/distribution/eta, SUM congruence, the retained schema operations,
+QREF/QTRANS/QN and the other delta interfaces, and the numerical packet's
+finite Boolean mask construction. The fixed symbolic AX/MP certificates are
+interpreted by that packet's explicit formula-to-proof-type recursion. In
+particular old row19 is supplied THREE actual equality proofs and returns
+an actual equality proof; it is not postulated as an implication in Bare.
+Every use of old row5 consumes the derived pairing eta proof.
+
+For this leaf use the auxiliary unary language with 0,S,+,*,unary EXP, and
+optionally the already lifted subtraction and N. Formula constructors and
+named-variable binders are those of EFA1: false, equality, strict lt,
+implication, and the bounded form all i (i<t -> body), with i absent from t.
+Only the temporary term signature has unary EXP in place of binary pow.
+The frozen EFA1.Term.pow is NOT renamed to EXP. See section9.
+
+All induction below is external structural induction on a finite expression
+or proof recipe, not numerical induction assumed in M. In particular the
+truth proof is valid in the constructed prestructure before proving its
+arithmetic axioms and its bounded-induction axioms.
+
+2. Finite tuple coordinates and the exact bounded representation
+
+Choose k greater than every variable index occurring anywhere in the finite
+formula, including its bound variables. Extra coordinates are harmless.
+Let pi_0=L, pi_(j+1)=C(pi_j,R), and
+ pack(a_0,...,a_(k-1))=P(a_0,P(a_1,...,P(a_(k-1),0)...)).
+For each j<k, repeated projection equations and compAssoc give an ACTUAL
+proof C(pi_j,pack(a))==a_j, for arbitrary raw a_j. No quotient operation P or
+projection on M is introduced. For k=0 there are no variable projections.
+
+For i<k define the finite raw update map
+ Upd_i=pack(u_0,...,u_(k-1)),
+ u_i=L, and u_j=C(pi_j,R) when j!=i.
+Then for arbitrary raw s and raw tuple X=pack(a), Cartesian equations give
+ C(Upd_i,P(s,X))==pack(a_0,...,a_(i-1),s,a_(i+1),...).                 [UPD]
+This is a finite literal proof. Updating the same coordinate twice keeps the
+last value; updating distinct coordinates commutes after the appropriate
+input reordering. These identities follow coordinate by coordinate from
+[UPD], pair congruence and eta. They cover nested repeated binders without
+assuming that the outer bound variable is fresh for the inner body.
+
+Compile terms to raw functions T_t by pi_j for variable j and the exact
+lifted arithmetic operations for constructors. Compile false to0, equality
+t=u to delta(T_t,T_u), lt to LT(T_t,T_u), and implication to N(P-Q).
+Retain a literal outer-N presentation P_phi==N(r_phi) and Bool(P_phi).
+For false use 0==N(one); for all other cases the displayed expression has
+outer N, with compAssoc supplying any required presentation equality.
+Triple N supplies its stability. The numerical packet supplies the complete
+term and quantifier-free cases, including actual representative guards.
+
+At a bounded binder all i (i<t -> phi), let T=T_t and P=P_phi=N(r).
+Define the index-and-environment predicate
+ R_i=C(r,Upd_i),   H_i=N(R_i)==C(P,Upd_i).
+Thus [UPD] turns H_i(P(s,pack(a))) into P at the UPDATED assignment, as an
+actual literal equality. Define the raw bounded aggregates, for any H=N(h),
+ A_H=N(SUM(0,N(H))),        X_H=N(N(SUM(0,H))).
+Their input is P(bound,parameter), not a flat coordinate list. The compiler
+output for this bounded universal is
+ P_all=C(A_Hi,P(T,I))
+      ==N(C(SUM(0,N(H_i)),P(T,I))).                                 [ALL]
+The right side has literal outer N. Its only additional constructors are
+SUM,C,P,N. In particular no comprehension operator, truth predicate, or
+unproved polynomial/elementary-function representation is invoked.
+The analogous bounded existential uses C(X_Hi,P(T,I)); it is also obtained
+by the frozen classical negation/universal abbreviation.
+
+The bound T is evaluated in the original environment BEFORE Upd_i. The exact
+side condition i notin termVars(t) proves by term syntax recursion that
+changing coordinate i does not change this bound. Under another binder with
+the same index, its own update overwrites the coordinate according to [UPD].
+All sums are literal raw terms. At this stage we do NOT identify their q-image
+with an internally defined numerical finite sum in M, or postulate arbitrary
+SUM congruence in M. Only the derived guards below are used for descent.
+
+3. Literal sum identities and parameter pullback
+
+Let B0=P(0,I), T0=P(C(S,L),R), D(f)=P(L,P(f,R)). For H=N(h), actual SUM rows6
+and7, zeroTestAddition and triple N give
+ C(A_H,B0)==one,  C(A_H,T0)==and(A_H,H),
+ C(X_H,B0)==0,    C(X_H,T0)==or(X_H,H).                              [REC]
+For example the universal successor starts with
+ N(SUM(0,N(H))+N(H))==and(N(SUM(0,N(H))),N(N(H)))
+and replaces N(N(H)) by H. The existential successor uses N-add twice and
+triple N. These are the exact four endpoints of sum-bounded-quantifiers;
+finite Boolean tables then produce its prefix/last-index guards.
+
+There is one literal equality required to link the context constructor to
+[ALL]. For EVERY raw f,h,g put J_g=P(L,C(g,R)). Then
+ C(SUM(f,h),J_g)==SUM(C(f,g),C(h,J_g)).                              [PULL]
+This is proved at sum_parameter.py:21-48; it is not a semantic assertion that
+SUM preserves a pointwise relation. Here is its exact row19 input recipe.
+Put F=C(SUM(f,h),J_g), G=SUM(C(f,g),C(h,J_g)),
+ erase=P(L,C(R,R)), and
+ W=C(ADD,P(C(L,R),C(C(h,J_g),erase))).
+The base equality C(F,B0)==C(G,B0) follows by row6 on the left composed with
+g and by row6 on the right; both are C(f,g). Row7 on SUM(f,h), composed with
+J_g, plus Cartesian equations gives C(F,T0)==C(W,D(F)). Row7 on G gives
+C(W,D(G))==C(G,T0), in that orientation. Apply row19 to precisely these
+three equality proofs. Cartesian normalization and literal congruence give
+the displayed unnormalized [PULL]. It works for all raw g, without any
+representative-compatibility property of g. The retained certificate has
+5226 AX/MP rows and independently reconstructed endpoints; its receipt is
+pinned, and this task does not regenerate it.
+
+For any outer-N predicate H, replace f by0 and h by N(H) in [PULL].
+Zero-composition and compAssoc give the derived quantifier pullback
+ C(A_H,J_g)==A_(C(H,J_g)).                                         [APULL]
+The right subscript means an outer-N presentation of C(H,J_g), justified by
+compAssoc. Lift [PULL] through one N. For X, replace h by H and lift through
+two N. All these are actual literal equalities, using SUM congruence when
+normalizing its arguments, not an unproved equality beneath a SUM node.
+
+4. Generic guarded sum operations with their genuine proof inputs
+
+The routines below are source-level finite proof constructors. Their tested
+sample certificates are not being promoted into unrestricted schema axioms.
+Their generic recipes consume the actual proofs specified here.
+
+CONTEXT. Given raw H=N(h),K=N(k), parameter condition E=N(c), and an ACTUAL
+proof C(E,R)-delta(H,K)==0, quantifier_context returns
+ C(E,R)-delta(A_H,A_K)==0.                                         [CTX]
+The initial-value guard E-delta(0,0)==0 follows from QREF and E-one==0.
+Apply QN to the body guard, then guarded_context to the negated summands.
+For its two partial sums u,v, the failure is
+ F=C(E,R)-delta(u,v).
+Its base is0 by SUM row6 and that initial guard. SUM row7, the supplied
+summand guard and QADD2 give an ACTUAL equation
+ C(F,T0)+(F-C(F,T0))==F.
+The fixed four-Boolean table in monotone_failure constructs this equation
+by masking the two supplied violations, then rewriting them to0. The proved
+decreasing-zero operation therefore gives F==0. Apply QN to the two sums
+to get [CTX]. This uses only the existing proof of decreasing-zero, not an
+induction assumption or U(E)->E==one. For X use the unnegated bodies and
+apply QN twice. Source: sum_bound_quotient.py:83-107 and
+sum_quantifiers.py:143-153.
+
+BOUND. Write a=L,b=C(L,R),x=C(R,R), so the exact coordinate substitution
+for arbitrary u,v,z is P(u,P(v,z)). Given an ACTUAL proof
+ delta(a,b)-delta(C(H,P(a,x)),C(H,P(b,x)))==0,                        [INDEX]
+quantifier_bound returns
+ delta(a,b)-delta(C(A_H,P(a,x)),C(A_H,P(b,x)))==0.                    [QBOUND]
+For A, first apply QN to [INDEX], then bound_guard for the negative summand,
+then QN to its two sums. For X omit the first QN and apply it twice last.
+To see the real bound_guard argument, let u,v be the two sums and put
+F=delta(a,b)-delta(u,v). Simultaneously incrementing a,b gives
+ F(Sa,Sb,x)+gap(a,b,x)==F(a,b,x)
+by QSUC, the two SUM successor equations, QADD2, [INDEX] and the same four-
+Boolean mask construction. Its two zero faces are actual proofs: if both
+indices are0 the sums have the same initial value; if just one is a positive
+successor delta(0,Sj)==0, so the failure is0 regardless of the other sum.
+Use the derived zero/successor split for the remaining index to obtain each
+whole zero face. No case split on a numerical element of M is assumed.
+weak_zero_pair sums a row, uses literal sum linearity/head shift to produce
+a one-coordinate decreasing-zero equation, then unsums its zero conclusion.
+These supplied operations yield F==0. Source: sum_bound_quotient.py:7-29,
+31-81 and sum_quantifiers.py:130-142. In particular an arbitrary raw H does
+NOT get [QBOUND] without its actual [INDEX] proof.
+
+5. Complete structural guard construction at a bounded binder
+
+The strengthened structural assertion is this: for every finite formula phi,
+its compiled P, and ANY two raw vectors a,b of length k, there is a finite
+algorithm returning an actual proof
+ G(a,b)-delta(C(P,pack(a)),C(P,pack(b)))==0,                         [GUARD]
+where G is the right-associated finite conjunction of delta(a_j,b_j), ending
+in one. Retain its Bool witness. All subterms, coordinates and assignments
+here are raw functions, not numbers at a standard input. The numerical
+packet proves the non-binder cases. Here is the full binder case, including
+the two syntactic reindexing steps that a broad context argument omits.
+
+Fix the binder's compiled body H=H_i and arbitrary a,b. Put
+ W_a=pack(a), W_b=pack(b), G0=G(a,b),
+ t_a=C(T,W_a), t_b=C(T,W_b),
+ H_a=C(H,J_Wa), H_b=C(H,J_Wb).
+Use compAssoc to present each H_a,H_b as outer N. The body's induction
+hypothesis at the following two raw vectors supplies its ACTUAL guard:
+ a'_i=b'_i=L,
+ a'_j=C(a_j,R), b'_j=C(b_j,R) for j!=i.
+By [UPD] these are the exact values in H_a,H_b. Their conjunction guard is
+implied by C(G0,R): at coordinate i use delta(L,L)==one, and at other
+coordinates use the corresponding finite-conjunction projection. Cartesian
+identities identify C(delta(a_j,b_j),R) with delta(C(a_j,R),C(b_j,R)).
+The finite Boolean mask constructor consumes these proofs and the child's
+guard to produce
+ C(G0,R)-delta(H_a,H_b)==0.                                        [BODY-CTX]
+This is an actual global raw equality proof. It is not inferred from truth
+of G0 at the selected U.
+
+CTX requires a condition of the literal form N(c). Take c=N(G0), so N(c)
+==G0 by the retained Bool(G0) proof; rewrite [BODY-CTX] to that exact form,
+apply CTX, then rewrite back. Thus
+ C(G0,R)-delta(A_Ha,A_Hb)==0.
+Use [APULL] for W_a and W_b to replace A_Ha by C(A_H,J_Wa) and A_Hb by
+C(A_H,J_Wb). Compose this whole guard with P(t_a,I). Cartesian identities
+give the shared-bound guard
+ G0-delta(C(A_H,P(t_a,W_a)),C(A_H,P(t_a,W_b)))==0.                   [SAME]
+The second component I is essential: the original common input, on which
+W_a,W_b and G0 depend, must be retained. Using a bare pair of new parameter
+values in place of this input would not match [BODY-CTX].
+
+Next construct the required index guard for the ORIGINAL H, independently
+of the chosen a,b. In the exact three-coordinate layout a0=L,b0=C(L,R),
+x=C(R,R), apply the body's guard at the two vectors
+ v_i=a0, w_i=b0,
+ v_j=w_j=C(pi_j,x) for j!=i.
+The conjunction is implied by delta(a0,b0), using QREF for every other
+coordinate. [UPD] and the mask constructor give [INDEX]. Apply BOUND to
+obtain [QBOUND]. This supplies the actual theorem which arbitrary_rule will
+also require later; it is not an unproved global extensionality assumption.
+
+The term induction hypothesis for the bound gives
+ G0-delta(t_a,t_b)==0.
+Compose [QBOUND] with the EXACT three-coordinate tuple P(t_a,P(t_b,W_b)).
+Chain with that term guard, obtaining
+ G0-delta(C(A_H,P(t_a,W_b)),C(A_H,P(t_b,W_b)))==0.                   [CHANGE]
+QTRANS and the finite Boolean mask combine [SAME] and [CHANGE]. Finally
+C(P_all,W_a)==C(A_H,P(t_a,W_a)) and the analogous b equality follow from
+[ALL], compAssoc and compPair. The result is exactly [GUARD] for this
+bounded universal. Each child guard was used as an actual proof argument.
+All recursions terminate on smaller formula/term syntax or finite tuples.
+This is a complete conventional proof-producing construction; no full
+recursive Lean or Python front end is claimed to have been implemented.
+
+In particular, if q(a_j)=q(b_j) for all coordinates, then every delta class
+is in the SAME U. Its finite meet is in U; [GUARD] and Boolean reflection
+BR-U give
+ U(beta(C(P,pack(a)))) iff U(beta(C(P,pack(b)))).                    [DESC]
+Composition of an outer-N presentation supplies the necessary Bool witnesses.
+This proves descent for every compiled bounded formula. It does not assert
+that arbitrary raw composition, pairing or SUM descends to an operation on M.
+
+6. Arbitrary-index and failure witnesses actually used by the truth proof
+
+For H=N(h), use the REAL [QBOUND] constructed above. arbitrary_rule consumes
+it and returns the literal guard
+ and(LT(s,t),C(A_H,P(t,x)))-C(H,P(s,x))==0.                         [ELIM]
+The source's exact coordinates are s=L,t=C(L,R),x=C(R,R). Here is its
+unbounded proof recipe. The fixed order certificate supplies
+ LT(s,t) -> delta(t,s+S(pred(t-s))),
+where pred(z)=z-one. Apply [QBOUND] at t,s+S(pred(t-s)),x. The fixed offset
+certificate, with d=pred(t-s), supplies
+ A_H(s+S(d),x) -> H(s,x).
+The offset certificate itself follows from the last-index rule at d=0 and
+the prefix rule plus an actual decreasing-zero gap recurrence. Compose the
+order, bound and offset guards using the finite four-Boolean mask. This is
+[ELIM], without enumerating the interval below t or supposing t standard.
+Source: sum_arbitrary_index.py:47-112. For the existential the identical
+recipe gives and(LT(s,t),H(s,x))->X_H(t,x).
+
+For the reverse universal implication use the independently replayed UNIFORM
+counterexample certificate, not an unspecified witness principle. Put
+ A=A_H, AA=N(SUM(0,N(A))),
+ count=SUM(0,C(AA,T0)), w=count-one.
+Then the exact actual guard is
+ N(A)-and(LT(w,L),N(C(H,P(w,R))))==0.                              [FAIL]
+To derive it, instantiate the full downstep certificate at predicate A.
+The literal A(0,x)==one discharges its base condition. Downstep gives
+A(w,x), not A(Sw,x), and w<bound under not A(bound,x). REC identifies
+A(Sw,x) with and(A(w,x),H(w,x)); the finite Boolean implication
+ a AND NOT(a AND b) -> NOT b
+removes the intermediate A(w,x). This gives [FAIL] with the displayed raw w.
+The retained certificate is uniform in the schematic parameter h. Its proof
+substitution replaces h recursively through C/P/SUM and every AX/MP line,
+so any newly compiled body is a valid instance; no quotient congruence of
+arbitrary h was inserted. Its independent specialized-parameter replay is
+additional regression evidence, not the reason substitution is valid.
+
+For X_H the success witness is w for the predicate N(H); duality and triple N
+give X_H -> and(LT(w,L),H(w,x)). Both endpoint constructors and their literal
+witness terms are pinned in sum_quantifier_witness.py:10-85. The universal
+certificate has242195 rows and the existential249948, already replayed with
+negative controls. This task only checks retained hashes; no expansion or
+certificate generation runs locally.
+
+7. Truth in the actual M, including every bounded quantifier
+
+For a finite assignment rho_j=q(a_j), put X=pack(a). Term syntax induction
+using the proved quotient operations gives value_M(t,rho)=q(C(T_t,X)).
+Formula syntax induction proves
+ Sat_M(phi,rho) iff U(beta(C(P_phi,X))).                            [TRUTH]
+The false/eq/lt/imp cases are exactly those of the numerical packet. In the
+bounded-all case set t0=C(T,X), p_s=C(H,P(s,X)), A0=C(A_H,P(t0,X)).
+The literal [UPD] equation identifies p_s with the body's compiler at
+rho[i:=q(s)]. The exact bound side condition makes its value t0 independent
+of this replacement. Hence the semantic bounded-all constructor says
+ forall z in M, (ltM(z,q(t0)) -> Sat_M(phi,rho[i:=z])).
+
+Forward from U(beta(A0)): take any z in M with ltM(z,q(t0)). By quotient
+induction choose a raw s representing this single z; no global choice of
+representatives is necessary. The definition of ltM gives U(beta(LT(s,t0))).
+Specialize [ELIM] with P(s,P(t0,X)), with this exact trailing layout. Meet
+closure and the guard imply U(beta(p_s)). The body's truth induction gives
+Sat_M(phi,rho[i:=z]). Thus the semantic universal holds for EVERY z, not just
+for a numeral or a standard external list of indices.
+
+Reverse: suppose that semantic universal holds but A0 does not belong to U.
+Ultrafilter complement gives U(beta(N(A0))). Compose [FAIL] with P(t0,X).
+Let w0=C(w,P(t0,X)). Cartesian/compAssoc equations make the consequent
+ and(LT(w0,t0),N(C(H,P(w0,X)))).
+Its beta class lies in U; both factors therefore lie in U. The first says
+ltM(q(w0),q(t0)). The semantic universal and the body's truth induction give
+U(beta(C(H,P(w0,X)))). The second says its complement lies in U. Properness
+contradicts these two memberships. Thus U(beta(A0)), proving [TRUTH].
+The witness is a raw term and hence an element of the EXISTING quotient M;
+no extension of M or new ultrafilter was introduced. w need not descend as a
+new function symbol, since only this one existential representative is used.
+
+The existential truth directions are witnessed by its success certificate
+and arbitrary-index introduction, or follow from the frozen neg/all
+abbreviation using the just proved universal result. At bound0, REC gives
+A=one and X=0; [ELIM]/[FAIL] still apply, so no separate positive-bound
+assumption appears. Arbitrary unused coordinates, zero/raw aliases, code25
+and nested repeated binders remain covered by literal equations and [UPD].
+For an arbitrary valuation of all Nat-indexed variables, choose representatives
+only for the finite k coordinates needed here by iterated quotient induction.
+Ordinary syntax induction says other coordinates do not affect satisfaction.
+Combined with [DESC], [TRUTH] is independent of those choices.
+
+8. Capture, substitution and the exact bound shape
+
+The recursion is on the supplied proof of boundedness, not a heuristic parser
+that treats every universal as bounded. Its binder case is precisely
+ all i (imp (lt (var i) t) body), i notin termVars(t).
+All subterms of t are evaluated in the pre-update environment. If a later
+substitution preserves boundedness, the same construction applies to that
+new boundedness proof. We do not claim that every arbitrary substitution
+is accepted by the frozen partial subst? function.
+
+The semantic substitution lemma needed by the final proof rules is the
+finite syntax induction on that exact partial definition. At all j A:
+- if j=i, substitution stops, matching shadowing of the updated coordinate;
+- if i is not free in A, it stops, matching satisfaction's free-variable
+  independence;
+- otherwise success requires j notin termVars(u), so the value of u is
+  unchanged when the j-coordinate is overwritten. The two environment updates
+  then commute in the required order, and the body induction hypothesis
+  applies;
+- if the capture check returns none, there is no successful-substitution
+  rule premise to consume.
+Term cases use their actual operations; there is no evaluation oracle or
+constant-number replacement of a free parameter. This is semantic variable
+substitution, separate from literal raw proof substitution used in section6.
+The two UNBOUNDED universals in an induction axiom or in a Hilbert rule are
+interpreted by ordinary satisfaction; they are never sent through [ALL].
+
+For the old unary-EA presentation's <=-bounded bodies, first compile the
+auxiliary atomic LE(a,b)=N(a-b), whose guard/truth are already supplied by
+the numerical packet. The two exact strict_successor_le guards in
+sum-ea-order say LT(a,S(b))->LE(a,b) and LE(a,b)->LT(a,S(b)). Their source
+coordinates are L,C(L,R); specialize with P(a,P(b,0)), not P(a,b). Fixed-U
+guard transport gives leM(x,y) iff ltM(x,S(y)). Therefore recursively replace
+a bounded universal x<=t by x<S(t), retaining its body and all parameters;
+the side condition x notin t is retained for S(t). This is a finite semantic
+translation before induction. It uses those two actual guards, and does NOT
+require any numerical induction in M. It covers the old bounded bodies
+introduced by the reviewed binary-power graph translation.
+
+9. Exact boundary at frozen binary power and remaining predecessors
+
+The frozen Meaning:3399-3406 has BINARY pow, and Bounded:3452-3459 permits it
+inside atoms and bounds. The existing sum_translation.py:74-88 defines a raw
+POW term, but its defining-equation proof is absent. This leaf does not use
+that candidate, or claim a direct truth theorem for its output. The private
+unary-EA layer above is an intermediate construction in the already selected
+source graph (syntax_guards, truth_lemma), not a new final target.
+
+There is a concrete completed supplier for removing this obstacle once the
+unary model is assembled: binary-power-expansion-source-proof.txt405776a1...
+constructs a same-carrier model Mpow from a unary-EA model M. It explicitly
+proves bounded quotient/remainder, fixed-bound radix trace existence by unary
+bounded induction, cross-radix uniqueness, and the Delta0-exp graph
+ Pow(a,n,b), with total unique b<=EXP(a*n), including0^0=1. Its sections9-10
+then give every frozen term an old-language bound and value graph, and every
+frozen Bounded phi an old bounded phi* with all parameters retained.
+For a frozen bound t its translation introduces a fresh v<=Bound_t with
+Val_t(v), then forall i<=v (i<v -> body*). This includes binary powers in
+bounds and nested powers. The side condition i notin t is preserved, and
+fresh value variables are chosen outside the finite used-variable set.
+
+Once M satisfies unary-EA, [TRUTH] applies to that OLD phi* after converting
+bounded <=j to <S(j) using the source's proved order bridge. The power
+supplier gives Sat_M(phi*,rho) iff Sat_Mpow(phi,rho). Thus the actual finite
+Boolean term produced for phi* represents the exact frozen formula in Mpow
+using the SAME U and SAME quotient carrier. This is the precise final
+bounded-comprehension consumer; no direct raw POW implementation is required.
+
+The missing predecessors to that final consumption are precise:
+ (a) independently accept and consume the separate unary arithmetic/order
+     construction on the current M; root has supplied its source packet,
+     with P1-P10 and strict-order existential equivalence, for review;
+ (b) prove ALL unary bounded-induction instances in this M using [TRUTH] and
+     the supplied uniform downstep clause, with fixed arbitrary parameters;
+ (c) invoke the already reviewed bounded power expansion on THAT completed
+     unary model, then consume its exact successful-substitution/induction
+     argument for EFA1 and the remaining first-order proof soundness.
+This task closes the local bounded representation, guard synthesis and truth
+construction. It does not assert (a)-(c) have already been assembled, a full
+EFA1 model, consistency equivalence, or a literal runtime theorem. Lean proofs
+of these source constructions remain outstanding. No new final premise,
+comprehension axiom, standardness assumption or independent consistency proof
+has been introduced.

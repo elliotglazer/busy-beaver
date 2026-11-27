@@ -1,0 +1,120 @@
+{
+  "utc": "2026-11-13T14:47:42.812734+00:00",
+  "status": "READY_FOR_AWS_NOT_COMPILED",
+  "module": "Champion.K214.Semantic.NumericShift",
+  "files": [
+    {
+      "source": {
+        "path": "lanes/k214-lean/Semantic/NumericShift.lean",
+        "sha256": "85326ffd59144e65595ed6c9a00c7b6a2c4c36e3570039f40143000b37a4c2db"
+      },
+      "module": "Champion.K214.Semantic.NumericShift",
+      "target": "Champion/K214/Semantic/NumericShift.lean"
+    },
+    {
+      "source": {
+        "path": "lanes/k214-lean/Semantic/NumericShiftAudit.lean",
+        "sha256": "bf2bf0858a111804f1f65bd3644fd4025fd89c66352d6ebee3d5a2076689a7b0"
+      },
+      "module": "Champion.K214.Semantic.NumericShiftAudit",
+      "target": "Champion/K214/Semantic/NumericShiftAudit.lean"
+    }
+  ],
+  "imports": [
+    "Champion.K214.Semantic.NumericEmitter",
+    "PA196.Commands.Store"
+  ],
+  "accepted_dependency": {
+    "file": {
+      "path": "lanes/k214-lean/Semantic/NumericEmitter.lean",
+      "sha256": "b4ab08c5a61a57f05676b676565456df465e939cc7e9d6514a83f5086fddb363"
+    },
+    "root_report": "AWS34 source and audit PASS; only propext and sometimes Quot.sound. Exact logs/integration owned by root."
+  },
+  "sources": [
+    {
+      "path": "lanes/k214-lean/ax-nine-shifts-source-proof.txt",
+      "sha256": "ab9f68b4be96740bd8c4df4749a01c12ef28eb93389e6b93afbb4c2adcd762dd"
+    },
+    {
+      "path": "lanes/efa-lean/k214-nine-shifts-review.json",
+      "sha256": "f1301421cda186433d83627951d43256491ff7b224349609f38601b7258bda26"
+    },
+    {
+      "path": "lanes/bb196-lean-build/pa196/PA196/Commands/Store.lean",
+      "sha256": "b4f2c7dd0a1248e139a08d6aab1c7271220ddbd0e7e4578c9d070e5114098edf"
+    },
+    {
+      "path": "lanes/bb196-lean-build/pa196/PA196/Commands/Words.lean",
+      "sha256": "56758ba474dba5ddc162edb034eccde3b0d11f55da3474e06f77e2ca8419480e"
+    }
+  ],
+  "source_map": [
+    {
+      "export": "K214.Numeric.nativeAxOutput",
+      "source_range": "ax-nine-shifts-source-proof.txt:21-44",
+      "lean_lines": [
+        20,
+        23
+      ],
+      "kind": "literal data definition",
+      "meaning": "incoming Store fields t,w,d,h unrestricted; D=d+x,H=h+y,A=c; gateValue H D A; eight exact nativeHeads followed by saved t, foldr pair w; d/h reset0",
+      "body_match": "SOURCE_LITERAL",
+      "well_definedness": "N/A_LITERAL",
+      "choice": "none"
+    },
+    {
+      "export": "K214.Numeric.shift_even_pair (private)",
+      "source_range": "ax-nine-shifts-source-proof.txt:7-16,64-71",
+      "lean_lines": [
+        25,
+        28
+      ],
+      "meaning": "shift_pair with its actual safety inequality proved from the displayed parity of t and h",
+      "binders": {
+        "t,h,a,w,d": "SOURCE arbitrary naturals",
+        "ht,hh": "SOURCE parity conditions for this local helper"
+      },
+      "excess_premises": 0
+    },
+    {
+      "export": "K214.Numeric.nativeAxOutput_shift8",
+      "source_range": "ax-nine-shifts-source-proof.txt:46-75,98-103",
+      "lean_lines": [
+        31,
+        39
+      ],
+      "meaning": "all eight Shift transitions and exact returned Store; no premise on saved top or raw stack",
+      "binders": {
+        "c,x,y": "SOURCE arbitrary AX arguments",
+        "s": "SOURCE arbitrary incoming Store"
+      },
+      "excess_premises": 0
+    },
+    {
+      "export": "K214.Numeric.nativeAxOutput_shift9",
+      "source_range": "ax-nine-shifts-source-proof.txt:46-75,105-112",
+      "lean_lines": [
+        42,
+        49
+      ],
+      "meaning": "one more safe Shift returns wal incoming.d incoming.h, original raw w,0,original t",
+      "binders": {
+        "c,x,y": "SOURCE arbitrary AX arguments",
+        "s": "SOURCE arbitrary incoming Store"
+      },
+      "excess_premises": 0
+    }
+  ],
+  "proof_plan": "The private Shift lemma consumes accepted even_sum_ne_one and unchanged shift_pair. Eight symbolic reductions use exact head/gate parity. Nine shifts compose the eight-shift equality with one unchanged safe Shift via run_append.",
+  "scope_boundary": "Only Shift commands use PA196 interpreter. No old .ax branch, PA AX theorem, K214 primitive AX equation, source-runtime simulation, calculus soundness or final target is assumed or claimed. Primitive refinement remains separate.",
+  "audit_exports": [
+    "K214.Numeric.nativeAxOutput_shift8",
+    "K214.Numeric.nativeAxOutput_shift9"
+  ],
+  "audit_consumers": "NumericShiftAudit includes exact reconstructed types for both exports and #print axioms.",
+  "local_compile": false,
+  "frozen_files_modified": false,
+  "no_new_axioms_or_sorry": true,
+  "build_request": "Stage only two files at module paths into existing shared AWS context; compile NumericShift then NumericShiftAudit with current guarded wrapper. Reuse exact NumericEmitter and PA196.Commands.Store cache. Return first elaboration failure before any new module is authored."
+}

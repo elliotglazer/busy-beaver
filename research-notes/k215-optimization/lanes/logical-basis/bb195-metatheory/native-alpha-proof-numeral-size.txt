@@ -1,0 +1,233 @@
+Numeral and packed-certificate bounds for positive-input native alpha proofs
+Recorded UTC: 2026-11-13T07:03:49.7055836Z
+Status: explicit quantitative conventional bound with exposed finite-template
+constants. No completed all-input serializer or internal compiler theorem.
+
+This distinguishes syntax nodes, formula-numeral bits, native proof nodes,
+and the bits of a packed proof certificate. Primitive recursiveness alone
+is not used to infer weak-arithmetic feasibility.
+
+Pinned inputs:
+ lanes/k-schema/viable-alternative/positive-r-formula-size-bounds.txt
+   76c755cd6612e76994977a71985f0974cb934e9d50c4239c451d8c9718fca339
+ lanes/k-schema/viable-alternative/r-only-recursive-alpha-construction.txt
+   4f5ad190bc2b83225bbbea03d505bd34e6d69613b50bffc74b545387b4a40e27
+ lanes/k-schema/viable-alternative/r-only-positive-frontend-normalization.txt
+   ddd5b12867614d2ef76f60f043af2722831fec5768f4dfcb7a12718b659921f8
+
+1. Input size and where the positive assumption is used
+
+Start with one positive R-only syntax tree A, encoded as n>0 by the
+positive F/R/I/Q grammar. Let h be its DECORATED syntax height and N its
+constructor count. Let M=max(2,n,all initially requested object labels),
+and b=floor(log2(M))+1. Set the bit length of code0 to1 when discussing
+later proof numerals. The initial input has no Top0 or zero-label atom.
+
+The pinned positive-size proof gives
+ h<=floor(log2 b), N<=2*b-1, and every original object label<=M.       (1)
+Use (1) ONCE on the positive input. Recursive substitution preserves
+syntax shape and height. Descendants and renamed copies therefore have
+height<=h and nodes<=N, even if a requested replacement label0 introduces
+a decorated R00/code1 alias later. We do not re-infer their height from
+that aliased numeral. The proof constructors retain the decorated trees.
+No lower-bound argument is applied to arbitrary intermediate proof codes.
+
+2. Principal labels versus proof-only auxiliary labels
+
+The recursive V/T/Alpha algorithms choose a fresh principal label by
+1+max of the current syntax's object labels and requested labels. As the
+author confirmed, labels introduced only inside a finite native template
+are NOT added to the recursive syntax or its fresh-name pool. Examples
+are GATE's computed R/E labels and H1's fixed label0. They are bounded
+separately in section4. This separation is a required implementation
+invariant, not an optimization that may silently be dropped.
+
+One capture-avoiding S call introduces at most N fresh syntax labels,
+with largest label increased by at most N+1. At a fixed height the mutual
+proof order is Alpha then V/T; V/T only calls Alpha at a smaller height.
+A root-to-leaf proof-recursion path therefore has at most2*(h+1) calls.
+Each call needs at most two such syntax substitutions/local fresh choices.
+Consequently every principal syntax or requested label on that path is
+at most
+ L*=M+4*(h+1)*(N+1).                                             (2)
+The same bound covers temporary syntax formed by an S computation inside
+the call. Independent proof branches need not share a global fresh counter.
+
+Using h+1<=b+1, N+1<=2*b and b<=M, a looser bound is
+ L*<=M+4*(b+1)*(2*b+1)<=M+15*b^2<=16*M^2       for b>=2.
+Thus principal labels have at most2*b+4 bits.                      (3)
+The use of a looser2*b+1 factor above is harmless and allows a spare label.
+If an implementation instead allocates all proof-branch fresh labels from
+one global counter, (2) must be replaced by a bound charging every call;
+it is not the algorithm being analyzed here.
+
+3. Principal formula numerals are uniformly quadratic in b
+
+For numeric constructor inputs below2^t, each I/R/Q/E constructor has
+output below2^(2*t+3). In particular its bit transform is at most
+ f(t)=2*t+3.
+An atom formed from principal labels bounded by (3) has at most4*b+11
+bits. A formula of height<=h then has at most
+ 2^h*(4*b+14)-3<=4*b^2+14*b-3                                  (4)
+bits. F is smaller. This upper bound remains valid for zero labels or
+code1 aliases introduced in renamed decorated copies; it uses their
+known shape, not injectivity of their encoding.
+
+Let c0>=4 bound the bit lengths of every fixed literal numeric constant
+in the chosen finite recipes and primitive rule tags. Put
+ P(b)=4*b^2+14*b+c0+3.
+Every principal input/output formula, principal label and fixed constant
+is covered by P(b). This still says nothing by itself about all proof-line
+numerals; those are bounded next.
+
+4. Explicit finite-template constants and bit recurrence
+
+Take the exact finite local recipes used by the three mutual constructors,
+including the native propositional basis, rho8All reconstruction, atomic
+transports, vacuity/existsElim, and quantifier/conditional composition.
+Replace recursive proof inputs by holes. Expand only calls between these
+FIXED finite recipes when defining the following constants:
+
+ C>=2: bounds primitive AX/MP/GEN nodes in each local recipe and the number
+       of occurrences of each recursive proof hole.
+ d>=1: bounds the depth of every numeric I/R/Q/E-constructor expression
+       for an intermediate conclusion, rule parameter or proof-only label
+       in one local recipe, measured from its input numeric slots.
+ c0:   the literal-constant bound from section3.
+
+The input slots include the conclusions of recursive child proofs. A CALL
+is not treated as depth0: d is measured after its finite substitution into
+the caller. Conditional branches such as choosing one of two fixed fresh
+codes take the maximum branch depth. Any extra numerical operation not
+represented by these fixed constructor expressions must receive a proved
+bit transform and be included in d or a replacement explicit constant.
+
+These are fixed, effectively extractable numbers from the finite templates.
+They are not yet measured for EVERY pending assembly recipe. Hence this
+note states bounds parametrically in C,d,c0 and does not provide a guessed
+all-input byte forecast. Current compact certificates already fix many of
+the constituent recipes, but they do not remove this extraction obligation.
+
+A depth-d numeric expression sends maximum input bit length t to at most
+ T_d(t)=2^d*(t+3)-3.
+At height j, a V/T recipe consumes only smaller-height recursive proofs.
+Alpha at the same height can then consume the resulting V/T proofs.
+There are at most TWO such local depth-d layers before height decreases.
+Define F_-1=P(b), and the conservative recurrence
+
+ F_j+3 <= 2^(2*d)*(max(P(b),F_(j-1))+3).                          (5)
+
+F_j bounds EVERY intermediate conclusion, axiom parameter and proof-only
+auxiliary label in the recursively expanded proof at height<=j. Old child
+proof lines keep their own bound; new lines satisfy the local depth bound.
+GEN adds a conclusion constructor, not a rewrite of every child line.
+The recurrence safely allows outer recipes to use whole child conclusions;
+it does not rely on an unproved claim that all intermediate lines are
+principal formulas. Principal fresh-name growth remains controlled by(2).
+
+Since F_-1>=P(b), iteration of(5) and(1) gives
+ F_h+3 <= 2^(2*d*(h+1))*(P(b)+3)
+        <= 2^(2*d)*b^(2*d)*(P(b)+3)
+        <= G(b),
+ G(b):=2^(2*d)*(c0+24)*(b+1)^(2*d+2).                            (6)
+Thus ALL formula/parameter/label numerals have fewer than G(b)+1 bits.
+There is no variable-height exponential tower here. If the depth bound d
+were allowed to depend on the input, this conclusion would no longer hold.
+
+5. Native proof nodes and a specified packed representation
+
+Use the pinned local-node bound D=16*C^2. The mutual constructor analysis
+gives proof-node bound S_0=D, S_(j+1)=D*(1+S_j), and hence
+ nodes <= (2*D)^(h+1).
+Put k=ceil(log2(2*D)) and
+ L(b)=2^k*(b+1)^k.
+Then nodes<=L(b). This bound permits fully expanding recursive proof use
+and fixed CALL templates; sharing only makes the certificate smaller.
+Rho8 leaves must be REBUILT using their valid finite recipes, whose sizes
+are charged to C,d. Blindly transporting their order guards is not allowed.
+
+For definiteness serialize a primitive proof as a topologically ordered
+list with at most L(b) rows, each consisting of twelve equal-width fields:
+ rule tag, axiom-head kind, conclusion code, two premise indices, GEN label,
+ four axiom parameters, and two reserved zeros.
+Unused fields are0. This accommodates the exact AX/MP/closed-GEN calculus,
+including GATE arguments and four rho8 arguments. Native validity checks
+numeric dominance from the stored arguments; no propositional oracle or
+unrestricted substitution rule is encoded. Use four header fields for
+row count, field width, and up to two root indices.
+
+This is a specified arithmetic certificate representation, not a claim
+about an existing MM0 binary format. No recursive Cantor pairing of whole
+proof tails is used. That alternative could destroy the following bound.
+
+Let
+ J(b)=k*(b+2)+2,
+ w(b)=G(b)+J(b)+c0+8.
+J bounds the bit length of L(b)+1, and w bounds every field, its own
+encoded width, and all literal tags. A certificate therefore has fewer than
+ (12*L(b)+4)*w(b)
+bits. Define
+ s=2*d+2,
+ Kw=2^(2*d)*(c0+24)+2*k+c0+10,
+ K=(12*2^k+4)*Kw,
+ r=k+2*d+2.
+For b>=2 the preceding expression is at most
+
+                         K*(b+1)^r.                             (7)
+
+Accordingly the numeric certificate is below2^(K*(b+1)^r). The factors
+in(7) separately charge proof-node count, maximum numeral bits, pointer
+width, row arity and headers. They are not inferred from syntax-node count.
+
+6. What the exact Omega1 axiom supplies for this bound
+
+Use the same actual Delta0 Exp and floor-log-square Omega1 as in the
+reviewed scan-existence proof. From input M and its bit length b, bounded
+log existence and one successor give q=2^b. Let a be a fixed power of2
+with a>=2*K, and let t be the least fixed integer with2^t>=r.
+Construct u=q^a by a FIXED number log2(a) of squarings. Then Exp(a*b,u).
+Applying the exact Omega1 axiom t times gives W with
+
+                 Exp((a*b)^(2^t), W).
+
+At every application log of the current power of2 is identified by the
+pinned Log/Exp uniqueness theorem. Since b+1<=2*b and K>=1,
+ (a*b)^(2^t)>=K*2^r*b^r>=K*(b+1)^r.
+The already proved Delta0 downward extraction therefore supplies the
+power bound for(7), every record radix power, and every smaller code bound.
+All constants a,t depend only on the fixed recipe library, not the input.
+Thus this size analysis uses a FIXED finite number of Omega1 applications.
+It does not claim that the earlier two-scan-application budget automatically
+covers proof serialization for unknown r.
+
+This is a concrete arithmetic bound-availability statement. To turn it
+into an internal theorem that the compiler always emits a VALID proof,
+one must still define/replay the bounded generator and verify its invariant:
+closed premises, correct schema instances, scope/freshness, rho8 rebuilding,
+and exact output statement. Given those finite-row invariants, an ordinary
+fixed-bound Delta0 prefix construction can pack the proof under W, as in
+the reviewed scan/array constructions. Size alone is not that correctness
+proof, and primitive recursiveness alone would not justify this step.
+
+7. Scope that must not be erased
+
+The height bound(1) belongs to the INITIAL POSITIVE SYNTAX. A decorated
+chain of Top/Imp aliases can have arbitrary height while its raw code is0.
+This note gives no raw-numeral bound for normalizing such an input. The
+separate frontend must charge the original decorated syntax representation
+and prove a bound for producing its positive result before this theorem
+can be applied. Intermediate decorated aliasing after substitution is
+safe here only because its height is already bounded by the positive
+input's retained shape.
+
+The bound is for the specified Q219 six-head-plus-SYM proof constructor,
+transported to Q218 only through its reviewed adapter. Retargeting to a
+mutual-witness calculus needs that finite adapter included in C,d. It is
+not licensed to use a missing raw SYM head silently.
+
+The outstanding concrete tasks are: finish and pin the finite local
+recipes; extract C,d,c0 from their actual expanded dependency DAGs; verify
+the bounded recursive generator/row checker; and prove the frontend input-
+size bridge. This note closes the missing quantitative recurrence and
+identifies precisely what those tasks must preserve. It does not claim
+the whole Q-to-native cut-local bridge or a kernel certificate is finished.

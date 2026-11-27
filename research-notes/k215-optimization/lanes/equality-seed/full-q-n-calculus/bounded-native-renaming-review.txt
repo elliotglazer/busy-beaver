@@ -1,0 +1,88 @@
+INDEPENDENT REVIEW: BOUNDED NATIVE RENAMING
+Written: 2026-11-13T06:21:02.998614+00:00
+Reviewed note SHA256: 2df1ab90ddff5a6ce60535d15d94764ed2a64902919571e81529a872483f9ac5
+Verdict: conventional mathematical PASS, with the author's stated formal
+encoding/lemma implementation work still outstanding. No kernel theorem,
+full proof compiler, or literal-machine consequence is certified.
+
+1. Constructor order and input restrictions
+The formulas agree with PA196/Logic/Basic.lean: I=4P, R=4P+1, E=4P+3,
+Q(u,A)=4P(A,u)+2. The code returns 4*pair(renamed_body,binder)+2.
+All variable labels are positive; F=1 is protected as a leaf. Guards on
+positive children and on every binder being different from BOTH x and y
+are sufficient for the stated strong-freshness renaming. This does not
+cover arbitrary alpha conversion or substitution into native proof leaves.
+
+2. Degree and output growth
+For a selected label leaf, degree1 and leading coefficient1 satisfy
+lc>=2^(degree-1). For a tagged parent with maximum positive child degree e,
+the quadratic term has degree2e and lc>=2*lc(child)^2>=2^(2e-1).
+No cancellation is possible. Thus a parsed subtree's selected-label
+polynomial has degree d<=|original_code|, INCLUDING source label x=1.
+The source's proof does not need x>=2.
+
+Original positive labels give p(1)<=c. For y>=1, p(y)<=p(1)y^d, so
+p(y)<=b^(m+1), b=max(2,c,x,y), m=|b|. Since b<2^m,
+p(y)<2^(m^2+m)<=2^(2m^2), with the strict inequality needed by packing.
+The alternative local invariant new<=old*b^d follows from the displayed
+constructor scaling inequality for all nonnegative child values and tags.
+Tracking only degrees avoids any need to encode coefficient lists in T.
+
+3. Entry/return count
+The implication estimate I(a,b)>=8ab yields
+ |I(a,b)|>=|a|+|b|+2 for positive children.
+The quantifier estimate gives at least one extra bit over its positive body.
+Therefore the decoded-node count is bounded by |c|.
+
+An explicit potential for the actual stack implementation is:
+ - a phase0 frame contributes the binary length of its original code;
+ - a phase1 implication frame contributes the length of its pending RIGHT
+   child, decoded from that original code;
+ - phase2 and phase3 frames contribute0.
+Sum those contributions over frames. Phase0 entry strictly decreases this
+potential on positive inputs; phase1 moves its pending right child onto
+the stack without increasing it; final-return phases do not increase it.
+This explicitly accounts for right children not yet pushed. Each node adds
+at most two return phases, so the author's4m padding is sufficient. Guard
+failure empties the stack, and subsequent terminal steps are stationary.
+
+4. Packing and Omega1
+Six2m^2-bit fields per frame plus four header fields use
+ (6m+4)*2m^2=12m^3+8m^2<=16m^3 for m>=2.
+The proposed32m^3-bit configuration has ample slack. The4m+1 configurations
+use128m^4+32m^3<=144m^4 bits, strictly below the256m^4 bound.
+
+For q=2^m, u=q^16, and omega(z)=z^|z|, the exponents are exactly
+ omega(u)=2^[16m(16m+1)],
+ omega(omega(u))=2^[k(k+1)], k=16m(16m+1).
+The latter dominates2^(256m^4). Standard conditional exponent laws and
+downward closure supply every required smaller block power. No global
+Exp-totality is being inferred. The padded-omega convention must match
+its declared definition; common floor-log variants give the same generous
+bound after the usual fixed padding.
+
+5. Bounded induction and coding assumptions
+I found no extra unbounded sequence-existence assumption in the outlined
+construction. Once the final power-of-two bound W is supplied, a prefix
+trace is one number <=W. Extraction and append use the known block base
+and its smaller powers. The step relation only needs bounded unpairing,
+bounded arithmetic, and fixed-field extraction/insertion.
+
+The formal implementation must still explicitly provide the basic coding
+lemmas already identified in the note: the binary-length/highest-power
+relation giving q<=2b, conditional exponent laws/downward closure, and
+fixed-width extraction/append. It must specify the Delta0 graph of bounded
+powers rather than treat unrestricted exponentiation as a total term.
+These are formalization obligations, not newly assumed total functions.
+The potential sum above can itself be represented by a bounded accumulator
+trace inside W; it need not be silently introduced as an unbounded sum.
+
+6. Independent diagnostics
+bounded_native_renaming_review.py loads only function definitions, avoiding
+the author's module-level report writes. It checks all c=0..256 and
+x,y in{1,2,3,5}, including invalid parses and both capture guards:
+ 4112 inputs;1540 accepted;2572 rejected;
+ 115632 exact transitions/potential checks;
+ 4720 configuration pack/unpack roundtrips.
+All passed. The result is bounded-native-renaming-review.json.
+These tests supplement, and do not replace, the conventional bounds above.

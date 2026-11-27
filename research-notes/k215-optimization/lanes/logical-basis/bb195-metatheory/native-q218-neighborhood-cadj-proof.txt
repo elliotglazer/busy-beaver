@@ -1,0 +1,109 @@
+Exact native Q218 CADJ-to-neighborhood-CADJ conversion
+Recorded UTC: 2026-11-13T09:04:39.2835365Z
+Status: merged native replay passed; independent review pending.
+No full AS adjunction or Q interpretation theorem is claimed.
+
+1. Exact formulas
+
+Use the original I,Q,R,E codec and F=1. Write N(P)=P->F,
+AND(P,Q)=(P->Q->F)->F, Iff(P,Q)=AND(P->Q,Q->P), and
+ Nb_v(x,y)=AND(Q_v Iff(R(x,v),R(y,v)),Q_v Iff(R(v,x),R(v,y))).
+For parameters a,b,z,u,v set
+ p=R(a,u), r=R(z,u), e=E(u,b), n=Nb_v(u,b),
+ M=AND(((p->e)->r),(r->p->e)), H=Q_u M,
+ C=AND(((p->n)->r),(r->p->n)).
+
+rawCadjNeighborhoodMatrix(a,b,z,u,v) proves H->Q_u C.
+Its only guards are u!=z,b and v!=z,b,u. They are object-label inequalities,
+not assumptions on any set or neighborhood relation.
+
+sourceNeighborhoodCadj(a,b,v) substitutes the actual source binders
+ z=E(a,b), u=R(a,b), and proves Ex_z Q_u C.
+Its explicit guard list is u!=z, u!=b, v!=z, v!=b, v!=u, v!=a.
+The first two are automatic from the actual codec: u=I(a,b)+1, z=u+2,
+u>=4b+1>b. A choice v>z supplies all remaining guards, because z>a,b.
+No arbitrary raw-E alpha conversion or specialization is hidden here.
+
+2. The crucial lower-bound lift
+
+The already supplied finite components give
+ H->Q_u(r->p->n), H->Q_u(N(p)->r), and H->R(z,b).
+Neighborhood symmetry and column congruence give the CLOSED theorem
+ Nb_v(u,b)->R(z,b)->R(z,u), with v!=u,b,z.
+Exchange produces R(z,b)->(n->r).
+
+Do NOT try to generalize H at its own binder u by an unproved H-vacuity rule.
+Instead MemVac(z,b,u) gives R(z,b)->Q_u R(z,b), using u!=z,b.
+Closed GEN_u and distribution applied to the preceding exchanged theorem
+give Q_u R(z,b)->Q_u(n->r). Composition with H->R(z,b) therefore gives
+ H->Q_u(n->r).
+This is why the original raw binder u can be retained. No renaming or
+raw-E substitution is needed, and no general formula-vacuity supplier is used.
+
+3. Combine the three R-only bounds pointwise
+
+Let U=(r->p->n), L=(N(p)->r), J=(n->r). There is an explicit closed
+native proof U->L->J->C in the new certificate.
+The r->p->n half of C is U. For the converse assume p->n and N(r).
+If N(p) then L gives r, contradiction; DNE therefore gives p.
+Then p->n gives n and J gives r, again contradiction. DNE gives r.
+Discharge p->n and pair the two halves in exactly C's conjunction order.
+Discharge U,L,J. This is classical implication reasoning through the
+existing native templates, not an additional tautology rule.
+
+Apply closed GEN_u to this finite tautology. Under H consume the three
+quantified bounds by H6 three times. Discharge H to obtain H->Q_u C.
+All GEN inputs in the certificate are closed.
+
+For the source root, oldGateFromQ218(a,b,v) and two negated-implication-right
+projections plus DNE give the actual Ex_z Q_u M. Apply contrapositive,
+GEN_z/distribution, and contrapositive to H->Q_u C, obtaining
+ Ex_z Q_u M -> Ex_z Q_u C. MP proves the exact source-neighborhood CADJ.
+The only primitive E atoms have now disappeared from the resulting matrix;
+E(a,b) remains solely as the actual numeric bound-variable label z.
+
+4. Merged branches and source identity
+
+The95-template Q218 parent is preserved exactly, SHA256
+3616f0eacb87e4f1261621014cd2fd47f825f99a93a7cf698bfa063a97e99c36.
+The merge imports only previously named interfaces and their compact rows:
+ - neighborhood equivalence f54e616f22a62e3e83be91c18a76887781742684e99993be8947e9ad610a8cef;
+ - neighborhood congruence 821c5cb2718fd75dfcd17b921c26471d4a2cda9f0c407f7b71679565f42504b2;
+ - pointed member 4882327099cc134fd6ac667022280f7129c94f249ec5364fc161fb9dd9f296c9;
+ - E-to-neighborhood/bounds 9e67d9be6547a2c9cecd31a32088e73c4d0affb1730bedc1e872ece93d71b020.
+
+The first two branches were authored over old92/Q219. The merge keeps every
+existing name bound to its Q21895 implementation and asserts identical
+parameter lists, outputs and guards after structural term reindexing. New
+rows are reindexed by constructor shape. There are no direct GATE leaves
+in the newly imported templates; their old named GATE-dependent helpers
+resolve to the already reviewed Q218 implementations. Full merged replay
+checks every imported row again against the Q218 native reader.
+The new imports contain no code aliases, no HYP rows and no new primitive.
+
+5. Artifacts and numerical scope
+
+native-q218-neighborhood-cadj-certificate.json
+ SHA256 f8a7a36dc8e3eea65d6f5515a126f1c62835d6a884e48e026d9d86cd11f9d3cd
+ 620,773 bytes,111 templates.
+build-native-q218-neighborhood-cadj.py
+ SHA256 a95169102f216be5c1f00494eddb04cd7c6aeb99b4a2b970c1a24d3581d87cf6
+native-q218-neighborhood-cadj-check.json contains the bounded replay receipt.
+
+The two new roots use444 and109 compact rows, with mathematical primitive
+sizes44,561,901 and46,502,420, depths107 and120. These are dependency-tree
+counts only. No expanded proof tree was emitted. If this finite library is
+used in the later uniform compiler's numerical budget, remeasure its
+constructor depth and use an updated finite row constant at least2^26;
+the former2^23 and2^25 constants do not cover the new root.
+
+Five negative controls reject missing pointed-member freshness, missing
+probe freshness, missing source GATE freshness, altered matrix output,
+and wrong final GEN binder. The complete111-template native replay passes.
+Independent review is still required before treating the merged library
+or the source-neighborhood CADJ root as accepted.
+
+The next mathematical step is ordinary adjunction from two CADJ instances,
+with the actual neighborhood relation, followed by restriction to D_a.
+The existing conventional proof of that step is not counted as serialized
+by this file, nor are any supported-relation arithmetic graph facts.

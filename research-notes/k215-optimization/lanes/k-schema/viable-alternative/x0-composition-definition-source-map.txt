@@ -1,0 +1,98 @@
+Validated numeric inputs and the first X0 definition slice
+==========================================================
+Recorded UTC: 2026-11-13T09:53:34.192446+00:00
+Status: bounded definition construction and producer checks, awaiting review.
+No native graph supplier or final-domain theorem is asserted here.
+
+1. Versioned numeric validation
+validated_pu_expander_v1.py
+ deb3625cccbf682e29fadac1601ed9be4d0fed5377975e68426a135139f7ae04
+wraps the exact accepted P/U expander without editing its files. Constructor
+free labels, domain parameter and probe must have type exactly int and be
+positive. All later object-label accesses enforce the same requirement.
+Thus bool, float, integer-valued float, zero, negatives and non-numbers are
+rejected before entering formula constructors. Positive integer node/depth
+caps and a finite positive time cap are checked too.
+check_validated_pu_expander_v1.py reproduces all4652 accepted definition
+nodes and all saved roots exactly, while rejecting33 malformed cases.
+The previously accepted saved definition hashes remain unchanged.
+
+2. Exact next source slice
+arithmetic-formulas.txt, SHA256
+3eb5c54edeb7bbf70601c9749cb4227bdd510388d40481be2f153fd16746f5bd,
+section1 defines X0(X) by Cl(X) and three clauses. This artifact expands
+only clause(i), composition. It is not named as the entire X0 predicate.
+
+The current relation domain in this source paragraph is U. Accordingly:
+ AllURel(body) = AllPRel R [U(R)->body(R)].
+ ExURel(body) = ExPRel R [U(R) AND body(R)].
+ AllUClass(body) = AllURel X [Class(X)->body(X)].
+The inherited AllPRel/ExPRel preserve initial D_a/Well and P for BOTH row
+and support coordinates. These helpers do not replace a U witness with a
+raw row, a P-only witness or a class-domain witness.
+
+Compose(g,f,h) expands to
+ All_Da x All_Da z
+ [App(h,x,z) iff Ex_Da y(App(f,x,y) AND App(g,y,z))].
+The orientation is h=g composed with f. No composition operation symbol
+or graph-existence assertion is introduced.
+
+X0CompositionClause(X) is exactly
+ AllUClass Y AllUClass Z AllURel f AllURel g
+ [(Fun(f,X,Y) AND Fun(g,Y,Z)) ->
+     ExURel h(Fun(h,X,Z) AND Compose(g,f,h))].
+This is the first saved X0 clause. The outer Class(X) conjunct and the
+constant-map and inverse clauses remain separate definition work. No
+cardinal-D or J predicate is invented or shortened.
+
+3. Files and exact instance
+expand_x0_composition_block_v1.py
+ e1121a17c837d7b4f381409244343be73ac7586b60059f0455ccdc625bf04684
+x0-composition-definition-block-v1.json
+ 12c14fdd2c10d68036369503f3fd662afbdd5b6053e33d1e31a9ec94ba70fb76
+check_x0_composition_block_v1.py
+ cd3afddf9dc260ff3c85ac34581575dd81f8071ebcaa5d91d2f50230b3e15544
+x0-composition-definition-build.json and x0-composition-definition-check.json
+record construction and bounded source-shape checks.
+
+The instance has X=(17,18), parameter a=1, probe4096 and fresh floor19.
+The four universally bound pairs are Y=(19,20), Z=(21,22), f=(23,24),
+g=(25,26); the existential witness is h=(27,28). All ten bound coordinates
+are distinct, above the input labels and below the reserved probe.
+The complete clause has free labels{1,17}, as expected for its body in the
+already U-restricted relation structure. Its external support coordinate18
+is retained by the input pair interface, but its domain typing belongs to
+the surrounding U-domain guard, not a fabricated App dependency.
+A separate Compose instance on fixed pairs has free labels{1,3,11,15}.
+
+4. Hygiene, check and size boundary
+The code inherits the independently accepted floor-plus-active-depth
+construction. The new methods use the same positive-label validation,
+scoped callbacks and memo key including active depth. The same structural
+argument proves no new binder captures an argument or current parameter.
+All output is an I/R/Q DAG with natural NUM labels; no P/U/Fun/Compose atom
+is left uninterpreted.
+
+The checker directly decodes every D_a, Well, P, U and Class guard from the
+actual output. It compares each guard with the accepted parameterized P/U
+constructor under an independent de Bruijn reader. It then verifies both
+function graph roles and reconstructs the composed-graph formula directly
+from App and object quantifiers. Five negative controls reject missing P,
+missing source U, missing Class(Y), swapped graph roles, and a missing
+existential U guard. A diagnostic traversal bug in the last mutation was
+fixed before the successful receipt; the generated definition was unchanged.
+
+The saved slice has8781 shared nodes and125389 bytes. It constructed within
+25000 nodes,128 ordinary binder depth,5 seconds and a1MiB artifact limit.
+No native formula numeral, mathematical proof tree or proof history was
+expanded. This proves the slice is practical to store, not that all future
+D/J expansion or native proof construction already satisfies that bound.
+
+5. Remaining definition/proof work
+The remaining X0 clauses are constant maps and inverse bijections. Cardinal
+D must then retain Class(X) and quantify every U-class Y contained in X,
+requiring the complete X0(Y). Later arithmetic graphs and strict partial
+terms must still expand before A/B/C/K/I/J and the full delta_Q/restricted
+EqD can be constructed. E0 remains open until that actual final antecedent
+is available and its domain projection is checked. Defining a quantified
+composition property here does not provide a witness satisfying it.

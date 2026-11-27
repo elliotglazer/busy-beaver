@@ -1,0 +1,150 @@
+K214 MP source refinement and maximal PA reuse
+
+Status: COMPLETE CONVENTIONAL SOURCE ARGUMENT, pending independent review.
+No Lean module or compiled K214 command theorem is claimed here.
+This consumes the accepted source and the reviewed dispatcher/AX/Shift notes.
+
+1. Exact statement and unchanged numerical operation
+
+Use the accepted K214 source SHA256
+cb95a219e1f4fd9fbd620fd1667312ef31975c24457adf23a01c45fa86aee8bb,
+and C(pc,n,l,a,(t,w,d,h)) with physical registers [n,t,w,a,d,h,0,0,l].
+For arbitrary n,L,x,t,w,d,h, put v=d+x and J=4*pair(t,v). The exact MP
+routine has a finite positive source execution
+ C(4244,n,pair(x,L),0,(t,w,d,h))
+   -> C(25,n,L,0,(if J=h then v else0,
+                  if J=h then pair(0,w) else w,v,0)).
+There is no proof-derivability, formula-wellformedness, positivity, or
+changed-axiom premise. This is the same arithmetic operation as the .mp
+branch of PA196.Commands.step; only AX is changed for K214.
+
+2. Finite source correspondence and phase confinement
+
+check_ax_dispatch_loop.py, already pinned and independently reviewed,
+strictly resolves all107 rows old3693-3799 to new4244-4350. It checks every
+instruction/register and every successor, including the failure branch,
+success branch and return25. Missing destinations are not changed into0.
+The previous receipt's 'additional_unconsumed_mp_row_count=106' meant those
+rows were not used by THAT dispatcher proof; this note now consumes them,
+along with its already consumed return row4350.
+
+Exact phase map (all intervals half-open):
+PA interval      K214 interval    effect
+3693-3707        4244-4258        decode offset and add it to D
+3707-3726        4258-4277        push incoming T, zero T
+3726-3733        4277-4284        copy D into T, preserving D
+3733-3760        4284-4311        pop just-saved T and construct implication
+3760-3763        4311-4314        drain constructed T into X
+3763-3773        4314-4324        compare H,X; zero both; branch
+3773-3792        4324-4343        success: push zero
+3792-3799        4343-4350        success: copy D into T
+3799-3800        4350-4351        actual jump to25 (not sequential4351)
+
+The guard has an external failure exit4350; its success exit is4324. Every
+loop backedge stays within its displayed phase. The only exit from the
+complete routine is25, and no row in it is an explicit halt. This supports
+local induction and phase composition; mere agreement of row words without
+these resolved targets would be insufficient.
+
+3. Unbounded operational derivation
+
+The14-row reader at4244 is Readers.unpair_add with the MPField register
+renaming (2<->8 and4<->5), base4244, exit4258. Its Bound follows from the
+matched rows. For input pair(x,L), total Cantor decoding gives x,L and
+changes D from d to v=d+x, returning scratch0. All N,T,W,A,H are preserved.
+Thus at4258 the store is (t,w,v,h), stream L, counter n.
+
+The19-row push at4258 invokes the source-parametric AXPushParam.push with
+offset4233. It returns at4277 with T=0,W=pair(t,w),D=v,H=h and scratch0.
+CopyToT.copy with register4, base4277, returns at4284 with T=v and the
+same saved stack. AXCons.cons at4284 uses UnpairPartial.Bound S4284,
+AXPair.Bound S4264, and AXTimes4.Bound S4305. It returns at4311 with
+T=I(t,v), W=w, D=v,H=h, scratch0. Cantor.decode_pair is valid even for
+pair(0,0)=0; no unique numerical stack length is assumed.
+
+The actual guard first drains J=I(t,v) from T into X. This has3*J+1 steps
+and reaches4314 with T=0,H=h,X=J. The comparison at4314 repeatedly removes
+one from H and X together. Induct on H, generalizing X:
+- H=X=0 takes the equal exit4324;
+- H=0,X>0 or H>0,X=0 takes a cleanup path to4350;
+- H>0,X>0 decrements both and invokes the induction hypothesis.
+The cleanup drains the remaining H and X, retaining T=0 and all other
+registers. Hence equality alone reaches4324; inequality reaches4350.
+Every branch terminates by the same natural-number induction as
+MPGuard.compare/guard, now with these actual checked rows. It covers J=0,
+h=0 and all unequal cases; no model-theoretic truth predicate is involved.
+
+On failure, the source is already at4350 with T=0,W=w,D=v,H=0 and scratch0.
+On success, the19-row push at4324 uses AXPushParam.push offset4299 with
+T=0. It reaches4343 with W=pair(0,w),T=0. CopyToT.copy register4, base4343,
+then reaches4350 with T=v,D=v,H=0 and scratch0. Finally the exact jump4350
+returns to25 without altering any register. All macros retain N=n,A=0,L
+through their arbitrary frame; all finite positive lengths append.
+This proves section1. Both success and failure leave the clean boundary.
+
+4. Dispatcher consumption and exact one-command refinement
+
+For raw=pair(1,pair(x,L)), the proved dispatcher routes seed=raw to4244
+with A=0, stream pair(x,L), and the unchanged incoming store. Therefore:
+ C(25,n,raw+1,0,s) -> C(25,n,L,0,MP_x(s));
+ C(25,raw,0,0,s)  -> C(25,raw+1,L,0,MP_x(s)).
+Here MP_x is exactly the total store operation in section1. The second
+line changes the counter only in its initial fresh fetch.
+
+More generally, retain the pure total parser from Enumeration.lean and
+define KStep on the SAME command syntax/store by its exact arithmetic
+Shift and MP clauses and by K214.nativeAxOutput for AX. This is a local
+source-semantics definition, not a new or altered final consistency target.
+For ANY boundary n,l,s, let
+ u=seed(n,l), p=parse(u), n'=nextN(n,l).
+The three reviewed source branches now give the conventional interface:
+- if KStep(p.command,s)=some out, there is a finite positive execution
+    C(25,n,l,0,s) -> C(25,n',p.next,0,out);
+- if KStep(p.command,s)=none, there is a finite source halting execution
+    from C(25,n,l,0,s).
+Proof: split the selector decode(u).1 into0,1,c+2. The Shift branch is the
+reviewed exact sum-one guard/normal return; MP is sections1-3; AX is the
+reviewed producer and return. Every raw field admits the required explicit
+pair decomposition by pair_decode, so no parsing/wellformedness assumption
+is added. Only Shift can yield none. Counter, residual pointer and the
+complete carried store all match, with no reset between candidates.
+
+This interface is one-command refinement. Iteration over finite words,
+finite-candidate coverage, reverse extraction from a primitive halt, and
+logical proof soundness remain separate consumers. In particular it is
+not already a theorem connecting the literal machine to Con(ZFC).
+
+5. Maximal exact Lean reuse and the necessary binding boundary
+
+Reusable unchanged APIs: Readers.unpair_add, AXPushParam.push,
+CopyToT.copy, AXCons.cons, Cantor.decode_pair/pair_decode, Steps.append,
+and pure Enumeration.parse/encodeCommand/encodeWord. They are parameterized
+by the source array and concrete row Bounds, so the K214 bindings suffice.
+The MPField/MPPush/MPCopy/MPCons/MPStore proof structure is retained with
+only those exact bindings and the displayed PC relocation. None of those
+lemmas uses any PA logical axiom, derivation constructor or PA gate/head.
+
+The equality guard is the only small arithmetic proof body to parameterize
+or mechanically port: its13 rows and two exit labels must refer to K214.
+The final source-specific command assembly then uses the above unmodified
+generic APIs and that guarded branching proof. This avoids copying large
+PA arithmetic/calculus libraries or pretending the old whole command theorem
+already quantifies over a different source array.
+
+In particular, PA196.Source.MP.command_field itself mentions Program.sites;
+it cannot simply be specialized to S. A global trace relabeling that transports
+an arbitrary Steps witness would additionally need an explicit confined-
+trace/first-return premise; its displayed conclusion alone does not supply
+that premise. Reusing the parameterized macro proofs and the explicit
+phase-local guard induction avoids that hidden obligation. The semantic
+statement above therefore follows from those actual local proofs, not from
+an unchecked change of Program.sites inside an old theorem.
+
+The old MPCommand docstring says 'return ... ordinal0', but its formal type,
+return_row and proof all return25. We follow the formal definition and the
+actual jump, which agree. No project file is edited to repair that old prose.
+
+No change to the accepted table, K theory, eight heads, or frozen Meaning is
+needed. The next kernel task can be the finite K MP row bindings plus the
+small parameterized guard, followed by the one-command assembly once the
+corresponding dispatcher/AX/Shift modules have been compiled.

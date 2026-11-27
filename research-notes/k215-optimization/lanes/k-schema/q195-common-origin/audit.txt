@@ -1,0 +1,98 @@
+Q195 common-origin deletion: independent countermodel audit
+===========================================================
+Date: 2026-11-12. Reviewer: k_schema. Result: PASS, proposed model works.
+No machine/source changes, source pricing, code generation or kernel claim.
+
+Pinned source inspected:
+ lanes/formula-encoding/q195/q195-binary-unguarded/artifact.json
+ SHA256 a4f2ec60d29da07cec9fdf6904f8e6ef8d62e115a83a13815f861c23c52da559
+ lanes/integration/q195/q-binary-unguarded.sites.json
+ SHA256 9ce76bc3a739a7e655d5bcccf7646085fba8ad7f3049b4c13f5161afb7d67b33
+ Exact rows also recorded in lanes/q-machine/q195-lean-handoff.txt
+ SHA256 eb3c5c87e43a7dd17b23c91207ac8aa8a072a4b70a59ee459e501b63f17a2c67
+The source lineage binary_formula_n.py / unguarded_binary_q.py preserves the
+six theory rows and removes the numeric guard from the final N1 row.
+
+1. Exact rows and proposed interpretation
+-----------------------------------------
+Write F for machine goal1, interpreted as false; I is material implication.
+Let
+ L=E(B(B(a,b),c),B(a,b)), A=E(B(a,c),a), R=E(c,b).
+Q195 emits, in this order:
+ 1: L -> ((A -> F) -> R)
+ 2: A -> L
+ 3: R -> L
+ 4: E(c,a) -> (E(c,b) -> E(a,b))       [common-origin: candidate deletion]
+ 5: E(a,b) -> E(B(a,c),B(b,c))        [LEFT]
+ 6: E(B(0,a),0) -> F                 [N1, unconditional]
+Seed E(0,0) comes from the prefix. Thus after deleting row4 there are FIVE
+emitted nonlogical families plus the seed, i.e. six clauses being verified.
+The diagonal variant of row3 is not used in this accepted source.
+
+Interpret the term domain as ordinary natural numbers, with
+  0 the usual zero,
+  E(a,b) iff a<=b,
+  B(a,b)=max(a,b+1).
+E is a predicate, not logical equality. Ordinary metamathematical equality
+remains actual equality of natural numbers.
+
+2. Uniform verification (not a finite test)
+-------------------------------------------
+Put t=max(a,b+1). Then
+ L iff max(t,c+1)<=t iff c+1<=max(a,b+1)
+   iff (c+1<=a or c+1<=b+1)
+   iff (c+1<=a or c<=b).
+Also A iff max(a,c+1)<=a iff c+1<=a, while R iff c<=b.
+Consequently L iff A or R for ALL a,b,c. Row1 is exactly L->(A or R)
+under the false interpretation of F; rows2 and3 are its two reverse clauses.
+This verifies their exact directions, including all boundary values zero.
+
+LEFT: if a<=b then max(a,c+1)<=max(b,c+1), by monotonicity of max.
+N1: B(0,a)=a+1 is never <=0, so its antecedent is always false.
+Seed: 0<=0.
+Thus all six retained clauses hold, without symmetry or transitivity being
+assumed as separate axioms. (The chosen E happens to be transitive.)
+
+Deleted row4 is false at c=0,a=1,b=0: 0<=1 and 0<=0, but 1<=0 is false.
+These are already denoted by ground terms: 0 and B(0,0). Hence this is a
+counterexample to a ground instance, not only an issue with extra elements
+of a non-generated first-order model. E is not symmetric, so quotienting by
+E itself is unavailable. Taking mutual E instead does not restore N2: it
+would make equality actual equality and, for a=0,b=1,c=0, the new L is true
+but both new A and new R are false.
+
+3. Full numerical-calculus valuation
+------------------------------------
+The source term code is 0 or Bcode(a,b)=Cantor(a,b)+1. Define its semantic
+value recursively by d(0)=0 and
+ d(Bcode(a,b))=max(d(a),d(b)+1).
+Both decoded children are smaller than their positive parent. This covers
+EVERY natural term code; it is not a restriction to selected terms.
+
+The formula code is Icode(a,b)=2*Cantor(a,b), Ecode(a,b)=2*Cantor(a,b)+3.
+Define V(0)=true, V(1)=false; positive even codes by implication recursively;
+odd codes>=3 by V(Ecode(a,b)) iff d(a)<=d(b). Every positive even implication
+has smaller children. The exceptional Icode(0,0)=0 is consistent because
+true->true is true. Therefore V(Icode(a,b))=(V(a)->V(b)) for ALL numeric a,b.
+Every MP instance is sound under V, even with arbitrary numeric inputs.
+
+The inherited rho8 formula ((C->U)->A)->((A->C)->(B->C)) is a propositional
+tautology for arbitrary valuations: if C is true its consequent is true;
+if C is false, a true outer antecedent forces A, making A->C false and the
+consequent true. Thus its numeric U<=A guard causes no issue. Seed0/truth
+aliases and E(0,0) are true, whereas the actual machine goal1 is false.
+This supplies a sound model of the reduced numerical axiom/MP calculus.
+
+4. Scope
+---------
+The interpretation is Presburger-definable: E is <= and the graph B(a,b)=z is
+ (a>=b+1 and z=a) or (a<=b+1 and z=b+1).
+No multiplication, pairing or set-theoretic interpretation is used in this
+MODEL definition; Cantor pairing above belongs only to external source coding.
+
+This rules out deriving common-origin from the remaining rows and rules out
+retaining the existing E-equivalence quotient proof after silently deleting
+that row. It exhibits a much simpler model of the reduced theory. It does
+not by itself rule out every other interpretation, every weak-base argument,
+or every possible Busy Beaver witness based on a modified machine. No such
+broader conclusion, or internal arithmetic proof of nonhalting, is claimed.

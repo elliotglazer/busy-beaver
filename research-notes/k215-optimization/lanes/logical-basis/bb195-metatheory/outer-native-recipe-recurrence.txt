@@ -1,0 +1,242 @@
+Outer R-only proof recipes: exact hole multiplicities and size recurrence
+Recorded UTC: 2026-11-13T07:20:30.8869310Z
+Status: finite conditional recipe typecheck and conventional quantitative
+proof. No all-input syntax driver, bounded row emitter, or kernel theorem.
+
+1. Inputs and what has now been measured
+
+Branch A is native-alpha-assembly-certificate.json, 79 templates,
+ SHA256 4b782d298be1a0f7c31545a155bb08e2341a0582b693fe04b959c20ed4d20c30.
+Branch B is native-recursive-glue-certificate.json, 88 templates,
+ SHA256 509e09105eb4d4c7a7b5e36ce1482efcdd1643f34056199ab52868addf199891.
+They share the exact accepted76 template/term prefix. Their later template
+names are disjoint, and their later term numbering is different. The
+analyzer keeps each branch's term pool separate. It does not concatenate
+their term indices. Both libraries are independently accepted by the root.
+
+The finite recipe analyzer is measure-outer-native-recipes.py,
+ SHA256 167aa111fb41223897f8b190cc65d92bca24c640a6c48434d0ee3fc1132167c0.
+Its output is outer-native-recipes-measurement.json,
+ SHA256 b678a1d8bf5d020cb5424b77745d4d113dc2a63168b069423729bcee4b58cdb1,
+ 149,085 bytes. No expanded proof tree is written or materialized.
+The accepted library-size analyzer is reused read-only, with its exact
+slot-specific CALL profiles and primitive proof-tree counts.
+
+Every recipe is a finite ordered list of CLOSED_HOLE, CALL, MP, GEN or
+SYM operations. A CLOSED_HOLE is a typed interface requiring an actual
+closed native proof, never an axiom in the final proof. A CALL instantiates
+an accepted closed template. The checker compares exact output expressions,
+checks explicit MP antecedents and GEN conclusions, and checks each
+called template's label disequalities. All selected public CALL roots
+have empty numerical-order guards; their internal rho8 obligations remain
+covered by their accepted finite certificates. Required label inequalities
+are recorded in each applicable recipe.
+
+This is a small symbolic check of the outer interfaces. It does not yet
+choose a recipe from an arbitrary input syntax object, construct its
+substitutions, emit primitive rows, or discharge syntax freshness claims.
+
+2. Exact interfaces and measured costs
+
+Use the decorated Top-free R-only carrier
+ A ::= Bot | Mem(i,j) | Imp(A,B) | All(i,A), with all labels in N.
+Positive raw inputs are a restricted initial subset. Later substitutions
+may introduce label0, so the decorators are retained even when numeric
+codes alias. No primitive E constructor is traversed.
+
+Let |p| be the primitive tree size of a supplied proof. A pair size is the
+SUM of its two proof-tree sizes. Sharing is permitted by a later list
+emitter but is not needed for these upper bounds. The measured expressions
+are EXACT for the saved recipes, with each hole occurring as shown:
+
+ V_Bot:        87,235
+ V_Mem:       610,413
+ V_Imp:     5,197,197 + |V_A| + |V_B|
+ V_Q_diff:    261,573 + |V_A|
+ V_Q_same:  1,351,228 + |Alpha_forward| + |Alpha_reverse| + |V_C|
+
+ T_identity pair:      154
+ T_atom_first pair:    392,406
+ T_atom_second pair:   479,562
+ T_atom_diagonal pair: 871,814
+ T_Imp pair:         3,399,630 + |T_A_pair| + |T_B_pair|
+ T_Q_safe pair:      2,877,046 + |T_A_pair|
+ T_Q_capture pair:   4,664,146 + |Alpha_pair| + |T_C_pair|
+
+ Alpha_identity pair: 87,210
+ Alpha_general pair: 11,056,178 + |T_pair| + 2|V_C_x| + 2|V_A_y|.
+
+In T_identity and Alpha_identity, returning the same proof twice is charged
+twice. The counts include actual outer GEN, MP and SYM nodes. All finite
+CALL bodies are charged by their accepted primitive proof-tree sizes.
+There is no outer deduction transformation copying a child proof. Instead,
+the child proof is passed by MP to an already closed implication theorem.
+This is why the child multiplicities are1 or2 rather than the millions of
+nodes inside a called library theorem.
+
+Put C0=5,197,197, CA=11,056,178 and B0=C0+CA=16,253,375.
+C0 bounds the constant part of EVERY V or T recipe; CA bounds both Alpha
+recipes. These constants cover the Top-free recipes in this file. They do
+not cover unrelated Q/AS translations or a new native-source adapter.
+
+3. Ordered composition, including the delicate branches
+
+V_Imp supplies GEN_z(V_A) and V_B to the accepted quantified-antecedent
+implication-vacuity root. V_Q_diff supplies GEN_u(V_A) to the accepted
+quantifier-vacuity root. Both GEN operations consume closed proof holes.
+
+For V_Q_same, let L=Q_z A, C=S(A,z,w), and R0=Q_w C with fresh w.
+The inputs are Alpha_forward:L->R0, Alpha_reverse:R0->L, and V_C:C->Q_z C.
+GEN_w(V_C), followed by quantifier-vacuity, gives R0->Q_z R0.
+GEN_z(Alpha_reverse) gives Q_z(R0->L). The accepted retract root takes
+these proofs and Alpha_forward and returns L->Q_z L. The saved recipe
+checks exactly that output. It does not insert a modal transitivity rule.
+
+T_Imp uses the two child T pairs with the correct contravariant antecedent
+and covariant consequent inputs of conditionalImplicationForward/Reverse.
+T_Q_safe applies GEN_z to each closed child transport and then the exact
+primitiveEqualityForallLift root. It records z!=x and z!=y.
+
+For T_Q_capture, let H=E(y,x), L=Q_y A, C=S(A,y,w),
+R0=Q_w C, D=S(C,x,y), and S0=Q_w D. The inputs are the smaller Alpha pair
+between L and R0, and the smaller T pair H->(C<->D). Safe lifting at w
+produces H->(R0<->S0). The accepted Precompose/Postcompose roots give
+H->(L->S0) and H->(S0->L), respectively. The exact output is the same
+source/target pair as the capture-safe substitution definition.
+
+For Alpha_general, inputs are Tf:H->(A->C), Tr:H->(C->A),
+VC:C->Q_x C and VA:A->Q_y A. Exchange Tf, GEN_x it, and GEN_x(VC) supply
+the specialization root, giving Q_x A->C. GEN_x(VA) and GEN_y of this
+specialization supply alpha-lift, giving Q_x A->Q_y C.
+For the reverse, an actual SYM instance E(x,y)->E(y,x), composed with Tr,
+gives the transport with the swapped condition. The same construction
+swaps x,y and A,C and gives Q_y C->Q_x A. It uses the SAME A,C pair.
+No inverse-substitution identity and no primitive-E alpha rule is used.
+
+Identity branches use accepted closed implication templates. The Alpha
+identity proof is built from two K instances and nativeS, with two MPs.
+It does not depend on converting a symbolic I(0,0) term to NUM0.
+V_Bot uses the accepted falsity-vacuity root. V_Top is intentionally absent.
+
+4. The exact recurrence and its polynomial consequence
+
+Let U_h bound the larger of a single V proof and an entire T pair, over
+all relevant decorated inputs of height at most h in a run. Let A_h bound
+an Alpha pair for bodies of height at most h. Returned substitutions
+preserve height. The conventional recursion order is V/T first at height h,
+then Alpha at h; V/T calls Alpha only on smaller bodies.
+
+The saved recipe coefficients give, for h>=1,
+ U_h <= C0 + max(2*U_(h-1), A_(h-1)+U_(h-1)),
+ A_h <= CA + 5*U_h,
+and U_0<=C0. Identity branches are covered by the same bounds. Therefore
+ U_h <= B0 + 6*U_(h-1).
+A direct induction yields U_h<=B0*8^h: the successor uses
+ B0+6*B0*8^(h-1) <= 7*B0*8^(h-1) <= B0*8^h.
+Then A_h<=6*B0*8^h. Thus all single/pair outputs are bounded by
+                    6*B0*8^h.                                  (1)
+Using8 rather than6 makes the arithmetic bound depend only on powers of2.
+If Exp(h,p) and p<=b, then8^h=p^3 by three fixed multiplications, so no
+unbounded variable-base exponentiation function is required here.
+
+For an initial positive R-only input of bit length at most b, the accepted
+height argument gives2^h<=b. Consequently (1) becomes
+                 nodes <= 97,520,250 * b^3.                      (2)
+This replaces the earlier deliberately coarse (2D)^(h+1) estimate for
+THESE explicit outer recipes. It does not replace it for unspecified
+future local assembly algorithms or opaque proof-hole substitution.
+
+5. Numeric codes do not accumulate another depth factor per level
+
+The outer analyzer also substitutes each actual numeric argument into the
+accepted CALL depth profile. Across all saved recipes the maximum is52.
+All new rule parameters/conclusions are fixed-depth expressions over the
+current principal syntax codes and requested object labels. No recipe
+uses an entire child PROOF CODE as a formula, or renames a child's internal
+proof-only auxiliaries. A hole's conclusion has its declared fixed shape
+in those principal codes; inherited internal child numerals are left alone.
+
+The prior principal-size argument remains applicable, with input
+ M=max(2,initial positive code,initial requested labels), b=bitlength(M).
+The initial height/node bounds are used only once. Every later syntax
+object retains height<=h and at most N initial constructor occurrences.
+Along a recursion path the fresh-label estimate is unchanged:
+ principal labels <= M+4*(h+1)*(N+1) <=16*M^2.
+Thus principal labels have at most2b+4 bits, and principal formula codes
+have at most P(b)=4b^2+14b+7 bits. Here principal formulas mean traversed
+syntax, NOT the extra wrappers in a native T or Alpha conclusion.
+
+A new local line therefore has at most
+ 2^52*(P(b)+3)-3 <= G(b):=28*2^52*(b+1)^2                       (3)
+bits. Child proof lines already satisfy the SAME global bound (3), by
+induction. Taking their union with the new lines preserves it. There is
+no need to multiply (3) by another factor2^52 at each recursion level.
+That multiplication was safe in the earlier general bound but discarded
+the fixed-shape conclusion interfaces now explicitly checked.
+
+The profile bound itself holds for arbitrary natural slot values. It does
+not use injectivity or positivity of intermediate numeric formula codes.
+This is essential when a retained Mem(0,0) decorator has numeric value1.
+The E in H and inside finite witness/GATE recipes is accounted for as a
+numeric constructor; no traversal or alpha-renaming of E syntax occurs.
+
+6. Concrete packed-bit bound and available powers
+
+Use the earlier twelve-field primitive row format. Let K_n=97,520,250 and
+K_g=28*2^52=126,100,789,566,373,888. By (2), n<=K_n*b^3.
+The bit length of n+1 is at most J(b)=30+3b for b>=2. Choose field width
+ w=G(b)+J(b)+12. This covers formula/argument fields, row indices, the
+finite tags, and the width's own stored value. It satisfies
+ w <= (K_g+16)*(b+1)^2.
+Hence the entire four-header-plus12n-field packet has at most
+ K_p*(b+1)^5 bits, where
+ K_p=(12*K_n+4)*(K_g+16)
+    =147568566788925254804167616.                              (4)
+This is an intentionally loose proved bound, not a byte-size forecast.
+Neither (2) nor (4) asks the implementation to expand a proof tree.
+
+For the exact frozen floor-log-square Omega1, choose a=2^88. Then a>=2K_p.
+The bounded log lemma plus one Exp successor supplies q=2^b. Exactly88
+squarings give u=q^a with Exp(a*b,u). Three applications of the frozen
+Omega1 give a bound W with Exp((a*b)^8,W). Since b>=2,
+ (a*b)^8 >= K_p*(b+1)^5.
+The already accepted downward-Exp lemma supplies the power for (4), all
+record radices and their smaller position powers. This is three FIXED
+Omega1 uses after a fixed padding term, not total Exp.
+It proves that the numerical packing bound is available in the weak base.
+It still does not generate the source rows or prove their native validity.
+
+7. Connection to Parse_H and the remaining exact boundary
+
+Take the accepted bounded RawAccept_H parser and its resulting Parse_H
+occurrence-tree certificate. Further require that no node has primitive-E
+tag2; this bounded row condition gives ParseR_H. Bot has tag0, R tag1,
+Imp tag3 and Q tag4 in that certificate. Every input atom argument and
+binder is positive, so its interpreted decorated tree belongs to the
+initial positive R-only grammar used above. The parsed occurrence tree
+has at most bitlength(code) nodes and the accepted height bound. These
+are the exact points at which the raw numeric input enters (1)--(4).
+
+The current logical construction subsequently uses decorated S and FV,
+not the positive numeric freshener as if it handled every descendant.
+A zero-label substitution can leave the initial positive grammar while
+retaining the same finite shape. The occurrence data must be preserved.
+The accepted general freshening algorithm and scan bounds remain useful
+components, but they are not a ready implementation of every S/FV/recipe
+branch required by this recursive proof generator.
+
+The finite recipe package now checks all Top-free V/T/Alpha outer outputs
+under their typed closed-child and freshness interfaces. The conventional
+structural proof supplies those interfaces using the stated substitution
+and free-variable laws. To obtain a bounded arithmetic ALL-INPUT EMITTER,
+remaining work must implement and verify:
+  (a) retained decorated substitution/free-variable and fresh-label data;
+  (b) branch selection and the height/phase call stack on ParseR_H input;
+  (c) actual realization of each closed hole by its child output;
+  (d) primitive row emission or checked row reuse for the finite CALLs;
+  (e) the final source-row validity and root identity consumed by packing.
+The saved recipe artifact is not such a recursive driver. This note gives
+its exact finite composition and quantitative invariants, not a complete
+Q-to-native consistency translation or a new BB independence theorem.
+Top0 intake, unrelated source-formula normalization, the finite Q/AS axiom
+translations and a different native-source adapter need their own bounds.

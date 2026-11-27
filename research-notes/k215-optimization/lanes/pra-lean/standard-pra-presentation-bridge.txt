@@ -1,0 +1,239 @@
+Finite comparison of conventional FOPRA and frozen StandardPRA
+2026-11-13 -- proposed source proof for independent review
+
+Exact obligation
+
+Let NFProv(bot) mean a finite classical Hilbert derivation in the named-variable
+FOPRA presentation of first-order-comparison.txt:51-80, with the function
+syntax fixed by compiler-construction.txt:18-39. The frozen target is
+
+ Nonempty(PRA243.StandardPRA.Derivation
+   (PRA243.StandardPRA.Formula.falsum : Formula 0)).
+
+Construct finite proof translations in BOTH directions, preserving falsity.
+The constructions below use no semantic completeness theorem and no appeal to
+consistency. This is a source proof proposal, not a Lean proof or a new axiom.
+It concerns the first-order presentation boundary only; Herbrand and the
+Hsym12/FOPRA mathematical comparison remain separate inputs.
+
+1. Function descriptions agree without quotienting functions
+
+The named syntax and frozen Function n both have Zero(n), unary successor,
+projections0<=i<n, composition with positive outer arity m>=1, and primitive
+recursion from arities n,n+2 to n+1. The recursion coordinate is first; its
+step arguments are index,previous,parameters. Translate finite tuples to
+functions on Fin m by their entries, and recover tuples by enumerating Fin m.
+These maps preserve each constructor and its defining equation.
+
+Do not identify distinct descriptions merely because their numerical functions
+agree. Zero-ary descriptions are permitted, but a zero-ary OUTER composition
+is not a primitive constructor in either fixed presentation. COMP22-29 gives
+an optional syntactic lifting normalization for a broader convention; it is
+not needed in this comparison. No arithmetic evaluation or extensional
+function equality is used to translate the language.
+
+2. Structural syntactic lemmas needed in the frozen calculus
+
+Write wk for rename Fin.succ. For an index map rho, lift(rho) fixes the new
+bound slot0 and sends an old slot i+1 to rho(i)+1. For a term substitution
+sigma, lift(sigma) sends slot0 to variable0 and an old slot i+1 to wk(sigma i).
+These are precisely the frozen rename and Term.liftSubst definitions.
+
+Induction on terms, then formulas, proves identity and composition of rename,
+and the usual substitution/renaming compositions. In the all case apply the
+induction hypothesis with the lifted maps; check their slot0 and slot(i+1)
+clauses directly. In particular, renaming an allSpec instance gives
+
+ rename rho (all A -> instantiate A t)
+ = all(rename(lift rho) A)
+       -> instantiate(rename(lift rho) A)(rename rho t),
+
+and rename(lift rho)(wk B)=wk(rename rho B). These are syntactic equalities,
+not logical equality axioms about the object-language numbers. The analogous
+substitution identity under a named free-for substitution will be used below.
+
+Derivation renaming is admissible for EVERY finite index map rho:Fin n->Fin m.
+Prove it by induction on the frozen Derivation object:
+- A propositional tautology stays one. Given a valuation of target atoms,
+  pull it back by rename on source equations and all-formulas; propEval
+  commutes structurally with this pullback. Injectivity is not required.
+- allSpec uses the first displayed identity; allDist uses the second.
+- Equality and functionCongr commute with rename, including the empty
+  allEqual tail (falsum->falsum).
+- A nonlogical axiom is a closed sentence. Renaming its weakening to a
+  context is the same weakening of that unchanged closed axiom.
+- MP maps its two prior proofs; gen applies the induction hypothesis to
+  lift(rho) and then uses frozen gen.
+Thus renaming can merge free variables; it is not restricted to permutations.
+
+A second derived operation is finite universal specialization/reclosure.
+From a proof of close A, obtain any simultaneous term instance of A in any
+finite target context by repeatedly using allSpec on the outermost binder.
+Use the actual supplied terms in reverse closing order; when binders remain,
+Term.liftSubst implements the required lifting. Substitution composition above
+proves the final formula is exactly the simultaneous instance. Reapply gen
+in any chosen finite order to universally close fresh variable instances.
+This proves the permitted renaming/permutation of universal axiom variables.
+No arbitrary substitution rule for derivations is assumed here.
+
+2a. Explicit finite alpha-conversion proofs in named FOPRA
+
+The named calculus is NOT identified with alpha-equivalence by definition.
+For y fresh in A, put P=(all x A) and Q=(all y A[y/x]). allSpec gives
+P -> A[y/x]. Generalize at y, then use allDist with antecedent P; y is not
+free in P. This yields P -> Q. Conversely allSpec gives Q -> A, because
+substituting x back for the freshly renamed y is capture-free. Generalize
+at x and use allDist with antecedent Q, in which x is not free, to get Q -> P.
+Renamings to a common fresh name handle any two admissible binder names.
+
+These two implications can be transported through a formula context by finite
+proofs. Implication contexts use propositional tautologies. For a quantifier
+context, first derive the usual distribution statement without assuming it:
+let U=all x A, D=all x(A->B), V=all x B. allSpec and a propositional tautology
+give D -> (U -> B). Generalize at x, then allDist with antecedent D gives
+D -> all x(U->B). allDist with antecedent U and propositional composition give
+D -> (U -> V). Both side conditions hold because x is bound in D and U.
+Given an actual theorem A->B, gen supplies D, hence MP yields U->V.
+Apply this in both directions. Thus structural induction on a finite sequence
+of bound-name renamings produces both implications between alpha-equivalent
+formulas, including renamings inside implications and nested quantifiers.
+To transport a proof of one formula to the other, apply the corresponding
+proved implication by MP. This is an explicit finite algorithm, not a new
+alpha rule, an appeal to completeness, or a theorem-shaped hypothesis.
+
+3. Named formulas to finite contexts
+
+Given one finite named proof, choose a finite list Gamma of distinct names
+containing every name appearing in any formula, term or gen annotation in it.
+Existence is literal finite enumeration of the proof, not a choice principle.
+Write n=length(Gamma). Terms translate by looking up variables in Gamma and
+mapping function descriptions as in Section1. Under a named quantifier all x,
+translate its body in x::Gamma and use frozen all. Lookup takes the first
+occurrence, so a shadowed name refers to its innermost binder. Duplicate names
+in these prefixed binder contexts therefore cause no ambiguity.
+
+Structural induction proves the following two precise translation identities:
+(a) If x is not free in A, then tr_(x::Gamma)(A)=wk(tr_Gamma(A)).
+(b) For a source free-for substitution,
+ tr_Gamma(A[t/x]) = instantiate(tr_(x::Gamma)(A))(tr_Gamma(t)).
+For terms the proofs are direct lookup and application recursion. For formulas,
+implication and equality use the child identities. Under all y, substitution
+stops if y=x; otherwise its free-for condition prevents capture by y, and the
+lifted-map clauses in Section2 give the induction step. A presentation which
+performs capture-avoiding substitution by alpha-renaming may first freshen its
+finitely many colliding bound names; fresh names are chosen outside a finite
+set and included in Gamma. Equivalently use canonical bound indices during
+this syntactic preprocessing. This changes only bound-name notation.
+
+Propositional axiom translation preserves tautologies by the same valuation
+pullback argument as Section2, treating equations and all-formulas as atoms.
+An allSpec source axiom translates by (b) to a frozen allSpec instance.
+An allDist source axiom translates by (a) to a frozen allDist instance: the
+source side condition x not free in its antecedent is indispensable.
+
+The reflexive, symmetric and transitive equality axioms translate to their
+frozen logical instances. Finite function congruence translates to frozen
+functionCongr. If the source uses a curried premise list, while frozen
+allEqual is a nested conjunction ending in true, the conversion is a finite
+propositional tautology followed by MP. For a zero-ary function that premise
+is true, exactly the frozen empty allEqual. Universal closures are supplied
+by gen and specialized/reordered using the operation in Section2.
+
+For each nonlogical source axiom, first list its distinct formal variables in
+the canonical frozen order. A defining axiom becomes exactly the appropriate
+DefiningEquation constructor followed by Axiom.defining. Successor separation
+and injectivity become the two frozen axioms. A quantifier-free induction
+matrix phi(n,parameters) translates to A:Formula(k+1), with its induction
+variable at slot0 and all k parameters retained. Structural induction on phi
+proves frozen quantifierFree A. Its zero and successor substitutions are
+exactly A.instantiate zero and the frozen finCase successor substitution.
+The resulting axiom is precisely Axiom.induction A. Any different order of
+the source universal closure is handled by finite specialization/reclosure,
+not by declaring differently ordered all-expressions definitionally equal.
+The k=0, parameter-free induction case is directly permitted by the frozen
+axiom. Dummy padding belongs only to the separate equation compiler API.
+
+MP simply combines the two translated earlier proof lines in context Gamma.
+The subtle case is named generalization from A to all x A. The induction
+hypothesis gives a proof of tr_Gamma(A) in context n. Define
+
+ rho_x(i) = 0       if Gamma[i]=x,
+            i+1    otherwise.
+
+This is a map Fin n -> Fin(n+1). By admissible derivation renaming, obtain a
+proof of rename rho_x (tr_Gamma(A)). A structural lookup induction identifies
+that formula with tr_(x::Gamma)(A): all free occurrences of x now use the new
+slot0, and every other free name retains its shifted old slot. Apply frozen
+gen. This yields tr_Gamma(all x A), in exactly the original context n.
+Merely weakening A would be wrong in this case; merging the x slot is needed.
+
+At the final named falsity line, this gives a frozen proof of falsum in
+context n. Apply gen n times to obtain close falsum in context0, then
+specialize its n vacuous quantifiers with the closed zero term. The result
+is a frozen Derivation (falsum:Formula0). If n=0, neither operation is needed.
+This completes an explicit finite NFProv(bot) -> frozen-refutation map.
+
+4. Frozen finite-context derivations to named FOPRA
+
+Fix pairwise distinct names v0,v1,..., for example the natural variable labels.
+For context n use the COHERENT list
+
+ Gamma_n = [v_(n-1),...,v_1,v_0].
+
+Translate variable i to v_(n-1-i), applications by Section1, and translate a
+frozen all A at context n to all v_n (named_(n+1)(A)). This needs no arbitrary
+fresh-name oracle: v_n does not occur free in the translation of context n.
+The identity Gamma_(n+1)=v_n::Gamma_n makes gen literal across context sizes.
+It also ensures all formulas translated from the same frozen expression in
+the same context have exactly the same bound names, so MP needs no guessing.
+
+Again structural induction proves the following ALPHA-EQUIVALENCES, not
+literal equality of the chosen named representatives:
+- named_(n+1)(wk A) is alpha-equivalent to named_n(A), with the same free names;
+- named_n(instantiate A t) is alpha-equivalent to
+  named_(n+1)(A)[named_n(t)/v_n].
+Changing the ambient context changes the chosen names of deeper bound variables.
+For example a closed all x(x=x) uses v0 at context0 and v1 after weakening to
+context1. The substituted term uses only v_i with i<n. Deeper binder names
+are fresh, so substitution is free; structural induction tracks their finite
+alpha-renaming. Section2a supplies actual proofs of both implications between
+the resulting representatives.
+
+Induct on the frozen Derivation:
+- Tautology, equality and functionCongr map to the corresponding named
+  logical axioms, using the finite propositional conjunction conversion if
+  the chosen source spelling uses curried congruence premises.
+- For allSpec, take its free-for source axiom instance, then transport its
+  consequent to the chosen representative by the second alpha-equivalence
+  and Section2a (including propositional congruence).
+- For allDist, use the first alpha-equivalence and Section2a to transport
+  the antecedent inside its quantified body. The exact source allDist axiom
+  has antecedent named_n(A); v_n is not free there. Transport its proof to
+  the translated frozen axiom by the derived context-congruence implications.
+- Each closed nonlogical axiom, weakened to context n, translates to the
+  same named axiom schema with its universally bound formal variables chosen
+  among v_n,v_(n+1),... in the indicated order. If internal binder names differ,
+  use the explicit Section2a alpha transport from that axiom instance. No
+  substituted arithmetic truth is assumed. Induction remains quantifier-free and
+  includes every original parameter and function description.
+- MP maps the two earlier proofs, and gen maps directly to named gen at v_n.
+At context0 falsum maps literally to named falsity. This completes the reverse
+finite translation. Unused contexts and zero-ary function applications cause
+no exception.
+
+5. Precise implementation work still required
+
+The conventional proof above identifies the presentation bridge; it does not
+by itself supply a Lean declaration. A future bounded formal task should
+implement the finite named syntax/proof data and the two structural translations,
+prove the Section2 frozen renaming/substitution identities, admissible renaming,
+and the Section2a finite named alpha-conversion construction,
+then recurse on the actual proof constructors. The key finite statement is
+
+ NFProv(bot) <-> Nonempty(StandardPRA.Derivation (Formula.falsum:Formula0)).
+
+There is no new consistency assumption, extra arithmetic axiom, truth oracle,
+or completeness theorem in this bridge. Its review must verify the GEN merge
+map, quantifier side conditions, universal closure order and empty congruence
+case. The distinct Hsym12 -> FOPRA and FOPRA -> Hsym12 reductions must still be
+formalized and connected; this bridge should not be counted as their proof.

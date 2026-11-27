@@ -1,0 +1,180 @@
+Source substitution, neighborhood expansion, and native alpha conversion
+Recorded UTC: 2026-11-13T08:12:12.231803+00:00
+Status: explicit conventional source proof; no new certificate batch.
+This closes the local binding comparison conditional on the stated source
+syntax and its actual capture-safe substitution, not a full Q proof compiler.
+
+1. Fixed source syntax, operations, and probe contract
+-----------------------------------------------------
+Source formulas are finite decorated trees
+ F | R(i,j) | Eq(i,j) | I(A,B) | Q(i,A), with positive object labels.
+There are no function terms at this interface. Source S_s(A,x,y) replaces
+free x by y with the same recursive capture rule as the target driver,
+using Labs_s that includes both operands of Eq as well as R. Its fresh
+choice at Q_y B is1+max({x,y} union Labs_s(B)). Source proof systems with
+another correct fresh policy can use the same binding comparison after
+proving their policy's freshness; their definition is not silently replaced.
+
+For this local lemma fix B=S_s(A,x,y), with x,y positive. Require q positive
+and outside Labs_s(A), Labs_s(B), {x,y}. The OUTPUT exclusion matters: a
+fresh label created by S_s could equal a probe chosen only above the input.
+For a whole finite source proof, choose one q above all labels in all source
+formulas, substitution witnesses, binders and eigenvariable annotations.
+For an isolated call, q>max(Labs_s(A),x,y)+size(A)+1 suffices by the usual
+at-most-size fresh-name bound. This is a bounded max/scan choice in T.
+
+Define F_q homomorphically on F,R,I,Q and set
+ F_q(Eq(i,j))=And(Q_q Iff(R(i,q),R(j,q)),
+                  Q_q Iff(R(q,i),R(q,j))).
+And and Iff are expanded to the fixed R/I/Q/F constructors. The Eq macro
+has29 constructor occurrences and height8. Hence |F_q(A)|<=29|A| and
+height(F_q(A))<=height(A)+8. The translated syntax is positive R-only.
+The expected native source-rule conclusion is d=enc(F_q(B)).
+
+Let C=S_t(F_q(A),x,y), using the exact target S already constructed.
+The comparison to prove is alpha equivalence of C and F_q(B), followed
+by an ACTUAL closed native derivation enc(C)->d. We do not claim tuple
+identity or equality of their fresh-name choices.
+
+2. Binding incidence, including the Eq macro
+-------------------------------------------
+An operand occurrence in a named formula is either free with its literal
+label, or linked to its nearest ancestor Q with that label. This relation
+is defined by the finite strict-ancestor matrix and bounded nearest search,
+not by semantic satisfaction. Alpha equivalence means equal constructor
+shape and equal such links/free labels after forgetting binder spellings.
+Equivalently it is equality of de Bruijn bound indices with literal free
+labels retained.
+
+For F_q(A), each source R operand remains one target operand. Each source
+Eq operand has four copies in the two Iff halves. Every copied operand
+has exactly the source binding link, with the extra local Q_q inserted
+between it and any outside source ancestor. Its de Bruijn index therefore
+shifts by that known local binder; if free it remains free. Every newly
+introduced q operand is linked to its macro's own Q_q. The hypothesis
+q notin Labs_s(A) ensures no source operand is accidentally captured and
+no outside source Q_q exists. This proves FV(F_q(A))=FV_s(A), and the same
+statement holds for B by the OUTPUT exclusion in section1.
+
+In particular target S at an isolated translated Eq atom commutes exactly
+with its source operand replacement whenever q!=x,y: both inserted Q_q
+binders are in the safe branch, and the copied R operands change exactly
+as their source operands. Repeated Eq arguments cause no exception.
+
+3. Binding correctness of the two substitutions
+-----------------------------------------------
+For either syntax, capture-safe S preserves constructor shape and the
+binding link of every originally bound operand; it changes only the label
+of originally free x operands to y, retaining their FREE status. Other
+free operands retain their labels. This assertion is about final binding
+incidence, not about every unchanged binder spelling.
+
+Proof is by structural induction, using the exact branch order.
+- F and R/Eq are immediate. For implication the two child scopes are
+  disjoint, so the induction hypotheses combine.
+- At Q_x B the whole subtree is returned unchanged. Any x in its body
+  which was free relative to B is bound by this Q in the whole formula.
+- If x is not free in B and the binder is not x, returning the subtree
+  unchanged preserves every link and free label.
+- At Q_z B with z distinct from x,y, the recursive substitution cannot
+  turn a changed free operand into one bound by this Q_z. Child binding
+  preservation gives the result.
+- At Q_y B with x!=y and x free in B, the first S(B,y,w) uses a name w
+  outside ALL body labels. It therefore only renames free y operands of
+  B, with no inner capture repair and no change to any inner binder. Those
+  are precisely the operands bound to this outer Q_y, so changing the
+  outer binder to w preserves their link. The subsequent S(-,x,y) changes
+  originally free x operands to FREE y, by the induction hypothesis.
+  Their path cannot meet the renamed outer w; any descendant y binders
+  are handled recursively. All other links remain intact.
+This proof permits local reuse of a fresh name in disjoint or shadowed
+scopes. It uses freshness, not globally unique names.
+
+4. The exact comparison follows by occurrence projection
+---------------------------------------------------------
+The constructor shapes of C and F_q(B) agree: source S preserves shape,
+and F_q expands each unchanged Eq position by the same29-node macro.
+Project copied target operands to their source operands as in section2.
+Sections2 and3 say that both constructions change precisely each free
+source x operand to free y and preserve every bound-source link. Macro q
+operands retain their local Q_q links. Thus every target operand has the
+same link or same free label in C and F_q(B). They are alpha equivalent.
+
+This is a full structural binding proof, including capture. It does not
+assert F_q(S_s(A,x,y))=S_t(F_q(A),x,y) as named tuples. In the capture case,
+Labs_t includes macro probe q, so target freshness may choose a larger
+name than source freshness. That difference is exactly why alpha
+conversion must be consumed in the compiled proof.
+
+5. Construct and consume the native alpha-conversion derivation
+----------------------------------------------------------------
+Take H>max(Labs_t(C),Labs_t(F_q(B))), H>0. Normalize both target formulas
+to depth-indexed binders H+d, using the explicit construction in
+source-translation-alpha-coherence-next.txt. At Q_z D this construction
+calls the ACTUAL native Alpha(D,z,H+d), then recursively normalizes its
+resulting body and lifts the resulting closed implications by GEN/H6.
+No new inference or assumed alpha-conversion rule is used.
+
+A simultaneous induction on the finite binding relation proves that both
+normal forms are identical, because C and F_q(B) have identical binding
+incidence and free labels. Compose the closed normalization derivation
+C->NF with the reverse derivation NF->F_q(B). This supplies an actual
+finite native proof e:enc(C)->enc(F_q(B)). Each intermediate formula is
+positive R-only; native E remains only inside the Alpha helper proofs.
+
+The uniform UI supplier gives a closed proof
+ Q_x enc(F_q(A))->enc(C).
+Compose it with e. The resulting conclusion is exactly
+ Q_x enc(F_q(A))->enc(F_q(S_s(A,x,y))),
+which is the translated source universal-instantiation axiom. The alpha
+comparison is now consumed, rather than left as a semantic observation.
+
+6. Bounded arithmetic representation and remaining implementation
+----------------------------------------------------------------
+All binding links in sections2--4 use occurrence indices bounded by the
+retained source/target lengths; their ancestor matrices and nearest-link
+scans are the already constructed bounded syntax queries. Macro expansion
+has fixed29-fold size, so its target occurrence table is constructed by
+fixed field expansion and index remapping. The new equality macro contains
+only two local binders, and used child0 is still a real index.
+The source and target S histories are finite bounded sweeps with exact
+fresh labels, using their respective constructor tags; adding source Eq
+as a second binary-atom tag changes no S proof. One H is obtained by a
+bounded max scan. At most one Alpha request per Q occurrence is used in
+each normalization proof, with fresh labels below H+target height.
+
+Consequently these are explicit finite proof-producing recursions and
+finite table constructions. A completed T-internal quantitative theorem
+still needs the combined normalization-history/source-row scheduler and
+its measured bounds, rather than merely citing this finite recipe. The
+existing positive V/T/Alpha scheduler is a component, not an already
+implemented normalizer. No global totality of the capped Python script
+or the literal machine's command expansion is inferred here.
+
+The source proof parser, source Q arithmetic-function relationalization,
+finite Q/AS axiom suppliers, and complete source LK/Hilbert compiler remain
+separate closure tasks. The present result fixes one exact source language
+and proves/consumes the binder comparison for its universal-instance rule.
+
+Library constants
+The new N-equivalence and N-R-congruence certificates independently passed.
+Their maximum primitive endpoint-tree counts are12197429 and30552369;
+maximum numeric depth remains52. Any library enlarged with these roots
+must use at least C<2^25, replacing the old92-only C<2^23 bound. The old
+92 library's original constant remains correct for that old library.
+A final Q218 GATE rebase requires its own separately checked constants.
+
+Pins
+----
+source-translation-alpha-coherence-next.txt
+ SHA256 c68777550af5e3328a5a66b456155841d2c18dd3f0735f85dc6e2ecdfa02d30d
+uniform-universal-instantiation.txt
+ SHA256 7ee8b7856e885ae8d6f8252f5a97a6d72e80a3a50b4fb2e12dc90faf7743a95c
+uniform-ui-current-label-addendum.txt
+ SHA256 fbb1b739fbd142dc60ed2f6532185545426216b3e13ec5d2f60626ab4a4446ae
+native-neighborhood-equivalence.json
+ SHA256 f54e616f22a62e3e83be91c18a76887781742684e99993be8947e9ad610a8cef
+native-neighborhood-congruence.json
+ SHA256 821c5cb2718fd75dfcd17b921c26471d4a2cda9f0c407f7b71679565f42504b2
+capture-safe-substitution-bounded-history.txt
+ SHA256 8dd94d2d97caafb872aa568cea1e0d2122e88bc385727b3f0f64f86114ba1c31

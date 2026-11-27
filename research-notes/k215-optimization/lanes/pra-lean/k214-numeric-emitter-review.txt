@@ -1,0 +1,49 @@
+Independent review of K214 NumericEmitter
+
+Verdict: PASS for the claimed numerical definitions and tag/size invariants.
+This is a source review, not a kernel compilation or primitive-source simulation.
+Reviewed module SHA f49cb048e8a17a847e5a29584ffefa13f238107e7c013beccaede3da0f0c854a.
+All eight source pins in the submitted source map matched the local bytes.
+
+The exact actual stack is top-first:
+ Logic.head6 D A H; Ex(H,E(H,D)); Logic.head4 H D A;
+ Logic.head3 H D A; Logic.head2 D A H; Logic.head1 D H;
+ rho8 D A H old_d; wal old_d old_h.
+Commands.Code head3/head4 D A H and Logic head3/head4 H D A have literally
+the same formulas. NumericEmitter uses the Logic API and the correct order.
+The final H5 binds H and has equality H=D; it is neither the original PA
+binder D nor the earlier partial K H5 change. No extra a<=b condition is
+introduced. rho8's old_d<=D guard is NOT claimed for unrestricted parameter
+values by these parity theorems; actual AX establishes it from D=old_d+x.
+
+Read-only independent baseline.parse replay matched seven complete head
+spans from empty parse stacks. The rho8 span291-503 matched using the exact
+inherited prefix I(I(H,old_d),D), as expressly supplied by the pinned older
+source binder checker at line17. This is a PREFIX CONTRACT, not a complete
+from-empty parse of rho8. Negative comparisons rejected both mistaken
+Logic(D,A,H) head3/head4 calls and the original H5 binder D.
+
+Metadata clarification requested and acknowledged by K worker: the source
+map's accepted_source_parse section must state that rho8 initial stack.
+This does not change any numeric theorem. The earlier binder checker is
+pinned to the older safe-K candidate; its assumed prefix/macro contracts
+are not an independent proof of accepted-source arithmetic simulation.
+
+The collision predicate is precisely c=a OR c=b. That branch emits literal
+numeric zero, not gateCode, not target1, and not a new logical axiom. The
+noncollision branch uses the existing NumericSeed.gateCode, with c used
+both as the matrix code and private label. The reviewed module proves only
+that BOTH branches have even codes. Soundness/default-zero derivability
+belongs to the separate numeric-calculus proof, not this emitter module.
+
+Every actual head has outer wim or wal; wim=4*pair and wal=4*pair+2, so all
+are even. wal>=2 gives the saved-top safety for ARBITRARY saved numeric code.
+The first Shift sees gate+0 because AX resets H; later head transitions are
+safe when the preceding code is even. The last GEN/saved transition uses
+wal>=2 rather than an unjustified parity assumption on the saved value.
+These conditions match the exact Shift halt test t+h=1 in Commands.Store.
+No new model, freshness, consistency, or final-proof assumption occurs.
+
+The module accurately stops at arithmetic tag/size safety. Full command
+execution, all primitive prefix/guard contracts, scheduler correctness,
+K/ZFC comparison and the final champion endpoint remain separate work.

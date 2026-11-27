@@ -1,0 +1,436 @@
+{
+  "status": "MANUAL_SOURCE_CLASSIFICATION_PENDING_INDEPENDENT_REVIEW_AND_ELABORATION",
+  "classes": {
+    "SOURCE_DATA": "Numerals, stores, command words, and the numeric conclusion index.",
+    "SOURCE_PROOF_DATA": "An actual finite NativeProof tree, the authorized compiler input. Its existence is not asserted.",
+    "LOCAL_COMPOSITION_SPECIFICATION": "Observed executeWord halt for the generic append helper. All uses in final consumers are discharged internally."
+  },
+  "counts": {
+    "SOURCE_DATA": 36,
+    "LOCAL_COMPOSITION_SPECIFICATION": 1,
+    "SOURCE_PROOF_DATA": 14
+  },
+  "EXCESS_BINDERS": [],
+  "arithmetic_conditions_inside_input_grammar": [
+    "r8 carries u <= a and select_rho8 consumes it",
+    "gate carries c != a and c != b and select_guarded_gate consumes both"
+  ],
+  "fixed_boundary": "nativeWord uses clean caches in its displayed input store. resetNativeWord_result removes this input restriction with the actual reset stack.",
+  "declarations": [
+    {
+      "kind": "theorem",
+      "name": "K214.Source.ProofWords.append_halted",
+      "module": "Champion.K214.Source.NativeProofCompiler",
+      "path": "lanes/k214-lean/source-completion-20261119/proof-words/inference-words/native-compiler/Champion/K214/Source/NativeProofCompiler.lean",
+      "line": 19,
+      "header": "theorem append_halted (cs ds rest : List Enumeration.Command)\n    (s out : PA196.Commands.Store)\n    (hc : executeWord cs s = .halted rest out) :\n    executeWord (cs ++ ds) s = .halted (rest ++ ds) out",
+      "binders": [
+        {
+          "name": "cs",
+          "type": "List Enumeration.Command",
+          "classification": "SOURCE_DATA"
+        },
+        {
+          "name": "ds",
+          "type": "List Enumeration.Command",
+          "classification": "SOURCE_DATA"
+        },
+        {
+          "name": "rest",
+          "type": "List Enumeration.Command",
+          "classification": "SOURCE_DATA"
+        },
+        {
+          "name": "s",
+          "type": "PA196.Commands.Store",
+          "classification": "SOURCE_DATA"
+        },
+        {
+          "name": "out",
+          "type": "PA196.Commands.Store",
+          "classification": "SOURCE_DATA"
+        },
+        {
+          "name": "hc",
+          "type": "executeWord cs s = .halted rest out",
+          "classification": "LOCAL_COMPOSITION_SPECIFICATION"
+        }
+      ]
+    },
+    {
+      "kind": "def",
+      "name": "K214.Source.ProofWords.nativeWord",
+      "module": "Champion.K214.Source.NativeProofCompiler",
+      "path": "lanes/k214-lean/source-completion-20261119/proof-words/inference-words/native-compiler/Champion/K214/Source/NativeProofCompiler.lean",
+      "line": 26,
+      "header": "def nativeWord {n : Nat} : NativeProof n → List Enumeration.Command\n  | @NativeProof.mp a b major minor =>\n      (nativeWord major ++ push) ++ (nativeWord minor ++ savedMP b)\n  | @NativeProof.all i a premise => nativeWord premise ++ generalize i\n  | .h1 d h => select 6 d h 0\n  | .h2 d a h => select 5 d h a\n  | .h3 h d a => select 4 d h a\n  | .h4 h d a => select 3 d h a\n  | .h5 d h => select 2 d h 0\n  | .h6 d a h => select 1 d h a\n  | .r8 a b c u _ => selectRho8 a b c u\n  | .gate a b c _ _ => selectGate a b c\n\n/-- Normal return restores the caller's exact stack and both clean caches.\nThe second outcome is an actual first halt, with its actual remaining word. -/\ntheorem nativeWord_result {n : Nat} (p : NativeProof n) (t w : Nat) :\n    executeWord (nativeWord p) ⟨t,w,0,0⟩ = .normal ⟨n,w,0,0⟩ ∨\n    ∃ rest out, executeWord (nativeWord p) ⟨t,w,0,0⟩ = .halted rest out",
+      "binders": [
+        {
+          "name": "n",
+          "type": "Nat",
+          "classification": "SOURCE_DATA"
+        },
+        {
+          "name": "n",
+          "type": "Nat",
+          "classification": "SOURCE_DATA"
+        },
+        {
+          "name": "p",
+          "type": "NativeProof n",
+          "classification": "SOURCE_PROOF_DATA"
+        },
+        {
+          "name": "t",
+          "type": "Nat",
+          "classification": "SOURCE_DATA"
+        },
+        {
+          "name": "w",
+          "type": "Nat",
+          "classification": "SOURCE_DATA"
+        },
+        {
+          "name": "anonymous proof argument",
+          "type": "NativeProof n",
+          "classification": "SOURCE_PROOF_DATA"
+        }
+      ]
+    },
+    {
+      "kind": "theorem",
+      "name": "K214.Source.ProofWords.nativeWord_result",
+      "module": "Champion.K214.Source.NativeProofCompiler",
+      "path": "lanes/k214-lean/source-completion-20261119/proof-words/inference-words/native-compiler/Champion/K214/Source/NativeProofCompiler.lean",
+      "line": 41,
+      "header": "theorem nativeWord_result {n : Nat} (p : NativeProof n) (t w : Nat) :\n    executeWord (nativeWord p) ⟨t,w,0,0⟩ = .normal ⟨n,w,0,0⟩ ∨\n    ∃ rest out, executeWord (nativeWord p) ⟨t,w,0,0⟩ = .halted rest out",
+      "binders": [
+        {
+          "name": "n",
+          "type": "Nat",
+          "classification": "SOURCE_DATA"
+        },
+        {
+          "name": "p",
+          "type": "NativeProof n",
+          "classification": "SOURCE_PROOF_DATA"
+        },
+        {
+          "name": "t",
+          "type": "Nat",
+          "classification": "SOURCE_DATA"
+        },
+        {
+          "name": "w",
+          "type": "Nat",
+          "classification": "SOURCE_DATA"
+        }
+      ]
+    },
+    {
+      "kind": "theorem",
+      "name": "K214.Source.ProofWords.nativeWord_append_result",
+      "module": "Champion.K214.Source.NativeProofCompiler",
+      "path": "lanes/k214-lean/source-completion-20261119/proof-words/inference-words/native-compiler/Champion/K214/Source/NativeProofCompiler.lean",
+      "line": 90,
+      "header": "theorem nativeWord_append_result {n : Nat} (p : NativeProof n) (t w : Nat)\n    (tail : List Enumeration.Command) :\n    executeWord (nativeWord p ++ tail) ⟨t,w,0,0⟩ = executeWord tail ⟨n,w,0,0⟩ ∨\n    ∃ rest out, executeWord (nativeWord p) ⟨t,w,0,0⟩ = .halted rest out ∧\n      executeWord (nativeWord p ++ tail) ⟨t,w,0,0⟩ = .halted (rest ++ tail) out",
+      "binders": [
+        {
+          "name": "n",
+          "type": "Nat",
+          "classification": "SOURCE_DATA"
+        },
+        {
+          "name": "p",
+          "type": "NativeProof n",
+          "classification": "SOURCE_PROOF_DATA"
+        },
+        {
+          "name": "t",
+          "type": "Nat",
+          "classification": "SOURCE_DATA"
+        },
+        {
+          "name": "w",
+          "type": "Nat",
+          "classification": "SOURCE_DATA"
+        },
+        {
+          "name": "tail",
+          "type": "List Enumeration.Command",
+          "classification": "SOURCE_DATA"
+        }
+      ]
+    },
+    {
+      "kind": "def",
+      "name": "K214.Source.ProofWords.nativeGateValueWord",
+      "module": "Champion.K214.Source.NativeProofCompiler",
+      "path": "lanes/k214-lean/source-completion-20261119/proof-words/inference-words/native-compiler/Champion/K214/Source/NativeProofCompiler.lean",
+      "line": 101,
+      "header": "def nativeGateValueWord (a b c : Nat) : List Enumeration.Command",
+      "binders": [
+        {
+          "name": "a",
+          "type": "Nat",
+          "classification": "SOURCE_DATA"
+        },
+        {
+          "name": "b",
+          "type": "Nat",
+          "classification": "SOURCE_DATA"
+        },
+        {
+          "name": "c",
+          "type": "Nat",
+          "classification": "SOURCE_DATA"
+        }
+      ]
+    },
+    {
+      "kind": "theorem",
+      "name": "K214.Source.ProofWords.nativeGateValueWord_result",
+      "module": "Champion.K214.Source.NativeProofCompiler",
+      "path": "lanes/k214-lean/source-completion-20261119/proof-words/inference-words/native-compiler/Champion/K214/Source/NativeProofCompiler.lean",
+      "line": 104,
+      "header": "theorem nativeGateValueWord_result (a b c t w : Nat) :\n    executeWord (nativeGateValueWord a b c) ⟨t,w,0,0⟩ =\n      .normal ⟨gateValue a b c,w,0,0⟩ ∨\n    ∃ rest out, executeWord (nativeGateValueWord a b c) ⟨t,w,0,0⟩ = .halted rest out",
+      "binders": [
+        {
+          "name": "a",
+          "type": "Nat",
+          "classification": "SOURCE_DATA"
+        },
+        {
+          "name": "b",
+          "type": "Nat",
+          "classification": "SOURCE_DATA"
+        },
+        {
+          "name": "c",
+          "type": "Nat",
+          "classification": "SOURCE_DATA"
+        },
+        {
+          "name": "t",
+          "type": "Nat",
+          "classification": "SOURCE_DATA"
+        },
+        {
+          "name": "w",
+          "type": "Nat",
+          "classification": "SOURCE_DATA"
+        }
+      ]
+    },
+    {
+      "kind": "def",
+      "name": "K214.Source.ProofWords.resetNativeWord",
+      "module": "Champion.K214.Source.NativeProofCompiler",
+      "path": "lanes/k214-lean/source-completion-20261119/proof-words/inference-words/native-compiler/Champion/K214/Source/NativeProofCompiler.lean",
+      "line": 111,
+      "header": "def resetNativeWord {n : Nat} (p : NativeProof n) : List Enumeration.Command",
+      "binders": [
+        {
+          "name": "n",
+          "type": "Nat",
+          "classification": "SOURCE_DATA"
+        },
+        {
+          "name": "p",
+          "type": "NativeProof n",
+          "classification": "SOURCE_PROOF_DATA"
+        }
+      ]
+    },
+    {
+      "kind": "theorem",
+      "name": "K214.Source.ProofWords.resetNativeWord_result",
+      "module": "Champion.K214.Source.NativeProofCompiler",
+      "path": "lanes/k214-lean/source-completion-20261119/proof-words/inference-words/native-compiler/Champion/K214/Source/NativeProofCompiler.lean",
+      "line": 114,
+      "header": "theorem resetNativeWord_result {n : Nat} (p : NativeProof n) (s : PA196.Commands.Store) :\n    executeWord (resetNativeWord p) s = .normal ⟨n,(resetStore s).w,0,0⟩ ∨\n    ∃ rest out, executeWord (resetNativeWord p) s = .halted rest out",
+      "binders": [
+        {
+          "name": "n",
+          "type": "Nat",
+          "classification": "SOURCE_DATA"
+        },
+        {
+          "name": "p",
+          "type": "NativeProof n",
+          "classification": "SOURCE_PROOF_DATA"
+        },
+        {
+          "name": "s",
+          "type": "PA196.Commands.Store",
+          "classification": "SOURCE_DATA"
+        }
+      ]
+    },
+    {
+      "kind": "def",
+      "name": "K214.Source.ProofWords.refutationWord",
+      "module": "Champion.K214.Source.NativeRefutationCandidate",
+      "path": "lanes/k214-lean/source-completion-20261119/proof-words/inference-words/native-compiler/Champion/K214/Source/NativeRefutationCandidate.lean",
+      "line": 15,
+      "header": "def refutationWord (p : NativeProof 1) : List Enumeration.Command",
+      "binders": [
+        {
+          "name": "p",
+          "type": "NativeProof 1",
+          "classification": "SOURCE_PROOF_DATA"
+        }
+      ]
+    },
+    {
+      "kind": "theorem",
+      "name": "K214.Source.ProofWords.refutationWord_cons",
+      "module": "Champion.K214.Source.NativeRefutationCandidate",
+      "path": "lanes/k214-lean/source-completion-20261119/proof-words/inference-words/native-compiler/Champion/K214/Source/NativeRefutationCandidate.lean",
+      "line": 18,
+      "header": "theorem refutationWord_cons (p : NativeProof 1) :\n    refutationWord p = .ax 0 0 0 :: (nativeWord p ++ [.shift])",
+      "binders": [
+        {
+          "name": "p",
+          "type": "NativeProof 1",
+          "classification": "SOURCE_PROOF_DATA"
+        }
+      ]
+    },
+    {
+      "kind": "theorem",
+      "name": "K214.Source.ProofWords.refutationWord_halts",
+      "module": "Champion.K214.Source.NativeRefutationCandidate",
+      "path": "lanes/k214-lean/source-completion-20261119/proof-words/inference-words/native-compiler/Champion/K214/Source/NativeRefutationCandidate.lean",
+      "line": 23,
+      "header": "theorem refutationWord_halts (p : NativeProof 1) (s : PA196.Commands.Store) :\n    ∃ rest out, executeWord (refutationWord p) s = .halted rest out",
+      "binders": [
+        {
+          "name": "p",
+          "type": "NativeProof 1",
+          "classification": "SOURCE_PROOF_DATA"
+        },
+        {
+          "name": "s",
+          "type": "PA196.Commands.Store",
+          "classification": "SOURCE_DATA"
+        }
+      ]
+    },
+    {
+      "kind": "theorem",
+      "name": "K214.Source.ProofWords.refutationWord_halt_witness",
+      "module": "Champion.K214.Source.NativeRefutationCandidate",
+      "path": "lanes/k214-lean/source-completion-20261119/proof-words/inference-words/native-compiler/Champion/K214/Source/NativeRefutationCandidate.lean",
+      "line": 32,
+      "header": "theorem refutationWord_halt_witness (p : NativeProof 1) (s : PA196.Commands.Store) :\n    ∃ rest out before prefix,\n      refutationWord p = prefix ++ .shift :: rest ∧\n      executeWord prefix s = .normal before ∧ before.t + before.h = 1 ∧\n      out = ⟨before.h,before.w,before.d,0⟩ ∧\n      executeWord (refutationWord p) s = .halted rest out",
+      "binders": [
+        {
+          "name": "p",
+          "type": "NativeProof 1",
+          "classification": "SOURCE_PROOF_DATA"
+        },
+        {
+          "name": "s",
+          "type": "PA196.Commands.Store",
+          "classification": "SOURCE_DATA"
+        }
+      ]
+    },
+    {
+      "kind": "def",
+      "name": "K214.Source.ProofWords.refutationCandidate",
+      "module": "Champion.K214.Source.NativeRefutationCandidate",
+      "path": "lanes/k214-lean/source-completion-20261119/proof-words/inference-words/native-compiler/Champion/K214/Source/NativeRefutationCandidate.lean",
+      "line": 44,
+      "header": "def refutationCandidate (p : NativeProof 1) (tail : Nat) : Nat",
+      "binders": [
+        {
+          "name": "p",
+          "type": "NativeProof 1",
+          "classification": "SOURCE_PROOF_DATA"
+        },
+        {
+          "name": "tail",
+          "type": "Nat",
+          "classification": "SOURCE_DATA"
+        }
+      ]
+    },
+    {
+      "kind": "theorem",
+      "name": "K214.Source.ProofWords.refutationCandidate_word",
+      "module": "Champion.K214.Source.NativeRefutationCandidate",
+      "path": "lanes/k214-lean/source-completion-20261119/proof-words/inference-words/native-compiler/Champion/K214/Source/NativeRefutationCandidate.lean",
+      "line": 47,
+      "header": "theorem refutationCandidate_word (p : NativeProof 1) (tail : Nat)\n    (s : PA196.Commands.Store) :\n    residualWordResult (executeCandidate (refutationCandidate p tail) s) =\n      executeWord (refutationWord p ++ Enumeration.residual tail) s",
+      "binders": [
+        {
+          "name": "p",
+          "type": "NativeProof 1",
+          "classification": "SOURCE_PROOF_DATA"
+        },
+        {
+          "name": "tail",
+          "type": "Nat",
+          "classification": "SOURCE_DATA"
+        },
+        {
+          "name": "s",
+          "type": "PA196.Commands.Store",
+          "classification": "SOURCE_DATA"
+        }
+      ]
+    },
+    {
+      "kind": "theorem",
+      "name": "K214.Source.ProofWords.refutationCandidate_halts",
+      "module": "Champion.K214.Source.NativeRefutationCandidate",
+      "path": "lanes/k214-lean/source-completion-20261119/proof-words/inference-words/native-compiler/Champion/K214/Source/NativeRefutationCandidate.lean",
+      "line": 55,
+      "header": "theorem refutationCandidate_halts (p : NativeProof 1) (tail : Nat)\n    (s : PA196.Commands.Store) :\n    ∃ pointer out, executeCandidate (refutationCandidate p tail) s = .halted pointer out",
+      "binders": [
+        {
+          "name": "p",
+          "type": "NativeProof 1",
+          "classification": "SOURCE_PROOF_DATA"
+        },
+        {
+          "name": "tail",
+          "type": "Nat",
+          "classification": "SOURCE_DATA"
+        },
+        {
+          "name": "s",
+          "type": "PA196.Commands.Store",
+          "classification": "SOURCE_DATA"
+        }
+      ]
+    },
+    {
+      "kind": "theorem",
+      "name": "K214.Source.ProofWords.refutationCandidate_steps",
+      "module": "Champion.K214.Source.NativeRefutationCandidate",
+      "path": "lanes/k214-lean/source-completion-20261119/proof-words/inference-words/native-compiler/Champion/K214/Source/NativeRefutationCandidate.lean",
+      "line": 70,
+      "header": "theorem refutationCandidate_steps (p : NativeProof 1) (tail : Nat)\n    (s : PA196.Commands.Store) :\n    ∃ pointer out m, 0 < m ∧ Steps Program.sites m\n      (commandConfig 25 (refutationCandidate p tail) 0 0 s)\n      ⟨.halted,commandRegisters (refutationCandidate p tail + 1) pointer 0 out⟩",
+      "binders": [
+        {
+          "name": "p",
+          "type": "NativeProof 1",
+          "classification": "SOURCE_PROOF_DATA"
+        },
+        {
+          "name": "tail",
+          "type": "Nat",
+          "classification": "SOURCE_DATA"
+        },
+        {
+          "name": "s",
+          "type": "PA196.Commands.Store",
+          "classification": "SOURCE_DATA"
+        }
+      ]
+    }
+  ]
+}

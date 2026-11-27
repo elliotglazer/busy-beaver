@@ -1,0 +1,75 @@
+Q218 serial coverage pilot [14,46): root integration handoff
+Status: authored and small Python checks passed; AWS execution not yet performed.
+
+Files in this lane:
+q218_coverage_pilot.py
+SHA256 abff0996c176efd1dbea12bed2053127381b08481ef4cf9d68e62cc41d020227
+q218-chunk0000-0008-independent-review.txt
+SHA256 e82ab27842aa3cd2b50b41004897d135e25e655c14ed87f03af62f1d593a1991
+
+The driver consumes root's existing generator unchanged:
+lanes/champion-lean-build/generate_q218_coverage_chunk.py
+SHA256 0913ccb3e292687d32d6cc2fec4ac48592360b3b176b5c5e94cbaa805ab8f7a1
+Source sites SHA256 70cfd2c7fb18e49ac47d0e2ce9b578f4d3ef69943a8bad1efd72d167cea5ddfd
+Whole source resolution plan SHA256 8b2410aab621524abf80e27c49236c365d1f75cd4cfcec43e39750c0997c57ae
+
+Root integration, with the existing bounded run function and environment:
+1. Choose one new AWS output directory under
+   C:/K215Proof/Champions20261113/ . Stage the source, generator, and this driver.
+   Retain the existing pinned PA196 revision/lake-manifest checks.
+2. Once, stage only the accepted Q218 cache_sources entries from the existing
+   runner: Table, RuntimeContracts, SourceSite28, Program, PaddedFrame,
+   CheckCoverage64, Frame64Sample, Frame64SampleCoverage, Frame64ControlPacket.
+   These are the nine Q218 entries in remote_next_lemmas30.py. Copy the same
+   verified artifact suffixes and preserve staged-caches.json. No generated
+   coverage chunk is needed as an import, and no other champion cache is needed.
+3. Keep the current lake-derived environment and put this output root first in
+   LEAN_PATH as before. Namespace shadowing requires all nine cache entries above.
+4. Load this driver as a module (it performs no work at import). Provide this
+   adapter in the existing root script, where LOG and run are already defined:
+
+   def run_step(args, phase, cwd, timeout, log):
+       global LOG
+       LOG = log
+       run(args, phase, cwd=cwd, timeout=timeout)
+
+   pilot.run_pilot(generator=OUT/'generate_q218_coverage_chunk.py',
+                   source=OUT/'source.sites.json', out=OUT,
+                   lean=TOOL/'bin/lean.exe', run_step=run_step)
+
+The existing run function retains 16GiB process / 96GiB job limits, the 4GiB disk
+reserve, job cleanup and child-process termination. The driver sets 120 seconds
+per Lean file with -j1 -M4096, as in the current runner. Generation uses the same
+runner with 15 seconds; the pinned generator retains its internal 10-second,
+8-site, 12-new-branch, 96KiB source and 8KiB audit limits. No limits are raised.
+
+The fixed four chunks are [14,22), [22,30), [30,38), [38,46); their new branch
+counts are 10, 10, 11, 11. Site28 reuses its accepted result. The driver verifies
+these counts and exact generator/source/plan pins. Each chunk is generated only
+after the preceding chunk's source compile AND complete axiom audit pass.
+Every local root is required in the audit; allowed axioms are propext for locals,
+propext/Quot.sound for checked_range, and the standard three for coverage_range.
+Source, audit, manifest, output certificate and log hashes are retained. Any
+failed generation, compile, audit, timeout or resource bound ends the pilot at
+that chunk; it never generates the next one or silently retries a failed build.
+
+Outputs are immutable per-file chunk receipts, the append-only summary
+q218-pilot14_46-results.jsonl, and a completion receipt only on all four passes.
+All generated source, proof artifacts and logs stay on AWS. Fetch the small
+receipts/logs first. The existing preparation manifests retain their historical
+AUTHORED_NOT_COMPILED status; acceptance is represented by separate receipts.
+A failed pilot requires a fresh output directory for a repaired rerun, retaining
+original failure evidence. No deletion or overwriting is performed by this driver.
+
+Small local checks performed without generating Lean files or running Lean:
+- Python syntax/import passed; import executes no driver work.
+- The actual batch29 audit with 13 roots passed the exact audit parser.
+- Injecting sorryAx, deleting a root, duplicating a root, and renaming a root each
+  failed as required.
+- The four intervals are contiguous and contain 32 sites / 42 new branches.
+
+This closes no global theorem by itself. Even a successful pilot establishes
+only these additional site contracts. Remaining global obligations include all
+other site contracts, composition into the full Coverage proposition, exact
+blank startup, and the source/literal halting transfer. The bounded-arithmetic
+proof compiler and full consistency comparison remain separate.

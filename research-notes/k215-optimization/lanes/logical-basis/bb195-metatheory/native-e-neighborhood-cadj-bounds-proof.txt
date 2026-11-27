@@ -1,0 +1,46 @@
+Primitive equality implies the fixed R-neighborhood; two raw CADJ bounds
+Recorded UTC: 2026-11-13T09:03:06.7208696Z
+Status: compact native replay passed; independent review pending.
+
+Define Iff(P,Q)=AND(P->Q,Q->P), and exactly
+ N_q(a,b)=AND(Q_q Iff(R(a,q),R(b,q)), Q_q Iff(R(q,a),R(q,b))).
+This is the same neighborhood used by the source equality translation.
+
+The first root nativeEqualityImpliesNeighborhood(a,b,q) proves
+ E(a,b)->N_q(a,b), with q!=a,b.
+Use rAtomFirstReverse(b,a,q) and rAtomFirstForward(b,a,q) to obtain the
+outgoing row directions under E(a,b), then encoded conjunction introduction.
+Do the same with rAtomSecondReverse/Forward for the incoming column.
+Discharge E(a,b) BEFORE each GEN_q. EqVac(b,a,q) supplies E(a,b)->Q_q E(a,b),
+so distribution gives E(a,b) implying each quantified Iff. Conjoin those
+quantified halves. Every GEN is closed; no raw-E specialization occurs.
+The reverse N_q(a,b)->E(a,b) is neither assumed nor claimed.
+
+For the next roots write p=R(a,u), r=R(z,u), e=E(u,b), q=(p->e),
+ M=AND((q->r),(r->q)), H=Q_u M.
+rawCadjNeighborhoodUpperBound(a,b,z,u,v) proves
+ H -> Q_u(r->p->N_v(u,b)), with v!=u,b.
+Under M,r,p, project r->q to obtain e, then apply the first root to obtain
+N_v(u,b). Discharge all assumptions, then GEN_u and distribution.
+The matrix implication is proved before quantifying; no E-valued formula
+is specialized. The result is entirely R-only, with the displayed labels.
+
+rawCadjUnpointedLowerBound(a,b,z,u) proves
+ H -> Q_u(N(p)->r), without extra guards.
+Under M,N(p), infer p->e by explosion under a temporary p; apply q->r.
+Discharge the assumptions before GEN_u and distribution.
+
+Artifacts:
+ native-e-neighborhood-cadj-bounds-certificate.json
+ SHA256 9e67d9be6547a2c9cecd31a32088e73c4d0affb1730bedc1e872ece93d71b020
+ 430,583 bytes,98 templates, exact accepted Q21895 prefix.
+ build-native-e-neighborhood-cadj-bounds.py
+ SHA256 41af8eb089f6237c5a6347f4073fc17b6e9a7c728557767b0e96a6fd3fd375ad
+ native-e-neighborhood-cadj-bounds-check.json has the bounded receipt.
+
+All98 templates replay with the unchanged Q218 native reader. Five negatives
+reject missing freshness, wrong conclusion order/polarity, and the invalid
+N-to-E reverse endpoint. New roots have143/145/169 compact rows and
+5,511,741 /6,798,210 /1,460,862 mathematical primitive tree nodes.
+No code alias, new logical rule, semantic completeness or expanded tree is
+used. The full neighborhood CADJ/adjunction combination is still separate.

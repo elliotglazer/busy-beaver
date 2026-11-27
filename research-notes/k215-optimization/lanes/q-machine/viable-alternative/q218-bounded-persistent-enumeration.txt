@@ -1,0 +1,265 @@
+Recorded UTC: 2026-11-13T08:41:22.3627759Z
+Persistent Q218 source scheduling through a reset word
+Status: conventional bounded construction for the exact source fetch schedule
+and the reviewed arithmetic command equations. Source-instruction expansion
+and binary simulation remain explicitly separate below.
+
+1. Source boundary and the credit question
+
+The immutable source is q-full218/source.sites.json, SHA256
+70cfd2c7fb18e49ac47d0e2ce9b578f4d3ef69943a8bad1efd72d167cea5ddfd.
+Its registers are exactly N,T,W,A,D,H,X,Y,L. At fetch ordinal25 the clean
+configuration is [N,t,s,0,d,h,0,0,L]. The command store is(t,s,d,h).
+There is no ninth-plus-one credit register, and neither fetch nor dispatch
+has a branch controlled by a command credit. This matters: the older
+Enumeration.commandWeight function (+10 for AX, -1 for SHIFT, 0 for MP)
+is a pure list statistic, not a counter in the source program. No theorem
+in the inspected source consumes it as a precondition for executing SHIFT.
+The source stack decoder is total on0 as well as positive codes. Thus a
+negative list weight does not block this completeness argument.
+
+A separately instrumented tally of those weights could be appended as a
+bounded ghost field, but is unnecessary here. Physical spare-file length
+and header padding are different invariants; they must be maintained in
+the later literal simulation and are not disposed of by this observation.
+The earlier phrase 'credit/cleanup overhead' did not identify a source
+consumer. This note replaces that vague premise with the exact schedule.
+
+The nine source instructions25..33 are precisely:
+ 25 dec L: zero->27, positive->26; 26 jump34;
+ 27 dec N: zero->31, positive->28;
+ 28 inc L->29; 29 inc X->30; 30 jump27;
+ 31 inc N->32; 32 dec X: zero->34, positive->33; 33 jump31.
+For X=0 they take L>0 to(N,L-1,0) in2 steps. For L=0 they copy N into L,
+restore N to N+1, and finish with X=0, in7N+4 steps. These effects follow
+by induction on the two decrement loops; no loop reads t,s,d,h.
+
+Ordinals34..47 are the existing Cantor decoder and cleanup, producing
+A=fst(dec(seed)), L=snd(dec(seed)), X=Y=0. Their exact instructions are
+in q218-enumeration-binding-diagnostics.json; they coincide with the
+pinned FetchUnpair arithmetic fragment. Dispatch48 decrements A and takes
+its zero branch to SHIFT4690; dispatch49 takes its zero branch to MP4583
+and its positive branch to AX50, with the latter selector reduced by2.
+MP/AX operands are consumed from the residual by the same nested Cantor
+projections as parse. The ordinary command return is4689->25, and the
+SHIFT tail4701->0 uses the existing source guard/stack-decoder prefix.
+No absent source-root successor is silently replaced with an arbitrary PC.
+
+The resulting exact MACRO schedule at successive clean fetch boundaries is
+ seed(N,L)=N if L=0, otherwise L-1;
+ nextN(N,L)=N+1 if L=0, otherwise N;
+ cmd,nextL=parse(seed(N,L));
+ apply the reviewed Q218 arithmetic cmd to(t,s,d,h).
+A returned command reaches the next clean fetch with(nextN,nextL); a
+halting command has no later live fetch. This is the interface constructed
+below. It includes the actual exceptional fresh convention: fresh N is
+parsed directly, whereas a positive residual L is parsed at L-1.
+
+This source binding does not claim that all4702 source instructions have
+already been uniformly expanded into a bounded instruction-by-instruction
+trace. The exact Q218 AX/MP/SHIFT source-macro implementation and its
+resource bounds must discharge that next interface; the old PA196 theorem
+cannot simply be relabeled Q218. Here the command equations themselves are
+the ones already independently reviewed for Q218.
+
+2. Pure scheduler inputs and explicit bound
+
+Fix a target candidate c>=3, an initial arbitrary store(t0,s0,d0,h0), and
+v>=4 such that all four entries are <2^v. Start at N=2,L=0. Define
+ p=c+v+256, K=(c+1)^2.
+Require exact witnesses
+ Exp(p^4,U), Exp(U,W).                                   (R2)
+This is a two-level resource guard in the VALUE c, not a claim of global
+T-totality. All calculations use T=Q+I-Delta0+Omega1 with the pinned Delta0
+Exp graph and its bounded downward-extraction laws.
+
+Obtain V=2^(p^3), R=2^V, and 2^v by downward extraction. R will be the
+history radix. All local command parameters are<=c, as proved in section3.
+The earlier one-command bound applies with A=c:
+ Z'=max(t',s',d',h')+c+16 <= Z^(2^128),
+ Z=max(t,s,d,h)+c+16.
+It is a fixed polynomial inequality, not a growing expression chosen by K.
+
+For j<=K extract
+ sj=2^(128j), ej=(v+c+16)*sj, bj=2^ej.
+Since K<p^2 and v+c+16<p, we have
+ 128K+(v+c+16)<129p^2<p^3,
+ ej <=2^(128K+v+c+16)<V, and bj<R.
+The initial store gives Z0<=b0. As in the reviewed word-execution note,
+fixed squaring proves Zj<=bj through every returned command or padded
+terminal state. Thus every future stored value is<R before append.
+The scheduler counters N<=c+1 and L<=c are also<R.
+
+3. A concrete seven-field scheduler history
+
+Each record is(q,N,L,t,s,d,h), seven R-fields. q=1 means an arithmetic
+HALT has occurred. The start is(0,2,0,t0,s0,d0,h0). Let Done mean
+N=c+1 AND L=0. The exact finite step relation is:
+
+ - If q=1, copy the entire record unchanged (halt padding).
+ - If q=0 AND Done, copy the record unchanged (coverage padding).
+ - Otherwise set seed and nextN by section1. Bounded Cantor decoding gives
+   the unique cmd,nextL=parse(seed). Apply the exact arithmetic command
+   Step from q218-bounded-word-execution.txt. Set the next N,L to these
+   values. A returned command has q'=0 and its returned store; a HALT sets
+   q'=1 and retains the pre-HALT store only as the terminal certificate.
+
+The two padding cases have different meanings: Done is NOT a successful
+halt and never sets q to1. The physical machine would start c+1 next;
+we stop the finite coverage certificate there because later candidates
+are irrelevant. The halted case is not post-halt physical execution.
+
+Inductively, 2<=N<=c+1 and 0<=L<N. For a fresh active step, N<=c and
+nextL<=seed=N<nextN=N+1. For a positive residual, seed=L-1<c and
+nextL<=L-1<N=nextN. Hence every seed and every decoded parameter is<=c,
+and the positivity/difference operations used above are justified.
+Each parse is three or fewer bounded Cantor inversions, not an assumed
+recursive residual-list function. The update relation is therefore Delta0.
+
+Let triangle(m)=m(m+1)/2, interpreted by its bounded arithmetic graph, and
+ rho(N,L)=triangle(c+1)-triangle(N)+L.
+The subtraction is legitimate since N<=c+1. This rank is zero exactly at
+Done. For a fresh active step,
+ rho'=triangle(c+1)-triangle(N+1)+nextL
+      <=triangle(c+1)-triangle(N)-1=rho-1.
+For a positive residual, rho'<=rho-1 because nextL<=L-1. Thus every active
+nonhalted step reduces a natural rank, irrespective of its arithmetic
+store. The initial rho0=triangle(c+1)-3 is<=K. This proves both termination
+of each residual and coverage through c, without assuming either a
+preexisting word list for every earlier candidate or a total iterator.
+
+4. Bounded append, rather than an external termination argument
+
+Use F=7*(K+1) fields and extract E with Exp(V*F,E). It fits below W:
+ log2(V*7*(K+1)) < p^3+5+2p < p^4,
+ so V*7*(K+1)<U and E<W.
+This displayed logarithmic inequality abbreviates the elementary bound
+7*(K+1)<2^(5+2p); all powers on its right are downward extractions from U.
+No total logarithm/exponential is introduced.
+
+At record index j<=K, the prefix has exact position R^(7*(j+1)), whose
+witness is extracted from E. Maintain the bounded invariant:
+ - first record is the stated initial one;
+ - every earlier pair satisfies the step relation in section3;
+ - all counters satisfy2<=N<=c+1 and L<N;
+ - each command store has Zj<=bj from section2;
+ - for every i<=j, if every a<i has q(a)=0 and not Done(a), then
+   i+rho(Ni,Li)<=rho0;
+ - once either terminal condition occurs, the relevant padding clause holds.
+The penultimate condition is the explicit bounded implication
+(forall a<i, q(a)=0 AND not Done(a)) -> i+rho(Ni,Li)<=rho0.
+It is not an existentially chosen short active prefix. All quantifiers are
+bounded by K; terminal predicates are bounded digit tests.
+
+At j<K read the last seven-field record, compute its unique next record,
+and prove all seven fields<R using sections2-3. If z is that seven-digit
+block and pos is the prefix position, append H'=H+pos*z and
+pos'=pos*R^7. Then H'<pos', prior digits stay unchanged, and the next
+local equation and invariant hold. This is I-Delta0 on one guarded prefix
+formula, with every array/power/decoder witness bounded before induction.
+At K it supplies an actual encoded history H<E of K+1 records.
+
+If q(K)=0, sticky halt implies no earlier halt. If Done had not occurred,
+the strict rank decrease would give rho(K)<=rho0-K<=0; hence Done occurs
+by K in either case. This uses the constructed history, not a separate
+unbounded recursively defined iteration. If q(K)=1, bounded minimization
+extracts the first terminal HALT exactly as in the word-execution proof.
+
+5. Why the successful reset candidate is actually encountered
+
+Now suppose c is the exact reset/compiled/SHIFT word code supplied by the
+reviewed native proof-to-word construction, with root conclusion1.
+Its word length ell satisfies ell<=c+1, by the exact decreasing residual
+code, irrespective of the separate formula for ell in terms of proof rows.
+The source compiler table, C, and its tail-code witness are retained.
+
+Assume for contradiction q(K)=0. Section4 gives final N=c+1,L=0. Let k be
+the least record index with N(k)=c+1. Since initial N=2 and c>=3, k>=1.
+Only a fresh step increases N, and by exactly1, so at j=k-1 one has
+ N(j)=c, L(j)=0.
+No earlier record was Done, so j+rho(c,0)<=rho0<=K. But rho(c,0)=c+1;
+therefore j+ell<=K. The entire c-word interval fits in the existing history.
+
+At its first step, fresh fetch parses c. The prior word certificate says
+p0=c+1 and parse(p0-1) yields C[0],p1. For every0<i<ell, pi>0 and the
+source positive fetch parses pi-1, yielding C[i],p(i+1). Since q(K)=0,
+none of these steps halt. By bounded induction on i the scheduler interval
+[j,j+ell] therefore projects to precisely the execution history of C,
+with N=c+1 after its first step and with no fresh candidate inserted before
+its last residual p_ell=0.
+
+Project its five fields(q,t,s,d,h) by bounded digit copying if an explicit
+five-field array is desired. Its entries and exact position powers already
+fit E or the common larger bound. Do NOT invoke the whole standalone
+word-history existence theorem on a newly enormous incoming width: that
+would request a needlessly larger resource guard. Instead apply the
+partial-correctness proof in section5 of q218-bounded-word-execution.txt
+to this ALREADY CONSTRUCTED interval. Its induction quantifies only over
+existing subintervals and earlier proof-row indices. It works under any
+common bound containing these arrays and exact accessor powers.
+
+All row-word equations and primitive proof facts are available from the
+retained compiler table. The first AX resets the two caches for any
+incoming arithmetic store. The compiled refutation either halts earlier
+or returns1 with zero caches; the final SHIFT then halts. Thus the interval
+has a flag1, contradicting q(K)=0. Consequently q(K)=1.
+
+This is where persistence is handled: the input at j is whatever all prior
+candidates actually produced. It is not reset to zero, assumed to be a
+valid logical formula, or bounded merely by c. Its large values were
+already covered by the global recurrence and the actual history.
+
+6. Guard composition with an original native proof
+
+The pure history theorem uses E2((c+v+256)^4). To compose it with the generic
+n-row, width-w native compiler, put q=n+w+v+256 and require FIVE exact
+successive exponential witnesses beginning at q^8; denote the final one Z5.
+These are an explicit E5(q^8) resource guard, not five Omega1 applications.
+
+From this guard obtain the earlier E3(q^4) compiler envelope by bounded
+extraction. It constructs its full table, exact word C, and c<E3(q^4).
+Since v+256<=q and q<E3(q^4),
+ (c+v+256)^4 <16*E3(q^4)^4 <=E3(q^5)<=E3(q^8).
+The middle inequality follows by writing E3(q^4)=2^E2(q^4) and using
+E2(q^5)>=4*E2(q^4)+4 for these q. All lower powers are available witnesses.
+Two further downward extractions therefore provide(R2) below Z5.
+Every retained compiler table/accessor and the new scheduler history fits
+this common Z5. The partial-correctness induction in section5 can use Z5
+as its bound while retaining the exact smaller digit-position powers.
+This proves the composed macro-scheduler halting result under E5(q^8).
+
+This is a sufficient generic bound, not a claimed optimum. In particular,
+no additional exponential is charged just for enumerating candidate numbers;
+the extra two levels cover arithmetic store growth over O(c^2) command
+stages and the fixed-radix history. The bound for literal runtime or the
+approved HFS trace will require the next operational simulation.
+
+7. Startup and exact remaining source/literal interface
+
+The macro-level initial fetch is ordinal25 with N=2,L=0. For the zero
+store, candidate2 decodes as SHIFT,SHIFT; both preserve the zero store.
+The next fresh candidate3 is AX(0,0,0), reaching its command-body entry50
+with N=4 and the remaining eight source registers0. This matches the
+accepted Q218 startup observation, but the finite binary startup and its
+exact frame still need to be consumed by the final simulation theorem.
+No inference of all-input binary correctness comes from that observation.
+
+This note proves bounded persistent scheduling and the reset-candidate
+argument for the reviewed Q218 command equations, with exact source fetch
+and dispatch interfaces. It leaves a precise operational task: expand each
+of those arithmetic command transitions to the actual Q218 source program
+under its frame/clean-register invariants, then to the allocated218-state
+table. The expansion must supply instruction-level running-time and trace
+bounds and preserve the real spare-file tail. None of those are established
+by adding a ghost credit counter to this scheduler.
+
+Source inspection and tiny diagnostics are reproducible with
+ check_q218_enumeration_binding.py
+ SHA256 be4c368bc066fe2472bbb499757e5dacadc23fb2b2fb8aa45df24dfb790aa173.
+Receipt q218-enumeration-binding-diagnostics.json
+ SHA256 5ebef06a6e31af19056c5ca8d4677524e632d50b48f84c3da1f1ef1ea11c0c8a
+checks all25 fetch/dispatch instructions, both return jumps,36 tiny fetch
+runs,256 residual decodings, and559 rank transitions. Those finite checks
+support source identity and catch indexing mistakes; the all-input proof
+is the bounded construction and induction above, not those samples.
+No accepted source, machine table, or frozen target was edited.

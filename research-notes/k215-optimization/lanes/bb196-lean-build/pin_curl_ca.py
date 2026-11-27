@@ -1,0 +1,3 @@
+from pathlib import Path
+H=Path(__file__).resolve().parent;p=H/'install_curl.py';s=p.read_text();old="bundles=list((R/'tools/curl-8.23.0_9-win64-mingw').rglob('curl-ca-bundle.crt'));assert len(bundles)==1;shutil.copy2(bundles[0],cache/'curl-ca-bundle.crt')";new="ca=urllib.request.urlopen('https://curl.se/ca/cacert-2026-11-05.pem',timeout=30).read(1024*1024);assert hashlib.sha256(ca).hexdigest()=='427c064216761a1e72a8b30f0d954d08cb6e4435a82091fb865afd20c8497285';(cache/'curl-ca-bundle.crt').write_bytes(ca)";assert old in s;s=s.replace(old,new);p.write_text(s)
+p=H/'prepare_bootstrap_v5.py';s=p.read_text().replace('ssm-bootstrap-v5.json','ssm-bootstrap-v6.json');(H/'prepare_bootstrap_v6.py').write_text(s)

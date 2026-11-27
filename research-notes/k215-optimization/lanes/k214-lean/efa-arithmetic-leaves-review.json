@@ -1,0 +1,127 @@
+{
+  "utc": "2026-11-13T10:02:52.271144+00:00",
+  "reviewer": "/root/k214_optimizer",
+  "status": "PASS_SOURCE_AND_BINDER_REVIEW",
+  "scope": "Independent mathematical source/binder review only; no compilation or receipt audit",
+  "compilation_status": "ZeroTestAddition reported accepted in batch29 by root; SubtractionDiagonal pending at assignment. Neither status independently rechecked here.",
+  "pins": [
+    {
+      "path": "lanes/efa-lean/Proof/ZeroTestAddition.lean",
+      "sha256": "8ca4fde7ea8b0f40c87be0c9caad09d99429434cedbc96ea3a1d87083c5bc69b"
+    },
+    {
+      "path": "lanes/efa-lean/Proof/SubtractionDiagonal.lean",
+      "sha256": "4d4602589dd7615856e25ba3e0790f27e568bdb0a5921923de9c66cb1b2166f6"
+    },
+    {
+      "path": "lanes/efa-machine/sum_induction.py",
+      "sha256": "a20aa653b3c9571e2e4018bbb8fb1732f7bba5c6393c6475ec12e928b23f1862"
+    },
+    {
+      "path": "lanes/efa-machine/sum_symbolic.py",
+      "sha256": "971721898cd7c099c144e15bb7959334701ee236f4f5dfbf78f508f0ae8cf714"
+    },
+    {
+      "path": "lanes/efa-machine/sum_boolean.py",
+      "sha256": "b459abc7765931767ba7d9afc7b84dd171f443d1a51443edc92ee29fa2d91092"
+    },
+    {
+      "path": "lanes/efa-machine/reverse-interpretation.txt",
+      "sha256": "0b4b82bb466b568032685beadd359e835116f8e850887f1050a86cc3bad4c185"
+    },
+    {
+      "path": "lanes/efa-lean/Proof/BooleanCases.lean",
+      "sha256": "f1231ad1552a7f45ec05c825b5662ea7ddc643719d963ca7594a2ab64928b541"
+    },
+    {
+      "path": "lanes/efa-lean/Proof/IdentityAdapters.lean",
+      "sha256": "f383454b4b7ee7164966bfde997be85bae89a0b1b7d720e5d0d946f1b938f74b"
+    },
+    {
+      "path": "lanes/efa-lean/Proof/Cartesian.lean",
+      "sha256": "e8919224ddd6ed8db16ae0a5f0f9a86d88ac22b306044295f6c5f27620c8a950"
+    },
+    {
+      "path": "lanes/efa-lean/Proof/BareIdentity.lean",
+      "sha256": "10d6522b550f45a315d5efe172ce822007a65afd2712a002de66a8a26703d7a6"
+    },
+    {
+      "path": "lanes/efa-lean/Proof/HornErasure.lean",
+      "sha256": "95d47e04b36f28344d04a0b2ece71063e5d8670fe6a2028a464872664729e7f6"
+    },
+    {
+      "path": "lanes/efa-lean/Proof/SumCongruence.lean",
+      "sha256": "3170a0cf16f5ad0e754ef06a14ec2c978d0785f8adaa88564ee6b5ede2d9ae0e"
+    },
+    {
+      "path": "lanes/champion-lean-build/project/Champion/EFA303/Proof/ArithmeticBase.lean",
+      "sha256": "80483d3a62afe99a5f5ba43f37c66865692835d73efcbc7b27e53cd8b8ab99fd"
+    },
+    {
+      "path": "lanes/champion-lean-build/project/Champion/EFA303/Meaning.lean",
+      "sha256": "7c8d1171c84d1179f2846df73550b03c836ee1582586df1b7119fc709a756efe"
+    }
+  ],
+  "source_ranges": {
+    "sum_induction.py": [
+      "63-77",
+      "87-95"
+    ],
+    "sum_symbolic.py": [
+      "30-53",
+      "73-102",
+      "128-167",
+      "184-188"
+    ],
+    "sum_boolean.py": [
+      "21-29"
+    ],
+    "reverse-interpretation.txt": [
+      "51-54"
+    ],
+    "Meaning.lean": [
+      "3360-3385"
+    ]
+  },
+  "checks": [
+    {
+      "id": "meaning",
+      "result": "PASS",
+      "finding": "Bare has exactly retained-axiom membership and MP constructors (HornErasure:14-16), with no zero/dummy/bridge constructors and no semantic or induction oracle. Frozen Meaning:3360-3385 supplies the exact raw constructors and 19 retained rows."
+    },
+    {
+      "id": "binder",
+      "result": "PASS",
+      "finding": "No ambient variables, sections, typeclasses, models, or induction hypotheses are implicit in either module. Final zeroTestAddition takes exactly a,b:Nat; subtractionDiagonal takes exactly a:Nat. All are unrestricted raw codes. Helper proof arguments are only the displayed Bare equality derivations, and each is consumed."
+    },
+    {
+      "id": "case-rule",
+      "result": "PASS",
+      "finding": "BooleanCases:29-92 derives caseSplit and unaryCaseSplit from retained row19, not a new inference rule. Witness C(C(f,T),erase) ignores the old-value coordinate; D(h)=P(L,P(h,R)); both step equalities have exactly the required orientation. IdentityAdapters:98-115 consumes three actual Bare premises and substitutes the proved J25=P(L,R) equality into the base. It does not assume the old row19 implication theorem."
+    },
+    {
+      "id": "bound",
+      "result": "PASS",
+      "finding": "N(x) monus one=zero is obtained by derived unary cases. At zero, N(0)=one and subtractSuccessors(0,0) reduces one monus one to zero monus zero; at successor, N(S)=zero and zeroSubtract closes. zeroTestBoundAt is proof transport by composition, uniformly over raw a. Matches sum_induction:63-67."
+    },
+    {
+      "id": "addition",
+      "result": "PASS",
+      "finding": "The exact source f=N(ADD(R,L)), g=N(R) monus N(N(L)), w=Z (sum_induction:69-75) is used. Base sections both equal N. The first successor section is zero by retained addition successor plus N(S)=zero; the second is N(R) monus one, zero by the bound. row19 receives fB=gB, fT=Z(D(f)), Z(D(g))=gT in order. Final substitution P(b,a) recovers N(a+b)=N(a) monus N(N(b)), exactly meet(neg a,neg b)."
+    },
+    {
+      "id": "subtraction",
+      "result": "PASS",
+      "finding": "sum_symbolic:184-188 uses f=SUB(L,L), g=Z, w=C(L,R). previousValue proves w(D(h))=h by associativity and both projections. Base fB=zero; successor fT=f by simultaneous-successor subtraction. The three row19 premises are fB=ZB, fT=w(D(f)), w(D(Z))=ZT with the third oriented correctly. Composition with P(a,Z) yields SUB(a,a)=Z for unrestricted a, extending the displayed source identity instance by the retained composition rule."
+    },
+    {
+      "id": "row-ownership",
+      "result": "PASS",
+      "finding": "additionSuccessorRow selects frozen list position9, which is retained original row9. ArithmeticBase selects subtraction successor at position11 (original row12). Original row10 moved to position0. No deleted eta row is used as an axiom: Cartesian.pairEta is derived from retained projections and extensionality. Composition/equality transport closes with Bare.axiom and Bare.mp."
+    }
+  ],
+  "substantive_mismatches": [],
+  "remaining_scope": "These are finite literal Bare derivations. The full internal bounded-induction theorem, arithmetic interpretation, theory consistency comparison and literal machine bridge remain separate obligations. No inference about their completion is made.",
+  "local_build": false,
+  "efa_sources_modified": false
+}

@@ -1,0 +1,180 @@
+PRA pairing inverse laws: source-level proof construction
+
+Status: conventional finite PRA proof, pending independent review.
+This expands the arithmetic leaf abbreviated in hsym-fopra-interface.txt:22-29
+and68-70. No Lean file, new PRA axiom, interpretation premise, or runtime claim.
+
+1. Exact descriptions and logical level
+Work in the named FOPRA syntax identified with the frozen StandardPRA syntax
+by the reviewed presentation bridge. Every function below is an abbreviation
+for a finite zero/successor/projection/composition/primitive-recursion tree.
+Composition has positive outer arity; recursion's step order is
+(index,previous,parameters), exactly the frozen Function constructor.
+The definitions introduce descriptions and their existing defining-equation
+axioms, not additional function-existence axioms or new arithmetic axioms.
+
+Use ordinary addition, predecessor, truncated subtraction D(x,y)=x minus y,
+zero-test N, and a conditional IF(b,u,v) taking u at Boolean1 and v at0.
+These are finite PR descriptions. D(x,y) means the existing SUB(y,x), since
+that source syntax puts the subtrahend first. Define x<=y by D(x,y)=0 and
+x<y by Sx<=y. Every displayed inequality is therefore quantifier-free.
+
+Set
+ Tri(0)=0,                   Tri(Sk)=Tri(k)+Sk;
+ M(n,0)=0,
+ M(n,Sk)=IF(LE(Tri(Sk),n), Sk, M(n,k)),
+ where LE(a,b)=N(D(a,b));
+ s(n)=M(n,n), r(n)=D(n,Tri(s(n))), l(n)=D(s(n),r(n)),
+ p(x,y)=Tri(x+y)+y.
+The actual recursion description for M has k FIRST and parameter n second;
+the notation M(n,k) displays that argument permutation explicitly.
+Its step uses index k, previous M(n,k), and n. No self-reference to s or
+semantic bounded maximum is used to define M.
+
+2. Arithmetic preliminaries with finite proof recipes
+The recorded arithmetic SOURCE proofs can be reused directly in FOPRA,
+without invoking the equation-to-Horn compiler. REFL/SYM/TRANS/CONG are
+logical equality proofs; DEF/REC0/RECS are original defining axioms.
+SUBST is finite universal specialization/reclosure. GOODSTEIN follows by
+QF induction on its actual equation f(n,a)=g(n,a), consuming its three
+earlier premises and update congruence. In particular the recorded literal
+max proof gives
+ x+D(y,x)=y+D(x,y).                                      [MAXEQ]
+No pairing theorem is used to translate these source rules.
+
+Here are explicit additional QF proof recipes, so the order calculations
+below are not a new ordered-semiring premise.
+- z=0 OR z=S(Pred z) follows by QF induction on z: at0 the first branch;
+  at Sz, Pred(Sz)=z gives the second. Consequently Pred z=0 implies
+  z=0 OR z=1, using that same case theorem.
+- Addition's zero and successor laws, associativity and commutativity follow
+  by the ordinary one-coordinate QF inductions on their displayed equations.
+  Right cancellation a+c=b+c -> a=b is QF induction on c with a,b parameters,
+  using the right-successor law and successor injectivity at the step.
+  a+b=0 -> a=0 AND b=0 follows from the predecessor case of a: its successor
+  case contradicts successor separation; its zero case reduces to b=0.
+- D(Pred x,y)=Pred(D(x,y)) is QF induction on y, since its successor step
+  puts Pred on both sides of the preceding equality. Thus
+  D(Sx,Sy)=D(x,y), by the successor subtraction equation and Pred(Sx)=x.
+  Induction on x now proves D(x+y,x)=y. The already supplied diagonal
+  identity and induction on d give D(x,x+d)=0.
+- For fixed x, QF induction on k proves
+     D(x,k)=0 OR x=k+D(x,k).                             [POS]
+  At0 the second branch is x=0+x. At Sk, if D(x,Sk)=0 the first branch
+  suffices. Otherwise put d=D(x,k). Pred d!=0 implies d!=0; [POS]'s IH
+  yields x=k+d. The predecessor case gives d=S(Pred d), so
+  x=Sk+Pred d=Sk+D(x,Sk). No changing parameter is fed to this IH.
+
+[POS] proves totality: if not x<=y, set d=D(x,y)!=0 and get x=y+d.
+Then D(y,y+d)=0 proves y<=x (indeed y<x by writing d=S(Pred d)).
+[MAXEQ] proves the exact reconstruction
+ x<=y -> y=x+D(y,x),                                    [DIFF]
+and conversely y=x+d implies x<=y by D(x,x+d)=0.
+Reflexivity uses the diagonal law. Antisymmetry follows from [MAXEQ] when
+both differences are0. Transitivity follows by composing the actual
+[DIFF] terms y=x+u,z=y+v into z=x+(u+v), then using the converse.
+The same characterization plus associativity/commutativity gives addition
+monotonicity; cancellation gives its converse.
+
+For the discrete successor case, j<=Sk says
+Pred(D(j,k))=D(j,Sk)=0. Thus D(j,k)=0 OR D(j,k)=1.
+The first gives j<=k; in the second [POS] gives j=k+1=Sk.
+Therefore j<=Sk -> (j<=k OR j=Sk).
+The characterization by addition also proves x<y iff x<=y AND x!=y:
+a nonzero difference is a successor, and conversely x+Sd=x is impossible
+by cancellation and successor separation. These facts justify every
+strict/weak inequality conversion and comparison used below.
+
+Every induction just listed and every induction below has a QF matrix;
+all other variables are parameters. Universal closures are obtained by gen
+AFTER the individual induction. No induction matrix contains 'for all j
+below k'. Hilbert allSpec/allDist and propositional tautologies turn the
+fixed finite reasoning into a derivation with hypotheses as implications.
+
+3. Triangular lower bound and monotonicity
+QF induction on k proves k<=Tri(k).
+At0 use Tri0=0. At Sk the defining equation gives
+Tri(Sk)=Tri(k)+Sk>=Sk since Tri(k)>=0.
+No induction conclusion about all smaller indices is needed.
+
+For fixed a, QF induction on b proves
+Tri(a)<=Tri(a+b).
+Base b=0 is equality. At Sb, addition and the defining equation give
+Tri(a+Sb)=Tri(a+b)+S(a+b)>=Tri(a+b), then transitivity.
+Given a<=c, use c=a+D(c,a) to specialize this result and obtain
+Tri(a)<=Tri(c). This proves the required monotonicity with a,c arbitrary.
+
+4. The actual maximum invariant, including the variable bound
+Fix parameters n and j. QF induction on k uses the single matrix
+ M(n,k)<=k AND Tri(M(n,k))<=n AND
+ ((j<=k AND Tri(j)<=n) -> j<=M(n,k)).                         [INV]
+All AND/inequalities expand to the allowed QF language. There is no hidden
+bounded quantifier, least-number principle, or choice of a maximal index.
+
+At0, M=0 and Tri0=0. If j<=0, discreteness gives j=0, proving the last clause.
+For Sk, split the Boolean LE test, whose zero/one characterization is proved
+from N's defining equations and the predecessor case theorem.
+If Tri(Sk)<=n, the actual defining equation gives M(n,Sk)=Sk.
+All three new clauses follow immediately; the last uses the supplied j<=Sk.
+If not, M(n,Sk)=M(n,k). Its first two clauses follow from the IH.
+For the last clause, j<=Sk implies j<=k OR j=Sk. In the first case apply
+the IH's last clause. In the second, Tri(j)<=n contradicts the chosen branch.
+These cases construct the precise induction step.
+
+Generalize j only after obtaining [INV]. Specializing at k=n yields
+ s(n)<=n, Tri(s(n))<=n, and for every separately supplied j,
+ (j<=n AND Tri(j)<=n) -> j<=s(n).                           [MAX]
+The last assertion is a universally closed theorem, not an induction matrix.
+
+5. Exact interval for s(n)
+The lower half Tri(s(n))<=n is [MAX].
+Suppose Tri(S(s(n)))<=n. By Section3,
+S(s(n))<=Tri(S(s(n)))<=n.
+Specialize the actual j-theorem [MAX] to the TERM j=S(s(n)).
+It implies S(s(n))<=s(n), contradicting discrete order.
+Therefore
+ Tri(s(n))<=n<Tri(S(s(n))).                                [INT]
+This handles n=0 and s(n)=n without an exceptional maximum-search axiom.
+The proof does not substitute a k-dependent witness into an induction
+hypothesis: it substitutes a term into the already universally generalized
+theorem [MAX], using the existing allSpec rule.
+
+[INT] determines the index uniquely. If Tri(k)<=n<Tri(Sk), compare s(n),k.
+If s(n)<k, then S(s(n))<=k; monotonicity gives
+Tri(S(s(n)))<=Tri(k)<=n, contradicting [INT].
+If k<s(n), monotonicity gives Tri(Sk)<=Tri(s(n))<=n, contradicting the
+assumed upper bound. The remaining case is s(n)=k.
+This is ordinary finite propositional/order reasoning, not induction on k
+with a quantified maximality formula.
+
+6. Reconstruction and projections
+Put t=Tri(s(n)). Since t<=n, truncated subtraction gives
+t+r(n)=n. The upper half of [INT] says n<t+S(s(n)).
+Addition cancellation/discreteness therefore gives r(n)<=s(n).
+Hence l(n)+r(n)=s(n), by the same truncated-subtraction law and commutativity.
+Consequently
+ p(l(n),r(n))=Tri(l(n)+r(n))+r(n)=t+r(n)=n.                 [RECOVER]
+
+For arbitrary x,y put k=x+y, z=Tri(k)+y=p(x,y).
+Since0<=y<=k,
+ Tri(k)<=z<Tri(k)+Sk=Tri(Sk).
+The uniqueness proof in Section5 gives s(z)=k.
+Thus
+ r(p(x,y))=D(Tri(k)+y,Tri(k))=y,
+ l(p(x,y))=D(k,y)=x.                                     [PROJECTIONS]
+The cancellations are actual PRA subtraction/addition theorems.
+The same formulas cover x=0,y=0 and the shared raw value p(0,0)=0.
+
+7. What this proves and does not prove
+This supplies finite FOPRA derivations of exactly the three pairing laws
+consumed by the Hsym12 interpretation:
+ l(p(x,y))=x, r(p(x,y))=y, p(l(z),r(z))=z.
+All introduced descriptions are finite PR trees and every induction is QF.
+The laws apply in every model of the frozen PRA axioms because they are
+derivable there, not because the functions have their standard numerical
+meaning externally. The reviewed presentation bridge converts these finite
+named proofs to the exact frozen finite-context Derivation.
+
+This source construction is not an implemented Lean proof of the elementary
+arithmetic library, M invariant, or three final pairing theorems. No claim
+is made about the complexity of their fully expanded Hilbert derivations.

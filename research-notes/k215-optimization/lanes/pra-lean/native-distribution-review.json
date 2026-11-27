@@ -1,0 +1,77 @@
+{
+  "utc": "2026-11-13T06:30:53.143205+00:00",
+  "status": "PASS_INDEPENDENT_SYMBOLIC_NATIVE_INTERFACE_REVIEW",
+  "reviewer": "/root/pra_optimizer",
+  "pins": {
+    "lanes/logical-basis/bb195-metatheory/native-distribution-template-certificate.json": "7ef4ad6ec1af6adb910899c944f97e950fd552192de08c88f409f1bac8f6e236",
+    "lanes/logical-basis/bb195-metatheory/export-native-distribution-templates.py": "30494c4e8df6aeff1f08f4dffbdebc2c8a5e04dc3343b9fb134aa98636d55c65",
+    "lanes/logical-basis/bb195-metatheory/native-distribution-certificate.txt": "6d2c9b273af56ec0cd52962fae89d550d9ee995d03ddbc7c3e8bcada3f6e5a89",
+    "lanes/bb196-lean-build/pa196/M6/Logic/RestrictedImplication.lean": "279a4c43fa64d8f1e1032d9bcee571eb1d40937ad0e860c0af7ebfedf8411eee",
+    "lanes/bb196-lean-build/pa196/PA196/Logic/Basic.lean": "28913a0ecf46a2dff0b933155659fa0b03d5ebd390223f42b6aa902f5d6835ce",
+    "lanes/bb196-lean-build/pa196/M6/Source/Cantor.lean": "26b6265512e3fecc8354938e5d6ef4a4791453d54299893dc2984f524b778d78",
+    "lanes/bb196-lean-build/pa196/PA196/Logic/Deduction.lean": "14572f7de92160cc16df0bcadf79b02d2c933ac6e3450b3a2ef2c0842ef600f5"
+  },
+  "independent_checker": "Fresh in-memory implementation, did not import or run the producer/replay function.",
+  "checks": {
+    "templates": 57,
+    "terms": 663,
+    "rule_counts": {
+      "R8": 2,
+      "CALL": 109,
+      "MP": 55,
+      "H6": 1
+    },
+    "calls": 109,
+    "expanded_tree_nodes": 22365,
+    "expanded_tree_depth": 36,
+    "expanded_leaf_and_mp_counts": {
+      "R8": 11182,
+      "MP": 11182,
+      "H6": 1
+    }
+  },
+  "negative_controls": [
+    {
+      "mutation": "reverse root MP major/minor",
+      "rejected": true
+    },
+    {
+      "mutation": "self-referential CALL",
+      "rejected": true
+    },
+    {
+      "mutation": "invalid rho8 ordering witness",
+      "rejected": true
+    },
+    {
+      "mutation": "duplicate formal parameter",
+      "rejected": true
+    },
+    {
+      "mutation": "cross-template free variable in root call",
+      "rejected": true
+    },
+    {
+      "mutation": "root arithmetic premise smuggling",
+      "rejected": true
+    },
+    {
+      "mutation": "head6 falsely asserts desired reversed order",
+      "rejected": true
+    },
+    {
+      "mutation": "cyclic term DAG",
+      "rejected": true
+    },
+    {
+      "mutation": "foreign primitive substitution rule",
+      "rejected": true
+    }
+  ],
+  "universal_order_justification": "For arbitrary natural valuations, triangle(n)>=n, P(a,b)=triangle(a+b)+b>=a,b, so I(a,b)=4P(a,b)>=a,b. Every L/R path composes these non-strict inequalities. A guard witness composes u<=v, the explicitly declared v<=w, and w<=a. This proof is valuation-uniform and allows zero/code collisions.",
+  "call_justification": "Term DAG is acyclic; each CALL names a strictly earlier proved template. Every template formula, argument and guard has only its declared formal variables, with distinct parameters. Earlier templates are quantified proof recipes, not arbitrary already-instantiated numeric derivations. Actual arguments are substituted into all outputs and all guards, whose witnesses are checked anew. Finite induction therefore expands calls to native axiom instances and MP without a primitive substitution rule.",
+  "native_interface": "I maps to PA196.Logic.wim; Q(x,A) maps to wal x A. H6 is exactly head6 x A B with its original antecedent order. R8 is rho8 with u<=a. Certificate MP lists major then minor; Basic.Derivation.mp receives minor then major, so the native constructor map reverses the pair. Both formulas are checked exactly.",
+  "scope": "External finite native-calculus derivation schema only. No Lean kernel check, bounded-arithmetic formalization, literal selector-word or Q219 table execution proof was independently supplied by this review. Q219 retains this interface according to its source-delta evidence; that separate compiler binding was not re-proved here.",
+  "root": "I(Q(x,I(A,B)),I(Q(x,A),Q(x,B))) for every natural A,B,x, with no guards",
+  "remaining": "Quantifier-lift supports transporting already proved implications under Q. It does not supply alpha-conversion, freshening correctness, or arithmetic interpretation."
+}

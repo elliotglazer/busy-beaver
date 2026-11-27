@@ -1,0 +1,98 @@
+Literal max identity, 2026-11-12
+
+Result
+
+The exact two-variable equation
+ a+(b minus a)=b+(a minus b)
+is now proved in the source equation calculus and compiled into the unchanged
+twelve-schema AX/MP calculus. All subtraction is truncated at zero. The proof
+uses literal equations throughout. There is no cancellation assumption, no
+zero-difference surrogate and no assumed equality-reflection principle.
+
+Executable source construction
+
+pra12_max_identity.py constructs and source-checks 484 equations. Arithmetic
+rewriting may only cite an earlier proved source equation through SUBST and
+CONG. The remaining reductions are actual DEF, REC0 and RECS instances. A
+bounded rewriting-depth check rejects nontermination instead of assuming it.
+All induction steps pass through the existing exact Goodstein source rule.
+The supplied proof has no assumption or external-theorem source row.
+
+The preliminary literal lemmas are
+ a+0=a,
+ a+Sb=S(a+b),
+ (a+b)+c=a+(b+c),
+ Sa minus Sb=a minus b,
+ 0 minus a=0,
+ a minus a=0.
+Each is proved by the common-update Goodstein rule using successor, predecessor
+or the identity as the update. The subtraction constructor is SUB(n,y)=y minus n;
+this argument order is explicit in both producer and independent checker.
+No commutativity theorem for addition is needed in this proof.
+
+Define N(0)=1, N(Sx)=0 and positive(x)=N(N(x)). Put
+ f(a,b)=a+(b minus a), g(a,b)=b+(a minus b).
+Separate source proofs by two zero/successor cases establish
+ f(a,b)=f(pred(a),pred(b))+positive(a+b),
+ g(a,b)=g(pred(a),pred(b))+positive(a+b).
+The four cases use the actual function definitions, the proved subtraction
+successor-pair law, addition right-zero/right-successor, and N's equations.
+Both shift identities are exported as independently checked endpoints.
+
+Common accumulator
+
+Define the primitive-recursive function
+ phi(0,a,b)=0,
+ phi(Sn,a,b)=positive((a minus n)+(b minus n))+phi(n,a,b).
+The increment is on the left. This orientation lets the invariant proof use
+associativity without an extra addition-commutativity lemma. The function is an
+explicit Rec description whose step term is syntactically abstracted over
+(index,previous,a,b). It is not an extra axiom or an evaluated lookup table.
+
+The source proof establishes both invariants
+ f(a minus n,b minus n)+phi(n,a,b)=f(a,b),
+ g(a minus n,b minus n)+phi(n,a,b)=g(a,b).
+For the base n=0, use the recursion base equations and addition right-zero.
+For the step, instantiate the corresponding shift identity at a minus n and
+b minus n. Add phi(n,a,b) to both sides by congruence, then apply associativity.
+The result is exactly the next-index expression after the defining equations
+for subtraction and phi. Thus the entire left-hand expression has the identity
+as its common update. The constant right-hand expression has the same update.
+Goodstein derives the invariant using these actual base and step proofs.
+
+Finally substitute n=b into each invariant. The proved b minus b=0 identity
+reduces both residual expressions to
+ (a minus b)+phi(b,a,b).
+Symmetry and transitivity give f(a,b)=g(a,b). No cancellation occurs at this
+last step or elsewhere in the proof.
+
+Independent evidence
+
+pra12-max-source.json: 484 source rows, 348,135 bytes.
+pra12-max-identity.json: 78,489 AX/MP rows, 90,892 shared nodes, 3,649,341 bytes,
+zero premises and eleven independently checked endpoints.
+SHA256 77d91dcc4fa75267690536f886be540d6f6a86fc8745deda25bd56b3353c87f0.
+Receipt: pra12-max-identity-check.json.
+
+check_pra12_max_identity.py does not import the producer, arithmetic rewriter,
+equation compiler or proof generator. It reconstructs the exact PR descriptions
+and accumulator, validates the source equations and every named source endpoint,
+then replays all AX/MP rows against the actual emitted twelve formula schemas.
+Negative controls reject a changed literal conclusion, an injected PREM row and
+a changed accumulator description.
+
+The ordinary experimental compiler reached its 30,000-node cap. This one proof
+therefore uses a local instance capped at 120,000 nodes and 100,000 proof rows.
+Its node/proof insertion algorithm is unchanged; logical validity is checked
+independently. Global compiler bounds and machine/schema files are untouched.
+Compilation took about two seconds. Independent replay with the negative
+controls took about 3.8 seconds. No numerical sequence code was expanded.
+
+Reproduce
+ python pra12_max_identity.py --compile
+ python check_pra12_max_identity.py
+
+This closes the literal max identity at the explicit source-construction and
+independently checked certificate level. Its combination with guarded shift and actual multiplication/absorption
+proofs is now checked in equality-guard-construction.txt. The general compiler theorem, first-order proof extraction and final
+proof-assistant composition remain outside the current kernel-verified scope.

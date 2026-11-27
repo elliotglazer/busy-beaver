@@ -1,0 +1,22 @@
+Quantifier-free rigidity for exact PRA finite expansions
+
+Scope: indexed-tuple-extraction-source.txt, lines 139-154, plus its term-rewriting preservation step.
+The conventional source is pinned at 467c7c99ddd85339a69b00a939678aa2f8b760177615f8556de34bfca4bc57d6.
+This is the matrix base case of original-axiom witness-tuple extraction; it does not implement the tuple recursor or the final PRA equivalence.
+
+Source definitions:
+- Foundation FirstOrder/Syntax/Classical/Formula.lean:28-37 has the exact eight NNF constructors; lines 55-63 define negation.
+- Foundation FirstOrder/Syntax/Classical/Rew.lean:42-50 rewrites only the terms and recursively preserves every formula constructor.
+- Existing checked FiniteExpansion.lean defines actual typed Expansion, QfFormula.toFormula and reading. ReadingSubstitution.lean proves exact rewriting compatibility, with no injectivity hypothesis.
+
+Implementation map:
+- QuantifierFree inspects all eight original constructors. The four atomic/neutral cases return True; conjunction and disjunction require both children; both quantifiers return False. It is a syntactic source condition, not an extraction or consistency assumption.
+- QuantifierFree.neg follows actual NNF negation, including its and/or swap.
+- QuantifierFree.rewAux permits arbitrary source and target free-variable types and bound-slot counts. Its theorem supplies preservation under the same Foundation rewrite used by both simultaneous substitution and embedding. Quantified cases are eliminated from the input grammar, not assigned truth values.
+- QfFormula.toFormula_quantifierFree checks the six reading constructors.
+- Expansion.reading_eq_source inducts on the actual expansion data. It returns syntactic equality to the original matrix. For and/or, the induction equalities are lifted through the exact original constructors. The exsNil and exsCons cases are impossible from the source index and the literal QF predicate; no witness or branch is silently dropped.
+- Expansion.rewritten_reading_eq_source composes the checked rew_toFormula theorem with reading_eq_source. It preserves original relation symbols and the actual rewritten terms, without alpha-equivalence, equality-quotienting, or an atom-injectivity assumption.
+
+No final target premise, new axiom or admitted proof is introduced. No frozen declaration or Meaning file is edited. This module imports only checked ReadingSubstitution (and its checked dependencies); it does not depend on ClosedSourceIndices, although root has now separately reported batch36 PASS for that module.
+
+Validation status: source prepared for the first bounded AWS elaboration and five exported axiom audits. No local Lean command has been run. The QF source condition must later be discharged for the actual PRA universal matrices; the finite prefix cast/substitution laws and tuple recursor remain downstream obligations. The READ-EVAL source theorem, which will mention the exact matrix evaluator, is not claimed implemented here.

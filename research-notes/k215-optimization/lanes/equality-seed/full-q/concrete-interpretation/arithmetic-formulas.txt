@@ -1,0 +1,204 @@
+Concrete arithmetic formulas from Visser and Svejdar
+===================================================
+Status: conventional interpretation with explicit formulas and the fixed
+eleven-instance Gamma in finite-comprehension-list.txt. Independent review
+passed. This is not an implemented proof translator or a kernel certificate.
+The source paper leaves Gamma implicit; the separate note supplies it.
+
+Primary sources and page pins
+----------------------------
+[V] Albert Visser, Cardinal Arithmetic in the Style of Baron von Munchhausen,
+2009 author preprint (dated February 6, 2009), 17 pages. Published RSL 2(3),
+570-589, DOI https://doi.org/10.1017/S1755020309090261 .
+Indexed author PDF:
+https://citeseerx.ist.psu.edu/document?doi=cf899e5e66607eb8d3f5ffd337f77599de5558bf&repid=rep1&type=pdf
+[V] p.7 defines ar and recalls Q-minus; p.8 sections4.1-4.2 define sub and P;
+p.9 sections4.3-4.5 define U, functions, X0 and X; pp.10-12 sections4.6-4.9
+construct sums/products/successor and cardinal arithmetic; p.12 adds nu to
+make successor total; pp.13-15 give the InS and AS routes for bare AS.
+
+[S] Vitezslav Svejdar, An Interpretation of Robinson Arithmetic in its
+Grzegorczyk's Weaker Variant, author manuscript dated January2,2007,
+https://www1.cuni.cz/~svejdar/papers/sv_grz.pdf .
+Use PRINTED pages below, not zero-based PDF page indices.
+[S] p.3 lists Q-minus; p.4 fixes partial-term notation; pp.5-6 define A,B,C;
+p.7 defines K,I,J; pp.7-8 prove their closure and all Q axioms.
+
+1. Relation and class restrictions: actual domain formulas
+--------------------------------------------------------
+Start with any ar+nu interpretation, e.g. supported-relations.txt. Every
+relation quantifier in this section ranges over the currently indicated
+relation domain. Relation equality is extensional application equality.
+
+For a formula Y(R), define
+  sub(Y)(R) := forall S [S subset R -> Y(S)].
+All subset signs mean pointwise implication of binary application.
+
+Let Gamma be the FIXED eleven-instance list in finite-comprehension-list.txt, of predicative formulas
+  gamma_i(x,y,zbar,Qbar),
+including gamma_0(x,y,Q):=App(Q,x,y). Here zbar are object parameters and Qbar
+relation parameters; predicative means no bound relation variables. Define
+  P0(R) := AND_i forall zbar,Qbar exists S forall x,y
+           [App(S,x,y) iff (App(R,x,y) and gamma_i(x,y,zbar,Qbar))].
+  P(R) := sub(P0)(R).
+This is [V] section4.2. P contains empty, is closed under edge adjunction,
+and is downward closed. In the relation domain P, each Gamma-comprehension
+instance has its witness inside P. This last fact needs downward closure.
+
+Next, evaluated in the P-restricted structure, define
+  U(R) := forall S exists T forall x,y
+          [App(T,x,y) iff (App(R,x,y) or App(S,x,y))].
+[V] section4.3 restricts relations further to U. Union exists there; U remains
+downward closed. The required Boolean comprehension instances must be in
+Gamma. No-universe survives all these restrictions.
+
+In this U-restricted structure write
+  Cl(X) := forall x,y [App(X,x,y) -> x=y],
+  X(x) := App(X,x,x),
+  Fun(f,X,Y) :=
+    (forall x,y [App(f,x,y) -> (X(x) and Y(y))]) and
+    (forall x [X(x) -> exists! y App(f,x,y)]).
+The explicit range condition is essential. The indexed text of [V]4.4 omits
+it in one displayed abbreviation; do not reproduce that omission in code.
+Bij(f,X,Y) adds injectivity and onto-Y to Fun. Inverse/Compose are ordinary
+pointwise graph relations. They do not posit unproved operation symbols.
+
+Define X0(X) by Cl(X) and these THREE formulas, all over current relations:
+  (i) for all classes Y,Z and f,g, Fun(f,X,Y) and Fun(g,Y,Z)
+      imply exists h [Fun(h,X,Z) and Compose(g,f,h)];
+ (ii) for all object y and singleton class Y={y}, exists f
+      [Fun(f,X,Y) and forall x (X(x)->App(f,x,y))];
+(iii) for all classes Y and f, Bij(f,X,Y) implies exists g
+      [Bij(g,Y,X) and forall x,y (App(g,y,x) iff App(f,x,y))].
+Then the cardinal-object domain is
+  D(X) := Cl(X) and forall class Y [Y subset X -> X0(Y)].
+This is X=sub(X0) in [V]4.5. D contains empty/singletons and is closed under
+unions and subsets. Quantifiers in (i)-(iii) range over ALL current classes,
+not just D; only after D has been defined is the category restricted to D.
+
+2. Exact arithmetic equality and operation graphs on D
+-----------------------------------------------------
+  EqD(X,Y) := exists f Bij(f,X,Y).
+  Zero(X) := D(X) and forall x not X(x).
+  One(X) := D(X) and exists x forall y [X(y) iff y=x].
+Bijection, not extensional identity, is arithmetic equality. All subsequent
+arithmetic formulas must replace equality by EqD, including Svejdar's cuts.
+
+  Add(X,Y,Z) := D(X) and D(Y) and D(Z) and exists U,V [
+    D(U) and D(V) and EqD(X,U) and EqD(Y,V) and
+    forall z (Z(z) iff (U(z) or V(z))) and
+    forall z not (U(z) and V(z))].
+This is the disjoint-copy characterization proved in [V]4.6, p.10.
+
+  Succ(X,Y) := D(X) and D(Y) and exists I [One(I) and Add(X,I,Y)].
+Since each D-class is non-universal, choose x outside X; X union {x} witnesses
+Succ. This is not an invocation of an ambient infinite sequence.
+
+  Mul(X,Y,Z) := D(X) and D(Y) and D(Z) and exists pi0,pi1 [
+    Fun(pi0,Z,X) and Fun(pi1,Z,Y) and
+    forall W,f,g [(D(W) and Fun(f,W,X) and Fun(g,W,Y)) ->
+      exists h [Fun(h,W,Z) and
+        Compose(pi0,h,f) and Compose(pi1,h,g) and
+        forall h' [(Fun(h',W,Z) and Compose(pi0,h',f) and
+          Compose(pi1,h',g)) -> EqRel(h',h)]]]].
+This is the categorical product graph in [V]4.7, pp.10-12. The second
+projection goes to Y, despite a typographical X in one indexed rendering.
+No set of ordered pairs is assumed to exist at the object level.
+
+Add and Mul are partial on D but functional modulo EqD. Succ is total and
+functional modulo EqD. The needed proofs cover the empty and singleton units, successor
+injectivity, no zero
+successor, predecessors for nonempty classes, and the two partial-recursion laws below. These yield the exact Q-minus interface required here. We do not rely on an unrestricted strong-associativity claim about undefined products.
+
+3. Feed the actual partial arithmetic into Svejdar
+------------------------------------------------
+Partial terms use the convention that t=s asserts existence of every
+subterm and equality of their values. !(t) asserts existence. All quantifiers
+here range over D modulo EqD. Constants 0 and1 use Zero and One above; they
+are unique modulo EqD, and can be expanded by existential graph variables.
+Write +,*,S for Add,Mul,Succ solely as graph abbreviations.
+
+ A(x) :=
+   forall y [S(y)+x = S(y+x)] and
+   forall y,z [y+x=z+x -> y=z] and
+   forall y,z [!(z+y) -> (z+y)+x = z+(y+x)].
+
+ B(x) := A(x) and
+   forall z [A(z) -> forall u !(u+z*x)] and
+   forall z [A(z) -> forall y [!(z*y) -> z*(y+x)=z*y+z*x]].
+
+ C(x) := B(x) and
+   forall y,z [(B(y) and B(z)) -> (z*y)*x=z*(y*x)].
+
+ K(x) := forall u,v [(C(v) and u+v=x) -> C(u)].
+
+ I(x) := 0+x=x and forall y [K(y) iff exists w (Add(y,x,w) and K(w))].
+
+ J(x) := 1*x=x and forall y [I(y) -> exists w (Mul(y,x,w) and I(w))].
+
+A common transcription error is to restrict u in K to C; do NOT do that.
+Another is to read K(y+x) as true when y+x does not exist; it must be false.
+[S] proves A,B,C contain0 and are successor-closed. Then:
+ K subset C; K contains0 and is successor/predecessor closed;
+ I subset K; I contains0, is successor-closed, and
+   for x in I, I(y) iff I(y+x), hence I is addition-closed;
+ J subset I; J contains0 and is successor/addition/multiplication/predecessor
+ closed. Restricting the existing graphs to J gives all seven axioms of Q.
+
+Thus the final domain and graphs, using the fixed Gamma11, are exactly:
+  delta_Q(X) := D(X) and J(X),
+  eq_Q := EqD restricted to delta_Q,
+  zero_Q := Zero restricted to delta_Q,
+  succ_Q := Succ restricted to delta_Q on both arguments,
+  add_Q := Add restricted to delta_Q on all three arguments,
+  mul_Q := Mul restricted to delta_Q on all three arguments.
+Every restriction is a first-order formula in App; supported-relations.txt
+then expands App into the original AS membership language with two coordinates.
+No external selection of representatives is part of the interpretation.
+
+4. Partial-arithmetic interface, including a source subtlety
+----------------------------------------------------------
+[S] needs functional A and M, total injective S with no zero successor and
+predecessors, A(x,0,x), M(x,0,0), and the one-way recursion implications
+  A(x,y,u) and z=S(u) -> A(x,S(y),z),
+  M(x,y,u) and A(u,x,z) -> M(x,S(y),z).
+[V]TN0 writes multiplication recursion only under x!=0. The actual categorical
+product is stronger: empty times Y is empty, for EVERY Y. Thus the x=0 case
+of the second implication follows from product-with-empty and A(0,0,z)
+implying z=0. For x!=0, [V]tn9 and total successor give the implication.
+Do not silently identify the bare displayed TN0 axiom list with [S]'s list
+without this check. Alternatively one can explicitly totalize its left-zero
+multiplication row, but that alteration is unnecessary for the actual model.
+
+5. What is and is not finished
+-----------------------------
+Finished conventionally: initial AS+IRR interpretation of ar+nu; extracted
+actual cardinal equality/zero/S/+/* graphs; extracted all six final-domain
+refinements; exact locations of their source proofs; identified the left-zero
+interface case and a proof from the actual categorical construction.
+
+The finite Gamma has now been supplied and independently reviewed in
+finite-comprehension-list.txt. The next implementation step is to expand the
+above abbreviation DAG and record cut invariance under EqD. That invariance
+follows by first-order interpretation of functional graphs. Visser reasons
+with the full bounded predicative comprehension scheme and invokes finiteness
+afterwards; our Gamma11 makes the specific finite choice explicit.
+
+Independent conventional audit:
+lanes/k-schema/full-q/concrete-interpretation-audit.txt
+SHA256 5b008a375e9c7a33ba4c5862e5a89102e1ef743331daa032d22fdc58274fa683.
+It reviewed the mathematical definitions before this status-only update,
+and the exact Gamma11 file at SHA256
+bba3cdbf1af43b80f2ab73210360d1eb361488dbb7d75b540a44016d6e281273.
+The supported-relation subinterpretation also has an independent audit at
+lanes/physical-folds/full-q/supported-relations-audit.txt, SHA256
+a8c75d9714de7dc921deeb6679f8f4da90de5dda9699dea209a9b8a6490e3f82.
+
+Still required for a checked refutation translator: formal finite derivations
+of the seven translated Q axioms and nonempty domain; equality/graph respect;
+term-graph translation, alpha-renaming and quantified proof-rule adapters;
+then the separate native calculus and runtime compiler. None is claimed by
+this extraction. The present output is materially more specific than the
+abstract statement that Q is interpretable in AS, but is not that compiler.
+
+

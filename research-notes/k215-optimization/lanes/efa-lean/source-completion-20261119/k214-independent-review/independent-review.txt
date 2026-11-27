@@ -1,0 +1,153 @@
+Independent K214 MP guard source review, 2026-11-19
+
+Verdict
+PASS at source level for MPGuard.lean SHA256
+30609af936e2e632332762004cbb980bfa93cf854dc81186513633f5c0a73624.
+No mathematical, statement, register-frame, source-row, or consumption correction
+is required. This verdict does not certify Lean elaboration or axiom closure.
+
+Review ownership
+Reviewer: /root/efa303_source_completion.
+Producer: /root/k214_source_completion.
+The reviewer read the producer files and pinned references, and wrote only this
+k214-independent-review directory. The producer helper was not edited.
+The independent checker does not import or execute the producer's checker.
+
+Pinned source comparison
+The accepted source has SHA256
+cb95a219e1f4fd9fbd620fd1667312ef31975c24457adf23a01c45fa86aee8bb.
+The K214 Program.lean source and its Champion project copy are byte-identical at
+260290b7d67b98b8cf738c3a935c78af1c973d841e74ef56510f619ce63f4643.
+I checked the literal definitions in M6.Source.Syntax, Semantics, Determinism,
+PathTrie and TreeSite before reviewing the source resolver and step proofs.
+
+An independent finite parser expanded Program.trie and compared all 4363
+ordered leaves with the accepted source. It then used direct counterparts of
+incrementRev, successor, cutRev, cut, locate, after and resolve to calculate
+the thirteen relevant rows. Unresolved targets remain failures, and source-root
+exit stays distinct from halt. Each row matches the actual corresponding
+row_4311 through row_4323 statement in the helper.
+
+Exact rows, with zero and positive branches in that order:
+4311 dec register 1 to 4314/to 4312
+4312 inc register 6 to 4313
+4313 jump4311
+4314 dec register 5 to 4318/to 4315
+4315 dec register 6 to 4317/to 4316
+4316 jump4314
+4317 jump4319
+4318 dec register 6 to 4324/to 4319
+4319 dec register 5 to 4321/to 4320
+4320 jump4319
+4321 dec register 6 to 4323/to 4322
+4322 jump4319
+4323 jump4350
+
+There is no missing row, changed register, silently dropped branch, substituted
+PA source array, or off-by-one endpoint. The only targets outside these rows are
+4324 and 4350. Both are ordinary .at controls. The helper neither calls these
+halt states nor runs either endpoint instruction.
+
+Premise and definition audit
+K214.Source.MPGuard.guard has exactly three data binders:
+t h : Nat and f : M6.Source.Registers. It has no proof premise.
+The initial configuration explicitly has scratch X=0. This matches the source
+MP guard boundary; it is not an extra proposition assuming the guard result.
+The internal drain_t and compare lemmas quantify over arbitrary natural X too.
+
+Registers is exactly Fin 9->Nat with order N,T,W,A,D,H,X,Y,L.
+registers t h x f overwrites positions 1,5,6 with T,H,X and returns f at every
+other index. Its nested tests are a complete literal register-frame definition,
+not a partial interpretation or a fallback for an invalid source object.
+config is the actual M6.Source.Configuration with .at pc and that register file.
+No theorem-shaped property, model, calculus, axiom, or final endpoint is defined.
+
+The full register frame is retained. Rows write only indices 1,5,6.
+For each of the other six indices 0,2,3,4,7,8, every source step preserves f.
+The write_t, write_h and write_x proofs state equalities of whole register
+functions and use extensionality at an arbitrary Fin 9 index. They do not
+assume N,W,A,D,Y,L are zero.
+
+Universal operational proof audit
+The thirteen one-step laws match execute exactly. A zero decrement preserves
+the complete register function, while a positive decrement writes value-1.
+Increment writes value+1. Jump leaves the complete register function unchanged.
+
+drain_t:
+At T=0, row 4311 takes one step to 4314. At T=t+1, rows 4311,4312,4313
+decrease T, increase X, and return to 4311. The induction hypothesis therefore
+gives 3t+1 remaining steps, X gains t+1 in total, and the complete frame and H
+stay fixed. The declared total 3*(t+1)+1 is correct.
+
+drain_h:
+The zero branch takes one step from 4319 to 4321. Each positive H iteration
+uses 4319 and 4320 and decreases H. The total 2h+1 and final H=0 are correct.
+
+drain_x:
+At X=0, rows 4321 and 4323 reach4350. At X=x+1, rows 4321,4322,4319
+decrease X and return to 4321 because H is zero. The total 3x+2 is correct.
+The return through 4319 is counted; it is not accidentally omitted.
+
+cleanup appends these two actual Steps proofs with matching intermediate
+configuration and length (2h+1)+(3x+2)=2h+3x+3.
+
+compare:
+- H=X=0 reaches 4324 in two zero-branch steps.
+- H=0,X=x+1 reaches 4319 with X=x in two steps, then consumes cleanup.
+- H=h+1,X=0 uses 4314,4315,4317 to reach4319 with H=h, then cleanup.
+- Both positive use4314,4315,4316, decrease both, and apply the induction
+  hypothesis. Successor cancellation preserves precisely the equality test.
+These cases exhaust all naturals and require no derivability or input-size
+restriction. Every reported comparison duration is positive.
+
+guard first consumes drain_t with X=0, obtaining T=0,H=h,X=t at 4314.
+It then consumes compare 0 h t and Steps.append. Equality symmetry changes
+h=t to the exact conclusion's t=h. The resulting positive duration is
+3*t+1+n. Both possible outputs have T=H=X=0 and the unchanged full frame.
+
+I also checked the optional conventional costs in proof.txt. For comparison
+they are 3x+2 if h<=x and 2h+x+4 if h>x. For the complete guard they are 6t+3
+if h<=t and 4t+2h+5 if h>t. These agree with the case recurrences. The Lean
+guard theorem correctly claims only positive finite existence, so it does not
+pretend to have exported these exact cost formulas.
+
+Consumption and import audit
+Every row proof resolves K214.Source.Program.sites through Program.resolve_tree;
+no PA196 guard theorem is imported. Each one-step law uses its corresponding
+exact row and the actual step_of_resolved semantics. The drain and comparison
+proofs consume those one-step laws. cleanup consumes both drains; guard consumes
+drain_t and compare via the actual Steps.append theorem.
+
+The direct imports are M6.Source.Determinism and Champion.K214.Source.Program.
+Program imports M6.TreeSite, and Determinism imports M6.Source.Semantics.
+No frozen target or registered endpoint provider appears in these imports.
+The checked helper contains no sorry, sorryAx, admit, custom axiom, unsafe,
+native_decide or proof-limit override. Source text checks do not establish its
+compiled axiom closure.
+
+Limits and remaining work
+The helper remains uncompiled and no kernel-status promotion is justified.
+This review supplies the independent source key only. An eventual authorized
+build must compile these exact bytes and print the axioms of the exact guard
+export and relevant public support declarations. No build, cloud action,
+remote observation, machine test, or proof replay occurred here.
+
+The whole MP routine still needs the other exact source macro bindings and
+their composition, including the success push at 4324, copy at 4343 and jump4350
+to 25. The exact guard result cannot replace those proofs. Fetch/dispatch,
+one-command refinement, scheduling, proof compilation, runtime/startup and the
+ZFC comparison also remain distinct obligations. Reaching4350 is a local
+continuation result, not a global nonhalting statement.
+
+Evidence
+independent-source-check.json records exact input hashes, all resolved rows and
+the unchanged two K214 anchor hashes. The bounded source checker ran in
+0.030052099958993495 seconds. Its output is a literal identity receipt, not a
+universal proof or an elaboration receipt.
+
+DRAFT_ANCHORS: 2 unchanged K214 files,
+lanes/champion-lean-build/project/Champion/K214/BlankHalts.lean and
+lanes/champion-lean-build/project/Champion/K214/BlankNonhalting.lean.
+UNREGISTERED_SORRIES: 0 in the reviewed new helper.
+DRAFT_IMPORT_VIOLATIONS: 0 in the inspected direct/helper import route.
+SEALED_THIS_TURN: 0.

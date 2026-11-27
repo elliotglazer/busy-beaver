@@ -1,0 +1,239 @@
+EFA303 finite scheduler completeness and complete source composition
+
+Status: complete conventional producer argument, pending independent review.
+The exact calculus/EFA1 comparison12abd60e has passed root reviewf7f67958.
+The runtime01762663 and current AX/command/compiler4b1b9bca packets, and this
+new scheduler/composition packet, await their independent reviews. These are
+review statuses, not mathematical assumptions added to the conclusions.
+No Lean endpoint is proved or sealed by this document; the three frozen
+anchor files remain unchanged drafts. No local Lean build is performed.
+
+1. Exact source boundary and operational suppliers
+Use the accepted6513-site source S, hashf49f470d.... Let
+ B(n,l,s)=C(25,n,l,0,s), with registers [n,t,w,0,d,h,0,0,l]
+for arbitrary natural n,l and store s=(t,w,d,h). Thus all nine registers are
+specified, and the clean A,X,Y invariant is part of the actual interface.
+The source pointer l is a natural code, not a semantic EFA function.
+
+The current AX/command packet proves, for ALL n,l,s, the exact fetch rules
+ seed(n,l)=if l=0 then n else l-1,
+ nextN(n,l)=if l=0 then n+1 else n,
+followed by parsing the seed, executing that command, and either halting in
+finite positive source time or returning to B(nextN,parsed.next,s') in
+finite positive time with its exact arithmetic output store s'.
+These are actual EFA source executions. AX enters50 and returns through6500;
+MP enters6394 and returns through6500; Shift enters6501, then uses the guard
+at0..10 and stack decoder11..24. Fetch/selector uses25..49. All resolved rows
+and return targets are bound to this source. No old22-head/rho command
+profile is used. The AX body has the current20 saved heads, exact collision
+guard and complete frame. Every command, including either AX collision and
+both MP outcomes, has its proved finite return-or-halt behavior.
+
+No termination of an object-language function is required here. Raw natural
+codes are only copied, added, paired, decoded or compared by the already
+proved finite source loops. Even a malformed formula or huge cache value
+is an ordinary natural operand covered by those all-input loop proofs.
+
+2. Exact parser and the strict positive-pointer bound
+Write decode z=(q,v). The parser is literally:
+ q=0: command Shift, next=v;
+ q=1: write decode v=(x,t); command MP(x), next=t;
+ q=c+2: write decode v=(y,u), decode u=(x,t);
+        command AX(c,x,y), next=t.
+There is no undefined selector case. In AX the stream order y then x is
+retained. A zero field and a zero tail are allowed by decode0=(0,0).
+This parser is definitionally the pure M6.Source.Enumeration.parse, under
+the constructor-by-constructor command-type conversion. It does not use
+that module's unrelated command-weight conventions.
+
+For any a,b, a<=pair(a,b) and b<=pair(a,b). One proof uses
+triangle(m)>=m by induction and pair(a,b)=triangle(a+b)+b. Together with
+pair_decode, this gives both coordinates of decode z at most z. In the
+three parser cases, respectively,
+ next=v<=z;
+ next=t<=v<=z;
+ next=t<=u<=v<=z.
+Thus next(parse z)<=z for EVERY raw z. These are the exact generic
+Enumeration.decode_bounds and parse_next_le lemmas at lines10-49.
+
+For a positive source pointer l, the actual fetched seed is l-1, so the
+next pointer satisfies next(parse(l-1))<=l-1<l. No claim of strict decrease
+for decode0 alone is made. Pointer0 is the end of the current positive
+continuation, and the following fetch starts a new candidate instead.
+
+3. Positive-tail exhaustion with arbitrary carried store
+For every n,l,s prove the following by strong induction on l:
+ Either the source halts in finitely many steps from B(n,l,s),
+ or there are a finite source trace and store s' ending at B(n,0,s'). [TAIL]
+In the second alternative the trace may be zero length exactly when l=0;
+for l>0 it has positive length. At most l command invocations are needed.
+All stores in this proof are unrestricted; no soundness or reset premise
+is required for the termination disjunction.
+
+At l=0, choose the zero-step trace and s'=s. DO NOT call parse0 in this
+case: doing so would incorrectly execute an extra Shift. At l>0, Section1
+supplies the actual first command. If it halts, the first alternative is
+proved. Otherwise it returns after positive finite time to B(n,t,s1), where
+t=next(parse(l-1))<l. Apply the induction hypothesis to this smaller t,
+generalizing both n and s1, and compose finite traces. A tail0 stops there;
+a positive t repeats only the same strictly descending-pointer construction.
+The command bound follows from t<=l-1 and induction. It is not a bound on
+source or Turing-machine time, since individual counter loops may be large.
+
+Every normal return retains the exact counter n and restores A=X=Y=0.
+No carried top, stack, d or h is discarded. An AX collision merely returns
+its proved zero bridge top and then continues at its actual residual pointer;
+it neither aborts the candidate nor invalidates the decrease. The entire
+physical register/spare invariant is retained separately by the runtime
+refinement and need not be replaced by a canonical ten-register frame here.
+
+4. One complete fresh candidate and finite fair arrival
+For every fresh boundary B(n,0,s), the actual first fetch consumes seed n,
+increments the counter to n+1, and executes command(parse n). If it halts,
+we already have a finite halt. Otherwise it returns normally to
+B(n+1,t,s1), with t=next(parse n)<=n. Applying [TAIL] to this continuation
+proves the unconditional disjunction
+ Either the source halts from B(n,0,s), or
+ it reaches B(n+1,0,s') for some s' in positive finite time.       [NEXT]
+There are at most n+1 command invocations in this candidate. Its command
+word is exactly word(n)=(parse n).command::residual((parse n).next), where
+ residual0=[],
+ residual(l+1)=(parse l).command::residual((parse l).next).
+The recursion decreases by Section2; no infinite enumeration is presumed.
+Even fresh n=0 executes its one Shift candidate before returning or halting.
+The empty residual case in Section3 is therefore distinguished from fresh0.
+
+Now fix any N>=m and any store s. Induction on N-m, using [NEXT], proves
+ Either the source halts from B(m,0,s), or
+ it reaches B(N,0,sN) for some store sN in finite time.            [ARRIVE]
+For N=m the second alternative is the zero-step trace. For the successor
+case, first apply [NEXT] at m. A halt finishes the proof. A normal positive
+trace reaches m+1; apply the induction hypothesis with that actual carried
+store, then compose. This covers the exact finite interval of candidates
+m,m+1,...,N-1. The store may differ at every candidate, which is why the
+universality of the compiled halting word is essential.
+
+For clarity, if the source does not halt from a given fresh boundary, [NEXT]
+forces a finite return to the next fresh boundary. The disjunctive proof
+establishes this without assuming consistency or globally proving nonhalting.
+There is no inference from a bounded simulation to fairness, and no need
+to decide in advance which earlier candidate returns.
+
+5. Exact finite word encoding and the candidate above startup
+Use the same encoder as the current command packet:
+ Enc([],L)=L;
+ Enc(Shift::cs,L)=1+pair(0,Enc(cs,L));
+ Enc(MP(x)::cs,L)=1+pair(1,pair(x,Enc(cs,L)));
+ Enc(AX(c,x,y)::cs,L)=1+pair(c+2,pair(y,pair(x,Enc(cs,L)))).
+For each constructor, decode_pair gives parse(Enc(c::cs,L)-1)=(c,Enc(cs,L)).
+Induction gives residual(Enc(cs,L))=cs++residual L, hence
+ word(Enc(c::cs,0)-1)=c::cs.
+These are precisely Enumeration.parse_encode, residual_encodeWord and
+word_candidate at lines67-106, with the unchanged y-before-x convention.
+We consume no theorem about a changed source array from that pure module.
+
+Let p be an ACTUAL finite current Calculus.Derivation1. Section8 of the
+current command/compiler packet constructs
+ H(p)=[AX(0,0,0)]++compile(p)++[Shift]
+and proves run(H(p),s)=none for EVERY input store s. Its first AX clears
+both caches but may leave an arbitrary top and stack. The compiler theorem
+covers those arbitrary values, so no candidate reset is presumed.
+
+Write r=Enc(compile(p)++[Shift],0). This word is nonempty, so r>=1. Its
+fresh candidate code is exactly
+ N=Enc(H(p),0)-1=pair(2,pair(0,pair(0,r))).
+Cantor pairing is monotone in both coordinates: triangle's successor
+recurrence implies monotonicity, then pair's defining sum implies it.
+Consequently r>=1 gives pair(0,r)>=2, pair(0,pair(0,r))>=5, and N>=33.
+The endpoint calculation is pair(2,5)=triangle7+5=28+5=33.
+Thus N>=4, and startup cannot skip this candidate. No additional padding
+word, command credit or source-field bit bound is needed. The existing
+resetting first AX and final Shift already give the required lower bound.
+The proof treats N as a finite natural; it does not expand its enormous
+decimal representation or assert a feasible time bound for executing it.
+
+6. Consume the actual startup and derive source completeness
+The runtime packet fixes the initial post-bootstrap source state as
+ c_start=C(50,4,0,0,(0,0,0,0)).
+It is inside AX, rather than a normal fetch boundary. The current primitive
+AX proof with y=x=L=A=d=h=T=W=0 supplies a finite positive trace from it to
+ B(4,0,s0),
+where s0=(0,foldr pair0(reverse(axioms(0,0,0))++[2,0]),0,0).
+The collision A=D=H=0 is explicitly handled by that proof, so its top is0.
+This trace uses the complete source register tuple. It does not guess or
+reset the resulting stack. It also supplies its soundness when needed.
+
+Given p proving1, take its N>=33 from Section5. Apply [ARRIVE] at m=4 to the
+actual s0. If an earlier candidate halts, append the startup AX trace and
+we are done. Otherwise the source reaches B(N,0,sN). The exact word-candidate
+identity says this fresh candidate executes H(p); Section1's actual command
+refinement and finite word induction supply its source execution. Since
+H(p) halts from every sN, this branch also halts. Prefix composition proves
+ Nonempty(Calculus.Derivation1) -> SourceHalts(S,c_start).         [COMPLETE]
+This argument is finite: it iterates the finite interval4..N and finite
+command lists, with each primitive loop already proved terminating.
+
+7. Reverse direction and exact source/calculus equivalence
+For completeness spell out the other direction already supplied by the
+current command packet. The actual completed startup store s0 is sound for
+the frozen calculus: every head has its axiom proof, dummy2 and old top0
+have their actual constructors, and the resulting top/cache are0.
+At any clean sound boundary, the exact next parsed command either halts,
+yielding a stored proof of1 from t+h=1, or returns a sound clean boundary
+in positive finite source time. A finite source halting trace can therefore
+be reflected by strong induction on its remaining time. If it purportedly
+halted before a normally returning command's supplied trace ended, source
+halting absorption and determinism would prevent that trace from reaching
+an ordinary boundary. Otherwise split after the positive trace and recurse.
+This extracts a finite proof of1 without a consistency assumption.
+
+The initial AX trace cannot itself hide an earlier halt, for the same
+absorption reason: its proved endpoint is the ordinary boundary B(4,0,s0).
+Therefore
+ SourceHalts(S,c_start) -> Nonempty(Calculus.Derivation1).         [SOUND]
+Together with [COMPLETE] this is the unconditional exact current
+source/calculus finite-refutation equivalence. There is no remaining
+scheduler assumption or premise asserting object-language totality.
+
+8. Composition with the exact literal machine and EFA1
+Use only the following concrete supplier statements:
+ [RUNTIME] at01762663: M6.Zip.Halts EFA303.machine EFA303.blank iff
+           SourceHalts(S,c_start), with the actual dense303-state table,
+           full66-cell startup file, gap13, site50 and counter4.
+ [SOURCE] Sections6-7: SourceHalts(S,c_start) iff
+          Nonempty(EFA303.Calculus.Derivation1).
+ [THEORY] independently reviewed12abd60e:
+          Nonempty(EFA303.Calculus.Derivation1) iff
+          Nonempty(EFA1.Derivation EFA1.Formula.falsum).
+EFA1 is the exact TOP-LEVEL frozen namespace, not EFA303.EFA1. The theory
+supplier uses its full parameterized bounded induction and binary power;
+it is not a quantifier-free or unary-power substitute. Its reviewed model
+maps and logical soundness/completeness are already part of that supplier,
+not hypotheses added here.
+
+Transitivity proves the exact first two author-frozen declarations:
+ M6.Zip.Halts EFA303.machine EFA303.blank
+   iff Nonempty(EFA303.Calculus.Derivation1);
+ M6.Zip.Halts EFA303.machine EFA303.blank
+   iff Nonempty(EFA1.Derivation EFA1.Formula.falsum).
+Negating the second equivalence gives the exact third declaration:
+ (not M6.Zip.Halts EFA303.machine EFA303.blank)
+   iff not Nonempty(EFA1.Derivation EFA1.Formula.falsum).
+The negated equivalence uses each direction directly, without an additional
+consistency premise. No Busy Beaver independence or internal PA derivation
+is asserted by these external conventional statements.
+
+9. Review and implementation boundary
+The conventional producer now supplies the full mathematical chain for the
+three unchanged EFA303 targets. At writing, the theory comparison is
+independently accepted; runtime, current AX/command/compiler, and this final
+scheduler/composition still require their separate independent review.
+A future review correction must be reflected in the exact pinned consumers;
+this document is not permission to mark the Lean anchors proved.
+
+Actual Lean work still includes the semantic model constructions, complete
+source/command proofs and compiler, finite EFA row/AST bindings, positive
+residual induction and candidate iteration, literal startup/8278 symbolic
+contracts and relabeling, and exact endpoint plus axiom audits. Existing
+checked leaves remain only at their recorded scopes. No new Lean module,
+axiom, sorry, source rewrite, target change or build was introduced here.

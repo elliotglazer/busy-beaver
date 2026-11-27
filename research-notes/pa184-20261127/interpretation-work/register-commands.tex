@@ -1,0 +1,297 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=1in]{geometry}
+\newcommand{\file}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\PA}{\mathrm{PA}}
+\newcommand{\mv}{\operatorname{move}}
+\newcommand{\pc}{\operatorname{PC}}
+\title{Every command of the PA184 nine-register program\\
+\large A complete register-level implementation certificate}
+\author{PA184 project}
+\date{November 27, 2026}
+\begin{document}\maketitle
+We prove the command contract K in the PA184 paper. The sole algorithmic
+input is \file{PA196/ProofSources/PA196/Program.lean} at BusyBeaver
+revision \texttt{88c1fdbbddb1f9759d9a12a6345acfecfbcdcbfc};
+the SHA-256 of its LF-normalized contents is
+\begin{center}\scriptsize\texttt{024e667ca069ff6a58c492f23ff8b38c8a73ba1306f3ac062655d941ed52edfa}.\end{center}
+The 3,812 source instructions are those of the register program in
+the physical simulation theorem. We read them directly and check an
+exact partition into microprograms. The proof below verifies the
+microprograms for arbitrary natural register contents inside PA.
+It uses no imported PA196 register-correctness theorem.
+
+\section{Source grammar and local code}
+Registers $N,T,W,A,D,H,X,Y,L$ have numbers $0,\ldots,8$ in this
+order. At a positive decrement subtract one and take the positive
+successor; at zero leave the register zero and take the zero successor.
+An increment increases only its operand. A jump changes only the
+program counter. A register step takes one time unit.
+
+The checker \file{check-register.cjs} parses the named binary DAG
+ending in \file{node172} and assigns numbers $0,\ldots,3811$ to
+leaves in left-to-right order. For a path $p$, let $B(p)$ be its
+compatible leftmost leaf; the canonical key deletes trailing zeroes.
+The checker requires 3,812 distinct complete leaf keys. Let
+$N(p)=B(u1)$ if $p=u0\,1^j$ for some $j$, and leaf 0 if there is
+no zero. An increment continues to $N(p)$. On positive a decrement
+continues to $N(p)$, and on zero delete the last zero and its suffix
+before taking $N$. A break numbered $k$ similarly deletes through
+the $k$th zero from the right before taking $N$. A continue numbered
+$k$ deletes through the $k$th one and takes $B$. These are the pinned
+cyclic source semantics. The checker rejects an unknown instruction
+and compares the opcode, register and all numeric successors at every
+site; it does not treat a missing edge as a jump.
+
+Write $i(r,t)$ for increment $r$ to PC $t$, $d(r,z,t)$ for decrement
+with respective zero and positive PCs, and $j(t)$ for a pure jump.
+The macro $\mv(r;d_1,\dots,d_k)$ starting at $q$ has
+$d(r,q+k+2,q+1)$, $k$ consecutive increments of $d_1,\dots,d_k$
+falling through, then $j(q)$. At the exit $r=0$ and each destination
+has gained its multiplicity in the list times the old $r$. All uses
+have $r$ distinct from its destinations; destinations may repeat.
+Induct on the old $r$, or observe the $m$th iteration has consumed
+$m$ units and made exactly the indicated $m$ additions. The path
+length is $1+(k+2)r_{\rm old}$. In particular an empty destination
+list clears its source, and four equal destinations multiply the
+transferred value by four.
+
+\paragraph{Decoding.}
+The partial reader starting at $q$ is the following 11 instructions
+with offsets from $q$:
+\[
+ d(r,8,1),\ i(Y,2),\ d(X,4,3),\ j(7),\
+ \mv(Y;X)\text{ at }4,\quad j(0)\text{ at }7,\quad
+ \mv(Y;r)\text{ at }8.
+\]
+Begin with $r=n$, $X=Y=0$. At offset 0 after $m$ consumed units
+$r=n-m$ and $(X,Y)=p^{-1}(m)$, where $p(a,b)=
+(a+b)(a+b+1)/2+b$. At a positive iteration $Y$ is incremented.
+If $X>0$, decrement it and retain the new $Y$. If $X=0$, transfer
+the entire new $Y$ to $X$, resetting $Y$. These are respectively
+$(a,b)\mapsto(a-1,b+1)$ and $(0,b)\mapsto(b+1,0)$, the two
+successor cases for $p$. The inverse is unique by triangular bands,
+including $p(0,0)=0$. At the zero branch $m=n$ and the transfer
+at 8 stores the second projection in $r$ with $Y=0$, retaining
+the first projection in $X$. A full reader adds $\mv(X;s)$ at
+11. It adds the first projection to the old $s$, preserving the
+other registers, clearing both scratch registers and exiting at 14.
+For the full reader $r,s,X,Y$ are pairwise distinct. All positive
+outer iterations and transfers are bounded by induction in PA.
+
+\paragraph{Pair formation.}
+The ten-instruction pairing block is
+\[
+ \mv(T;Y,X)\text{ at }0,\quad d(X,10,5),\
+ i(Y,6),\quad\mv(X;T)\text{ at }6,\quad j(0)\text{ at }9 .
+\]
+With $T=b,\ X=a,\ Y=0$, the initial transfer reaches offset 4
+with $T=0,\ X=n=a+b,\ Y=b$. Each positive cycle at 4 reduces
+$X=m$ to $m-1$ on the next visit there: decrement it, increment
+$Y$, transfer the remainder $m-1$ to $T$, then transfer $T$ to
+$Y,X$. This cycle adds exactly $m$ to $Y$. The invariant at 4 is
+$T=0,\ X=m,\ Y=b+\triangle(n)-\triangle(m)$. At 10 the result is
+$Y=p(a,b)$ with $T=X=0$. The other registers were untouched.
+The induction covers a zero initial operand in either position.
+
+\paragraph{Equality test.}
+The ten instructions $\mathrm{test}(q,e,n)$ compare $H,X$ and clear
+both, branching to $e$ exactly on equality and to $n$ otherwise.
+With relative offsets except external $e,n$, their rows are
+\[
+ d(H,4,1),\ d(X,3,2),\ j(0),\ j(5),\ d(X,e,5),\
+ \mv(H;{})\text{ at }5,\quad d(X,9,8),\ j(5),\ j(n).
+\]
+While both positive one unit of each is consumed per pass to 0.
+If $H$ reaches zero with $X=0$, offset 4 takes the equality exit.
+If $H=0<X$, offset 4 consumes one $X$ and enters cleanup at 5.
+If $X=0<H$, offset 1 reports zero after the first $H$ decrement and
+also enters cleanup. Cleanup drains $H$ and consumes the remaining
+$X$ one at a time until 9. Both registers are then zero. Induction
+first on the smaller of the original two values and then on the
+residual gives finite paths for all three cases.
+
+\section{Checkable assembly}
+With both scratch registers initially zero define the following
+operations. \emph{push} executes $\mv(T;X)$, $\mv(W;T)$, the pairing
+block, and $\mv(Y;W)$; therefore $W'=p(T,W)$, $T'=0$ and the
+scratches end zero. \emph{cons} executes a partial reader on $W$,
+the pairing block with $T$ unchanged on entry and the first projection
+of old $W$ in $X$, and $\mv(Y;T,T,T,T)$. Thus for $W=p(v,w)$ its
+result is $W'=w,\ T'=4p(v,T)=I(v,T)$. \emph{copy} from any of
+$A,D,H$ executes $\mv(r;T,X)$ then $\mv(X;r)$, restoring $r$ and
+adding its original value to $T$. These blocks occupy respectively
+19, 27 and 7 rows; a full reader occupies 14 and a plain increment one.
+
+Here is the partition checked against the literal graph. Intervals
+have inclusive left endpoints and exclusive right endpoints.
+\begin{center}\small\begin{tabular}{r l}
+$[0,10)$ & comparison of $H,X$, equal to 10 and unequal to 11\\
+$[10,11)$ & halt\\
+$[11,25)$ & full reader $W\to H$\\
+$[25,34)$ & fresh/continuation selector described below\\
+$[34,48)$ & full reader $L\to A$\\
+$[48,50)$ & the dispatch decrements on $A$\\
+$[50,3658)$ & 264 uniquely matching AX operations\\
+$[3658,3693)$ & two equality tests and cleanup for the gate\\
+$[3693,3707)$ & full reader $L\to D$\\
+$[3707,3760)$ & push, copy from $D$, cons at 3707, 3726, 3733\\
+$[3760,3773)$ & $\mv(T;X)$ at 3760, test at 3763\\
+$[3773,3799)$ & push at 3773, copy from $D$ at 3792\\
+$[3799,3800)$ & jump to 25\\
+$[3800,3812)$ & Shift preparation ending with jump to 0 .
+\end{tabular}\end{center}
+For each row of a bound block the checker sets one coverage mark;
+an overlap or omitted site is a failure. AX decoding tries push, cons,
+the three copies, increment $T$, and the two readers of $L$ adding
+to $H,D$. At every successive block boundary exactly one complete
+block matches. There are 72 pushes, 63 cons, 63 increments, 18
+copies of $A$, 26 of $D$, 20 of $H$, one reader for each of $H,D$.
+Their lengths sum to $3658-50=3608$, and their discovery makes
+no use of the upstream AX symbolic plan.
+
+At PC25 let the vector be $(n,t,w,0,d,h,0,0,\ell)$. If $\ell>0$,
+decrement it and jump to 34, hence seed $\ell-1$ with old $N$.
+If zero, at 27 use $\mv(N;L,X)$; at 31 increment $N$, decrement
+$X$ with zero exit 34 and jump back to 31 if positive. Thus
+$N'=n+1$ and seed $L=n$. The zero $A$ receives the first projection
+of the seed by the reader at 34, while $L$ receives its second.
+At 48 decrement $A$ with zero exit 3800; on positive at 49 decrement
+it again with zero exit 3693 and positive exit 50. The three entries
+therefore have Shift with tag zero, MP with tag one, or AX with
+$A=c$ for tag $c+2$. The positivity of the fetch trace follows at
+once from its first decrement.
+
+At 3800 execute $\mv(T;X)$, $\mv(H;T,X)$, $\mv(X;H)$ and
+increment $X$ before jumping to PC0. Thus $T=h_{\rm old}$,
+$H=t_{\rm old}+h_{\rm old}$ and $X=1$. The test reaches 10 exactly
+on a sum of one. Otherwise it clears $H,X$, and the reader at 11
+puts the two components of old $W$ in $H,W$, respectively, with
+$D$ and continuation unchanged. This is the exact Shift contract
+also for an empty stack.
+
+At 3693 the reader on $L=p(x,\ell')$ gives $D'=d+x$ and
+$L'=\ell'$. Push saves old $t$ on $W$ and clears $T$.
+Copy and cons form $I(t,d+x)$ while restoring the old stack.
+The transfer to $X$ clears $T$. The comparison at 3763 clears
+$H,X$ and sends equality to 3773, inequality to 3799. On equality
+the push saves 0 on old $W$ and the copy puts $d+x$ in $T$.
+On inequality $T$ remains zero and $W$ is unchanged. PC3799
+returns both outcomes to 25, with $D'=d+x,H'=0$.
+
+\section{The symbolic axiom body}
+At PC50 the fields in $L$ are $y,x,\ell'$ (that is,
+$L=p(y,p(x,\ell'))$), $A=c$ and the original $T,D,H$ are $t,d,h$.
+Symbolically represent $W$ by a finite list of expressions on top
+of the untouched original bottom $w$, pushed by the raw pairing $p$.
+A symbolic push prepends $T$ then sets it to zero. Cons consumes the
+front expression $v$, replacing $T$ by $I(v,T)$. A symbolic cons
+with an empty annotation is a rejection. A reader consumes the next
+available field and adds it to the nominated register. Copies add the
+specified register to $T$; an increment applies successor. An induction
+on the 264 decoded blocks proves that materializing the expressions at
+any $t,c,d,h,y,x$ and folding the list onto any $w$ gives the actual
+PC and registers after that prefix. The push and cons argument uses
+$p^{-1}(p(v,W))=(v,W)$ also when $p(0,0)=0$; it need not infer
+the annotated stack length from its raw folded value. The tail
+$\ell'$ of the command input is likewise arbitrary.
+
+Here are the target expressions used by the independent check, stated
+in full to fix argument order. Write
+\[
+ \begin{gathered}
+ M(a,b)=I(a,b)+1,\quad U(a,b)=I(b,a)+2,\quad E(a,b)=I(a,b)+3,\\
+ N(a)=I(a,1),\quad
+ a\land b=N(I(a,N(b))),\quad \exists_i b=N(U(i,N(b))).
+ \end{gathered}
+\]
+Set $D_0=d+x$, $H_0=h+y$. The expected six heads are
+\[
+\begin{aligned}
+ h_1&=I(\exists_{D_0}U(D_0,H_0),H_0),\\
+ h_2&=I(U(D_0,U(c,H_0)),U(c,U(D_0,H_0))),\\
+ h_3&=I(M(H_0,D_0),I(E(H_0,c),M(c,D_0))),\\
+ h_4&=I(E(H_0,D_0),I(M(c,H_0),M(c,D_0))),\\
+ h_5&=\exists_{D_0}E(H_0,D_0),\\
+ h_6&=I(U(D_0,c),I(U(D_0,I(c,H_0)),U(D_0,H_0))).
+\end{aligned}
+\]
+Put $\rho=I(I(I(H_0,d),D_0),I(I(D_0,H_0),I(c,H_0)))$.
+After the 264 blocks the tested list is exactly
+$[h_6,h_5,h_4,h_3,h_2,h_1,\rho,U(d,h),t]$.
+The two readers consumed both command fields and the resulting
+$D,H$ trees are $D_0,H_0$. For the top define $a=H_0,b=D_0$ and
+\[
+\begin{aligned}
+ \Delta&=I(E(a,b),U(c,E(a,b))),&
+ V&=I(M(a,b),U(c,M(a,b))),\\
+ P&=I(c,M(c,b)),&
+ S&=U(b,I(M(a,b),P)\land I(M(c,b),c)),\\
+ Q&=U(c,I(S,N(P))),&
+ F&=N(I(\Delta,I(V,Q))).
+\end{aligned}
+\]
+The tested top at 3658 is precisely $F$. The checker compares trees
+over distinct atom, zero, successor, addition and $I$ constructors,
+representing the two or three successor constants in $U,E$ by that
+many successors. Only $0+v=v+0=v$ is used to simplify addition.
+Constructor tuples use distinct tags and ordered children; identical
+tuples receive the same integer identifier, otherwise a fresh one.
+Eighty-three distinct expression nodes suffice for this calculation.
+Structural identity gives equality under every numerical valuation;
+there is no random testing of formula values.
+
+At 3658 use $\mv(A;Y,X)$, leaving copies of $c$ in both scratch
+registers and clearing $A$. Compare $H=H_0$ with $X=c$ at 3662.
+On equality clear $T$ at 3672; otherwise preserve it. In both cases
+$H=X=0$ at 3674. Use $\mv(Y;X)$ there and $\mv(D;H)$ at 3677.
+Compare $H=D_0$ with $X=c$ at 3680, clearing $T$ at 3690 on equality
+only. All $A,D,H,X,Y$ now vanish. At 3692 jump to 3799 and then to
+25. Therefore exactly the two disallowed name coincidences clear
+the gate. The protected stack list and the command continuation have
+not changed during these comparisons. This is the required AX command
+for all natural inputs, including both equalities at once.
+
+\section{Internal consequences and evidence}
+Every fixed block verification can be expanded as a PA calculation
+on numerals. For arbitrary initial values the transfer, triangular
+unpair/pair recursions and cleanup loops furnish finite register
+histories by the indicated inductions. The histories are obtained
+by concatenating explicit segments: a decrement transfer consumes
+one unit per outer iteration; the decoded seed consumes one unit
+per advance; the pair loop decreases $m$ by one at each visit to
+offset 4. Nested loops are bounded by primitive-recursive functions
+of the initial registers. For example on a reader with input $n$ the
+two scratch values are at most $n+1$ at an inner transfer, hence fewer
+than $10(n+2)^2+10$ steps suffice. On a pairing with $n=a+b$ the
+inner transfers have at most $n$ iterations each, and fewer than
+$12(n+2)^2$ steps suffice. The compare block uses fewer than
+$10(H+X+2)$ steps. The finite AX plan composes these bounds on its
+successive numerical register states; all argument updates and bounds
+are primitive recursive. Coding individual literal steps in a list
+and appending the verified segments is therefore a total operation in PA.
+Even a zero-operand transfer executes its first decrement.
+Starting at a command boundary all successful commands have positive
+length, end at PC 25 with the exact clean registers and updated scheduler
+fields, and a failed Shift reaches the unique halt PC 10. These give K
+for the machine's exact cyclic source specification. Conversely if the
+source halts at time $t$ then it cannot admit $t+1$ successive successful
+commands: their positive blocks would extend the deterministic nonhalting
+prefix past its first halt. Thus the source halt witnesses a failed Shift
+within $t+1$ commands. All claims here are uniform PA inductions.
+
+Run \file{node check-register.cjs UPSTREAM} with UPSTREAM the root of the
+pinned checkout. The check first validates the normalized source digest,
+then discovers the complete disjoint literal partition, verifies every
+symbolic output, and runs two semantic negative controls directly on
+the decoded data. Changing the equality successor at PC 3666 to 3674
+must fail the comparison-template check at PC 3662. Replacing the
+first copy from $H$ in the decoded AX plan by a copy from $D$ must
+fail the symbolic expression comparison. The in-memory mutations never
+alter the expected source digest. The checker, raw pin and native
+run receipt are retained with this paper. The proof and finite checks
+use a different specification from the address-window verification in
+the PA184 manuscript. The one proves which commands the source executes;
+the other proves how the literal two-symbol machine simulates that source.
+\end{document}

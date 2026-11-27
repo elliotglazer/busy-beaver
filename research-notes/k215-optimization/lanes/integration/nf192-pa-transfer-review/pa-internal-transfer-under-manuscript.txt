@@ -1,0 +1,116 @@
+NF192: PA-internal transfer under the user-accepted NF manuscript
+
+Status: conventional mathematical proof, relative to the stipulated manuscript results and using the published NF192 construction as a mathematical dependency. This is not a newly compiled Lean/Rocq endpoint or an exported PA derivation. No frozen target is changed.
+
+Sources and conventions
+
+The user expressly asked that the truth of the NF consistency manuscript be taken for granted. Here that manuscript is Choice and Consistency Strength in NF and NFU, expanded draft v15, 30 October 2026, local NF_metamathematics.pdf, SHA256 aa1ce847abec6a471ab228c1a7306678aa6c0e19b46852f84e1a31b7f5552547. Its pp.8-9 and section 6.2 explicitly put the NF/Mac comparisons in PRA. We use the claimed PRA theorem Con(NF) <-> Con(Mac), not merely an externally true equivalence. The distinction between an external realization assertion and a PRA comparison remains in force. The manuscript is an accepted premise here, not independently certified by this note.
+
+The public NF192 sources are pinned to wlad-svennik/notes commit db5dacec3ed10d9e9fd8e341cc936c8ba6e3931c. Source archive SHA256 52c5b6ab888eba67ad236669a67e22a99a1bee238d06744c0c7df4f4411cd12b. Selected table NF_192_countdown.tm SHA256 ee1391964b35c7ad2f0db90305a84e09c6523f73f3dce6c4f31a182aa270d565. Blank input, start k:64, two-way binary tape, explicit halt. The proof concerns this table, not the older NF210 construction with an additional injectivity axiom.
+
+Use ordinary certified finite syntax/proof codings. H is the usual Sigma_1 sentence saying that this literal blank-tape machine halts. D(d,3) is the primitive-recursive checker for a finite tree of Numerical.Deriv with conclusion 3; constructors and the numerical side condition u <= a are retained. Put N := forall d not D(d,3). Consistency uses finite first-order refutations, with formula/type certificates in schema instances.
+
+Conclusions
+
+(1) PA proves H <-> exists d D(d,3).
+(2) PRA proves N <-> Con(NF).
+(3) Under the stipulated manuscript comparison, PA proves
+        not H <-> Con(NF) <-> Con(Mac),
+    and in particular
+        not H -> Con(PA).
+(4) If PA is consistent, PA does not prove not H.
+
+These are assertions about the existence of object-theory proofs, established by the argument below. This note does not assert that the upstream Lean endpoint already has an internal PA theorem type, nor that the present task exported the object proofs.
+
+A. The finite-interpretation observation
+
+Suppose F is a fixed finite first-order theory and J interprets F in S. Fix the finitely many S proofs of the translated axioms, nonempty domain, equality and function conditions. There is then a primitive-recursive transformation of F-refutations into S-refutations: translate each formula, replace an axiom by its fixed proof, and translate the logical inference. PRA proves correctness by induction on a finite proof code. Equality interpreted by a definable congruence is covered by the fixed equality conditions.
+
+The existence of the finitely many object proofs is sufficient for this mathematical assertion. Their individual proof-checking facts are true closed computations and therefore provable in PRA. Extracting and checking their actual numerical codes is still needed to deliver an explicit machine certificate. This is not an inference from a Lean-level consistency theorem. The relevant published objects are interpretations producing first-order proofs.
+
+Apply this observation to Hailperin's finite presentation F_NF of NF. The published CombNF interpretation of NF, restricted to F_NF, has only finitely many target axioms to verify. Its existence gives
+        PRA |- Con(CombNF) -> Con(F_NF).
+No uniform procedure for the long NFU-to-NF construction is needed at this point.
+
+There is a uniform proof generator for the separate F_NF-to-NF schema step. Hailperin.lean gives its concrete syntax recursion. Form assignment tuples after raising variables by iterated singletons to a common level. Atomic equality and membership use the fixed identity/membership relations and coordinate projections. Negation uses difference from the assignment carrier; conjunction uses intersection; universal quantification uses the complement of the projection of the complement. The collecting-variable step recovers the desired set from the assignment relation. Bound-variable renaming and maximum type height are finite syntactic operations. The helpers EN, P, U, isg and the formula clauses in exists_codes are built by primitive recursion. Generate the corresponding first-order proofs at the same time, using the fixed relational-operation lemmas, and verify each generated line. The invariant is a proof-checking predicate, not satisfaction of arbitrary formulas. PRA induction on the certified formula tree proves correctness. The finitely many F_NF axioms are themselves NF theorems. Consequently
+        PRA |- Con(F_NF) <-> Con(NF).
+This is the standard effective finite-basis argument, now with the actual source recursion identified. Merely citing finite axiomatizability without this uniform step would not suffice.
+
+B. The numerical calculus and its finite algebra
+
+Let A be the finite first-order theory of NormalizedBasis: application, unary K, constants B and q, the K and B equations, extensionality, the two tester clauses with outputs K(B) and B, and K(B) != B.
+
+First work in WKL_0 and assume N. Replace NumericalLogic.lean's noncomputable maximal-extension construction by countable propositional compactness. Unpack each numerical formula into an implicational formula over its odd equality atoms. Code 0 is truth; its exceptional equation imp(0,0)=0 is handled explicitly. Include all numerical axiom instances and require the goal atom 3 to be false.
+
+Every finite subset has a Boolean assignment. Otherwise finite propositional completeness produces a numerical derivation of 3. The required K, S and Peirce proofs are supplied by DominatedImplication.lean, whose finite templates retain the u <= a guards; deriv_zero supplies truth at code 0. Their instances and finite propositional proof transformations are primitive recursive. WKL provides a Boolean assignment to all atoms.
+
+Define r(a,b) by the truth of eqn(a,b). The eight literal nonlogical rows hold and r(s,q) is false, with s=qq and B=sq. GroundRows.lean proves by fixed first-order calculations that r is an equivalence relation, application respects it, and diagonal K(a)=h(a,a) respects it. Arbitrary off-diagonal h is not asserted congruent. On natural-number codes choose the least representative <= a of each r-class; relative to the Boolean assignment this is bounded search. Application and K on these representatives are coded operations. The extensionality row supplies a distinguishing argument whenever representatives differ. The source's calculations give s=K(B), s != B and exactly A's tester clauses.
+
+To infer Con(A), use a universal Skolem form of A, with the explicit extensionality witness on representatives. A proposed A-refutation yields a propositionally contradictory finite family of ground instances by the finitary Herbrand theorem. Its finitely many terms can be evaluated in the constructed algebra, contradicting that family. Only atomic truth is used here. We do not infer full satisfaction from an atomic diagram. This proves
+        WKL_0 |- N -> Con(A).
+
+Conversely, from Con(A), WKL_0 supplies a complete coded Henkin diagram of A. For named a,b, define h(a,b)=K(a) if a=b; otherwise choose the first named argument separating their applications. Equality and the search are decidable relative to the complete diagram; extensionality ensures termination. Evaluate closed q/app/h terms recursively. The eight ground rows hold, qq != q, and the all-natural numerical decoder commutes with the constructors. Induction on a finite numerical proof would contradict the false goal. This is the GroundAlgebra/NumericalModel argument with coded Henkin witnesses in place of unrestricted meta-level choice. Hence
+        WKL_0 |- Con(A) -> N.
+
+Both consistency implications are arithmetic Pi^0_2 sentences. For example
+        N -> Con(A)
+    is equivalent to
+        forall p exists d [not Prf_A(p,bottom) or D(d,3)].
+The reverse has the analogous form. Apply WKL_0's Pi^0_2-conservativity over PRA, the method explicitly permitted in manuscript section 6.2. Thus
+        PRA |- N <-> Con(A).
+This conservativity step eliminates WKL_0 from the conclusion. We do not claim PRA constructs infinite models.
+
+C. A and ordinary NF
+
+NormalizedBasis.lean gives the fixed closed replacement tester archiveQ. Its action is
+        Q' f x = q (B (K f)) (K x) B.
+The equations B(Kf)(Kx)=K(fx), injectivity of K, and B != BB prove that it has CombNF's required outputs B and BB. The interpretation keeps application and K, sends R to BB, and q to Q'. These are finitely many first-order algebra calculations. Therefore
+        PRA |- Con(A) -> Con(CombNF).
+Composing with A and the finite NF presentation above yields
+        PRA |- Con(A) -> Con(NF).
+
+For the other direction use the published DirectNFToNormalized interpretation. Its target A is finite. NF's graph/application construction supplies K and B and the two-stage graph for the tester with parameters t=K(B), b=B. Uniqueness follows from extensionality. Parameters are discharged by their existence proofs. The fixed finite A-axiom proofs in NF give, by section A,
+        PRA |- Con(NF) -> Con(A).
+There is no appeal here to an ambient theorem that NF happens to be consistent. Together with section B this proves (2).
+
+D. The literal run relation is arithmetical
+
+Use finite tape words or two finite stacks to encode reachable configurations; the unused tape is zero. Numerical trees, command lists, stacks, nine registers, finite layouts and instruction traces are natural-number codes. All operations are primitive recursive; total decoder definitions by recursion to smaller numerical arguments become finite course-of-values tables. PA proves their equations by ordinary induction.
+
+For the needed proof-to-run direction, ProofWords.lean constructs a command word from each D derivation. For an axiom use the actual row position, the nonnegative field a-u, c repeated batches, reset and NIP extraction. For MP concatenate the minor word, major word and the fixed mode/MP/recovery suffix. Resetting the input state and appending the detecting modes produces a word that detects goal 3 from every entering command boundary.
+
+SourceFields.encode(cs,start+1) gives an explicit candidate greater than start and beginning with that word. Continuation cursors strictly decrease. Hence all preceding candidates finish, or halt earlier; the candidate containing the detecting word halts. This argument concerns the actual increasing enumerator and does not assume the machine fairly enumerates proofs without proof. Finite induction proves termination of each parsed candidate and the needed finite prefix.
+
+SourceComplete realizes each command by the literal 3,089-instruction source. The binary protocol realizes each source instruction in a positive finite number of steps. The arithmetic and scan inductions quantify over natural register values and finite word lengths, not over arbitrary sets. Finite instruction/table case proofs are fixed constants; PA can verify them. Concatenating instruction traces and induction proves simulation. Positive duration and absorbing halt give reflection of halting at an arbitrary intermediate tick, not just at inspected frames.
+
+The selected startup uses the proved signed phase: logical R0=-1 is retained through the initial three AX batches and becomes zero on its first increment. The fixed 16,813 and 33,911 step entries are finite computations. StartupCalibration and the signed protocol connect them to the sound ordinary enumerator. No change to the initial configuration is made.
+
+For run-to-proof, annotate each retained stack/cache formula with its finite numerical derivation. Every axiom push supplies a derivation and every successful MP appends one. The source/binary reflection transfers a literal halt to a goal observation, so a finite D proof exists. These annotations are finite coded histories. PA induction proves their validity.
+
+This recasts the published algorithmic proof of countdown_halts_iff_goal as an ordinary first-order arithmetic argument, proving (1). It does not infer (1) just from the truth of the external NF equivalence. No independence or consistency fact is used in the run simulation. This task reviewed the proof structure and exact interfaces; it did not replay every generated instruction certificate or build the project.
+
+E. Mac Lane and PA
+
+Use the stipulated PRA theorem Con(NF) <-> Con(Mac). For the lower comparison PA is interpreted in Mac by its natural-number set. All number quantifiers become bounded by omega. Addition and multiplication have their fixed set-recursion graph definitions. For any arithmetic formula phi, its relativization, with these fixed graphs, is a bounded set-theoretic formula. Bounded Separation produces {n in omega : phi(n)}. The inductive-set characterization of omega proves the corresponding full PA induction instance. The proof template is uniform in the code of phi, and finite syntax induction verifies the primitive-recursive proof translation. Consequently
+        PRA |- Con(Mac) -> Con(PA).
+The same lower comparison works for the corresponding M without Choice. It does not use Replacement or an external standard model of arithmetic.
+
+Combining (1), (2) and the stipulated manuscript theorem gives (3). The crucial implication is an actual PA theorem, not merely a standard-model equivalence:
+        PA |- not H -> Con(PA).
+Equivalently, PA proves not Con(PA) -> H.
+
+If PA proved not H, it would prove Con(PA). Goedel's second incompleteness theorem therefore gives (4) assuming Con(PA). No assumption that PA proves the manuscript or that PA accepts Con(NF) was added. We use the manuscript's assertion that the indicated finite proof translations are verified in PRA.
+
+F. Exact strength of the conclusion and outstanding formal work
+
+Under the stipulated mathematics the conceptual PA transfer is complete. One cannot continue to list this as an unexplained mathematical obstruction merely because NF192Countdown.lean is stated externally. The proof above supplies the lower-base argument that was missing from that observation.
+
+The distinctions still matter:
+* This is a conventional proof about PA provability, not a newly checked Lean/Rocq theorem.
+* The finite interpretation certificates and the uniform proof generators have not been exported here as numerical PA/PRA proof objects.
+* The upstream machine/interpretation dependencies have been used as published mathematical results; there was no full clean rebuild or independent replay in this task.
+* Consistency of PA alone gives unprovability of nonhalting by the argument above. Unprovability of halting as well follows from arithmetic Sigma_1 soundness of PA together with the accepted nonhalting result. Do not silently replace that soundness assumption by mere consistency.
+* For any fixed numeral b, if the machine in fact does not halt, PA verifies the finite fact that it has not halted by b. A genuine BB(192) upper-bound statement then implies its nonhalting inside PA. Thus under the accepted nonhalting result and Con(PA), PA proves no such numerical upper bound. This is a mathematical corollary, not an approved replacement of the sealed BB196 target.
+* The manuscript premise remains visible. This note does not certify its research-draft consistency comparisons unconditionally.
+
+The key simplifications are the finite NF presentation and Pi^0_2 conservativity. They avoid reconstructing infinite models inside PA and avoid exporting a uniform implementation of every long interpretation proof just to establish the mathematical PA transfer.

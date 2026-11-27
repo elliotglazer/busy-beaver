@@ -1,0 +1,66 @@
+Independent K214 literal startup review
+
+Verdict: PASS_EXTERNAL_FINITE_EVIDENCE. No required correction.
+Exact checkpoint input:
+3fa8ab0521a1c8f9be2fbfdb933814eb75c0d3912bf80c883d2af752f2a8ce2f.
+Exact producer manifest:
+bed923113302de0e7991f74ec79b45917cd66c1761949590f2bcf05902d63cd1.
+
+I authored and ran check_k214_startup_independent.py without importing either
+producer/checker or the symbolic runtime. It parses the literal native table,
+the dense table, both Lean table representations, and independently replays
+each consecutive checkpoint segment with an integer-position bit set.
+All455 segments pass:454 of length128, then30; total58142 transitions.
+Every segment starts from its supplied complete tape, and its entire final
+bit set, absolute head, native control and dense control must match.
+The bounded replay and negative controls took0.066 seconds; the receipt is
+1611 bytes and the checker8664 bytes before its one-line header correction.
+
+The headerless dense table's initial control is read from the pinned manifest
+and independently checked against frozen Meaning.blank=zc0[][]. Native start74
+is explicit in its table and NativeTable.nativeBlank. Every one of the428
+native rows matches NativeTable.lean. Every dense row matches the frozen
+Meaning rows array, whose exact approved hash is587857d1.... All428 transitions
+agree through the complete215-label map, including native halt254/dense214.
+No old PA196 startup transitions or checkpoints were reused.
+
+The final tape independently decodes to:
+ native control84, dense75, absolute head-2;
+ l=[true];
+ r=[true]++47 false++[true]++sepsR([0,0,0,0,0,0,2,0,0]++26 copies of1).
+Its right length is147 and total number of1 cells is66. The separator decoder
+reads ALL35 registers, including the26 spare cells; comparing only the first9
+registers would not have passed this check. The same exact tape is first
+reached at58142, not merely the first visit to dispatcher84.
+
+The accepted source JSON's ordinal25 is exactly path100000, CD8.
+The header is that six-bit path,42 false bits, then true and the entire file.
+Inspection of PA196.Frame.rootFrame and M6.Runtime.conc/segList identifies it
+with conc0 physicalFile(rootFrame path25 0 Eff.none): header span48, n0,
+extra0, effect none. The exact physical-register map [6,2,0,4,3,7,8,5,1]
+reads logical R0..R8=[2,0,0,0,0,0,0,0,0]. File length35 satisfies the actual
+runtime length>=10 condition. Thus the mathematical source boundary is
+C(25,2,0,0,(0,0,0,0)), with source ordinal25 distinct from TM control84.
+
+Semantic negative controls separately bypassed immutable input-hash checking:
+an interior checkpoint bit, final absolute head, and used transition write
+each fail replay. Deleting a spare register or shifting the header gap by
+one cell fails the complete final tape identity. No producer data was edited.
+
+Smallest subsequent kernel computation
+Introduce literal checkpoint data c_i and lengths d_i, then independently
+prove for EACH i<455 the finite equation
+ M6.Zip.run K214.Runtime.nativeMachine d_i c_i = some c_(i+1),
+where d_i=128 except d_454=30.
+No statement about source execution is required for this computation.
+Check c_0=nativeBlank and the explicit final bit-list identity by computation.
+Compose the455 equations using the inspected M6.Zip.run_add at169-178 to get
+ run nativeMachine58142 nativeBlank
+   = some(zc84[true]([true]++replicate47 false++[true]++sepsR physicalFile)).
+The already proved rootFrame_concrete then supplies the exact frame identity.
+The rooted native/dense relabeling may separately transfer this finite run.
+
+The JSON is finite external evidence and data for those bounded computations,
+not a theorem to import as an axiom. Kernel segment checks, their composition,
+the frame consumer and full source/literal simulation remain implementation
+work. No local Lean was run, and no frozen file was changed.

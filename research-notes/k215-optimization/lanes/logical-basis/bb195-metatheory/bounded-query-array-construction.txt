@@ -1,0 +1,210 @@
+Constructing the actual freshening query arrays
+Recorded UTC: 2026-11-13T06:50:17.9154496Z
+Status: conventional bounded-arithmetic theorem for the exact saved query
+operation. No kernel theorem or main-execution existence claim.
+
+This closes the separate query-array input left open in
+bounded-scan-batch-assembly.txt, SHA256
+2209429cfb015d79056fc2d842cdd07e58615778f1cabb262c2eb4c1fefaeac9.
+Its independent review is bounded-scan-batch-independent-review.txt,
+SHA256 ac9468b33fc1d1062011e4f92e8c62fa65df866f346333201719f640aea1ad6f.
+No previously pinned file is changed.
+
+Exact operation being represented
+
+The saved bounded-freshening-scan-check.py reads the top frame's original
+code o. If the stack is empty, or o<=1, it uses lookup labels0,0. Otherwise
+it uses unpair(o//4). The phase of the top frame does not affect this query;
+only the later main-step rule decides whether its result is consumed.
+
+The saved pack() layout has four leading B-fields, followed by six fields
+per frame, where B=2^(2*m^2). The original code is field0 of each frame.
+Therefore, if ell is the stack length and D=floor(C/B^4), the top code is
+Dgt(D,R^(ell-1),B,o), where R=B^6. The exponent notation in this paragraph
+is explanatory only; the bounded formula below uses the fixed Exp graph.
+
+Inputs read without modification:
+ bounded-native-freshening.py
+   687c1da46f82bfad56e728e5ece77ba80863ee5eed8e469e6a6637fcdd6ce04c
+ bounded-freshening-scan-check.py
+   4c8b759b63112490082dca2507c92e542025b9a1363d161772b1c7eddc457972
+
+1. A newly supplied I-Delta0 proof of total Cantor decoding
+
+Define the literal bounded relation
+ PairInv(N,a,d) := a<=N AND d<=N AND
+                  2*N=(a+d)*(a+d+1)+2*d.
+
+I-Delta0 proves forall N exists unique a,d<=N PairInv(N,a,d).
+Here 'unique a,d' means pairwise uniqueness of the two numeric witnesses;
+it introduces no coding function.
+
+Fix N. Put Good(t):=t<=N AND t*(t+1)<=2*N. Good(0) holds.
+Use bounded induction with the exact formula
+ Phi(i):= exists s<=i [Good(s) AND forall t<=i (Good(t)->t<=s)].
+The unrestricted induction formula is i>N OR Phi(i). At i=0 use s=0.
+For i<N, if Good(i+1), use s=i+1; otherwise retain the old s. All
+quantifiers are bounded by i or N. At i=N obtain the greatest good s.
+
+It satisfies
+ s*(s+1)<=2*N<(s+1)*(s+2).
+If s<N, failure of the strict upper bound would make s+1 good. If s=N,
+the upper bound follows directly from (N+1)*(N+2)>2*N. The product
+s*(s+1) is even: split s into its even and odd cases using division by2.
+Write s*(s+1)=2*t with t<=N. Choose d<=N with N=t+d. Then
+2*N=s*(s+1)+2*d. The strict upper bound implies d<=s. Choose a<=s
+with a+d=s. These a,d satisfy PairInv.
+
+For uniqueness, any candidate has s'=a+d and automatically d<=s'. The
+pairing equation gives the same two triangular inequalities for s'. Also
+s'<=N because s'*(s'+1)>=2*s'. Thus s' is the same greatest good index
+s. The equation determines d uniquely by cancellation of2, and then a
+uniquely by cancellation in a+d=s. This proves totality and functionality.
+
+This is a new finite conventional I-Delta0 derivation. It does not invoke
+a square-root function, an unbounded search, or external polynomial time.
+Division and additive cancellation are existing base-arithmetic facts.
+
+2. Exact Delta0 top-frame query relation
+
+Fix m>=2, Exp(65536*m^4,W), Exp(2*m^2,B). Put e=12*m^2 and R=B^6.
+Use the already proved bounded downward Exp extraction, and Dgt/HeadLen
+from the scan notes. Let LenOK(C) mean exists ell<=m HeadLen(C,B,ell).
+
+Define Query(C,a,d) by a<B AND d<B AND
+
+ exists ell<=m [HeadLen(C,B,ell) AND
+   ((ell=0 AND a=0 AND d=0) OR
+    exists j<ell exists t<=W exists D<=C exists r<=C exists o<B
+      [ell=j+1 AND Exp(e*j,t) AND C=B^4*D+r AND r<B^4
+       AND Dgt(D,t,B,o) AND
+       ((o<=1 AND a=0 AND d=0) OR
+        (1<o AND exists N<=o exists v<4
+          (o=4*N+v AND PairInv(N,a,d))))])].
+
+Every quantifier is explicitly bounded. Exp is the exact previously
+pinned Delta0 exponentialDef graph, not a total function symbol. Thus
+Query is a literal Delta0 formula. In particular no R^(ell-1) term has
+been smuggled into the language.
+
+CLAIM. Under these fixed parameter hypotheses,
+ I-Delta0 proves LenOK(C) -> exists unique a,d<B Query(C,a,d).         (Q)
+
+Existence: HeadLen fixes ell. If ell=0 use0,0. If ell>0 choose j with
+ell=j+1. Since j<m, e*j<=12*m^3<65536*m^4; bounded extraction from W
+supplies t<=W with Exp(e*j,t). Divide C by the fixed term B^4, then
+read the unique digit o<B at positive place t. If o<=1 use0,0. Otherwise
+divide o by4, giving N<=o and remainder<4, and apply section1. Its
+outputs are<=N<=o<B, as required.
+
+Uniqueness: HeadLen is functional. Then j is unique, t is unique by Exp,
+D and its remainder are unique, and o is unique by Dgt. The case split
+is disjoint. In the nontrivial case N is unique by division with remainder
+and a,d are unique by PairInv. This proves (Q).
+
+Why the digit is exactly the last frame: Exp(2*m^2,B) and six fixed
+multiplications give Exp(e,R). With j=ell-1, t is the value at the j-th
+frame place. This identity can be checked internally by bounded induction
+on k<=j: start at place1, multiply by R, maintain Exp(e*k,place), and
+use uniqueness at each k. Its bound is t, supplied before induction;
+monotonicity bounds all earlier places by t. Equivalently, it is the same
+fixed-radix arithmetic already used to prove the scan's terminal place.
+The original-code field has offset0, so Dgt(D,t,B,o) matches stack[-1][0]
+in the saved layout. The definitions include the empty,0,1 cases exactly.
+
+3. Query arrays are constructed, not supplied
+
+Fix in addition n<=4*m+1, Exp(h,A), Exp(h*n,E), where h=32*m^3, and
+X<E. The configuration at Place(A,q), q<E, is the unique C<A with
+Dgt(X,q,A,C). Assume only the following explicit length condition:
+
+ forall q<E [Place(A,q) -> exists C<A
+                (Dgt(X,q,A,C) AND LenOK(C))].                       (L)
+
+No query arrays are among the assumptions. Define
+
+ QueryAt(q,U,V) := exists C<A exists a,d<B
+   [Dgt(X,q,A,C) AND Query(C,a,d) AND
+    Dgt(U,q,A,a) AND Dgt(V,q,A,d)].
+
+I-Delta0 proves, under the fixed exponential hypotheses and (L),
+
+ exists U,V<E forall q<E [Place(A,q)->QueryAt(q,U,V)].               (A)
+
+New induction work: for i<=n use
+ Psi(i):= exists p<=E exists U,V<E
+   [Exp(h*i,p) AND Place(A,p) AND U<p AND V<p AND
+    forall q<p (Place(A,q)->QueryAt(q,U,V))].
+The literal induction formula is i>n OR Psi(i); it is Delta0 because
+QueryAt expands to the bounded relation of section2 with fixed W.
+
+At i=0 use p=1,U=V=0. If i<n, Exp monotonicity gives p<E. Condition(L)
+and (Q) provide the current configuration and its uniquely determined
+a,d<B. Since 2*m^2<h, Exp monotonicity gives B<A. Define
+ p'=A*p, U'=U+a*p, V'=V+d*p.
+Then U',V'<A*p=p'<=E. These are the exact new induction witness bounds.
+
+At p the new radix-A digits are a,d because U,V<p. At any old Place
+q<p, A*q divides p by the already proved Place quotient/predecessor
+lemma. Therefore the additions a*p,d*p preserve every old radix-A digit.
+The no-intermediate-Place lemma shows that these old positions and p
+are all positions below p'. The unchanged configuration array X supplies
+the same C values at those positions. Thus QueryAt holds everywhere
+required for Psi(i+1). Exp.add_mul supplies the new power identity.
+At i=n, uniqueness identifies p=E. This proves (A).
+
+This argument performs exactly n bounded query extractions and n paired
+append operations. No collection axiom is used; all outputs are selected
+inside the one explicitly bounded Delta0 prefix induction.
+
+4. Consumption by the reviewed scan-batch theorem
+
+If (L) is strengthened to the actual scan admissibility condition
+
+ forall q<E [Place(A,q) -> exists C<A exists ell<=m exists P<=W
+   (Dgt(X,q,A,C) AND HeadLen(C,B,ell) AND Exp(e*ell,P)
+    AND FrameOK(C,B,P))],                                         (G)
+
+then (G) first implies(L), giving U,V by section3. At each position their
+unique digits are the exact Query(C,a,d). The same C,ell,P from(G) and
+these digits supply Good(q) in the already reviewed scan-batch theorem.
+It therefore supplies Z<E with all the corresponding correct scans.
+
+Consequently only the configuration array X is now an input. Both lookup
+arrays and the scan-certificate array are constructed in bounded arithmetic.
+Each array has n records and uses at most h*n<=144*m^4 bits. As previously
+proved, X+E*U+E^2*V+E^3*Z<E^4<W, since4*h*n<=576*m^4<65536*m^4.
+This pays the aggregate cost without a new Omega1 instance or a growing
+stack of exponential bounds.
+
+The resulting scans use the actual original top-frame query labels,
+including intermediate implication/quantifier-return phases when the
+main algorithm will not consume that query. Computing an unused query
+is harmless and matches the saved scan-annotation code exactly.
+
+5. Remaining boundary
+
+(G) is a condition on a supplied configuration array. It is not a claim
+that an arbitrary array is an execution, and this note does not produce
+that main array from the initial formula. Main-loop step construction,
+its numeric invariant preservation, and termination after at most4*m
+steps remain separate obligations. The new result closes actual query
+extraction and query-array existence, replacing their previous status
+as extra supplied inputs. No assumption about their existence remains.
+
+The bounded arithmetic facts reused here are explicitly: division with
+remainder; the pinned Exp graph's uniqueness, monotonicity and add_mul;
+its already proved bounded extraction from W; Place quotient/gap lemmas;
+and the reviewed one-scan/batch existence theorems. The new induction
+instances are the maximal triangular-index proof and the two-array prefix
+construction displayed above.
+
+Diagnostics are confined to the new component. The standalone
+bounded-query-extraction-check.py checked1201 Cantor inputs and630 packed
+top-frame extractions, including empty stacks and codes0,1. Largest input
+configuration:6018 bits. It ran no existing scan or proof-tree expansion.
+Result file: bounded-query-extraction-check.json.
+Script SHA256:
+d14c52a29a4448627ee0e46e51a9bd294c506273d0a840b4b20d3d8430bd573e
+Finite diagnostics supplement the arithmetic proof and are not a kernel
+theorem or a proof of the remaining main-loop facts.

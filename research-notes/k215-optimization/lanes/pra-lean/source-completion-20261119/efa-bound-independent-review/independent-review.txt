@@ -1,0 +1,212 @@
+Independent EFA bound-term operations source review
+
+VERDICT: SOURCE_REVIEW_PASS_PENDING_LEAN.
+Scope: the literal renameTerm definition and eleven term/rewrite equalities.
+No frozen endpoint, full EFA logic node, formula-capture theorem, LK reflection,
+Lean elaboration or kernel axiom closure is accepted by this source verdict.
+
+Reviewed fixed producer files
+FoundationTermRenaming.lean:
+f141f3d621226e6cb9a763fd429a1b1923cf947ec31e9bbdc3cad3c2f3497783.
+FoundationBoundTermSubstitution.lean:
+defb3e41dc852749c819990d9e9310d4ad26f1c6d1931f340dcd1edba12bf6b1.
+Both are in lanes/efa-lean/source-completion-20261119/bound-term-operations/.
+The reviewer did not edit producer files and did not run their finite tests.
+
+1. Independent source reconstruction
+The frozen EFA1.Term has zero, Nat-labeled var, succ, add, mul and binary pow.
+Meaning.lean:3428-3435 substitutes only the chosen variable name and returns
+the replacement literally, without recursively substituting inside it.
+The already read FoundationTerms definition reads bvar i as names i, fvar y
+as y, and preserves exactly those five function symbols and argument orders.
+No statement here assumes that a term is in encodeTerm's image.
+
+The reviewer read the exact pinned Foundation sources:
+- Predicate/Rew:91-118: bindAux fixes the stated variable images recursively;
+  map applies independent bound/free maps; subst changes only bound variables.
+- Rew:130-131: bShift maps i to i.succ and leaves free names unchanged.
+- Rew:148-149: q prepends bvar0 and bShifts every old variable image.
+- Rew:481-483: q_subst is the equality to subst(bvar0 :> bShift composed with w).
+- Rew:501,509,517-543: shift increments only free names; free removes the LAST
+  bound index, makes it free0, and increments the old free names.
+- Predicate/Term:162-188: FVar? is membership in the actual free-variable
+  finite set; the func equation is existential over all actual arguments.
+- Vorspiel/Matrix:14-21,65-75: :> prepends at zero; <: appends at last, with
+  the literal castSucc/last equations. These are different index conventions.
+- FirstOrder/Syntax/Classical/Rew:42-50: formula rewriting uses q under both
+  all and exs. FirstOrder/LK/Basic:68-69 uses shift/free and one substitution.
+Those formula rules motivate these term equations; they do not supply the
+missing formula-level reflection or eigenvariable proofs.
+
+2. Definition and carrier verdict
+renameTerm replaces every var y by var(rho y), preserves zero and all function
+constructors, and recurses structurally. It is total on the whole frozen term
+carrier, including arbitrary noninjective rho. The identity and composition
+proofs use every one of the six constructor cases, with composition sigma
+AFTER rho. Binary power is not confused with unary exponentiation.
+BODY_MATCH: OK.
+PUBLIC_CARRIER: OK.
+WELL_DEFINEDNESS: N/A_LITERAL.
+CHARACTERIZATION: identity and composition source proofs supplied in the same
+module; their kernel status remains pending.
+CHOICE_INDEPENDENCE: N/A.
+DEFINITION_VERDICT: PASS_SOURCE_ONLY.
+
+3. Expanded binder table
+SOURCE denotes an operand or necessary syntactic condition of the exact local
+equation, not a premise granted to a final EFA endpoint. TYPING denotes the
+finite dimensions needed for the carriers. The table includes the one literal
+definition's two inputs and all eleven theorems. There is no injectivity,
+model, derivability, truth, consistency, alpha-equivalence or result-package
+binder. Ordinary decidable equality of Nat is synthesized, not assumed.
+
+Declaration | Binder | Bin | Source role
+renameTerm | rho : Nat -> Nat | SOURCE | literal variable relabeling
+renameTerm | input : Term | SOURCE | entire frozen term carrier
+renameTerm_id | t : Term | SOURCE | term whose labels are unchanged
+renameTerm_comp | rho : Nat -> Nat | SOURCE | first name map
+renameTerm_comp | sigma : Nat -> Nat | SOURCE | second name map
+renameTerm_comp | t : Term | SOURCE | exact input term
+readTerm_map_bvars | {n : Nat} | TYPING | source bound-index dimension
+readTerm_map_bvars | {m : Nat} | TYPING | target bound-index dimension
+readTerm_map_bvars | names : Fin m -> Nat | SOURCE | target readback labels
+readTerm_map_bvars | indices : Fin n -> Fin m | SOURCE | arbitrary bound map
+readTerm_map_bvars | t : FTerm n | SOURCE | arbitrary indexed term
+readTerm_bShift | {n : Nat} | TYPING | old dimension
+readTerm_bShift | names : Fin n -> Nat | SOURCE | old labels
+readTerm_bShift | label : Nat | SOURCE | inserted label, unrestricted
+readTerm_bShift | t : FTerm n | SOURCE | arbitrary original term
+readTerm_rewriteMap | {n : Nat} | TYPING | unchanged bound dimension
+readTerm_rewriteMap | names : Fin n -> Nat | SOURCE | original bound labels
+readTerm_rewriteMap | rho : Nat -> Nat | SOURCE | arbitrary whole-name map
+readTerm_rewriteMap | t : FTerm n | SOURCE | arbitrary indexed term
+readTerm_shift | {n : Nat} | TYPING | unchanged dimension
+readTerm_shift | names : Fin n -> Nat | SOURCE | original bound labels
+readTerm_shift | t : FTerm n | SOURCE | arbitrary input
+readTerm_free | {n : Nat} | TYPING | retained bound dimension
+readTerm_free | names : Fin n -> Nat | SOURCE | retained labels
+readTerm_free | t : FTerm (n+1) | SOURCE | arbitrary term before last-index opening
+readTerm_subst_last | {n : Nat} | TYPING | retained bound dimension
+readTerm_subst_last | names : Fin n -> Nat | SOURCE | retained labels
+readTerm_subst_last | x : Nat | SOURCE | removed last-index name
+readTerm_subst_last | u : FTerm n | SOURCE | arbitrary replacement
+readTerm_subst_last | t : FTerm (n+1) | SOURCE | arbitrary input
+readTerm_subst_last | boundFresh | SOURCE | retained labels differ from x
+readTerm_subst_last | freeFresh : not t.FVar? x | SOURCE | actual input free names differ from x
+readTerm_subst_one | x : Nat | SOURCE | sole bound label
+readTerm_subst_one | u : FTerm 0 | SOURCE | arbitrary closed-bound-context replacement
+readTerm_subst_one | t : FTerm 1 | SOURCE | arbitrary one-bound-index input
+readTerm_subst_one | freeFresh | SOURCE | actual input has no free x
+q_subst_last | {n : Nat} | TYPING | replacement bound dimension
+q_subst_last | u : FTerm n | SOURCE | arbitrary replacement before q
+readTerm_q_subst_last | {n : Nat} | TYPING | original retained dimension
+readTerm_q_subst_last | names : Fin n -> Nat | SOURCE | old retained labels
+readTerm_q_subst_last | x : Nat | SOURCE | removed last label
+readTerm_q_subst_last | label : Nat | SOURCE | new retained index-zero label
+readTerm_q_subst_last | u : FTerm n | SOURCE | arbitrary replacement
+readTerm_q_subst_last | t : FTerm (n+1+1) | SOURCE | arbitrary lifted input
+readTerm_q_subst_last | boundFresh | SOURCE | old retained labels differ from x
+readTerm_q_subst_last | labelFresh : label != x | SOURCE | new retained label differs from x
+readTerm_q_subst_last | freeFresh | SOURCE | actual input has no free x
+Counts including definition inputs: SOURCE 38; TYPING 9; STANDING 0; RULED 0;
+EXCESS 0. For theorems alone: SOURCE 36; TYPING 9.
+
+4. Attempts to refute freshness and carrier claims
+Noninjective index maps are sound in readTerm_map_bvars. Each source bvar i
+reads as names(indices i) on both sides. No inverse is used. Noninjective rho
+is likewise sound in readTerm_rewriteMap, because BOTH bound readback labels
+and free names are renamed. The theorem does not keep bound names fixed.
+The identity/compose statements also need no injection.
+
+For readTerm_bShift, index i becomes i.succ and therefore reads from the old
+name vector; the new label is never read from a shifted term. It may equal any
+old name or free name. For readTerm_free, a castSucc index reads the retained
+name; Fin.last reads zero; every free name y becomes y+1. The stated RHS uses
+names <: 0 and shift on the same original term, exactly matching those cases.
+Retained zero labels cause no failure of this equality. They DO prevent an
+unqualified assertion of named eigenvariable freshness, which is not claimed.
+
+Both readTerm_subst_last premises are necessary for arbitrary input terms:
+- Drop boundFresh, set n=1, names0=x, t=bvar0 and u=zero. Bound substitution
+  fixes bvar0, whereas named substitution changes its reading var x to zero.
+- Drop freeFresh, set n=0, t=fvar x and u=zero. Bound substitution fixes fvar x,
+  whereas named substitution replaces its reading. This does not concern an
+  artificial named support approximation: FVar? detects the actual fvar x.
+
+No freshness on u is required. Once the last input index reads as var x,
+frozen substTerm inserts readTerm names u without recursively substituting in
+it. Thus u may itself contain free x and retained bound indices. Retained names
+may repeat. The premise is not stronger than the local arbitrary-term readback
+problem requires, apart from the deliberately uniform quantification over all
+retained slots. No output theorem is passed as an input.
+
+For the q consumer, labelFresh is boundFresh at its newly retained index zero.
+Dropping it lets t=bvar0 and label=x reproduce the retained-variable failure.
+No label-freshness condition on u follows from or is needed by the TERM law.
+To translate a named formula binder, avoiding capture in u remains a separate
+obligation. The producer note states that distinction explicitly.
+
+5. Last-index and q proof reconstruction
+readTerm_subst_last splits each bound variable by Fin.lastCases. The last
+index uses the appended u, and a castSucc index is unchanged. In the fvar case,
+freeFresh plus the exact fvar?_fvar iff gives y!=x. In the function case,
+fvar?_func derives each child freshness condition from the parent, and the
+proof actually supplies these conditions to every required induction hypothesis.
+It does not assume child support facts independently.
+
+readTerm_subst_one proves equalities of the actual appended substitution and
+label vectors with the Fin1 constant vectors, then consumes readTerm_subst_last.
+Its retained-bound freshness premise is eliminated by Fin.elim0. This handles
+arbitrary FTerm1 inputs, not just encoded instances.
+
+q_subst_last consumes Rew.q_subst and proves equality of actual rewriting
+vectors. At new index zero, both vectors give bvar0. At a successor of the old
+last index, both give bShift u. At successors of old castSucc indices, both give
+the shifted retained bvar, using the succ/castSucc index identity. Thus q fixes
+the new INNER index zero while the substituted variable remains the LAST index.
+These are not interchanged. The proof uses no condition on u or on an input term.
+
+readTerm_q_subst_last derives all freshness cases for label :> names from
+labelFresh and boundFresh. It then uses q_subst_last, applies the ACTUAL
+readTerm_subst_last to bShift u and the extended labels, and uses the ACTUAL
+readTerm_bShift to recover readTerm names u. No lift/readback equality is merely
+postulated. The theorem covers every t : FTerm(n+2) with its explicit freeFresh.
+
+6. Consumption and missing later consumers
+readTerm_map_bvars is consumed by readTerm_bShift, which is consumed by the q
+readback theorem. readTerm_rewriteMap is consumed by readTerm_shift.
+readTerm_subst_last is consumed by the one-index and q readback results.
+Foundation q_subst is consumed by q_subst_last, itself consumed by q readback.
+Every dependency named above is present as a term-level application in code.
+readTerm_free is a new interface for later all-rule reflection; there is no
+claim that an implemented formula/LK consumer already uses it.
+
+No formula operation, source derivation, arithmetic axiom producer, model
+constructor or complete finite-refutation translation is implemented here.
+In particular these equations alone establish neither formula subst? success
+nor a proof-producing alpha conversion nor the context's eigenvariable
+freshness. All eleven theorems are source-only, and FoundationTerms remains a
+source-only dependency awaiting its own compilation.
+
+7. Imports, checks and exact limits
+The reviewer independently checks the helper pins, supplied source-note pins,
+all manifest anchor/meaning hashes and actual Champion imports. The new flat
+module locations are resolved explicitly to their proposed module identities.
+No draft target or registered provider can enter that checked closure. The
+checker rejects placeholders and custom axiom declarations, while allowing
+the already frozen ordinary inductive constructor named axiom.
+External imports are recorded, not recursively certified. The listed external
+rewriting and matrix definitions were read directly for the mathematical review.
+No producer test, proof replay, compiler, remote action or production write ran.
+
+Elaboration still must verify dependent FunctionSymbol induction, lastCases
+and cases motive inference, notation elaboration and vector casts, the
+Fin.succ_castSucc rewrite, q's actual CoeFun reductions, the definitionally equal
+shift/rewriteMap expressions, exposed-definition visibility and the exact
+eleven theorem types. Then #print axioms must run on all eleven
+exact exports and the new definition. No empty-axiom claim is made here.
+
+DRAFT_ANCHORS: 8 unchanged, including 3 EFA303.
+UNREGISTERED_SORRIES: 0 in checked source closure, textual check only.
+DRAFT_IMPORT_VIOLATIONS: 0 in that closure.
+SEALED_THIS_TURN: 0.

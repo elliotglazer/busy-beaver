@@ -1,0 +1,61 @@
+Asymmetric membership compatibility in K214
+2026-11-13, bounded independent feasibility review
+
+Conclusion
+The successful Q asymmetric application quotient does not transfer directly. Dropping rho3 (compatibility in the container argument) is the promising direction, because the existing rho3-free reverse proof already gives outgoing-row equivalence under primitive E. Full first-order K seed semantics would then recover the missing container compatibility. But constructing that first-order semantics is exactly the unclosed step: the elementary witness-introduction/substitution lemma it needs currently consumes the omitted row. A canonical-representative choice does not remove that obligation for K's formula schema and seed witness columns.
+
+Dropping rho5 has a stronger negative result for direct theorem recovery: primitive E can be interpreted as subsethood in an ordinary K/ZFC model, satisfying all the other emitted rows but refuting rho5. This is not an impossibility theorem for a wholly new equiconsistency interpretation.
+
+No new calibrated source or state saving is claimed. The accepted K214 source and pins are unchanged.
+
+Exact rows and current dependencies
+M(x,y) means x is a member of y.
+  rho3(a,b,c): E(a,b) -> (M(c,a) -> M(c,b)).
+  rho5(a,b,c): E(a,b) -> (M(a,c) -> M(b,c)).
+The current no-G calculus also retains rho1=exists_a E(a,b), rho2, rho4, rho6, the classical implication basis, and the guarded K/Delta/V bundle.
+
+The reachable proof of reverse_first_generic in combined-certificate.json has7268 nodes and no rho3 leaves. Its resources are K,S,DNE,rho1,rho2,rho4,rho5,rho6,SafeSeed, MP and closed GEN. It proves
+  E(a,b) -> (M(b,d) -> M(a,d))
+when a!=b and d!=b. This is enough to use a fresh probe z distinct from a,b and derive
+  E(a,b) -> RowEq(a,b),
+  RowEq(a,b) := forall z(M(a,z)<->M(b,z)).
+Use rho5 for the forward direction, reverse_first_generic for the backward direction, and Delta to generalize under E. The case a=b is the closed reflexivity theorem for RowEq. This construction does not need the old diagonal/collision repair, which did use rho3.
+
+RowEq is reflexive, symmetric and transitive by pure quantified propositional reasoning. Existential monotonicity applied to rho1 yields exists_a RowEq(a,b). These are real available outgoing-row interfaces after dropping rho3; they do not yet give compatibility in the second argument of M.
+
+A useful semantic K lemma
+Assume an actual first-order structure (V,M) satisfies the equality-free full seed schema. Then RowEq(a,b) implies agreement on every equality-free one-variable formula phi(y), with arbitrary fixed parameters.
+
+Proof. Suppose phi(a). Apply SeedProp to
+  Q(x,y) := RowEq(y,x) AND phi(y)
+with initial input A=a. Q(a,a) holds by RowEq reflexivity, so the request supplies C and z such that Q(a,z) and M(z,C). Thus RowEq(z,a). Together with RowEq(a,b), this gives M(b,C). The seed closure at b supplies some x with Q(x,b), hence phi(b). The reverse implication follows symmetrically. The subset-recursion part of SeedProp is not used in this particular argument.
+
+Taking phi(y)=M(d,y) proves full incoming-column compatibility. Therefore in a genuine first-order K model the outgoing-row equivalence is already a congruence for both membership arguments. This is stronger than choosing arbitrary canonical container representatives. The schema instance is equality-free because RowEq itself uses only M, connectives and quantifiers.
+
+The precise syntactic bottleneck
+The semantic proof starts from Q(a,a) and introduces an existential whose variable occurs in both RowEq and the CONTAINER position of M:
+  M(d,a) -> exists y(RowEq(y,a) AND M(d,y)).
+The currently retained rho1 and rho3-free transport yield only exists y RowEq(y,a). Moving M(d,a) to M(d,y) is exactly the missing second-coordinate substitution. DIAMOND/ordinary vacuity only yields exists y M(d,a), which does not synchronize the witness with the RowEq conjunct and does not replace a by y. Treating ordinary first-order existential introduction with that substitution as already available would assume the missing complete quantifier interpretation.
+
+Thus the semantic lemma is a concrete target for a new syntactic proof, not permission to delete rho3 now. One must either derive this synchronized witness lemma without rho3, or build a genuinely complete equality-free canonical model that validates the needed seed schema without assuming it. The existing no-G completeness proof cannot be reused unchanged.
+
+Why canonical representatives alone do not close it
+Let the domain be outgoing-row classes and choose r([y]). The proposed membership is
+  M'([x],[y]) := M(x,r([y])).
+It is well-defined in x by RowEq and in y by the external choice. But a raw K-seed witness C is a container whose column M(-,C) fulfills the request/closure. Replacing it by r([C]) can change that whole column; RowEq(C,r([C])) only controls their outgoing rows. The seed request and closure therefore do not transfer merely by quotient definition.
+
+There is a second obstruction to the direct argument: an arbitrary equality-free formula in M' pulls back using the external representative function r. That function is not necessarily definable in the original membership language. K only supplies the original definable formula schema, not a schema for every external predicate. Q's fixed finite universal axioms do not have this problem in the same form.
+
+A three-object illustration isolates the column issue. Let rows0 and1 be empty, and let2 belong to0 but not1. Then RowEq(0,1), while choosing1 to represent their common class changes M(2,0) from true to false. This relation is NOT claimed to satisfy K; indeed the semantic lemma shows that it must fail the relevant K instance. It only demonstrates the exact unjustified step in transferring a raw seed witness before full K semantics have been established.
+
+The alternative definable saturation
+Mplus(x,y):=exists z(RowEq(z,y) AND M(x,z)) avoids an undefinable selector and is compatible with outgoing-row equality in both arguments. It also preserves irreflexivity: if RowEq(z,x) and M(x,z), row equality gives M(z,z). However, it creates the same seed-closure problem: Mplus(y,C) may come from another representative C' of C, while the raw closure theorem only controls the column of C. Universal intersection of all representative columns reverses the issue, preserving closure but potentially losing the request witness. Neither construction alone is an interpretation proof.
+
+Direct negative result for dropping rho5
+In any ordinary membership model of K coming from ZFC, interpret primitive E(a,b) as a subset of b. Then rho3 is exactly the defining implication of subsethood; rho1 holds with a=emptyset (or a=b); Delta is ordinary vacuity; the other logical rows and K/V are unchanged. Nevertheless rho5 fails at
+  a=emptyset, b={emptyset}, c={emptyset}:
+a is a subset of b and M(a,c), but not M(b,c).
+Since G and primitive equality symmetry have already been removed, no retained emitted row excludes this interpretation. Thus rho5 is not a consequence of the remaining rows as a statement about the primitive E relation. A future equiconsistency proof could use a different interpreted equality; this counterexample does not rule that out.
+
+Practical next obligation, if this branch is pursued
+Prioritize dropping rho3, and target the synchronized witness lemma above or an explicit weaker canonical-model construction. Do not allocate a smaller table until this mathematical gap is closed. The current rho3 head occupies296 source primitives, but deleting them without a complete interpretation is not a K/ZFC optimization result, and the net DAG/state saving is not inferred from that length.

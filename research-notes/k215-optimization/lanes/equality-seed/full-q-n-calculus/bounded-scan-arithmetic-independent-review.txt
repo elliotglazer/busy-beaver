@@ -1,0 +1,126 @@
+INDEPENDENT REVIEW: BOUNDED SCAN ARITHMETIC INVARIANT
+Recorded UTC: 2026-11-13T06:45:50.937091+00:00
+Source note SHA256: e2f6540a85009535079bd9d7cce459c404abf87273b1be2be63b31f7bcc3bfe0
+Source diagnostic SHA256: 5abcdfa8fcf11b18e0b7c6ccbbce846bfd9a8b5c352719fc26227e9dda23a6aa
+Status: conventional PASS for the stated Delta0 partial-correctness theorem.
+No kernel theorem, trace-existence theorem or complete T-provability claim.
+
+1. Exact assumptions of the radix argument
+P2(n) is the displayed positive-number/all-divisors-even-except1 bounded
+formula. Place(R,p) is P2(p) together with p=1+(R-1)k, using the explicit
+bounded predecessor witness for R-1. The argument requires P2(R), R>=4.
+In the scan R=B^6, P2(B), B>=4 imply these by finitely many applications
+of the displayed product lemma. Without P2(R), the claimed predecessor
+and gap conclusions would not follow, so this assumption is essential.
+
+The halving proof of P2(n) uses divisor n itself and preserves P2 for the
+half because every half-divisor divides n. Comparability of P2 numbers is
+proved by strong bounded induction on t with the literal Delta0 predicate
+ forall s<=t [P2(s) AND P2(t) -> Div(s,t)].
+For s>1 both halve and the smaller second argument permits induction.
+Factor inheritance is immediate by divisibility. Product closure follows
+by bounded induction on one factor with the other factor a fixed parameter:
+an odd divisor of2s't has an even cofactor and hence divides s't. The parity
+and bounded-division facts are elementary I-Delta0 consequences. No prime
+factorization theorem, unbounded induction or logarithm is assumed.
+
+2. Direct predecessor and gap proof, without an exponent witness
+Suppose Place(R,p), p>1. The congruence forces p>=R. Comparability gives
+p=R*q with q>=1; factor inheritance gives P2(q). Write r=R-1 and p=1+r*k.
+Then
+ r*(k-q)=q-1.
+The positive-r equation implies k>=q, so the natural difference exists.
+Let k'=k-q. The equation gives q=1+r*k', and k'<=q. Thus Place(R,q).
+This explicit witness avoids even an appeal to a general remainder lemma.
+
+Conversely q=1+r*k gives R*q=1+r*(1+R*k), and P2(R*q) follows by product
+closure. The witness1+R*k is bounded by R*q since r>=1.
+
+For Place(R,p), Place(R,q), p<=q, comparability gives q=p*t and P2(t).
+Writing p=1+r*k_p and q=1+r*k_q gives
+ t-1=r*(k_q-k_p*t).
+As t>=1 the natural difference exists and is bounded by t, proving
+Place(R,t). If p<q then t>1, so t>=R and R*p<=q. This establishes the gap.
+All numbers used in these rearrangements are bounded by the original
+parameters or fixed products. These are I-Delta0 algebraic arguments.
+
+Crucial scope: this proves the displayed recursive predecessor, successor
+closure, quotient and gap properties of Place inside I-Delta0. Externally,
+over the ordinary naturals, these characterize exactly1,R,R^2,... . The
+proof does NOT produce an internally encoded exponentiation trace for
+every Place or assert that R^ell exists for arbitrary ell. An equivalence
+to a separately chosen Exp graph would require its own coding lemmas. The
+scan invariant needs only the proved predecessor/gap properties, so it
+contains no such hidden assumption. This remains sound in nonstandard
+I-Delta0 models because the induction formula itself is bounded.
+
+3. Literal bounded-formula audit
+Div, Even, P2 and Place use only bounded quantifiers. All exponents B^j
+in Frame/Row have fixed j<=6 and expand into multiplication terms.
+Dgt(A,p,B,v) is correct for p>0: division witnesses q,t,r are indeed<=A,
+and remainder uniqueness makes each digit functional. Extraction of the
+frame section D from C=B^4*D+r uses D,r<=C with r<B^4. No unbounded
+sequence-decoding primitive is being assumed.
+
+QB(o,v)=exists t<=o[o=2(t+v)(t+v+1)+4v+2] has exactly the native Q field
+order, body t before binder v. Its uniqueness is the ordinary polynomial
+Cantor-order argument. Any satisfying binder obeys v<=o<B, so Match_v
+with a parameter v>=B is automatically false. Phase3 Step checks an actual
+QB witness; the isolated scan need not assume every frame is already a
+valid complete formula. Formula validity remains a main-state invariant.
+
+All six Frame fields and all four Row indices have explicit B or m bounds.
+The reserved Row fields are required zero. Step uses a finite disjunction
+and bounded existential witnesses. Substituting these definitions into
+Scan, Last, Index and Count yields a literal Delta0 formula in +,times,<=.
+No use of 'nearest', 'count' or 'power' remains as an undeclared oracle.
+
+4. Strong bounded induction and nearest-binder invariant
+For any Place p>1, the predecessor q=p/R exists by section2. The gap lemma
+says the places below p are EXACTLY those below q together with q. Under
+Scan, Step(q) applies because q<P; digit uniqueness identifies its successor
+row with the universally required row at p. This is the key induction step.
+
+Index therefore increments once for each place. Count increments exactly
+when phase=3, so Count(q) at each active place supplies the next previously
+unused rank. The three bounded bijection clauses stated in the note are
+sufficient: functionality comes from digit uniqueness. There is no implicit
+unbounded cardinality or sequence-length induction in these statements.
+
+For each name v=a,b, Match_v at the predecessor sets j_v to old index+1.
+The predecessor is the greatest prior place, so it supplies the required
+last-match witness. If it does not match, the earlier witness and absence
+of later matching places remain valid. The initial zero row handles the
+empty case, including ell=0,P=1. At the final row, i=ell identifies the
+frame positions and active ranks precisely. Repeated names and shadowing
+are covered by the last-match condition, not a distinct-name assumption.
+
+This proves only which frame index is selected and its active rank. The
+claim that that frame stores H+rank needs the separate main freshening
+invariant, as the note expressly states. The scan does not prove it.
+
+5. Existence and Omega1 boundary
+The induction has Scan as a premise throughout. It does NOT construct B,
+P,S, an exponent trace, or a full freshening run. The larger polynomial bit
+bound in section5 is a conditional cost calculation. Applying the exact
+frozen Omega1 definition to produce these bounds remains a separate
+obligation; in particular the frozen floor-log-square Exp formulation must
+not be silently replaced by total x^|x|. The author has identified this
+point and is handling it in the separate existence work. Nothing in the
+partial-correctness proof above depends on that replacement.
+
+6. Independent diagnostics
+review_bounded_scan.py loads only function definitions from the pinned
+diagnostic, so it does not run its report generator or modify sibling
+files. It independently checked13 literal radix positions over four small
+radices, including the direct predecessor-witness equation. It checked765
+scans/2817 rows against independently computed active lists and last-match
+indices, varied the otherwise unused main-header fields, and tested names
+outside the digit radix (which must be unmatched). All passed. Evidence:
+bounded-scan-independent-check.json. These finite diagnostics support the
+review but do not establish the general arithmetic theorem by themselves.
+
+Conclusion: the exact partial-correctness theorem is justified by a bounded
+arithmetic proof recipe, with the explicit scope distinction in sections2
+and5. Do not promote it to trace totality, kernel verification or the full
+Q/native proof-search bridge.

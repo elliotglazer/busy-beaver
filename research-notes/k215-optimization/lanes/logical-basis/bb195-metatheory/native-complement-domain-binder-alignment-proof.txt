@@ -1,0 +1,71 @@
+Specific native alpha conversions for complement and D-domain formulas
+Recorded UTC: 2026-11-13T09:08:23.1939109Z
+Status: compact native replay passed, independent review pending.
+
+Complement(s)=AND((N(R(a,s))->R(c,s)),(R(c,s)->N(R(a,s)))).
+The first two roots prove
+ Q_s Complement(s) -> Q_t Complement(t), and the reverse.
+Their guards are s!=a,c, t!=a,c, s!=t. There is no requirement a!=c.
+Domain(s)=R(d,s)->R(x,s). The other roots prove Q_s Domain(s)->Q_t Domain(t)
+and its reverse, under s!=d,x, t!=d,x, s!=t.
+These are exact symbolic native theorems for the displayed fixed formulas,
+not an assertion that an arbitrary alpha-conversion procedure is correct.
+
+Proof construction
+
+For either displayed quantifier-free body A_s and its A_t, recursively
+assemble CLOSED native proofs
+ E(t,s)->A_s->A_t, E(t,s)->A_t->A_s.
+The only atom cases are F and R(k,s). F uses conditionalIdentity; R uses
+the existing rAtomSecondForward/Reverse templates. Implication uses the
+accepted conditionalImplicationForward/Reverse templates with the correct
+contravariance. The body has fixed finite syntax; no source recursion on
+an arbitrary formula is assumed in this theorem.
+
+Separately assemble the two concrete vacuity proofs A_t->Q_s A_t and
+A_s->Q_t A_s. F uses falsityVacuity. R(k,j) uses MemVac(k,j,binder), paid by
+the displayed guards. Implication uses implicationVacuityQuantifiedAntecedent
+with the actual closed GEN of its antecedent vacuity proof.
+
+Exchange E(t,s)->A_s->A_t, then GEN_s. Together with GEN_s of A_t->Q_s A_t,
+nativeSpecializationQuantifiedInputs gives Q_s A_s->A_t. Apply GEN_t.
+With GEN_s of A_s->Q_t A_s, nativeAlphaLiftQuantifiedInputs gives the desired
+Q_s A_s->Q_t A_t. Every GEN is on a closed proof. Reversing s,t gives the
+opposite direction using the same proved template. No E specialization or
+raw-E alpha is invoked; E appears only in the finite transport machinery.
+
+Actual complement-supplier guard discharge
+
+For positive a, the existing complement supplier uses
+ s=R(a,a)=8a^2+8a+1 and c=E(a,a)=s+2.
+The subsequent CADJ(c,b) uses t=R(c,b)=I(c,b)+1.
+The exact codec gives a<s<c<t, hence all five guards above hold for every
+natural b. Thus this particular binder mismatch has a finite native proof;
+it is no longer an assumed generic alpha step. The eventual source packet
+must explicitly instantiate the template with these labels and discharge
+its numeric guards. The present certificate does not perform the remaining
+existential assembly or fix the global D-domain binder convention.
+
+If the source and target binders coincide, the correct separate branch is
+ordinary implication identity at Q_s A_s. These four guarded roots are not
+silently extended to that case. Actual complement/CADJ binders above are
+strictly ordered, so they do not use the identity branch.
+
+Artifacts
+
+native-complement-domain-binder-alignment-certificate.json
+ SHA256 913f12a785209fec270615c557c19486a5d72edf1a04734d6654f463a3e04708
+ 408,324 bytes,99 templates, exact accepted Q21895 prefix.
+build-native-complement-domain-binder-alignment.py
+ SHA256 0ad341541b2607e53816d33ada60d085e273385b765b598e536a4c947092dfb4
+native-complement-domain-binder-alignment-check.json has the bounded receipt.
+
+The unchanged native reader replays all99 templates. Five negative controls
+reject capture of a row label by either binder, removal of s!=t, a wrong
+GEN binder, and the wrong output formula. No code alias is used.
+The complement forward/reverse roots have92/1 compact rows and mathematical
+primitive tree count106,138,517 each. Domain roots have29/1 compact rows and
+count25,246,437 each. These are dependency counts only; no trees or large
+numeric codes are emitted. A later combined finite-library size envelope
+must allow at least the rounded2^27 tree bound, and separately measure
+constructor depth. Previous smaller finite constants are not reused here.

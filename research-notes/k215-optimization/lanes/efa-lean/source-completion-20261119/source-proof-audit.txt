@@ -1,0 +1,178 @@
+EFA303 bounded source completion, 2026-11-19
+
+Status
+SOURCE ONLY. The Lean helper has no placeholders but has not been compiled.
+Independent review is separate. No endpoint, graph node, or provider is sealed.
+All work is confined to lanes/efa-lean/source-completion-20261119/.
+
+Frozen destination and evidence
+The sole champion manifest is targets/champions-manifest.json,
+SHA256 9cb6ce8dffcf673e0842b420b2fc26008c9722c945e9196e1cb5a2efeefc2bf7.
+Approved EFA Meaning.lean has SHA256
+7c8d1171c84d1179f2846df73550b03c836ee1582586df1b7119fc709a756efe.
+All three EFA anchors match their manifest hashes, retain their exact declaration
+and allowed body, and remain DRAFT_SORRY/FROZEN_UNPROVED:
+EFA303.halts_iff_calculus,
+EFA303.halts_iff_efa_refutation,
+EFA303.nonhalting_iff_efa_consistency.
+Their complete paths and hashes are in input-pins.json.
+
+review/efa303-conventional-chain-accepted.json records an independently reviewed
+conventional proof of all three mathematical equivalences. It explicitly says
+kernel_complete=false. This work does not reopen its already accepted
+mathematics, and does not turn that record into compiled Lean evidence.
+
+Frontier choice
+The source graph EFA303.efa1_logic node covers the exact named EFA1 calculus and
+its model metatheorems. The API discovery note, lines 7, 26-44 and 58, identifies
+the indispensable reverse direction: a finite Foundation refutation must give
+an exact frozen EFA1 refutation. A forward interpretation alone cannot supply
+that direction.
+
+FoundationTerms.lean is the latest source implementation of the named/de Bruijn
+term interface. Its SHA256 is
+42e49abe865c53fe91ff404444a75745d71e05592248e42181aa1632e9065690.
+It defines the literal finite EFA signature, nearest-binder lookup, term encoder
+and readback. It contains no substitution-compatibility theorem. Searching the
+existing EFA helpers and Champion sources found no such theorem elsewhere.
+The first remaining term-interface operation after that source is compatibility
+with Foundation rewriting. This packet completes that bounded source proof.
+It does not claim the whole graph node is complete.
+
+FoundationTerms-build-request.json says SOURCE_READY_NOT_COMPILED.
+The local checkpoint at review/checkpoint-20261119T031700Z-q-canonical-u-complete.json
+explicitly lists next-lemmas71 EFA FoundationTerms as unsubmitted. No result for
+that queued packet is inferred. NormalizationFreeVars has an exact matching
+retrieved PASS receipt at SHA17f4f116269357832c261318c60e2584a894fa60595e67a74a32a2b9d4b9b530;
+its audit reports propext and Quot.sound. CaptureAvoidingInstantiation has a local
+record of a matching 5fb939e1 source PASS with the same reported logical axioms.
+These are historical local evidence, not a fresh cloud observation. They do not
+certify FoundationTerms or this new helper.
+
+Deliverable
+FoundationTermSubstitution.lean SHA256
+b6a0acf6776b6d4959168ca91e3691e45d102f36e57059141fb3a6db583ddede.
+Suggested future module name is Champion.EFA303.Proof.FoundationTermSubstitution.
+No copy has been installed into the production project.
+
+Exports under EFA1.FoundationSyntax:
+1. readTerm_rewrite_subst: reading an arbitrary Foundation term after replacing
+   free x by arbitrary Foundation u equals the literal frozen named substitution.
+2. readTerm_rewrite_subst_empty: the same arbitrary-term law with zero bound
+   indices and no freshness premise.
+3. rewrite_encodeTerm_subst: rewriting the encoding of a named term equals
+   encoding its literal named substitution, for x absent from the binder stack.
+4. readTerm_rewrite_encodeTerm: reads the preceding exact encoding equality back
+   to the frozen substTerm result.
+
+Source premises and definitions
+The actual grammar is Meaning.lean:3399-3406, and substTerm is at 3428-3435.
+Foundation Semiterm is its pinned Term.lean:27-32. Rew.rewrite is the actual
+free-variable rewriting operation in pinned Rew.lean:91-106 and218-222.
+The intended bridge is in efa-model-existence-api-discovery.txt:26-44.
+The alpha/substitution source's explicit remaining-boundary paragraph is at
+review/efa1-alpha-substitution-source.txt:205-216.
+
+There are no new definitions, inductives, structures, axioms, notation, models,
+or theory objects in this helper. It consumes the existing signature and literal
+readTerm/encodeTerm/substTerm definitions. Binary pow stays binary. Succ, add,
+mul and pow are handled as syntax, without arithmetic identities. The arbitrary
+Foundation-term theorem covers the entire indexed term carrier, including terms
+that were not obtained by encodeTerm. It does not define an arbitrary default
+for a malformed term.
+
+Binder audit:
+- n, names, x, u, t and stack are ordinary syntactic data.
+- In readTerm_rewrite_subst, fresh says every bound index reads as a name unequal
+  to x. Bound labels need not be injective. Without this condition Foundation
+  leaves a bound variable unchanged while named substitution can replace its
+  reading. This is a genuine syntactic side condition, not a theory assumption.
+- In rewrite_encodeTerm_subst and its readback, fresh is x not in stack. It
+  ensures the variable being substituted is represented as free, via the proved
+  lookupName_none_iff. Repeated stack names remain allowed.
+- The empty-stack theorem discharges freshness by Fin.elim0.
+- No binder supplies a derivation, model existence, consistency, semantic truth,
+  alpha equivalence, or the result of an unfinished translation.
+- These term laws do not by themselves prove capture avoidance under formula
+  binders. Formula substitution still has to use its exact successful subst?
+  equations and discharge the appropriate syntactic freshness obligations.
+
+Conventional proof
+For arbitrary Foundation terms, induct on the term.
+A bound variable stays fixed by Rew.rewrite. Its read name is not x, so literal
+substTerm also fixes it. A free variable is replaced precisely when its name
+equals x, on both sides. Zero is immediate. Successor applies the induction
+hypothesis at its sole argument. Each binary constructor applies the two
+induction hypotheses at firstIndex 1 and secondIndex. This is exactly the proof
+in readTerm_rewrite_subst; no arithmetic semantics is used.
+
+For an encoded named term, induct on its six frozen constructors. In the x
+variable case, x not in stack gives lookupName stack x=none, so Foundation sees
+a free variable and inserts encodeTerm stack u. For a different variable,
+split on lookupName. A successful lookup gives a bound variable, which rewriting
+fixes; a failed lookup gives a different free variable, also fixed. Zero uses
+the empty argument function. Successor uses congruence. The binary cases compare
+their actual Fin 2 argument functions pointwise and split on index.val=0. This
+handles the exact encoder body and needs no invented vector API.
+
+Consumption audit
+readTerm_rewrite_subst_empty consumes readTerm_rewrite_subst with its entire
+freshness condition discharged.
+rewrite_encodeTerm_subst consumes FoundationTerms.lookupName_none_iff in the
+only variable case where freedom of x must be established.
+readTerm_rewrite_encodeTerm consumes rewrite_encodeTerm_subst and the exact
+FoundationTerms.read_encodeTerm theorem. No equality is used as a substitute for
+a proof-producing formula-alpha transformation.
+All four proofs use the frozen substTerm, and the same language/readTerm/
+encodeTerm definitions. The arbitrary-term readback is a future input to the
+reverse reflection work; it is not falsely credited as already consumed by an
+LK reflection theorem that does not yet exist.
+No final target or registered provider is imported directly or transitively
+through the checked Champion dependency closure.
+
+Checks
+check_source.py ran once in 0.16734749998431653 seconds.
+It checked exact manifest/Meaning/anchor hashes; matching source/project helper
+copies; module headers; the Champion-only transitive import closure; absence of
+unregistered sorry, sorryAx, admit and axiom declarations in that closure;
+absence of draft target/registered provider imports; and absence of new semantic
+definitions in the new helper.
+
+Finite regressions checked 8800 exact encoding/readback cases and 15975 arbitrary
+Foundation-term readback cases, including all six function constructors, repeated
+binder names, bound indices and free variables. Two negative controls exhibit
+failure when freshness is dropped. These are transcription checks. They are not
+a Lean elaboration result or the universal proof.
+
+External imports are listed but not recursively certified by this text check.
+There was no Lean/Lake process, remote job, job observation, proof replay, cache
+change, or upstream edit. No axiom closure is claimed for the new exports until
+they have compiled and #print axioms has run on the exact bytes.
+
+Exact remaining work
+1. Independently review this packet. Compile the unchanged FoundationTerms and
+   this helper on separately authorized capacity, then inspect their exact export
+   types and axiom closures. No such job is requested or started here.
+2. Complete term bound-variable substitution, shift and renaming compatibility.
+   Free-variable rewriting does not cover these distinct Foundation operations.
+3. Implement the full Foundation formula encoding and fresh named readback,
+   handling NNF connectives, binder stacks, exact capture-admissible subst?,
+   support, and proof-producing alpha transformations.
+4. Reflect all nine actual LK constructors with proved eigenvariable conditions
+   and finite-proof support. Prove each translated arithmetic, exact bounded
+   induction and equality theory-axiom producer; preserve binary power and
+   the nine frozen arithmetic formulas. Then consume the finite used-axiom list.
+5. Use that reflection with the pinned Foundation completeness/equality-model
+   APIs to obtain the exact EFA1 model result. Complete the other conventional
+   quotient/induction/calculus and current source/runtime arguments in Lean.
+6. Integrate providers below the frozen endpoints, compile exact consumers,
+   audit axioms and source meaning independently, and only then seal the existing
+   anchors. No final declaration change is authorized.
+
+DRAFT_ANCHORS: 3 EFA paths under
+lanes/champion-lean-build/project/Champion/EFA303/Targets/
+HaltsIffCalculus.lean, HaltsIffEFARefutation.lean,
+NonhaltingIffEFAConsistency.lean. The complete manifest still has 8 drafts.
+UNREGISTERED_SORRIES: 0 in the new helper and checked Champion import closure.
+DRAFT_IMPORT_VIOLATIONS: 0 in that checked closure.
+SEALED_THIS_TURN: 0.

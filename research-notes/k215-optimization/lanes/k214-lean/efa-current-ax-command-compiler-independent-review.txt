@@ -1,0 +1,144 @@
+Independent EFA303 current AX, commands and proof compiler review
+
+Verdict: PASS as a conventional source proof. No correction required.
+This review does not certify a Lean theorem, scheduler fairness, or the final
+literal-machine/EFA consistency endpoint. Producer and frozen files were read
+without editing. The separate scheduler review remains with root.
+
+Reviewed source: current-ax-command-compiler-source-proof.txt
+SHA256 4b1b9bca90cfbb51577908b143f54eb97c5abbdc7b9a40605c02e36adc6b6340
+Manifest SHA256 4943bc3b438784234008c77a5967a9b01a1e0a8d070dfbb6a25e50126cbbb3fc
+Independent checker SHA256 80a2c93c70795348d23f7abfc6209387a82582b8b729afcd90e573750921a24b
+Independent finite receipt SHA256 b715b06313b849cbc65e32213e44ba460165fc1227648e890345f0b3562172e9
+
+1. Independent finite binding and exact expected formulas
+All 55 manifest inputs match. The independent checker imports neither the
+producer checker nor its source resolver. It reconstructs the reference tree
+from literal PA196 Program.lean nodeN/xN definitions, resolves both programs'
+path and ancestor-jump semantics, and compares all 8278 successor entries in
+the current runtime packet. Actual generic instruction schemas are parsed
+from their pinned Lean definitions, rather than inferred only by analogy.
+
+The complete interval [50,6359) partitions into 1031 macros and 6309 rows:
+124 push, 103 cons, 25 copyD, 22 copyH, 10 copyA, 745 increments, one readH
+and one readD. All branch successors and generic Bound offsets match. All
+204 non-emitter rows also match the stated relocation, including both guard
+instances at 6363 and 6381, the guard exit 6500 and return 25. The old row50
+is a mapped boundary, not one of the 204 non-emitter instructions.
+
+The checker separately parses all 19 ASTs from frozen EFA303.Meaning.lean.
+Symbolic execution over arbitrary d,h,A,T,W,x,y agrees at every recorded head
+endpoint and yields reverse(axioms(d+x,h+y,A)) ++ [2,T] over arbitrary W.
+The read order is y then x. The top before the guard is precisely 7324.
+Seven finite negative comparisons reject altered operand order, guard exit,
+a macro branch, saved top, head order, dummy and shift count. The last is a
+structural counterexample, not a separate whole-program runtime test.
+The independent check took 0.106232 seconds. An initial parser attempt
+stopped on a reference xN node; broadening its literal-node recognition
+fixed that reviewer parser and changed no producer input or proof claim.
+
+2. All-input macro and guard argument, source lines 8-135
+I inspected the actual generic AXMacroSound.Realizes definition and the
+push/cons/copy/inc proofs. They quantify over the target source, store,
+arbitrary bottom and preserved frame. The cons interface requires an actual
+saved list element; all 103 occurrences have one in the symbolic execution.
+Thus decode_pair supplies the operands even when pair(0,0)=0. No raw-code
+length premise or positivity of the encoded stack is silently assumed.
+
+The additive readers used here are PA196.Source.Readers.readH_realizes and
+readD_realizes, whose Bound is explicitly quantified over the target source.
+Their unpair transfer preserves its frame and stops at the mapped local exit.
+This is sufficient for the current source; a hardcoded old complete AX result
+would not be. Both scratch registers return to zero after each operation.
+Composition gives a positive finite trace for every natural input.
+
+The checked guard first compares H against A, then D against the retained A.
+The copy/drain inductions preserve N,W,L; the comparison induction terminates
+for every input, including A=D=H=0. The resulting top is 0 exactly on either
+collision, and otherwise 7324. All A,D,H,X,Y registers clear. Consequently
+[AX] concludes its full returned stack and clean caches, with no freshness
+condition, no assumed output stack, and no restriction on the saved T or W.
+
+3. Current fetch, MP and Shift, source lines 136-191
+The actual fetch proof and selectors give the stated distinction between
+fresh counter n and positive pointer l-1. The target source matches all
+consumed rows and both selector branches. Read fields and stream tails use
+total Cantor decoding, so zero fields and zero tails are included.
+
+I read MPCommand, MPPrelude, MPStore, MPGuard and their component proofs.
+Their finite loop inductions confine execution to the intervals actually
+relocated by +2701. The success branch produces (d+x,pair(0,w),d+x,0);
+the failure branch produces (0,w,d+x,0). In both branches the test is the
+literal arithmetic equality imp(t,d+x)=h and all other frame fields match.
+None of these proofs requires a valid formula or the old PA axiom list.
+
+The ShiftCommand/S36/NIPGuard proofs preserve the same counter and stream.
+They first replace (t,h,0) by (h,t+h,0); halting occurs exactly at sum1.
+Otherwise total stack decoding gives (h,decode(w).2,d,decode(w).1).
+The guard and return endpoints are included without assuming that a local
+endpoint is an absorbing source control. Every actual command has positive
+finite duration. This supplies the command interface needed below.
+
+4. Soundness and exact finite words, source lines 192-260
+SoundStack is an inductive assertion on actual derivations, with a separate
+base case at raw0. Its pop property remains valid under pair(0,0)=0 because
+both constructor cases yield the needed decoded proofs. SoundStore leaves d
+unrestricted. AX uses exactly frozen zero, dummy, axiom and bridge leaves;
+MP uses the exact stored antecedent and implication. A halting Shift has
+one of t,h equal1, hence directly extracts a finite derivation of1. No EFA
+model, consistency premise or omitted calculus rule is used.
+
+Every current emitted head is at least3: equality has residue3, and each
+implication head has an equality antecedent. Together with final dummy2,
+this justifies all first21 safe Shifts. The saved T is tested only after
+it is paired with2; the 22nd Shift is also safe. The proof correctly avoids
+assuming that the equality heads are even.
+
+I separately traced POP22, PUSH20 and DISCARD21. PUSH's final MP necessarily
+fails since its expected implication has residue0 and its cache is2.
+DISCARD's first MP cannot match cache0; its AX gate is suppressed by D=c=1,
+and its last MP tests imp(2,0) against0. Thus these lists terminate with the
+stated arbitrary stack effects. Select_i uses j=19-i and exactly20-j POPs;
+this consumes the remaining heads and saved0 without changing the selected
+top. Bridge selection retains7324 because c=1,D=H=0 after DISCARD.
+
+For MPSuffix(b), the first Shift exposes a and the second halts exactly if
+a=1. In the returning branch literal MP succeeds and AX22 removes its zero
+stack cell. This remains valid for a=b=0 and collapsed pair encodings.
+There is no ignored intermediate halt.
+
+5. Structural compiler and source binding, source lines 261-337
+The compiler induction quantifies over every t,w. That quantification is
+needed when the second recursive call executes over a saved implication.
+Finite list membership gives a suitable axiom index even if two instance
+codes coincide. The exact MP constructor is compiled in implication-first,
+antecedent-second order. Earlier recursive halts remain absorbing under
+list concatenation; no claim that all proof compilers return is needed.
+The nineteen current axiom leaves, including the conditional row18, are
+compiled directly. There is no additional implication theorem assumed for
+that row and no stronger inference rule.
+
+HaltWord starts with AX to clear arbitrary d,h and therefore works from
+every incoming store. This is stronger than an all-zero-store compiler and
+is the exact form needed by the later carried-store scheduler argument.
+The encoded word places y before x, uses a positive successor tag for each
+nonempty suffix, and stops at its terminal pointer without fetching again.
+The first fresh fetch alone increments the counter. These facts follow by
+word induction from the independently bound command interface.
+
+The startup interface is the AX entry at counter4, not a fabricated normal
+boundary. Applying [AX] yields its exact sound carried stack at boundary25.
+The universal word's residual contains its last Shift, so r>=1 and its fresh
+candidate is at least pair(2,pair(0,pair(0,1)))=33. This does not itself prove
+fair arrival. The source-halt-to-refutation direction is nevertheless closed:
+normal commands consume positive time; an absorbing halt cannot occur before
+a supplied trace ending at an ordinary boundary. Strong induction on the
+remaining finite halting time therefore extracts a halting command prefix.
+
+No substantive missing premise or mathematical correction was found in this
+packet. The next source consumer is fresh-counter fairness and finite tail
+exhaustion from the exact carried-store boundary. Literal runtime transport,
+calculus/EFA calibration and all Lean implementation claims remain separate.
+
+Replay from the project root:
+C:/Users/glaze/AppData/Local/Python/bin/python.exe -B -X utf8 lanes/k214-lean/check-efa-current-ax-independent.py

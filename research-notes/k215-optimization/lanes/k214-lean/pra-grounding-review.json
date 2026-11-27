@@ -1,0 +1,172 @@
+{
+  "utc": "2026-11-13T11:13:25.075269+00:00",
+  "reviewer": "/root/k214_optimizer",
+  "status": "PASS_SOURCE_STATEMENT_AND_CONSUMPTION_REVIEW",
+  "scope": "Independent source/binder/definition-body review; no local Lean and no repeat certificate/receipt audit",
+  "pins": [
+    {
+      "path": "lanes/pra-lean/Proof/ClosedGrounding.lean",
+      "sha256": "504d2ef43f88292c89fdb35b2bab0553e33d299760e626e2a0a51973151ec0b3"
+    },
+    {
+      "path": "lanes/pra-lean/Proof/ExpansionSubstitution.lean",
+      "sha256": "c552e9dc705c72bcb362d1e0b585bde620fca10271072d7def2706941123dda2"
+    },
+    {
+      "path": "lanes/pra-lean/Proof/FiniteExpansion.lean",
+      "sha256": "e8b9912edb4b158a78b6490553c2b7d1ab8f5201c7c375324c395c95b843826d"
+    },
+    {
+      "path": "lanes/pra-lean/Proof/ContextExpansion.lean",
+      "sha256": "baeb40bc2d3dbb2235df66a64210f838917a589443ae5e6b5b520cd2d0ef3193"
+    },
+    {
+      "path": "lanes/pra-lean/Proof/ReadingSubstitution.lean",
+      "sha256": "aa04d493efc30f81837180fecf8e5909e7856558979d18e27548f4f520f78d40"
+    },
+    {
+      "path": "lanes/pra-lean/Proof/CutFreeExtraction.lean",
+      "sha256": "4a9cc46a359c7f5aeea2cee1e73c0b10a542aa9cdc9a614470a140406f2b9faa"
+    },
+    {
+      "path": "lanes/pra-lean/Proof/SequentExpansion.lean",
+      "sha256": "1f9bb66e664f4e544c6283aa504c99581e0564f602f57e1445812db58908b41e"
+    },
+    {
+      "path": "lanes/pra-lean/herbrand-cut-free-route.txt",
+      "sha256": "af96e0c1e165e4b8d8dd6d4003474e3dcd34b128a0e05489e8b7b7bfaf401014"
+    },
+    {
+      "path": "lanes/pra-lean/closed-grounding-source.txt",
+      "sha256": "da4b29563f0359fd999b8d22ce3283f2199d6f876cfbde27facf4e6fa959f42f"
+    },
+    {
+      "path": "lanes/pra-lean/expansion-substitution-source.txt",
+      "sha256": "d1c23e77310d8bd0148a4245090650fb8a7d0c8ae0374d2f53e920f199c2c163"
+    },
+    {
+      "path": "lanes/bb196-lean-build/pa196/vendor/Foundation/Foundation/Syntax/Predicate/Rew.lean",
+      "sha256": "91ba048771ec87cf5251e1ccd43b7355f204338cd279aad30cce8fb25256bbce"
+    },
+    {
+      "path": "lanes/bb196-lean-build/pa196/vendor/Foundation/Foundation/Syntax/Predicate/Term.lean",
+      "sha256": "fea7270326961661e20a9aa04c831ec4154c3e2a89caf9fa15caa3f7d371d9ce"
+    },
+    {
+      "path": "lanes/bb196-lean-build/pa196/vendor/Foundation/Foundation/FirstOrder/Syntax/Classical/Rew.lean",
+      "sha256": "293ace9949601b5da9819313735b02993eefe0c93c929946446a5240de2c4e05"
+    }
+  ],
+  "source_ranges": {
+    "herbrand-cut-free-route.txt": [
+      [
+        211,
+        237
+      ]
+    ],
+    "ExpansionSubstitution.lean": [
+      [
+        20,
+        33
+      ],
+      [
+        37,
+        84
+      ],
+      [
+        86,
+        124
+      ]
+    ],
+    "ClosedGrounding.lean": [
+      [
+        20,
+        37
+      ],
+      [
+        41,
+        75
+      ],
+      [
+        81,
+        108
+      ]
+    ],
+    "Foundation/Syntax/Predicate/Rew.lean": [
+      [
+        104,
+        106
+      ],
+      [
+        148,
+        149
+      ],
+      [
+        448,
+        452
+      ],
+      [
+        757,
+        763
+      ],
+      [
+        806,
+        820
+      ],
+      [
+        1061,
+        1063
+      ]
+    ],
+    "Foundation/Syntax/Predicate/Term.lean": [
+      [
+        24,
+        48
+      ],
+      [
+        162,
+        181
+      ]
+    ]
+  },
+  "findings": [
+    {
+      "id": "typed_substitution",
+      "result": "PASS",
+      "finding": "substFree_instantiate is exactly rho(A/[t])=(rho.q A)/[rho t]. The lifted rewriting fixes the new bound slot and shifts the images of free variables. Its Fin1 singleton-to-constant conversion is an extensional equality, not an alpha-equivalence assumption."
+    },
+    {
+      "id": "witness_traversal",
+      "result": "PASS",
+      "finding": "Expansion.substFree rewrites every rel/nrel argument, both and/or children, each existential witness, its recursive head and its recursive tail. The cast uses the just-proved exact instantiation equality in the correct direction. exsNil preserves the lifted body fragment witness; it contains no recorded witness or finite-reading atom."
+    },
+    {
+      "id": "reading_and_validity",
+      "result": "PASS",
+      "finding": "cast_reading and substFree_reading preserve the complete quantifier-free reading. Positive and negative atoms use the same pullback on their actual relation symbol and term tuple. No injectivity of the substitution/atom map is assumed; colliding atoms automatically receive the same pulled-back value. Context substitution maps every list occurrence, preserving its mapped index and order."
+    },
+    {
+      "id": "closed_terms",
+      "result": "PASS",
+      "finding": "ClosedTerm L is literally Semiterm L Empty 0. closedSubstitution maps every free Nat label to the embedding of the supplied closed term. fvar?_rew exhausts possible free variables: a bound-source index would belong to Fin0; a free-source image has empty freeVariables by freeVariables_emb. The conclusion uses the pinned freeVariables Finset, not a weakened semantic notion."
+    },
+    {
+      "id": "ground_predicate",
+      "result": "PASS",
+      "finding": "Expansion.Ground checks every stored witness and every reading-atom argument. It conjoins both recursive branches for and/or/exsCons. It deliberately says nothing about the unexpanded source body at exsNil, which has no stored witness or reading atom. This matches the source scope; it is not a claim of source-formula closedness."
+    },
+    {
+      "id": "actual_extraction_consumption",
+      "result": "PASS",
+      "finding": "extracted_closed_ground_valid refers in both conjuncts to ContextExpansion.substFree applied to the actual (extract d hcut hfrag).context. Groundness is proved by structural recursion; validity consumes that same extract result's .valid field. It does not assume validity of an unrelated expansion or use existentially postulated output data."
+    },
+    {
+      "id": "binders_and_scope",
+      "result": "PASS",
+      "finding": "L is arbitrary. Only the final consumer requires [L.DecidableEq], exactly as extract does; zero is a supplied ClosedTerm, not a hidden language inhabitance assumption. d, its IsCutFree witness and SequentFragment are explicit. No arithmetic truth, consistency, atom injectivity, induction principle for the object theory, or final endpoint premise is added. Choosing the actual PRA zero, retaining original root indices after closed substitution and collecting original axiom-index/ground-tuple provenance are still separate obligations."
+    }
+  ],
+  "substantive_mismatches": [],
+  "compilation_status": "ExpansionSubstitution batch31 PASS reported by root; ClosedGrounding pending at assignment. This review does not claim an independently run kernel check.",
+  "files_outside_own_lane_modified": false
+}

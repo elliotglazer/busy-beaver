@@ -1,0 +1,60 @@
+Finite derivation of multiplication congruence
+UTC: 2026-11-13T06:43:00Z
+Status: conventional finite proof from the saved D/X0 and product definitions. No arithmetic congruence premise or kernel certificate.
+
+All six classes X,X',Y,Y',Z,Z' below satisfy D and belong to the saved U relation domain. Equality of cardinal objects means EqD. Composition is the pointwise existential graph formula from multiplication-functionality.txt. The exact definition pin remains arithmetic-formulas.txt at SHA256 3eb5c54edeb7bbf70601c9749cb4227bdd510388d40481be2f153fd16746f5bd.
+
+Claim
+
+ EqD(X,X') and EqD(Y,Y') and EqD(Z,Z') imply
+   [Mul(X,Y,Z) iff Mul(X',Y',Z')].
+
+Graph lemmas already expanded
+
+addition-functionality-and-congruence.txt proves that D/X0 supplies inverses and composites of bijections, and that EqD is symmetric. multiplication-functionality.txt proves identity laws and associativity of supplied graph compositions directly from their pointwise definitions. Here composition g o f means g after f.
+
+If e:A->B is bijective and e_inv:B->A is its converse supplied by X0(A), then
+ e_inv o e = id_A and e o e_inv = id_B.
+For the first equality, a composite edge (a,a') has a common e-image b, so a=a' by injectivity; conversely Total(e) supplies such a b for each a in A. For the second equality, a composite edge (b,b') has a common e-preimage a, so b=b' by functionality; conversely Surjectivity(e) supplies such an a for each b in B. These are literal pointwise graph equalities and add no new axiom.
+
+Forward direction
+
+1. Choose bijections u:X->X', v:Y->Y', w:Z->Z' from the three EqD assumptions. Choose their converses u_inv,v_inv,w_inv from the X0 inverse clauses. All endpoints are D-classes, so these clauses apply.
+
+2. Assume Mul(X,Y,Z). Choose its projection functions p:Z->X, q:Z->Y and their stated universal property.
+
+3. Repeated use of the X0 composition clause, with source Z', gives U-functions
+   p' = u o p o w_inv : Z'->X',
+   q' = v o q o w_inv : Z'->Y'.
+These will be the projection witnesses for the new product.
+
+4. Fix an arbitrary D-class A and functions f':A->X', g':A->Y'. Compose using X0(A) to form
+   f=u_inv o f' : A->X,
+   g=v_inv o g' : A->Y.
+The old universal property gives m:A->Z with p o m=f, q o m=g, unique up to EqRel among functions with those two equations.
+
+5. Compose using X0(A) to obtain m'=w o m:A->Z'. Associativity and the inverse identities give
+   p' o m' = u o p o w_inv o w o m
+           = u o p o m = u o u_inv o f' = f'.
+The identical calculation with v,q,g' gives q' o m'=g'. Each composition mentioned here has the indicated D-class source, so its graph exists by the X0 composition clause. The equalities are the pointwise existential reassociations already checked in multiplication-functionality.txt.
+
+6. For uniqueness, suppose n':A->Z' is any other function satisfying p' o n'=f' and q' o n'=g'. Form n=w_inv o n' using X0(A). From u_inv o p'=p o w_inv and v_inv o q'=q o w_inv, derive
+   p o n=u_inv o f'=f,
+   q o n=v_inv o g'=g.
+Old uniqueness gives EqRel(n,m). Compose both sides with w and use w o w_inv=id_Z' to obtain EqRel(n',w o m), namely EqRel(n',m'). Pointwise replacement inside the existential composition formula justifies this congruence of graph composition.
+
+7. The arbitrary A,f',g' therefore have the required unique mediator m'. Along with the D predicates and the two functions p',q', this is exactly the saved definition of Mul(X',Y',Z'). No categorical universal property beyond that literal definition has been invoked.
+
+Reverse direction
+
+EqD symmetry supplies the three reverse bijections. Apply the same construction with primed and unprimed classes exchanged. This proves the claimed biconditional.
+
+Additional zero and one congruence
+
+For D-classes X,Y with EqD(X,Y), a bijection from empty X to Y forces Y empty by its range and surjectivity clauses. Thus Zero(X) iff Zero(Y), using EqD symmetry for the reverse direction. Any two Zero classes are EqD-equivalent with the empty graph as bijection; any two One classes are EqD-equivalent with the single edge between their unique points as bijection. These graphs belong to U by the previously expanded empty/finite-edge constructions. A bijection from a singleton X to Y makes Y a singleton by the explicit argument in successor-injectivity-finite-derivation.txt, section 1; thus One(X) iff One(Y).
+
+Interface consequence and boundary
+
+Together with the previous finite notes, these proofs supply equivalence of EqD and congruence/functionality of the saved Zero, One, Add, Mul and Succ graphs on D. The exact fixed A/B/C/K/I/J formulas are consequently invariant under EqD by a finite structural substitution proof through their graph formulas and D-restricted quantifiers. This does not claim a new variable-formula induction theorem inside T.
+
+The nontrivial remaining partial-arithmetic interface items are the recursion laws linking addition and multiplication to successor, and their complete proof-object realization. The present result does not certify a literal TM or a cut-local proof compiler.

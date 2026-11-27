@@ -1,0 +1,263 @@
+Independent PRA243 packed-tuple compiler source review
+
+Verdict: SOURCE_REVIEW_PASS_PENDING_LEAN. No source-level mathematical,
+definition-body, binder, orientation, or consumption defect was found in the
+two exact helper files. This is not kernel acceptance, source-node closure,
+or acceptance of a full function/term/equation compiler.
+
+Reviewed producer files are beneath
+lanes/pra-lean/source-completion-20261119/positive-instance/.
+
+Champion/PRA243/Proof/EquationCompiler/HornEquality.lean:
+69771b69a40e6cb4d94b1d00e7b266c95849d07eef4f3128e98a290aea6939f8.
+Champion/PRA243/Proof/EquationCompiler/PackedTuples.lean:
+198428d0bd304803de07bbe5372ca15486c0dcf718e0c1db5904d367fb9d8ed2.
+source-proof.txt:
+de517467775087195318c751c19dd90cfc80888bd68749bfdc9f678614503c4c.
+PackedTuplesAudit.lean:
+14827cd251331c93076a4552a237d24e218be5f956ccfec3e6df546df5cbc856.
+No producer file was edited, built, executed, or replayed.
+
+1. Independent sources and frozen meanings
+
+The raw source conventions were read directly from:
+- compiler-construction.txt:41-62 for the four tuple laws;
+- compiler-construction.txt:18-39,64-78,113-127 for arities, positive-context
+  composition, nullary function representations, applications and substitution;
+- pra12_compiler.py:39-48,53-76,77-103 for the literal tuple/projection/application
+  functions and their proof-building algorithms;
+- pra12_calibration.py:83-98 for pair congruence, eta and distribution;
+- equation-calculus.txt:21-38,43-60 for actual CONG/DEF premises and conclusions.
+These sources were inspected as text, not executed.
+
+The exact frozen Meaning.lean hash still matches the manifest:
+4a42a573f519c809de9b7aa8bdb347468ce1ea210786d155b5084101f7ca8fb2.
+Its Horn definitions at155-199 retain Z=0,S=5,L=1,R=9 and I=P(L,R).
+The exact carrier is Horn.Derivation : Nat -> Type with the eleven retained
+schemas and minor-first MP. No implicit equality or substitution rule exists.
+The review also checked the unchanged three PRA243 anchor hashes.
+
+Meaning.lean:10-15 gives fzero and finCase as literal finite-index operations.
+Its Function.comp at22-23 has a positive outer arity m+1 and component functions
+of one common result arity. The new code's finite component types match this.
+
+2. Literal definitions and edge cases
+
+PackedTuples.pack at22-25 is precisely the source tuple:
+pack([])=Z; pack([a])=a; pack([a,b])=P(a,b);
+pack([a,b,c])=P(a,P(b,c)). Fin n functions preserve order and duplicates.
+No terminal Z is appended to a nonempty tuple. The empty case is source-defined.
+
+projection at28-32 has an empty domain when n=0, handled by Fin.elim0.
+For n=1 it returns I. For n=2 it returns literal L,R, not L,C(I,R).
+For n>2 it returns L at index0 and C(Q(n-1,i-1),R) at positive indices.
+For example the symbolic arity3 list is L,C(L,R),C(R,R). No raw-code equality
+test or semantic quotient changes those literal definitions.
+
+applyCode at88-90 is the source application rule: the nullary case is bare f;
+the positive case is C(f,pack(args)). It does not claim that arbitrary raw f
+is constant. Actual nullary Function descriptions require a separate constancy
+theorem, explicitly left open by the producer.
+
+BODY_MATCH: OK for pack, projection and applyCode on their complete carriers.
+PUBLIC_CARRIER: OK; all component/function codes are unrestricted Nat values;
+valid coordinates have exactly Fin n, with no artificial value at arity0.
+WELL_DEFINEDNESS: N/A_LITERAL.
+CHARACTERIZATION: N/A_LITERAL.
+CHOICE_INDEPENDENCE: N/A; no choice is used.
+DEFINITION_VERDICT: PASS_SOURCE_ONLY; elaboration remains unobserved.
+
+3. HornEquality proof reconstruction
+
+eqRefl uses the same left-projection proof twice with commonOrigin.
+eqSymm consumes a=b and constructed a=a at commonOrigin(b,a,a).
+eqTrans consumes the reverse of a=b and b=c at commonOrigin(a,c,b).
+composeFirstEq and composeSecondEq use the corresponding original Horn
+schema, with the supplied equality proof as MP's first argument.
+
+pairCongruence at44-52 constructs the exact left-projection equality for
+P(a,c),P(b,d) using left, hab and reversed left; similarly right, hcd and
+reversed right. pairExt consumes those two proofs in its declared order.
+Both actual input derivations contribute to the result.
+
+pairEta at55-59 applies the two literal projection schemas to
+P(C(L,a),C(R,a)), then consumes them at pairExt with target a. This is a
+derived proof of reconstruction, not an added eta schema.
+
+pairComposition at62-76 derives the left projection of C(P(a,b),v) as follows:
+reverse assoc yields C(C(L,P(a,b)),v); composeFirst of left(a,b) yields C(a,v);
+reverse left(C(a,v),C(b,v)) yields the left projection of the proposed pair.
+The right-projection chain has the same orientation with R. pairExt consumes
+both chains. The direction is C(P(a,b),v)=P(C(a,v),C(b,v)), as required.
+
+leftIdentity at79-80 composes pairComposition(L,R,a) with pairEta(a).
+The first input is literally C(I,a); no deleted right-identity schema or
+pending RightIdentity dependency is used. Only frozen Meaning is imported.
+
+4. All four structural laws
+
+Component congruence, packCongruence at35-42:
+For arity0 there are no coordinate premises and eqRefl Z is correct. For
+arity1 the actual supplied proof at fzero is returned. For n+2, the actual
+head proof and recursively constructed equality for all tail coordinates
+are consumed by pairCongruence. Order, repeated coordinates and both premise
+directions are retained. No packed equality is supplied as an input.
+
+Distribution, packComposition at45-52:
+The empty case is the original zero(v) schema, C(Z,v)=Z. A singleton uses
+reflexivity of C(a0,v). For a longer tuple, pairComposition distributes over
+the head/tail pair; pairCongruence retains the head and consumes the recursive
+tail distribution. Every step has the required left-to-right orientation.
+
+Projection, projectionEquation at55-75:
+Arity0 has no valid coordinate, so no invented proof or fallback is needed.
+Arity1 consumes leftIdentity. Arity2 consumes literal left or right according
+to the finite index. For n+3, coordinate0 consumes left(head,packed tail).
+For a positive index, assoc changes C(C(Qtail,R),pack) into C(Qtail,C(R,pack));
+composeSecond of right(head,packed tail) changes this to C(Qtail,packed tail);
+the recursive projection proof yields exactly a(i). All index shifts are the
+literal Fin.succ tail restriction. This is the projection DEF proof direction.
+
+Reconstruction, packEta at78-85:
+The parameter n describes positive arity n+1. There is deliberately no claim
+pack([])=I. Arity1 and arity2 are literal I=I. At arity n+3, reverse
+packComposition for the n+2 tail projections gives
+pack(C(Qtail_i,R))=C(pack(Qtail),R). The recursive packEta(n+1) proves the
+tail packing equals I. composeFirst postcomposes that actual proof with R,
+and leftIdentity R gives C(I,R)=R. Pair congruence retains leading L,
+so the full result is P(L,R)=I. The recursive call decreases its Nat input.
+
+These are mathematical structural inductions for every finite arity and
+arbitrary raw natural codes, not bounded examples or a numerical replay.
+No injectivity, disjointness, positivity, well-formedness or denotation of a
+raw code is assumed. C(0,0)=0 and the shared C/Imp and It/E encodings remain
+untouched; local irreducibility prevents accidental code reduction in proofs.
+
+5. Actual consumers and their limits
+
+applicationCongruence at93-97 consumes one earlier proof a_i=b_i per input.
+For positive arity, packCongruence supplies packed equality, and composeSecond
+with f gives C(f,pack(a))=C(f,pack(b)). For arity0 the source CONG rule has
+no premises and the implementation constructs f=f. Ignoring the empty
+coordinate family therefore discards no source premise.
+
+zeroDefinition at100-103 constructs the all-arity zero DEF equation. The
+nullary result is Z=Z; positive cases are C(Z,pack(args))=Z by the zero schema.
+projectionEquation is already the exact projection DEF consumer as above.
+
+compositionDefinition at110-116 consumes actual assoc(g,pack(fs),argument)
+and the actual packComposition result through composeSecond. It produces
+C(C(g,pack(fs)),argument)=C(g,pack(C(fs_i,argument))) in the source direction.
+The positive outer arity m+1 matches frozen Function.comp and the source.
+The arbitrary raw argument makes this an algebraic lemma that applies when
+the argument is the tuple of actual inputs in a positive result-arity context.
+It does not itself define a compiler on Function/Term syntax or discharge
+the nullary result-arity composition case. Those missing results are explicit
+in the producer's source-proof.txt and are not hidden in its theorem inputs.
+
+The audit module's projection, CONG and composition examples use these exact
+types and pass the actual earlier equality family to CONG. In the composition
+example, positive applyCode unfolds to the literal displayed right-hand side.
+The examples and #print axioms commands remain uncompiled and unexecuted.
+
+6. Binder classification, one row per expanded input
+
+TYPING means the source's raw code, arity, finite index or finite code array.
+SOURCE means an actual supplied equality proof used by a derived rule or CONG.
+No bundled meaning or class expands to an additional logical premise.
+The two rows h.i below expose the quantified index of the two proof families.
+
+Declaration             Binder        Bin
+eqRefl                  a             TYPING
+eqSymm                  implicit a    TYPING
+eqSymm                  implicit b    TYPING
+eqSymm                  h             SOURCE
+eqTrans                 implicit a    TYPING
+eqTrans                 implicit b    TYPING
+eqTrans                 implicit c    TYPING
+eqTrans                 hab           SOURCE
+eqTrans                 hbc           SOURCE
+composeFirstEq          implicit a    TYPING
+composeFirstEq          implicit b    TYPING
+composeFirstEq          h             SOURCE
+composeFirstEq          c             TYPING
+composeSecondEq         implicit a    TYPING
+composeSecondEq         implicit b    TYPING
+composeSecondEq         h             SOURCE
+composeSecondEq         c             TYPING
+pairCongruence          implicit a    TYPING
+pairCongruence          implicit b    TYPING
+pairCongruence          implicit c    TYPING
+pairCongruence          implicit d    TYPING
+pairCongruence          hab           SOURCE
+pairCongruence          hcd           SOURCE
+pairEta                 a             TYPING
+pairComposition         a             TYPING
+pairComposition         b             TYPING
+pairComposition         v             TYPING
+leftIdentity            a             TYPING
+pack                    n             TYPING
+pack                    a             TYPING
+projection              n             TYPING
+projection              i             TYPING
+packCongruence          n             TYPING
+packCongruence          a             TYPING
+packCongruence          b             TYPING
+packCongruence          h             SOURCE
+packCongruence          h.i           TYPING
+packComposition         n             TYPING
+packComposition         a             TYPING
+packComposition         v             TYPING
+projectionEquation      n             TYPING
+projectionEquation      a             TYPING
+projectionEquation      i             TYPING
+packEta                 n             TYPING
+applyCode               n             TYPING
+applyCode               f             TYPING
+applyCode               a             TYPING
+applicationCongruence   n             TYPING
+applicationCongruence   f             TYPING
+applicationCongruence   a             TYPING
+applicationCongruence   b             TYPING
+applicationCongruence   h             SOURCE
+applicationCongruence   h.i           TYPING
+zeroDefinition          n             TYPING
+zeroDefinition          a             TYPING
+compositionDefinition   m             TYPING
+compositionDefinition   g             TYPING
+compositionDefinition   fs            TYPING
+compositionDefinition   argument      TYPING
+
+Counts: SOURCE9, TYPING50, STANDING0, RULED0, EXCESS0. Excluding the two
+explicitly expanded finite-family indices gives48 ordinary data binders.
+Source citations for the equality inputs are pra12_calibration.py:83-98 and
+its common-origin derived operations; for tuple/CONG families they are
+compiler-construction.txt:50-62 and equation-calculus.txt:24,30-31,50-52.
+
+7. Checks, evidence boundaries and remaining work
+
+A separate read-only pin/hygiene check verified16 exact source/artifact/anchor
+hashes in0.0149087 seconds, reading294878 bytes. Both full Lean files and the
+source arguments were reviewed independently. No producer checker, Python
+proof generator, Lean elaborator or proof certificate was executed.
+
+The source-only import chain is PackedTuples -> HornEquality -> frozen Meaning
+-> M6.Zip. There is no frozen target or registered endpoint provider import.
+No sorry, admit, custom axiom, unsafe code, native_decide or proof-limit
+override appears in the new helpers. This is textual hygiene, not an axiom
+closure verdict. Every new definition remains uncompiled; dependent Fin.cases,
+structural recursion, exposed definitions and elaborated applications still
+require a later authorized Lean check. No old compiler result transfers here.
+
+No substantive correction is requested. The unresolved work remains the
+function/term compiler on frozen syntax, nullary constancy and composition,
+simultaneous substitution, recursion/Goodstein and source-proof induction,
+the Boolean/positive-instance producers, and the actual constant-one input
+derivation. The four tuple laws and limited consumers supply no closed Horn
+refutation, literal-machine theorem, or frozen PRA243 endpoint.
+
+CLOUD_STATUS: unobserved; no request or inference about any pending batch.
+DRAFT_ANCHORS: 3 PRA243 anchors, unchanged.
+UNREGISTERED_SORRIES: 0 in the two reviewed helpers, textual scope only.
+DRAFT_IMPORT_VIOLATIONS: 0 in their inspected direct Champion import closure.
+SEALED_THIS_TURN: 0.

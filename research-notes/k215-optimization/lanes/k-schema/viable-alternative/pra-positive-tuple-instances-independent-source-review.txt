@@ -1,0 +1,44 @@
+Independent source review: PositiveTupleInstances
+
+SOURCE_REVIEW_PASS; KERNEL_ACCEPTANCE_PENDING. No definite source/type/API defect was found. This is the helper Champion.PRA243.Proof.PositiveTupleInstances, SHA256e68457b9bdf81f90c904836342151b477ce2c29f0dc94942956e0a49093077cd, not a frozen PRA endpoint. No Lean build, producer check, cloud action, or dependency edit was performed.
+
+Source and exact statement
+The authority is indexed-tuple-extraction-source.txt232-240, SHA467c7c99..., especially NEG-ORIGIN and the complement of positive instances. The helper's final theorem at193-201 says, at one arbitrary original-atom valuation v, the supplied grounded negative-matrix expansion holds iff the conjunction of the actual positive readings returned from its tupleLeaves list does not hold. It does not assert expansion validity or a Horn refutation.
+
+Final theorem binder classification
+
+| Binder | Bin | Meaning/source |
+| --- | --- | --- |
+| implicit L : Language | TYPING | Original language retained throughout; no alternate language or atom map. |
+| implicit k : Nat | TYPING | Original matrix arity and Fin k closed tuple slots. |
+| j : Nat | SOURCE | Original occurrence index retained by the actual tuple extractor. |
+| A : Semisentence L k | SOURCE | Original positive matrix in NEG-ORIGIN, source232-234. |
+| hA : QuantifierFree A | SOURCE | Literal absence of both quantifiers, source235-236; QfRigidity24-32. |
+| e : Expansion L (exsClosure (emb (neg A))) | SOURCE | Actual typed negative-matrix expansion, source232-238. |
+| he : e.Ground | SOURCE | Actual closed witness/atom condition; ClosedGrounding42-50, not truth/validity. |
+| v : AtomValuation L | SOURCE | One unchanged Boolean valuation of original atoms, source235-240. |
+
+Counts: SOURCE6, TYPING2, STANDING0, RULED0, EXCESS0. Universes and Fin arities are typing only. No extractor, truth oracle, validity premise, Horn-refutation premise, or extra Decidable instance is supplied.
+
+Expanded leaf input
+The intermediate APIs take an actual TupleLeaf L j (neg A), whose complete record at IndexedTupleLeaves21-27 contains sourceIndex, sourceIndex_eq, tuple, reading and provenance. These are the source occurrence, equality to j, Fin k -> ClosedTerm L, actual finite reading, and literal instance equality. They are source data, not an assumed theorem that the intended compiler exists. The final theorem obtains this data from accepted tupleLeaves itself. The generic finite-formula APIs take only L, a QfFormula and, where relevant, v; the list API adds only the actual typed list. No hidden instance premise appears.
+
+Definitions and consumption
+- QfFormula.neg23-29 is exactly the six-constructor NNF complement. toFormula preserves original relation symbols and all term arguments. The existing Foundation neg definition has the same six quantifier-free equations.
+- holdsDecidable43-58 recursively supplies decidability from Bool equality and finite And/Or; it asks for no external truth decision. neg_holds61-89 uses that local decision only in the constructive De Morgan direction needing a case split. Both atom polarities are checked by Bool cases.
+- negative_origin96-109 consumes leaf.provenance. For leaf.tuple : Fin k -> Semiterm L Empty 0, Rew.subst has exact type Rew L Empty k Empty 0. Foundation rewAux_neg52-54 yields substitution of neg A = neg(substitution of A). congrArg embeds that Sentence into Nat0; a second rewAux_neg with Rew.emb : Rew L Empty 0 Nat 0 commutes embedding and negation. The subst/emb wrappers reduce through the pinned Rewriting instance to these operations.
+- positive115-130 copies sourceIndex, its equality proof and the exact tuple. Its new reading is the finite complement. Its provenance follows from neg_toFormula, negative_origin and Foundation neg_neg65-66. No new tuple, witness choice, symbol interpretation, or order change is introduced. The preservation theorems are reflexive.
+- allPositive158-161 is the right-fold finite conjunction, empty=True, retaining repeated entries and order. listHolds is the existing disjunction, empty=False. The complement proof covers both empty and cons cases and uses exactly the same v for every reading. Zero-arity matrices, including falsity, remain ordinary leaves.
+- The final theorem directly consumes tupleLeaves_holds k j (neg A) (QuantifierFree.neg A hA) e he v, reverses that equivalence and composes with the proved list complement. The imported theorem is unconditional in a lower extractor; its helper's lower-function hypothesis is discharged by the accepted Nat induction.
+
+BODY_MATCH=OK_SOURCE; PUBLIC_CARRIER=OK_SOURCE. These are literal recursive definitions, so separate well-definedness/characterization obligations are not needed. No new classical choice is used. Definition and theorem kernel acceptance remain pending.
+
+Dependency and audit evidence
+The local IndexedTupleReading source hash5d3a1e4c... matches the successful batch63 module record and its audit. That audit prints the exact unconditional tupleLeaves_holds type and inherited axioms [propext, Classical.choice, Quot.sound]. This is existing dependency evidence, not an axiom report for the new helper. The new audit has all12 declared #check/#print axioms pairs. Source scanning found no sorry, admit, custom axiom, unsafe implementation or implemented_by shortcut in the new module.
+
+Remaining uncertainty is elaboration/kernel checking of this exact new source: structural Decidable recursion, Bool case proofs, definitional reduction through rewriting/coercion wrappers, inferred export types, and complete new axiom closure. No definite failure is inferred from those unrun checks. Family-level occurrence assembly, positive PRA-to-Horn interpretation and the final PRA target are separate downstream obligations.
+
+Hash-bound inputs and extracted dependency evidence:
+pra-positive-tuple-instances-independent-source-inputs.json
+SHA256d805ed2c6f7f24abbd10b0cb831b6512c257dabbe3ba8a7c847aaadd759f5904.
+It binds24 read inputs, verifies all12 declared source/dependency pins, and records the actual batch63 entries. Only this review and that input list were written, both in the assigned k-schema lane.

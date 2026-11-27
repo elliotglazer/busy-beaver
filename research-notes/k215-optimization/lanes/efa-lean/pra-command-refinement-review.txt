@@ -1,0 +1,58 @@
+Independent PRA243 command-refinement review
+
+Verdict: PASS for the conventional source-command refinement and the stated finite word identities. No required correction. No new Lean result, Horn conservativity theorem, proof compiler or scheduler theorem is claimed.
+
+The author confirmed these final pins before review:
+  pra243-command-refinement-source.txt
+    3cebb8b4bea6aac9aa37bd8b954f6719941e5506f602ac8b0bcf3fb66d3d1064
+  check-pra243-command-bindings.py
+    3b4738d3eaf7b00cda6ba28f82c3b2b0acb3410ff52fdb6880a9fc5749eb3bf3
+  pra243-command-bindings-check.json
+    c777e761f912d4fb7a3db537f3c85a0f677b044eb22d28894d208897350ea55d
+All 28 dependency pins match. The earlier independently reviewed current AX supplier is consumed unchanged.
+
+1. Exact current source bindings
+
+The independent checker uses the binary-tree interval resolver from the preceding independent AX review. It does not import either PRA producer checker. It compares all 169 non-AX rows, namely old 0..49 and old 3693..3811, with pc(i)=i up to50 and pc(i)=i+142 from3693. Registers, opcodes and every successor agree. In particular48 branches to3942/49,49 branches to3835/50,3941 jumps25,3953 jumps0, and10 is genuine CH. Thus neither root exit nor a malformed resolution is substituted for halt or a loop edge.
+
+The confinement needed to transport the local arithmetic proofs follows from these exact branch destinations and the displayed phase intervals. The current source's AX block is supplied by the separately reviewed eleven-schema producer; the old PA whole-command theorem is not transplanted as a black box.
+
+2. Fetch, selectors and operands
+
+I read the actual FetchPrefix drain_n/restore_x and fresh/positive proofs, FetchDecode reader, Dispatch branches, and Enumeration.parse/encodeCommand definitions. At B(n,l,s), A=X=Y=0 is the real interface and all store components are unrestricted. Positive l decrements once and retains N; zero l copies N, restores it with one extra increment, and starts from the old n. The exact durations to 34 are2 and7*n+4. Total Cantor decoding then supplies the selector and residual at 48, with all scratches cleared. Selector0,1,c+2 gives Shift,MP,AX respectively, with the latter selector register reduced to c.
+
+The AX operand nesting is pair(y,pair(x,L)). Enumeration.parse names r.1 as x and q.1 as y; the actual AX body reads H before D. Therefore the resulting caches are a=d+x and b=h+y, with residual L unchanged after the fields are consumed. Arbitrary raw residual codes are covered by pair_decode, not restricted to compiler-produced codes. MP similarly consumes x and adds it to the old D. The n/l split never resets T,W,D,H.
+
+3. MP for every natural input
+
+I read MPField, MPPrelude, MPGuard, MPCopy, MPCons, MPSuccessPush and MPCommand, together with the generic push/copy/cons suppliers already reviewed. The relocated phases preserve every frame register and return to 25 with A=X=Y=H=0. The temporary push of t is popped by decode_pair, restoring the exact old w before the equality test. The compared number is I(t,d+x), in that order.
+
+MPGuard's proof inducts on H while generalizing X. Its four zero/successor cases establish both equality and inequality exits and cleanup. In particular H=X=0 takes the equal branch; no implicit positivity premise excludes I(0,0)=0. Equality pushes zero and restores D into T, yielding(v,pair(0,w),v,0). Inequality yields(0,w,v,0), where v=d+x. Neither branch can halt. Numeric pair aliases are handled by the exact Cantor inverse law rather than a presumed nonzero stack code.
+
+4. Shift and its two actual exits
+
+I read S36Drain, S36Lift's decreasing-fuel transport, NIPGuard and StackDecode. The ten rows3942..3951 transform T,H,X into h,t+h,0 in 6*t+7*h+3 steps while preserving N,W,A,D,Y,L. The increment at3952 and actual jump3953 to 0 are included in the following guard. The guard's zero/one/at-least-two case proof is exhaustive. For sum1 it executes CH10 and reaches halted in total 6*t+7*h+11 steps. Otherwise it clears H/X and reaches 11, retaining T=h, after 8*t+9*h+10 steps from 3942. The stack reader then returns to 25 with H=(decode w).1 and W=(decode w).2, leaving D and the rest of the frame unchanged. In particular w=0 is valid. The proof never transports extra steps from the local fragment's absorbing exit.
+
+These phase proofs and the AX supplier establish the producer's exact NORMAL/HALT one-command contract for every raw store. Every normal command consumes a positive finite number of source steps. The HALT case reaches actual source halted. No consistency, formula well-formedness or proof-membership hypothesis enters this contract.
+
+5. Uniform word offsets and arithmetic guards
+
+The current AX stack contains twelve emitted entries: A1=f11,...,A11=f1,A12=2, followed by the incoming top t and the old stack. Each f_i is at least2 for every raw parameter. The equality rows have form4pair+2; every implication row has a positive equality premise and therefore cannot be0 or1. The bridge is0 or13948. These exact lower bounds justify the symbolic head abstraction used in the producer checker.
+
+After AX and k shifts, the lag is as follows:
+  k=12: T=f1, H=2, W=pair(t,oldW);
+  k=13: T=2, H=t, W=oldW;
+  k=14: T=t, H=(decode oldW).1, W=(decode oldW).2.
+Every preceding guard is safe because the adjacent emitted entries are at least2, and the bridge paired with H=0 is not1. The final POP guard has incoming T=2. Thus AX(0,0,0);Shift^14 implements POP for arbitrary t,d,h and an explicitly paired oldW, including pair(0,0)=0.
+
+PUSH stops after12 shifts and applies MP(0). Its H=2 cannot equal I(f1,0), which is divisible by4. Consequently it returns(0,pair(t,oldW),0,0). DISCARD starts with caches0. MP(1) fails since I(t,1)>0 and H=0, giving top0 and D=1. AX(1,0,0) therefore has a collision and gate0. After13 shifts, T=2,H=0,W=oldW; MP(0) fails since I(2,0)=12. The result is(0,oldW,0,0). These are direct uniform arithmetic arguments, not numerical tests.
+
+For selector j=1..11, after DISCARD;AX(c,D,H);Shift^(j+1), the top is Aj and the cache is A(j+1). Exactly12-j POPs remove the remaining later entries and the saved zero top, leaving(Aj,oldW,0,0). For the bridge, AX(1,0,0) after DISCARD has D=H=0 and selector1, so its top is13948;13 POPs remove twelve emitted entries and the saved zero. All these POPs retain their chosen top and stay safe even if that chosen raw top is1.
+
+The displayed MP word starts from(0,pair(a,pair(I(a,b),oldW)),0,0). Its first shift loads a into H. Its second shift halts exactly when a=1. Otherwise it produces T=a,H=I(a,b), and MP(b) succeeds even when a=b=0. The following AX(b,0,0) collides with D=b;14 shifts return(b,oldW,0,0). This verifies the three antecedent classes0,1,>=2 without excluding the zero alias. These finite identities are reviewed here only as identities; their use in a proof compiler is outside this leaf.
+
+6. Independent bounded evidence and scope
+
+The independent check took under 0.2 seconds. It bound all 169 rows and directly ran 254,402 primitive source steps over 84 fetch examples, 424 MP examples including zero equality, and 225 Shift examples including 18 halting cases. These are regression checks of the source equations, not the proof for arbitrary inputs. The unrestricted conclusions come from the read induction bodies and exact row bindings. Wrong selector/return destinations and swapped x/y operand order are rejected; a structural stack-lag check distinguishes the current12/13/14 offsets from neighboring wrong values.
+
+The receipt is pra-command-independent-check.json. No producer, frozen source, target or Lean file was edited. The accepted interface is exactly the current raw StepP-to-source NORMAL/HALT comparison. Horn conservativity, the full proof compiler, fair enumeration and endpoint composition remain separate obligations.

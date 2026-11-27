@@ -1,0 +1,105 @@
+Independent review of the literal K214 runtime/source comparison
+
+Verdict: PASS as a conventional unbounded correctness argument at the pinned
+source bytes. This is not a new Lean kernel theorem.
+
+Reviewed source: lanes/k214-lean/literal-runtime-source-comparison.txt
+SHA256 b10a719b092639a0ba931acacdaa47260b014924244831cd70b737d20a750a63.
+Reviewed manifest SHA256
+be50d7a08d62e0357e862017f47eaa5360d2d38580f8794ffd0a530c5e114b15.
+Finite packet SHA256
+6b74ebd6fc7b91c412a7b9c68f71b1f294977348ec379ad7349434ee91ed5c9f.
+
+Exact statement and generic suppliers
+
+The assertion is for every actual source site i<4363, natural gap n and full
+physical register list vs with length at least10. The frame has native root84,
+left [true], the complete source path and n+48-path.length padding, followed
+by the delimiter and the ENTIRE file. Source registers are the nine physical
+entries [6,2,0,4,3,7,8,5,1]. No scratch-zero premise is added.
+
+I compared the symbol-step port with M6.Runtime.sstep case by case, including
+zero-time view/peel changes, affine run self-loops, oracle effects, the fallback
+read-zero transition and failure branches. The comparison target norm is the
+literal fold-right push normal form; the older fold-left implementation has
+the same run concatenations. Only trailing blank cells on the left are erased.
+Runtime.sMatches_conc proves equality of full concrete configurations for all
+n,vs. The physical file is never truncated.
+
+Native.boxLemmas supplies every register oracle used here. The 44 protected
+rows were extracted from the actual boxStates list and compared with the
+Reference230 table; the independent198/0 append-one row was also checked.
+I inspected the all-list proofs in Native.lean. skip/fwd/return/rollback cross
+the exact block lengths, giving mark2P+3, inc2L+7, dec-zero2P+7 and dec-positive
+2P+4. The decrement-zero proof really needs the following block; r<9 and
+length>=10 provide it. Increment returns across the incremented original file
+and leaves a new one-valued spare to its right. The durations are an optional
+strengthening: existing Reach witnesses plus a genuinely moved bit step give
+Reach1 without formalizing the exact duration formulas.
+
+Independent finite coverage check
+
+review/check-k214-literal-runtime-independent.py replays every packet record
+using the earlier separately written rt.step, never rt.run or decode_prefix.
+It reimplements the literal successor/cut/locate source rules, extracts the
+exact expected opcode effect and gap, and executes from root84 for each
+record's complete symbolic step count. It does not accept an arbitrary gap
+or a leaf-entry normalization. It also recomputes all13 duration coefficients
+and checks the positive constant and moved flag.
+
+The successful check covered4363 sites and5672 branches:1743 increments,
+1309 zero/1309 positive decrements,1221 continues,89 breaks and one halt.
+All successors are actual source sites, with no malformed cuts or normal
+root exits. The maximum symbolic length is506. Every increment has gap0 and
+its exact increment-plus-spare effect; every positive decrement has gap1 and
+the correct decrement effect; the other nonhalting branches keep gap/file.
+The unique halt reaches missing state254 after3 literal steps.
+
+All source/packet dependencies were hash-checked before replay. Six altered
+expected frames failed: a38-cell header, wrong zero-branch gap, wrong
+zero-branch file effect, missing positive gap, missing decrement and missing
+increment. The successful run took5.337 seconds, below the24-second cap.
+The earlier script-only spacing and expected-vector-length mistakes were
+fixed; neither was a failure in the producer or mathematical source.
+
+Unbounded forward and reverse arguments
+
+The generic exec_sound theorem consumes the discharged box hypotheses and
+finite exec equations for arbitrary n,vs satisfying Valid. Its moved flag
+proves strictly positive physical progress, even though whole scan/oracle
+steps themselves need not set moved=true.
+
+rootFrame_effect absorbs precisely the gap increment and full file effect;
+all source path lengths are at most37, satisfying its <=38 requirement.
+PhysicalRegisters.readFile_increment_with_spare and readFile_decr transport
+the exact logical update. FileInvariant preserves length>=10 and all spares.
+Thus each nonhalt source site has a successful positive-length physical run
+to its exact successor full frame. Source finite halting then transports by
+induction and run_add, with the halt contract handled explicitly.
+
+Conversely, take the actual finite time T of a physical halt and strongly
+induct on T. At a nonhalt site the complete next contract has duration d>0.
+If T<d, determinism and run_add would continue from a terminal configuration,
+a contradiction. Otherwise split at d, apply the induction hypothesis to
+T-d<T, and prepend the exact source step. This handles possible early physical
+halts rather than assuming global confinement. For the generic reflection
+lemma, the source terminal predicate must be the current CH instruction,
+followed by one explicit source step to Control.halted. It cannot be replaced
+silently by Control.halted in a relation containing only ordinary frames.
+
+Startup and endpoint scope
+
+The independently reviewed58142-step startup gives the full frame at site25:
+path100000, n0, all35 registers V0, native root84/head-2. Its readFile is exactly
+[2,0,...,0]. A hypothetical earlier blank halt contradicts this successful
+prefix; a later halt splits after it. The reviewed rooted dense relabeling
+then yields literal214-state blank halting iff the exact source boundary
+halts. This supplies the missing runtime input to the already reviewed
+source/native-calculus and native/ZFC consistency arguments.
+
+No frozen theorem, Meaning definition, accepted table or source pin changed.
+Remaining Lean work includes actual K-specific box/source/coverage equations,
+startup segment checks and candidate-specific refinement composition, followed
+by the semantic module implementation and exact endpoint/axiom audit. These
+uncompiled obligations are not discharged by this conventional review.
+

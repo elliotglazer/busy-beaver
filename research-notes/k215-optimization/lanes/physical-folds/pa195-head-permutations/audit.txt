@@ -1,0 +1,67 @@
+PA196 head3/head4/head6 antecedent-exchange audit
+2026-11-13, physical_folds.
+
+Verdict: all eight formula masks pass the finite-calculus and exact source
+word/control-flow audit. No new literal machine or Lean endpoint is claimed.
+
+Exact formulas
+The source variable mapping is a=H, b=D, c=A. Original formulas are:
+  h3 = M(H,D) -> E(H,A) -> M(A,D)
+  h4 = E(H,D) -> M(A,H) -> M(A,D)
+  h6 = Q_D A -> Q_D(A->H) -> Q_D H.
+Mask bits 0,1,2 exchange the two antecedents of h3,h4,h6 respectively.
+They do not exchange arguments inside M,E,Q, or the consequent. In particular
+Q's numeric Cantor arguments remain body first, binder second.
+
+Finite proof adapter
+Pinned PA196/Logic/ImplicationBasis.lean:41 provides
+  Dominated.exchange P Q R : Derivation ((P->Q->R)->(Q->P->R)).
+It is constructed solely from the unchanged restricted-rho8 rule and MP,
+through M6/Logic/RestrictedImplication. No equality, vacuity, or GEN premise
+is needed. One MP applies this lemma to a selected old head; exchanging Q,P
+recovers that old head from the new head. Therefore structural induction on
+actual Derivation trees gives translations both ways, preserving every final
+numeric formula, with unchanged MP, GEN, gate and rho8 cases.
+This is one MP per conversion after a proved exchange lemma. It does not
+mean the entire expanded proof has only one or two MP nodes.
+
+Parameter coverage
+Logic.Basic's h3,h4,h6 constructors have no numerical side conditions.
+Commands.HeadSelectors proves each head is selectable for every natural
+D,H,A, while preserving an arbitrary incoming formula stack. The exact
+selectors use positions 4,3,1 for h3,h4,h6. Commands.Selectors.select resets
+prior caches before its AX, so all triples occur. A single raw AX invocation
+has D=d+x and H=h+y and is not independently ranged relative to fixed caches;
+the reset-selector proof is the correct coverage justification.
+All exchanged head values remain implication codes and thus cannot equal 1.
+The unchanged rho8 domination guard, gate inequality tests, saved old top,
+GEN item and stack item count must remain as in the original source.
+
+Independent source check
+check_source.py parses only the pinned Program.lean and the eight source JSON
+files. It does not import the author's generator/parser. Expected ASTs are
+written independently from Logic.Basic. It expands the original register
+macros, preserving Q's reversed postfix operand order, and checks each
+instruction and each normalized control-flow edge against standalone closed
+macro templates. A separate interval-based resolver checks all outside edges.
+
+Every mask has 3812 leaves. In each mask all 942 rows in the three head spans
+match 35 expected macro blocks. The unchanged outside-row counts are:
+  mask0:3812; mask1:3516; mask2:3516; mask3:3220;
+  mask4:3462; mask5:3166; mask6:3166; mask7:2870.
+The spans are [1085,1381),[1381,1677),[1908,2258).
+The full instruction/CFG union covers every row for every mask. The source
+hashes and checker hash are in source-audit-result.json.
+
+No formula forest or runtime outside these head formulas changes at the
+register-program level. Source-tree paths do change, so the old physical
+state allocation and runtime contracts cannot simply be reused without
+allocation and verification. The author's initial DAG counts are
+182,194,194,197,190,201,200,203 for masks0..7; this audit does not turn those
+counts into literal state counts. Several variants also exceed the old
+zero-run bound. A successful later source-layout optimization would still
+need its own literal allocation, complete runtime and startup checks.
+
+Reproduction
+  python lanes/physical-folds/pa195-head-permutations/check_source.py
+This is a small source-only check; no proof compilation or runtime replay.

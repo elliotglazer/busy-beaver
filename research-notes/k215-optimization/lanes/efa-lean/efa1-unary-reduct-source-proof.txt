@@ -1,0 +1,240 @@
+Every exact frozen EFA1 model has the required unary-EA reduct
+
+Status: COMPLETE_CONVENTIONAL_LOCAL_CONSTRUCTION_PENDING_INDEPENDENT_REVIEW.
+This closes the reverse-presentation child inside EFA303.efa_to_elementary.
+It does NOT yet construct all represented elementary functions or bounded
+sums in an arbitrary EFA1 model, prove full raw-calculus soundness, or prove
+the final refutation equivalence. No Lean file or frozen declaration changes.
+
+1. Exact input and output
+
+Let N be an arbitrary nonempty model of the author-frozen EFA1 Meaning,
+lines3399-3498. Its carrier may be nonstandard. Equality is actual equality
+of its carrier. The nine arithmetic formulas hold for every valuation, and
+for every supplied EFA1.Bounded a and both successful substitutions, the
+EXACT inductionSchema formula holds for every valuation. Ordinary classical
+semantics supplies implication, falsity and all named-variable universals.
+This is a local input to the reverse model construction, not a new premise
+of a final frozen endpoint. N is unrelated to the ultrafilter model M used
+in the other direction. Nothing assumes consistency of the raw calculus.
+
+Write 1=S(0), 2=S(1). Keep N's carrier, 0,S,+,* unchanged. Define
+ LE(a,b) iff a=b OR a<b,       E(a)=pow_N(2,a).
+The claimed output N_E is the SAME carrier with these defined <= and unary E.
+We prove P1-P10 of the exact unary-EA presentation cited in the existing
+source graph, together with every <=-bounded induction instance and all
+parameters. We also prove that N's original strict < agrees with both
+ a<S(b) iff LE(a,b),           a<b iff LE(S(a),b),
+so no order interpretation is silently changed.
+
+All arithmetic induction below applies to an explicitly bounded formula in
+N's original language. External induction is used only for finite syntax.
+No induction over a nonstandard element is performed in the metatheory.
+
+2. Two elementary identities from bounded, indeed quantifier-free, induction
+
+The frozen addition axioms give
+ a+0=a,             a+S(b)=S(a+b).
+Consequently a+1=S(a) follows by taking b=0.
+For 0+a=a use the frozen induction instance with body eq(add zero x,x).
+At0 it is addZero. The successor follows the second addition equation and
+the induction hypothesis. Hence 0+a=a for every a in N.
+
+For S(a)+z=S(a+z), use the quantifier-free body
+ eq(add (succ a) z, succ (add a z)),
+with a a retained parameter and z the induction variable. At0 both sides
+are S(a); at the successor both sides are S of the preceding respective
+sides. All substituting terms are0 or S(z), so the frozen partial capture
+check succeeds. The parameter a is not discarded or externally fixed to a
+numeral. No associativity, cancellation, total order, or semiring theorem is
+needed for these two proofs.
+
+The frozen multiplication recursions and the just-proved left additive zero
+give
+ a*1 = a*0+a = 0+a = a,
+ a*2 = a*1+a = a+a.                                                [DOUBLE]
+These use only the exact right-argument recursions in frozen Meaning.
+
+3. Bounded predecessor existence, using the original strict relation
+
+Fix distinct named variable indices i,j and define the original-language
+bounded formula
+ PredExists(x) := (x=0) OR NOT forall y, (y<x -> NOT(S(y)=x)).
+The right disjunct is the bounded existential abbreviation exists y<x,S(y)=x.
+This exact syntactic presentation is needed: the all body is an implication
+with guard lt(var j,var i), and j is absent from its bound var i. Equality,
+negation, disjunction and the outer implication encodings all preserve the
+EFA1.Bounded proof. There is no unbounded existential induction formula here.
+
+At x=0 the first disjunct holds. At S(x), take y=x. The strict-order arithmetic
+axiom of N is exactly
+ a<b iff exists z, a+S(z)=b.
+For a=x,b=S(x) choose z=0, since x+1=S(x). Thus y<S(x), and S(y)=S(x).
+This proves PredExists(S(x)) even without using the step antecedent.
+The frozen induction schema for this bounded body therefore proves
+ for every x, x=0 OR exists y<x,S(y)=x.                            [PRED]
+The two required substitutions at0 and S(x) succeed: the only inner binder
+y has j!=i and j does not occur in either substituting term. All other
+parameters remain untouched. This use of the strict-order axiom's ordinary
+unbounded existential is legitimate in the surrounding model proof; the
+INDUCTION BODY itself remains the displayed bounded formula.
+Successor injectivity gives uniqueness of y if desired, but no choice of a
+predecessor function is made or used. In the following arguments [PRED] is
+used only to split a single chosen witness into0 or a successor.
+
+4. P9 and P10, with no total-order assumption
+
+First there is no a<0. A witness would satisfy a+S(z)=0. The addition axiom
+rewrites its left side to S(a+z), contradicting successor nonzero. Hence
+ LE(a,0) iff a=0,                                                   [P9]
+as required. This does not presume that the relation < is already an order;
+it follows from its exact given existential characterization.
+
+We first prove the more precise bridge
+ a<S(b) iff LE(a,b).                                               [BRIDGE]
+Forward, take a witness z to a+S(z)=S(b). Addition and successor injectivity
+give a+z=b. Split z using [PRED]. If z=0, a=b. If z=S(w), then a+S(w)=b,
+so a<b by the same strict-order arithmetic axiom. Thus LE(a,b).
+Reverse, if a=b, choose witness0 to a+S(0)=S(b). If a<b, choose z with
+a+S(z)=b. The equation a+S(S(z))=S(a+S(z))=S(b) supplies witness S(z)
+to a<S(b). These two cases exhaust LE by its definition, not by order
+totality. Every existential witness belongs to the supplied carrier N.
+
+By definition LE(a,S(b)) is a=S(b) OR a<S(b). Applying [BRIDGE] to the
+second disjunct gives
+ LE(a,S(b)) iff LE(a,b) OR a=S(b).                                 [P10]
+This is the exact second order recursion of unary EA. Both P9 and P10 have
+been proved using only the previously given EFA1 axioms and its genuine
+bounded predecessor induction, without any raw-calculus model argument.
+
+The usual unary-EA strict order is S(a)<=b. It agrees with the original <.
+If a<b, choose z with a+S(z)=b, and rewrite
+ b=S(a+z)=S(a)+z
+using section2. If z=0, S(a)=b; if z=S(w), S(a)+S(w)=b witnesses S(a)<b.
+Thus LE(S(a),b). Conversely, if S(a)=b, witness0 gives a<b. If S(a)<b,
+a witness z satisfies S(a)+S(z)=b. By section2 and the right addition rule,
+ S(a)+S(z)=S(a+S(z))=a+S(S(z)),
+so S(z) is a witness to a<b. This proves the second claimed order bridge.
+No cancellation or induction beyond the displayed bounded predecessor and
+quantifier-free addition lemmas was needed.
+
+5. P1-P8 and the unary exponential, including its zero case
+
+P1-P6 are the frozen successor nonzero/injective, addition and multiplication
+axioms with identical operations and quantifier scopes on the identical
+carrier. The two unary exponential families follow from the frozen BINARY
+power recursions at base2, with [DOUBLE]:
+ E(0)=pow_N(2,0)=1,
+ E(S(a))=pow_N(2,a)*2=E(a)+E(a).
+In particular EXP here is the definable function a |-> 2^a, not the binary
+symbol renamed and not a new function with assumed values. P9/P10 were
+proved above, so N_E satisfies every required non-induction axiom of the
+unary-EA presentation. We have not assumed an elementary-function expansion.
+
+6. Every old bounded body translates to an exact frozen bounded body
+
+Define the translation T from the finite unary language into frozen EFA1.
+For terms it preserves0,variables,S,+,* and sends E(t) to pow(2,T(t)), where
+2 is the closed frozen term succ(succ zero). This preserves the set of free
+variables, and semantic term evaluation commutes exactly with T in N_E,N.
+
+For bounded bodies, preserve false, equality and implication. The supplied
+boundedness derivation selects the special binder clause below; the ordinary
+universals of the surrounding axiom are interpreted semantically in section7.
+Translate a <= atom t<=u
+to (T(t)=T(u)) OR lt(T(t),T(u)); the frozen OR abbreviation is expressible
+with imp and false. It is bounded and has exactly the same free-variable
+set as the original atom, although a list representation can duplicate names.
+When constructing the translation of a boundedness derivation, translate
+ forall i<=t, phi
+as the EXACT frozen bounded constructor
+ all i (imp (lt (var i) (succ T(t))) T(phi)).                        [BND]
+The original side condition i notin FV(t) is preserved for succ T(t), because
+T preserves term variable membership and successor adds none. The body's
+translated boundedness derivation is the induction hypothesis. A strict
+bounded binder, if included in the old presentation, uses its corresponding
+strict term directly. Existential bounded quantifiers use NOT/ALL/NOT, so
+the same construction covers them. Finite Boolean combinations are handled
+by the exact implication/falsity constructors.
+
+This is a recursion on the bounded-syntax derivation, not an assertion that
+a formula parser recognizes every universal as bounded. By [BRIDGE],
+LE(v,value(t)) iff v<S(value(t)), so [BND] has exactly the original semantics
+for EVERY v in the common carrier. Structural induction therefore gives
+ Sat_(N_E)(phi,rho) iff Sat_N(T(phi),rho)
+for every old bounded phi and every valuation rho. Terms with nested E and
+terms E(t) occurring in bounds become nested binary powers with fixed base2;
+these are explicitly allowed by the frozen Bounded grammar. No restriction
+to quantifier-free bodies or fixed parameter values is made.
+
+7. Actual induction preservation and the partial-substitution boundary
+
+Fix any old bounded formula phi, induction variable i, and arbitrary values
+of all other parameters in N_E. Let psi=T(phi) from section6. A genuine
+frozen EFA1.Bounded psi derivation has just been constructed.
+For ANY finite frozen formula psi the substitutions at i by0 and by S(i)
+succeed. Prove this by induction on its exact syntax: an all j binder stops
+if j=i or i is absent from its body's free variables; otherwise j!=i, so j
+is absent from the replacing term0 and from the single-variable term S(i).
+The capture branch therefore succeeds and the recursive call continues.
+This produces the two actual result formulas base and step required by
+frozen inductionSchema, rather than assuming successful substitution.
+
+The semantic substitution lemma for frozen subst? is the finite structural
+proof already identified in bounded-truth-descent-source-proof section8.
+In the nontrivial all j case, success gives j absent from the replacement
+term, so its value is unchanged under the j-coordinate update and the two
+updates commute. The stopped i=j branch uses shadowing; the no-free-i branch
+uses satisfaction's free-variable independence. Thus
+ Sat_N(base,rho) iff Sat_N(psi,rho[i:=0]),
+ Sat_N(step,rho[i:=v]) iff Sat_N(psi,rho[i:=S(v)]).
+No unbounded universal is assigned a Boolean raw code here.
+
+Suppose phi(0,parameters) and forall v(phi(v,parameters)->phi(S(v),parameters))
+hold in N_E. The semantic equivalence from section6 and these substitution
+lemmas give precisely the two antecedents of the EXACT frozen induction
+formula for psi at the same parameter valuation. Since N is a model of that
+formula, it gives forall v Sat_N(psi,rho[i:=v]). Translate back using section6.
+This proves the old unary-EA induction instance for phi, all parameters and
+all carrier elements. Its two outer universals are ordinary unbounded model
+quantifiers, just as in the frozen induction schema. The antecedents were
+introduced only inside this axiom-validity proof; they are not added to a
+final theorem or model definition.
+
+Consequently N_E on the original carrier is an actual model of unary EA,
+including every <=-bounded induction instance. This result is uniform in the
+initial arbitrary frozen EFA1 model and uses none of the special Boolean
+quotient construction in the opposite direction.
+
+8. Precise remaining producer before the full comparison can close
+
+The old source reverse-interpretation paragraph and raw-decoder section6
+assume a common elementary-function expansion Nplus of the supplied EFA1
+model. The cited closure theorem was stated for unary EA. Sections1-7 now
+supply its previously missing presentation input N_E, with full bounded
+induction and the exact carrier/reduct identification. This is a substantive
+closed child, not a rephrasing of the desired consistency equivalence.
+
+A direct self-contained reverse interpretation still needs a producer that,
+for each external finite raw function description, supplies an old-language
+bounded graph, a total unique value and an explicit value bound, with closure
+under composition, Cantor pairing/projections, subtraction and the literal
+bounded-SUM constructor. In particular the SUM step needs an internal bounded
+trace for possibly nonstandard length and a bound uniform over all preceding
+summands. It cannot be obtained by externally iterating that many times or
+by taking all external functions on a nonstandard model. The schema19
+function-equality conclusion then needs bounded induction on the actual
+represented values, retaining every parameter. The reviewed forward binary-
+power graph does not itself prove this arbitrary-function SUM closure.
+
+The graph also retains an independent exact Hilbert soundness/completeness
+producer for the named-variable K/S/DNE, quantifier, partial-substitution and
+Leibniz rules. Soundness of these rules has a finite semantic proof; the
+reverse consistency-to-model step cannot simply be assumed from the word
+'consistency'. Alternatively a syntactic interpretation could avoid that
+completeness use, but it still needs the represented-function proof producer.
+
+Therefore this packet does not mark the unconditional EFA303 calculus versus
+EFA1 refutation equivalence complete. It closes exactly the reverse unary
+presentation leaf identified above. All frozen targets and meanings remain
+unchanged, and no missing producer has been converted into a final premise.

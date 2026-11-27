@@ -1,0 +1,131 @@
+No-G K214 seed and neighborhood interface review
+
+Status: source-level proof and interface audit, not a new compiled theorem.
+Frozen K214 meanings, endpoint declarations and machine tables are unchanged.
+
+1. A small seed adapter with exact slot order
+
+Let mem be any relation on V and assume KLower.FormSeed mem, namely
+  for every de Bruijn formula phi, environment e and A in V,
+  SeedProp mem (fun x y => Sat mem (scons y (scons x e)) phi) A.
+Then for every named formula m, environment e, labels a,b and A in V,
+  SeedProp mem
+    (fun x y => not Tarski.Sat mem (update (update e a x) b y) m) A.
+No distinctness of a,b and no freshness of m are needed for this adapter.
+There is no nonempty-domain assumption beyond the displayed e and A.
+
+Proof. Put slots(i) = if i=b then 0 else if i=a then 1 else i+2 and
+  phi = NamedForm254.translate slots (NF.imp m NF.bot).
+Apply FormSeed to phi,e,A. NamedForm254.sat_translate gives, pointwise,
+  Sat mem (scons y (scons x e)) phi
+  iff Tarski.Sat mem
+      (fun i => scons y (scons x e) (slots i)) (NF.imp m NF.bot).
+KUpper222.roleSlots_env identifies this environment with
+update (update e a x) b y. Expanding implication and falsity gives exactly
+not Tarski.Sat mem (update (update e a x) b y) m. Transport SeedProp across
+this pointwise equivalence by keeping the identical container and each
+existential witness and converting only the relation hypotheses/conclusions.
+This proves the claim. The adapter itself needs no excluded middle or choice.
+The existing seedProp_congr implementation uses propositional extensionality;
+the explicit witness transport just described does not need that implementation.
+
+The slot order matters. NamedForm254.matrixSlots instead puts input in slot0
+and output in slot1 because its MatrixRelation uses scons x (scons y e).
+Using matrixSlots unchanged in FormSeed would interchange x and y.
+roleSlots_env also covers a=b: both sides then use the last update, b:=y.
+That fact does not extend the distinct-role safe-core semantic lemma to a=b.
+
+To obtain the premise in the constructible model W={x // InL H hP x}, use
+  KUpper222.seed_in_VL
+    (L_zfAxioms H hR hP) (L_regular H hR hP) (L_power H hR hP)
+    (ConstructibleAbs.vEqL H hR hP)
+for every phi,e,A. Here H:ZFAxioms mem, hR:Regular mem, and
+hP:forall a, exists p, forall x, mem x p iff Sub mem x a are all required.
+This reuses the general theorem, not the old C222-specific bundles_in_L.
+Apply the adapter to the actual raw decoder m=dec(c), with A=e(a).
+For a!=b and the source guards c!=a,b, decoder freshness plus the generalized
+safe-seed equivalence yields Sat e SK(a,b,c,m). Keep the private binder c.
+When a=b, retain the separate empty/singleton argument in calibration171-182.
+That argument is a necessary case of the emitted gate and cannot be dropped.
+
+2. Exact quotient-to-ZF composition
+
+Assume mem is irreflexive, w:V, and the EqFree seed family for every named
+formula and every valuation proved in generalized-safe-seed.txt149-181.
+Let qseed = KIndisc222.fullSeed_quotient mem hirr hseed.
+Its exact conclusion FullSeed(qmem mem) already includes qseed.irr as well
+as all named seed instances. Let qw=KIndisc222.mk mem w. Then apply
+  KLower.zf_consistent_of_formSeed
+    (KLower.formSeed_of_fullSeed qseed) qseed.irr qw.
+The result is not BProv ZFax_s [] Form.fBot, with the pinned ZF syntax.
+Thus no extra irreflexivity or inhabitedness hypothesis is missing. They must
+be supplied explicitly from the same quotient witness, not independently.
+The actual-equality quotient step uses classical representatives in the pinned
+implementation. This review makes no empty-axiom claim for that library.
+
+3. No-G neighborhood closure and remaining frontend
+
+The final linked interface contains21 outputs and60 lemma instances. Its
+pinned transport, specialization and common-probe dependencies use only
+K,S,DNE,rho1-rho6,SafeSeed,closed GEN and MP. There is no G, primitive equality
+symmetry, primitive equality transitivity or primitive equality reflexivity.
+The21 output cases cover the two transports, Euclidean law, equality-to-Eind,
+existential witness, and guarded vacuity including c=aux(a,b). Their recorded
+case conditions cover all label coincidences. This is finite symbolic proof
+evidence; it still needs a checked interpretation into C214 in Lean.
+
+SafeSeed in those certificates is the recombined member-first bundle.
+The actual PA-backend gate has Vpa in its native field order. Therefore the
+PA bundle adapter and a second gate with a,b swapped are mandatory inputs.
+Likewise K,S,DNE are derived from the restricted dominated-rho8 basis, not
+extra axiom rows. The accepted source's complete head5 parameter transposition
+requires the transposed witness selector. None may be hidden in an axiom.
+
+The direct induction over Tarski.Thm has13 constructors. It uses the six
+Eind interfaces above for equality and the retained quantified/propositional
+rows for the other cases. Do not use ThmK or c222_of_thmK, whose old route
+uses G. The desired translated-axiom premise is global, forall f, Ax f ->
+C214(kappa(th f)); there are no open proof assumptions to generalize over.
+
+Tarski.completeness additionally expects the proved classical-calculus
+interfaces for Thm Ax and Thm false. They are derived from its rho8 row.
+Its semantic premise quantifies D:Type, a relation on D, and every valuation,
+with all Ax formulas true under all valuations. Adjoin the derivable sentence
+forall0 not R(0,0). A resulting valuation supplies a domain inhabitant and
+its global sentence instances imply irreflexivity at every element. The
+classical contrapositive supplies the exact global model needed by section2.
+No one-valuation completeness statement is sufficient for this composition.
+
+4. Guard checker finding and bounded recheck
+
+The final Python helper's treatment of addition had an overstrong generic
+rule: if either summand is known positive, it treated a sum as strictly
+larger than either child. The counterexample is (x+0)>x for positive x.
+The sound rule for comparing to a selected child requires the OTHER summand
+to be positive, or a strict bound already inside the selected child.
+A separate traversal of the existing21 output proofs checked all288 reachable
+SafeSeed and imported-lemma guards with this corrected rule. All passed.
+The actual certificates remain valid at this boundary; do not reuse the old
+generic arithmetic helper as a Lean theorem. No reference file was modified.
+The proof-node replay from the original receipts was not repeated here.
+
+5. Scheduler consumption
+
+A zero-store-only halting word is insufficient because candidates retain
+prior stacks. The compiler must produce haltWord=[AX(0,0,0)]++compile(p)++
+[Shift], which halts from EVERY incoming store. This follows from the exact
+compile_result contract allowing arbitrary t,w after d,h are zeroed. The
+scheduler then checks this word's candidate N>=3 while enumerating from2.
+The graph now states this universal conclusion explicitly and cites the
+pinned scheduler proof note, instead of leaving it only in an informal note.
+Exact source macro refinement and the C214 compiler invariant remain required.
+
+6. Next bounded implementation tasks
+
+First implement the adapter in section1 once its pinned semantic dependencies
+compile. It is a direct application plus pointwise environment rewrite, not
+a new set-theoretic construction. Next instantiate the generalized safe-core
+lemma and keep its separate repeated-role case. Separately implement the
+finite symbolic-certificate interpretation into the exact numeric calculus.
+The conventional source argument is complete at these interfaces; this note
+does not claim that the frozen K214 endpoints are proved.

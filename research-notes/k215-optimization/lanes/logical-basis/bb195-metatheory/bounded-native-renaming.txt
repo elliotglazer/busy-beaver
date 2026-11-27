@@ -1,0 +1,109 @@
+A bounded syntactic renaming lemma for the Q221 bridge
+Recorded UTC: 2026-11-13T06:18:06.8410835Z
+Status: explicit conventional bounded-arithmetic construction, with small numeric diagnostics. No kernel theorem, full interpretation compiler, or literal halting bridge is claimed.
+
+1. Exact operation and its place in the translation
+
+The ordinary first-order AS derivations require capture-free variable instantiation and alpha management before the fixed logical templates can be compiled to the Q221 calculus. The bounded operation isolated here is the atom-label replacement already implemented structurally by Named.replace in M6/Logic/NativeRenaming.lean. Its precondition is that neither the source nor the target label occurs as a binder. This is strong freshness, not just absence from free variables. Fixed finite AS proof obligations can use fresh binder bands; arbitrary-formula instantiation will need the separate freshening proof as well.
+
+Use the actual positive-variable formula convention of the Q221 source. With P(a,b)=(a+b)(a+b+1)/2+b, set
+
+  F = 1,
+  I(a,b) = 4P(a,b),
+  R(u,v) = 4P(u,v)+1,
+  Q(u,a) = 4P(a,u)+2,
+  E(u,v) = 4P(u,v)+3.
+
+R is container-first. Q reverses its numerical fields: its first paired field is the body and its second field is the binder. This is the PA196.Logic.Basic convention used by the source, not the different argument convention of some M6.Native helpers.
+
+Ordinary source formulas here use only F,I,R,Q,E; all variable labels are positive. Consequently code 1 occurs only as F, all formula codes are positive, and no R(0,0) atom is confused with F. The zero-code truth alias is outside this input class. Native IRR separately justifies F's numerical alias; this lemma does not replace that obligation.
+
+For positive labels x,y, replace x by y in atom arguments, preserve F and connective structure, and leave binders unchanged. Accept only if every binder differs from both x and y. Thus the result is the ordinary capture-free substitution of y for free x. The operation is not a substitution rule on arbitrary already-compiled native proofs.
+
+2. Exact numeric recursion
+
+On a positive input code c:
+
+ - If c=1, return 1.
+ - Otherwise decode (a,b)=P^{-1}(floor(c/4)) and tag=c mod 4.
+ - Tag 0: require a,b positive; recursively replace in both children; return I(a',b').
+ - Tag 2: require a,b positive and b distinct from x,y; recursively replace in body a; return Q(b,a').
+ - Tags 1 and 3: require a,b positive; replace each occurrence of x among a,b by y and return the same tagged atom.
+
+Rejected guards produce an error flag, not an arbitrary formula. Cantor decoding can be specified by bounded search for the unique a,b<=c satisfying P(a,b)=floor(c/4). Its existence and uniqueness follow from the elementary triangular-number inequalities. No unbounded recursion or exponential is used in one decode operation.
+
+This recursion has a stack implementation with four phases: enter node, left result returned, right result returned, and finish. Each frame stores the original code, its phase, a saved left result, a saved right result, and at most two small control values. Six fields suffice. A return operation pops a frame and writes its result to the parent. Unary Q skips the right-child phase. After completion the machine repeats a terminal configuration, so any longer fixed trace length can be used.
+
+3. A sharp output bound
+
+Put b=max(2,c,x,y), and m=|b|, the binary length of b. Every original label and subformula code is at most b.
+
+The numeric tagged constructor has the polynomial form
+
+  C_t(a,b)=2(a+b)^2+2(a+b)+4b+t,   0<=t<=3.
+
+Replace all selected atom-label leaves by one indeterminate X. The resulting numeric expression is a polynomial p(X) with nonnegative integer coefficients. All selected original labels are positive, so p(1)<=c. If its degree d is positive, its leading coefficient is at least 2^(d-1). To see this, a selected leaf has degree 1 and coefficient 1. A constructor with child maximum degree e>0 has degree 2e, and its leading coefficient is at least twice the square of the larger-degree child's leading coefficient. This preserves the claimed lower bound. Constant nodes need no bound. Hence
+
+  2^(d-1)<=p(1)<=c, so d<=|c|<=m.
+
+For y>=1, coefficientwise comparison gives
+
+  p(y)<=p(1)y^d<=c*b^m<=b^(m+1).
+
+The same estimate applies to every intermediate subformula result. Therefore every output or intermediate numeric formula has binary length at most 2m^2, since m>=2.
+
+One does not have to encode whole polynomials inside T to prove this bound. Attach to each frame only a degree d. Selected label leaves get d=1; constants get d=0; each tagged constructor gets twice the larger child degree. The two inductive invariants are
+
+  if d>0, original_value>=2^(d-1),
+  new_value<=original_value*b^d.
+
+For the second invariant use C_t(u*b^e,v*b^e)<=C_t(u,v)*b^(2e) for b>=1. Both invariants are bounded arithmetic statements using powers with exponents at most 2m. The powers needed for their proof fit inside the coding bound supplied below. This avoids a hidden polynomial-list existence assumption.
+
+4. Number of stack steps and complete trace bound
+
+Let N be the number of formula nodes of a successfully parsed input. Then N<=|c|. For an implication with positive child codes a,b,
+
+  I(a,b)>=8ab,
+
+so |I(a,b)|>=|a|+|b|+2. For Q(u,a), with u,a positive, |Q(u,a)|>=|a|+1. The F/atom base cases have one node and positive code. Induction proves the node bound.
+
+This can also be used as a termination potential without already having a decoded tree. The sum of binary lengths of all pending unvisited codes starts at |c|. Replacing an implication by its two children decreases that sum; replacing Q by its body decreases it; finishing an atom removes a positive term. Thus there are at most m enter events. Each entry causes at most two later return events. A padded run of 4m transitions is sufficient, including terminal/error completion. Stack depth never exceeds m.
+
+Each frame has at most six fields of length at most 2m^2; a 16m^2-bit frame block is sufficient. With at most m frames, plus the stack pointer, return value, error flag and control state, a 32m^3-bit configuration block is sufficient. The 4m+1 configurations therefore fit below
+
+  2^(256m^4).
+
+The constant has slack for a length/sentinel field and the initial/final data. Fixed-width blocks are used, not a nested Cantor list of configurations. A configuration or frame is recovered by division and remainder by the appropriate power of two. These powers all have exponent at most 256m^4.
+
+5. Exactly where Omega1 supplies totality
+
+Work in T=Q+I-Delta0+Omega1, with omega(z)=z^|z|. The usual equivalent presentations of Omega1 can use this padded version.
+
+The value q=2^m exists already from b by binary length and doubling its highest binary place; q<=2b. Let u=q^16, a fixed product. Then
+
+  omega(u)=2^k,   k=16m(16m+1),
+  omega(omega(u))=2^(k(k+1)).
+
+For m>=2, k(k+1)>=256m^4. Thus two applications of Omega1 supply a number W with
+
+  W=2^(k(k+1)) and 2^(256m^4)<=W.
+
+Conditional exponent laws and downward closure give every smaller block-boundary power needed in section 4. No global totality of a->2^a is asserted.
+
+With W fixed, the one-step stack relation is Delta0: it uses bounded Cantor decoding, addition, multiplication, comparisons, and extraction/insertion of bounded binary blocks. Define a partial trace by at most 4m+1 such blocks and bound its code by W. Delta0 induction on j<=4m constructs the prefix of length j by appending the uniquely determined next configuration. Appending is multiplication/addition by the known fixed block base; the section-4 bound keeps the new prefix below W. The induction formula quantifies only over numbers bounded by W and fixed polynomial expressions in the inputs. The degree/output invariants of section 3 and the pending-work potential of section 4 are proved by the same bounded induction.
+
+This gives a conventional T proof that the parser/renamer has a complete bounded computation, either rejecting a bad guard or producing its unique result. On accepted positive-variable inputs with the stated binder freshness, the local recursion proves that the result is precisely atom-label replacement. This conclusion uses the explicit bounded computation and invariant, not an inference from an external polynomial-time estimate.
+
+Formalization still has to choose a literal arithmetic formula for the six-field frames, expand the bounded exponent/block abbreviations, and check the described Delta0 induction proof. No existing Lean/Rocq/MM0 theorem is being cited for those unimplemented details.
+
+6. What this closes and what remains
+
+This supplies an explicit bounded syntactic operation needed to instantiate and transport the finite AS arithmetic derivations. Repeating it a fixed number of times for a fixed proof template needs only a fixed number of Omega1 applications. It also handles arbitrary formula size under strong freshness with the displayed input-relative bound. It does not require a nested logarithmic cut for this isolated operation.
+
+The full bridge still needs arbitrary-formula freshening and term-graph translation, a proof that the ordinary proof rules translate to the chosen native rules, exact command selectors for Q221, and literal scheduling/trace construction. A positive-variable ordinary proof must be compiled after its substitutions. Native rho8's numeric dominance condition is not invariant under arbitrary syntactic label substitution, so one must re-emit the fixed classical propositional templates with their correct side conditions. This lemma cannot be used to rename a numeric native derivation and assert it remains valid.
+
+In particular the conclusion is not T proves Con(Q) iff Q221 does not halt, and it is not the cut-local implication for the entire compiler. It is one bounded component whose totality and growth have now been explicitly justified.
+
+Diagnostics
+
+bounded-native-renaming.py checks the exact constructor convention, numeric/structural substitution agreement, node bound, polynomial coefficient bound, and output/trace inequalities on 425 substitutions over 85 small formulas. Three negative controls reject source-binder capture, target-binder capture, and a zero child. Its result is bounded-native-renaming-check.json. These checks support the source reading; the proof above is the reason for the general bounds.

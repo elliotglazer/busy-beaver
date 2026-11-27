@@ -1,0 +1,243 @@
+PRA243: exact engine, full-file preservation and public/native run comparison
+
+Status: completed conventional source lemmas, pending independent review and
+Lean implementation. The finite checker establishes exact table identities;
+the proofs below quantify over arbitrary natural values and arbitrary finite
+runs. No bounded execution sample is used as an induction principle.
+This does not yet prove the frozen halts_iff_horn_refutable target.
+
+1. Exact objects and finite identities
+
+D is the author-frozen PRA243.machine in Champion/PRA243/Meaning.lean,
+SHA256 4a42a573f519c809de9b7aa8bdb347468ce1ea210786d155b5084101f7ca8fb2.
+N is the numerical partial machine obtained from accepted machine.native.tm,
+SHA256 eafd9711fb2b8d4e281e10e3d738f56d303d970200c61e6618028baf759cb14d:
+each listed row has the displayed write, direction and next state; every
+unlisted row is none. There is no implicit jump from an absent row.
+
+check-pra243-runtime-leaf.py independently parses the exact frozen 243 clauses,
+the public table, the native table, the Reference230 literal list, and Native's
+boxStates. It verifies:
+(a) all 486 frozen working rows equal the accepted public table;
+(b) all 44 Native.boxRows equal Reference230.tm230, and
+    N 198 false = some(true,false,40);
+(c) a rooted bijection pi from dense states 0,...,243 to all native working
+    states plus terminal254; pi(0)=74 and pi(243)=254;
+(d) for every q<244 and bit b,
+    N(pi(q),b) = Option.map (w,d,t |-> (w,d,pi(t))) (D(q,b)).
+    All 486 working successors are <244, both terminal rows are none.
+(e) the exact 3954 source sites have maximum path length40 and all CI/CD
+    register parameters lie in0,...,8.
+Its JSON saves all44 actions and all244 labels, not merely a success flag.
+Three mutations are rejected: a changed engine write, the old append-zero
+tail, and a changed public transition. The checker is finite identification,
+not a replacement for the general list/run inductions below.
+
+All source and dependency SHA256 values are in pra243-runtime-leaf-check.json.
+The already-reviewed K214 source proof is a guide to the proof boundaries;
+none of its candidate-specific dispatch cases are imported as PRA cases.
+
+2. Discharged all-natural engine lemma
+
+The finite identities in1(b) discharge, for this particular N, both hypotheses
+of M6.Native.boxLemmas (Native.lean397-401):
+  AgreeRows N Reference230.tm230 Native.boxRows
+  IncTail1 N.
+Thus BoxLemmas N has no outstanding candidate-specific premise.
+
+For every complete finite natural file vs with length(vs)>=10, every finite
+left tape l, and r<9, the following are actual finite literal runs of N:
+  mark, q=sk(r):
+    zc q l (sepsR vs)
+      -> zl (markExit r) l (sepsM r vs);
+  increment:
+    zc64 l (sepsM r vs)
+      -> zl40 l (sepsR(incr r vs ++ [1]));
+  zero decrement, vs[r]=0:
+    zc0 l (sepsM r vs) -> zl97 l (sepsR vs);
+  positive decrement, vs[r]<>0:
+    zc0 l (sepsM r vs) -> zl40 (true::l) (sepsR(decr r vs)).
+Here -> means M6.Zip.Reach, not a single machine step. The precise l change
+in the positive decrement is retained; the statement does not discard tape
+cells or spare registers.
+
+Proof: apply Native.box_mark244-261, box_inc348-379,
+box_dec0324-346, and box_decp306-322 to the two discharged finite identities.
+Their proofs split vs=pre++[v]++rest at r, induct over pre/rest and unary runs,
+and use the displayed literal transitions. Because r<9 and length(vs)>=10,
+rest is nonempty where the zero-decrement rollback needs it. Increment
+traverses the whole finite file and appends exactly one cell with value1.
+There is no bound on a register value, the file length, or the number of
+iterations of the carry/return scans. Natural finiteness is the induction
+domain, not a sampled range.
+
+Every one of these four reaches is positive. The start/end control numbers
+differ: sk(r) is one of51,36,25,48,32,33,22,55,60, whereas markExit is1 or3;
+the other pairs are64/40,0/97 and0/40. A zero-step Reach witness would identify
+these controls. Native.box_inc_positive383-393 already implements that argument
+for increment; the identical control projection argument gives the other three.
+
+Consequently the exact pinned M6.Runtime.exec_sound425-428 specializes to N:
+for all n,vs,br,target,f,s,m0,s', if Valid br vs and
+  exec N br target f s m0 = some s',
+then target s'=true and
+  Reach N (conc n vs s) (conc n vs s'),
+and m0=false gives Reach1 for the same endpoints.
+This is a discharged engine supplier for actual forthcoming PRA dispatch
+certificates. It is not an assumption that those certificates succeed.
+
+3. Complete file and logical-register preservation, for every finite effect word
+
+Put rho=[6,2,0,4,3,7,8,5,1], the exact physicalRegister permutation in
+M6.Source.PhysicalRegisters.lean11-16, and readFile(vs)(r)=vs[rho(r)].
+Every rho(r)<9, with no collisions (same file18-23).
+
+Write vs=A++U with length(A)=9 and length(U)>=1. For r<9:
+  incr r (A++U) = incr r A ++ U;
+  decr r (A++U) = decr r A ++ U.
+These follow by induction on r, removing one common head of A when r>0;
+at r=0 only A's head is changed. Both operations preserve length(A)=9.
+The actual completed file effects therefore are
+  none: A++U,
+  inc r: incr r A ++ U ++ [1],
+  dec r: decr r A ++ U.
+The existing spare tail U is not changed or replaced by a canonical tail.
+
+For any finite word e_0,...,e_(k-1) of these effects with each register<9,
+define vs_(j+1)=effectFile(e_j,vs_j). Induction on j proves
+  vs_j=A_j ++ U_0 ++ replicate I_j 1,
+  length(A_j)=9,
+  I_j=the number of inc effects among the first j,
+  length(vs_j)=length(vs_0)+I_j >=10.
+The induction step uses the displayed prefix identities and associativity of
+append. An increment adds the final1 and increases I_j; decrement/none leave
+I_j fixed. This is an arbitrary-finite-sequence invariant, not a constant-size
+file assumption. In particular it permits an unbounded number of increments.
+
+The logical projection commutes exactly with an increment/decrement of rho(r):
+  readFile(incr(rho r,vs)++[1])
+     = write(readFile vs,r,readFile vs r+1);
+  readFile(decr(rho r,vs))
+     = write(readFile vs,r,readFile vs r-1).
+These are precisely PhysicalRegisters.readFile_increment_with_spare76-80 and
+readFile_decr49-55. No untouched register is assumed zero. Its valid_branch_iff
+84-87 identifies the physical branch with the actual source register being
+zero/positive. FileInvariant.lean8-24 also proves the required length lower
+bound from the actual effectFile definition. Its comment at18 says "fresh
+zero", but the consumed definition is ++[1]; the comment is not a proof premise.
+
+For the exact accepted startup file the checker recovers
+  V0=[0,0,0,0,0,0,4,0,0] ++ replicate57 1.
+Thus the universal invariant specializes to length66+I_j and spare suffix
+replicate(57+I_j)1. This is a shape check of the startup record, not a new proof
+that blank execution reaches it.
+
+4. PRA frame64: exact algebra and a real inherited-API boundary
+
+For any path p, length(p)<=64, n,vs and extra natural, define the symbolic frame
+  R64(p,extra,e) =
+    (84,false,[bit true],
+     map bit p ++ [run false 1 (64+extra-length(p)), bit true, box(plain e)]).
+Define F64(p,n,vs)=conc n vs R64(p,0,none).
+Unfolding conc, flat and segList gives the literal full tape
+  F64(p,n,vs)=zc84 [true]
+    (p ++ replicate(n+64-length(p))false ++ [true] ++ sepsR vs).
+
+The exact normalization is
+  conc n vs R64(p,extra,e)
+    = F64(p,n+extra,effectFile(e,vs)).
+Proof: the run length on the left is n+(64+extra-length(p)); the one on the
+right is n+extra+(64-length(p)). They are equal because length(p)<=64.
+The plain box is definitionally sepsR(effectFile(e,vs)) in all three effect
+cases. Apply congruence to concatenation and zc; no tape quotient other than
+the existing trim equality is introduced.
+
+Also, if length(p)+k<=64, then
+  F64(p++replicate k false,n,vs)=F64(p,n,vs).
+The k newly explicit zeros join the remaining padding since
+  k+(n+64-(length(p)+k))=n+64-length(p).
+The complete marker and file positions agree, including every spare cell.
+
+All PRA source paths satisfy length<=40, so both arguments apply whenever a
+canonical prefix is zero-extended to an actual PRA leaf. They do not require
+inventing a bound on the future extra parameter or on the full file.
+
+This is not a direct application of M6.Source.rootFrame, whose base is38.
+PA196.Frame.rootFrame has base48, but its existing rootFrame_effect and
+rootFrame_zero_extension wrappers STILL REQUIRE path length<=38. PRA has
+depth40, so those two wrappers do not directly discharge PRA's cases.
+PA196.Frame.rootFrame_concrete has no such premise and gives the exact
+alternative representation
+  F64(p,n,vs)=conc(n+16)vs(PA196.Frame.rootFrame p)
+for length(p)<=48. The arithmetic proof above supplies the missing effect
+and zero-extension facts at the required64 bound.
+
+The accepted startup's marker is77, so its F64 parameter is13, not0.
+The recorded source site50 has path101010010000 and opcode CD1. Its length12
+and the complete V0 give marker13+64=77 exactly. K214's startup site25,
+gap48, candidate2 and 35-cell file cannot be substituted for this frame.
+
+5. Discharged public/native equivalence for arbitrary finite literal runs
+
+Let pi on0,...,243 be the complete244-entry array in the checker output.
+Extend it to every natural q>=244 by pi(q)=254. Define
+  mapConf(c)=Conf(pi(c.q),c.l,c.r);
+it changes no tape data and performs no normalization.
+
+For every natural q and bit b, the unconditional transition equation is
+  N(pi(q),b)=Option.map(w,d,t |-> (w,d,pi(t)))(D(q,b)).
+For q<244 this is the finite identity1(d), including q=243. For q>=244, D's
+frozen catchall is none and N254 has no row. Thus the equation has no reachable-
+state or bounded-run premise.
+
+It follows for every configuration c that
+  step N (mapConf c)=Option.map mapConf (step D c).
+Proof: split the row D(c.q,headD c.r false). None agrees by the equation.
+For a present right/left row, both steps write the same bit, move the same
+direction, and apply exactly the same trim to the two tape lists. The only
+changed field is the successor q, on which the equation applies. This proof
+works even for untrimmed input lists.
+
+Induction on k, generalizing c, now proves for every natural k:
+  run N k (mapConf c)=Option.map mapConf (run D k c).
+The k=0 case is reflexive. At k+1 split step D c. None makes both sides none.
+Some c1 reduces the goal to the induction hypothesis at c1. In particular no
+state-bound invariant, fixed tape width, elapsed-time bound or infinite-run
+argument is needed.
+
+Therefore, for every c,
+  Halts N (mapConf c) iff Halts D c.                         [RELABEL-HALTS]
+Forward: take a native halting witness d,k. The run equation implies there is
+a dense c' with run D k c=some c' and mapConf c'=d (case split run D k c).
+Since step N d=none, the step equation gives Option.map mapConf(step D c')=none,
+hence step D c'=none. This is the required dense halting witness.
+Reverse: map a dense c',k witness using the two equations.
+This consumes the actual partial-step definition, not an absorbing-halt
+transition. It does not assert run(k+1) is successful after a terminal state.
+
+Since pi(0)=74 and mapConf commutes with zc,
+  Halts PRA243.machine(zc0 [][]) iff Halts N(zc74 [][]).      [BLANK-RELABEL]
+This is the exact native/public adapter needed by the frozen
+PRA243.halts_iff_horn_refutable declaration. It has no Horn or consistency
+premise. The known injectivity of pi on0,...,243 documents the relabeling, but
+the run/halting proof above does not need global injectivity of its extension.
+
+6. Exact remaining boundary
+
+This packet closes the candidate-specific engine instantiation, full-file
+effect invariant, frame64 algebra, and native/public finite-run comparison.
+The 5117 PRA symbolic dispatch cases must still be consumed as exact
+M6.Runtime.exec certificates, with their real resolved source successors,
+zero/positive branches, register effects, and padding changes. K214's5672
+cases and table are not substitutes. Their all-run composition/reflection
+proof pattern is reusable once those PRA contracts are supplied.
+
+The 128704-step blank prefix still needs exact trace consumption into site50,
+n13,V0. The source/search/Horn comparison must use PRA's actual initial
+registers (candidate4), not K214's candidate2. No claim that the frozen
+HaltsIffHornRefutable root is complete follows from this packet. No new Lean
+module, custom axiom, assumed final bridge, or frozen declaration change was
+made.
+
+Reproduction (bounded finite identity check):
+  python -X utf8 -B lanes/pra-lean/check-pra243-runtime-leaf.py

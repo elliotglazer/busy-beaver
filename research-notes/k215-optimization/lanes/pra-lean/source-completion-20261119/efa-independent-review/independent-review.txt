@@ -1,0 +1,154 @@
+Independent EFA303 term-substitution source review
+
+Verdict: SOURCE_REVIEW_PASS_PENDING_LEAN.
+Reviewed helper: lanes/efa-lean/source-completion-20261119/FoundationTermSubstitution.lean
+SHA256 b6a0acf6776b6d4959168ca91e3691e45d102f36e57059141fb3a6db583ddede.
+Reviewer owns no producer files. No producer source was changed.
+
+Scope and evidence boundary
+This verdict covers the four explicit term-level equations and their source
+proofs. It does not establish Lean elaboration, kernel axiom closure, formula
+capture avoidance, LK reflection, model existence or any frozen endpoint.
+FoundationTerms itself remains SOURCE_READY_NOT_COMPILED, queued in packet71
+as unsubmitted. No execution or success of that dependency is assumed.
+
+The reviewer read the actual frozen EFA1.Term/substTerm/subst? definitions,
+the actual Foundation Semiterm/Rew.bindAux/Rew.rewrite equations, and the entire
+FoundationTerms implementation. The producer's finite tests were not replayed
+and are not used as a universal theorem or as independent proof evidence.
+
+Direct source references
+- Frozen Champion/EFA303/Meaning.lean:3397-3406 has six named term constructors;
+  3428-3435 substitutes exactly the variable name x and preserves constructors.
+  3441-3451 separately defines the partial formula substitution and its capture
+  checks. It is not the operation stated in the new helper.
+- Foundation/Syntax/Predicate/Term.lean:29-32 separates bvar, fvar and arity-
+  indexed func. It admits every well-typed term, not only encoded named terms.
+- Foundation/Syntax/Predicate/Rew.lean:91-106 defines bindAux, bind and rewrite;
+  64-65 is pointwise function compatibility; 220-222 preserves bound variables
+  and substitutes free variables.
+- Champion/EFA303/Proof/FoundationTerms.lean:16-36 fixes the finite signature,
+  FTerm and actual argument indices; 39-97 implements nearest-name lookup and
+  its two characterizations; 99-125 defines variableTerm, readTerm and
+  encodeTerm; 127-147 supplies literal readback, including repeated names.
+
+Expanded binder audit
+SOURCE means an operand or necessary syntactic side condition of the exact
+local substitution equation. It is not a premise of a final EFA theorem.
+TYPING means the index needed to form the term carrier. There are no explicit
+or implicit model, truth, derivation, consistency or result-package binders.
+Nat equality in the if expressions uses its ordinary decidable instance.
+
+Export | Binder | Bin | Reason/source
+readTerm_rewrite_subst | {n : Nat} | TYPING | Semiterm bound-index carrier, Term:29-32
+readTerm_rewrite_subst | names : Fin n -> Nat | SOURCE | exact readTerm names, FoundationTerms:105-115
+readTerm_rewrite_subst | x : Nat | SOURCE | exact replacement name, Meaning:3428-3435
+readTerm_rewrite_subst | u : FTerm n | SOURCE | arbitrary replacement in the same indexed context, Rew:106
+readTerm_rewrite_subst | t : FTerm n | SOURCE | arbitrary input term, Rew:106
+readTerm_rewrite_subst | fresh : forall i, names i != x | SOURCE | bound variables stay fixed, Rew:222; named variables substitute, Meaning:3431
+readTerm_rewrite_subst_empty | x : Nat | SOURCE | same replacement name
+readTerm_rewrite_subst_empty | u : FTerm 0 | SOURCE | replacement with no bound slots
+readTerm_rewrite_subst_empty | t : FTerm 0 | SOURCE | input with no bound slots
+rewrite_encodeTerm_subst | stack : List Nat | SOURCE | actual nearest-name encoding context, FoundationTerms:39-43,99-125
+rewrite_encodeTerm_subst | x : Nat | SOURCE | exact replaced name
+rewrite_encodeTerm_subst | u : Term | SOURCE | literal frozen replacement term
+rewrite_encodeTerm_subst | t : Term | SOURCE | literal frozen input term
+rewrite_encodeTerm_subst | fresh : x not in stack | SOURCE | ensures x encodes as fvar; FoundationTerms:51-73
+readTerm_rewrite_encodeTerm | stack : List Nat | SOURCE | unchanged encoding and readback context
+readTerm_rewrite_encodeTerm | x : Nat | SOURCE | exact replaced name
+readTerm_rewrite_encodeTerm | u : Term | SOURCE | literal frozen replacement term
+readTerm_rewrite_encodeTerm | t : Term | SOURCE | literal frozen input term
+readTerm_rewrite_encodeTerm | fresh : x not in stack | SOURCE | necessary same free-variable representation condition
+Counts: SOURCE 18; TYPING 1; STANDING 0; RULED 0; EXCESS 0.
+
+Freshness and capture attempts
+The general readback theorem needs no injectivity of names. A bound term bvar i
+is fixed by Foundation rewriting; the hypothesis names i != x makes the named
+substitution fix its readback too. No relation among other bound names is used.
+Its freshness condition cannot simply be deleted: take n=1, names0=x, t=bvar0
+and u=zero. The left side reads var x while the right side is zero.
+
+The encoder theorem's freshness condition also cannot be dropped. Set
+stack=[x], t=var x and u=zero. Rewriting fixes the encoded bound variable,
+whereas encoding the named substituted result gives the zero function term.
+With x absent from stack, the exact lookupName_none_iff proves that x is free.
+For y!=x, both a successful bound lookup and a failed free lookup are fixed.
+Repeated stack names are therefore permitted and no hidden uniqueness premise
+is required.
+
+The replacement u may mention stack names. These are terms in the same existing
+indexed context, so the equation correctly maps such occurrences to bound
+indices. No theorem here traverses a formula binder or promises a capture-free
+named formula substitution. Lifting replacement terms under new binders,
+formula subst? success, and eigenvariable conditions remain later obligations.
+This scope distinction is stated in the producer note and no contrary claim
+was found in the helper.
+
+Constructor and consumption review
+1. readTerm_rewrite_subst is a structural induction over the full Foundation
+   term carrier. The bvar case consumes fresh at that index; the fvar case
+   tests the same y=x on both sides. Zero ignores an empty argument function.
+   Succ consumes the sole induction hypothesis; add/mul/pow consume both
+   actual argument hypotheses at firstIndex1 and secondIndex. Binary power
+   remains an uninterpreted syntactic constructor.
+2. readTerm_rewrite_subst_empty actually applies the first theorem with all
+   freshness cases eliminated by Fin.elim0. It adds no hypothesis.
+3. rewrite_encodeTerm_subst consumes lookupName_none_iff to prove the local
+   miss equality in the matching-variable case. The nonmatching-variable
+   branch performs both lookup cases. The zero argument function is compared
+   by elimination of Fin0, and binary functions are compared pointwise using
+   the exact encoder's i.val=0 branch. No substitution oracle is supplied.
+4. readTerm_rewrite_encodeTerm actually rewrites by theorem3 and the existing
+   read_encodeTerm characterization. It returns exactly substTerm t x u.
+   It does not pretend to consume theorem1; theorem1's arbitrary-term scope
+   remains available for a later reverse-reflection implementation.
+
+No global LK/refutation consumer exists in this packet, and none is credited.
+The helper closes only these term source equations. It cannot close the full
+EFA1 logic node or any champion endpoint.
+
+Definition review
+BODY_MATCH: OK for the consumed literal term definitions and signatures.
+PUBLIC_CARRIER: OK; arbitrary indexed Foundation terms in theorem1, no
+encoded-only restriction or malformed-term fallback.
+WELL_DEFINEDNESS: N/A_LITERAL.
+CHARACTERIZATION: existing read_encodeTerm is directly consumed in theorem4;
+its source proof was read, but its elaboration is still pending.
+CHOICE_INDEPENDENCE: N/A; no choice.
+DEFINITION_VERDICT: PASS_SOURCE_ONLY; the helper adds no definitions.
+
+Imports and exact bytes
+The direct imports are Champion.EFA303.Proof.FoundationTerms and
+Foundation.Syntax.Predicate.Rew. The independent checker follows actual
+Champion import lines to Meaning and rejects every manifest draft or
+registered provider. External imports are named but not recursively certified.
+The checker also verifies all manifest anchor/definition hashes, the pinned
+helper and underlying syntax, and absence of placeholders/custom axioms in the
+checked Champion closure. Its receipt is independent-check.json.
+
+Precise checks still required before accepting a Lean helper
+- First compile the exact queued FoundationTerms dependency; inspect its
+  signature, readback export types and complete axiom closure.
+- Compile these exact helper bytes. In particular, verify dependent induction
+  over FunctionSymbol, the Rew coercion reductions in the bvar/fvar/function
+  branches, congrArg in the unary branch, and pointwise Fin0/Fin2 rewrites.
+  Source inspection finds the intended equalities, but does not certify Lean's
+  elaborator or exported visibility.
+- Check the four actual elaborated theorem types against the displayed source
+  types and run #print axioms on each exact export. No empty-axiom assertion is
+  made; imported prior proofs already have recorded propext/Quot.sound uses.
+- Later consume the appropriate equations in a complete formula translation
+  and proof-producing reflection, with actual freshness and capture checks.
+
+No builds, cloud activity, process restart, producer edit or proof promotion
+occurred in this independent review.
+DRAFT_ANCHORS: 8 existing manifest anchors unchanged, including 3 EFA303.
+UNREGISTERED_SORRIES: 0 in checked new/helper Champion closure, textual check.
+DRAFT_IMPORT_VIOLATIONS: 0 in that closure.
+SEALED_THIS_TURN: 0.
+
+Checker correction: the first mechanical run rejected the already frozen
+inductive constructor named axiom at Meaning.lean:3390. That is an ordinary
+Derivation constructor, not a custom Lean axiom declaration. The reviewer
+confirmed the source and corrected only the declaration scanner. Placeholder
+tokens remain forbidden. The final receipt records the corrected check.

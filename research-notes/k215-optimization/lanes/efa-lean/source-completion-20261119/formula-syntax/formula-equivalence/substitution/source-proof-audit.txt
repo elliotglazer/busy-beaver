@@ -1,0 +1,255 @@
+EFA303 CAPTURE-AWARE NAMED SUBSTITUTION DEPENDENCIES -- SOURCE ONLY
+2026-11-19
+
+STATUS: SOURCE_PREPARED_PENDING_INDEPENDENT_REVIEW_AND_LEAN.
+The full readback-versus-Foundation-rewrite comparison is still OPEN.
+This packet is a concrete dependency for it, not completion of that target.
+
+Owned directory:
+lanes/efa-lean/source-completion-20261119/formula-syntax/formula-equivalence/substitution/
+
+1. Exact scope and unchanged target
+
+All prior source packets, the frozen manifest, all approved Meaning files,
+all eight frozen targets and all dependency sources remain unchanged.
+The only new sources are NamedSubstitutionTransport.lean,
+NamedQuantifierSubstitution.lean and FoundationPreparedSubstitution.lean.
+
+The eventual free-variable comparison has these exact data:
+  n, names : Fin n -> Nat, x : Nat, u : FTerm n, phi : FFormula n,
+  boundFresh : for every i, names i != x.
+  S = Rew.rewrite (fun y => if y=x then u else Semiterm.fvar y).
+Its desired two finite Derivation outputs compare
+  (preparedSubstitution names phi x (readTerm names u)).val
+with
+  readFormula names (Semiformula.rewAux S phi).
+No result of that comparison is an input to anything in this packet.
+
+The separate last-index comparison uses arbitrary phi : FFormula(n+1),
+Rew.subst(Semiterm.bvar <: u), source labels names <: x, retained-label
+freshness and not phi.FVar? x. It must also be proved and consumed, especially
+at the actual LK existential/substitution rule. The old exact q_subst_last,
+formula_subst_last_all/exs and readTerm_q_subst_last pins are retained.
+Neither comparison is declared as a new target or asserted proved.
+
+2. Actual normalization and substitution, with no assumed outputs
+
+normalSubstForbidden x u reserve is literally x :: (termVars u ++ reserve).
+normalSubst_boundFresh projects the existing computed normalize.fresh proof and
+checks actual list membership. The caller supplies no normal-form witness,
+freshness certificate, alpha equivalence or substitution-success oracle.
+
+normalSubstResult applies the actual existing substResultOfBoundFresh producer
+to normalize a at that exact forbidden list. The producer inspects frozen
+subst?; failure is excluded by the already proved bound-freshness theorem.
+The result is the actual subtype {b // subst? normal.result x u = some b}.
+
+normalSubstResult_eq_prepared proves equality to the PREVIOUS exact
+preparedSubstitution when reserve is phi.fvarList ++ Matrix.toList names.
+The two substitution inputs are definitionally the same. Option.some injectivity
+proves actual result equality, independently of the implementations of the
+freshness proof fields. No second preparation is silently substituted for the
+reviewed earlier output.
+
+3. Finite substitution transport and paid binder-choice comparison
+
+substituteFiniteImplication is an ordinary finite inference rule:
+given a finite derivation a->b and actual successful substitutions
+subst? a x u = some a' and subst? b x u = some b',
+it constructs a finite derivation a'->b'.
+The two successes produce the literal success for frozen implication.
+The body applies generalize x to the actual implication theorem, instantiates
+the exact quantified formula with that success, then uses minor-first MP.
+No semantic soundness, arbitrary-proof substitution oracle or endpoint is assumed.
+
+normalSubstituteImplication computes independent normalizations of a and b.
+Its aligned implication is composed from
+  normalize(a).backward ; the displayed input proof a->b ; normalize(b).forward.
+It then applies the finite substitution rule to the actual computed successes.
+
+normalSubst_choice specializes this to a->a in both directions using the actual
+K/S identity proof. The two reservation lists are arbitrary; they can force
+different bound names. Their actual substituted results have two finite proofs
+of equivalence. There is NO alpha-proof premise in this result.
+
+This is genuinely paid transport between two NORMALIZATIONS OF THE SAME RAW
+NAMED FORMULA. It does NOT identify two different Foundation readback formulas.
+That distinction is the remaining renderer obligation described in section 7.
+
+normalSubstResult_neg proves an exact syntax identity, not merely equivalence.
+The existing normalize implication clause normalizes the negative formula's
+left child with the same forbidden list and leaves its falsum right child
+literally falsum. Actual substitution on that implication has the corresponding
+negative result. Option.some injectivity identifies the selected outputs.
+
+normalSubst_imp compares independently normalized whole/left/right formulas.
+The code does not falsely equate those normal forms. It composes actual
+normalizer proofs with contravariant impCongr, proves the literal successful
+substitution on the implication of normalized children, and applies
+substituteFiniteImplication in both directions.
+
+4. Actual quantified substitution, including the frozen short circuit
+
+subst_all_of_success has exactly the uniform admissibility conditions
+label != x, label not in termVars u, and actual body substitution success.
+It handles BOTH Boolean target-membership branches in the literal frozen subst?:
+* If hasNat x (freeVars a) is false, the existing exact Boolean/list theorem
+  gives absence. subst_eq_of_not_free and Option.some injectivity show the
+  successful body result is literally a. The frozen all short circuit now
+  has exactly the claimed result.
+* If the test is true, label != x makes its equality test false and the
+  replacement-freshness premise makes its capture test false. The actual
+  body success yields the claimed all result.
+Thus an ignored absent-variable branch is not being treated as recursion.
+
+The conditions are the standard uniform retained-binder conditions. They can
+be weakened in particular absent-target cases, but this lemma does not impose
+any arithmetic, theory, proof-existence or desired-comparison premise.
+Its later consumers produce the body substitution rather than assume it.
+
+normalSubst_all computes independent whole/body normalizations. It uses
+whole.backward, allCongr of body.forward, and the reverse construction to
+obtain actual finite implications between whole.result and all label body.result.
+The displayed label's two admissibility conditions plus the computed body
+success pay subst_all_of_success. The finite substitution rule then yields
+two actual proofs comparing normalSubstResult(all label a) with
+all label normalSubstResult(a). No equality of chosen normalizer binders is used.
+
+normalSubst_exists consumes that actual all law at neg a, the exact
+normalSubstResult_neg identity, and contraposition of both finite implications.
+The frozen existsFormula is exactly neg(all label(neg a)); no primitive
+existential axiom, choice principle or unproved duality is introduced.
+
+The existing allCongr implementation pays its own eigenvariable freshness
+through not_free_all_self, SELF instantiation, generalize and exportImp.
+The new rules introduce no ambient proof assumptions requiring an unmentioned
+generalization side condition.
+
+5. Whole arbitrary-Foundation-formula consumers
+
+normalSubst_readFormula_neg consumes the complete previous recursive
+readFormula_neg proofs, transports each through independently computed alpha
+normalizations/substitutions, and uses the actual negative-result identity.
+Its arguments are arbitrary Foundation formulas, arbitrary bound-name vectors,
+arbitrary named replacement terms and arbitrary reservation lists.
+
+preparedSubstitution_neg rewrites both result values with
+normalSubstResult_eq_prepared. Its endpoints are exactly the earlier
+preparedSubstitution outputs for phi and Foundation.neg phi. It has no proof,
+freshness, encoded-image or alpha-comparison input.
+
+preparedSubstitution_complementary consumes the computed reverse proof to
+produce the actual complementary-pair implication after capture avoidance.
+
+normalSubst_readFormula_imp consumes the complete previous arbitrary-formula
+readFormula_imp comparison, transports through normalization, then consumes
+normalSubst_imp. preparedSubstitution_imp identifies the three endpoints with
+the exact earlier prepared outputs. preparedSubstitution_mp immediately uses
+that comparison to perform the frozen minor-first MP on two ordinary displayed
+input theorem proofs. No LK reflection premise is hidden in those inputs.
+
+preparedSubstitution_change_reserve directly consumes normalSubst_choice and
+the actual earlier-output equality. It supplies a concrete endpoint at the
+reviewed preparedSubstitution result while permitting an arbitrary new finite
+reservation list. Again no alpha result is a caller input.
+
+substituted_common_all and substituted_common_exists build named quantified
+formulas from readFormula(label :> names) body, apply the real all/exs rules,
+and consume the UNCHANGED readTerm_bShift equality. Their right-hand replacement
+is explicitly readTerm(label :> names)(Rew.bShift u), exactly the replacement
+readback needed below a Foundation q lift.
+
+These last two statements are about their displayed NAMED quantified formulas.
+They do not assert those formulas equal readFormula names(.all body) or
+readFormula names(.exs body). A label which occurs freely in the Foundation body
+would not give a faithful rendering of that quantifier. Such renderer-fidelity
+hypotheses are not gratuitously added to an unrelated named substitution law;
+the required faithful-choice comparison is explicitly open below.
+
+6. Expanded premise, definition and consumption audit
+
+binder-audit.json lists every explicit/implicit top-level input, the leading
+freshness theorem's quantified binder, and the ordinary proof/success premises.
+FFormula expands to all eight Semiformula constructors over the exact signature;
+FTerm expands to arbitrary terms over all exact symbols; Derivation is the
+unchanged finite frozen proof grammar. No result is smuggled through a typeclass.
+
+SOURCE logical inputs are only the explicitly displayed local inference-rule
+premises (finite implication/MP proofs, actual substitution successes, or
+uniform retained-binder admissibility). Their concrete downstream calls compute
+and consume those premises. In particular no main whole-formula consumer
+assumes its desired comparison. Arity formation is TYPING; STANDING/RULED/EXCESS
+are zero in this producer audit. Independent review remains required.
+
+There are no new structures, Prop predicates, axioms, sorries, admissions,
+unsafe declarations, classical choices, default branches or final declarations.
+All new definitions either specify a literal finite list, compute the existing
+actual partial-substitution output, or construct finite proof objects.
+
+BODY_MATCH: producer source match to the exact operations described here.
+PUBLIC_CARRIER: all frozen named formulas, all exact-language Foundation formulas
+and arbitrary name vectors; common-binder statements retain their explicit
+named-formula endpoints and do not claim off-source renderer fidelity.
+WELL_DEFINEDNESS: actual existing normalization/substitution producers.
+CHARACTERIZATION: exact output success/equality or displayed finite proof types;
+no full Foundation rewrite characterization is inferred.
+CHOICE_INDEPENDENCE: normalSubst_choice is an actual finite logical comparison of
+computed results; no arbitrary witness selection exists.
+DEFINITION_VERDICT: SOURCE_ONLY_PENDING_INDEPENDENT_REVIEW_AND_LEAN.
+
+7. Precise missing source lemma; do not bypass it
+
+The missing faithful quantifier-renderer comparison has the following exact
+mathematical scope, stated here as an obligation, NOT a Lean declaration:
+
+Given arbitrary n, names : Fin n -> Nat, body : FFormula(n+1), and labels a,b,
+with every retained name different from a and from b, not body.FVar? a and
+not body.FVar? b, construct BOTH finite frozen derivations between
+  all a (readFormula (a :> names) body)
+and
+  all b (readFormula (b :> names) body).
+The case a=b is included. No label-vector injectivity is permitted.
+
+Changing a to b can change all subsequently selected binder names inside
+readFormula. Therefore an unproved assertion that one body is the literal
+subst? of the other is invalid. Existing NamedAlpha requires an ACTUAL
+successful fresh body renaming and matching syntax; its premises cannot be
+filled by this renderer statement itself.
+
+A useful precise stronger induction component is the fresh ambient-label
+renaming comparison: under the same ambient/free-name conditions, compare
+the actual prepared substitution of readFormula(a :> names)body at a by var b
+with readFormula(b :> names)body. This too is OPEN, not an input here. It must
+be proved by structural recursion (or simultaneous induction with the main
+substitution comparison), paying nested selector changes, actual free support,
+and actual capture rejection; the full bridge may not be assumed to prove it.
+
+Once faithful renderer choice is paid, choose a common label z from the finite
+union of current ambient labels, source/transformed body free-name lists,
+the substituted name, and replacement support. This produces the two displayed
+retained-binder conditions and both renderer-fidelity conditions. Then:
+* transport original/rewritten quantifiers to the common faithful rendering;
+* use actual Rew.q, q_subst_last or q_rewrite behavior under the quantifier;
+* consume the smaller-body comparison with the bound-shifted replacement;
+* consume substituted_common_all/exs and the actual negation/implication laws;
+* transport back with the paid finite alpha/renderer proofs.
+No step in this list is silently assumed by the new code.
+
+8. Remaining verification and endpoint work
+
+Independent source review, later separately authorized elaboration of the whole
+pinned slice and actual axiom closure remain open. No cloud result was observed.
+The renderer lemma in section 7, the full free/last-index comparisons in section 1,
+quantified named encode/read roundtrip, actual finite-sequent LK reflection,
+EFA axiom/induction instances and the separate calibration/numeric/literal-machine
+assembly remain open. All three EFA303 endpoints retain their exact frozen bytes.
+
+The checker only hashes/reads source, verifies prior/frozen pins, traverses the
+declared virtual Champion import overlay, and checks source case/consumer markers.
+No Lean build, proof replay, machine execution, generated-term enumeration or
+remote request is performed. Static PASS is not mathematical or kernel closure.
+
+DRAFT_ANCHORS: 3 EFA303 / 8 total, unchanged FROZEN_UNPROVED.
+UNREGISTERED_SORRIES: 0 found in new sources and listed Champion source closure.
+DRAFT_IMPORT_VIOLATIONS: 0 found in that same source closure.
+SEALED_THIS_TURN: 0.

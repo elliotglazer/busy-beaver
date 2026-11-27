@@ -1,0 +1,153 @@
+Independent review: unary-EA to same-carrier binary-power EFA1 expansion
+
+Verdict: PASS for the complete conventional argument at source SHA256
+405776a11a470b82729dd063821ef98a3a95081bcd2725a395f34b7550836131.
+No required mathematical correction or new model assumption found.
+This is a source-level review, not a Lean result or the full EFA endpoint.
+
+Identity checked
+- Proof manifest SHA fd88cd62560f10422eb1dd979bfd18181328c37ac0075f8b38acb04f324c516c.
+- Frozen EFA303 Meaning SHA7c8d1171c84d1179f2846df73550b03c836ee1582586df1b7119fc709a756efe,
+  especially EFA1 Term/Formula, Bounded, subst?, arithmetic axioms and inductionSchema.
+- Calibration SHA5289b859bddd799f5adefe92254d0bf952803d4052e4f7d231feee9aead2202f,
+  unary EA P1-P10 and the order/difference proof, lines123-200.
+- Induction consumer SHAc10e61fa8d9cc231ffaa0e48f1862f110dc0dfe6788cf2802f2649ebc8326bc7.
+All five file hashes match. No producer or frozen source was edited.
+
+1. Arithmetic prerequisites and legitimate induction formulas
+
+The proof starts with a model of the old language 0,S,+,*,<=,E satisfying
+P1-P10 and its bounded induction. This is the intended child input; it is
+not an assumption of the final EFA endpoint. The order facts are derivable
+from P9/P10 plus bounded induction: predecessor existence uses
+x=0 OR exists y<=x, x=Sy; totality uses a<=b OR b<=a with a fixed parameter.
+The difference witness gives monotonicity and discreteness. Algebraic
+identities, cancellation and E(u+v)=E(u)E(v) use quantifier-free induction.
+E(u)>=u+1 plus the difference witness gives strict E monotonicity.
+Nothing here requires binary exponentiation or an unbounded induction body.
+
+The substantive later inductions have the following old-language bounded
+bodies (all unshown inputs are retained parameters):
+- division in c: exists q<=c exists r<d, c=q*d+r, with fixed d>0;
+- trace construction in j: j<=n -> exists C<R, Trace(a,j,m,C),
+  with m=a*n+1 and R=E(m*(n+1)) FIXED before induction;
+- cross-radix comparison in i: (i<=j AND i<=k) ->
+  forall u<E(m) forall v<E(m'), (Dig(m,C,i,u) AND Dig(m',C',i,v) -> u=v);
+- whole-code uniqueness in i: i<=j+1 -> forall r<S_i forall r'<S_i,
+  (Rem(C,S_i,r) AND Rem(C',S_i,r') -> r=r').
+Each bound is an old-language term. Bounds may contain the free induction
+variable i; they do not contain the variable they bind. In the auxiliary
+a=1 discussion one can use i<=n -> forall d<E(m), (Dig(m,C,i,d) -> d=1),
+also old-language bounded. Universal theorem quantifiers and generalizing
+free parameters are not illicit universal quantifiers inside these bodies.
+
+2. Division and digit definitions have no hidden totality input
+
+Division existence is the explicit one-unit induction: r+1<d retains q,
+while r+1=d advances q and clears r. Discreteness follows from A1 and is
+sufficient for the split; d>0 is supplied by E(m*i)>=1 in every digit use.
+The bound q+1<=c+1 follows from the old q<=c. Quotient/remainder uniqueness
+uses positive d and cancellation, not a division function or choice.
+
+For Dig, the combined lower part d*S_i+r is less than B*S_i whenever
+ d<B and r<S_i. This justifies the first quotient/remainder uniqueness
+application at S_(i+1), followed by the second at S_i. The two nested
+bounded existential choices are ordinary finite logical reasoning, not
+bounded collection over all digit positions.
+
+3. Fixed trace bound and all nonstandard lengths
+
+At the main induction, m=a*n+1 and R=E(m*(n+1)) are old-language terms
+fixed by the original a,n. The formula existentially bounds C by that R at
+every stage. At j+1<=n, the old growth bound gives
+ a*d <= E(a)*E(a*j)=E(a*(j+1)) <= E(a*n) < E(a*n+1)=B.
+Thus the appended digit really fits. Also C'<S_(j+2)<=R. The base code1
+fits even when n=0, a=0, or both. Each existential digit/quotient/remainder
+is bounded by B, C, or S_i, all within R on the relevant index range.
+
+Appending adds e*S_(j+1), which is a multiple of every S_(i+1) for i<=j.
+The needed exponent gap k has the bounded difference witness from A1.
+The new higher quotient q+e*E(m*k) has bound <=C' because its divisor is
+positive and it is part of the displayed decomposition of C'. No function
+coding, variable-length external iteration, or collection assumption is
+hidden in this argument. Induction occurs INSIDE each model on the stated
+bounded formula, so nonstandard n is covered.
+
+4. Different radices and whole-code uniqueness
+
+The cross-radix induction correctly compares digits by their shared base1
+and recurrence e=a*d, not by equating radices or the whole numerical codes.
+At the successor, each arbitrary current digit is identified with the
+recurrence witness by Dig uniqueness; the previous digits agree by IH.
+The guard supplies both recurrence index bounds. Hence the separately
+chosen n and n+1 traces can be compared at index n.
+
+The optional stronger code-uniqueness paragraph is also valid. The remainder
+modulo S_(i+1) equals d_i*S_i+r_i, since the lower summand is <S_(i+1).
+Its lower remainder modulo S_i is r_i by division uniqueness. Bounded
+induction then equates these remainders in the two traces. The bound
+C,C'<S_(j+1) identifies the final remainders with C,C' and excludes extra
+nonstandard high digits. This argument does not assume an external list of
+all digits of a nonstandard code.
+
+5. Power graph and zero cases
+
+Pow is genuinely Delta0-E: all trace and digit quantifiers have old-language
+term bounds. Trace existence gives b, the trace growth clause gives
+b<=E(a*n), and cross-radix uniqueness gives a unique output. The equations
+are obtained using independently constructed traces, with no induction in
+the expanded language. Commutativity changes the recurrence a*b into the
+EXACT frozen multiplication order mul(pow x y) x.
+For n=0, b=1 and C=1 witness the graph. Therefore 0^0=1. For a=0,n>0 the
+last recurrence gives0, and the loose bound E(a*n)=1 covers both cases.
+No invalid monotonicity assertion for binary power is used.
+
+6. Same carrier and nested terms, including quantifier bounds
+
+Define the function on the same M by the proved total unique graph. All
+other operations and the carrier stay fixed. Choosing the unique output
+in a classical Lean model construction is permitted by the project; it is
+not a new arithmetic axiom or a use of Pow-induction to construct Pow.
+This review does not need completeness: the model expansion is explicit.
+
+For every fixed frozen term, Val_t uses only bounded witnesses and Pow's
+bounded graph. Its Bound_t is an old-language term. In the power case,
+ y<=Bound_t and w<=Bound_u imply
+ z<=E(y*w)<=E(Bound_t*Bound_u),
+using multiplication and unary-E monotonicity. This remains valid at0^0.
+Nested powers therefore produce nested OLD E terms at fixed finite depth.
+There is no claim of a single uniform elementary evaluator for arbitrarily
+large syntax codes. Structural induction is external on the actual finite
+syntax, never on a nonstandard arithmetic exponent.
+
+7. Exact frozen bounded-formula and induction consumer
+
+Frozen Bounded.all requires i absent from termVars t. The translation
+exists v<=Bound_t, Val_t(v) AND forall i<=v, (i<v -> psi*)
+consumes that premise: Bound_t and Val_t do not change when i changes.
+The temporary v is fresh, and the finite translated formulas can have all
+bound helper variables renamed fresh. Atoms with power and terms in the
+quantifier bounds use the same Val construction. Implication and falsity
+preserve boundedness. The unnecessary endpoint i=v in the <= universal is
+guarded out, including v=0. Thus every frozen Bounded derivation is covered.
+
+The exact subst? branches are sound: a same-name binder blocks substitution;
+the no-free-variable branch leaves the formula unchanged; the remaining
+successful branch ensures the binder is absent from the replacement term.
+Hence the induction instance's two successful substitutions give the
+semantic base and successor values. Translated phi* is old-language bounded
+with the same free parameters. The old induction axiom applies to phi*,
+with its ordinary unbounded outer universals, and yields truth of phi at
+every value in the expanded same-carrier model. The local base/step
+assumptions are discharged as antecedents of the frozen axiom, not retained
+as additional final premises.
+
+Conclusion and limits
+
+PASS: no missing arithmetic totality, circular induction, hidden collection,
+radix identification, same-carrier change, or bounded-syntax omission found.
+The proof supplies the requested conventional expansion child. It still
+needs actual Lean arithmetic, digit/trace and syntax-translation proofs.
+It does not establish the raw Horn Pow candidate, reverse expansion,
+Boolean quotient, source runtime, or any final EFA303 endpoint. Finite
+standard-value regressions were not used as evidence for nonstandard models.

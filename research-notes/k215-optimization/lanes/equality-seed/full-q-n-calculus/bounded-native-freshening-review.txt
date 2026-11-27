@@ -1,0 +1,83 @@
+INDEPENDENT REVIEW: BOUNDED NATIVE FRESHENING
+Recorded UTC: 2026-11-13T06:26:15.244818+00:00
+Status: conventional PASS, with the scope boundaries below. No kernel theorem.
+Reviewer: q195_epsilon
+
+Pinned mathematical note SHA256: 9911d384d506338439cecbd1cb550fac8f3d5b11ae2c05741e024d12872af4fa
+Executable scan-certificate checker SHA256: 4c8b759b63112490082dca2507c92e542025b9a1363d161772b1c7eddc457972
+Also inspected bounded-native-freshening.py and independently exercised its
+function definitions without running or rewriting its own report generator.
+
+1. Exact syntax and lexical identity
+The Q219 codec is unchanged: Q(u,A)=4P(A,u)+2, with the body FIRST in P.
+All input labels are positive, and H exceeds every original label, including
+binder labels. The generalized identity
+ L_H(Gamma,p)=theta_Gamma(F_(H+len(Gamma))(p))
+is correct for repeated ancestor labels and nested shadowing. At a Q(u,q),
+inner-first freshening has replaced all inner bound occurrences by labels
+at least H+len(Gamma)+1. Rep(u,H+len(Gamma),-) therefore acts only on the
+remaining original occurrences. The outer map fixes the new label and
+agrees on every other original label with the nearest ancestor map. This
+proves the inductive Q step, not merely a semantic alpha-equivalence claim.
+
+The parallel ancestor lists Gamma and (H,...,H+len(Gamma)-1) give the same
+nearest-binder distances, while unmatched original labels stay below H.
+Consequently the de Bruijn binding representation is preserved. Reusing
+labels in incomparable sibling branches is harmless.
+
+2. Shape-preserving numerical bound
+The pass changes label leaves (including binder fields) without changing
+syntax shape. Replacing all such leaves by X yields a polynomial with
+nonnegative coefficients. The constructor leading-coefficient bound
+2^(degree-1) and positivity of source labels give degree<=|c|. All output
+labels are <=b=max(2,c,H+|c|), hence the output and intermediate codes satisfy
+ code<=c*b^degree<=b^(m+1)<2^(2*m*m), m=|b|.
+The proposed local degree annotations implement this invariant without
+storing the polynomial. In particular the Q annotation includes the binder
+leaf, and the actual body/binder constructor order is respected.
+
+3. Stack and explicit scan witnesses
+Phase3 frames are precisely the active quantifier ancestors. Counting them
+allocates H+depth, and choosing the LAST matching original binder returns
+the nearest binder. The pending-right-child potential used in the previous
+renaming review still bounds node entries by m and macro transitions by3m.
+
+The executable scan checker records (position,count,lastA,lastB), with
+entries <=m. Its local recurrence certifies both the depth count and the
+last-match operation rather than assuming an unbounded lookup primitive.
+At most m+1 rows of four m-bit fields require <=6*m*m bits for m>=2.
+The six-field main stack state takes <=16*m^3 bits; the attached scan record
+fits within the proposed32*m^3-bit block. The padded4m-step augmented
+certificate therefore fits below2^(256*m^4).
+
+4. Weak-arithmetic scope
+The two Omega1 applications to (2^m)^16 cover that entire fixed-width
+certificate. Conditional exponent laws, downward closure of bounded powers,
+field extraction, bounded Cantor decoding and bounded scan induction are
+the exact coding ingredients still to implement formally. Once those
+bounded-power lemmas are expanded, no unrestricted total exponentiation
+principle or variable-height tower is used. The note correctly distinguishes
+this augmented certificate from a full low-level machine trace.
+
+5. Independent bounded checks
+An independent driver, bounded_native_freshening_review.py, checked:
+ - 100 generalized lexical identities;
+ - 100 binding identities, including 82 nonempty ancestor contexts;
+ - 100 complete freshening traces;
+ - 1144 explicit scan witnesses.
+The formulas include labels1..4, depth up to4, repeated ancestor names,
+shadowing and sibling reuse. Main trace packing was capped at tiny inputs
+to avoid unnecessary local memory use. Results are retained in
+bounded-native-freshening-review.json.
+
+6. Limits and minor implementation scope
+The theorem and implementation contract assume c>0. The diagnostic run
+wrapper's strict potential assertion does not support an excluded c=0
+input, although its step function rejects code0. This is not a defect in
+the stated positive-code theorem and should not be advertised as arbitrary
+natural-input totality of that wrapper.
+
+This review does NOT establish native proofs of p iff fresh(p), logical
+alpha-conversion templates, arithmetic-term relationalization, the entire
+Q219 proof compiler, the scheduler/literal TM bridge, or a Lean/Rocq/MM0
+kernel theorem. None is implicitly supplied by the lexical identity.

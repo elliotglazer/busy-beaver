@@ -1,0 +1,13 @@
+from pathlib import Path
+import json,datetime
+HERE=Path(__file__).resolve().parent;OUT=HERE/'increment-commutation';census=json.loads((OUT/'census.json').read_text());cands=json.loads((OUT/'candidates.json').read_text());records=[]
+for x in cands:
+ a=json.loads((OUT/('allocation-'+str(x['mask']))/'allocation.json').read_text())
+ r={'mask':x['mask'],'register_families':x['register_families'],'pairs_changed':x['pairs_changed'],'source_sha256':x['sha256'],'dag_nodes':x['metrics']['dag_nodes'],'allocation_status':a['status'],'states':a.get('states'),'binding_failure_count':len(a.get('binding_failures',[]))};records.append(r)
+runtime=json.loads((OUT/'allocation-1'/'runtime.json').read_text())
+summary={'utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'baseline_sha256':census['source_sha256'],'pair_count':238,'commuting_families':[[8,6],[7,6],[1,6]],'tested_global_combinations':records,'checked_upper_bound':{'states':218,'cases_checked':runtime['cases_checked'],'startup_steps':runtime['startup_steps'],'table_sha256':runtime['table_sha256']},'conclusion':'No improvement over immutable accepted214 in this bounded seven-combination pass. The other families lost native PA subtree sharing. This is not an impossibility result for all selective commutations.','proof_contract':'Two unconditional increments on distinct natural registers commute. Every selected second instruction has only its preceding increment as predecessor. Literal source paths and all CFG successors are unchanged; all other effects are identical. Both independent CFG decoders agree, and CI1 tail guards pass.'}
+(OUT/'summary.json').write_text(json.dumps(summary,indent=2)+'\n')
+with (HERE.parent.parent/'research'/'emitter-sharing.txt').open('a',encoding='utf-8')as f:
+ f.write('\n\n'+summary['utc']+' Increment-order canonicalization pass\n')
+ f.write('Census: 238 adjacent unconditional increments on distinct registers, with no external predecessor to the second instruction. Families (8,6):1, (7,6):159, (1,6):78. Tested all seven nonempty global combinations, preserving source paths and CFG successors and verifying each commuting block. Source costs rise from196 to197-199 DAG nodes. Singleton (8,6) allocates218 states and passes5672 runtime cases, exact startup58116 steps, native boxes unchanged. All (7,6) gives219 but prefix check fails; remaining five combinations have no bounded allocation. Full evidence: increment-commutation/{census,candidates,summary}.json and allocation-{1..7}/. Accepted214 unchanged. No claim that all selective commutations are exhausted.\n')
+print(json.dumps(summary,indent=2))

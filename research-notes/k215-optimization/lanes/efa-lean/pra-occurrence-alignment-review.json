@@ -1,0 +1,294 @@
+{
+  "utc": "2026-11-13T08:04:37.353594+00:00",
+  "reviewer": "efa_optimizer",
+  "status": "PASS_SOURCE_FIDELITY_NO_KERNEL_CLAIM",
+  "pins": {
+    "source": {
+      "path": "C:\\Users\\glaze\\Documents\\Codex\\2026-11-12\\k215-optimization\\lanes\\pra-lean\\occurrence-alignment-source-proof.txt",
+      "sha256": "f88f88df66feb7a849d4192adad423461c26f765878859f20fdbc8423eaf1522"
+    },
+    "context": {
+      "path": "C:\\Users\\glaze\\Documents\\Codex\\2026-11-12\\k215-optimization\\lanes\\pra-lean\\Proof\\ContextExpansion.lean",
+      "sha256": "baeb40bc2d3dbb2235df66a64210f838917a589443ae5e6b5b520cd2d0ef3193"
+    },
+    "finite": {
+      "path": "C:\\Users\\glaze\\Documents\\Codex\\2026-11-12\\k215-optimization\\lanes\\pra-lean\\Proof\\FiniteExpansion.lean",
+      "sha256": "e8b9912edb4b158a78b6490553c2b7d1ab8f5201c7c375324c395c95b843826d"
+    },
+    "route": {
+      "path": "C:\\Users\\glaze\\Documents\\Codex\\2026-11-12\\k215-optimization\\lanes\\pra-lean\\herbrand-cut-free-route.txt",
+      "sha256": "af96e0c1e165e4b8d8dd6d4003474e3dcd34b128a0e05489e8b7b7bfaf401014"
+    },
+    "multiset": {
+      "path": "C:\\Users\\glaze\\Documents\\Codex\\2026-11-12\\k215-optimization\\lanes\\bb196-lean-build\\pa196\\vendor\\Foundation\\Foundation\\Vorspiel\\Multiset.lean",
+      "sha256": "a774267d3e781e864a1e5b5f7b878c24a15d043fa84508df131897c7c78e50b7"
+    },
+    "LK": {
+      "path": "C:\\Users\\glaze\\Documents\\Codex\\2026-11-12\\k215-optimization\\lanes\\bb196-lean-build\\pa196\\vendor\\Foundation\\Foundation\\FirstOrder\\LK\\Basic.lean",
+      "sha256": "573adaf863f2238b8998c7280e02509b8e9a0e04424170e2b949f21a329f4cad"
+    },
+    "formula": {
+      "path": "C:\\Users\\glaze\\Documents\\Codex\\2026-11-12\\k215-optimization\\lanes\\bb196-lean-build\\pa196\\vendor\\Foundation\\Foundation\\FirstOrder\\Syntax\\Classical\\Formula.lean",
+      "sha256": "9284f06eee5afaebb646b1fb55880abafbc4492348c4331de23e38814cac1991"
+    },
+    "list_perm": {
+      "path": "C:\\Users\\glaze\\.elan\\toolchains\\leanprover--lean4---v4.35.0\\src\\lean\\Init\\Data\\List\\Perm.lean",
+      "sha256": "d91620e1c9767119095b48601266b8c5267ed4ab0afb7fe31a4780209b9751fb"
+    },
+    "list_erase": {
+      "path": "C:\\Users\\glaze\\.elan\\toolchains\\leanprover--lean4---v4.35.0\\src\\lean\\Init\\Data\\List\\Erase.lean",
+      "sha256": "8a56a5a4368da5cbc0c7d5bed616cf71ecfbb4e937724d2ed306fdafcf5142bd"
+    }
+  },
+  "checks": [
+    {
+      "name": "select",
+      "result": "PASS",
+      "evidence": "Data recursion on the supplied indexed context or list selects the first exactly equal formula. Equal and unequal branches return precisely Expansion L A and ContextExpansion L (xs.erase A). The unequal branch uses membership only to prove the recursive premise. Nil uses False elimination; equality transports are permitted. No data extraction from an arbitrary membership derivation is required."
+    },
+    {
+      "name": "select semantics",
+      "result": "PASS",
+      "evidence": "For each unchanged AtomValuation L, selecting the head is definitional; selecting below the head rearranges b OR (a OR r) to a OR (b OR r). The source proves both implications. No equality between readings of different occurrences is needed."
+    },
+    {
+      "name": "duplicates",
+      "result": "PASS",
+      "evidence": "Each selection removes only one occurrence according to lawful exact syntactic equality. Two copies of A with different existential witnesses remain different expansion values; align performs stable first-match extraction and never merges them. Merging occurs only for contraction or the two conjunction side contexts."
+    },
+    {
+      "name": "align",
+      "result": "PASS",
+      "evidence": "Structural recursion on target ys, generalizing source xs and its context data, decreases to its literal tail. Perm.mem_iff gives membership, Perm.erase and erase_cons_head give the recursive permutation. In the empty target case Perm implies source nil and allows equality transport. No recursion or many-constructor Prop elimination on Perm is required."
+    },
+    {
+      "name": "list equality API",
+      "result": "PASS",
+      "evidence": "The named Perm.mem_iff, perm_cons_erase, Perm.erase, cons_perm_iff_perm_erase, erase_cons_head and erase_cons_tail are present in the pinned Lean4.35 sources. erase_cons_tail expects not (B==A); the proposed lawful Boolean equality supplies this from the selected DecidableEq disequality. That explicit conversion remains routine implementation work, not an additional mathematical premise."
+    },
+    {
+      "name": "Traversal API",
+      "result": "PASS",
+      "evidence": "Multiset.Traversal is Type-valued, succ prepends in toList, coe_toList identifies its source multiset, erase uses the explicit list, and remove erases exactly one adjoined occurrence. LK.Derivation.traversal is structurally computed from the given derivation under L.DecidableEq. Its weakening, contraction and conjunction clauses agree with the source descriptions. No noncomputable inhabited Traversal instance is consumed."
+    },
+    {
+      "name": "quotient equality boundary",
+      "result": "PASS_WITH_EXPLICIT_UNIMPLEMENTED_API",
+      "evidence": "The required cast-list equality to Perm is mathematically the defining Multiset quotient relation. The note correctly does not invent a lemma name or claim the missing Mathlib source was inspected. A proposition-valued Quotient.exact conversion suffices and chooses no representative. The exact library wrapper must still be checked when implemented."
+    },
+    {
+      "name": "weakening",
+      "result": "PASS",
+      "evidence": "Existing traversal.succ gives exact A::oldList and the supplied E-only evidence licenses the default expansion. Old validity goes to the right disjunct; no alignment or truth of A is required."
+    },
+    {
+      "name": "contraction",
+      "result": "PASS",
+      "evidence": "The premise multiset has two distinguished added A occurrences, so successive selections are licensed even if the side context also contains A. The remainder has exactly the side multiset; reinsert one merge and align to the actual conclusion traversal. Two applications of select semantics plus merge_dominates prove preservation."
+    },
+    {
+      "name": "conjunction",
+      "result": "PASS",
+      "evidence": "Select one A and one B, leaving two context lists for the same Gamma. Align both to the concrete first-premise remove traversal, then invoke and_valid using both context expansions. This does not assume the first remove list is definitionally the select remainder and does not discard second-premise witnesses. Coincident A/B or side-context copies cause no exception."
+    },
+    {
+      "name": "remaining scope",
+      "result": "PASS",
+      "evidence": "The note claims only a conventional construction of the alignment layer. Full cut-free recursion, premise fragment preservation, grounding and the exact future quotient wrapper remain unimplemented. No new Lean theorem or endpoint proof is asserted."
+    }
+  ],
+  "required_corrections": [],
+  "binder_rows": [
+    {
+      "operation": "select",
+      "name": "L",
+      "type": "Language",
+      "classification": "TYPING",
+      "source": "Exact Foundation language carrier"
+    },
+    {
+      "operation": "select",
+      "name": "inst",
+      "type": "L.DecidableEq",
+      "classification": "SOURCE",
+      "source": "Source finite syntactic first-match search; also actual LK.traversal requirement"
+    },
+    {
+      "operation": "select",
+      "name": "xs",
+      "type": "List (Proposition L)",
+      "classification": "SOURCE",
+      "source": "Exact supplied occurrence list"
+    },
+    {
+      "operation": "select",
+      "name": "e",
+      "type": "ContextExpansion L xs",
+      "classification": "SOURCE",
+      "source": "Supplied typed expansions retained by the operation"
+    },
+    {
+      "operation": "select",
+      "name": "A",
+      "type": "Proposition L",
+      "classification": "SOURCE",
+      "source": "Formula occurrence requested by select"
+    },
+    {
+      "operation": "select",
+      "name": "h",
+      "type": "A in xs",
+      "classification": "SOURCE",
+      "source": "Explicit existence of the requested occurrence"
+    },
+    {
+      "operation": "select_holds",
+      "name": "L",
+      "type": "Language",
+      "classification": "TYPING",
+      "source": "Exact Foundation language carrier"
+    },
+    {
+      "operation": "select_holds",
+      "name": "inst",
+      "type": "L.DecidableEq",
+      "classification": "SOURCE",
+      "source": "Source finite syntactic first-match search; also actual LK.traversal requirement"
+    },
+    {
+      "operation": "select_holds",
+      "name": "xs",
+      "type": "List (Proposition L)",
+      "classification": "SOURCE",
+      "source": "Exact supplied occurrence list"
+    },
+    {
+      "operation": "select_holds",
+      "name": "e",
+      "type": "ContextExpansion L xs",
+      "classification": "SOURCE",
+      "source": "Supplied typed expansions retained by the operation"
+    },
+    {
+      "operation": "select_holds",
+      "name": "A",
+      "type": "Proposition L",
+      "classification": "SOURCE",
+      "source": "Formula occurrence requested by select"
+    },
+    {
+      "operation": "select_holds",
+      "name": "h",
+      "type": "A in xs",
+      "classification": "SOURCE",
+      "source": "Explicit existence of the requested occurrence"
+    },
+    {
+      "operation": "select_holds",
+      "name": "v",
+      "type": "AtomValuation L",
+      "classification": "SOURCE",
+      "source": "Same valuation on both readings"
+    },
+    {
+      "operation": "align",
+      "name": "L",
+      "type": "Language",
+      "classification": "TYPING",
+      "source": "Exact Foundation language carrier"
+    },
+    {
+      "operation": "align",
+      "name": "inst",
+      "type": "L.DecidableEq",
+      "classification": "SOURCE",
+      "source": "Source finite syntactic first-match search; also actual LK.traversal requirement"
+    },
+    {
+      "operation": "align",
+      "name": "xs",
+      "type": "List (Proposition L)",
+      "classification": "SOURCE",
+      "source": "Exact supplied occurrence list"
+    },
+    {
+      "operation": "align",
+      "name": "e",
+      "type": "ContextExpansion L xs",
+      "classification": "SOURCE",
+      "source": "Supplied typed expansions retained by the operation"
+    },
+    {
+      "operation": "align",
+      "name": "ys",
+      "type": "List (Proposition L)",
+      "classification": "SOURCE",
+      "source": "Explicit requested ordering"
+    },
+    {
+      "operation": "align",
+      "name": "p",
+      "type": "List.Perm xs ys",
+      "classification": "SOURCE",
+      "source": "Exact source relation permitting alignment"
+    },
+    {
+      "operation": "align_holds",
+      "name": "L",
+      "type": "Language",
+      "classification": "TYPING",
+      "source": "Exact Foundation language carrier"
+    },
+    {
+      "operation": "align_holds",
+      "name": "inst",
+      "type": "L.DecidableEq",
+      "classification": "SOURCE",
+      "source": "Source finite syntactic first-match search; also actual LK.traversal requirement"
+    },
+    {
+      "operation": "align_holds",
+      "name": "xs",
+      "type": "List (Proposition L)",
+      "classification": "SOURCE",
+      "source": "Exact supplied occurrence list"
+    },
+    {
+      "operation": "align_holds",
+      "name": "e",
+      "type": "ContextExpansion L xs",
+      "classification": "SOURCE",
+      "source": "Supplied typed expansions retained by the operation"
+    },
+    {
+      "operation": "align_holds",
+      "name": "ys",
+      "type": "List (Proposition L)",
+      "classification": "SOURCE",
+      "source": "Explicit requested ordering"
+    },
+    {
+      "operation": "align_holds",
+      "name": "p",
+      "type": "List.Perm xs ys",
+      "classification": "SOURCE",
+      "source": "Exact source relation permitting alignment"
+    },
+    {
+      "operation": "align_holds",
+      "name": "v",
+      "type": "AtomValuation L",
+      "classification": "SOURCE",
+      "source": "Same valuation on both readings"
+    }
+  ],
+  "binder_counts": {
+    "SOURCE": 22,
+    "STANDING": 0,
+    "TYPING": 4,
+    "RULED": 0,
+    "EXCESS": 0
+  },
+  "compiled": false,
+  "source_files_edited": false
+}

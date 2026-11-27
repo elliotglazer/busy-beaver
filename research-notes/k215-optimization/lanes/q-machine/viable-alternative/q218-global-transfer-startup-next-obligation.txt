@@ -1,0 +1,115 @@
+Q218 global transfer and blank startup: exact next obligations
+============================================================
+Status: source-level proof plan and checked boundary identity. No new Lean
+module, no new kernel claim, and no assumed full coverage.
+
+The next single mathematical consumer
+------------------------------------
+Use the exact source-facing hypothesis CheckCoverage64.Coverage. The desired
+small composition lemma says, for every Index i, natural n and physical
+file vs of length at least10:
+
+ Coverage -> CycleHalts Program.sites <.at i.val, readFile vs>
+          -> M6.Zip.Halts Table.machine (CheckCoverage64.frame i n vs).
+
+Coverage is an explicit input to this generic helper, not a disguised
+assumption of a final Con(Q)/literal-machine theorem. The eventual consumer
+must supply its actual proof from all successfully checked chunks, joined
+by Coverage64.Assembly. Nothing in this plan fills an unchecked interval.
+The initial physical file remains arbitrary, including all spare cells;
+its logical interpretation is the existing readFile, not an all-zero guess.
+
+Proof on the finite source-halting witness
+-----------------------------------------
+Unpack CycleHalts to a natural k and a proof that cycleRun k has halted.
+Induct on k, generalizing i,n,vs. At zero, .at i.val cannot equal .halted.
+At k+1, Coverage provides the exact resolved instruction and Implements.
+Split on the actual instruction. If it is .halt, Implements i .halt applied
+to n,vs and the length bound gives the requested literal Halts directly.
+For inc/dec/jump, Implements gives Progress. Unpack its actual destination
+j, padding n', complete file vs', preserved length and two conclusions:
+ restart(execute code(readFile vs))=<.at j.val,readFile vs'>;
+ Reach1 Table.machine (frame i n vs) (frame j n' vs').
+The resolved-code equality and step_of_resolved rewrite cycleStep to that
+same next source configuration. The inductive hypothesis supplies literal
+Halts at the returned frame. Prepend Reach1.reach with Zip.Halts.of_reach.
+Both decrement cases and genuine root exit are already inside Progress;
+source exit restarts0, whereas explicit halt is the separate case above.
+No zero-step stutter, finite sample or register reset is introduced.
+
+Exact reused APIs
+-----------------
+ Q218.CheckCoverage64.Coverage, Implements, Progress, frame;
+ M6.Source.step_of_resolved, cycleStep, restart, cycleRun, CycleHalts;
+ M6.Zip.Reach1.reach and M6.Zip.Halts.of_reach.
+CyclicDeterminism supplies cycleRun/CycleHalts and must be imported explicitly
+by a future module; CheckCoverage64 currently imports CyclicDriver only.
+FileInvariant.effectFile_valid_length has already been consumed in the
+instruction contracts, so the induction uses returned vs'.length directly.
+The helper is short and independent of the remaining chunk compilation.
+No helper module is authored until the pending Assembly feedback arrives.
+
+The converse is a separate obligation
+------------------------------------
+Forward simulation alone does not prove literal Halts implies source Halts.
+One existing route uses M6.Zip.not_halts_of_positive_invariant with invariant
+c = frame i n vs, length(vs)>=10 and no CycleHalts from its represented source
+state. Coverage excludes the halt instruction under this invariant. In each
+other case Progress supplies a strictly positive literal continuation and
+its exact next source state. Source cycle_prefix_halting_iff, applied to
+that one-step nonhalted .at destination, preserves source nonhalting.
+This proves the contrapositive of the converse only after that proof is
+written and checked. It must not be silently attributed to the forward
+helper or to finite runtime tests.
+
+The literal blank prefix remains distinct
+----------------------------------------
+The actual accepted table starts74, root84, halt254. The saved finite trace
+has128704 transitions from the blank tape to source site50, path
+1010100100000, head position-2, gap marker77 and66 complete physical fields.
+For the accepted frame64 convention its padding is exactly n=13, not0:
+ path length13 + (13+64-13) zeros = marker77.
+Its physical file is [0,0,0,0,0,0,4,0,0] followed by57 entries equal to1.
+readFile gives logical [4,0,0,0,0,0,0,0,0]. The spare fields must be retained.
+
+I reconstructed the full frame64 tape from that path, n and complete file,
+using Runtime.sepsR(v)=0 followed by(v+1) ones. The resulting271 right-hand
+cells and the left singleton1 agree exactly with every saved relative one
+position. This checks the target representation only, not the128704-step
+reachability theorem. The future closed startup check must prove:
+ run Table.machine128704 (Zip.zc74[][])
+   = some (CheckCoverage64.frame50 13 initialFile).
+It may use bounded checkpoint equalities composed with Zip.run_add/Reach.trans
+if one kernel reduction exceeds the existing limits. Do not raise unmeasured
+heartbeat/recursion limits or accept the Python receipt as a Lean proof.
+
+A fresh diagnostic capped at4096 literal steps took0.00234seconds. Its valid
+root frames at steps3722,3748,4066 have gap21, not64. Therefore these earlier
+frames cannot be relabelled as frame64 with a natural padding parameter.
+This is a specific failed shortcut, not a failure of the actual machine.
+No whole startup rerun or new large trace was generated locally.
+
+After startup, the source search theorem must apply to actual site50 and its
+logical registers. If another theorem starts at source0/all-zero registers,
+it needs its own proved source prefix or an exact interface conversion;
+blank tape, first engine frame, and first proof-search frame are different.
+Source halting plus the forward helper plus the proved blank prefix gives
+blank literal halting using Halts.of_reach. The reverse direction needs the
+positive-progress argument and deterministic prefix reflection separately.
+Dense/native relabeling is also separate if the final target uses dense218.
+
+Input pins
+----------
+ CheckCoverage64.lean 8e9959c414cbef5aaa210161323e8a883b84a5283bdb923aaedf4ca2a0a9f249
+ Program.lean1157bf1604ef8d07ce2ae3156a2afe7617b4af84e235444c79bcbe2a34b0a58b
+ Table.lean a00853be8cac15f4cabeec614c90794a22e0b0519ea0537d1f68604baa421824
+ PaddedFrame.lean3350f046ca2516364e8cd90ee18661b4559878584d0655bf84b50174bd6d5914
+ CyclicDriver.lean0973ba4a40c60fcadf019e86db2aa9728057a96adc87a3a29a9a41d05297647a
+ CyclicDeterminism.lean63bbc2486d75e33bd0f95492b79a4366da042e3bdd67bcfc3098820e51ecace6
+ FileInvariant.lean1e755d1062c54633a1e10b6fef4c37a8b0fdcb27e079db58267eccbacca3ce21
+ Semantics.lean8a3b455bd44831ce4f593dd32345dd53b17b8471bac13631b259e637faa88ce2
+ Zip.lean45117844aa6d25ab92b05276a80d2931ea28a75c9ab98f0bd9e5b12b1683050a
+ PositiveInvariant.lean05a70c108790f966bd9cada8a8ab0ff7740192d7b582a2ea3b094f6741160188
+ q-full218/startup.json9df835511917b42e3ca15eadeedf724e4d3ea1557527f9de92759f5fa993b3d6
+ q-full218/machine.native.tm c9f62f6f88158b5c64a40d0b699f9313e19ea14a9c81e6a85f74502088970b8f
+ q-full218/source.sites.json70cfd2c7fb18e49ac47d0e2ce9b578f4d3ef69943a8bad1efd72d167cea5ddfd

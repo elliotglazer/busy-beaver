@@ -1,0 +1,125 @@
+Recorded UTC: 2026-11-13T09:01:55.1652066Z
+Independent review of the exact Q218 positive-complement supplier
+Verdict: PASS with the mandatory label-polynomial erratum. This is a finite
+native-calculus proof and compact replay, not a kernel theorem, updated
+numeric emitter, full AS interpretation, or literal-machine proof.
+
+1. Bound artifacts
+
+Under lanes/logical-basis/bb195-metatheory:
+ native-positive-complement-certificate.json
+ SHA256 a6b45372c1d9a252d12f10410f3f2e5d47687852af5c5f0f18d0e4ece0984cb5;
+ native-positive-complement-proof.txt
+ SHA256 d90d8262dd68ac1a6b64449b974a2f4ee6e1939073f5fcd8641f65f058b369e5;
+ native-positive-complement-label-erratum.txt
+ SHA256 8431899d5443a8f14670926288646d0d63580ea7a702b1b789b81d8d10ff1eea;
+ build-native-positive-complement.py
+ SHA256 b6147eeb997e06dca12996166a3f667d9b85f940ca324ed9563f0ee891c79b30.
+The exact99-template parent is
+ native-as-domain-irreflexivity-certificate.json
+ SHA256 cde5a8d709a520ddc1ee6794328197f55c19a9a2155a2187766db241edafcbaf.
+Its independently accepted numerical alias/IRR review is
+ equality-seed/full-q-n-calculus/native-r00-erasure-independent-review.txt,
+ SHA256 510fe51ebfa1aef9090f7b64a9f3712ab4ff4e7017b3a3c66eb2ee2437ccf359.
+
+I compared the actual parent term/template prefixes, decoded the two new
+endpoints independently, inspected every new exported inference, and
+checked the producer's abstraction and lifting operations. The new source
+reader in this lane is separately written and consumes only the accepted
+parent interfaces. It does not invoke the producer or its replay function.
+
+2. Endpoint, binder and numerical side conditions
+
+Both new templates have exactly one numerical parameter x and exactly the
+guard x!=0. There is no order guard, extra assumption or concealed logical
+premise. Put z=E(x,x), u=R(x,x), p=R(x,u), r=R(z,u), e=E(u,x), q=I(p,e),
+M=And(I(q,r),I(r,q)), and C=And(I(N(p),r),I(r,N(p))). Their decoded outputs
+are exactly I(M,C) and Ex(z,Q(u,C)), respectively. The existential output
+contains only R atoms at formula positions. E(x,x) occurs as an arithmetic
+object-label expression, not as an equality-predicate atom in the formula.
+
+The original note's polynomial u=8x^2+4x+1 is incorrect. The actual codec is
+I(a,b)=2(a+b)(a+b+1)+4b, so u=8x^2+8x+1 and z=u+2. The erratum records this
+correction without changing the certificate. Its actual term is R(x,x),
+which was correct throughout. For x>0 the three labels satisfy x<u<z.
+The final Q_u and Ex_z therefore bind precisely their intended variables;
+x remains the free row parameter. The fixed false code1 is not a free
+object variable and is not captured by either binder.
+
+The single call oldGateFromQ218(x,x,0) requires0!=x twice. Both obligations
+are the stated x!=0 guard, not an automatically inferred inequality.
+The two uses of nativeIrreflexivityPositiveLabel(x) require the same guard.
+There are no other numerical side conditions in the new rows. In
+particular, the proof does not attempt to instantiate a raw-E quantified
+formula at a fresh variable or appeal to an unproved E-substitution rule.
+
+3. Actual inference audit
+
+The two new proofs have366 and477 compact rows. Across both, the independently
+checked rows are405 CALL,425 MP,9 H1,2 H4 and2 GEN. Every CALL names an earlier
+accepted template, has the exact parameter arity, produces its literal
+instantiated output, and discharges all its guard/disequality obligations.
+Each MP's major/minor references are genuine integers strictly earlier than
+that row; the antecedent and minor formula are syntactically identical.
+No HYP, arbitrary SUBST, semantic cast or new CODE_ALIAS row occurs.
+
+The H4 instances are exactly H4(u,x,x), with output
+ E(u,x) -> (R(x,u) -> R(x,x)).
+Under the conjunction M, its right half and r,p give e, then H4 gives
+R(x,x), and positive-label IRR gives F. Ordinary implication abstraction
+yields r->N(p). Under N(p), a hypothetical p gives F; the existing H1-based
+explosion yields e, so abstraction gives p->e=q. M's left half then gives
+r, proving N(p)->r. The explicit conjunction-introduction abstraction and
+outer abstraction produce I(M,C). All those abstractions have been
+expanded to native CALL/MP/H1/H4 rows, not left as extra inference rules.
+
+The existential root has exactly two GEN rows: row408 applies GEN_u to
+row407, and row418 applies GEN_z to row417. Every earlier exported row is
+a closed theorem of its numerical instance: the row language has no HYP,
+the accepted CALLs are closed, and MP preserves closedness. Hence both
+GEN uses are valid. The producer also explicitly rejects open-hypothesis
+GEN before export. First GEN and distribution lift M->C under Q_u;
+contraposition, second GEN/distribution, and contraposition lift under
+Ex_z. The actual raw CADJ(x,x) comes from the accepted old-gate theorem
+by two right projections and double-negation elimination. Its literal
+formula is Ex_z Q_u M, matching the last MP antecedent exactly.
+
+This is a direct quantified native derivation. It does not require
+completeness, interpretation semantics, or a general alpha-conversion
+lemma. In particular, raw E is removed in the matrix implication before
+any proposed later R-only specialization.
+
+4. Inherited alias boundary and size accounting
+
+The99-template parent is identical as parsed data, including all term
+indices, interfaces, guards and bodies. Its positive IRR theorem inherits
+the independently reviewed numerical identity R(0,0)=1. That alias can
+be erased by reusing the same numerical proof reference at zero additional
+primitive rows. This review consumes that precise earlier erasure proof;
+it does not claim the production numeric emitter has implemented it.
+
+Size-only recurrence over the accepted parent and the replayed new rows
+independently reproduces tree-node counts5,642,214 and7,605,100, and proof
+tree depths80 and95. These are integer dependency counts, not materialized
+proof trees or formula-numeral bitlength bounds. No tree was expanded.
+These larger proof-tree depths do not automatically change or validate a
+previous numeral-width theorem; any combined resource estimate must
+analyze these newly added bodies and their actual numerical arguments.
+
+5. Reproducibility and negative controls
+
+Own-lane script review_positive_complement.py
+ SHA256 9d60f5c719347de35b696e3a184d064cd8c2ad52388601e693fc1409f5318778;
+receipt positive-complement-independent-check.json
+ SHA256 54d9ea2379c6219f597729f2eee82569782093a35a5ac443b2c5ff3b8cb6848f.
+The bounded run completed in about1.2 seconds. All13 negative controls were
+rejected: missing positivity, wrong H4 order, wrong GEN label, future GEN,
+future/negative/reversed MP, recursive CALL, open HYP, an unregistered alias,
+wrong endpoint, foreign parameter, and changed accepted parent.
+These diagnostics supplement the inference audit; they are not the proof
+of the unrestricted schema.
+
+The corrected pair of finite complement templates is accepted within this
+scope. Full interpreted adjunction, ordinary-Q compilation, numerical
+emission with alias erasure, uniform source execution, binary simulation,
+and a kernel-checked theorem are separate remaining obligations.

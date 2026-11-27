@@ -1,0 +1,147 @@
+K214 native finite-proof compiler, source preparation v1, 2026-11-19
+
+Status and boundary
+
+This is a conventional source proof and a complete proposed Lean implementation.
+It has not been elaborated, kernel checked, replayed, or run. The NativeProof
+adapter and SourceBinding dependency are pending independent source review.
+This directory is an off-frontier consumer draft. Nothing is integrated into
+production, promoted in a source-node registry, or used to change a frozen target.
+
+The input is the actual inductive NativeProof n declared by the pinned adapter.
+Its only constructors are MP, closed GEN, six heads, guarded rho8, and the gate
+with both freshness guards. No new grammar, arbitrary semantic relation, assumed
+compiler success, equivalence, or candidate-coverage predicate is introduced.
+The theorem compiles a finite proof supplied as source data. It does not assert
+that any NativeProof 1 exists or identify this type with frozen K214.Prov/BProv.
+
+Input and output convention
+
+Write a store as (t,w,d,h), where w is the raw Cantor stack and d,h are caches.
+For every p : NativeProof n, t, and w, nativeWord p either returns exactly
+(n,w,0,0) from (t,w,0,0), or actually halts with an exact store and unconsumed
+command suffix. The normal branch preserves the entire caller stack, including
+any saved implication and older tail. The caches are exactly zero on normal
+return. The claim does not say that arbitrary incoming cache values are preserved.
+
+For arbitrary input s, reset is the real AX(0,0,0). Its output is
+  (gateValue s.h s.d 0,
+   foldr pair s.w (nativeHeads s.d s.h 0 s.d s.h ++ [s.t]), 0, 0).
+resetNativeWord first executes this reset and then the compiler. Its normal
+stack is the displayed actual reset stack, not the original s.w. In particular,
+old cache values are used in the reset heads and gate. No incoming cache is
+silently assumed zero, discarded from the statement, or interpreted as a proof.
+
+Finite construction and structural proof
+
+The word is defined by structural recursion on the actual proof tree. Leaves
+use existing reviewed command words. Every recursive call has a proper proof
+subtree as input. The output is a finite List Command, with no search or oracle.
+
+For native h1(d,h), use select 6 d h 0. For h2(d,a,h), use select 5 d h a.
+For h3(h,d,a), use select 4 d h a. For h4(h,d,a), use select 3 d h a.
+For h5(d,h), use select 2 d h 0. For h6(d,a,h), use select 1 d h a.
+The six reviewed selection theorems return the indexed conclusion with exactly
+the original stack and zero caches. Native h5 is wex h (weq h d). The source
+binding identifies this exact expression with Numeric.nativeHead5 d h. It is
+not the old d-bound or swapped-equality formula. Row indexes reflect the actual
+native emitter order, rather than the canonical rule numbering.
+
+For r8(a,b,c,u,hu), use selectRho8 a b c u and consume hu : u <= a in
+select_rho8. The selected word sets the offset to u, then requests AX with
+arguments b,(a-u),c. The guard justifies u+(a-u)=a. No unrestricted rho8 leaf
+is added. In particular, a proof of zero supplied by nativeZero is the actual
+rho8(0,0,0,0) leaf with its arithmetic guard.
+
+For gate(a,b,c,hca,hcb), use selectGate a b c and consume both c != a and
+c != b in select_guarded_gate. This word uses literal AX(c,b,a); its return
+is Numeric.gateCode a b c. The definitional source binding preserves the gate
+core argument tuple a,b,c,c and the native membership-vacuity orientation.
+The adapter's actualNativeGateValue supplies a NativeProof of the literal
+Numeric.gateValue in BOTH cases. nativeGateValueWord compiles that proof. If
+c=a or c=b, the value is the literal zero and the adapter supplies its derived
+zero proof. The bad branch is not replaced by a fresh unguarded gate axiom.
+The generic result theorem applies to this concrete producer without guards.
+
+For GEN(i,p), concatenate nativeWord p with generalize i. If p returns
+normally, it leaves (a,w,0,0). The reviewed generalize_total gives exactly
+(wal i a,w,0,0). If p halts with suffix r and store out, the concatenation
+halts at the same first command with suffix r ++ generalize i and store out.
+No GEN command is executed after a halt. The compiler uses the original
+closed-GEN constructor, so it introduces no context or side condition.
+
+For MP(major,minor), where major proves wim a b and minor proves a, the word is
+  (nativeWord major ++ push) ++ (nativeWord minor ++ savedMP b).
+The major premise is evaluated first. On normal return it has top wim a b and
+stack w. push changes this exactly to (0,pair (wim a b) w,0,0). The minor
+induction hypothesis applies with that entire saved-major stack as its caller
+tail. Thus a normal minor return is (a,pair (wim a b) w,0,0). savedMP b then
+uses push, two Shift commands, MP(b), and the reviewed cleanup sequence.
+
+If a != 1, savedMP_result returns exactly (b,w,0,0), restoring the old caller
+stack and clearing both caches. This holds for every b, including zero and one.
+If a = 1, the SECOND Shift in the MP suffix halts. The exact resulting store
+is (a,pair (wim a b) w,0,0), and the unconsumed suffix is mpRemainder b. This
+is a real source halt, so the compiler returns its halt outcome. It does not
+pretend that b was returned or that the saved major was removed.
+
+If the minor itself halts at suffix r, the complete MP word halts at the same
+store and leaves r ++ savedMP b. If the major itself halts at suffix r, the
+complete word leaves (r ++ push) ++ (nativeWord minor ++ savedMP b). These are
+exact suffixes of the literal concatenation. No success premise is needed.
+
+All halt propagation follows from executeWord_append. append_halted is the
+specialization of that proved definition equation to an observed halt of the
+left word. Its one equality premise is a local composition specification, not
+a final success assumption. The compiler's induction discharges every use.
+nativeWord_append_result also exposes the caller continuation: on normal return
+it executes from (n,w,0,0); after an early halt, its whole tail remains appended
+to the unconsumed suffix. Halt stores are never reset or rewritten afterwards.
+
+Refutation word and actual candidate consumer
+
+For p : NativeProof 1, append a single Shift to resetNativeWord p. If compilation
+halts early, this detector remains unconsumed. If compilation returns normally,
+the store is (1,resetStack,0,0), and the reviewed detector theorem gives an actual
+halt with empty suffix and store (0,resetStack,0,0). Consequently the refutation
+word halts from EVERY initial store, without any cache, stack, validity, or
+success assumption. executeWord_halt_witness extracts the actual first Shift,
+the preceding normal prefix, the exact guard before.t+before.h=1, and the exact
+halt output (before.h,before.w,before.d,0).
+
+The refutation word is nonempty, with first command AX(0,0,0). For every natural
+terminal residual q, refutationCandidate p q is encodeWord(word,q)-1. The
+existing candidate_encoded_word theorem identifies its candidate semantics
+with word execution followed by Enumeration.residual q. Because word already
+halts, the appended residual is never executed. Its full list remains in the
+halt suffix. The proof cases on the actual executeCandidate result. A normal
+result contradicts the displayed word halt, so an actual numeric halt pointer
+and actual output store exist. This derives concrete encoded-candidate
+coverage rather than taking it as a theorem premise.
+
+Finally, candidate_halted_steps converts that actual candidate result to
+positive, finite Program.sites steps, starting at commandConfig 25 with the
+concrete raw candidate and arbitrary incoming store. The resulting counter is
+candidate+1; the halt pointer and all commandRegisters are retained exactly.
+The endpoint is an actual source-command entry, not the physical blank-tape
+machine start. The construction makes no claim that the outer scheduler has
+already reached this counter from blank input.
+
+Dependency and promotion limits
+
+The native adapter, source binding, row words, inference words, command-word
+semantics, encoder, and candidate scheduler are pinned in source-pins.json.
+The row/inference source acceptance receipt is also pinned. Source acceptance
+is not kernel acceptance. The new source and every relevant uncompiled
+predecessor need later authorized elaboration and axiom inspection. The future
+probe file is written but has not been invoked. Static controls check text,
+imports, immutable hashes, and source wiring; they do not establish Lean typing
+or correctness of arbitrary theorem proof terms.
+
+No mathematical gap remains in the scoped conventional structural compilation
+argument, conditional on the displayed source producer theorems and the actual
+NativeProof definition. Independent review and elaboration remain open. Broader
+work still includes command soundness, the outer scheduler/startup bridge,
+physical lowering, and exact calibration to frozen Prov/BProv endpoints. The
+eight draft targets and the three sealed BB196 targets retain their old bytes
+and status. This draft seals no target and promotes no source node.

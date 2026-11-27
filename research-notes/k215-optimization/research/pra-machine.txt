@@ -1,0 +1,1053 @@
+PRA contradiction-search research
+Updated 2026-11-12. Owner: /root/k_schema after explicit reassignment.
+
+Status
+
+A literal315-state, two-symbol PRA contradiction-search candidate is available
+at lanes/pra-machine/pra315-native-stack/machine.tm. It uses a twelve-template
+finite ground Horn presentation of PRA, iteration, and modus ponens only.
+All3953 decoder prefixes and5123 symbolic runtime interfaces pass. The exact
+blank initializer passes its complete2712-step tape check. Final table hash:
+f10c269a4f9f84b74c0ec2e207861df3f6b6b31be2c5856653afbf3b9af88e7a.
+
+This is a research candidate with written mathematical calibration and executable
+Python checking, not a new Lean/Rocq/MM0 certificate or a verified state record.
+The remaining proof obligations are stated below. The263-state runtime is
+combined with52 initializer states. The latest change uses PA-native stack and
+constructor forms, with four checked identity prefixes preventing unsafe decoder
+contexts. PRA320 and previous accepted research candidates are unchanged.
+See section14 for the latest measurements and checks.
+The prior K work is checkpointed read-only in research/k-schema.txt and
+lanes/k-schema/qra-review.txt. It includes the safe negative seed transformation,
+fixed-role calibration, and independent QRA review. The QRA upper direction must
+use a ZFC+V=L model when it invokes the exact existing KUpper theorem. No prior
+K artifact was edited during the PRA reassignment.
+
+1. Standard target and sources
+
+The target is ordinary primitive recursive arithmetic: zero, successor, symbols
+for all primitive recursive definitions, their defining equations, classical
+first-order logic with equality, and induction for quantifier-free formulas.
+Equivalently for consistency, use the standard Curry/Goodstein equation calculus.
+It has primitive recursive terms, defining equations, replacement/substitution,
+transitivity, and uniqueness induction:
+
+ G(0,p)=H(0,p)
+ G(Sn,p)=J(n,G(n,p),p)
+ J(n,H(n,p),p)=H(Sn,p)
+ --------------------------------
+ G(n,p)=H(n,p).
+
+Every displayed equation is universally closed over its individual parameters.
+This is the standard equation-only reformulation, not an assumption that arbitrary
+true equations are available. There is no cyclic proof acceptance condition.
+
+Primary sources consulted:
+- R. L. Goodstein, Logic-free formalisations of recursive arithmetic, Math. Scand.
+  2 (1954), DOI https://doi.org/10.7146/math.scand.a-10412 .
+- Daniyar Shamkanov, Cyclic proofs in the equational version of Primitive recursive
+  arithmetic, arXiv:2606.07166v1, https://arxiv.org/html/2606.07166 . Its section
+  "Primitive recursive arithmetic" explicitly prints the ordinary equation
+  calculus above. Its bounded-formula translation is also relevant; the cyclic
+  system and its soundness theorem are not needed here.
+- Fernando Ferreira, A simple proof of Parsons' theorem,
+  https://webpages.ciencias.ulisboa.pt/~fjferreira/yet.pdf . It states the
+  first-order/free-variable PRA conservativity via Herbrand's theorem.
+- Joost Joosten, Two Proofs of Parsons' Theorem,
+  https://www.phil.uu.nl/ozsl/articles/joosten01.pdf . This supplies a separate
+  I-Sigma-1/PRA comparison. We deliberately do not use that detour in the machine.
+
+The new finite function-algebra basis below is our construction, rather than a
+finite basis attributed to one of those papers. Its explicit proof translation
+is an outstanding formal verification obligation.
+
+2. Finite function algebra
+
+Objects are unary primitive recursive functions. There are four constants:
+ Z(x)=0; S(x)=x+1; L and R are projections of a fixed primitive recursive
+ bijection between N*N and N.
+For example pair(x,y)=2^x*(2y+1)-1 has primitive recursive projections whose
+three inverse laws are provable in PRA. Any fixed PRA-provable pairing works.
+
+There are three binary operations on objects:
+ C(f,g)(x)=f(g(x));
+ P(f,g)(x)=pair(f(x),g(x));
+ Rec(g,h)(pair(0,x))=g(x);
+ Rec(g,h)(pair(n+1,x))=h(pair(n,pair(Rec(g,h)(pair(n,x)),x))).
+
+Abbreviations, expanded in the emitter:
+ I=P(L,R)
+ B=P(Z,I)
+ T=P(C(S,L),R)
+ D(f)=P(L,P(f,R)).
+
+The eight fixed identities are:
+ (A0) C(C(f,g),h)=C(f,C(g,h))
+ (A1) C(f,I)=f
+ (A2) C(Z,f)=Z
+ (A3) C(L,P(f,g))=f
+ (A4) C(R,P(f,g))=g
+ (A5) P(C(L,f),C(R,f))=f
+ (A6) C(Rec(g,h),B)=g
+ (A7) C(Rec(g,h),T)=C(h,D(Rec(g,h))).
+
+There is one two-premise uniqueness rule:
+ C(f,B)=g       C(f,T)=C(h,D(f))
+ --------------------------------
+ f=Rec(g,h).
+
+The distinguished contradictory equation is Z=C(S,Z). It says that the constant
+zero and constant one functions are equal. A function identity has its ordinary
+pointwise arithmetic meaning, not equality of program codes.
+
+Two familiar cartesian identities are redundant. Pair distribution follows by
+expanding q=C(P(f,g),h) using A5, reassociating both projections with A0, then
+using A3/A4. Thus C(P(f,g),h)=P(C(f,h),C(g,h)). Applying this with f=L,g=R and A5
+gives C(I,h)=h. These derivations are checked by pra_algebra.py.
+
+3. Why this has PRA strength
+
+Upper proof transformation, from finite-algebra proofs to PRA proofs:
+Interpret each closed algebra expression as the unary primitive recursive function
+specified above. A0-A5 follow the pairing laws and equality. A6/A7 are the defining
+equations of the represented primitive recursion. For uniqueness, apply ordinary
+quantifier-free induction on n to
+ f(pair(n,x))=Rec(g,h)(pair(n,x)), with x a free parameter.
+Its base is the first premise. The second premise and A7 give its induction step.
+Pairing surjectivity changes the result to equality at an arbitrary input.
+Congruence for Rec itself is proved by the same induction. Every proof is finite,
+so only finitely many explicitly represented primitive recursive definitions are
+introduced. A proof of Z=C(S,Z) translates to a PRA proof of 0=1 by specializing
+its input to zero.
+
+Equivalently, if PRA is consistent, quotient the closed unary PR expressions by
+PRA-provable pointwise equality. Composition, pairing and Rec respect the quotient.
+The quotient satisfies every displayed identity and the uniqueness implication,
+and separates Z from C(S,Z). This uses provable equality, not all true equality.
+
+Lower proof transformation, from the standard equation calculus:
+Pack a finite list of free individual variables into nested pairs. Their
+projections are compositions of L/R; the singleton projection is I. Translate an
+ordinary numerical term to a unary function of the packed valuation. Zero becomes
+Z, successor is postcomposition with S, and simultaneous arguments are assembled
+with P. Every fixed n-ary PR definition becomes a closed unary expression:
+projections use L/R paths, composition uses C and tuples assembled by P, and
+primitive recursion uses Rec after rearranging its input as pair(index,parameters).
+The step function rearranges pair(index,pair(previous,parameters)) as required by
+the original PR definition. Zero-arity closed definitions can be reduced to their
+numeral or handled with an unused dummy parameter.
+
+The substitution lemma is derivable structurally: substituting individual terms
+corresponds to composing with the function that assembles the new valuation tuple.
+Its inductive cases use associativity, pair distribution, C(f,I)=f and C(Z,f)=Z.
+Thus substitution and ordinary contextual replacement translate into algebraic
+congruence. The same construction translates every defining equation.
+
+For the only substantive proof rule, arrange the distinguished induction variable
+first and pack all the other variables as p. Let F,G be the functions representing
+G_original(n,p),H_original(n,p), and let W represent J(n,v,p) on
+pair(n,pair(v,p)). The translated premises give:
+ F B=G B,    F T=W D(F),    W D(G)=G T.
+Take g=G B and h=W. The first and second premises make F a solution with base g;
+reflexivity and the symmetric third premise make G a solution with the same base.
+Two uses of uniqueness give F=Rec(g,W)=G. This proves the translated conclusion.
+No functional quantification, function extensionality axiom, or higher-type
+primitive recursion is introduced by this translation.
+
+Combining these transformations with the standard equation-calculus equivalence
+should give an effective two-way transformation of finite refutations. The tuple
+translation and the standard first-order/free-variable bridge still need a formal
+proof before the candidate is called verified. The reasoning is substantially
+more than matching consistency in the standard model: it specifies how every
+primitive definition and every proof rule is translated.
+
+A rejected shortcut: do not try to interpret the individuals of an arbitrary
+function algebra simply as its constant functions and silently infer equality of
+functions from agreement on those individuals. That would require an unproved
+extensionality principle. The syntactic translation above avoids that gap.
+
+4. Thirteen Horn templates and complete ground search
+
+pra_horn13.py replaces the general equational proof checker by the following
+finite Horn presentation:
+- the eight identities A0-A7;
+- common-origin equality: E(c,a) -> E(c,b) -> E(a,b);
+- left composition congruence: E(a,b) -> E(C(a,c),C(b,c));
+- right composition congruence: E(a,b) -> E(C(c,a),C(c,b));
+- pair-output extensionality:
+    E(C(L,a),C(L,b)) -> E(C(R,a),C(R,b)) -> E(a,b);
+- uniqueness, with its two premises curried as implications.
+
+Every template is instantiated at arbitrary closed ground algebra terms. Then
+modus ponens is the only inference. There are no K/S/classical propositional
+axioms. This is sufficient because all needed proof steps already have their
+explicit Horn templates.
+
+Reflexivity E(f,f) follows by applying common-origin twice to A1's E(C(f,I),f).
+Common-origin plus reflexivity gives symmetry and transitivity. Pair-output
+extensionality plus A3/A4 gives both P congruences. Rec congruence follows from
+A6/A7, composition congruence and uniqueness. For example, from g=g' and h=h',
+Rec(g,h) satisfies the same base and step as Rec(g',h'), hence is equal to it.
+These derived-rule constructions, including P and Rec congruence, are checked in
+pra_horn13.py's 113-step example.
+
+Conversely, pair-output extensionality is a consequence of A5 and P congruence, so
+it adds no strength. Every Horn axiom is valid under the PRA interpretation.
+Ground equational consequence is therefore captured exactly by AX+MP search.
+If desired, model-theoretic completeness follows by taking ground terms modulo
+the derived equality. The derived congruences make all operations well-defined;
+closure under the Horn templates makes that quotient a model. If the target was
+not derived, it remains false in the quotient.
+
+5. Total numerical coding and source interface
+
+Function terms use Cantor pairing q(a,b)=(a+b)(a+b+1)/2+b:
+ Z=0, S=1, L=5, R=9;
+ C(a,b)=4q(a,b), Rec(a,b)=4q(a,b)+2, P(a,b)=4q(a,b)+3.
+
+Decode positive residue-0 codes as C, residue-2 as Rec, residue-3 as P.
+Code 0 denotes Z. Residue-1 payloads 0,1,2 denote S,L,R; unused payloads denote Z.
+Every child code decreases. All natural numbers are valid function terms, so no
+arity or well-formedness test is needed. The only constructor collision is
+C(0,0)=0, justified by C(Z,Z)=Z. This is a semantic code identity, not an omitted
+syntax case.
+
+Formula codes use Imp(F,G)=2q(F,G), E(a,b)=2q(a,b)+1. Code 0 can be read as true
+for the unused cyclic implication alias Imp(0,0). Nonzero implication children
+decrease. The initial target E(Z,C(S,Z)) is numerical code 29. The preferred target
+E(Z,S) is code 5, so the C0 halt tester can be kept unchanged.
+check_target_equivalence.py checks 222 forward and 2 reverse AX/MP steps
+between these two targets, each conditional only on the other target.
+Those test assumptions are not axioms of the production checker. The term and formula
+alphabets intentionally share numbers; they are interpreted in different sorts.
+Formula parameters in these thirteen templates occur only as term arguments,
+not as arbitrary proposition variables.
+
+Reference proof codes are finite instruction sequences with Elias-gamma framing.
+Each row is either an axiom index with three natural parameters or an MP with two
+earlier proof-row indices. search() enumerates every natural candidate code and
+halts exactly when a valid finite proof ends at target 5. The framing is only a
+reference implementation choice. The intended small machine will reuse C0's
+AX/MP stack/command enumerator, whose three unrestricted parameter interface fits
+all thirteen templates. That integration is not yet done.
+
+6. Executable evidence and measured costs
+
+All files are under lanes/pra-machine/. Run with Python 3:
+ python pra_search.py --self-test
+ python pra_unary.py --self-test
+ python pra_algebra.py --self-test
+ python pra_horn.py --self-test
+ python pra_horn13.py --self-test
+ python pra_emitter.py
+ python optimize_pra_emitter.py
+ python check_pra_macros.py
+ python check_target_equivalence.py
+ python build_pra_driver.py
+
+pra_search.py is the direct standard PR syntax and seven-rule checker. It checks
+an 11-step induction proof of Add(0,x)=x and malformed-premise/freshness negatives.
+pra_unary.py replaces arities by paired inputs and seven unary function tags.
+pra_algebra.py has the eight finite identities plus uniqueness; its 7-step proof
+of Rec(Z,Z)=Z uses 405 encoded bits. It also checks the two redundant cartesian
+identities. pra_horn.py is the intermediate fourteen-template version with
+explicit P congruences. pra_horn13.py derives both P and Rec congruence; its
+113-step combined test occupies 30,507 encoded bits. All reference checkers also
+reject false positive controls and test the first 20,000 candidate numbers.
+These tiny bounded searches are sanity checks, not consistency proofs.
+
+pra_emitter.py emits the actual increment/decrement register macros using the
+existing K/C0 arithmetic macro convention. The thirteen-template emitter has
+159 postfix tokens, 73 expanded constructors and 59 distinct constructor
+subterms. Balanced source has 203 DAG nodes and 4,180 leaf occurrences. A bounded
+15-second parenthesization pass reduces this to 179 DAG nodes, with unchanged
+4,180 leaves and maximum zero run 6. This is EMITTER ONLY, not a whole machine,
+not physical state count, and not a proven lower/upper state bound.
+
+check_pra_macros.py passes 184 bounded register macro executions with the expected
+output and restored scratch registers. It also checks 832 exact numerical
+agreements between the symbolic emitter and the independent thirteen-template
+checker. The longest tested individual macro run took 1,112 register steps.
+
+7. Remaining concrete obligations
+
+(a) Independently audit and formalize the two-way equation-calculus/function-
+algebra proof transformation, particularly parameter tuples and primitive
+recursion definitions. Preserve the ordinary PRA target.
+(b) Connect the thirteen-template emitter to the existing C0 axiom/MP command
+search and its fair enumeration. Reuse the existing target-5 halt test. Produce the
+actual full register source and literal two-symbol table before estimating size.
+(c) Prove numerical decoder/constructor commutation including zero aliases;
+prove AX/MP simulation and fair proof enumeration for that source.
+(d) Verify the resulting literal machine against the full source and preserve
+its exact table hash. No bounded runs can substitute for this.
+
+The most promising immediate optimization is reuse of the small C0 search engine.
+A weaker arithmetic target does not by itself guarantee fewer states: the cost
+of syntax and proof search can dominate. Current emitter metrics are not enough
+to promise a state record.
+
+8. Preferred iteration variant and full source candidate
+
+After the first full source was built, ordinary iteration replaced parameterized
+primitive recursion. The new operator It(g,h) satisfies:
+ It(g,h)(pair(0,x)) = g(x)
+ It(g,h)(pair(n+1,x)) = h(It(g,h)(pair(n,x))).
+
+A6 stays C(It(g,h),B)=g. A7 becomes C(It(g,h),T)=C(h,It(g,h)).
+The uniqueness rule becomes
+ C(f,B)=g, C(f,T)=C(h,f)  ==>  f=It(g,h).
+The thirteen Horn template count is unchanged. All other equations stay the same.
+The code tag still called R in the source denotes It in this candidate, not Rec.
+
+PRA proves this rule by ordinary quantifier-free induction. Conversely, primitive
+recursion with step h(n,value,parameter) is represented by carrying the state
+pair(n,pair(value,parameter)). Set
+ init = P(Z,P(g,I))
+ advance = P(C(S,L),P(h,C(R,R)))
+ state = It(init,advance)
+ result = C(C(L,R),state).
+The index projection C(L,state) and retained-parameter projection C(C(R,R),state)
+are shown by iteration uniqueness to equal L and R respectively. Pairing
+reconstruction then gives state=P(L,P(result,R)). The two iteration equations
+therefore imply the ordinary primitive recursion equations for result.
+
+The induction-rule translation is even more direct. Lift a candidate F(n,p) to
+Fplus=P(L,P(F,R)). If F has base g and recurrence step h, Fplus has base init and
+iteration step advance. Lift the second candidate G in the same way. Uniqueness
+gives Fplus=Gplus, and composition with L after R gives F=G. Thus arbitrary
+parameters and the recursion index are retained without stronger induction.
+Unrestricted iteration is appropriate for PRA; it must not be copied into EFA,
+where iterated exponentiation would exceed the intended elementary functions.
+
+Files:
+ pra_iter_horn13.py: executable thirteen-template iteration checker, target 5.
+ pra_iter_emitter.py: exact iteration formula templates and register macro emitter.
+ build_pra_iter_driver.py: integrates those templates with C0's existing driver.
+ check_pra_iter_driver.py: exact body binding, symbolic AX and bounded driver tests.
+
+The full candidate source is pra-iter-c0-driver.sites.json, SHA256
+11e3553e945c401bda9e765bea722eb77e814fc34d4f52514db95a908c3f2058.
+It has 242 DAG nodes, 4,182 leaves, maximum path depth 45 and maximum zero run 6.
+It replaces original C0 leaves [41,3037) with readB, readA and thirteen new rows.
+All other C0 leaves, including the target-5 tester and cleanup, are unchanged.
+The direct-Rec backup has 247 DAG nodes and 4,406 leaves.
+
+The full source checks passed exact body identity, canonical-versus-optimized CFG
+agreement, thirteen symbolic AX rows, 184 register macro cases, fourteen target-5
+and NIP cases, and positivity of the last emitted implication required by Discard.
+The existing C0 Build/Discard argument works with m=13 in place of m=9/10. Every
+triple a,b,c is obtainable by choosing retained u=h0=0, delta=a, y=b. No restricted
+fourth parameter or propositional axiom is needed in the PRA presentation.
+
+9. Binary initialization audit and conservative fallback
+
+The PA196 backend is being considered for literal compilation. A material audit
+issue was found in the preliminary check_pa_candidate.start_trace helper: it
+stops at the first native control84, reached after38 steps. The published complete
+PA initialization takes58,154 steps. The first visit is not the canonical frame;
+its right tape begins 0001011000..., whereas the clean frame has the prescribed
+prefix, padding and full unary register file. Comparing only first visits does
+not establish that a retargeted decoder preserves blank initialization.
+
+In particular PA rootleft is a25-leaf comparison/pop routine used during startup,
+so releasing decoderrow84/0 can invalidate inherited startup even if the canonical
+runtime checks later pass. Root and the Q lane were informed immediately.
+
+A self-contained fallback is implemented in blank_initializer.py. It preserves
+every supplied kernel row and adds77 states that write the complete canonical
+frame at root84, gap48, logical registers(2,0,0,0,0,0,0,0,0), and a full nine-
+register physical file followed by one spare of value1. It then scans back through
+the padding to the marker and enters84 with head0. An independent146-step replay
+checks the entire tape, not just decoded values. The output includes a dense
+start0 table and a source-state table, with hashes and exact initialization data.
+This is intentionally a conservative first literal construction; no state-record
+claim is made. It avoids any dependency on the old machine's early initialization.
+
+One proposed source dispatch repair was rejected by exact CFG checking: replacing
+a right-child CI6 with (CI6,CB1) skips too far because control depths count zero or
+one edges, not raw tree parents. The Q lane is checking the corrected wrapper
+((CI6,CB1),CH), whose final halt is unreachable. Do not use the rejected wrapper.
+
+10. Final twelve-template calculus
+
+The explicit pairing-eta identity is redundant once pair-output extensionality
+is present. Put F=P(C(L,a),C(R,a)). Projection equations give
+ C(L,F)=C(L,a), C(R,F)=C(R,a).
+One use of pair-output extensionality gives F=a. Deleting the eta row therefore
+preserves every former theorem. pra_iter_horn12.py checks this derivation alongside
+pair and iteration congruence in a118-step test. Its production axiom IDs are
+0..11 and do not contain eta as a hidden axiom. The proof helper accepts the old
+symbolic numbering for convenience and converts it to the new dense numbering.
+
+The final source consequently emits seven algebra identities and five Horn rules:
+common-origin equality, two composition congruences, pair-output extensionality,
+and iteration uniqueness. No propositional axiom is included. The goal is E(Z,S),
+code5. check_iter12_target_equivalence.py independently checks112 forward and2
+reverse steps between the earlier target E(Z,C(S,Z)) and E(Z,S), with only the
+opposite endpoint assumed. Those conditional tests do not modify production
+axioms.
+
+11. First literal candidate and exact remaining boundary
+
+Final literal table:
+ lanes/pra-machine/pra364-explicit-start/machine.tm
+ 364 working states,728 rows, alphabet{0,1}, movesL/R, blank0, start0, halt364.
+ SHA256 931dbb160d86620aaa3adf1860a07782df19ed410b61d7e750a8bbb3b43a648b.
+
+It combines a271-state allocated runtime with a93-state explicit initializer.
+The initializer writes a64-cell control gap, physical register file
+ [0,0,0,0,0,0,2,0,0,1], and the marker/header. This corresponds to source registers
+ [2,0,0,0,0,0,0,0,0] plus one spare. It reaches the complete intended frame in178
+steps. The generic source starts with truth in current/cache/stack and counter2.
+The existing C0 proof-program enumeration reaches every sufficiently large code;
+its universal halting macro has code at least6. Skipping the smaller candidates
+does not affect completeness. The explicit initializer bypasses the old PA
+initialization entirely.
+
+Source:
+ lanes/pra-machine/pra-pa-cd2safe-source.sites.json
+ SHA256 c111e4a56fc0a8a58df012f2fef808efb824c2f197932e6aab14c4125ec6d1df.
+ 239 DAG nodes,3,946 leaves,maxdepth45,maxzero6.
+
+The source was assembled using exact C0 helpers, with all twelve emitted formulas
+bound symbolically to the reference checker. A safe parenthesization restriction
+excludes decrement-register2 leaves ending in six zeros. The initial unrestricted
+candidate failed six symbolic runtime cases at precisely these contexts. A simple
+maximum-zero-five attempt produced a worse full-source bound and was rejected.
+The accepted candidate was rechecked rather than assuming the heuristic sufficient.
+Two missing right-bit increment6 entries were repaired by the checked source
+wrapper ((CI6,CB1),CH). Its added halt leaves are unreachable. The exact CFG check
+collapses only the inserted identity controls and matches every original effect
+and successor.
+
+The allocator emitted a table with conservative donor-prefix warnings. Therefore
+its PREFIX_FAIL was not treated as a passed runtime proof. The literal full-source
+runtime was checked separately. The shared CC2 suffix10101 entry row301/1 was
+changed explicitly from(0,L,16)to(0,L,10), with a receipt, then the entire table
+was replayed. All5,115 cases passed, including both branches of each decrement.
+The opaque register-file box contracts match the pinned PA196 engine. The check
+represents arbitrary natural gap and file values symbolically; it is not merely a
+bounded sample of numerical register values. It remains an untrusted Python
+translation of the source/runtime reasoning, not a new kernel proof.
+
+The first gap48 replay failed three deeply nested increment cases. The baseline
+PA source has paths at most38, whereas this source has paths45. Increasing the
+canonical gap to64, and checking the exact64-based frames, removed these failures.
+The64-cell initializer therefore matches the runtime theorem that was actually
+checked. No claim is made that48 would suffice.
+
+Key receipts:
+ pa-cd2safe-allocated100/runtime64.json
+ pra364-explicit-start/initializer.json
+ pra364-explicit-start/audit.json
+ pra-iter12-driver-check.json
+ pra-iter12-target-equivalence.json
+ pra-pa-cd2safe-source.json.
+
+The final artifact audit checks728 complete transition rows, all targets, exact
+native/dense conjugacy, table/source hash binding, the complete dense178-step
+initialization, and rejection of a deliberately reversed final return direction.
+It does not promote the written PRA/function-algebra comparison into a formal
+certificate. The intended mathematical result is halting iff a finite PRA
+refutation exists. A fully formal proof must still establish the standard PRA
+presentation comparison, numerical proof-search calibration, and composition of
+the candidate-specific runtime checks with the initializer.
+
+Next optimization should first shrink or reuse the93-state initializer, then
+improve source sharing and allocation. No lower bound or prediction of a final
+competitive state count is supported by this first construction.
+
+12. Initializer reduced from93 to51 added states: PRA322
+
+The frozen PRA364 baseline is unchanged. A compact countdown initializer first
+produced PRA328, with57 added states and the exact same gap64/file frame. All5115
+symbolic runtime cases and full dense artifact audit passed for that table.
+
+A five-bit counter, extending the gap two cells per iteration, removes another
+state. It starts at31, performs32 extensions, and erases its counter completely.
+The unshared intermediate PRA327 reaches the exact frame in2696 steps.
+
+A bounded search over15447 combinations of initializer entry and existing runtime
+helper found that native helper1 replaces the final padding scan. This adds16
+execution steps while removing one new state. Three pairs of initializer states
+can share opposite read-symbol transitions. Their complete finite traces are
+conjugate under the recorded state map. Finally native46/0 is unused by every
+symbolic primitive interface and all register-file box contracts. It supplies
+initialization's first step; this is the only changed old runtime row. All540
+protected runtime rows remain unchanged. The full candidate runtime was replayed
+after this change, rather than relying only on the protected-row filter.
+
+Final candidate:
+ lanes/pra-machine/pra322-packed-start/machine.tm
+ 322 working states,644 rows, alphabet{0,1}, movesL/R, blank0, start0, halt322.
+ SHA256 a7d69c4eeb9eaa534a9f778bb9b7011695b998c55f2ddd6dba07345815c04e5a.
+ Native SHA25696eb07868238f51e5efb22015645d4e5adcd350f577329a5dad90906157cc9d2.
+ The source remains c111e4a56fc0a8a58df012f2fef808efb824c2f197932e6aab14c4125ec6d1df.
+
+Evidence:
+ pra322-packed-start/initializer.json: complete2712-step initialization, exact
+ tape/head, original count invariant and packed trace map.
+ pra322-packed-start/runtime64.json: PASS5115/5115, no box-row mismatch.
+ pra322-packed-start/audit.json: dense/native conjugacy, full table/hash/source
+ binding, exact blank frame, deliberately reversed return-direction rejected.
+
+This is42 states smaller than PRA364 solely from initialization work. It does
+not strengthen the proof status of the arithmetic calibration. The written
+PRA/function-algebra equivalence and untrusted symbolic checker still require
+formal proof before claiming a new kernel-verified Con(PRA) machine.
+
+
+13. PA-native variable pushes reduce the literal machine to320
+
+PRA322's271-state runtime has no nontrivial exact bisimulation quotient. The
+newer immutable allocator also returned271 states for its unchanged source.
+A specific avoidable cost was instead found in its variable-push macros.
+
+For each of a,b,c, the C0 macro and corresponding PA196-native macro have26
+leaves. Their full CFGs differ only by swapping the order of two unconditional
+increments of distinct registers. native_var_pushes.py replaces58 occurrences,
+checks all successor lists and other effects, and verifies that the second
+increment has no predecessor except the first. The result is an all-natural
+register calculation, not a bounded test of sample inputs.
+
+The compact DAG count stays239 and leaf count stays3946. Depth falls45 to44.
+The allocator now retains50 old decoder roles rather than40, and creates166
+new roles rather than176. Literal runtime count falls271 to268. This is a
+concrete example where equal source DAG size has different physical cost.
+
+The first268-state allocation passed the inherited guarded prefix filter but
+failed the same two CC2 suffix10101 primitive cases as the old baseline. Applying
+the already identified native301/1 correction, from(0,L,16)to(0,L,10), makes the
+full5115-case runtime pass. The exact repaired prefix map also passes, so the
+leaf correction does not alter any internal source-prefix binding.
+
+The existing counter initializer and its sharing method were reattached without
+another initializer optimization. Native46/0 is now used by the source runtime,
+so that initialization hole cannot be reused. Initialization adds52 states, one
+more than in322. Therefore the actual full-machine saving is two states, not
+three:268+52=320. Every repaired runtime row is unchanged by initialization.
+
+Final candidate:
+ lanes/pra-machine/pra320-native-vars/machine.tm
+ 320 working states,640 rows, alphabet{0,1}, movesL/R, blank0, start0, halt320.
+ SHA2564a58413e99aa0b099022d5d4fc0657f2bf893a3befefd43152e793d053b281c2.
+ Source SHA25617bafc3da16bf7f44bab2f718058e475a22d7a87dda080fd7451007fca120384.
+
+Evidence:
+ pra-pa-native-vars.json:58 independent-increment CFG commutations.
+ pa-native-vars-allocated/allocation.json:initial PREFIX_PASS,268 states.
+ pa-native-vars-allocated/repair.json:exact CC2 correction.
+ pra320-native-vars/prefix.json:3945/3945 exact internal prefix bindings.
+ pra320-native-vars/runtime64.json:5115/5115 symbolic runtime cases, no box mismatch.
+ pra320-native-vars/initializer.json:complete2712-step initial frame.
+ pra320-native-vars/audit.json:640-row artifact audit and negative control.
+
+PRA322 remains immutable. The arithmetic comparison and kernel-proof boundary
+are unchanged; this result is a smaller research candidate, not a new formally
+verified record.
+
+
+14. Native stack and constructor shapes produce PRA315
+
+A bounded comparison of all source fragments up to150 leaves found exact-CFG
+matches to PA-native stack/proof-list unpairing loops. The useful forms are
+PA node17, node32, node20, node72, the balanced four-increment node61, x1 for a
+4pair+2 constructor, and a2pair macro obtained from the native4pair macro by
+halving its final output-increment block. The2pair macro has the same complete
+CFG as the C0 two-pair operation. The underlying arithmetic and axiom formulas
+are unchanged.
+
+Three initial variants were measured, with complete CFG equality to PRA320:
+ pair2 only:238DAG,267 allocated runtime states.
+ closed native forms only:234DAG,260 allocated runtime states.
+ combined:233DAG,259 allocated runtime states.
+The combined runtime was rejected: four decrement sites acquired six-zero
+suffixes, producing eight failed branch cases. Two are CD8, two CD2. The exact
+old leaf indices are41,55,1089,3680. A version retaining the old forms at those
+contexts passed source checks but allocated267 states, losing most sharing.
+
+The accepted version prefixes each of those four blocks with(CB1,CB1). Execution
+uses the first unconditional break to enter the following native block; the
+second leaf is unreachable. normalize_native_padded.py verifies the entire CFG
+by mapping every old leaf and collapsing only these inserted identity controls.
+It also verifies the initial entry. The resulting source is238DAG/3954leaves,
+maximumdepth44,maximumzero6.
+
+The allocator had no old sample for CB1 on read0. The proposed action(0,L,4)
+discards the current zero and enters the same binary-prefix increment stage
+reached by the ordinary right-bit break after finding its delimiter. It was
+added only in an isolated candidate allocator. The donor audit therefore reports
+PREFIX_FAIL. This flag is preserved and is not represented as a passed proof.
+Every exact source prefix and all5123 primitive interfaces were subsequently
+checked against the actual table; all pass, including all inserted controls.
+The known CC2 suffix10101 correction301/1 from(0,L,16)to(0,L,10) is retained.
+No native register-file box row changes.
+
+Final candidate:
+ lanes/pra-machine/pra315-native-stack/machine.tm
+ 315 working states,630 rows, alphabet{0,1}, movesL/R, blank0, start0, halt315.
+ SHA256f10c269a4f9f84b74c0ec2e207861df3f6b6b31be2c5856653afbf3b9af88e7a.
+ Source SHA25649a7ebd29f55a0cb9ad1ddc931dc5620a4a1abfb565919b5c06ef9b41da43af6.
+ Runtime263 plus the unchanged52-state initializer method gives an actual
+ five-state improvement overPRA320. The complete blank trace still takes2712steps.
+
+Evidence:
+ native-fragment-audit.json:bounded fragment comparison, including rejected
+ boundary-mismatched local coincidences. Only full-source checked replacements
+ were used.
+ pra-pa-padded-native.json:complete source stuttering equivalence.
+ pa-padded-native-allocated3/allocation.json:263-state synthesis, donor warnings.
+ pa-padded-native-allocated3/repair.json:explicit CC2 correction.
+ pra315-native-stack/prefix.json:3953 exact internal prefix bindings.
+ pra315-native-stack/runtime64.json:5123/5123 all-natural symbolic interfaces.
+ pra315-native-stack/audit.json:630-row artifact/identity/startup/negative control.
+
+PRA320 remains immutable. All formal-calibration limitations remain unchanged.
+This is a smaller checked research artifact, not a new kernel-verified record.
+
+
+15. Mathematical calibration: first reverse gap closed
+
+The active calculus is the twelve-template iteration basis, not the historical
+Rec basis. calibration-audit.txt gives the exact target and current boundaries.
+In particular the finite Horn algebra alone is trivially satisfiable; the
+consistency presentation includes separation Z!=S. The machine searches for
+that designated target equation.
+
+New uniformly schematic AX/MP certificates close the previously asserted
+iteration-to-primitive-recursion bridge:
+ pra12-recursion-calibration.json:1429 proof rows, no premises; proves carried
+ index, carried parameter, state reconstruction and both recursion equations.
+ pra12-goodstein-calibration.json:2077 rows, precisely the three premises of
+ the ordinary Goodstein rule; proves its conclusion by lifting both solutions.
+The independent checker reads the actual12 emitted formula ASTs and rejects
+an extra schema or forward reference. Eta is derived, never an axiom.
+Total saved certificate size124960bytes. A concrete numeric instance also passes
+production check_steps/check_code; its3,321,635-bit expanded sequence is not saved.
+
+The initial C0 code0/reference-checker mismatch is accounted for by a positive
+Horn invariant: all nonzero implications require an odd positive equality minor,
+so initial0 can never contribute to a nonzero theorem. Zero lines can be erased.
+All12 emitted formulas pass the structural shape check. Numeric constructor
+aliases are handled up to proved equality, especially C(0,0)=0.
+
+Full comparison is still not a kernel-checked theorem. The exact first-order
+PRA-to-equation bridge, syntax-inductive tuple/substitution compiler, numerical
+source calibration, and final proof-assistant composition remain. Primary
+presentation sources were revisited; their standard equivalence theorem is not
+misrepresented as included in the new125KB certificates. All machines remain
+unchanged.
+
+
+16. Arity-checked primitive-recursive term compiler
+
+The function/term interface is now explicit in pra12_compiler.py and
+compiler-construction.txt. It uses nested tuples with an unpaired final
+coordinate, structural projections, composition, and the checked iteration-to-
+recursion certificate. Recursion with no parameters carries a dummy zero and
+then discards it. Zero-ary composition is made structurally constant rather
+than evaluated to a numeral. Substitution is proved by recursive projection,
+tuple congruence, distribution and associativity constructions.
+
+The source-level structural argument covers arbitrary well-formed descriptors
+and free-variable terms. The bounded Python implementation is not claimed as
+a formally proved total compiler; its arena limit is documented.
+
+pra12-compiler-example.json: 4,078 AX/MP rows, 4,769 nodes, 152,039 bytes,
+zero premises, ten exact endpoints for count, one, addition, projections, eta
+and substitution. SHA256
+61088be56f81ce8b16b9b9b1cb75e4167792c076306419d588f568e638ebb607.
+The independent checker reconstructs exact definitions and endpoints and reads
+the production twelve-schema ASTs. Four malformed arity descriptions and an
+altered endpoint are rejected.
+
+The 28-row substitution dependency slice also passes the actual production
+numeric check_steps/check_code functions, with a 284,434-bit framed sequence.
+It takes approximately 0.05 seconds, rejects an invalid reference and saves no
+expanded numerical proof. Receipts are pra12-compiler-check.json and
+pra12-compiler-numeric-check.json.
+
+Classical first-order PRA-to-equation translation, the complete equation-proof
+compiler, numerical source calibration and kernel composition remain separate.
+All accepted machines, source programs and twelve templates are unchanged.
+
+
+17. Exact equation calculus and noninduction proof compiler
+
+pra12_equations.py defines judgments in explicit nonempty contexts, a finite
+proof syntax with earlier-line references, eight noninduction rules, and the
+three exact source premises for Goodstein induction. There are no assumption
+or theorem-oracle source rows. pra12_equation_compiler.py handles reflexivity,
+symmetry, transitivity, function congruence, simultaneous substitution and all
+zero/projection/composition/recursion defining instances. It explicitly raises
+on Goodstein, whose context adapter is specified in equation-calculus.txt.
+
+The sixteen-line source example compiles to 4,866 AX/MP rows, 5,666 nodes,
+184,579 bytes and no premises. Every source equation and compiled endpoint
+passes independent checking against the actual twelve schema ASTs. SHA256
+661eed925068b2688ae2193c8721be1886c88160e30ba93522d266bca051de72.
+Six invalid source proofs and an altered endpoint are rejected. The Goodstein
+source rule accepts an exact example and rejects a changed update term.
+
+A definition/congruence/substitution proof also passes the production numerical
+checker: 31 retained AX/MP rows, 4,987-bit sequence, about 0.007 seconds, with
+an invalid-reference negative control. No expanded numerical artifact is saved.
+Receipts: pra12-equation-check.json and pra12-equation-numeric-check.json.
+
+The next narrow implementation step is the explicit Goodstein context adapter
+and splicing of its existing checked three-premise certificate. The later
+first-order classical bridge and kernel composition remain separate. No machine
+or axiom-template change was made in this pass.
+
+
+18. Goodstein context adapter and actual-premise splicing completed
+
+The equation compiler now handles all nine source rules. It derives the four
+context tuple identities, transports the three actual source premise proofs,
+and splices them into the existing 2,077-row derived-rule certificate. No
+PREM rows or extra axiom templates enter the resulting production proof.
+
+A real induction example proves count(n)=n from its zero-parameter recursion
+definition. It has 5,592 AX/MP rows, 211,347 bytes, no premises, and fourteen
+independently checked endpoints, including four context-4 tuple equations.
+SHA256 9c0d19cc59a06eb9ec410c998e8707b20707b2af003f704521b390faf3700f4a.
+
+A simpler parameterized recursion proves count(n,p)=n. Its certificate has
+4,669 rows, 176,302 bytes and sixteen independently checked endpoints. SHA256
+7e5fec8a4e272c672ccbab1350fd318c7066d7429a6c7becb471daeff8b6b9d5.
+Malformed updates/contexts/references, an injected PREM row, wrong endpoints,
+and missing or incorrect actual premise proofs are all rejected.
+
+Both genuine induction examples pass production numeric check_steps and a bad
+reference control. Their 3,772/2,749-row dependency slices would encode as
+115.6/30.6 million-bit sequences, above the unchanged 16-million-bit local cap.
+Thus check_code is explicitly skipped and no expanded proof is saved. The
+previous small noninduction example still passes both check_steps and check_code.
+
+Exact source calculus, schemas and machine artifacts remain unchanged. General
+compiler kernel verification, classical first-order comparison, numerical source
+search calibration and final machine composition remain separate obligations.
+
+
+19. First-order target fixed; checked Boolean example
+
+first-order-comparison.txt fixes ordinary classical first-order PRA with all
+PR descriptions, successor separation/injectivity and full quantifier-free
+induction with parameters. Primary references were checked directly. It does
+not identify this theory with the equation calculus by definition.
+
+The explicit reduction uses universal last-downstep witness axioms for each
+induction formula, then syntactic Herbrand extraction and Boolean proof
+translation. The witness w records an index where p(n)=1 and p(n+1)=0. Its
+defect r=p(0) and not p(n) and not down(w(n)) satisfies r(0)=0 and
+r(n+1)=r(n) and not p(n+1), so the existing Goodstein adapter supplies the
+required induction discharge once the finite Boolean premises are produced.
+This avoids assuming bounded-product semantics during universalization.
+
+The principal remaining arithmetic interface is literal guarded equality
+substitution. The original Goodstein pages 251-254 were inspected: the route
+uses a+(b minus a)=b+(a minus b) and N(z)F(y+z)=N(z)F(y). These lemmas are
+not yet compiled in this lane. Their role, Boolean assumptions, equality axioms
+and quantifier-rule extraction are all stated as exact proof interfaces.
+
+A nontrivial actual Boolean example proves the translation of
+(x=0) or not(x=0), with no added premises: 53 source rows, 8,631 AX/MP rows,
+349,963 bytes. Independent checker accepts its exact formula and endpoints,
+and rejects a changed formula, a PREM row and a changed induction update.
+SHA256 ff8e854287dae5e2caeea525ae31ea6e6d0a9067148db9138e675cb3c51e248a.
+Files: pra12_boolean.py, check_pra12_boolean.py, pra12-boolean-example.json
+and pra12-boolean-example-check.json. No expanded numerical file was generated.
+
+The full first-order proof transformer remains incomplete. No machine/schema
+changes or kernel-verification claims were made.
+
+
+20. Literal guarded shift compiled
+
+The uniform source constructor guarded_shift(f,m) proves
+N(z)*F(y+z,parameters)=N(z)*F(y,parameters). It propagates the actual equation
+y+0=y through F by syntax-directed congruence and never evaluates F. The
+existing ADD symbol is used. Its right-zero identity has a separate actual
+Goodstein proof; there is no commutativity or argument-swapping assumption.
+The successor case uses N(Sz)=0 and the actual multiplication base equation.
+
+For F(u,a)=u*u+a, independent replay passes 68 source rows and 16,102 AX/MP
+rows, with 679,066 bytes and no premises. SHA256
+0e129e885c8ede291acd9961b88abd5328e602cfdd824f3f8215212eda1b6dfe.
+The checker also reconstructs all fixed arithmetic template endpoints and
+rejects a changed literal endpoint, wrong context and injected PREM row.
+No numerical sequence expansion occurs. Construction and boundary are in
+guarded-shift-construction.txt. The literal max identity is the next separate
+arithmetic obligation; first-order comparison and kernel status remain open.
+
+
+21. Literal max identity and common accumulator completed
+
+pra12_max_identity.py proves a+(b minus a)=b+(a minus b), with 484 exact source
+rows. Its actual prerequisites include addition right-zero/right-successor and
+associativity, subtraction successor-pair, zero-value and diagonal identities.
+Two proved zero/successor shift identities feed the explicit PR accumulator
+phi(Sn)=positive((a minus n)+(b minus n))+phi(n). The two invariant proofs use
+the identity update; setting n=b gives the same residual expression on both
+sides. No cancellation, quotient equality or reflection assumption is used.
+
+The compiled certificate has 78,489 AX/MP rows, 90,892 nodes, 3,649,341 bytes,
+zero premises and eleven independently checked endpoints. SHA256
+77d91dcc4fa75267690536f886be540d6f6a86fc8745deda25bd56b3353c87f0.
+Changed target, PREM injection and changed accumulator are rejected. A local
+120k-node/100k-row cap allowed this one certificate; global caps are unchanged.
+Compilation took about 2 seconds and independent checks about 3.8 seconds.
+No numerical proof sequence was produced. See max-identity-construction.txt.
+
+Guarded shift and literal max are now both checked. Their guarded-congruence
+combination still requires actual multiplication/Boolean identities. General
+compiler correctness, first-order extraction and kernel composition remain.
+
+
+22. Literal equality guard completed
+
+equality_guard(f,m) constructs Eq(a,b)*F(a)=Eq(a,b)*F(b) for a supplied PR term
+context without evaluating it. It copies the actual max and guarded-shift source
+proofs, derives addition commutativity and multiplication distributivity/
+associativity, then proves N(x+y)*N(x)=N(x+y) and its right counterpart by cases.
+Associativity and those absorptions collapse the scaled guarded-shift equations.
+Max and context congruence finish the literal equation. No reflection or
+cancellation premise is present.
+
+For F(u,p)=u*u+p, independent replay passes all eight endpoints and all 124,621
+AX/MP rows. The 735-row source proof compiles to a shared-node 5,989,339-byte
+certificate with no premises. SHA256
+2bca6506b564b45c23a99f5d98114873d8595501a723f24d1aebd8bffe835135.
+Changed endpoint, PREM injection and changed guarded context are rejected.
+Compilation took about 3.3 seconds; independent replay/controls about 3.2 seconds.
+A local 240k-node/200k-row cap applies only to this certificate. No numerical
+sequence code is generated; global limits and all twelve axioms are unchanged.
+
+The constructor is uniform at source level; the independently checked instance
+is the stated polynomial. See equality-guard-construction.txt. Booleanized
+first-order equality axioms, generic induction-witness proof production,
+first-order extraction and kernel assembly remain separate.
+
+
+23. Uniform Boolean witness components
+
+Three reusable components now have independent replay with no premises:
+1. Arbitrary-ground-term selector transport F(Sel)=Sel(Q_F): 5,380 rows,
+   200,930 bytes, SHA256
+   6a01510524ab64b806f0b2c8afd794900e8d8037ee71fad117c1b26a54c98d34.
+2. A generic finite-case source constructor, instantiated at the four-input
+   induction-defect identity: 135,382 rows, 7,176,180 bytes, SHA256
+   8c3411823dce7483de5253090fd6dd672f2ef02ff786e00414c9cc4788a92cae.
+3. A structural formula-Booleanity producer N(N(b_phi))=b_phi, with actual
+   closure proofs: 41,660 rows, 1,935,389 bytes, SHA256
+   6930dc6b5b4315ff5e18d9b082c79c4efa276a8e1bfd1ed16c77c87d9a454aab.
+
+The whole last-downstep witness theorem is not assembled. The next exact
+unsupported constructor is Boolean schema instantiation using supplied actual
+Booleanity proofs, then parameter-aware selector transport and actual witness
+recursion. These missing interfaces are explicit in witness-components.txt.
+No Booleanity assumption, witness theorem oracle or numerical sequence code
+was introduced. The full first-order comparison and kernel proof remain open.
+
+
+24. Generic induction witness producer completed at source level
+
+Actual Boolean schema instantiation, parameter-aware selector transport and
+syntactic abstraction unfolding now assemble the real last-downstep recursion
+ w0=0; w(Sn)=COND(d(n),w(n),n), d(n)=p(n) and not p(Sn).
+The persistence equation D(Sn)=D(n) or d(n) is independently replayed.
+The actual defect zero/step proofs are supplied to Goodstein, yielding the
+closed universal Boolean witness implication
+ IMP(AND(p0,NOT pn),d(w(n)))=1.
+
+The p(n,a)=EQ(n,a) instance is independently checked in
+pra12-witness-defect.json: 177,682 AX/MP rows, 205,961 shared nodes, 9,604,021
+bytes, no premises, 1,191 source rows after dependency slicing.
+SHA256 880ec35c10365de2666a4706dbfaffd36f6fb55fba104f6551ef1feca9afe224.
+Altered actual Goodstein update, changed witness definition and PREM injection
+are rejected. No numerical sequence or new axiom was introduced.
+An initial four-input expansion hit the 200k cap. Factoring the unchanged p0
+and proving AND associativity by one raw zero/successor split saved the proof;
+the cap was not raised.
+
+Uniformity is an explicit formula-driven source constructor plus checked
+instances, not a kernel meta-theorem. The next missing interface is the exact
+Booleanization/substitution bridge, including EQ(0,a)=N(a), EQ(a,0)=N(a).
+The witness endpoint uses literal p-substitution and does not assume those
+identifications. Final classical equality/propositional/Herbrand transport and
+the full Con(PRA) machine comparison remain open. See witness-components.txt.
+
+
+25. Literal zero equality, substitution and logical-rule adapters
+
+Both EQ(0,a)=N(a) and EQ(a,0)=N(a) now have actual twelve-schema proofs, preserving
+SUB(n,y)=y-n order. The structural Booleanization/substitution producer uses
+them exactly when an equality atom's syntactic zero branch changes.
+The parameter-carrying instance has 11,936 AX/MP rows, 496,165 bytes, no premises.
+SHA256 42459f8b8ae6902613cab87bce8311044079f8e3e191d7be6738ac84e60fd8af.
+
+Actual adapters now transport universal-closure QF instantiation and theorem-
+level MP. Both require actual earlier exact source derivations. A complete
+example specializes two real Boolean tautology proofs at x=0,y=u+v and uses MP.
+Independent source/statement/twelve-schema replay passes: 60,206 AX/MP rows,
+2,833,725 bytes, no premises. Wrong/missing actual proofs and PREM injection reject.
+SHA256 5f690d6843c61665232122a35f1c19a6e8e1b24b57475affee038294e170f02d.
+
+The exact U_phi witness splice, Booleanized equality axioms and general quantified
+first-order extraction remain distinct outstanding interfaces. No complete
+Con(PRA) claim and no new axiom or machine alteration. The size caps are unchanged.
+See boolean-substitution-transport.txt for precise contracts and boundary.
+
+
+26. Exact U_phi and Boolean equality prerequisites assembled
+
+The original-formula universal witness schema U_phi now consumes actual
+substitution proofs at 0,w,Sw. Checked phi(n,a)=(n=a): 186,810 AX/MP rows,
+10,091,523 bytes, no premises; SHA256
+447bf255cfb79cc10a3f5afb484bca5c8dc677eabea694908a6d420d9a8c8c85.
+Changed-schema, changed-Goodstein-update and PREM controls reject.
+
+Closed independent equality replay now covers EQ reflexivity, the Boolean
+product guard identity, symmetry, transitivity, and arbitrary supplied context
+congruence with parameters. Congruence instance: 136,727 rows / 6,678,550 bytes,
+SHA256 1bd30832705164e661d3cefddc27f0f7f9bb889fb48b72fe9fafb98e3b84ef75.
+Transitivity: 154,324 rows / 7,574,030 bytes,
+SHA256 8ffaeec94a9db058dcb7784be4e4274f1e100d54faf187e964627c0324049844.
+All proofs use only the twelve schemas, with no premises or reflection rule.
+
+Still open: simultaneous n-argument congruence packaging, remaining successor
+and PR-definition axiom wrappers, the classical induction replacement proof
+transformation, and general quantified extraction. Uniform source constructors
+and checked instances are not a kernel metatheorem or full Con(PRA) comparison.
+No schema, machine, or size cap changed. See induction-equality-checkpoint.txt.
+
+
+27. Finite-arity congruence, successor and definition wrappers closed
+
+Simultaneous binary ADD congruence: 187,109 AX/MP rows, 9,985,956 bytes,
+zero premises, independently replayed. SHA256
+31ead72c372b57bf113a21119267f51b291342794325030831a50579e3735db9.
+The uniform source producer includes all finite positive arities and nullary
+constants. Source checks also pass for zero, one and unary successor.
+A local reachability compactor preserved all needed AX/MP ancestors and the
+original 200k-row/240k-node caps; the final artifact has ordinary proof rows.
+
+Successor separation/injectivity: 20,714 rows, 924,737 bytes, no premises,
+SHA256 d0264017639fea343fd3cdfe9794e935dd937f1912a5158335a1c971ad635180.
+Exact defining-equation wrappers: 16,157 rows, 683,166 bytes, no premises,
+SHA256 9733978c4d789fac17dd412ad00e9cbfde2b859c169c561446c8759a5d2a1927.
+Changed schemas, wrong actual input proofs and PREM injection are rejected.
+
+conventional-pra-calibration.txt now gives the full ordinary mathematical
+FOPRA/H12 finite-proof comparison via explicit universalization and Herbrand.
+The general quantified extractor/kernel metatheorem remains separately open;
+no weaker replacement for PRA is used. See axiom-wrappers-checkpoint.txt for
+exact statements and evidence. Accepted machine and schema pins are unchanged.
+
+28. One guarded-positive-row simplification checked; no source improvement
+
+The full-PRA conventional calibration remains accepted, including explicit
+unused-parameter padding for parameter-free induction followed by dummy=0
+specialization. No source theory, reference machine, or calibration changed.
+
+A single bounded PRA257 experiment merges zero-left
+A(a)=E(C(Z,a),Z) and the bridge F->1 into guarded (A(a)->F)->1.
+An explicit finite-proof translation preserves refutability both ways.
+A 747-row K/S/Peirce example eliminates two removed A instances with no
+residual A hypotheses;17-row proofs cover forward translation and recovery
+of F->1. The complete small certificate is245650bytes, SHA256
+518c14876dbf91b0855e0fb3c1a423205fc97613352b6ac9d987e4711cf07056.
+
+The new m13 stack layout and all23 symbolic command identities pass.
+After clearing caches, AX(a+1,a,0);POP^14 selects the new row for every a.
+The instruction word and CFG are preserved by source reassociation, and all
+paths outside AX are unchanged. The exact baseline rebuild matches its pin.
+
+Measured source:236DAG/4552leaves/depth53/maxzero6, versus accepted
+236DAG/4525leaves/depth52/maxzero6. It does not improve source size.
+No allocation or literal-state claim follows. PRA257 remains unchanged.
+Candidate SHA256 fd833eeeb5e66f7b4c99bca8fffadb42534f1a81b15e844a77e56e6e7f6921f0.
+See lanes/pra-machine/pra257-guarded-zero-calibration.txt and the paired
+pra257_guarded_zero*.py scripts for the exact adapter and bounded reproduction.
+
+29. Primitive identity is derivable, but neither tested encoding improves DAG size
+
+The twelve rows admit a primitive identity J in place of fixed P(L,R),
+without adding any row. Right-identity at L and R, the pairing projections,
+and pair extensionality derive J=P(L,R). A155-row actual AX/MP certificate
+recovers the three changed original rows, including uniqueness from its
+exact two premises. Nine rows are unchanged. There is a direct reverse
+term substitution J->P(L,R), so this is a genuine full-PRA refutation
+comparison. The formula_encoding lane independently checked the proof,
+all unrestricted term-code cases, and the explicit source/CFG.
+
+J=13,S=1:239DAG,4375leaves,depth48,maxzero6.
+Authorized code swap J=1,S=13:239DAG,4375leaves,depth44,maxzero6.
+Baseline PRA257:236DAG,4525leaves,depth52,maxzero6.
+The swap changes contradiction11 to419 and bridge316 to353644;
+native formula halt atom1 stays fixed. Both source checks pass, and the
+swapped155-row adapter was independently replayed by its row checker.
+
+No allocation was attempted. The abbreviation saves150 expanded
+instructions but adds3DAG nodes in both tested encodings. This bounded
+avenue is closed with PRA257 unchanged. Exact hashes, the finite-proof
+argument and reproduction commands are in
+lanes/pra-machine/pra-identity13-calibration.txt.
+
+30. One-sided composition congruence: explicit obstruction
+
+Deleting row8, E(a,b)->E(C(a,c),C(b,c)), admits a concrete elementary-function
+model with E equal to agreement at0, ordinary composition, P the constant
+pair of the input functions' values at0, and It defined only by its two
+values at0 and1. All other eleven schemas hold universally. The deleted
+row fails on ground terms Z,L,S. A small exact-template check covers12000
+instances and finds failures only in row8; the universal model argument
+is in pra-one-sided-congruence-obstruction.txt.
+
+This model has I=B=Z and T=constant1. Its E-quotient identifies L=R=Z but
+keeps S distinct, so it cannot preserve all the original projection and
+zero-left laws with congruent composition. Refining E to all right
+contexts instead loses right-identity, with the explicit1-versus2 witness
+recorded in the same note.
+
+For deletion of opposite row9, canonical representatives do not by
+themselves prove associativity: the inner right arguments are E-equal,
+but transporting them through the outer fixed left operand is exactly
+the missing rule. The projection laws have the same gap. No valid
+alternative interpretation was established in this bounded pass.
+These are obstructions to the proposed derivation/quotient strategies,
+not a claim that every possible consistency interpretation is impossible.
+No source was priced or changed; PRA257 remains intact.
+
+31. Independent review of duplicate-dummy deletion from PRA254
+
+The accepted PRA254 wrapper had two true2 outputs. Removing the second
+preserves the twelve Horn schemas and bridge316. Reader-only source
+SHAf933d1d1e535bcf002fc172094014529af89240f615c91277dec459b2ea45e94
+passes exact whole-word/CFG comparison,28 pinned reader-row checks and
+4153 unchanged outside rows. Its stack has m13 heads.
+All19 adjusted symbolic command identities pass; stale m14 POP fails.
+The least-Horn truth invariant and full-PRA comparison are unchanged.
+See pra-single-dummy-review.txt/json and review_pra_single_dummy.py.
+Literal allocation/runtime/startup are owned by emitter_sharing and are
+not claimed by this source review. Accepted PRA254 files remain intact.
+
+32. PRA253 formula equality tag3->2 candidate
+
+The finite-proof recoding is sound with all term codes unchanged.
+New dummy2 is E(0,0), whose inverse has an explicit four-row old Horn
+proof. AX/MP/dummy/initial0/bridge translation is implemented; goal1 is
+fixed, target11 becomes10, bridge316 becomes268.2592 numeric schema
+checks and an active-dummy proof translation pass. The equality_seed
+lane requested and received explicit T/B executable coverage.
+
+The single current-parent source price improves231->227DAG,
+4181->4160instructions,depth45->40,maxzero6 unchanged. Exact reader
+prefix0..99, all253 outside CFG rows, symbolic stack composition and
+all19 m13 command identities pass. Candidate SHA256
+8e5ba4b8cdc859fe62a173dfe7f0e36e2926ed17986e7e6b3bb3619a683e5118.
+No literal state count is claimed; allocation/runtime are separate.
+See pra-equation-tag2-calibration.txt and pra-equation-tag2-source.json.
+
+2026-11-13 Q priority side task: exact repeated-L DUP/reverse-E scheduling passed156 bounded register cases, exact six-row identity and584 outside CFG instructions. One binary-source price loses:177->205 DAG despite2589->2427 leaves. Closed without allocation. Details: lanes/pra-machine/q195-research/q-L-reuse-contract.txt and q-L-reuse-result.json. PRA work remains paused.

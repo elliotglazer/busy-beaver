@@ -1,0 +1,195 @@
+K214 dispatcher, AX return and nine-Shift command-loop composition
+
+Status: COMPLETE CONVENTIONAL SOURCE SEGMENT; NOT_LEAN_CHECKED.
+This consumes the independently reviewed AX producer and nine-Shift store
+arguments. It proves the actual source fetch/entry interface and composes
+those actual primitive executions. It does not assume a post-AX stack.
+No frozen declaration changes, new Lean modules, or local builds occur.
+
+1. Register interface and exact source bindings
+
+Let S be the accepted source array at SHA256
+cb95a219e1f4fd9fbd620fd1667312ef31975c24457adf23a01c45fa86aee8bb.
+For s=(t,w,d,h), write C(pc,n,l,a,s) for the source configuration with
+control pc and registers [n,t,w,a,d,h,0,0,l], in order R0 through R8.
+A command boundary is C(25,n,l,0,s); n,l and all four store values are
+arbitrary naturals. Zero A,X,Y here is the actual clean-boundary invariant,
+not a new arithmetic or logical premise on the intended final theorem.
+
+The companion checker implements Syntax.lean:34-91 directly, retaining a
+missing successor as root exit instead of changing it to zero. It checks
+63 consumed rows: old PA0-49 and3799-3811. The PC map fixes0-50 and adds551
+to old PCs>=3693. All their resolved instructions and ALL branch targets
+agree with the accepted source. In particular the accepted rows are:
+  48:   dec R3, zero->4351, positive->49;
+  49:   dec R3, zero->4244, positive->50;
+  4350: jump25;
+  4362: jump0;
+  10:   explicit halt.
+The jump at4362 is a genuine resolved jump0, not a root-exit convention.
+The checker additionally compares106 MP rows; their operational proof is
+not consumed by this note and is not claimed complete here.
+
+This supplies the required exact row Bounds for the generic decoder and
+all local loop steps below. Historical statements mentioning PA Program.sites
+are not instantiated with the K array. Their finite-step induction arguments
+are transported through these checked rows. Confinement is explicit:
+* fetch prefix uses25-33 and stops34;
+* selector decoder uses34-47 and stops48;
+* dispatch uses48-49 and stops at4351,4244,or50;
+* AX return uses4350 and stops25;
+* Shift uses4351-4362, then0-10, and on the normal branch11-24, stopping25.
+The original proofs' displayed local PCs and induction endpoints establish
+these confinement facts. No execution is extended beyond a local endpoint
+by treating that endpoint as an absorbing state.
+
+2. The actual fetch convention, with arbitrary carried store
+
+Define seed(n,l)=if l=0 then n else l-1, and
+nextN(n,l)=if l=0 then n+1 else n.
+
+At25, the first instruction decrements R8 if positive. For l=v+1 it reaches
+34 in two steps with R0=n,R8=v and R6=0. For l=0 it drains R0 into R8 and
+R6, then restores R0 with one extra increment, reaching34 after7*n+4 steps
+with R0=n+1,R8=n,R6=0. These are the decreasing-counter arguments in
+FetchPrefix.lean:106-168, using the exact9 rows in FetchPrefixBinding:11-27.
+Both branches preserve R1,R2,R3,R4,R5,R7. In particular s is not reset.
+
+The14 rows34-47 implement the generic unpair reader with register renaming
+R8 as input/tail and R3 as decoded head, exit48. Their Bound is the same
+schema displayed in FetchDecode.lean:13-19, now checked for S. Applying
+Readers.unpair_add with incoming R3=R6=R7=0 gives finite positive execution
+at48 with
+  R0=nextN(n,l), R3=(decode(seed(n,l))).1,
+  R8=(decode(seed(n,l))).2, R6=R7=0,
+and s unchanged. All arguments are unrestricted naturals; this uses total
+Cantor decoding and its induction, not a test on particular input streams.
+
+Put q=(decode(seed(n,l))).1 and v=(decode(seed(n,l))).2. The two actual
+selector rows give exactly:
+  q=0:    C(4351,nextN(n,l),v,0,s), after one selector step;
+  q=1:    C(4244,nextN(n,l),v,0,s), after two selector steps;
+  q=c+2:  C(50,nextN(n,l),v,c,s),  after two selector steps.
+Each decrement affects only R3; these cases exhaust all natural q.
+
+3. Supplying the AX producer's entry, including stream order
+
+Suppose seed(n,l)=pair(c+2)(pair y(pair x L)). Cantor.decode_pair gives
+q=c+2 and v=pair y(pair x L). Section2 therefore yields a finite positive
+execution
+  C(25,n,l,0,s) -> C(50,nextN(n,l),pair y(pair x L),c,s).
+This is exactly the predecessor required by ax-producer-source-proof.txt:
+A=c, old registers d,h retained, scratch0, arbitrary T=t and W=w, arbitrary
+counter nextN(n,l), and input fields y FIRST, x SECOND, followed by L.
+The arithmetic calls AX(c,x,y); its stream stores y before x. No field swap
+or assumption that c,d,h are distinct has been introduced.
+
+Let D=d+x,H=h+y and out=nativeAxOutput(t,w,d,h;c,x,y). The independently
+reviewed full producer gives
+  C(50,nextN(n,l),pair y(pair x L),c,s)
+    -> C(4350,nextN(n,l),L,0,out).
+The exact row4350 jumps to25 without modifying any register. Hence the
+complete AX command, including fetch, operands, guard and return, gives
+  C(25,n,l,0,s) -> C(25,nextN(n,l),L,0,out)
+in finite positive source time. The output stack is supplied by the proved
+producer, including all8 exact accepted heads, saved old top t, and bottom w.
+Both collisions c=H and c=D remain included by that producer.
+
+4. Actual Shift body, not only the abstract store equation
+
+The10 rows4351-4360 are the exact relocation of the S36 drain schema from
+S36Binding.lean:17-45. The local induction S36Drain.pre_guard:55-105, lifted
+only before its exit as in S36Lift:124-147, takes (T,H,X)=(t,h,0) to
+(h,t+h,0) at4361 in6*t+7*h+3 steps, preserving every other register.
+The guard phase starts at4361: that row increments X and4362 jumps to0,
+followed by the unchanged guard0-10. Its natural-number induction distinguishes
+t+h=0,1,or>=2. Both durations below start at4361 and INCLUDE those first two rows:
+* if t+h=1, it executes the halt instruction at10 and ends in .halted
+  after8 steps from4361;
+* if t+h!=1, it clears H and X and reaches11 after2*(t+h)+7 steps from4361.
+These are NIPGuard.guard_one and guard_not_one, with their exact row binding.
+Thus the normal branch reaches11 after8*t+9*h+10 steps with T=h,H=X=0.
+There has been no alteration of N,W,A,D,Y,L.
+
+The14 rows11-24 are the generic stack unpair reader, identity register
+renaming, exit25. Readers.unpair_add, with source Bound checked on those
+rows, maps W=w,H=0,X=Y=0 to W=(decode w).2,H=(decode w).1,X=Y=0.
+Consequently, for arbitrary n,l,d and t+h!=1, the actual source has a finite
+positive execution
+ C(4351,n,l,0,(t,w,d,h))
+   -> C(25,n,l,0,(h,(decode w).2,d,(decode w).1)).
+For t+h=1 the actual source halts instead, preserving its unrelated frame.
+This proves the exact Shift command interface on S, not a use of the old
+PA196.Program-specific theorem on an unbound new program.
+
+Adding the q=0 fetch case from section2 yields the full Shift iteration.
+In particular a positive pointer 1+pair(0,L) leaves n unchanged, decodes
+Shift with residual L, and returns to25 with that same L after the rotation.
+If L=0, it STILL returns with counter n unchanged; the next invocation of
+fetch, not this completed Shift, advances the fresh-candidate counter.
+
+5. Complete AX plus nine Shifts, with the residual pointer explicit
+
+For any terminal pointer L define E0(L)=L and
+  E(j+1)(L)=1+pair(0,Ej(L)).
+This is precisely encodeWord(replicate j Shift,L) from Enumeration.lean:72-92.
+Every E(j+1) is positive, including when L=0. Thus all nine follow-up
+commands are positive-pointer Shifts, with no intervening fresh fetch.
+Put
+  R=pair(c+2)(pair y(pair x E9(L))),
+  s=(t,w,d,h),  final=(wal d h,w,0,t).
+For every n,c,x,y,L,t,w,d,h there is finite positive source execution
+  C(25,n,R+1,0,s) -> C(25,n,L,0,final).             [positive-word version]
+There is also finite positive source execution
+  C(25,R,0,0,s) -> C(25,R+1,L,0,final).             [fresh-candidate version]
+Only the first fetch differs; the post-AX counter is constant through the
+nine subsequent positive-pointer iterations.
+
+Proof. The first source fetch has seed R in both cases, with nextN n or R+1,
+respectively. Section3 produces the exact nativeAxOutput at25 with pointer
+E9(L). Write its gate as G and its head list, top first, as r0,...,r7.
+The producer gives stack foldr pair w ([r0,...,r7,t]) and caches D=H=0.
+All ri and G are even by their literal arithmetic constructors, including
+G=0 on a collision; r7=wal d h>=2. Therefore the exact nine abstract
+rotations in ax-nine-shifts-source-proof.txt are all safe. Their source
+realizations are furnished by section4, not merely assumed command steps:
+  after0: top G,  H0,  stack [r0,...,r7,t] over bottom w;
+  after1: top0,   Hr0, stack [r1,...,r7,t] over bottom w;
+  after2: top r0, Hr1, stack [r2,...,r7,t] over bottom w;
+  ...
+  after8: top r6, Hr7, stack pair(t,w);
+  after9: top r7, Ht,  stack w.
+D stays0 throughout. Each guard tests two even values, so cannot see sum1;
+the arbitrary saved t first becomes H AFTER the ninth guard has completed.
+The terminal store is thus (wal d h,w,0,t) without any premise on t or w.
+
+At the j-th boundary, the pointer is E(9-j)(L). For j<9 it is positive,
+its seed decodes to (0,E(8-j)(L)), and section4 returns to the next boundary.
+Induction on j=0,...,8 appends these nine finite positive source traces.
+At j=9 the pointer is L; we stop at that boundary and do not fetch it.
+This proves both displayed source executions for arbitrary terminal L,
+including L=0 and arbitrary raw Cantor-stack aliases.
+
+6. Consequences, reuse boundary, and remaining work
+
+The derivation proves the exact primitive interface that supplies the AX
+producer, its return to fetch, and its consumption by nine actual Shift
+commands. It preserves the running counter, carried stack/top, old d,h in
+wal d h, and terminal pointer exactly. All finite traces here use ordinary
+source Steps; none has a normal root exit. They therefore also give
+CycleSteps using the standard nonexit transport, without a fabricated wrap.
+
+The full MP body has matching rows in the finite checker but its semantic
+argument is not established in this note. The whole command loop still
+needs that branch, command-calculus soundness, derivation compilation and
+finite-candidate coverage, followed by source-to-literal-machine transfer.
+No theorem about final K/ZFC consistency or the frozen literal machine is
+claimed by this segment. The accepted source and8-head definitions remain
+unchanged.
+
+Reproduce finite bindings with
+ Python -B lanes/k214-lean/check_ax_dispatch_loop.py --write.
+ax-dispatch-loop-source-check.json records exact source hashes/use ranges,
+every consumed row, both fetch conventions, literal return targets, and
+pointer constructors. Its finite PASS is not a kernel proof. Sections2-5
+supply the all-input proof using the pinned loop inductions.

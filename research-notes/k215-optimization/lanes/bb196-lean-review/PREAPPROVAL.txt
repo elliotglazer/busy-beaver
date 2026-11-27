@@ -1,0 +1,161 @@
+BB196 independent source review — PREAPPROVAL ONLY
+Date: 2026-11-12
+Reviewer lane: formula_encoding, independent of weak-theory and BB-bridge authors.
+
+Scope and status
+----------------
+This reviews exact proposed definition bodies and endpoint types against the
+pinned jamesyc/BusyBeaver checkout 407cdc356f6b586635e71ac92be394255f4bfea4.
+It is not a manifest-bound frozen audit, proof closure, kernel check, or axiom
+audit. No author-frozen declarations exist in this lane. Source-level verdict:
+the deterministic proposal is faithful to the intended all-machine step-count
+BB196 bound and the explicitly defined weak arithmetic theory. Exact Lean
+elaboration and the internal PA bridge remain required.
+
+Identity
+--------
+source-pins.json records exact raw checkout bytes/hashes and Git blob hashes of
+the meaning-carrying references, the two initially reviewed proposal hashes,
+and the deterministic replacement proposal hash. Every reference agrees with
+HEAD after CRLF normalization. The weak-theory author's reference-pins.json
+mixes canonical LF hashes (14 files) and a raw CRLF hash (BoundingHierarchy);
+all match under their recorded convention. This was not a source mismatch.
+
+Exact mathematical reconstruction
+--------------------------------
+B is the union of Robinson Q, all parameter-universally-closed induction
+instances for bounded formulas, and the single arithmetic sentence
+  forall x exists l exists y (logDef(l,x) and exponentialDef(l*l,y)).
+Here logDef(output,input) is floor binary logarithm with log(0)=0, and
+exponentialDef(exponent,output) is the bounded arithmetic graph of 2^exponent.
+Thus this precise Omega1 convention is totality of 2^(floor(log2 x)^2).
+It neither adds full exponentiation nor assumes an exponentiation function.
+Equivalence to other literature Omega1 conventions, if claimed, is an
+additional internal arithmetic comparison; it is not silently built in.
+
+A Machine is a total function Fin196 -> Bool -> Action, where Action consists
+of write Bool, right Bool, and next Option(Fin196). Hence there are exactly
+(2*2*197)^(196*2) = 788^392 tables. The count has 1136 decimal digits. All
+working-state labels are allowed, including unreachable ones. The blank tape
+is all false, initial working state is 0, and halt is the separate code 196.
+Every step writes a bit and moves one cell; a transition to halt counts as one
+step. The four write/move choices on a halting transition are redundant for
+step-count semantics but including all of them does not restrict the class.
+No padding or second distinguished machine is substituted for literal PA196.
+
+For each machine m, stepFormula is the disjunction over all 392 state/read
+pairs of its actual binary-arithmetic transition relation. traceFormula(m,n)
+asserts three arithmetically encoded state/left/right sequences starting at
+(0,0,0), ending with state196 at n, and respecting that transition relation at
+every i<n. The q'=196 target is unreachable at time0 because q0=0.
+Halt(m) is exists n Trace(m,n), and HaltWithin(m,k) is
+exists n (n<k+1 and Trace(m,n)). The latter is exactly at most k transitions.
+
+UB(k) is a literal finite conjunction over every one of the 788^392 tables of
+Halt(m) -> HaltWithin(m,k). It is an ArithmeticSentence, not an external Lean
+semantic assertion, nor a disguised special sentence concerning only PA196.
+Value(0)=UB(0); Value(k+1)=UB(k+1) and not UB(k). These express least bounds
+under the natural-number convention, with the zero case correctly included.
+The final target is that no numeral instance UB(k), and consequently no numeral
+instance Value(k), is provable in B. It does not assert that every false value
+is irrefutable; small false values may be refuted.
+
+Reference checks
+----------------
+1. Q/Basic.lean lines15-24 defines Q with equality, successor, addition and
+   multiplication recursions, predecessor existence, and the intended < graph.
+   No unexplained replacement by the stronger-looking PeanoMinus base occurs.
+2. Schemata.lean lines34-35,50-51 includes all free parameters by universal
+   closure of the exact induction instance. BoundingHierarchy.lean lines800-804
+   zero_iff_bounded proves that the specified Sigma0 prenex class is exactly
+   the bounded formulas; no Sigma1 or open-only induction is substituted.
+3. Log.lean lines80-83 and Exp.lean lines131-140 fix graph argument order. The
+   x=0 Omega1 instance has l=0,y=1, not an invented off-domain default.
+4. PAMachine.lean fixes WorkingState=Fin196, Control=Option WorkingState, and
+   literal row/start. PAStepFormula.lean provides the same complete rows list
+   and formulas: right move (l',r')=(2l+w,t), r=2t+read; left move
+   (l',r')=(u,2(2t+w)+e), l=2u+e, e in {0,1}.
+5. PAHaltingFormula.lean uses the exact same HFS nthDef(output,sequence,index)
+   convention and exact literal start/end controls. Arithmetic/Truth.lean
+   lines13-14 aliases this exact unpadded trace. There is no alias drift to an
+   earlier padded halting statement.
+6. PA196/Independence.lean exposes unconditional nonhalting_unprovable; its
+   standard-model PA consistency is proved upstream, not supplied as a new
+   premise. This remains a classical Lean dependency, not an empty-axiom claim.
+
+Deterministic enumeration and the earlier Finset concern
+-------------------------------------------------------
+The initial Finset.univ.conj' body expands through Finset.toList and does not
+specify a canonical syntax order. Semantic truth and provability are invariant
+under order by finite-conjunction elimination/introduction, but raw formula
+syntax need not be. EnumerationReview.txt therefore proposes a deterministic
+List construction: halt then ascending controls, write false/true, move
+false/true, ordered zero/one rows, and recursive Fin.cases assignments.
+physical_folds integrated it into DefinitionsProposal.lean before target
+freeze, with generic coverage lemmas. The new body contains no Fintype.choice
+or Finset.toList and is a literal recursively specified formula.
+
+Every Machine occurs: each control occurs, hence every Action, hence each
+Bool->Action row, hence each Fin n->Bool->Action assignment by induction n.
+The proposal's mem_allMachines proof is structural, not brute-force. No
+concrete list should be evaluated. Duplicates would not weaken UB, but this
+construction in fact lists each table exactly once mathematically.
+
+Definition-body checklist (source-only, pending elaboration)
+-----------------------------------------------------------
+BODY_MATCH: OK at source level for the deterministic bodies reviewed.
+PUBLIC_CARRIER: OK, all total 196-state binary tables, all natural k.
+WELL_DEFINEDNESS: N/A_LITERAL; recursively specified syntax objects.
+CHARACTERIZATION: N/A_LITERAL; independent semantic correctness still needs
+  proved/consumed lemmas before calling the whole project completed.
+CHOICE_INDEPENDENCE: N/A in deterministic enumeration; no arbitrary syntax order.
+DEFINITION_VERDICT: PREAPPROVAL_SOURCE_OK, not a frozen PASS or a proof claim.
+
+Five-bin binder review
+----------------------
+Intended endpoint: forall k:Nat, not (B proves UB(k)).
+Binder      Bin      Source
+k:Nat       SOURCE   User's no-numeral all-machine bound target; natural step bound.
+Counts: SOURCE1, STANDING0, TYPING0, RULED0, EXCESS0.
+
+Intended endpoint: forall k:Nat, not (B proves Value(k)).
+Binder      Bin      Source
+k:Nat       SOURCE   User's no-numeral exact BB196 value target, including zero.
+Counts: SOURCE1, STANDING0, TYPING0, RULED0, EXCESS0.
+
+Weak-theory lane endpoints peano_proves_omega_one, weaker_than_peano,
+nonhalting_unprovable, halting_unprovable each have no external premise binder.
+Each count: SOURCE0, STANDING0, TYPING0, RULED0, EXCESS0.
+B and PA196 literal formulas are concrete expanded definitions, not bundled
+assumption parameters. Internal arithmetic quantifiers are formula constructors,
+not hidden Lean hypotheses. No consistency, model-existence, PA-provability,
+finite-prefix, transfer, or completeness premise is permitted in final types.
+
+Proof obligations still outstanding
+-----------------------------------
+A. Elaborate the exact proposed declaration bodies and the generic coverage
+   proofs against the pinned Lean/Mathlib/Foundation version; fix only before
+   approval, with a fresh independent review if meaning changes.
+B. Prove B weaker than PA using Q containment, actual induction membership,
+   and an actual PA proof of the displayed Omega1 sentence. Merely assuming
+   any one of these would fail the final theorem review.
+C. Prove generic trace correctness for all Machine, and exact PA-internal
+   identity/equivalence of the literal component to pinned PA196.haltingSentence.
+D. For each standard k, construct/derive PA's finite-prefix nonhalting fact and
+   consume it with the UB(k) conjunction projection to derive the exact
+   PA196 nonhalting sentence IN PA. Standard-model truth alone is insufficient.
+E. Assemble final no-bound/no-value declarations with every dependency actually
+   supplied; author approval, frozen manifest identity, exact-type compilation,
+   and allowed-axiom audit remain root responsibilities.
+
+Huge literal-formula caveat
+--------------------------
+A finite conjunction has 788^392 conjuncts even though Lean's shared definition
+and generic proof term can be compact. Generic projection can select the PA196
+component without enumerating the list. This is a workable intensional Lean
+specification if no tactic unfolds the concrete list, but it is not a
+practically expandable literal PA or MM0 certificate. A compact quantified
+universal-machine encoding would be a separate arithmetic representation and
+would require an internal PA comparison; it cannot be silently substituted
+under this approved formula. This caveat does not weaken the mathematical
+no-numeral provability statement.

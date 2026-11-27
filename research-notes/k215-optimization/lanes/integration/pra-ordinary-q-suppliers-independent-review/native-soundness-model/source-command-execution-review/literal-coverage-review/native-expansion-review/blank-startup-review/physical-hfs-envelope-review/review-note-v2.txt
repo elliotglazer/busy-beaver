@@ -1,0 +1,123 @@
+Independent review of the guarded Q218 physical/HFS envelope
+
+Verdict: PASS for the corrected conventional guarded theorem in T=Q+I-Delta0+Omega1. Two local proof corrections and one interface clarification were required and have been preserved in a new version. I found no further substantive defect. The result concerns the exact post-startup frame, with E6 sufficient for the flat physical history and E9 sufficient for the actual HFS frame-halting formula. It is not an unconditional exponent-totality result, a blank-start theorem, or a kernel theorem.
+
+Authoritative source: lanes/integration/pra-proof-translation-technique-review/ordinary-q-functional-compiler/runtime-frontier-audit/physical-history-envelope/guarded-physical-hfs-envelope-v2.txt.
+SHA256 4d9d5792f5a20a4c896195fea5f65d315fc768b5163021b57321c5f02458b251.
+Contract-v2.json SHA256 da85e02a319b1c82818891d57e747e955d1505a7a0778efdc7935142b704c169.
+Producer handoff-v2.json SHA256 d5aec0dc6a5bcfd5966a50f6c77872f581ff83db73521a358ffb0da81307f3ae.
+The preserved source diff is b520838c61f7579bd7005f5d39817b6d86abab944036f4c79760a98d32a466c9.
+
+I read all sections of the source, the actual v1-to-v2 source and contract changes, the corrected source-history envelope v3 and its independent review, and the consumed native-expansion and exact HFS finite-trace arguments. I also read the actual Seq, PRF, Fixpoint, Vec, Bit, square-pair, Exp, PPow2 and remainder definitions relevant to the new bounds. The generic stronger-library theorems were not imported as T theorems. No producer Python helper was imported or executed.
+
+1. Corrections found and resolved
+
+V1 claimed that every successful transition increases the sum of the two normalized tape lengths by at most one. A left-moving row writing one on an all-blank zipper gives right side [0,1], so the sum can rise from zero to two. This invalidated that particular justification, not the final global bound.
+
+V2 instead retains the initial interval [-1,270] together with all visited head positions. It contains the current head and every nonzero cell. Writing changes a cell already inside the interval; the next head move enlarges the interval by at most one. Thus its length at clock j is at most 272+j. The normalized left and right supports occupy disjoint portions on either side of the head inside that interval, so their summed lengths have the same bound. This remains valid if the tape becomes empty at an intermediate stage.
+
+For the actual bounded construction, V2 fixes the shift K+1 before the final native time m is known. The initial interval becomes [K,K+271], the initial head is K+1, and at clock j<=K the head lies between K+1-j and K+1+j. A left move with j+1<=K starts with shifted head at least 2. There is no subtraction underflow. Bounded min/max updates keep the interval endpoints and head at most 2K+271<4B. These scalar witnesses fit the physical radix and do not change the three-field record. The interval invariant therefore proves the support bound during construction, without assuming a pre-existing output path.
+
+V2 also replaces d<K+2048 by the justified d<=K+2048. With m<=K<B and B>2048, the required d=m+2048<2B still follows. Finally, both source and contract now say that the selected row has conclusion formula code 1. They do not impose selected row index 1. I checked this against the actual twelve-field validator and its explicit root-index fields.
+
+The original findings remain in v1-findings.txt, SHA256 c5d91f0262c3dfe407a8d09ea903bbadf2fba83b7552c1a38d6a5508211b3a79. The v1 source f7e7ccc86eaf0d6e1f4fb96fa9889ebf1fdf2c6a3e90a54801e97ea85edb2353 is preserved. Neither correction changes the machine, frame, HFS formula or sufficient guard heights.
+
+2. Exact starting objects and consumed source history
+
+The actual frame is native control 84, left side [1], and right side
+ 1010100100000 ++ zeros 64 ++ [1] ++ sepsR(vs0),
+where vs0=[0,0,0,0,0,0,4,0,0] followed by 57 ones. It has 66 physical entries, F0=193 encoded file bits, and a 271-bit normalized right side. The initial total support interval has width 272. I reconstructed the full tape from the pinned source path and file, independently of the producer's decimal constant.
+
+The least-significant-bit-first right-stack value is
+ 3252235868681466078548206317226873169602243592163179785397161324130157164144623765.
+It equals the proposed closed arithmetic expression. The native initial triple is (84,1,R0); the actual finite state map sends it to dense (75,1,R0). This is not blank dense (0,0,0). HFSFrame218 changes only the three initial nthDef values of the exact HFSHalt218 schema. Its terminal is still 218, row disjunction still has the exact ordered 436 rows, and vectors and nthDef are unchanged.
+
+The source supplier is guarded-source-history-envelope-v3.txt, SHA256 c204a169f538fa90969eadd18ba97a3b76c7a9123befe4fca165151eff4a9074. Its separately reviewed local theorem begins at site50 with logical [4,0,0,0,0,0,0,0,0] and produces a first-halt source history with k<=H. It retains the actual startup W3 store and persistent earlier-candidate residues. Its native corollary supplies that history from the unchanged native packet under E6. The physical file reads to precisely this vector, including the counter 4. No zero-store rerun or post-halt absorbing padding is introduced.
+
+The already reviewed native expander supplies the actual scan and file-loop constructions, not only existential Reach facts. This new source explicitly revisits their scalar inductions with fixed bounded history capacities. It does not infer T-totality from the expander's PRA totality. The fixed 6109 successful symbolic contracts are concrete standard finite equations; they supply the actual table phases and branch ports for these bounded proofs. No infinite family of unverified contract computations is assumed.
+
+3. Duration and physical capacity
+
+Use the source supplier's p=c+v+256, V=2^(p^3), H=2^(V^2), with c>=33 and v>=v3=2^130+1. E_h expressions throughout abbreviate h supplied exact Exp graph witnesses. They are not total function symbols of T.
+
+At source stage j the padding is at most 13+j, the full encoded file weight at most 193+4j, and its number of fields at least 66. An increment appends an actual one-valued spare entry; it does not just increase the selected number. Consequently all native oracle index and file-length guards persist. The previously checked loop cost gives
+ m <= K = 65536*H*(5H+1230).
+The final move into native 254 is counted; testing its missing next row is not another successful transition.
+
+For H>=1, K<=65536*1235*H^2<2^27*H^2. For V>=32,
+ V^3-2V^2-27>0,
+so K<B=2^(V^3). Expanding the latter polynomial at V=32+x gives positive coefficients 30693,2944,94,1. The corrected interval invariant gives tape length at most 272+m<d=m+2048 and stack values below 2^d. All native labels are at most 1365. Also m+1<=d<=K+2048<2B.
+
+Under local E3(p^4), write U=2^(p^4), W=2^U, Z=2^W. The flat-physical construction chooses t=2B, radix A=2^t, eP=32B^2 and EP=2^eP. The condition p^4>=3p^3+2 gives U>=4V^3>2V^3+7. Therefore
+ 4eP=128B^2=2^(2V^3+7)<W,
+and EP^4<Z. This extra fourth-power slack pays the literal internal Exp witnesses rather than only their output values.
+
+The physical packet has two headers m,t and m+1 triples (q,l,r). Its total field exponent is
+ t*(2+3*(m+1)) < 2B*(3B+5) < 32B^2.
+Both headers and every record component fit A. The last inequality has positive difference 26B^2-10B for B>=1. The final clock header can be attached after the payload has been constructed, just as in the source packet: this requires only the fixed expression m+A*t+A^2*payload and avoids knowing m in advance.
+
+Partial field append has Y<pos, x<A and updates Y to Y+x*pos and pos to A*pos. The bound Y'<pos' and preservation of earlier digits follow from the exact conditional exponent laws. Every required position is extracted under EP before induction. Thus bounded assertions about the partial path, clock, scalar invariant, digit positions and complete current file are Delta0. The interval scalars fit 4B<A. The current file can be retained by its unary bits plus its length or a bounded auxiliary digit packet; its spare suffix is never projected away.
+
+4. Actual bounded physical construction
+
+The proof uses bounded induction on the actual remaining cells of scans and file prefixes. The scanR/scanL equations move the actual bit segments; skip/fwd/carry/rollback/ret retain their original prefix/suffix invariants. Each genuine row appends exactly one physical configuration. Orientation and trimming equalities append none. The fixed at-most-600 symbolic phase list composes these bounded local histories. The positive-moved condition guarantees a nonzero native segment for a normal source step, even if some scans have length zero.
+
+The outer bounded induction follows the supplied k source rows. It retains the exact current full file, padding, frame equality, interval and native clock. The source branch is chosen from the actual current registers, and the oracle's zero/positive guard is the corresponding physical entry. The endpoint is the correct frame with its true increment/decrement effect. The polynomial capacity K is fixed before these appends. On the first source halt the terminal protocol ends at 254. A successful segment cannot already have crossed a missing row. Hence the constructed physical packet is a real first-halt path.
+
+The finite relabeling then changes only q and copies both stack coordinates. Its row equalities preserve every move and successful-transition count and carry the path to dense initial (75,1,R0) and terminal 218. The domain closure prevents an arbitrary missing native label from being mistaken for 254. The canonical bit-list inverse is a bounded division-by-two construction under the available stack capacity. These steps provide a physical witness under the same local E3 guard; they are more than a numerical runtime estimate.
+
+5. Square vectors and exact nthDef witnesses
+
+For the HFS part the proof assumes E4(16d). Put M=2^d and J=E2(4d). If a<M, Y=v+M+3, and adjoin(a,v)=Sq(a,v)+1, direct quadratic arithmetic gives adjoin(a,v)+M+3<=Y^3. At most m+1<=d reverse-build appends therefore give
+ Y_j <= 2^((d+2)*4^j) < E2(4d)=J.
+The displayed 4^j is handled by its exact 2^(2j) witness. It is not a new unguarded variable-power function. The inequality follows from (d+2)*2^(2d)<=2^(3d)<2^(4d), for d>=2048.
+
+Reading the physical entries backward and prepending them produces chronological vectors. Bounded square inversion supplies head and tail, with the zero-vector defaults both zero. A bounded tail chain for a query i<=m fits the stated E2(6d) auxiliary capacity. This chain is construction evidence, not a replacement formula for nthDef.
+
+For each correct query (v,i,x), the dependency codes are exactly
+ p_j=Sq(tail^j(v),Sq(i-j,x)).
+They are below Bq=(v+i+x+3)^4. Set s=Bq+i+2. The bounds v<J, i<=d and x<M give s<512J^4<E2(6d)=S. The actual Nth core is bounded and its Sigma/Pi sides are the same ofZero formula, with the original predecessor-member bound intact.
+
+The proof constructs the actual approximants
+ A0=0, A_(j+1)={p<=j:Phi(A_j,p)}
+by bounded bit insertion. Under the supplied power cap, I-Delta0 induction through p<=j constructs the sum of the appropriate distinct 2^p terms and proves A_(j+1)<2^(j+1). This realizes the entire literal succDef, including its bound p<A_(j+1)+(j+1), both implications and the cutoff p<=j. For p>j, absence of a bit follows from the already supplied cutoff power and conditional exponent monotonicity. It does not require constructing exponentials for every arbitrarily large absent bit position.
+
+Simultaneously the proof constructs the genuine HFS sequence graph
+ U_j={Sq(h,A_h):0<=h<=j}.
+This is a bitset, unlike the three nested Vec codes. U0=1 because Sq(0,0)=0. With T0=2^(S+1) and C0=2^(2S+6), every pair code is below C0, so exact pair-bit powers come from 2^C0. Distinct first coordinates and square-pair injectivity guarantee that graph insertion preserves all earlier entries. The two bounded inductions, inner comprehension and outer graph insertion, are explicit; no Sigma1 collection is invoked.
+
+At the final index s, the domain is under(s+1)=2^(s+1)-1. A bit at Sq(s,A_s)>=s belongs to U, so U>=2^s. This proves both the domain witness and the length s+1 fit the literal <=2U bounds of seqDef/lhDef. All A_j<U since their corresponding pair-bit powers occur in U. Thus the initial z<U and subsequent u<U bounds of PRF.cseqDef are satisfied strictly. For each i<2U whose length antecedent is true, i<s and the exact next approximant is present. Other indices have false antecedents. The result is the actual PRF.resultDef and Fixpoint.limSeqDef, not a surrogate sequence convention.
+
+Cumulativity follows by bounded induction from Phi monotonicity and the increasing cutoff. The zero-index dependency enters by stage Bq+1; its predecessors enter one round at a time. The retained tail chain and constructed U suffice for this induction. At stage s the desired p0 is a member, so p0,s,A_s,U supply the literal graphDef and nthDef witnesses. The right association Sq(v,Sq(i,x)) and the actual Seq/PRF clauses are preserved.
+
+6. Internal formula bounds and local consumption
+
+I checked the finite bound audit against the definitions. Sq is quadratic, pair3 is quartic with its intermediate coordinate bounded by the supplied triple, and inverse-square witnesses are bounded by their inputs. The actual domainDef quantifies over u+s and members of s; isMappingDef and seqDef use domain/length bounds <=2U; cseqDef uses i<2U and strict values <U. BitDef's power output is bounded by its bitset argument. Exp itself quantifies X,Y up to output^4 and u up to output^2. Ext/rem witnesses are bounded by their dividends; PPow2 uses m<2u and bounded LenBit/square-root clauses.
+
+The proposed common margin (4U+4d+16)^16 conservatively contains these finite expansions. No hidden unbounded graph-producing definition is being assigned that bound. The only unbounded-looking outer graph witnesses are the U and stage values already explicitly constructed above. Since U<E2(2S+6)<E4(7d), this fixed-power margin fits E4(16d). For instance E2(8d)>=E2(7d)+8 gives E3(8d)>=256E3(7d), enough to absorb the factor 16 and additive logarithmic constants. Auxiliary tail and digit positions are much lower. All capacities are available before their bounded inductions.
+
+The supplied top Exp guard retains its own literal fourth-power internal bound. The proof expressly excludes a claim that the top value bounds the guard's own definition. Extracted resource guards retain their stated polynomial internal terms as well. Those parameter formulas remain Delta0 and do not invalidate bounded induction. This distinction repairs the earlier source-envelope issue and is preserved here.
+
+To obtain HFSFrame218, apply the uniform query lemma to the three initial entries and final control, and six times within an arbitrary row i<m. The row's arithmetic quotients and parity witnesses give exactly the retained six-place Step218 formula. The local nth witnesses are discharged inside that row's clause, after which i is generalized. There is no single new array collecting all queries' graph witnesses. The vectors contain m+1 configurations, and the row quantifier is i<m. The failed terminal lookup is not appended as an extra row.
+
+7. Guard composition and exact scope
+
+Flat physical histories use local E3(p^4), hence native E6 as in the corrected source supplier. For exact HFS witnesses, m<=K<B gives d<2B and 16d<32B<=E2(p^4). The last four levels of local E6(p^4) therefore supply E4(16d) by downward extraction. The newly constructed output/accessor witnesses fit the final local resource value, with the explicit guard-internal qualification just discussed.
+
+For a valid twelve-field native packet with n>=1 and width w>=4, let q=n+w+v3+256. The existing native word/macro construction is paid by the first five levels of E9(q^8) and has c<E3(q^4). Thus p^4=(c+v3+256)^4<E3(q^8). The six remaining levels above that third-level value supply local E6(p^4). The exact guarded conclusion is
+ P218(packet,1) AND E9((n+w+v3+256)^8) implies HFSFrame218.
+The selected root's conclusion is 1; its valid row index is not forced to be 1. The packet, persistent macro history and source history are the actual retained objects at their original radices.
+
+I accept E9 as sufficient by this construction. The phrase 'smallest height justified by this composition' is an accounting qualification, not a theorem that a smaller bound is impossible. It is not used as a proof premise. The E6 and E9 labels denote explicit finite Exp witness chains, not six or nine automatic applications of Omega1.
+
+The nested-cut corollary consumes the previously reviewed T-subcut contract for native dimensions in J9. It does not establish that the ordinary-Q compiler's output dimensions lie there. The ordinary-Q quantitative frontend remains separate. This proof starts at native84/dense75 with nonzero stacks; it does not supply the blank-start prefix or change HFSFrame218 into blank HFSHalt218. A separate exact-prefix/arithmetization argument is required for any such extension.
+
+8. Independence and bounded evidence
+
+I did not author this envelope or its source-history supplier. I authored earlier independent reviews of the native expander, startup and final conventional PRA composition. Those accepted arguments supply exact mathematical inputs here, but their PRA totality does not stand in for the new bounded constructions. I read the corrected source and its definitions directly. Neither producer receipt nor acceptance status is a mathematical premise.
+
+My independent check_review_v2.py has SHA256 559233c84e04e95b3a541ebff0f9cf54ddfa969df2252a4975bdb7727aa8b0bd. It takes the exact corrected source and handoff hashes as required arguments. It checks 29 pinned original inputs and additional independent sources, reconstructs the static frame and its closed constant, proves small coefficient identities by their polynomial coefficients, and checks five tiny square-vector fixtures and eight mismatch controls. It imports no producer helper. Its successful receipt is 18438a654ea731c3000fe24a42037ff76099437fbc3ffd1e5e4ad2f4404e0ae4, with runtime 0.0080519 seconds. These fixtures are codec diagnostics, not actual Q218 paths or generated HFS graph witnesses.
+
+The producer preserved its v1 mathematical source and documented a separate scalar-check endpoint typo in checker v3, corrected in v4. I did not execute either producer checker. My own read-only shell discovery initially used invalid PowerShell brace syntax; the corrected read succeeded and no machine or proof was run. The two mathematical corrections above are fully recorded rather than hidden by the final verdict.
+
+Total local process execution, including all reads, writes and the tiny check, remains below 25 seconds. Every new artifact is below 3 MiB and 50000 serialized terms. There was no source-step or machine-step execution, HFS graph-witness expansion, giant power-tower evaluation, proof replay, build, remote action, original-source edit, frozen target change or root acceptance mutation.

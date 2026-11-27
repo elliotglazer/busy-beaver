@@ -1,0 +1,44 @@
+Remove the unnecessary freshness guard from ground Q
+2026-11-12
+
+The AX body's final formula is the fixed bridge E(S(0),0)->1, code548.
+It contains none of AX's three variable parameters. The old condition
+c!=D and c!=H was inherited from PA196's quantified theory and has no
+role in this ground Q presentation. Moreover Q229 already derives548
+by selecting c=1,D=H=0. Making it the final AX result for every parameter
+tuple therefore adds no new logical axiom to the generated calculus.
+
+The change replaces only the old34-instruction comparison block, after
+every formula has been emitted and before the final return instruction.
+That block copied c into scratch registers, compared it with H and D,
+and sometimes cleared the top formula. Its replacement is three closed
+clear loops on selector register3 and cache registers4 and5. The final
+CB1 return remains. All other source operations and control-flow targets
+are preserved by the complete ordinal map check, including the entry
+to the cleanup and its return past the MP branch.
+
+Each clear loop is (CD(r),CC(1)). For entry value n it takes2*n+1 source
+steps, returns with register r=0 and preserves every other register.
+Induction on n proves this contract. Thus all three loops plus CB1 take
+exactly2*(c+D+H)+4 steps. AX's expression macros supply scratch registers
+6 and7 equal to0; the cleanup leaves them unchanged. It preserves the
+formula548, the complete formula stack, proof-stream register8 and the
+next-proof counter0. The cleared selectors are not needed by any later
+operation of the current AX command.
+
+The new exact AX result has top548 and the same Q229 stack
+  [Q9,...,Q1,rho8(D,c,H,d),2,old_top] ++ old_stack.
+The input reads and rho8's retained old d occur before cleanup and are
+unchanged. The same18 symbolic command identities pass with the final
+AX top unconditionally548. They used only that the former guarded top
+was not1, not that it could be0. In particular discard still clears the
+top and both caches after the specified Shift/MP suffix.
+
+Soundness follows from the same Q-model valuation:548 is true whenever
+E(S(0),0) is false. Completeness uses exactly the old structural proof
+translation, ordinary head selectors and MP compiler; the fixed bridge
+selector can now choose any AX parameters. The dominated-rho8 logical
+adapter, external Q-model expansion, countable completeness argument,
+and explicit halt-word candidate>=33 bound remain the same dependencies
+as in dummy2-calibration.txt. This is not a new kernel theorem or an
+internal PA proof, and does not change the weak-base ground-model caveat.

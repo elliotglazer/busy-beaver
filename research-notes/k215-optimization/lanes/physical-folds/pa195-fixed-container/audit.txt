@@ -1,0 +1,109 @@
+Independent fixed-container PA195 strength audit
+2026-11-13, physical_folds. Source-level proof audit only.
+
+Input: equality-seed/pa195-strength/fixed-old-container-zero.txt.
+Pinned PA196 source commit 407cdc356f6b586635e71ac92be394255f4bfea4.
+Verdict: the reverse-membership repair and conventional source-level
+PA-strength recovery recipe are sound. A finite conclusion-renaming
+adapter and its exact source-supplier binding still need implementation.
+This is not a claim of a checked new Lean proof or physical table.
+
+Exact candidate
+Keep the six heads, restricted rho8, MP, closed GEN, and both vacuity
+components. In the existing bundle replace only qGate(a,b,c) by
+qGate(0,b,c), retaining the guard c!=a and c!=b. Zero is a variable label.
+
+Reverse-membership proof
+Read every use of S in PA196/Logic/Reverse.lean:reverseFromProperty.
+The local base implication projects only the right conjunct of
+  (M(a,a)->Point(a,c)) AND (M(c,a)->c).
+Its coverage conjunct is never used. Thus replace S by separation(0,a,c)
+and that unused left conjunct by M(0,a)->Point(a,c). The remaining local
+proof, negativeSpecialization, outer c-generalization and contradiction
+are unchanged. The point definition ignores its first parameter.
+
+The generic revised lemma should state c!=0 in addition to its old c!=a
+hypothesis. Every actual reverseChi invocation takes c=propertyCode(p,b),
+where c>p and p is a membership code, so p>=1 and c>1. It already has
+c!=a and c!=b. Either emitted Bundle0(a,a,c), with c!=a, or Bundle0(0,a,c),
+with c!=0,a, supplies the required fixed-container pointed axiom.
+All diagonal and fixed-label collision repairs in reverseLeft/reverseRight
+then remain unchanged. No full separation relocation is used here.
+
+Consequently the old neighborhood-equality witness, congruence, strong
+freshness, conditional substitution, universal instantiation and alpha
+interfaces can be rebuilt before attempting general separation recovery.
+This establishes the required dependency order without primitive E symmetry.
+
+Upper validity with the unchanged guard
+- c!=0 and b!=0: apply original pointed separation with old object env(0),
+  distinguished point env(b), and matrix c. The code-bound theorem makes
+  matrix c independent of the assignment at its own label c.
+- b=0: the guard gives c!=0. Under the inner Q_0, coverage has antecedent
+  M(x,x), false in the irreflexive model. Original pointed separation
+  supplies cleanliness and the distinguished-point condition.
+- c=0: the guard gives b!=0, and matrix0 is truth. With the outer output
+  variable also0, both coverage and cleanliness are tautologies; the
+  remaining condition asks for a container containing env(b). A singleton
+  supplied by true-property pointed separation suffices.
+The original eqVac/memVac guards remain correct for all values of a.
+No added c!=0 runtime guard is needed for upper validity.
+
+Recovery of source-level full pointed separation
+The target to recover is the old neighborhood-coded Named/source supplier,
+not yet the whole old numeric gate for arbitrary primitive-E matrices.
+The distinction matters: primitive E is deliberately not known to satisfy
+full equality substitution in this no-G calculus.
+
+Given a source pointed instance, first choose fresh distinct inner binders,
+a probe z outside all names, and a padded output label above all names.
+Rename the intended old-container free label a to0 by the finite swap
+0<->a, including any genuinely free0 parameter in the opposite direction.
+Freshen binders before this swap so none captures the moved free variables.
+The fixed0 family proves this permuted, padded source instance. Remove
+padding using the same finite paddedEquivalence construction as the old
+Pointed.lean, now at a=0. Output relocation may wait until after the swap.
+
+Apply the inverse swap to the proved CONCLUSION through derived FOL rules:
+close its finite free-variable list, instantiate first into pairwise fresh
+temporary labels, then into the desired labels, and apply proved alpha
+conversion to bound names. Each instantiation and alpha conversion is a
+finite proof built from the already-recovered neighborhood interface.
+This is not a rule that renames the axiom constructor, which fixes0 and
+would not be preserved by raw derivation-tree renaming.
+
+The native false-code alias must be handled at the named syntax level.
+Use p=Named.neg(Named.mem 0 0). Its numeric code is I(1,1), with a closed
+identity proof. Generalize over0, then apply the recovered universal
+instance to obtain M(a,a)->1. This derivation treats negation's logical
+false code1 as fixed. It uses membership substitution and freshness, not
+any previously established global IRR or full separation supplier. Hence
+IRR is available without circularity. Explosion and this theorem identify
+all moved diagonal M(a,a) occurrences with logical falsity. An actual
+Named.mem 0 0 may be renamed; a logical false occurrence must remain false.
+Do not define the adapter as a uniform function on raw numeric codes,
+where those two syntactic views share code1.
+
+After this normalization, all source parameters, including an original
+free0 parameter, are preserved. Existing SourceSeparation uses distinct
+fresh a,b,c and an output relocation, so it consumes exactly this recovered
+supplier. Arbitrary raw same-label qGate collisions are not prerequisites
+for its PA lower interpretation. The existing source statement should be
+compared literally after the adapter, not replaced by a model-theoretic
+consistency claim.
+
+Fixed label1 variant
+The same reverse proof works since c=propertyCode(chi,b)>chi>=1. If c=1,
+the matrix is false; coverage is tautological and cleanliness requires an
+empty output object, which original pointed separation supplies. If b=1,
+coverage is diagonal under its binder, as above. Thus the label1 price
+experiment is mathematically admissible under the same adapter obligations.
+
+Remaining deliverables
+1. Implement revised reverseFromProperty with the explicit extra freshness
+   premise and reconnect reverseChi.
+2. Implement finite conclusion renaming with the false/diagonal normalization
+   and prove the exact source pointed-separation supplier.
+3. Reuse the remaining source PA interpretation only through this exact supplier.
+4. Check source emission, arbitrary proof-word coverage and physical simulation
+   separately. No such checks were duplicated in this audit.

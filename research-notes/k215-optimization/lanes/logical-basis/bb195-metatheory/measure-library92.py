@@ -1,0 +1,7 @@
+from pathlib import Path
+from datetime import datetime,timezone
+import hashlib,importlib.util,json
+h=Path(__file__).resolve().parent;p=h/'measure-native-template-size.py';s=importlib.util.spec_from_file_location('m',p);m=importlib.util.module_from_spec(s);s.loader.exec_module(m)
+p=h.parents[2]/'lanes/k-schema/viable-alternative/native-r-only-local-library.json';raw=p.read_bytes();pin=hashlib.sha256(raw).hexdigest();assert pin=='89932d741645a2add40089d7e10039f0d08b498d9441a0e5c617f74a777444f0';d=json.loads(raw);a=m.measure(d)
+r={'utc':datetime.now(timezone.utc).isoformat(),'library_sha256':pin,'analyzer_sha256':hashlib.sha256((h/'measure-native-template-size.py').read_bytes()).hexdigest(),**{k:a[k] for k in ['template_count','term_count','safe_subset_C','safe_subset_d','max_expanded_linear_rows','max_endpoint_tree_nodes']},'maximum_compact_rows':max(len(s['proof'])for s in d['templates']),'maximum_parameter_count':max(len(s['parameters'])for s in d['templates']),'maximum_order_guards':max(len(s['guards'])for s in d['templates']),'maximum_disequalities':max(len(s.get('disequalities',[]))for s in d['templates'])}
+out=h/'library92-size-receipt.json';assert not out.exists();out.write_text(json.dumps(r,indent=2)+'\n',encoding='utf-8');print(json.dumps(r,indent=2));print('receipt_sha256',hashlib.sha256(out.read_bytes()).hexdigest())

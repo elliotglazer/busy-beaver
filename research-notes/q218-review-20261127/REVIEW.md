@@ -12,7 +12,7 @@ A general design consequence also follows: replacing the native formula coding b
 
 ## Fixed arithmetic and proof conventions
 
-Use the ordinary finite-signature S2 presentation of B, with ordinary formulas printed explicitly, binary numerals and Hilbert proof lines referring to earlier lines. Assume this theory is externally consistent. The Q predicate is the campaign's unrestricted ordinary G predicate, including arbitrary first-order formulas.
+Use the conservative finite-language expansion of B to the conventional full S2=T2 presentation, with the entire bounded-induction scheme. No finite axiomatization is assumed, and S2 is not being replaced by S1_2. Ordinary formulas are printed explicitly, with binary numerals and Hilbert proof lines referring to earlier lines. Assume B is externally consistent. The Q predicate is the campaign's unrestricted ordinary G predicate, including arbitrary first-order formulas. B-PRESENTATION.md states the language expansion and exact source hypotheses.
 
 The previously pinned feasible proof-presentation comparisons are retained. The crucial direction is the B theorem that a B refutation yields a G-refutation of Q. Buss, section 4.3.1, explicitly states the internal consistency implication Con(Q) -> Con(S2), already over S1_2 and I-Delta0+Omega1. Merely external equiconsistency would not justify this step.
 

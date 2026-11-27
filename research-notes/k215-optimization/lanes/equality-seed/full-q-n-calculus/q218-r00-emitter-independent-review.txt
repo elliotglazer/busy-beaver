@@ -1,0 +1,117 @@
+Independent Q218/R00 numeric-emitter integration review
+UTC: 2026-11-13T09:07:33.688652+00:00
+Verdict: PASS for the bounded implementation, its four actual small output
+packets, and the conventional successful-return invariant described below.
+No full AS-empty emission or kernel theorem is claimed.
+
+Exact reviewed inputs, in k-schema/viable-alternative
+  native-q218-r00-emitter-integration.txt
+  3ceb6de13542afd98f44347058b70fa0ce6499cab606b9d86a3324f1b7a7e38a
+  emit-native-q218-r00-v1.py
+  62fc1382cb199044210c4f8e0a7a207cfca1c76433909047654f22931687c1cf
+  packed-native-proof-q218-r00-v1.py
+  eb9537dc55b8df6b5cf39dec79e3ffbac6cfd624803dba56b10d2159a61f9248
+  test_emit_native_q218_r00_v1.py
+  c742c55fe9129e6d71c8625582575d6353de27b37d2aa553814b4de23a23991d
+  q218-r00-v1-emitter-results.json
+  9512a9c919005a4a3c24f9eabaeea6d806e10d52609eb393a88d7583cdade194
+The input is the accepted105-template certificate32de16c03f1fd67c9542166c1edefae5bea3f47b51a65f6dbfd33751b2505612.
+The literal source pin70cfd2c7fb18e49ac47d0e2ce9b578f4d3ef69943a8bad1efd72d167cea5ddfd was checked against its file.
+
+1. Original validator comparison
+
+All16 codec/rule/packing functions other than GATE and the test main function
+are Python-AST identical to the accepted original validator
+0ce79792750944a13ca292667bb912b4f31239b4fd0704a24f14ccd3959db81f.
+MAX_BITS, MAX_ROWS, AX/MP/GEN tags and ARITY also agree. GATE alone changes
+its formula to the accepted Q218 order CADJ,EqVac,MemVac. Freshness c!=a,b
+and padding are unchanged. The main-function difference only concerns its
+versioned test receipt, and it is not used by the validator API.
+
+For independence from the new validator implementation, I loaded the exact
+original validator and replaced ONLY its GATE function with a separately
+written expression for N(I(CADJ,I(EqVac,N(MemVac)))). All other arithmetic,
+rules and packing functions were original. The four saved packets passed
+that reader and the new reader. Their binary payloads were also decoded
+independently by successive Euclidean division and matched the saved rows,
+width, two root fields, zero high tail and complete byte hashes.
+The new GATE packet fails the untouched old G219 reader, and an old G219
+head8 row fails the versioned reader. This is a real predicate change.
+
+2. Restricted alias and successful-return invariant
+
+Normalization assigns canonical integer IDs to nodes in increasing DAG
+order. Only the closed R(NUM0,NUM0) node becomes NUM1; a normalized child
+cannot become NUM0 from another constructor. Parameterized R, nonzero R
+and I00 remain distinct. The same identity is respected beneath a Q label
+or body. Alias validation checks an actual integer prior index strictly
+below its row and normalized-ID equality before any conclusion cache use.
+The universal numerical identity proved in the accepted R00 review applies.
+
+At a successfully completed emit call, the returned primitive row is valid
+and has the exact numeric source conclusion. Actual context guards are
+checked before caching; failed contexts have fresh, nonreused IDs. CALL
+recurses only to an earlier accepted template, MP/GEN to earlier closed
+rows. Every newly appended primitive row is checked by the ordinary local
+validator. Reusing an already proved identical numerical conclusion is
+sound even when it skips a larger derivation. The optional source-AX prune
+requires the same symbolic formula in the same environment, then validates
+that emitted AX numerically. There is no trusted hypothesis input.
+
+For an alias, emit first obtains the prior row, asserts equality of both
+actual numeric conclusions, and returns exactly the prior reference without
+append. Its metadata refers to indices before the final prune. The final
+prune keeps only primitive premise closure and remaps indices in increasing
+order, then revalidates every row and the complete pack/unpack result.
+The primitive format still has only AX,MP,GEN; no alias tag exists.
+
+The invariant concerns successful normal emissions from the fixed accepted
+certificate. A failed attempt is terminal for that attempt and gives no
+finished packet. It does not assert transactional rollback of every mutable
+field after an arbitrary exception or all-input totality of the capped API.
+The cap is a program-level check, not an OS memory limit or an exact wall
+clock deadline. Object overhead is not counted as retained numeral bits.
+These restrictions match the intended bounded use and do not weaken any
+successful packet's final independent validation.
+
+3. Actual independent replay
+
+All saved row/binary files were hash checked and all four emissions were
+reproduced in memory with identical rows, roots, width and packet integer:
+  MP example: 3 rows, width122, packet3905 bits.
+  Closed GEN example: 2 rows, width4, packet85 bits.
+  Q218 GATE: 1 row, width10518, packet126217 bits.
+  Zero-label IRR: 46 rows, width1319, packet722818 bits.
+The zero-label IRR output is16=I(R(0,0),1)=I(1,1), not falsity1.
+I first emitted its prior source row and then the alias: the primitive row
+count and returned reference were unchanged. The alias was recorded once
+at zero cost. No expanded positive-IRR or AS-empty proof was generated.
+
+The full AS-empty attempt at labels1,2,3,4 again raised constructor_preflight
+with next upper bound71235 bits against65536. At the stop there were zero
+primitive rows, no packet, and all retained values were within65536 bits.
+The saved failed attempt has not been counted as a completed proof.
+
+Eight separately constructed invalid packets were rejected: alias tag,
+forward MP, forward GEN, wrong conclusion, reserved padding, failed GATE
+freshness, failed rho dominance, wrong width. A repeated invalid GATE
+context was rejected twice, with attempt IDs1,2 and no cached context.
+Seven forced limits were also observed for rows,time,numeral,contexts,
+retained value bits,evaluations and packet size. All tests remained under
+the existing caps; no production source or saved author output changed.
+
+4. Scope and remaining work
+
+The Q218 numeric-emitter and exact R00 erasure are now implemented and tested
+on real small primitive packets. This closes the old numeric integration
+gap for these bounded examples and validates the conventional successful-
+return argument. It is not a T-internal correctness proof or kernel proof,
+and it does not emit the much larger AS-empty/positive-IRR derivations.
+Full-Q source histories, remaining theory suppliers, complete large output,
+and source/literal-machine simulation remain separate obligations.
+
+Independent reproducibility files in this lane
+review_q218_r00_emitter.py
+  b2e795e7a2057100504d85a3d0c6e6c66a49e368363ab329fddb79d78538a6ca
+q218-r00-emitter-independent-check.json
+  e32b4fe6a6f13459995210ebcfd2e24a6dd0255efc10c145cbe47148ea99d366

@@ -1,0 +1,106 @@
+Independent source review of EFA303 remaining internal induction
+
+Verdict: PASS_SOURCE_ONLY. No required mathematical correction.
+Reviewed note: remaining-induction-source-proof.txt, SHA256 e2bda1a11b71f2ecd61eb86ae7916043b8e403abd9621570753ca4dacc9b4cc4.
+Reviewer: PRA worker, independently of the EFA author. No local compilation,
+certificate generation, source modification, or final-target promotion occurred.
+
+Trust and scope
+The reviewed note is a finite source derivation in the exact retained numeric
+Bare calculus. Bare has only retained-axiom and MP constructors, as defined at
+HornErasure.lean:13-16. It does not contain the dummy, zero, or terminal bridge.
+Meaning.lean:3360-3385 supplies the literal four-tag codes and all 19 retained
+schemas. The exact old-I row19 operation is independently visible at
+IdentityAdapters.lean:98-115. Its use is not an invocation of external induction.
+All source pins in both InductionBase and InductionBoolean build requests match.
+
+InductionBase's compiler success is root-reported. The reviewed Boolean module
+is exactly 4f51bfa510de9b9014210a26f9c157bff4dac64a4d2cfc354d8398a4f7150e62;
+its compiler feedback remains pending at this review. The note accurately labels
+this boundary. meetCong, meetApplied, and inductionBoolean are all in that
+pending module. This review checks their required types and the source algebra;
+it is not a successful kernel check or a proved final internal-induction export.
+
+1. Literal definitions and pn alignment
+InductionBase:25-44 defines p=N(r), pn=C(p,T), H=SUM(N(C(p,B)),
+N(Imp(p,pn))), condition=N(H), and q=meet(condition,N(p)). These are precisely
+the note's definitions and the explicit-composition form of sum_induction.py:79-86.
+The terms pn=C(C(N,r),T) and N(C(r,T)) are NOT definitionally identical.
+The note correctly supplies compAssoc N r T in that direction, then transports
+it through SUB, pair, and N. Consequently the left Boolean expression becomes
+meet(meet(N(H),Imp(N(r),N(C(r,T)))),NN(C(r,T))), exactly booleanLeft H r (C(r,T)).
+booleanRight H r (C(r,T)) expands to meet(q,NN(C(r,T))). Reversing N(pn)=NN(C(r,T))
+at this last occurrence returns meet(q,N(pn)); no silent raw-code normalization
+or additional equation rule is used. This consumes defectStepBeforeBoolean at
+its exact type, not a more canonicalized predicateNext.
+
+2. The actual witness and its frame
+The chosen witness is w=meet(C(L,R),N(C(pn,erase))), with
+frame(f)=P(L,P(f,R)) and erase=P(L,C(R,R)). Independent projection expansion gives
+C(C(L,R),frame(f))=f and C(erase,frame(f))=I=P(L,R), for every raw f.
+Therefore associativity, compRight pn, and IdentityAdapters.row1 pn produce
+C(C(pn,erase),frame(f))=pn. The last step needs C(pn,I)=pn, which is the derived
+right-identity row1:55-57. Cartesian.leftIdentity alone would have the wrong side.
+zeroTestSubstitution and meetApplied then give C(w,frame(f))=meet(f,N(pn)).
+No f is interpreted as a function or required to be a well-formed term code.
+This matches the witness at sum_induction.py:108-110, while retaining raw syntax.
+
+3. Exact ordered row19 inputs
+IdentityAdapters.row19 q 0 w requires these three equalities, in this order:
+  BASE:  C(q,B)=C(0,B).
+  FIRST: C(q,T)=C(w,frame(q)).
+  THIRD: C(w,frame(0))=C(0,T).
+BASE is defectBase followed by reversed zeroComp B. FIRST is qStep followed by
+reversed witnessFrame q. For THIRD, witnessFrame 0 has right side
+meet(0,N(pn))=minus(0,NN(pn)); zeroSubtract must be instantiated with NN(pn),
+not N(pn). Reversed zeroComp T finishes the required orientation.
+The note supplies exactly these objects. In particular, swapping FIRST/THIRD or
+reversing the third input would not match the retained Horn axiom. Three MPs in
+row19 then yield E(q,0). Source lines sum_induction.py:111-113 agree.
+
+4. Final implication conversion
+By definition q=minus(condition,NN(p)). Since p=N(r), negStable r proves
+NN(p)=p. This is a derived triple-zero-test equation, not the false unrestricted
+assumption NN(r)=r. SUB/pair congruence yields q=minus(condition,p).
+Its reverse followed by qZero proves minus(condition,p)=0. Applying N and then
+zeroTestZero gives Imp(condition,p)=one, with one=C(1,0).
+The orientation and all parentheses agree with sum_induction.py:114-119 and
+ArithmeticBase.lean:80-84. No equality between raw codes is inferred from their
+semantic interpretations; each transport is an actual Bare equality derivation.
+
+5. Pending Boolean identity and circularity check
+The needed equation is exactly sum_boolean.py:48-51 after a=N(H), b=N(r),
+c=N(C(r,T)). InductionBoolean:75-80 has those complete literal expressions.
+Its source proof splits the raw third variable into zero/successor cases using
+the already derived caseSplit; this is an application of row19 with an explicit
+witness, not a premise asserting the internal-induction conclusion under review.
+The zero branch uses the derived bound on minus(N(a),y); the successor branch
+uses N(S(c))=0 and subtractZero. The triple projection substitution preserves the
+a,b,c order through P(c,P(a,b)). I found no mathematical circularity or missing
+algebraic condition. Compiler acceptance of this exact module remains open.
+
+Binder audit for proposed assembly, at source level
+Input | Bin | Scope/source
+r : Nat | SOURCE | unrestricted raw predicate body; sum_induction.py:79.
+f : Nat | SOURCE | only witnessFrame helper, arbitrary old-value raw term.
+All C/P/E/N and schema constants | definition references | exact frozen Meaning and derived helpers.
+Any additional proof/induction/Boolean/soundness premise | EXCESS | none is proposed.
+Counts for the final internalInduction statement: SOURCE=1, STANDING=0,
+TYPING=0, RULED=0, EXCESS=0. witnessFrame additionally quantifies f.
+Existing congruence helpers take actual equality proofs; the proposed final
+assembly supplies them internally and does not expose them as extra hypotheses.
+
+Definition audit
+BODY_MATCH: OK for the note's predicate, history, defect, witness, and result.
+PUBLIC_CARRIER: OK, unrestricted Nat throughout.
+WELL_DEFINEDNESS: N/A_LITERAL.
+CHARACTERIZATION: N/A_LITERAL.
+CHOICE_INDEPENDENCE: N/A.
+DEFINITION_VERDICT: PASS_SOURCE_ONLY.
+
+Remaining work
+Retrieve/check InductionBoolean and its audits. Implement and compile the small
+assembly consuming those checked exports. The Boolean calculation plus row19
+construction would establish this local Bare theorem only. The EFA first-order
+proof translation, exact runtime correspondence, and frozen EFA endpoints remain
+separate obligations. No claim about their completion follows from this review.

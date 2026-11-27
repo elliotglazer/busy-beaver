@@ -1,0 +1,68 @@
+PRA254 duplicate dummy deletion: source and command review
+2026-11-13
+
+This review is for reader-only source SHA256
+f933d1d1e535bcf002fc172094014529af89240f615c91277dec459b2ea45e94,
+produced by emitter_sharing. Accepted PRA254 source SHA256
+6b04896c3cac1d28294fdb8f3957549c6c6abdc527d830569cc498f55e0d960b
+remains unchanged. No arithmetic schema, term code or target changes.
+
+Exact source change
+Delete only the second push2 at old positions99..120. The first push2 at
+50..71 remains. The two reader blocks are71..85 and85..99. All28 reader
+rows, including their exit targets, match the pinned Readers.Bound
+contracts at reference131..145 and224..238. The exact whole instruction
+word and CFG, and all4153 outside rows, were checked independently.
+
+The reader input is top2 with stack[old_top]++old_stack, selector a,
+old caches d,h, and input l=pair(y,pair(x,tail)). The reader output remains
+top2 with the SAME stack, d=old_d+x, h=old_h+y, l=tail, and both reader
+scratch registers zero. In particular there is no second saved2.
+The unchanged twelve-row emitter and bridge then produce top316 or0
+under the old guard, with stack
+ [A12,...,A1,2,old_top]++old_stack.
+The old axiom cleanup still resets the two caches. Hence m=13 heads.
+
+Checked command contracts
+POP = AX(0,0,0); Shift^15.
+PUSH = AX(0,0,0); Shift^13; MP(0).
+DISCARD = MP(1); AX(1,0,0); Shift^14; MP(0).
+For j=1..12, select stacked head j using
+ DISCARD; AX(c,D,H); Shift^(j+1); POP^(13-j).
+Every D,H,c is independently available after clearing caches.
+Select the fixed guarded bridge316 using
+ DISCARD; AX(1,0,0); POP^14.
+The original MP word with its trailing Shift count changed to15 works
+for zero and >=2 antecedents. Antecedent1 halts earlier, which already
+witnesses successful refutation. There is no residual rho8 selector.
+
+All19 symbolic contracts were checked with the existing fail-closed
+source command algebra. A concrete negative control confirms that the
+stale m14 POP with16 shifts does not satisfy the new POP contract.
+The review script and receipt are review_pra_single_dummy.py and
+pra-single-dummy-review.json in this directory.
+
+Source-value invariant and full-PRA calibration
+Deleting one copy of2 does not change the enumerable axiom set: another
+copy remains. All twelve Horn schemas and the sole bridge are identical.
+Their complete AX/MP proof compiler uses the adjusted words above;
+no K/S, rho8, Peirce, equality assumption or quantifier rule is needed.
+The source's outer enumeration and its coverage argument are unchanged.
+
+For soundness under nonderivability of F=E(Z,S), use the same least-Horn
+valuation as for PRA254. An equality atom is true exactly when the old
+Horn calculus derives it; implication is interpreted classically,0 and2
+are true, and1 is false. The0=I(0,0) code alias agrees with this valuation.
+Every Horn output is true by closure under MP. Bridge F->1 is true when
+F is absent. The guarded replacement0 is true as well.
+The invariant says top, cache h and every stack entry are true; the
+numeric d cache is unrestricted. AX pushes only true formulas and
+resets caches to0. Shift moves true formulas and defaults to0. Successful
+MP reads h=I(top,d+q), hence returns a true consequent; failed MP returns0.
+Finally top+h=1 would make either top or h equal false atom1, impossible.
+Removing a duplicate true2 leaves every part of this argument intact.
+Thus the accepted ordinary full-PRA consistency calibration transfers.
+
+This is an exact source/command review, not a new kernel proof. Literal
+allocation, full symbolic runtime replay and exact blank startup remain
+the implementation agent's separate acceptance obligations.

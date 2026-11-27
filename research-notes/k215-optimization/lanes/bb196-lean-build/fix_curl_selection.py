@@ -1,0 +1,10 @@
+from pathlib import Path
+H=Path(__file__).resolve().parent
+p=H/'install_curl.py';s=p.read_text(encoding='utf-8-sig').replace('import hashlib,subprocess,urllib.request,zipfile','import hashlib,subprocess,urllib.request,zipfile,shutil,os')
+s=s.replace("data=urllib.request.urlopen(url,timeout=60).read(20*1024*1024);assert hashlib.sha256(data).hexdigest()==expected;archive.write_bytes(data)","data=archive.read_bytes() if archive.is_file() else urllib.request.urlopen(url,timeout=60).read(20*1024*1024);assert hashlib.sha256(data).hexdigest()==expected;archive.write_bytes(data)")
+s=s.replace("print(subprocess.check_output([str(exe),'--version'],text=True),flush=True)","cache=R/'cache';cache.mkdir(exist_ok=True);selected=cache/'curl-7.88.1';shutil.copy2(exe,selected);bundles=list((R/'tools/curl-8.23.0_9-win64-mingw').rglob('curl-ca-bundle.crt'));assert len(bundles)==1;shutil.copy2(bundles[0],cache/'curl-ca-bundle.crt');assert hashlib.sha256(exe.read_bytes()).digest()==hashlib.sha256(selected.read_bytes()).digest();exe=selected;os.environ['CURL_CA_BUNDLE']=str(cache/'curl-ca-bundle.crt');print(subprocess.check_output([str(exe),'--version'],text=True),flush=True)")
+s=s.replace("print('CA_VERIFIED_CURL_TRANSPORT_READY',flush=True)","(R/'curl-transport-ready.txt').write_text('Exact Cache.IO selected path: '+str(exe)+'\\nOfficial8.23.0_9 binary, SHA-verified archive; HTTPS smoke returncode0; CA bundle enabled.\\n'+r.stdout);print('CA_VERIFIED_CURL_TRANSPORT_READY',flush=True)")
+p.write_text(s)
+p=H/'remote_bootstrap.py';s=p.read_text().replace("env=dict(os.environ);env.update({'GIT_CONFIG_COUNT'","env=dict(os.environ);env['MATHLIB_CACHE_DIR']=str(ROOT/'cache');env['CURL_CA_BUNDLE']=str(ROOT/'cache/curl-ca-bundle.crt');env.update({'GIT_CONFIG_COUNT'");p.write_text(s)
+p=H/'prepare_bootstrap_v4.py';s=p.read_text().replace('ssm-bootstrap-v4.json','ssm-bootstrap-v5.json');(H/'prepare_bootstrap_v5.py').write_text(s)
+p=H/'package_probes_v3.py';s=p.read_text().replace('ssm-probes-v3.json','ssm-probes-v4.json');(H/'package_probes_v4.py').write_text(s)

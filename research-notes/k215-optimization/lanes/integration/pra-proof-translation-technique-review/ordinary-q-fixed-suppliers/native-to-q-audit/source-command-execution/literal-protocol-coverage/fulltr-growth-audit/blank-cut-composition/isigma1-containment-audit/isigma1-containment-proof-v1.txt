@@ -1,0 +1,271 @@
+Exact frozen T and full-universe S^1_2 containment in I-Sigma1
+Source proof v1. Author q_gamma8_producer. Conventional mathematics only.
+
+1. Claims and theory conventions
+
+Let I be Foundation's ISigma 1 in the base language L={0,1,+,*,<,=},
+namely PeanoMinus together with the universally closed successor-induction
+axioms for the level-one prenex Sigma hierarchy. Let T be the literal theory
+in the author-approved _OmegaProbe.lean. This note constructs:
+
+  (A) an I proof of every T axiom, including each parameterized schema instance;
+  (B) a full-universe definitional interpretation of Buss S^1_2 in I;
+  (C) finite proof translations preserving arithmetic falsity for (A) and (B).
+
+There is no consistency premise in these claims. Their external consequence
+is Con(I) implies Con(T) and Con(S^1_2). This note does not assert I proves
+Con(I), any reflection principle, or the final machine consequence. It does
+not alter a frozen definition or create a new Lean endpoint.
+
+The fixed base-language convention is substantive. In the usual successor
+language put 1=S0 and x<y iff exists z x+S(z)=y; in L put Sx=x+1 and x<=y iff
+x<y or x=y. Under bounded induction these are inverse definitional adapters.
+The equation x+S0=Sx follows from addition recursion, and 0+1=1 follows from
+zero-plus induction. Ordered-semiring identities follow by bounded induction:
+first 0+x=x and successor-plus by induction on x; then associativity and
+commutativity of addition; distributivity, multiplication commutativity and
+associativity by induction using multiplication recursion. Comparison is
+obtained by bounded induction on the second argument, splitting predecessor
+and equality at each successor; it gives discrete linear order, additive
+cancellation and order compatibility. Positive multiplicative cancellation
+follows by distributivity and positivity. These are exactly the finite
+PeanoMinus axioms listed in its source. Conversely PeanoMinus proves the
+usual Q axioms, as detailed below. Thus the familiar Q-based I-Sigma1 and I
+have the stated fixed definitional proof adapters. No Foundation proof code
+is identified with the ordinary-Q compiler's code.
+
+For a bounded base formula B(x,a), use the logically equivalent prenex Sigma1
+formula exists u (u=0 and B(x,a)), with u fresh. Its I induction proves
+induction for B. Universal closure retains every original free parameter.
+This pays I-Sigma0 <= I even if a hierarchy implementation requires an actual
+leading existential block rather than treating level zero as a subset.
+
+2. Every frozen T axiom
+
+The approved source is _OmegaProbe.lean SHA256
+45b84f9026a35e088aecb8c2eb088deec4cd89327fed1c5977ac0eb9ea18f59e.
+The approval manifest names that exact file despite its historical transient
+probe comment. Its literal definitions are
+
+ omegaOneSentence = forall x exists l exists y
+                       (logDef(l,x) and exponentialDef(l*l,y));
+ T = (RobinsonQ union InductionScheme(PrenexHierarchy Sigma 0))
+       union {omegaOneSentence}.
+
+Here logDef takes output first. It is floor-logarithm with log(0)=0. It is not
+binary length, and the Omega exponent is l*l, not |x|*|x| or x^|x|.
+
+The nine RobinsonQ constructors, including its equality family, are paid as
+follows. The actual source Q/Basic.lean contains eight arithmetic constructors.
+
+ equal: use the same equality axioms of PeanoMinus, including congruence.
+ succNeZero: a+1>0, so a+1 is not zero.
+ succInj: additive cancellation applied to a+1=b+1.
+ zeroOrSucc: if a=0 use the left disjunct; otherwise discreteness gives a
+   positive predecessor b and a=b+1.
+ addZero: PeanoMinus addZero.
+ addSucc: a+(b+1)=(a+b)+1 by associativity.
+ mulZero: PeanoMinus mulZero.
+ mulSucc: a*(b+1)=a*b+a*1=a*b+a by distribution and mulOne.
+ ltDef: a<b iff b=a+d for some positive d; write d=c+1 using the predecessor
+   result. Conversely adding c+1 strictly increases a.
+
+This is the actual arbitrary-model proof in PeanoMinus/Basic.lean,
+models_RobinsonQ_of_models_PeanoMinus, followed there by the syntactic weaker-
+than instance. Each step is a finite first-order derivation from the displayed
+ordered-semiring axioms; alternatively first-order completeness applies to
+this all-model argument. Standard-number truth is not used as a proof rule.
+
+For a frozen induction axiom, retain its exact witness formula B, its variable
+order, and its universal closure. The dummy-existential conversion in section
+1 gives its I proof. No induction for an arbitrary unbounded formula is added.
+
+It remains to prove the one frozen Omega sentence. Write Exp(e,v) for the
+literal exponentialDef(e,v) graph and Log(l,x) for literal logDef(l,x).
+The retained Log source works under I-Sigma0 before its later I-Sigma1 section.
+It proves forall x exists unique l Log(l,x), with the following literal cases:
+  x=0 implies l=0;
+  x>0 implies l<x and exists v<=x (Exp(l,v) and x<2*v).
+Its bounded polynomial-induction proof constructs a suitable l and v, and
+conditional exponent monotonicity proves uniqueness. log_graph and log_defined
+identify that result with the actual graph, not an arbitrary log abbreviation.
+
+In the retained Exp source, range_exists under I-Sigma1 proves
+  forall e exists v Exp(e,v).
+The induction formula exists v Exp(e,v) is Sigma1 because Exp is bounded.
+The base is Exp(0,1); the successor step sends v to 2*v using the literal
+conditional successor law. The bounded uniqueness law then proves unique
+output. This is precisely the proof at Exp.lean lines 782-795, not a theorem
+for a different exponent graph and not the later choice-based function alone.
+
+Now fix x. Obtain l from Log totality; apply Exp totality at e=l*l and obtain y.
+Conjoin Log(l,x) and Exp(l*l,y), introduce the two existentials, and generalize
+x. This proves exactly omegaOneSentence in I. Its x=0 instance has l=0,y=1.
+All graph abbreviations can be expanded literally before the derivation.
+This finishes (A).
+
+3. Definitional extension on the same universe
+
+Use only these additional function symbols at first:
+  S(x)=x+1;
+  h(x)=the unique q with 2*q<=x<2*(q+1);
+  ell(0)=0 and ell(x)=log(x)+1 for x>0;
+  smash(x,y)=the unique s with Exp(ell(x)*ell(y),s).
+
+Half exists uniquely by bounded quotient-and-remainder induction with divisor
+2. The logarithm source supplies the literal lengthDef graph and its bounded
+unique totality. Exp totality from section 2 supplies unique smash. Consequently
+each function has an I-provably total unique Sigma1 graph in L. All quantifiers
+continue to range over the entire I universe; equality remains actual equality.
+There is no number cut, quotient domain, alternate satisfaction predicate, or
+relativization of quantifiers in this interpretation.
+
+The graph for half is also equivalent to x=2*q or x=2*q+1: write its remainder
+r<2 and use discreteness to get r=0 or r=1. At x=0 half and length both equal
+zero, while smash(0,y)=1 because its exponent is zero. Binary length and log
+therefore remain distinct, including at zero and one.
+
+The following fixed conditional arithmetic facts are already proved by the
+retained Exp/Log source under bounded induction:
+  Exp(0,1); Exp(e+1,2*v) iff Exp(e,v);
+  uniqueness of Exp output and its strict positivity;
+  Exp(e,u) and Exp(f,v) imply Exp(e+f,u*v);
+  Exp(e,v) implies ell(v)=e+1;
+  ell(0)=0, ell(1)=1;
+  for x>0, ell(2*x)=ell(x)+1 and ell(2*x+1)=ell(x)+1;
+  ell is monotone and ell(x)<=x.
+We consume these proved graph laws. Totality of an arbitrary primitive recursive
+function alone would not prove an arbitrary equation between such functions.
+
+4. Verification of the finite BASIC axioms
+
+This checks Buss's standard finite presentation, including the optional
+ell(x)<=x strengthening. All variables in this section are universally closed.
+The notation is the defined notation of section 3, so each line denotes an L
+proof after graph elimination. For clarity the axioms are grouped by the
+arithmetic derivation that proves them; no additional BASIC premise is assumed.
+
+Order and successor:
+  a<=b -> a<=S(b); a!=S(a); 0<=a;
+  (a<=b and a!=b) iff S(a)<=b;
+  a!=0 -> 2*a!=0; a<=b or b<=a;
+  a<=b and b<=a -> a=b;
+  a<=b and b<=c -> a<=c;
+  a<=a+b;
+  a<=b and a!=b -> S(2*a)<=2*b and S(2*a)!=2*b.
+These follow from the discrete nonnegative ordered-semiring laws. For the last
+line write b=a+d+1. Then 2*b=2*a+2*d+2, which is strictly above 2*a+1.
+
+Addition and multiplication:
+  a+b=b+a; a+0=a; a+S(b)=S(a+b);
+  (a+b)+c=a+(b+c); (a+b<=a+c iff b<=c);
+  a*0=0; a*S(b)=a*b+a; a*b=b*a;
+  a*(b+c)=a*b+a*c;
+  1<=a -> (a*b<=a*c iff b<=c).
+These are the semiring laws and additive/positive multiplicative order
+cancellation already available in PeanoMinus. The positive hypothesis in the
+last implication is essential and is retained.
+
+Length and half:
+  ell(0)=0; ell(S(0))=S(0);
+  a!=0 -> ell(2*a)=S(ell(a)) and ell(S(2*a))=S(ell(a));
+  a<=b -> ell(a)<=ell(b);
+  a!=0 -> ell(a)=S(ell(h(a)));
+  a=h(b) iff 2*a=b or S(2*a)=b.
+The first four are the retained length laws. For the fifth, decompose a as
+2*h(a) or 2*h(a)+1. If h(a)>0 use the doubling/odd laws; if h(a)=0 and a!=0,
+then a=1, and ell(1)=ell(0)+1. The sixth is the unique quotient property.
+The optional ell(a)<=a is the retained length_le theorem.
+
+Smash:
+  ell(a#b)=S(ell(a)*ell(b)); 0#a=S(0);
+  a!=0 -> 1#(2*a)=2*(1#a) and 1#S(2*a)=2*(1#a);
+  a#b=b#a;
+  ell(a)=ell(b) -> a#c=b#c;
+  ell(a)=ell(b)+ell(c) -> a#d=(b#d)*(c#d).
+The first uses the length-of-an-exponential law, including exponent zero.
+The second uses Exp(0,1). For the third, ell(1)=1 and doubling/odd length add
+one to the exponent; apply the Exp successor law and uniqueness. The fourth
+and fifth use equality of exponents and uniqueness. For the last, distribute
+ell(d) over the asserted length sum, use the conditional Exp addition/product
+law, and then uniqueness. This accounts for every entry in the cited BASIC
+presentation; equations are proved, not checked by standard truth.
+
+5. The Sigma^b_1-PIND schema
+
+The only external metatheorem used here is the conservative-definition
+and hierarchy-preservation theorem for provably total unique Sigma1 functions
+in a theory containing B-Sigma1. I-Sigma1 proves B-Sigma1. It permits the finite
+extension in section 3 and translates each Sigma1 formula back into a provably
+equivalent base-language Sigma1 formula. A bounded formula in the extended
+language is Sigma1 after a fresh dummy existential. Therefore I proves its
+induction after translation. Bounded quantifiers around graph witnesses are
+handled by Sigma1 collection/replacement in this theorem, not by simply moving
+an unbounded existential through a bounded universal. Parameters are retained.
+
+Here is the exact PIND derivation. Fix one Buss bounded formula A(x,a), in
+particular any Sigma^b_1 formula. Assume A(0,a) and
+  forall x (A(h(x),a) -> A(x,a)).
+Let B(z,a) be forall u<z A(u,a). This is again a bounded formula in the finite
+extended language. Its induction is available by the preceding translation.
+B(0,a) is vacuous. Given B(z,a), prove A(z,a): if z=0 use the base assumption;
+if z>0, h(z)<z, so B(z,a) gives A(h(z),a), and the assumed step gives A(z,a).
+Together with B(z,a), this proves B(z+1,a). Thus forall z B(z,a), and applying
+it at z=x+1 yields forall x A(x,a). Discharge the two assumptions and universally
+close a. This is the literal parameterized Sigma^b_1-PIND axiom.
+
+The argument is a schema proof for each fixed standard formula. It does not
+introduce a truth predicate, a uniform evaluator of arbitrary formula codes,
+or unrestricted first-order induction in the expanded language. It proves
+(B) using the same full universe. The stronger previously reviewed S^1_2-in-T
+route is compatible with these definitions but is not needed as a premise here.
+
+6. Primary source and the separate primitive-recursion interface
+
+Primary reference: Samuel R. Buss, First-Order Proof Theory of Arithmetic,
+Handbook of Proof Theory (1998), author-hosted ChapterII.pdf:
+https://mathweb.ucsd.edu/~sbuss/ResearchWeb/handbookII/ChapterII.pdf
+Sections 1.2.7.3 and its corollary, pp.88-89, supply conservative graph elimination
+and preservation of the arithmetical hierarchy. Section 1.2.10, pp.96-97,
+proves that each primitive recursive function has a provably total unique
+Sigma1 definition in I-Sigma1; its primitive-recursion proof uses a coded
+sequence of earlier values. Section 1.3.3.1, pp.101-102, gives BASIC and PIND.
+This is a fixed-function theorem, not a total evaluator over arbitrary PR codes.
+
+For a finite family of PR definitions used by another accepted source proof,
+apply that theorem separately to each definition in dependency order. Base
+functions have their direct graphs; composition existentially names each
+intermediate value; primitive recursion uses a finite coded sequence and
+Sigma1 induction for its existence, with uniqueness by induction. Add their
+proved total unique graphs as conservative definitions. Atomic formulas and
+quantifier-free formulas in this finite language have provably equivalent
+Delta1 base formulas; choose the Sigma1 representative when transporting a
+quantifier-free induction instance. This is the interface supplied to the
+separate PRA-transport author. That author owns the exact finite supplier list,
+its proof-language translation and the combined consistency consequence.
+No unrestricted first-order induction schema for PRA is assumed here.
+
+7. Finite proof translation and scope
+
+For a concrete T proof, inspect each axiom line. Select the matching finite
+Q derivation above, the induction derivation for its actual schema witness,
+or the fixed Omega derivation. Copy logical inference and instantiate these
+proved formulas with capture-safe fresh variables. This produces an I proof
+of the same L endpoint. The schema construction is effective on the given
+finite formula; there is no reflection rule.
+
+For a concrete S^1_2 proof, first use the fixed definitions in section 3 to
+translate terms by their total unique graphs. Replace each BASIC line by its
+section 4 proof and each PIND line by the section 5 proof for that formula.
+The conservative-definition procedure removes the added function symbols,
+including those in quantifier bounds. A term equality is preserved using
+existence, uniqueness and equality substitution. Logical rules commute with
+the formula translation after standard fresh-variable renaming. The endpoint
+false, or the fixed contradiction 0=1, remains that same contradiction.
+This gives (C) and the two stated external consistency implications.
+
+The source proofs are read and reproduced here as conventional mathematics;
+no new Lean elaboration or kernel closure has been run. Static source-pin and
+formula-shape controls accompany the note and are not substitutes for its
+mathematical review. This note does not reprove J35, change its relativizations,
+assert a Q218 arithmetic endpoint, or derive weak-base nonhalting on its own.

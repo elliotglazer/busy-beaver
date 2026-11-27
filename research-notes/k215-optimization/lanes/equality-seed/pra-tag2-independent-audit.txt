@@ -1,0 +1,31 @@
+Independent PRA253 equation-tag recoding audit
+2026-11-13
+Status: PASS for the conventional finite-proof comparison. No source or literal-runtime verification is claimed by this review.
+
+Reviewed inputs and hashes are recorded in pra-tag2-independent-audit.json. The current implementation is pra-machine/pra_equation_tag2.py, its proof note is pra-equation-tag2-calibration.txt, and its result is pra-equation-tag2-recoding.json. The originally requested calibration.json filename does not exist; recoding.json is the actual result.
+
+1. Formula recoding is total on all natural numbers.
+Let I(a,b)=4 pair(a,b), E3(a,b)=4 pair(a,b)+3 and E2(a,b)=4 pair(a,b)+2. Define tau(0)=0. At a positive source-equation-tag number, change only the residue to the destination equation tag. At a positive multiple of four, recurse on the two unpaired formula children. Fix other numbers. Define pi in the opposite direction. Recursion decreases because a,b<=pair(a,b)<4 pair(a,b) for every positive implication code. Neither map recurses inside equation term arguments.
+
+2. Modus ponens is preserved for arbitrary numerical formulas.
+For every a,b, tau(I(a,b))=I(tau(a),tau(b)), and likewise for pi. If I(a,b)>0 this follows from the recursive clause. If I(a,b)=0, Cantor pairing gives a=b=0 and both sides are0. Therefore any actual numerical MP step maps to an MP step, independently of whether a or b came from the intended formula grammar. A noninjective map does not obstruct this forward preservation. In particular, one need not assume that the maps are inverse on all formulas.
+
+3. Term codes are unchanged in the correct context.
+The exact twelve schemas are built from equation leaves and implication nodes. Inside every equation leaf, terms use C=4pair, It=4pair+2, P=4pair+3 and constants0,1,5,9. Changing equation tag alone therefore maps every old schema instance to the new instance at IDENTICAL raw numerical parameters, and vice versa. This includes parameters2,3 and every other number that also serves as a formula code. It would be wrong to recurse through equation arguments: for example old E3(3,2) must map to E2(3,2), not E2(2,2). The implementation respects this distinction.
+
+4. The dummy collision is repaired by a proof, not by an identification.
+Old dummy2 maps forward to new2=E2(0,0). In reverse, new2 maps to old3=E3(0,0); this is intentionally not the old dummy2. Let d=C(0,P(5,9))=424116. Old right-identity gives E3(d,0). Old common-origin at a=b=0,c=d gives E3(d,0)->(E3(d,0)->E3(0,0)). Two MP steps prove old3. Thus every new dummy line has a uniformly available four-line old proof. This applies even when the dummy is actively used as an equality premise; the supplied example does so twice and independently replays correctly.
+
+5. All actual leaf kinds, bridge and goal are covered.
+Initial truth0 maps to0 in both directions. Old target E3(0,1)=11 maps to new target E2(0,1)=10. Old bridge I(11,1)=316 maps to I(10,1)=268, and pi maps268 back to316. Goal1 is fixed both ways. The source bridge guard depends on selector/endpoints, not on the formula tag; disabled output0 is also fixed. A complete proof comparison is consequently an induction on AX, initial0, dummy2, bridge and MP lines. Forward reuse the same row descriptions; reverse insert the four-line reflexivity proof for each dummy line and adjust subsequent backreferences. A final old1 maps to new1 and a final new1 maps to old1. These are finite syntactic transformations, without completeness or an assumed proof of either consistency.
+
+The first script revision lacked explicit initial0/bridge row cases. I requested them; the reviewed current version includes T/B alongside AX/D/MP, exercises them, and checks both bridge maps and goal1. That executable coverage gap is resolved.
+
+6. Relationship to the machine argument.
+This is a comparison of finite numerical proof calculi, not a direct substitution on machine command words. Existing proof-to-command enumeration and no-refutation invariants must be instantiated with the new equation interpretation and bridge268. The dummy2 is now a genuine true equality, so its use in that invariant is justified by the same reflexivity argument. The m13 stack layout and source implementation still require their own source/runtime checks. Those tasks belong to the existing source/runtime lanes; this review does not repeat or certify them.
+
+Independent supplementary check
+pra-tag2-independent-audit.py checks8192 arbitrary numerical implication pairs in both directions,8192 unchanged equation-field pairs, the exact target/bridge numbers and both four-line reflexivity proofs. It also replays the active-dummy proof and its translated old proof with a separate small interpreter. These tests supplement the all-natural structural argument above; they are not its replacement. No heavy proof replay was run and no other lane's files were edited.
+
+Conclusion
+No remaining logical obstruction was found in the equation-tag3 to tag2 calibration. Formula-only recoding preserves finite derivability of native goal1 in both directions. This conclusion transfers the prior PRA comparison to the proposed tag2 calculus, conditional only on the already established prior comparison, and says nothing by itself about the proposed table's state count or runtime correctness.

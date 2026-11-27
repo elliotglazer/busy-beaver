@@ -1,0 +1,385 @@
+Exact named-Hilbert soundness and model existence for frozen EFA1
+2026-11-13. Conventional source proof, pending independent review.
+No Lean module, new endpoint premise, or kernel-completion claim is added.
+
+0. Exact target and source identities
+
+The sole mathematical input is Champion/EFA303/Meaning.lean, SHA256
+7c8d1171c84d1179f2846df73550b03c836ee1582586df1b7119fc709a756efe.
+Its EFA1 block is lines3397-3501. The syntax, partial substitution, nine
+arithmetic formulas, Bounded grammar and every Derivation constructor are
+used literally. In particular pow is binary, equality is a separate atomic
+constructor, and generalize has no free-variable side condition on a proof
+from the fixed theory.
+
+The conventional theorem established here is
+  not Nonempty(EFA303.EFA1.Derivation Formula.falsum)
+    iff there exists a nonempty classical EFA1 structure satisfying
+        every exact arithmetic and bounded-induction axiom under every
+        assignment of its free variables.
+Equality in this structure is actual identity. This is a model of the
+frozen syntax and axiom convention, not a substitute language or a standard
+natural-number model. An EFA1 structure consists of a carrier M, zero in M,
+succ:M->M, add/mul/pow:M->M->M, and lt:M->M->Prop. Term evaluation and
+satisfaction use these operations, actual identity for .eq, False for
+.falsum, material implication and unrestricted first-order universal
+quantification. An assignment is a total function Nat->M, so there is no
+unassigned-name/default-value convention.
+
+Let Ax be the formulas available through arithmetic and inductionSchema:
+the nine literal arithmeticAxioms, and exactly
+ base -> ((all i (a -> step)) -> all i a)
+for Bounded a and the two successful frozen subst? equations in
+Meaning3481-3485. These conditions are not relaxed.
+
+1. Closest existing Foundation completeness declarations and their interface
+
+The pinned local Foundation file
+Foundation/FirstOrder/LK/Completeness/CounterModel.lean,
+SHA256333b959070552ad76f6db6631558568b12f4b4d9b4721594fa5b23dc6dec94ee,
+contains these exact declarations:
+225-234: FFL.FirstOrder.Theory.small_satisfiable_of_consistent,
+  Consistent T -> Satisfiable T.
+236-243: Theory.satisfiable_iff_consistent for Tarski.Struc.
+246-260: Theory.Proof.complete and complete_iff.
+294-306: Theory.Proof.complete_on_eq_models, which additionally requires
+  a language equality symbol and the actual equality theory below T.
+
+These are the exact pinned implementation declarations; this source task
+has not run a new compiler or axiom audit for them.
+These declarations concern Foundation Theory.Proof and its indexed
+classical formulas. They do not directly concern EFA1.Derivation.
+Foundation/LK/Basic.lean60-69, SHA256
+573adaf863f2238b8998c7280e02509b8e9a0e04424170e2b949f21a329f4cad,
+has atomic identity, cut, contraction, weakening, verum, or, and, all and
+exs rules. Its all rule uses a shifted context and a fresh free parameter.
+A route through Foundation therefore needs a reverse proof map from its
+finite refutation to this exact named Hilbert calculus, as well as an
+equality-theory or quotient adapter. The already reviewed PRA Hilbert-to-LK
+map has the opposite direction and is not enough for that use.
+
+The proof below instead gives the exact countable Henkin construction
+directly for the frozen rules. No Foundation completeness theorem is assumed
+as a premise or claimed to have already supplied an EFA1 instance.
+Foundation's existing theorem remains an alternative implementation route.
+
+2. Three elementary syntax facts for the literal partial substitution
+
+Let names(A) be all variable names occurring in A, including binder labels;
+define names(t) similarly. All such sets are finite.
+
+[SUB-SOUND] If subst? A x t = some B, then in any structure and assignment e,
+  Sat(B,e) iff Sat(A,e[x:=Eval(t,e)]).
+Prove term substitution first by induction on the six term constructors.
+For formulas, atoms use that equality and lt receive the resulting term
+values; implication combines the two induction hypotheses. At all i C:
+- if i=x, the outer quantifier overwrites the proposed update, and the
+  substitution leaves the formula unchanged;
+- if x is not free in C, the substitution also leaves it unchanged, and
+  satisfaction is independent of the x entry of the assignment;
+- otherwise success entails i not in termVars(t). Eval(t,e[i:=m]) is
+  Eval(t,e), the updates at distinct i and x commute, and the induction
+  hypothesis for C applies under every m.
+The failed-capture branch supplies no axiom and no substitution result.
+The independence-of-unused-variables fact is a separate simultaneous
+structural induction using the literal freeVars/termVars definitions.
+
+[SELF] subst? A x (var x) = some A.
+The potentially capturing branch has i!=x, so it never rejects var x.
+The two early-exit branches return exactly the original formula.
+
+[FRESH-ROUNDTRIP] If y!=x and y is absent from names(A), then
+  subst? A x (var y) = some B,
+  subst? B y (var x) = some A.
+Under an all x subtree, the first substitution stops, and the subtree
+contains no free y, so the reverse substitution also stops. Under another
+binder i, i!=y and only the original free x occurrences are renamed. In the
+reverse direction a binder x cannot capture an introduced y occurrence:
+no y was introduced beneath such an all x subtree. This checks the exact
+early-exit order at3448 before the capture test at3449. Bound occurrences,
+including repeated/shadowed x binders, are not renamed.
+
+[GROUND] Substitution of a ground term always succeeds. It preserves
+formula logical complexity and removes the substituted free name.
+For a formula with free names contained in {x}, substituting any ground
+term for x gives a sentence. This follows from the same constructor proof,
+since a ground term has an empty termVars list.
+
+No formula is silently alpha-identified. All later alpha changes use
+actual derived implications described next.
+
+3. Exact Hilbert calculus used during the construction
+
+First allow a finite set Gamma of additional formula assumptions and a
+set T of closed nonlogical axioms. Keep exactly k,s,dne,instantiate,
+exportImp,reflexive,leibniz and mp. Use generalize i only if i is not free
+in any member of Gamma. There is no side condition involving T because
+T contains sentences. This is an auxiliary syntactic definition for the
+proof below; it is not an extra premise in the final theorem.
+
+With Gamma empty, generalization is exactly the frozen unrestricted rule.
+Intermediate propositional deductions may temporarily have open
+assumptions, but use no GEN until its displayed side conditions hold.
+
+[DEDUCTION] From T;Gamma,A |- B infer T;Gamma |- A->B.
+Proof by induction on the finite derivation. An A leaf uses A->A, derived
+from k and s; any other axiom/assumption is prefixed by k. MP uses s.
+For the GEN case, its side condition includes i not free in A. From the
+induction hypothesis A->C obtain all i(A->C); exportImp gives
+A->all i C, and MP finishes. This uses exactly exportImp3492-3493.
+No stronger unrestricted deduction rule is needed.
+
+The propositional basis suffices without an imported tautology rule.
+Identity and composition follow from k,s by the usual deduction induction.
+From F obtain ((A->F)->F) by k, then A by dne, deriving F->A.
+Case elimination from A->C and (A->F)->C follows by assuming C->F:
+the first premise gives A->F, the second then gives C, hence F.
+Deduction followed by dne(C) gives C.
+Consequently a truth-table induction yields every propositional tautology:
+under a complete signed atom assignment, prove each formula when true and
+its negation when false. For implication, a true consequent uses k; a false
+antecedent uses the displayed ex-falso proof under the antecedent; a false
+implication uses its true antecedent and false consequent under an assumed
+implication. F is false, with neg F equal to F->F. Remove the finitely many
+signed atom assumptions one at a time by the proved case-elimination rule.
+These are finite K/S/DNE/MP derivations with arbitrary formulas as atoms.
+
+[ALL-DIST] The actual calculus proves
+ all x(A->B) -> (all x A -> all x B).
+Under the two displayed all assumptions, SELF and instantiate give A->B
+and A. MP gives B. GEN x is legal because x is not free in either all
+assumption. Apply DEDUCTION twice.
+
+[ALPHA] Under FRESH-ROUNDTRIP, prove both implications
+ all x A -> all y B, and all y B -> all x A.
+Forwards, instantiate all x A with var y and generalize y. Fresh y is absent
+from the sole assumption. Reverse, instantiate all y B with var x using
+the proved roundtrip, then generalize x. The renamed body B has no free x,
+so x is absent from the assumption all y B. DEDUCTION discharges it.
+This is a paid finite proof, not a syntax quotient.
+
+4. Closing the exact nonlogical axioms and translating both directions
+
+For each A in Ax let m=0 if A has no free names, and otherwise
+m=1+maximum(freeVars A). Define Close(A)=all0 ... all(m-1) A.
+Let T0={Close(A): A in Ax}. T0 consists of sentences in the original language.
+
+There are actual finite derivation translations:
+ EFA1.Derivation B -> T0;empty |- B,
+ T0;empty |- B -> EFA1.Derivation B.
+For the first map, a nonlogical A leaf is obtained from its T0 axiom
+Close(A) by successive instantiate i with var i. SELF makes every
+intermediate result exact. All logical axioms and MP are unchanged;
+GEN has no additional-assumption restriction.
+For the reverse map, a T0 leaf Close(A) is derived from the exact arithmetic
+or inductionSchema constructor for A, followed by finitely many GEN steps.
+All remaining rules are identical to frozen constructors. The witness
+Bounded proof and both successful subst? equations for an induction leaf
+are carried unchanged. No bounded-induction schema is replaced by a
+different arithmetic theory.
+
+In particular absence of a frozen finite refutation is equivalent to
+absence of a refutation of T0 in this auxiliary calculus. A structure
+satisfies every Close(A) iff it satisfies A under every assignment. The
+forward implication removes the finitely many universal binders using an
+arbitrary assignment; the reverse generalizes those variables, with all
+other assignment values irrelevant by SUB-SOUND's support lemma.
+
+5. Adding constants is conservative, including all substitution side conditions
+
+Adjoin countably many distinct new nullary symbols c0,c1,... to the term
+syntax. They have no variable names. Retain the exact structural clauses
+for partial substitution, with constants unaffected. There are no new
+nonlogical axioms; T0 remains literally constant-free.
+
+[CONST-ELIM] Any finite proof from T0 in the extended language of a
+constant-free formula B can be converted to a proof of B in the original
+language. Only finitely many new constants occur in the proof. Replace them
+simultaneously by distinct variable names absent from EVERY variable
+occurrence and binder label in that finite proof. For a single constant
+c and chosen fresh name y, verify each rule:
+- k,s,dne,reflexive and MP commute with the replacement by definition;
+- instantiate and leibniz commute with both successful subst? operations.
+  No original binder has name y, so replacement creates no new capture.
+  Original variable sets are unchanged except for adding fresh y;
+- the exportImp side condition is preserved because its binder i is an
+  original proof name and i!=y;
+- a GEN binder is also an original proof name, so the Gamma freshness
+  condition is preserved after replacing c in assumptions;
+- T0 leaves are unchanged, since they have no new constants.
+Repeat finitely for all proof constants. Fresh names exist beyond the
+maximum name in the finite proof. The finite map never uses a fallback
+variable or changes an original free name.
+
+The same one-constant construction works with a finite closed Gamma not
+containing c. It leaves Gamma unchanged. The result may have free y in
+its conclusion, which may then be generalized because Gamma and T0 are
+closed. This relative form is the witness step below.
+
+Thus original consistency implies consistency in the entire constant
+language: any putative refutation mentions only finitely many constants
+and CONST-ELIM would give an original refutation. The reverse implication
+is immediate by embedding the original proof. This is a finite proof
+translation, not an appeal to an already available model.
+
+6. A fresh counterexample witness preserves consistency
+
+Let Gamma be finite closed formulas in the constant language, and assume
+T0;Gamma is consistent. For a closed universal all x A, choose a new
+constant c absent from Gamma and A. Since A has no free names besides x,
+GROUND gives a closed instance A_c. Add the sentence
+  H := neg(all x A) -> neg(A_c).
+This is a witness axiom only for the auxiliary construction.
+
+Suppose T0;Gamma,H refutes. DEDUCTION gives T0;Gamma |- neg H.
+The finite propositional consequences of neg(U->V), using DNE, give
+  T0;Gamma |- neg(all x A), and T0;Gamma |- A_c.
+Choose a variable y absent from every name in the finite second proof,
+from A and Gamma, and different from x. Apply relative CONST-ELIM just
+to c. The conclusion becomes exactly A_y where
+subst? A x (var y)=some A_y; no capture can occur by the chosen freshness.
+GEN y yields all y A_y. ALPHA gives all x A. This contradicts the first
+displayed conclusion. Hence T0;Gamma,H is consistent.
+
+The argument uses the same c in the instance and in its proof conversion.
+It does not choose independent witnesses for two parts of an existential
+formula. For an existential neg(all x neg B), this witness axiom for
+all x neg B yields neg(neg B_c), and dne gives B_c.
+
+7. Constructing a complete Henkin theory without a completeness assumption
+
+Closed formulas over this finite operation signature and countably many
+constants can be enumerated. One explicit enumeration lists finite strings
+by length and symbol codes and keeps well-formed closed formulas, allowing
+repetitions. Every formula and every negated universal occurs; no malformed
+string is assigned a replacement formula.
+
+Starting Gamma0 empty, at stage n inspect the nth closed formula B.
+At least one of Gamma_n plus B and Gamma_n plus neg B is consistent.
+Otherwise DEDUCTION gives both neg B and neg neg B, and DNE gives a
+refutation of Gamma_n. Choose a consistent extension using classical
+excluded middle. If B is a closed universal all x A, also add the fresh
+counterexample witness H from section6 with a constant absent from the
+current finite assumptions and A. This preserves consistency.
+The result of each stage is still a finite list of closed assumptions.
+
+Let U be the closed consequences of T0 and the union of these finite
+stages. Every proof uses finitely many assumptions, all present at some
+single stage, so U contains no falsum. U is closed under finite Hilbert
+consequence. For each sentence B, exactly one of B and neg B belongs to U:
+at least one was selected at its stage, and both would refute.
+
+Every closed universal has its section6 witness axiom in U, regardless
+of whether the universal itself was selected positively. If all x A is
+not in U, neg(all x A) is in U, so for that witness c we get neg A_c in U.
+This is the required reverse universal direction. Merely containing
+all ground instances would not establish this property.
+
+8. The equality quotient is essential, and all congruence is derivable
+
+Let G be the set of closed terms in the constant language, containing zero.
+For s,t in G put s~t iff the closed formula eq s t belongs to U.
+
+Reflexivity is exactly reflexive3494.
+For symmetry, choose variable i fresh in s,t and use leibniz on
+A=eq(var i,s), with t_arg=s and u_arg=t:
+ eq s t -> (eq s s -> eq t s).
+Apply reflexivity and MP.
+For transitivity from eq s t and eq t u, choose fresh i and use
+A=eq(s,var i) in leibniz at t,u. It yields eq s u.
+
+For function congruence in one argument of any exact operation f, use
+A=eq(f(...,s,...), f(...,var i,...)) with i fresh in all displayed terms.
+Reflexivity proves its left instance; leibniz under eq s t proves the right
+instance. Repeating this for each argument gives the succ/add/mul/pow
+congruences. Constants and zero need none. Every substitution here is
+quantifier-free, so its successful subst? equation is immediate.
+
+For lt congruence use A=lt(var i,v) and A=lt(v,var i) in turn.
+Both implication directions follow by applying the same rule to the
+symmetric equality. Equality predicates respect replacement by symmetry
+and transitivity. Thus no extra predicate-congruence axiom is needed.
+
+Let M=G/~. Interpret zero, constants and each operation by its term
+constructor, justified by the preceding congruences. Interpret
+lt([s],[t]) iff lt(s,t) is in U, which is well-defined by both directions
+of lt congruence. Interpret formula .eq by actual equality of quotient
+classes. Both directions of the quotient characterization are consumed:
+[s]=[t] iff eq(s,t) is in U.
+This is why an arbitrary equality predicate in an unquotiented Foundation
+model would not suffice.
+
+9. Truth lemma with the actual existential witness and binder behavior
+
+For every closed extended-language formula B,
+  M satisfies B iff B belongs to U.
+Prove by induction on formula logical complexity, which ignores term size.
+Ground substitution preserves body logical complexity, so quantified
+instances strictly decrease the induction measure.
+
+For atomic formulas, term evaluation returns the class of the actual
+ground term. Equality is section8's quotient characterization; lt is its
+definition. Falsum is false on both sides. For implication, MP closure and
+complete consistency show A->B belongs to U iff A is not in U or B is in U.
+The reverse membership direction uses k if B belongs to U, and the
+derived ex-falso consequence if neg A belongs to U.
+
+For B=all x A, closedness entails freeVars(A) contained in {x}.
+If B belongs to U, instantiate gives A[t/x] in U for every closed term t.
+By induction and SUB-SOUND, A holds for every element represented by t.
+Every quotient element has a closed-term representative, so B holds in M.
+
+If B is not in U, its counterexample witness c from section7 has neg A_c
+in U, whence A_c is not in U. By induction, A fails at the specific quotient
+class[c]. Thus B is false. This proves the reverse implication without an
+omega-rule and without identifying all ground instances with a universal
+axiom.
+
+Only one representative is chosen at a time for a quotient element. There
+is no need to posit a global representative function or an enumeration of
+all elements of an arbitrary model. Formula substitution is always the
+literal successful partial substitution, on ground terms in this step.
+
+Every T0 sentence belongs to U. By the truth lemma M satisfies T0. Forget
+the new constant interpretations; section4 then makes this reduct a model
+of all exact frozen EFA1 axioms under every assignment. This proves the
+no-refutation-to-model direction from scratch.
+
+10. Soundness in the other direction and exact consumption
+
+In any classical model of the frozen EFA1 axioms, every Derivation conclusion
+holds under every assignment. Induct on its exact constructors:
+arithmetic and inductionSchema use precisely the model obligations;
+k/s/dne are classical implications; instantiate uses SUB-SOUND;
+exportImp uses independence from a variable absent from freeVars(a);
+reflexive uses identity; leibniz combines SUB-SOUND for the two successful
+instances with equal term values; MP combines the induction hypotheses;
+generalize uses the hypothesis for ALL assignments, including e[i:=m].
+There is no illegal generalization over an undischarged assignment-specific
+assumption. Falsum cannot hold, so the model excludes a finite refutation.
+
+The model-existence direction consumes both frozen/closed-theory proof
+translations, the conservative constant extension, the fresh-witness
+consistency proof, the decision construction, both equality quotient
+directions and both universal truth-lemma directions. No direction is
+delegated to a generic assertion of completeness.
+
+This closes the conventional logical model-existence adapter needed by
+the EFA comparison. It does not itself supply the separate algebraic
+model translations between the exact Horn theory and EFA1, their arithmetic
+lemmas, the literal-machine runtime proof, or a Lean endpoint proof.
+
+11. Formalization boundary and the smallest next checked lemma
+
+No new Lean code has been staged. All of the above is a source proof.
+The frozen Meaning is unchanged and no production theorem is marked proved.
+
+The first small implementation lemma is [SUB-SOUND], with a separately
+defined literal EFA1 evaluation and satisfaction relation, together with
+the support-independence fact used by its all/no-free-variable branch.
+Its exact conclusion is the displayed equivalence under the equation
+subst? A x t=some B. It does not assume soundness, completeness, a model of
+EFA, or any final bridge. [SELF] and [FRESH-ROUNDTRIP] are the next finite
+syntax leaves. The missing work is formal implementation and audit of
+these source-proved ingredients, not an unspecified external completeness
+input.

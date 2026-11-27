@@ -1,0 +1,176 @@
+Versioned source16 format for the accepted Q218130 library
+UTC: 2026-11-13T09:17:34.869650+00:00
+Status: bounded executable codec and rule checks passed; conventional format
+and transfer proof supplied. Independent implementation review is pending.
+This does not construct the whole-Q source history or prove its row bound.
+
+1. Audit finding and exact version
+
+The previous executable numeric emitters consumed symbolic compact templates
+directly. The retained12-field decoders checked primitive AX/MP/GEN packets.
+The16-field source-DAG format was specified by uniform-native-emitter-delta0.txt
+and the bounded driver history, with92 then95 CALL kinds. It did not yet have
+a standalone executable decoder for the expanded130-kind source alphabet.
+Those files and their original pins remain unchanged.
+
+This new source16-q218-library130-v1.py implements that source format with
+exactly the following accepted library:
+ native-as-domain-adjunction-certificate.json
+ 4fb0f734f5223c29ac805526c7db62c170096b87ef70d753c4bc8571d52fd66c.
+Its independent finite-proof review is
+ as-domain-adjunction-independent-review.txt
+ 4af0f9f4b24010d15e1850256d9417b33b1363f59bef0a5be60d7c9e3bf3c5a0.
+
+CALL IDs are zero-based positions0 through129, inclusive. ID127 is
+asDomainAdjunctionWitnessRestriction, ID128 is asDomainAdjunctionInstance,
+and ID129 is asDomainAdjunctionAxiom. Their arities are all five. ID130 is
+invalid. The pinned manifest records all130 names, arities, exact output
+term IDs and numbers of guards. Output term IDs refer only to this pinned
+library; they are not a substitute for its actual expression definitions.
+The maximum arity is six and maximum explicit disequality count is29.
+No assumption that there are at most three guards survives in the checker.
+Guards are library definitions, not extra source-row fields.
+
+2. Exact row and validity predicate
+
+Retain the16 fields
+ (tag,kind,F,p,q,g,a0,a1,a2,a3,a4,a5,arity,z0,z1,z2).
+There is no header in the packed source. n, v, A and the root indices are
+explicit external witnesses. Let A=2^v with v>=8, n>=1, S<A^(16n).
+Field j of row i is the radix-A digit at16i+j. All fields are natural and
+less than A. z0=z1=z2=0. The optional second root uses n as its absent sentinel;
+root0<n and root1<=n. No valid conclusion value, including0, is a root sentinel.
+
+CALL has tag0, 0<=kind<130, p=q=g=0. Arity equals the fixed library arity,
+unused argument slots are0, every declared order and disequality guard holds
+at the actual numeric arguments, and F equals that template's exact numeric
+output expression. This definition uses all its guards, not a sampled subset.
+
+MP has tag1, kind=g=arity=0, all six argument slots0, p<i and q<i.
+The earlier conclusion F_p must equal I(F_q,F); p is the major premise.
+
+GEN has tag2, kind=q=arity=0, all six argument slots0 and p<i.
+Its conclusion must equal Q(g,F_p).
+
+AX has tag3 and a native head in1..9, with p=q=g=0. Arity is that head's
+exact arity, and unused argument slots are0. Its F is the exact head formula
+with the head's guards. Head8 is the accepted Q218 TEM GATE, not old Q219 EMT.
+Head9 retains rho8's numeric dominance guard. No source tag for an assumption,
+substitution, alias, or semantic cast is introduced. R00 erasure remains
+internal to the accepted closed CALL implementation and costs no primitive row.
+
+The source validity predicate is the conjunction of those local conditions
+for every i<n, all field/power bounds and the root conditions. CALL semantics
+is a fixed130-case disjunction. Each case has fixed finite output/guard
+expressions, built from the polynomial I/Q/R/E constructors. Thus the same
+bounded digit relations and explicit power witnesses make this predicate
+Delta0; no unbounded truth or variable-library evaluator is assumed.
+A successful capped Python validation implements these equations. Its 'limit'
+result is different from 'invalid' and establishes no semantic failure.
+
+3. Why8 bits and radix256 are sufficient and7 are not
+
+Every kind is at most129. Since129<256=2^8, each kind fits a radix256 field.
+At radix128, ID128 and ID129 do not fit at all. Packing129 in seven bits
+without a range check would carry into the next field and change F. The
+encoder checks width against every field's actual bit length before packing.
+The decoder rejects all v<8 for the new version, even if the particular
+packet happens to use only small kinds. Larger fields require correspondingly
+larger v; eight is the alphabet minimum, not a promise about formula sizes.
+Arity<=6, source tags<=3, and native heads<=9 fit in the same minimum radix.
+The finite source row still has16 fields; no new field is needed.
+
+The executable round trip packs with shifts by v*(16i+j), after checking
+0<=field<2^v, and decodes using division/masking by the same powers. Since
+distinct fields occupy disjoint positions, the digit at each position is
+exactly the original field. Rejecting any nonzero tail above position16n
+prevents unparsed extra data. Root and length witnesses are independently
+checked. The codec never masks an overflowing input field into a smaller one.
+
+4. Exact95-to130 extension and explicit widening
+
+The new library preserves the entire accepted Q21895 template list, all
+interfaces and all old term entries. Its pin is
+ 3616f0eacb87e4f1261621014cd2fd47f825f99a93a7cf698bfa063a97e99c36.
+Consequently the95-to130 map is the identity on IDs0..94. The code asserts
+this exact prefix identity on import. This is not the older92-to95 map;
+that earlier nonidentity map and the old-GATE-to-CALL conversion remain
+separate, unchanged obligations already recorded in their own artifact.
+
+Given any valid95-source with width v>=4 and explicit roots, put
+v'=max(v,8), A'=2^v'. Copy all16n field values into radix A'. Each old
+field remains below A' because A<=A'. Each CALL kind remains the same
+number below95<130, with identical output and guards. MP/GEN references,
+AX heads, conclusions, roots and zero padding are unchanged. Therefore the
+new source satisfies Valid16_Q218130. Its length is exactly n, and all
+dependency edges and root conclusions are identical.
+
+The code implements this as upgrade95: decode with the old width floor and
+CALL range, then encode unchanged rows at max(v,8). In arithmetic, construct
+the new S' by bounded prefix induction on16n copied digits, with the explicit
+power bound Exp(16n*v',W'). Every prefix is below W'; appending one field
+preserves the earlier digits and the local validity equations. This is an
+actual repacking construction, not a claim that the old integer S retains
+its digits when the radix changes.
+
+For the intended history width v=2^58(b+1)^2, b>=2, v>=8 already. The radix
+and all packed fields stay unchanged under this extension. Thus the change
+in CALL alphabet adds no source rows, no argument slots and no bit-width
+increase to that particular history. It does not prove that a new full-Q
+history has the older168b^2 row bound.
+
+5. Bounded tests and precise scope
+
+All130 IDs round-trip in one eight-bit layout test. In particular127,128,129
+remain distinct and match the expected names. This is a layout test only:
+its dummy zero arguments/conclusions are not asserted to satisfy those
+130 theorems. A separately tested dummy CALL129 is rejected by semantic
+validation because its required freshness guard fails.
+
+Actual successful semantic cases include a small closed CALL, all nine
+native AX heads, a five-row AX/GEN/MP chain with two roots, and an old95
+width4 source repacked to width8. The largest constructed AX packet is the
+head8 test,126,218 bits, still below the one-megabit packet cap. No large
+CALL is unfolded and no primitive proof tree is built.
+
+The tests reject IDs128/129 at width7, kind130, negative or Boolean fields,
+wrong arity, nonzero padding/unused arguments, forbidden tag4, bad roots,
+nonzero high tail, forward GEN, wrong CALL/MP/GEN conclusions, and an
+attempt to treat a130-only CALL as old95. Numerical preflight and packet
+caps are also exercised. There are22 reported rejection cases, including
+the packet cap, and two cap-control categories.
+
+Implementation limits are256 rows, one-megabit packet storage,65,536 bits
+per evaluated numeral,20,000 expression evaluations and a five-second
+check budget. These limits bound this diagnostic implementation; the
+conventional validity and repacking definitions quantify over their
+explicit arithmetic bounds, not these Python constants. No arbitrary
+successful completion beyond the caps is claimed.
+
+6. Connection to later primitive emission
+
+The accepted130-library has C=520,902,058<2^29 and numeric depth62. Under
+an independently supplied source count n<=168b^2 and source width
+v=2^58(b+1)^2, the previously reviewed choice w=2^121(b+1)^2 and common
+2^160(b+1)^8 exponent envelope remain sufficient. This format extension
+only fixes the finite source alphabet; it is not a proof of that source
+count for the full Q translation. The primitive12-field checker and
+machine semantics are unchanged.
+
+The existing numeric emitter remains pinned to its accepted105 library.
+This new source decoder does not silently replace that pin, emit large
+AS proofs, construct a full-Q source proof, or finish the Lean endpoint.
+A later source-to-primitive implementation must explicitly consume this
+130 version and its accepted CALL expansion relation.
+
+Artifacts
+ source16-q218-library130-v1.py
+ SHA256 c7ace911ce54a645c9e4964631e164e21292904a14ad41d7a58ed0d8cb121b42
+ source16-q218-library130-manifest.json
+ SHA256 3dc981ade74d584cb47b8dff6a095b3251f8cf1b3a73ce55931bbb715ddb0ed5
+ test_source16_q218_library130_v1.py
+ SHA256 328160fd75e61936d5f83830302152e223263a7cbb2036c45db0aa6100efe0f8
+ source16-q218-library130-check.json
+ SHA256 f8f0746a0e514fadf13e9cdc6dd1108037b187e228896f64607922b43332f26f
+All files are versioned additions in the assigned lane. Prior specifications,
+proof sources, maps and certificate pins remain unchanged.

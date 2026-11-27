@@ -1,0 +1,149 @@
+Seven-head full-FOL equality audit and direct-E compiler interface
+Independent review by physical_folds, 2026-11-13
+
+Reference: lanes/bb196-lean-build/pa196, commit
+407cdc356f6b586635e71ac92be394255f4bfea4. This is a source-level
+finite-proof argument. No new Lean theorem, machine table, or kernel check
+is claimed here.
+
+Verdict
+The mirrored witness and incoming common-origin alone do not justify
+primitive equality. Adding outgoing common-target does. The resulting
+basis admits a finite direct-E translation of full first-order logic,
+provided its explicit freshness/alpha and theory-axiom adapters are built.
+The checked SourceLK compiler is useful source, but is not already this
+adapter: its equality translation is neighborhoodEquality.
+
+1. Exact obstruction
+Use ordinary variable assignments into {0,1}; interpret E(x,y) as y=0,
+M(x,y) as false, and all quantifiers ordinarily. The mirrored witness
+exists y E(x,y) holds. Incoming common-origin
+  E(c,a) -> E(c,b) -> E(a,b)
+holds since both a and b then equal 0. Both M replacement heads hold
+vacuously. Normality, commutation, exists x forall x P -> P, all atomic
+freshness axioms, propositional logic and GEN hold. Yet E(1,1) is false.
+The numeric falsity alias M(0,0) is false and numeric truth 0 is true.
+This is a model of the proposed logical heads without the new outgoing
+head, not a claim about additional AS nonlogical axioms.
+
+2. Finite repair by outgoing common-target
+Add O(a,b,c) = E(a,c) -> E(b,c) -> E(a,b), for all labels.
+Keep mirrored W(y,a) = exists y E(a,y), atomic EqVac/MemVac, normality,
+commutation, the rho6 head, MP, closed GEN and classical propositional
+proofs obtained from dominated rho8.
+
+Choose y different from a. O(a,a,y) and contraction give
+E(a,y) -> E(a,a). Generalize this CLOSED implication over y. EqVac gives
+E(a,a) -> forall y E(a,a). Context.existsElim, with the closed witness
+W(y,a), yields E(a,a). No equality substitution was used.
+
+O(b,a,b), together with E(b,b), gives E(a,b) -> E(b,a).
+From E(c,a), E(c,b), symmetry gives E(a,c), E(b,c); O(a,b,c) yields E(a,b).
+Thus incoming common-origin is a theorem. From E(a,b), E(b,c), first
+reverse E(a,b), then use incoming common-origin with origin b to get E(a,c).
+All label coincidence cases are covered by these same closed derivations.
+
+The two retained membership heads give both slot transports. Symmetry
+reverses each transport. Equivalence gives both slot transports for E
+itself. For example E(x,y), E(a,b) imply
+E(rename(x,y,a), rename(x,y,b)) by composing E(a,rename(a)) in reverse,
+E(a,b), and E(b,rename(b)); unchanged labels use the proved reflexivity.
+
+Existential monotonicity applied to symmetry converts the mirrored
+witness into exists x E(x,y). Incoming common-origin followed by EqVac
+at k=M(a,b) gives the older quantified rho7
+E(c,a) -> E(c,b) -> forall k E(a,b), because k>a,b. This last specialization
+is distinct from the unquantified rho7 in M6/Logic/NativeCalculus.lean;
+no source version of rho7 should be substituted silently for another.
+
+3. Direct-E interface, with finite proof construction
+Define directCode on Named formulas by truth=0, imp=I, neg=P->1,
+mem=M, eq=E, all=Q. Do not use relationalCode for this definition.
+The following constructions require only the heads listed in section 2.
+
+(a) Strong-fresh vacuity: if label v occurs in neither atoms nor binders
+of p, construct directCode(p) -> Q_v directCode(p) by recursion.
+Atoms use EqVac/MemVac; truth uses its closed proof; negation and
+implication use the existing finite propositional/modal constructions;
+Q_z uses normality and commutation. Here z differs from v by the stated
+strong freshness. This argument does not assert same-binder vacuity.
+
+(b) Conditional replacement: if x,y are absent from every binder of p,
+construct both directions
+  E(x,y) -> (directCode(p) -> directCode(p.replace x y)).
+The second direction interchanges the last two formulas. Atoms use the
+explicit congruences above. Implication is contravariant/covariant;
+negation uses contraposition. At Q_z, EqVac supplies E(x,y)->Q_z E(x,y),
+since z differs from both x and y. Closed GEN of the recursive conditional
+and normality then transport the conditional under Q_z.
+Named.replace leaves binder labels unchanged, so these guards are needed.
+
+(c) Universal instance: assume x!=y and both absent from inner binders.
+Let A=directCode(p), B=directCode(p.replace x y), and e=E(x,y).
+Reorder the closed replacement implication to A -> (e -> B), then GEN_x.
+Under Q_x A, normality gives Q_x(e -> B). Formula B has no x in its atoms
+or binders, so (a) gives B->Q_x B. Apply Context.existsElim with
+exists x E(x,y), giving Q_x A -> B. This is an actual finite derivation;
+no semantic substitution rule or generalization of an open assumption
+has been inserted.
+
+(d) Alpha change: when y is absent from all names of p and x absent
+from its inner binders, apply (c), then generalize y under the sole
+assumption Q_x A. Strong-fresh vacuity makes that assumption y-vacuous.
+For the reverse direction, use (c) on p.replace x y and the syntactic
+roundtrip replacement identity; generalize x under its x-vacuous
+assumption. This gives a proved two-way alpha equivalence.
+
+(e) Freshening: process inner binders first, as Named.freshen does.
+Choose new labels above all finite names and any pending substitution
+label, so (d) applies at each binder. Implication/negation/quantifier
+congruences transport these alpha proofs outward. This gives finite
+proofs of each reallocation, rather than an unproved external renaming
+of derivation lines. A same-label universal instance is handled by first
+alpha-renaming its binder to a genuinely fresh z, then applying (c) at z.
+No Q_x A -> Q_x Q_x A axiom is assumed.
+
+(f) Full logical derivations: use the existing de-Bruijn toNamed allocation
+and finite LK recursion with directCode, replacing the atom/conditional
+replacement/instance/alpha interface by (a)-(e). The compiler cases are
+identity, verum, cut, contraction, weakening, or, and, all, exs. The all
+case generalizes only under a context whose members have proved
+freshness; the exs case consumes (c) after the proved reallocation.
+Each case adds finitely many proof constructors. All integer labels are
+chosen from finite name/depth bounds, so this is an effective finite
+proof translation, not a model-existence argument.
+
+The strongest reusable mathematical statement justified by this recipe
+is a finite-context directCode LK compiler for the empty-function
+language with two binary relation symbols, equality and membership,
+together with directCode proofs of equality reflexivity/congruence.
+Adding any finite list of source theory axioms requires their actual
+directCode proof suppliers. A source proof of contradiction then gives
+an actual finite numeric derivation of 1. This supplier requirement is
+not discharged merely by exhibiting a model interpretation of AS.
+
+4. Exact pinned-code correspondence and remaining implementation
+PA196/Logic/Relational/Encoding.lean maps .eq a b to
+neighborhoodEquality a b z. Interface.lean explicitly says its equality
+facts concern this defined relation. Substitution.lean is conditional on
+that same relation. The older M6PA/Calibration/ActualRelationalEncoding
+also uses neighborhoodEquality, so it does not avoid the issue.
+
+PA196/Logic/Relational/SourceLK.lean compileLK and compileSingleton are
+finite logical compilers with explicit name budgets. They do not supply
+nonlogical theory axioms. The source language represents equality as an
+ordinary binary relation symbol. Its equality axioms need the separate
+supplier described above.
+
+The source allocation also maps falsum to Named.mem 0 0, hence code 1,
+and uses lo>0. Preserve this hidden reserved label 0 when proving strong
+freshness. NativeRenaming.Named.replace is explicitly NOT unrestricted
+capture-avoiding substitution. Alpha.lean's universalInstance and
+universalAlpha guards are the correct templates for (c)-(e).
+
+Outstanding before claiming the new literal machine searches full
+AS+IRR proofs: instantiate this direct-E interface in the proof datatype;
+bind the exact emitted empty-set, adjunction and irreflexivity formulas
+to the conventional source axioms; supply their instances/universal
+closures through this same compiler; retain the source/runtime and
+arbitrary-proofword coverage audits. No new Lean file was compiled here.

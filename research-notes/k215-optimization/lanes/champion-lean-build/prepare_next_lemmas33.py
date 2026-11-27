@@ -1,0 +1,22 @@
+from pathlib import Path
+import json,hashlib,re,base64,zlib
+R=Path(r'C:\Users\glaze\Documents\Codex\2026-11-12\k215-optimization');B=R/'lanes/champion-lean-build';P=B/'project';sha=lambda b:hashlib.sha256(b).hexdigest()
+raw=Path(r'C:\Users\glaze\Downloads\champion-lemmas32-evidence.json').read_bytes();assert sha(raw)=='46f6a4c356cddbe25597b5679a127f43a857e371942f6bcee521347bb797dd37'
+bundle=json.loads(raw);rs=bundle['results'];pins=json.loads((B/'next-lemmas32-inputs.json').read_text())['lean'];assert all(pins[x['name']]==x['sha256'] and x['pass'] for x in rs);assert bundle['pilot']['pass'] and len(bundle['pilot']['chunks'])==4
+(B/'next-lemmas32-complete.json').write_bytes(raw);(B/'next-lemmas32-results.json').write_text(json.dumps(rs,indent=2)+'\n');(B/'next-lemmas32-handle.txt').write_text('f61947fd-e25a-4d58-841e-d43d162373eb\n')
+pairs=[('lanes/k214-lean/Semantic/NumericEmitter.lean','Champion/K214/Semantic/NumericEmitter.lean','f49cb048e8a17a847e5a29584ffefa13f238107e7c013beccaede3da0f0c854a'),('lanes/pra-lean/Proof/ClosedGrounding.lean','Champion/PRA243/Proof/ClosedGrounding.lean','504d2ef43f88292c89fdb35b2bab0553e33d299760e626e2a0a51973151ec0b3')]
+for source,dest,pin in pairs:
+ raw=(R/source).read_bytes();assert sha(raw)==pin;(P/dest).write_bytes(raw)
+audits={'NumericEmitterAudit.lean':('Champion.K214.Semantic.NumericEmitter',['K214.Numeric.nativeHeads_even','K214.Numeric.gateValue_even','K214.Numeric.gateValue_shift_safe','K214.Numeric.nativeHead_shift_safe','K214.Numeric.generalization_saved_shift_safe']),'ClosedGroundingAudit.lean':('Champion.PRA243.Proof.ClosedGrounding',['PRA243.Herbrand.closedSubstitution_term','PRA243.Herbrand.Expansion.substClosed_ground','PRA243.Herbrand.ContextExpansion.substClosed_ground','PRA243.Herbrand.extracted_closed_ground_valid'])}
+for name,(module,exports) in audits.items():
+ (P/name).write_text('module\npublic import '+module+'\n'+''.join('#check @'+x+'\n#print axioms '+x+'\n' for x in exports),encoding='utf-8',newline='\n')
+names=[x[1] for x in pairs]+list(audits);DATA={n:base64.b64encode((P/n).read_bytes()).decode() for n in names};HASHES={n:sha((P/n).read_bytes()) for n in names}
+t=(B/'remote_next_lemmas31.py').read_text();t=re.sub(r'^DATA=.*$',lambda m:'DATA='+repr(DATA),t,flags=re.M);t=re.sub(r'^HASHES=.*$',lambda m:'HASHES='+repr(HASHES),t,flags=re.M);t=t.replace("OUT=Path('C:/K215Proof/Champions20261113/next-lemmas31')","OUT=Path('C:/K215Proof/Champions20261113/next-lemmas33')")
+cache=[('Champion/K214/Semantic/NumericSeed',31,'ede82198a0fc5d0c51d555705de06860bdc4bb26e1ec431dfe689740b1c3be43'),('Champion/PRA243/Proof/ExpansionSubstitution',31,'c552e9dc705c72bcb362d1e0b585bde620fca10271072d7def2706941123dda2'),('Champion/PRA243/Proof/CutFreeExtraction',23,'4a9cc46a359c7f5aeea2cee1e73c0b10a542aa9cdc9a614470a140406f2b9faa')]
+for stem,batch,pin in cache:
+ accepted=json.loads((B/f'next-lemmas{batch}-results.json').read_text());assert any(x['name']==stem+'.lean' and x['sha256']==pin and x['pass'] for x in accepted)
+t=t.replace('cache_sources=[','cache_sources=[\n'+''.join(f" ({stem!r},Path('C:/K215Proof/Champions20261113/next-lemmas{batch}'),{pin!r}),\n" for stem,batch,pin in cache))
+compile(t,'remote_next_lemmas33.py','exec');(B/'remote_next_lemmas33.py').write_text(t,encoding='utf-8',newline='\n');(B/'next-lemmas33-inputs.json').write_text(json.dumps(HASHES,indent=2)+'\n')
+packed=zlib.compress(t.encode(),9);payload=base64.b64encode(packed).decode();out='C:/K215Proof/Champions20261113/next-lemmas33'
+commands=["$ErrorActionPreference = 'Stop'",f"New-Item -ItemType Directory -Force -Path '{out}' | Out-Null",f"[IO.File]::WriteAllBytes('{out}/payload.zlib', [Convert]::FromBase64String('{payload}'))",f"if ((Get-FileHash -LiteralPath '{out}/payload.zlib' -Algorithm SHA256).Hash.ToLowerInvariant() -ne '{sha(packed)}') {{ throw 'Payload hash mismatch' }}",f"[IO.File]::WriteAllText('{out}/launcher.py', 'from pathlib import Path; import zlib; exec(zlib.decompress(Path(\"{out}/payload.zlib\").read_bytes()))')",f"& 'C:/K215Proof/tools/python314/python.exe' '{out}/launcher.py'","if ($LASTEXITCODE -ne 0) { throw 'Lean checks failed; evidence retained' }"]
+req={'InstanceIds':['i-0d554310f02f6be10'],'DocumentName':'AWS-RunPowerShellScript','Comment':'K214 exact emitter safety and PRA closed extracted expansion','Parameters':{'commands':commands}};raw=json.dumps(req,indent=2).encode();(B/'next-lemmas33-ssm.json').write_bytes(raw);print('REQUEST33',len(raw),sha(raw))

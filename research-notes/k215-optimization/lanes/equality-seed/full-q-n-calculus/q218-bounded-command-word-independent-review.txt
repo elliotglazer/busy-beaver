@@ -1,0 +1,98 @@
+Independent bounded Q218 command-word construction review
+Recorded UTC: 2026-11-13T08:26:03.483325+00:00
+Verdict: conventional PASS for resource-guarded construction of the command
+arrays, reverse tail code and exact finite parser witness. No word execution,
+enumeration, binary simulation or kernel theorem is certified here.
+
+Reviewed inputs
+q-machine/viable-alternative/q218-bounded-command-word-construction.txt
+ SHA256 531c03138095545e2e02564af7d0d2d236b6edf211c446a3b25ac967521df990
+Pinned M6/Source/Enumeration.lean
+ SHA256 ad4c8114db396437df2dce651efe76621b8ed37320abdfd14faf87609f9b41f8
+The parser/encodeCommand/encodeWord/residual definitions were read directly.
+The source code's AX order is selector, x, y, encoded with y in the outer
+payload pair and x in the inner one. The note matches this order exactly.
+The prior independent selector-contract review remains a consumed input.
+
+Length recurrence and copying
+Rows are processed in increasing index. For row i, every premise index is
+strictly below i and its length is at most134*(2^i-1). A repeated MP premise
+is counted twice: 2*134*(2^i-1)+37<=134*(2^(i+1)-1). GEN adds at most24;
+AX adds at most134. Thus each row length is at mostL0=134*(2^n-1), before
+any field is stored. L=L0+2 includes both reset commands. From p=n+w+16,
+w>=4, n>=1 we have p>=21 and L<2^(n+8)<2^p=D.
+
+The shared row capacity K=1+4L is sufficient. A header reads only completed
+premise rows. A command slot reads its earlier header and either completed
+premise slots or a fixed finite word. Its concatenation interval tests use
+only bounded sums, with no forward row access. Padding beyond the header
+length is0. A duplicated premise causes ordinary digit copying, not a
+shared alias that would lose one occurrence. All command parameters are
+below B<D; the rho subtraction uses the actual u<=a guard.
+
+Guard and exact position powers
+The assumed Exp chain E3(p^4) yields the stated V1,V2,V3 by downward
+extraction, and D=2^p,N2=2^n likewise. No global exponentiation is inferred.
+The four displayed(B) inequalities have ample valid slack. In particular
+p*n*(1+4L)<2^(3p+3)<V1. This bounds every command-table position exponent.
+Also5L+w+4<V1, V1+n+9<U1, and L+1<2^(n+9) imply
+V2*(L+1)<2^(V1+n+9)<U2. Thus Et<V2 and Eh<W really follow from the exact
+resource guard, including their full prefix-array rather than digit bounds.
+The source packet position exponent w*(4+12n) is also belowV1; uniqueness
+identifies extracted powers with the exact already-supplied packet powers.
+
+Prefix induction
+Expected is Delta0: bounded digit access/division, finite tag tests, bounded
+indices, and fixed arithmetic terms suffice. The length assertion for every
+begun row uses bounded Exp witnesses extracted from N2. Its quantifiers
+remain bounded; no unbounded word function appears in the predicate.
+For t<Q, writing Y'=Y+f*z and z'=D*z preserves all old fields because their
+complete digit moduli divide z. Every dependency of a prior Expected clause
+lies in those preserved fields. The new field and capacity bound are proved
+before appending. At t=Q, z=Et and Y<Et are permitted by the stated weak/strict
+bounds. The guard t>Q handles all later induction stages without constructing
+additional entries. Copying the selected root plus two reset commands is
+another bounded field-prefix induction, not a hidden proof-tree recursion.
+
+Reverse code and tail history
+For all commands, parse(ec(cmd,u))=(cmd,u) follows from the bounded pair
+inverse identities. The encoding recurrence inserts+1 after EACH command,
+while the initial candidate subtracts1 exactly once. Hence intermediate
+positive pointers tk are decoded at tk-1 and the terminal pointer0 stops;
+there is no extra terminal SHIFT or lost first command. The first reset
+AX(0,0,0) gives the weak but sufficient tell>=4, so candidate c>=3 lies
+above the enumerator's start2.
+
+The one-command inequality is valid. For T=u+A+8 and x<=A+2,
+P(x,u)+A+9<=(T-5)^2+(T+1)<=T^2. At most three pairings therefore need
+at most exponent8, so the retained exponent32 is conservative.
+With sj=2^(5j), ej=(w+4)*sj and bj=2^ej, one has ej<V2 and bj<V3.
+The base A+8=B+7<=2^(w+4) holds; the step uses only the fixed polynomial
+bj^32 and conditional exponent addition, with e(j+1)=32ej. Thus the new
+tail fits before appending it. No variable-base power function is required.
+
+The tail history uses radix V3 and ell+1 digits, not ell digits. Its initial
+one-digit prefix is0 with positionV3. At the final stage positionEh is
+allowed by pos<=Eh and the stored history remains strictly<Eh. The guard
+j>ell is legitimate bounded induction. Per-index auxiliary sj,bj witnesses
+are quantified belowW, so all displayed invariants remain Delta0. One does
+not need an unbounded collection principle to assert those bounded checks.
+The tail array itself gives every parser pointer for the ell-step witness.
+
+Narrow result
+Under exact Valid218 and the explicit three-level resource guard, the note
+constructs its claimed finite arrays and numeric candidate belowW. It does
+not assert that T supplies the guard on arbitrary input. Its external
+identification with the recursively unfolded compiler is separate from a
+T-internal execution theorem, as the note explicitly says. Running the word,
+reaching it in enumeration, handling credits/residue, and simulating the
+literal218-state machine all still require the later constructions.
+
+Independent finite diagnostic
+check_q218_command_word_bounds.py checks155 words of length<=3, with maximum
+492-bit encoded tail, exact parser recovery,300 one-step inequalities, the
+length recurrence and representative scalar bound cases. It does not build
+a complete compiled proof word, tail tower or execution trace. These checks
+supplement the general arithmetic/induction review above.
+Checker SHA256 e1c60e63efd31f32ae06193e3178700f2c5fe362ce72c9668e82d94d2a9e1586
+Receipt q218-command-word-independent-check.json SHA256 5349c035a4238c59b07df4157fc5500883c63877e956a2b64e6ec83875fe7de3

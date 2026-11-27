@@ -1,0 +1,37 @@
+Remaining propositional constructors of the PRA finite LK extraction
+
+Pinned LK/Basic.lean:63 is contraction from Gamma+{A,A} to Gamma+{A};
+:66 is or from Gamma+{A,B} to Gamma+{A or B}; :67 is and from the two
+premises Gamma+{A} and Gamma+{B} to Gamma+{A and B}. These are the exact
+input/output indices in SequentPropositionalRules.lean. The inputs contain
+actual finite premise expansions and their validity proofs, as produced by
+the recursive extraction calls. No global extraction result is assumed.
+
+Contraction first casts the input traversal only across add associativity,
+then removes two A occurrences to enumerate exactly Gamma. It aligns the
+original premise context to A::A::side.toList. contractHead merges those
+two A expansions, and contractHead_holds proves the conclusion valid at
+every original atom valuation. The output traversal adds exactly one A.
+If Gamma contains additional A copies, they remain in the side context.
+
+Disjunction similarly removes the original A and B, then uses the additive
+commutative-monoid equality to align the context to A::B::side.toList. The
+reversal of the two successive traversal additions is deliberate: succ
+places its argument at the HEAD of the list. orHead combines those two
+heads; it does not merge or drop any side expansion. orHead_valid applies
+without additional semantic hypotheses.
+
+Conjunction derives a common side traversal from the left premise by
+removing A. It aligns the complete left premise to A::side.toList and the
+complete right premise to B::the SAME side.toList. It destructs each actual
+nonempty ContextExpansion into its principal expansion and side context.
+The conclusion uses Expansion.and on the principal expansions and the
+checked ContextExpansion.merge on BOTH side contexts. and_valid proves
+validity. Matching on these contexts is elimination of Type-valued data;
+no choice of witnesses is made from a Prop-valued permutation or proof.
+
+These three cases combine with the four already checked cases in
+SequentExpansion.lean. The remaining actual derivation-recursion module
+must still propagate ExistentialOnly evidence to each premise, invert
+IsCutFree only propositionally, exclude all by all_false, and exclude cut
+by IsCutFree.not_cut. Grounding and original-axiom provenance remain open.

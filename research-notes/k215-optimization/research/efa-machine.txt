@@ -1,0 +1,1092 @@
+EFA contradiction-search machine research
+Date: 2026-11-12
+Owner: logical_basis, reassigned by root at user's explicit request.
+Status: standard theory frozen; executable numerical proof search and bounded
+checks complete. No literal Turing-machine table or state count yet.
+
+Target and theory
+-----------------
+Construct a deterministic binary blank-tape machine M_EFA with
+  M_EFA halts iff EFA has a finite classical proof of falsity.
+Its nonhalting then expresses Con(EFA). It must search for actual refutations;
+a separately known nonhalting loop does not satisfy the intended construction.
+
+EFA-1 is the standard presentation in Jeremy Avigad, Number theory and
+elementary arithmetic, Philosophia Mathematica 11 (2003), pp.260-261.
+Primary source: https://www.andrew.cmu.edu/user/avigad/Papers/elementary.pdf
+Language: 0,S,+,multiplication,binary exponentiation,<, logical equality.
+Axioms: successor nonzero and injective; the zero/successor recursion equations
+for +, multiplication, exponentiation; x<y iff exists z (x+S(z)=y); and induction
+for all bounded formulas, with arbitrary parameters. The source's conjunctive
+induction axiom is curried using classical propositional logic in EFA-1.
+
+Exact ordered axiom ASTs, induction grammar, proof tags, coding equations,
+and the source SHA256 are in lanes/efa-machine/theory-efa1.json.
+This explicitly includes bounded induction in the language WITH exponentiation.
+It does not silently substitute IDelta0 alone, full PA, or superexponentiation.
+
+Executable source
+-----------------
+lanes/efa-machine/efa_search.py contains a total mathematical numerical proof
+checker and an exhaustive increasing-natural proof-code search. Terms/formulas
+have unique positive-tag encodings with 0 reserved for zero/falsity. Every
+recursive decoder/proof call uses a smaller natural code.
+
+The Hilbert calculus uses K,S,DNE; universal instantiation with an explicit
+free-for substitution check; forall implication export with its free-variable
+side condition; term reflexivity; full Leibniz substitution; MP; closed GEN.
+There is no truth oracle, evaluation of an arithmetic theorem as an axiom,
+unrestricted induction shortcut, or assumed consistency statement.
+
+A proof code either returns a formula or is rejected. The search stops only
+when a checked proof returns the literal falsity formula. The optional finite
+limit is solely for tests, and returns bounded-inconclusive when exhausted.
+The program's Python runtime is an implementation aid, not the final TM model.
+
+Ordinary correctness argument
+-----------------------------
+Induction on the proof code establishes that every accepted node has a finite
+classical EFA derivation: the arithmetic and induction leaves are exactly the
+frozen axioms; logical leaves are valid Hilbert schemas with capture checks;
+MP and GEN recursively consume valid smaller proofs. Conversely every finite
+proof in this standard Hilbert presentation has a code by the explicit
+constructors. Standard first-order classical completeness/equivalence of proof
+calculi identifies its refutations with those of the frozen EFA theory.
+Hence the ideal exhaustive source search stops iff EFA is inconsistent.
+This argument has not yet been formalized in Lean/Rocq or connected to a literal
+binary transition table. Resource exhaustion of a Python process is not a
+logical halting witness and is not counted as one.
+
+Checks run
+----------
+python lanes/efa-machine/efa_search.py --test
+512 term/formula roundtrips passed; codes are bijective rather than aliases.
+Bounded universal/existential induction accepted; an unbounded formula and a
+self-dependent quantifier bound rejected. A capture-causing instantiation was
+rejected. A genuine GEN/UI/MP proof of S(0)!=0 was checked; mismatched MP and
+an out-of-range arithmetic-axiom selector rejected. All 4,096 first proof codes
+were inspected, with 3,260 valid proofs and no falsity. The final observation is
+only a regression check, not evidence of consistency.
+
+Measured source data
+--------------------
+9 fixed arithmetic axioms, 11 proof-node constructors. Formula syntax uses
+four positive constructor tags plus falsity0. Term syntax uses five positive
+constructor tags plus zero0. Exact AST counts are in theory-efa1.json.
+These numbers are NOT machine-state estimates. No literal-state count exists.
+
+Optimization directions grounded in primary sources
+---------------------------------------------------
+1. Finite axiomatization: Avigad explicitly notes that EA is finitely
+   axiomatizable, citing Hajek-Pudlak Theorem V.5.6. An explicit finite basis
+   could replace the bounded-formula recognizer. The existence theorem alone
+   is not a usable emitted axiom: the finite formula must be obtained and its
+   equivalence checked before adopting it.
+2. Remove the exponentiation constructor: Friedman's FOM posting
+   https://fomarchive.ugent.be/1999-October/003434.html gives EFA in ordinary PA
+   language as quantifier-free arithmetic + bounded induction + existence of
+   a common multiple of every finite initial segment. This replaces the two
+   power equations and binary power symbol by one totality axiom. It would
+   make term syntax four positive tags, like the formula syntax. The exact
+   formal equivalence and costs have not yet been checked here.
+3. Use a quantified-free Skolem presentation only after obtaining a concrete
+   finite EFA basis, then compare the C0 ground-calculus frontend with a direct
+   arithmetic Hilbert frontend. Reusing a PA-strength separation schema would
+   change the target and is not permitted.
+
+Next concrete requirements
+--------------------------
+- Compile the numerical checker/search to an explicitly specified low-level
+  machine, or replace it by a calibrated smaller finite-basis frontend.
+- Emit an actual total deterministic two-symbol transition table and count it.
+- Verify source-to-table simulation and exact halting condition.
+- Optimize measured source/allocation costs without weakening bounded
+  induction or dropping exponentiation strength.
+
+Compact function-algebra branch (same day)
+-----------------------------------------
+Files: efa_algebra.py, efa_horn.py, price_efa_horn.py, check_efa_model.py.
+This branch is a candidate replacement, NOT a replacement of frozen EFA-1.
+
+A stronger primary source for the ERA connection is Avigad, Weak theories of
+nonstandard arithmetic and analysis, printed p.12:
+https://www.andrew.cmu.edu/user/avigad/Papers/nonstandard2.pdf
+It explicitly states that ERA, obtained from PRA by adding +, multiplication,
+and power while restricting recursions to term-bounded ones, is a conservative
+extension of EFA. Printed p.3 also gives the universal-axiomatization route:
+bounded induction can be expressed with elementary characteristic functions.
+Goodstein's equation-only treatment of PRA is available at
+https://journals.msp.org/mscand/article/download/2910/2909/2941
+The restriction of that translation to elementary helpers still needs checking;
+we have not inferred EFA equivalence merely from the unrestricted PRA result.
+
+The candidate algebra has eight constants Z,S,L,R,ADD,MUL,EXP,MIN. They denote
+zero, successor, the two Cantor projections, addition, multiplication, binary
+power, and minimum, all as unary functions on paired inputs. It has three binary
+constructors C(f,g)=composition, P(f,g)=pointwise pairing, and BR(f,k)=bounded
+recursion. If H=BR(f,k), its intended definition is
+  H(pair(0,x)) = f(x),
+  H(pair(n+1,x)) = min(L(k(pair(n,pair(H(pair(n,x)),x)))),
+                         R(k(pair(n,x)))).
+The bound depends on n,x only, not on the preceding recursive value. Choosing
+k=P(step,bound) gives ordinary bounded recursion. This is the crucial restriction
+keeping generated functions elementary. A recurrence whose 'bound' depends on
+its preceding value would fail to impose an elementary growth bound.
+
+Abbreviations I=P(L,R), B=P(Z,I), T=P(C(S,L),R), D(f)=P(L,P(f,R)).
+Seventeen fixed identities comprise six cartesian/composition identities,
+two BR defining equations, six arithmetic recursion equations, and three MIN
+recursion equations. Their exact ordered form is axiom() in efa_algebra.py.
+No object variables or capture checks occur in this algebra's proof language.
+Every natural code is permitted as a closed function term. Unused atoms can be
+interpreted as zero. C(0,0)=0 is semantically valid because Z composed with Z is Z.
+
+The first candidate, efa_algebra.py, uses a two-premise bounded-recursion
+uniqueness rule. It has a 63-step checked proof of Z=BR(Z,P(Z,Z)). Three malformed
+proof controls are rejected. This demonstrates an actual use of its rule, not
+just enumeration without accepted nontrivial examples.
+
+The better completeness interface is efa_horn.py. It emits 22 Horn templates:
+- the 17 fixed identities;
+- common-origin equality, which recovers reflexivity, symmetry, transitivity;
+- two composition congruence templates;
+- pair extensionality, which recovers pair congruence;
+- a three-premise Goodstein induction template:
+    E(C(f,B),C(g,B)) ->
+    E(C(f,T),C(w,D(f))) ->
+    E(C(w,D(g)),C(g,T)) -> E(f,g).
+Only AX and modus ponens are primitive proof instructions. There are no
+propositional axiom schemas and no free-variable substitution operation.
+All templates have at most three unrestricted numerical parameters.
+Its 97-step checked example derives pair congruence and checks the induction
+interface. Three malformed controls are rejected. A 20,000-code prefix search
+is a regression check only.
+
+Forward soundness in EFA has an ordinary proof recipe: interpret every closed
+function term by its elementary function; EFA proves its totality using bounded
+recursion. Interpret E(f,g) as forall x f(x)=g(x). The cartesian/arithmetic
+identities follow from definitions. The Goodstein template follows by Delta0
+induction on n, with x a parameter: equal prior values make the two evaluations
+of w equal. Function-operator congruence follows from the same induction. This
+recipe is not yet kernel formalized. It gives Con(EFA) -> Con(candidate algebra).
+
+Reverse-comparison obligations are concrete:
+1. Translate any finite-arity elementary function/term into paired unary C/P/BR
+   expressions, deriving substitution/composition compatibility from the six
+   cartesian identities.
+2. Check that Goodstein's equation-only simulation of propositional reasoning
+   and quantifier-free induction uses only elementary auxiliary functions in
+   this restricted case. Boolean operations, finite products, and bounded
+   truth tests have elementary majorants, but the derivation must be supplied.
+3. Apply the universal ERA presentation/Herbrand reduction to an EFA refutation,
+   then this algebraic translation to obtain E(Z,S composed with Z).
+Until these are done we do NOT assert the compact candidate's nonhalting is
+exactly Con(EFA). The original EFA-1 numerical checker does have the ordinary
+soundness/completeness argument already recorded above.
+
+A useful backup for item2: bounded uniqueness can simulate the unrestricted
+three-premise Goodstein rule for already elementary F,G if the algebra also
+has min(x,x+y)=x and min(y,x+y)=y. Use the bound F(n+1,x)+G(n+1,x); both functions
+solve the same bounded recurrence. Rather than add those two templates now,
+efa_horn.py uses the EFA-sound Goodstein rule directly.
+
+Measured emitter costs, not machine counts
+-----------------------------------------
+price_efa_horn.py uses the pinned K215 source macros read-only. Function syntax
+is C=4*Cantor, BR=4*Cantor+2, P=4*Cantor+3; formulas use Imp=2*Cantor,
+E=2*Cantor+1. Constants are Z0,S1,L5,R9,ADD13,MUL17,EXP21,MIN25; target E(Z,C(S,Z))
+is literal code29. Initial balanced emission costs:
+  22 templates; 286 syntax/macro tokens; 106 unique formula subexpressions;
+  313 register-source DAG nodes; 7664 primitive leaf occurrences;
+  depth33; maximum zero-run11.
+These are only emitter costs, with no selector, enumeration, MP search, physical
+allocator, binary table or unbounded simulation proof. It is not presently a
+competitive small machine and no actual state-count estimate is claimed.
+
+check_efa_model.py checked 17,408 small evaluations of the 17 identities and
+32 additional bounded-recursion examples. This caught no mismatch between the
+formulas and intended functions. It does not prove the reverse interpretation,
+consistency, or the literal machine's behavior.
+
+Latest whole-source and translation checkpoint
+----------------------------------------------
+The original standard EFA-1 source is unchanged. New compact-candidate files:
+- efa_translate.py implements a symbolic translation of terms and bounded
+  formulas to the C/P/BR algebra. It implements predecessor, proper subtraction,
+  zero test, equality and order tests, and bounded forall as a Boolean product
+  with bound1. Seven formulas, including nested bounded quantifiers, passed
+  189 environment comparisons. Source translation is implemented; producing
+  algebraic derivations of its correctness remains open.
+- Its internal bounded-induction recipe is explicit. For Boolean p, put
+    C_n = p_0 * product_(i<n) Imp(p_i,p_(i+1)),
+    q_n = C_n * (1-p_n).
+  Then q_0=0 and q_(n+1)=q_n*(1-p_(n+1)). The three-premise Goodstein rule proves
+  q=0, which is exactly the universal bounded-induction axiom. The product is
+  elementary and bounded by1. There is no appeal to unbounded PRA recursion.
+  768 finite Boolean checks validate the recurrence identity, not its formal
+  algebraic derivation.
+- regroup_efa_emitter.py compared twelve finite parenthesizations. Best
+  unconstrained emitter was290DAG/7664leaves/maxzero10. Best simple maxzero6
+  emitter was332DAG. Exact instruction-word, graph-interval and closed-boundary
+  identities were checked. None of these is a physical-state count.
+
+The Q lane provided its exact published-C0 driver via c0_driver.py. The file
+  efa_machine.py
+now replaces only driver source intervals [41,3037) and [3044,3045). The first
+is readB,readA followed by all22Horn rows. The latter changes the literal target
+from5 to29. Everything outside those intervals is unchanged. Current artifact:
+  efa-machine.sites.json
+  SHA256 e27241fb354212a331ea8b32bb425a133f33f613ab4e5326bad47b74565c31d4
+  404DAG nodes,7914primitive leaves,maxzero6,depth92.
+The alternative unconstrained balanced-axioms source is362DAG/maxzero10.
+10,093 independent control-flow checks pass. Source and CFG hashes plus exact
+preserved/changed intervals are recorded in efa-machine-build.json.
+This is a COMPLETE REGISTER SOURCE, not a literal binary transition table.
+Root is coordinating the shared physical compiler; do not duplicate it here.
+
+check_efa_macros.py --machine checks the actual source helpers:188 small cases,
+max1112steps, and594 exact numeric template/checker agreements. A failed shortcut
+was caught before accepting this source: doubling every CI1 in C0's pair2 helper
+causes a loop at inputs0,2 because CI1 also participates in intermediate work.
+The final C4 helper is the independently tested K215 helper. Do not repeat the
+naive doubling transformation. Its obsolete helper was removed.
+
+check_efa_driver.py checks symbolic composition of all22rows, read timing,
+positivity of the last Discard row, exactly29 target-building increments, and
+36 literal NIP target tests. Source hash is bound in efa-driver-check.json.
+No full-driver unbounded theorem, reverse EFA proof, or binary TM theorem is
+claimed by these regression checks.
+
+Unused numerical atom codes are additional free constant symbols in syntax.
+Choosing their zero-function interpretation is allowed for forward soundness;
+they are NOT definitionally equal to zero in the quotient or reverse proof.
+
+Further optimization lead with primary sources
+-----------------------------------------------
+Bounded recursion itself may be removable from the expression language because
+all elementary functions have a finite composition-only basis. Marchenkov's
+paper explicitly gives {addition,proper subtraction,floor division,2^x}:
+https://www.pleiades.online/abstract/japimat/7/japimat0351_abstract.pdf
+https://www.mathnet.ru/eng/da10
+A full Russian primary paper is linked from the latter. This is a function-class
+result, not by itself an EFA axiomatization: finite correct division axioms and
+an EFA-provable translation must be supplied before changing the target.
+A less drastic route replaces BR by bounded summation while retaining2^x.
+Tent and Ziegler explicitly state this generates the elementary functions:
+https://www.uni-muenster.de/SFB878/publications/files/phpI8N7m56214.pdf
+Using a running-sum operator removes recursive-value argument packing from its
+step equation, and may reduce MIN/MUL/power constants. This is not yet priced.
+
+Best current candidate: running sums (later checkpoint)
+-------------------------------------------------------
+Files efa_sum.py, price_efa_sum.py, check_efa_sum.py, optimize_efa_sum.py.
+Replace BR by
+  SUM(g,h)(pair(n,x)) = g(x) + sum_(i<n) h(pair(i,x)).
+Keep constants Z,S,L,R,ADD,SUB,EXP where SUB is proper subtraction and EXP(n)=2^n.
+This uses7 constants and the same3 binary constructors C/P/SUM. Its15 fixed
+identities are6 cartesian laws,2 SUM equations,2 ADD equations,3 SUB equations,
+and2 EXP equations. Add the same5 Horn proof templates, giving20 rows total.
+Its elementary function-class claim is directly supported by Tent-Ziegler's
+primary paper cited above. Its EFA derivation-level comparison remains OPEN.
+
+The first six-zero complete-source layout had367DAG/6800leaves. A single5.34s
+bounded per-axiom regrouping pass reduced it to307DAG nodes, depth53, maxzero6,
+with the entire6800-instruction word and both independently resolved CFGs
+literally unchanged. Best current source:
+  efa-sum-optimized.sites.json
+  SHA256 f848082e5815da43ff2821645b1ccca661de5e066466ca2dcef36806658f76d9
+The unoptimized source/CFG binding is
+  efa-sum.sites.json
+  SHA256 998f0b6370688482d1025883667431f518a3cd544233f4709fe04336e18990b5
+All statistics and the20 local changes are in efa-sum-optimization.json.
+These are source DAG nodes, not physical states. Root has the candidate for
+shared physical compilation. There is still no literal EFA transition table.
+
+Checks:11,520 intended-model axiom cases; a97-step AX/MP derivation;20,000-code
+bounded search prefix;540 exact numeric emitter/checker agreements; symbolic
+composition of all20 AX rows; positivity of the final Discard row;36 literal
+NIP tests for target29. Exact CFG/instruction-word equality transports the
+unoptimized driver checks to the optimized source. None is a completed proof
+of the EFA consistency comparison or the blank binary machine's behavior.
+
+There is an especially direct formula-translation route for the SUM basis:
+  zeroTest(t)=1 proper-minus t;
+  positive(t)=1 proper-minus zeroTest(t);
+  equality(x,y)=zeroTest((x proper-minus y)+(y proper-minus x));
+  less(x,y)=positive(y proper-minus x);
+  implication(p,q)=zeroTest(p proper-minus q), for Boolean p,q;
+  bounded forall = zeroTest(sum of the negated characteristic function).
+Multiplication is SUM(Z,R). Binary power, if retaining the original EFA-1
+language, can be represented by counting length-y base-2^x strings whose digits
+are all<x. The count is exactly x^y, including0^0=1. Quotient and remainder for
+digit extraction are elementary bounded sums built from proper subtraction.
+This gives a constructive function-definition route rather than relying only
+on existence of a composition basis. The algebraic correctness derivations
+have not yet been generated.
+
+2026-11-12 18:15 local: checked reverse-interpretation progress
+------------------------------------------------------------
+The exact20 SUM schemas and best307-DAG register source remain unchanged.
+See lanes/efa-machine/reverse-interpretation.txt for the precise proof and gaps.
+
+New independently replayed AX/MP certificates:
+- sum-fragments.json: arithmetic helpers,3426 lines,127185 bytes.
+- sum-boolean-fragments.json: Boolean MP and induction recurrence identity,
+  38606 lines,1605340 bytes, no Boolean oracle or extra induction axiom.
+- sum-internal-induction.json: the actual universal bounded-induction axiom
+  for any predicate p=N o r,46133 lines,1924085 bytes. SHA256
+  89ce389c99181a708e79021211b8ac626adc361f3a548916bdad617746ff717c.
+- sum-parameter-transport.json: SUM parameter substitution, zero summand, and
+  a nontrivial application of a generic SUM-congruence proof transformer,
+  5226 lines,197499 bytes. SHA256
+  bdd3b4ea9de54bc4330f5579bdcc13c0f783871416c7fe2868ed1fc3cc04ad66.
+Each independent replay checks every line against the exact20 schemas, exact
+endpoints, and2 negative controls. No added axioms. The induction certificate
+uses the explicit zero-defect recurrence, so it does not assume EFA induction
+while trying to prove it. All fragment builds/checks complete in about1 second.
+
+sum_translation.py now translates the actual frozen EFA-1 term/formula language
+into the SUM basis, including binary power as a72-node count-of-digit-strings
+expression. Quotient uses29 nodes. Tests cover45 quotient cases,12 power cases,
+and216 bounded-formula instances. Every predicate is syntactically N o r and
+therefore matches the proved induction endpoint. These are semantic regression
+checks, not the full derivation-transport proof.
+
+The remaining reverse obligations are now explicit: guarded Boolean equality
+congruence and arithmetic representation, bounded-sum quantifier elimination
+and counterexample witnesses, and their assembly with universalization and
+Herbrand reduction. The power expression still needs its algebraic defining-
+equation proof. Do not infer those from the function-class characterization or
+standard-model tests. The original EFA-1 Hilbert checker remains the calibrated
+fallback; compact EFA equiconsistency and literal-machine correctness remain
+open. No new machine state count is claimed.
+
+A later original-source audit found the exact guarded-equality proof in Goodstein1954 pp251-254, using only elementary helpers. It also exposed a subtraction-presentation mismatch, now documented in reverse-interpretation.txt. A separate same20-row ordinary-subtraction variant prices at395DAG/7544leaves/maxzero6 before regrouping. It changes no frozen artifacts. Its details and exact hash are in efa-standard-subtraction-price.json; no new physical-state or full equivalence claim.
+
+2026-11-12 18:31 local: frozen-SUB bottleneck proof fragments
+------------------------------------------------------------
+Added sum_subtraction.py and independent verifier mode --subtraction. The stored
+certificate sum-subtraction-fragments.json has14510 AX/MP lines,573450 bytes,
+SHA256 ab6b83c07048e16103a2b16c953512f6bc2e07b3880087c3147743dcf6fa8a46.
+It uses the original20 schemas, no new assumptions, and passes exact endpoint
+replay plus two negative controls.
+
+The proved identities are:
+ (a+n) proper-minus (b+n) = a proper-minus b;
+ (a+n) proper-minus n = a;
+ n proper-minus (a+n) = 0;
+ x = pred(x)+positive(x);
+ 1*x=x;
+ N(x)*x=0;
+ (c+b) proper-minus S(b) = pred((c+b) proper-minus b);
+ a proper-minus S(c+a) = pred(a proper-minus (c+a)).
+The last two give ordinary subtraction recursion on both additive-comparability
+cases. They do not establish that arbitrary a,b fall into those cases. That
+remaining comparison/decomposition principle is the same substantive issue
+as the max identity a+(b proper-minus a)=b+(a proper-minus b), which must not be
+assumed from intended natural-number semantics.
+
+The annihilation and1*x=x proofs also give an explicit derived proof rule:
+from a proof of N(f)=1, infer f=0 by composing with multiplication and using
+N(f)*f=0. Thus zero-test faithfulness at zero is established, separately from
+the still-open full equality-reflection/guarded-congruence bridge.
+Reproduce: python sum_subtraction.py
+           python verify_sum_fragments.py --subtraction
+UTC checkpoint 2026-11-13 02:43:03
+
+Frozen20 diagonal comparison and quotient interpretation progress
+---------------------------------------------------------------
+The generic derived zero-diagonal rule is now implemented in sum_diagonal.py:
+  F(0,y)=0, F(x,0)=0, F(Sx,Sy)=F(x,y) entail F(x,y)=0.
+No hypothesis of ordinary subtraction or equality reflection is used.
+The proof uses P(x,y)=sum_{j<y}F(x,j) and H(x,y)=sum_{i<x}F(Si,y).
+The sum reindexing lemma gives P(Sx,y)+F(Sx,y)=P(x,y), hence P+H is constant
+in x with initial value0. Existing additive cancellation and sub(0,y)=0 give
+P=0, and consecutive row sums then give F=0. Every stage emits AX/MP lines.
+
+Three independently replayed applications, all with2 negative controls:
+- sum-diagonal-fragments.json proves N(N(a-b)+N(b-a))=0, where minus is proper
+  subtraction. 40124 lines,1676729 bytes, SHA256
+  c0467f882c6836d489573881927013be953b2043ba996c0b12362199cb5f14cd.
+- sum-recursion-fragments.json proves absdiff(a-Sb,pred(a-b))=0.
+  43361 lines,1817142 bytes, SHA256
+  219d761d1e4aca79615928296e0e6a6690db87755f411890505551398fdefff1.
+- sum-decomposition-fragments.json proves
+  absdiff(a+(b-a),b+(a-b))=0.
+  43450 lines,1820747 bytes, SHA256
+  1f150810d62fa236fb135544860b8bde66419dd89e3bbfbe4cf9f9ac8dbff36f.
+
+These are ZERO-DIFFERENCE results. They do not yet prove literal equality of
+arbitrary terms. The possible route is to interpret EFA equality by
+E(a,b)=N(absdiff(a,b)), then quotient only in the interpretation. A contradiction
+still maps to literal0=1 because E(0,1)=0 is already proved. This route requires
+actual proofs that E is an equivalence relation and respects each interpreted
+operation; naming a quotient does not discharge those obligations.
+
+An initial nontrivial congruence case is now checked as well:
+  E(a,b) proper-minus E(N(a),N(b)) = 0.
+This is the guarded zero-test congruence equation. Its proof uses only finite
+zero/successor cases, not the missing full equality reflection principle.
+sum-zero-congruence.json:36070 lines,1497604 bytes, SHA256
+48d7dca8b90208635c6296e0db1ff1d83f8eb401f9862219ac74dc53675032c1.
+All builds/checks take about1-2 seconds locally; no heavy compilation occurred.
+
+Reproduce diagonal certificates:
+ python sum_diagonal.py
+ python sum_diagonal.py --recursion
+ python sum_diagonal.py --decomposition
+ python verify_sum_fragments.py --diagonal
+ python verify_sum_fragments.py --recursion
+ python verify_sum_fragments.py --decomposition
+Guarded congruence:
+ python sum_zero_congruence.py
+ python verify_sum_fragments.py --zero-congruence
+
+The20-schema baseline,307-DAG register source, and calibrated EFA-1 Hilbert
+fallback are unchanged. No unconditional compact-EFA consistency equivalence
+or new literal state count is claimed.
+UTC checkpoint 2026-11-13 03:02:33
+Frozen20 quotient equality and consumed arithmetic transport
+------------------------------------------------------------
+Defined delta(a,b)=(a proper-minus b)+(b proper-minus a), E(a,b)=N(delta(a,b)),
+and And(p,q)=p proper-minus N(q). The following are real AX/MP proofs under the
+unchanged20 schemas, not semantic finite-model tests or added derived axioms.
+
+sum-equality-transitivity.json.gz proves
+  And(E(a,b),And(E(b,c),N(E(a,c))))=0.
+It derives a three-variable zero-diagonal rule using finite coordinate sums.
+Independent replay:158846 lines,184904 nodes,7071649 JSON bytes,1620986 stored
+bytes; stored SHA256 3d354c316452cc49b03e8eaf3f754136ff1272c15090cdfc1b3fc4b616216805.
+The verifier checks the exact raw statement and rejects a changed endpoint and
+an added schema20.
+
+sum_quotient.py now constructs and CONSUMES the arithmetic compatibility facts.
+sum-quotient-arithmetic.json.gz independently proves:
+  E(a,a)=1; E(a,b)=E(b,a); E(Sa,Sb)=E(a,b);
+  E(a+c,b+c)=E(a,b);
+  E(a,b) proper-minus E(a*c,b*c)=0;
+  a*b=b*a;
+  And(E(a,b),And(E(c,d),N(E(a+c,b+d))))=0.
+
+The binary multiplication proof transformer takes proofs of E(a,b)=1 and
+E(c,d)=1, obtains E(a*c,b*c)=1 and E(c*b,d*b)=1 from the guarded common-factor
+law, uses literal multiplication commutativity, then consumes E-transitivity
+to produce E(a*c,b*d)=1. No premise is introduced as an axiom. To exercise this
+transformer on substantive prior results, the certificate imports the actual
+zero-diagonal ordinary-subtraction-recursion and max-decomposition proofs and
+proves E(u*x,v*y)=1 for
+  u=a proper-minus S(b), v=pred(a proper-minus b),
+  x=c+(d proper-minus c), y=d+(c proper-minus d).
+Thus old zero-difference outputs now support a checked arithmetic substitution
+step. This does not assert literal u=v or x=y.
+
+Final combined arithmetic certificate:263100 AX/MP rows,306619 nodes,
+12003437 JSON bytes,2689676 compressed bytes. Raw SHA256
+07f7f3b7391dba576d39bc58b88ce1217e3df013145128b396fb345efba80ed1;
+stored SHA256
+0b5122586256698ba2f439ab1055ccd121eaa49f8111155e256720ec82381880.
+Exact independent replay and both negative controls pass. Generation takes
+about4 seconds and replay with the two controls about5 seconds locally. Only
+two small compressed certificates were added; the arithmetic certificate was
+replaced as its endpoints grew rather than retaining intermediate duplicates.
+
+Reproduce:
+  python sum_equivalence.py
+  python verify_sum_fragments.py --transitivity
+  python sum_quotient.py
+  python verify_sum_fragments.py --quotient
+
+Remaining reverse-comparison obligations include quotient compatibility of
+proper subtraction, exponential and bounded-sum constructions, the bounded
+quantifier/witness translation, and the classical first-order proof comparison.
+The EFA1 fallback and20-schema source remain frozen. This is not yet an
+unconditional compact-EFA consistency comparison or literal TM theorem.
+
+Concrete next approaches, not checked results:
+- Proper-subtraction compatibility in either argument has a three-coordinate
+  zero-diagonal pattern: E(a,b)-E(a-c,b-c), or E(a,b)-E(c-a,c-b), is unchanged
+  by simultaneous successor of a,b,c; each zero face reduces by finite cases.
+- Unary exponential compatibility could follow from exact E(2a,2b)=E(a,b),
+  then a two-coordinate diagonal argument using EXP(Sa)=EXP(a)+EXP(a).
+  The exact doubling relation requires an explicit Boolean zero-difference
+  reflection step; do not assume it from the intended standard model.
+
+UTC checkpoint 2026-11-13 03:05:24
+Subtraction compatibility in both quotient arguments
+----------------------------------------------------
+Completed the next bounded calibration obligation without altering frozen20.
+sum_subtraction_quotient.py proves the two exact guards
+  E(a,b) proper-minus E(a-c,b-c)=0,
+  E(a,b) proper-minus E(c-a,c-b)=0,
+where every subtraction is proper subtraction and E=N(absdiff).
+
+A single three-coordinate zero-diagonal construction proves that the SUM of
+both guard-failure terms is0. Both summands are invariant under simultaneous
+successor of a,b,c. On the first two zero faces finite zero/successor cases
+suffice, and the third face reduces directly by the defining subtraction
+axioms. The previously checked additive-cancellation proof then extracts each
+summand=0. No ordinary subtraction recursion is assumed as literal equality.
+
+The new transport method takes actual proofs of E(a,b)=1 and E(c,d)=1, applies
+the two guarded congruences and the existing transitivity certificate, and
+returns a proof of E(a-c,b-d)=1. The stored certificate exercises the method
+on the actual prior zero-diagonal certificates:
+  u=a-S(b), v=pred(a-b), x=c+(d-c), y=d+(c-d),
+and proves E(u-x,v-y)=1. It imports the original ordinary-recursion and
+max-decomposition derivations; it neither reproves nor assumes their endpoints.
+All imports are expanded back to frozen AX/MP for independent replay.
+
+sum-quotient-subtraction.json.gz contains306846 AX/MP rows and357548 nodes.
+Uncompressed JSON14089729 bytes; stored compressed3148666 bytes.
+Raw SHA256 f6d8d1c33e0f2d05ebdc7c6af1c72d2e6819c5d216415c677ca95e4b80950a0c.
+Stored SHA256 bf39df724980e55db86d03f28410a5e6509b90256a121b9a69e752322a6064b2.
+Independent checker verifies the two guards and the exact transport endpoint,
+with no new axioms; changed endpoint and added-schema negative controls fail.
+Generation took about5.5 seconds and replay including controls6.4 seconds.
+The single final compressed file replaced its guard-only intermediate version.
+
+Reproduce:
+  python sum_subtraction_quotient.py
+  python verify_sum_fragments.py --quotient-subtraction
+
+The requested subtraction obligation is complete. Exponential, bounded-SUM,
+quantifier transport, and the final first-order reverse consistency comparison
+remain later work. No full compact-EFA calibration or new literal state count
+is claimed.
+
+UTC checkpoint 2026-11-13 03:08:29
+Frozen primitive exponentiation respects quotient equality
+----------------------------------------------------------
+The exact primitive operation is unary EXP(x)=2^x, fixed by schemas13 and14.
+Its interpretation needs the guard
+  E(a,b) proper-minus E(EXP(a),EXP(b))=0.
+This is now proved under unchanged20, with no added induction or reflection.
+
+sum_exponent_quotient.py imports the actual checked common-addend quotient
+identity and proves the exact doubling identity E(a+a,b+b)=E(a,b). First the
+existing two-coordinate diagonal construction proves zero difference between
+these two Boolean expressions. A separate proof-producing finite Boolean
+case lemma derives literal equality for Boolean values from their proved
+zero difference: And(E(p,q),p)=And(E(p,q),q). The proof substitutes E(p,q)=1,
+then uses the already proved Boolean stability equations. It does NOT infer
+literal equality of arbitrary numerical functions from zero difference.
+
+The exponentiation guard then follows by a second two-coordinate diagonal
+argument: EXP(Sa)=EXP(a)+EXP(a), the proved exact doubling identity, and zero
+faces make the failure term invariant and zero. The final certificate also
+imports the existing ordinary-subtraction-recursion zero-difference proof and
+uses the guard to derive E(EXP(u),EXP(v))=1 for u=a-Sb and v=pred(a-b).
+Thus the guard has an actual checked consumer, not merely a standard-model test.
+
+sum-quotient-exponent.json.gz has141801 AX/MP rows and165253 nodes;
+6273128 JSON bytes,1436341 compressed bytes.
+Raw SHA256 b6cd1ceaa6f18bafa6c5b5615dee32fb02643a7a7858cfac9d8f7eb48a57e54e.
+Stored SHA256 19552c7a5c5694b7792578205b638eaebde7832d41ace550d50d19222fae1c9e.
+Independent replay checks all three literal endpoints against frozen20 and
+rejects changed-endpoint and added-schema controls. Generation took about2.7s;
+replay including both controls about2.5s. Only one compressed certificate added.
+
+Reproduce:
+  python sum_exponent_quotient.py
+  python verify_sum_fragments.py --quotient-exponent
+
+This settles compatibility of the primitive unary exponential. It does not
+prove the defining equations of the separate binary-power reconstruction in
+sum_translation.py. Bounded-SUM compatibility, bounded-quantifier/witness
+translation, and the final first-order consistency comparison remain open.
+No full compact-EFA equiconsistency or new literal state count is claimed.
+
+UTC checkpoint 2026-11-13 03:16:13
+Bounded SUM quotient interface pass completed
+---------------------------------------------
+Precise reusable interfaces and proof scope are in lanes/efa-machine/sum-interface.txt.
+Three constructors now consume actual AX/MP premise proofs rather than adding
+pointwise equality or congruence as an assumption:
+  E(f,g)=1 and E(h,k)=1 imply E(SUM(f,h),SUM(g,k))=1;
+  for e=N(raw), e-E(f,g)=0 and e(parameter)-E(h,k)=0 imply
+    e(parameter)-E(SUM(f,h),SUM(g,k))=0;
+  a supplied summand-index guard E(a,b)-E(h(a,x),h(b,x))=0 implies
+    E(a,b)-E(SUM(f,h)(a,x),SUM(f,h)(b,x))=0.
+Every displayed subtraction is proper subtraction. The guard e is explicitly
+Boolean. The third interface does not assume all function terms respect E.
+
+sum_sum_quotient.py imports checked internal bounded induction and quotient
+addition, then consumes the actual ordinary-recursion zero-difference proof.
+It proves E of the two sums whose summands are i-S(x) and pred(i-x), without
+assuming those summands are literally identical. Its generalized induction
+helper proves the induction-history condition true from actual base/step
+proofs. Specialization inside SUM is handled by proved congruence.
+
+sum-quotient-context.json.gz:229858 AX/MP rows,267742 nodes;
+10418351 raw bytes,2343136 compressed bytes.
+Raw SHA256 cace27a997b88d83e9f738fc30e239e824fe05921a08f20442f29cab6dbcc78d.
+Stored SHA256 eb861e3ed7636450e8e615acbb15b92751badf7052fa9631b16cea6a2dc3679b.
+Exact endpoint replay plus changed-endpoint and extra-schema controls pass.
+Generation about3.6s; replay with controls4.3s.
+
+sum_bound_quotient.py adds a proved weak-diagonal rule:
+  zero coordinate faces and F(Sa,Sb,x)+gap(a,b,x)=F(a,b,x) imply F=0.
+A Boolean finite-case identity converts the supplied index guard and quotient
+addition guard into this nonnegative-gap equation. Coordinate sums and literal
+SUM linearity reduce it to the already checked decreasing-zero rule.
+It also supplies the guarded parameter-context constructor above.
+
+Two checked consumers cover the arithmetic summand i+x:
+- the partial sum respects E-related upper bounds;
+- under E(a,b), sums of i+a and i+b at the same bound are E-related.
+The second consumes actual common-addend invariance and commutativity proofs.
+
+sum-quotient-bound.json.gz:273082 AX/MP rows,317987 nodes;
+12471156 raw bytes,2795097 compressed bytes.
+Raw SHA256 f6e4e9c48ba4c771eb46e0f6f7a2152166562f98fbd2c85962491cd1e718e851.
+Stored SHA256 f340d4432b2a6a0f70e879f1623e15b8185aec26eb1b3876346c87b3c399f63d.
+Both exact endpoints and the two negative controls pass independent replay.
+Generation about5.0s; replay with controls5.4s. Two final compressed certificates
+were added; guard-only intermediate versions were replaced, not duplicated.
+
+Reproduce:
+  python sum_sum_quotient.py
+  python verify_sum_fragments.py --quotient-sum-context
+  python sum_bound_quotient.py
+  python verify_sum_fragments.py --quotient-sum-bound
+
+These are proof-producing algorithms with independently checked representative
+instances. The general correctness of the Python implementation is not itself
+a kernel theorem. Bounded-quantifier/witness translation, binary-power
+reconstruction, and the final first-order reverse consistency comparison remain
+open. Frozen20 and the primitive unary EXP are unchanged.
+
+UTC checkpoint 2026-11-13 03:25:18
+Bounded Booleanization and quantified representative transport
+--------------------------------------------------------------
+The exact translation and structural assembly requirements are documented in
+lanes/efa-machine/bounded-formula-interface.txt. For P=N(raw), the definitions
+are A_P(n,x)=N(sum_{j<n}N(P(j,x))) and X_P(n,x)=NN(sum_{j<n}P(j,x)). The checked
+existential duality matches not(forall not P) in the original EFA1 grammar.
+Variable-update maps preserve all other environment coordinates and the source
+recognizer requires the quantified variable absent from the bound term.
+
+sum_quantifiers.py proves both zero/successor recursions, universal prefix and
+last-index elimination, existential prefix and last-index introduction, and
+existential duality. It consumes actual previous N-add and Boolean stability
+proof lines and proves normalization inside SUM by literal SUM congruence.
+An actual nested formula consumer proves forall j<n, exists i<S(j), i=j.
+The witness i=j uses quotient reflexivity; the outer universal constructor
+consumes the resulting inner proof, with no pointwise correctness axiom.
+
+sum-bounded-quantifiers.json.gz:46217 AX/MP rows,54010 nodes;
+1938551 raw bytes,461220 stored bytes.
+Raw SHA256 4c30426386e7443d6dc08b713617db4907042b0b0214069359f8b088918638de.
+Stored SHA256 4401736045007ac289710bc05105aad786c22904cc03e0895a3c9f82a83c0990.
+All10 literal endpoints and both negative controls pass independent replay.
+Generation about2.3s; replay with controls1.1s.
+
+Generic quantifier_bound and quantifier_context constructors consume actual
+predicate index or parameter guards, then use checked SUM and zero-test
+compatibility. Guard chaining is a finite Boolean derivation, not an assumed
+logical rule. The representative consumers prove the E-guards for
+  forall i<a, i+x=0 versus forall i<b, i+x=0 under E(a,b),
+  exists i<n, i+a=0 versus exists i<n, i+b=0 under E(a,b).
+The summand guards consume common-addend, commutativity and zero-test proofs.
+
+sum-bounded-quantifier-transport.json.gz:326404 AX/MP rows,380110 nodes;
+14985977 raw bytes,3340279 stored bytes.
+Raw SHA256 65029090bf60ed37a6b934320d24cacb695198fca66f165193ba768745d2707f.
+Stored SHA256 4b61c14b568b1d2bf7288d7af624ada79d97150a9f8dcad8b964c9fdf5d57347.
+Both exact endpoints and both negative controls pass independent replay.
+Generation about6.1s; replay with controls6.5s. Output remains bounded below
+16MB raw per certificate and only compressed final files are stored.
+
+Reproduce:
+  python sum_quantifiers.py
+  python verify_sum_fragments.py --bounded-quantifiers
+  python sum_quantifier_transport.py
+  python verify_sum_fragments.py --bounded-quantifier-transport
+
+Scope: boundary quantifier rules and representative transport are checked.
+Arbitrary s<t instantiation/witness rules, full syntax-recursive proof compiler,
+first-order eigenvariable/Herbrand comparison, and binary-power defining
+equations remain open. The concrete next proposed lemma is
+LT(s,t)-E(t,s+S(pred(t-s)))=0, followed by offset induction and bound transport.
+No full compact-EFA calibration is inferred from these partial interfaces.
+
+Runtime handoff sent to root and formula_encoding: exact best frozen20 source
+is efa-sum-optimized.sites.json, SHA256
+f848082e5815da43ff2821645b1ccca661de5e066466ca2dcef36806658f76d9,
+307DAG/6800leaves/maxzero6/depth53. Generation price_efa_sum.py then
+optimize_efa_sum.py; engine is C0 AX/MP with20 rows and goal29. Old
+EFA-machine source is superseded22-schema BR and must not be compiled instead.
+
+UTC checkpoint 2026-11-13 03:38:00
+Arbitrary-index bounded-quantifier interface checked
+----------------------------------------------------
+The proposed next arithmetic lemma is now a real frozen20 derivation:
+  LT(s,t)-E(t,s+S(pred(t-s)))=0.
+Here LT(s,t)=NN(t monus s), minus is proper subtraction, and pred(u)=u monus1.
+The two-coordinate diagonal proof uses simultaneous-successor cancellation and
+finite zero-face cases, with no unrestricted equality reflection.
+
+sum_arbitrary_index.py also constructs, for an arbitrary Boolean predicate
+P=N(raw), the extra-offset rules
+  A_P(s+S(d),x)-P(s,x)=0,
+  P(s,x)-X_P(s+S(d),x)=0.
+It consumes the checked boundary/prefix rules and proves that the corresponding
+Boolean failure decreases with d, with an explicit nonnegative gap. The checked
+decreasing-zero construction then gives the offset rules.
+
+sum-quantifier-offset.json.gz:128341 AX/MP rows,149433 nodes;
+5620849 raw bytes,1295660 stored bytes.
+Raw SHA256 17180b1625e26fd069afa7a841ea09f7aaedf8eb48d47121398b0341dbdbb6c7.
+Stored SHA256 b42080f5a36b1dfb90e23de7b303ca5b6910ef7b55a2a1ed6d1d020e938b6eb1.
+All3 exact endpoints and both kernel-negative controls pass.
+
+ArbitraryIndex.arbitrary_rule takes an actual proof of the chosen quantifier's
+bound-representative congruence. It checks that exact premise before generating
+other proofs, imports the actual order and offset certificates, and transports
+from the extended bound to t under LT(s,t). A finite Boolean proof combines the
+bound relation and offset rule. It yields the exact guards
+  And(A_P(t,x),LT(s,t)) implies P(s,x),
+  And(LT(s,t),P(s,x)) implies X_P(t,x).
+The stored forall guard uses And(LT,A_P), equivalent by a proved Boolean law;
+its independent endpoint fixes this literal order.
+
+Concrete predicate consumer P(i,x)=N(i+x) uses actual previously checked SUM,
+zero-test and quantifier-bound proofs. No global pointwise correctness or
+congruence premise is inserted as an axiom. The existential consumer then
+instantiates s=0,t=3,x=0 and proves exists i<3, i+0=0. Its witness0 is strictly
+below3 and is not the last index2.
+
+sum-arbitrary-forall.json.gz:400391 AX/MP rows,465966 nodes;
+18474502 raw bytes,4096420 stored bytes.
+Raw SHA256 62b07a71d26afed4a1510f0a073e8f69eb9fef1a63644c032b8afd19ccfea483.
+Stored SHA256 f3e14119067ed24f1898345d9444e5028543a4e4f205f453fa3d4d28919827aa.
+
+sum-arbitrary-exists.json.gz:411515 AX/MP rows,478987 nodes;
+18998861 raw bytes,4211152 stored bytes.
+Raw SHA256 f3520c8600352a13cd3a30f03b58de34bf7d08cff53fa759a18c8b9b39bd5a8f.
+Stored SHA256 44da4b3c1bb631ee5dba25560517d91cf24ce4381f140445cce76ffb93dbdf70.
+
+Each has exact independent endpoint replay plus changed-endpoint and added-
+schema controls. The constructor rejects a supplied reflexivity proof offered
+as an invalid quantifier-bound guard. Independently, the checker evaluates tiny
+standard counterexamples showing the LT guard cannot be deleted: forall uses
+s=1,t=0,x=0; exists uses s=0,t=0,x=0. These counterexamples are controls, never
+proof premises. Input-control receipts record rejection and the non-boundary
+witness. Generation took8.1/8.8s; separate replays with controls8.2/8.4s.
+The combined arbitrary-rule certificates have a specific24MB raw cap; only
+compressed4.10/4.21MB files are stored. Earlier generators retain their16MB cap.
+
+Reproduce:
+  python sum_arbitrary_index.py
+  python verify_sum_fragments.py --quantifier-offset
+  python sum_arbitrary_transport.py
+  python verify_sum_fragments.py --arbitrary-forall
+  python sum_arbitrary_transport.py --exists
+  python verify_sum_fragments.py --arbitrary-exists
+
+Stopped at the requested interface boundary. Full first-order/eigenvariable/
+Herbrand transport, automatic syntax-wide guard synthesis, binary-power
+reconstruction and final consistency comparison remain open. Frozen20 unchanged.
+
+Separate runtime-lane report, not independently checked here: formula_encoding
+obtained427states with8,735 symbolic interface cases, blank frame64 and native
+box rows unchanged. Native SHA256
+d4239c61b8c531e76ed04fac7ce023947deadcb9075d8d60e5551be56000e80e.
+Artifacts are under lanes/efa-runtime/efa20-literal/. This is runtime research
+evidence only and does not close the mathematical EFA calibration.
+
+UTC checkpoint 2026-11-13 03:48:15
+Exact EFA target audit and checked induction consumers
+-----------------------------------------------------
+The first-order target remains EFA-1 version1. Its frozen checker hash matches
+(e9e353d46e900017a27381864185e6eba433a2ef7f10c98a56ad91f030456c7a).
+Manifest SHA25634d53c5f859ce4ad14b508345c9d1ae680bd5bfbb7ed1f886701165396076ad5.
+Compared the actual nine arithmetic families, binary-power language, order's
+unbounded existential, bounded grammar and induction parameters with Avigad,
+Number theory and elementary arithmetic, printedp260. Exact details/pins are
+in efa1-target-audit.json. No silent substitution of unary EXP for binary power.
+
+sum_induction_calibration.py now consumes the original internal-induction
+certificate and proves the literal Boolean bounded-induction axiom
+ [P0 and forall i<n(Pi implies P(i+1))] implies Pn, equal to1,
+for arbitrary P=N(raw). It proves SUM(initial,h)=initial(parameter)+SUM(0,h)
+and uses actual N-add and Boolean-stability derivations to expose the exact
+bounded quantifier premise. It does not assume the base or step already proved.
+
+Two actual consumers are included: phi(n,a)=forall j<n(j<a), and the failure
+predicate P(n,a)=N(n monus a), whose downstep witness is a when Pn fails.
+The latter proves the implication to a<n, P(a,a)=1 and P(a+1,a)=0.
+
+sum-induction-calibration.json.gz:68844 AX/MP rows,80498 nodes;
+2912515 raw bytes,689971 compressed bytes.
+Raw SHA256008bac9ed85eee2765c789c23ba117e085ae60a1d3a3598a16ba23f61ac89097.
+Stored SHA25660fd815ee18fb2451c35f5fc0a2b0f6ce338ab3e96e9b275ee5f7b46b73aa7db.
+All3 independently reconstructed endpoints and both kernel-negative controls
+pass. Generation3.2s; replay1.5s. Commands:
+ python sum_induction_calibration.py
+ python verify_sum_fragments.py --induction-calibration
+
+Uniform elementary witness term is now explicit in elementary_induction_witness.py:
+ A(k)=N(sum_{j<k}N(Pj)), C(n)=sum_{i<n}A(i+1), w(n)=pred(C(n)).
+Under P0=1,Pn=0 it names the first downstep. It uses24 term nodes and nested
+bounded SUM only, with no unrestricted primitive recursion. The657-byte
+expression has SHA256cc61756793cc236b0ef0ca22824d5132a6d379f5fdbc84cbe84f47218dd51ee4.
+Bounded evaluation passed8190 Boolean sequences through bound11, including2047
+induction failures. Uniform frozen20 correctness is explicitly still UNPROVED;
+these tests do not establish it. A general bounded mu extractor from nested
+SUM is also specified in efa-first-order-calibration.txt.
+
+That document audits the exact remaining proof-extraction route: conservative
+elementary characteristic/witness definitions, a genuinely universal induction
+presentation, classical Herbrand finite ground reduction, Boolean/equality
+compilation, then numeric/kernel verification. Primary sources were inspected:
+Avigad elementary.pdf p260 and nonstandard2.pdf p12, Ferreira yet.pdf section2.
+They support the standard target and general extraction route, not our missing
+frozen20 witness or binary-power proofs. No elementary complexity bound or
+EFA-internal totality claim is made for the unimplemented Herbrand extractor.
+
+Remaining mathematical obligations are explicitly distinguished from compiler
+and kernel work. In particular, uniform mu/downstep correctness and binary-
+power defining equations are substantive gaps. Frozen20 and its source hash
+remain unchanged; the427-state runtime report remains a separate evidence layer.
+
+2026-11-13T03:54:04Z: uniform elementary prefix-count invariant checked
+
+For arbitrary P=N(raw), A(n,x)=N(sum_{j<n}N(P(j,x))) and
+C(n,x)=sum_{i<n}A(i+1,x), frozen20 now proves the literal equation
+  A(n,x) monus E(C(n,x),n)=0.
+sum_witness_invariant.py consumes a separately checked Boolean increment
+lemma b monus E(c+b,S n)=b monus E(c,n), then derives the exact defect
+recurrence F(S n)=And(F(n),P(n)) with F(0)=0. Schema19 discharges it.
+No bounded tests, numerical reflection, or additional axiom enters this
+uniform construction. Full details are in sum-witness-invariant.txt.
+
+The prerequisite independently replays7753 AX/MP rows in76201 stored bytes.
+The invariant independently replays35269 AX/MP rows in351421 stored bytes.
+Both have exact independently reconstructed endpoints and reject altered
+endpoints and schema20. Invariant stored SHA256
+26a2f73b5355142567e2e22ded5686fe74ae0f964ca7b48bd274d3263c4cb233.
+Generation2.5seconds, independent replay1.1seconds. Commands:
+ python sum_witness_invariant.py --invariant
+ python verify_sum_fragments.py --witness-invariant
+
+The uniform downstep witness is not yet fully calibrated: the present
+lemma is only its prefix-count invariant. The remaining witness clauses,
+binary-power reconstruction and full first-order consistency comparison
+are unchanged obligations. The frozen20 source remains unchanged.
+
+2026-11-13T03:57:40Z: first-failure value and parameter scope checked
+
+Upgraded the count invariant to literal Select(A(n),C(n),n)=n, avoiding
+unjustified quotient substitution into arbitrary raw. Actual selector case
+proofs and schema19 then yield A(C(n),x)=1 and P(C(n),x)=A(n+1,x).
+The latter gives the false value under failed P(n), while the former gives
+its true prefix. No quotient-congruence premise for raw is assumed.
+
+All three literal endpoints independently replay and reject altered
+endpoints/schema20. Selection/count-prefix/failure-value have respectively
+44512/76622/109135 AXMP rows and446374/772967/1106034 compressed bytes.
+All hashes and commands are in sum-first-failure-calibration.txt.
+Largest generation3.5seconds; replay2seconds.
+
+That note proves rowwise term-substitution closure and audits (n,x),
+SUM's (j,x), T=(S(L),R), and P(C,R), with parameters packed in x.
+check_witness_substitution.py independently replayed all four uniform count
+results at N((n monus a)+(b monus n)), rejecting four changed endpoints.
+No duplicate certificates were saved. Full downstep still needs bounds,
+positivity and pred transport. Binary power and full EFA remain open.
+
+2026-11-13T04:05:06Z: count decomposition, positivity and pred bound checked
+
+sum_witness_bounds.py derives literal C+D=n, where D counts N(A(i+1)).
+It then consumes the existing false-value result to prove
+And(P0,N(Pn)) monus NN(C)=0, and separately derives
+NN(C) monus LT(pred(C),n)=0 by positive-input cases and additive
+cancellation. No quotient congruence or reflection is assumed.
+Exact independent replays and wrong-endpoint/schema20 controls pass for
+all three. Counts are17627/146563/26936 AXMP rows, stored sizes
+174432/1487324/267484 bytes. Details/hashes: sum-witness-bounds.txt.
+All three also independently replay at the two-parameter predicate
+N((n monus a)+(b monus n)); no certificate copies are saved.
+Remaining downstep work is true/false predicate transport through pred
+and final Boolean assembly. Binary power and full EFA stay open.
+
+2026-11-13T04:08:43Z: complete uniform elementary downstep witness checked
+
+sum_downstep.py now derives both predecessor truth/falsity clauses and
+assembles the complete explicit witness w=pred(sum_{i<n}A(i+1)):
+  P0 and not Pn implies w<n and Pw and not P(Sw).
+The exact Boolean monus-zero equation independently replays against
+frozen20, with220630 AXMP rows,256765 nodes,9966016 raw bytes and2244187
+compressed bytes. Stored SHA256
+23b136c2df3b0ff9f74d3c9652c6163a9ff6dbdedd725a3c21e9314acd10d700.
+Altered endpoint and schema20 controls fail as required. The two separate
+predecessor clauses also pass. All three independently replay after the
+two-parameter predicate substitution, without duplicate certificate files.
+Full generation4.5seconds; replay4.1seconds. Original caps unchanged.
+Complete definition, derivation and hashes: complete-downstep-witness.txt.
+
+This closes the universal elementary induction downstep obligation. It
+does not close bounded witness/counterexample extraction, binary power,
+the full standard first-order comparison, or the machine/kernel theorem.
+binary-power-interface.txt freezes the next distinct target equations and
+a43-node closed Pow proposal using bounded SUM division plus unary EXP.
+That770-byte candidate is explicitly unproved and is not counted as
+calibration progress. Frozen20 source and EFA-1 target remain unchanged.
+
+2026-11-13T04:11:56Z: first binary-power division ingredients checked
+
+sum_division.py proves N((a+b) monus c) monus N(a monus c)=0 by the
+existing diagonal/zero-case construction. It consumes this to prove
+Q(i+1) monus Q(i)=0 for the exact Div summand Q=N(((i+1)*y) monus x).
+Then the checked monotonicity is consumed by a proof-producing constructor
+deriving A_Q(i+1)=Q(i) literally. This connects the actual division sum to
+the prefix-count machinery, without assuming quotient correctness.
+
+The three certificates independently replay exact endpoints with negative
+controls:50298/52236/64284 rows;504588/524223/646524 stored bytes. Each
+generation/check took under3seconds. All hashes, commands, and the next
+division-bracket/radix-remainder route are in binary-power-arithmetic-route.txt.
+The43-node Pow candidate remains unproved; no binary-power equation or
+full EFA comparison is claimed. All20 schemas and caps stay unchanged.
+
+2026-11-13T04:22Z: bounded witnesses closed; conventional comparison under audit
+
+The exact Div lower and positive-divisor upper bounds now independently
+replay, together with literal Div(0,y)=0 and Div(x,1)=x. Details and hashes
+are in division-bounds-calibration.txt. Further geometric Pow lowering is
+deferred because it is unnecessary for the conventional EFA comparison.
+
+sum_quantifier_witness.py consumes the accepted downstep theorem at
+Q=ALL(P). Since Q(0)=1 and Q(Si)=Q(i) AND P(i), a downstep of Q is a
+counterexample to P. Its dual supplies a witness to EXISTS(P). Both clauses
+are uniform in raw, retain every parameter, and require no quotient
+congruence for arbitrary raw. Independent exact-endpoint/schema replays
+pass at242195/249948 rows,2.46/2.54MB compressed. Both also replay after the
+two-parameter interval-predicate substitution, with no duplicate certificates.
+See quantifier-witness-calibration.txt for commands and hashes.
+
+sum_ea_order.py additionally proves the exact unary-EA P9/P10 order laws,
+successor nonzero and LT(a,Sb) iff LE(a,b). Its136010-row1.38MB compressed
+certificate independently replays with the two usual negative controls.
+
+efa-conventional-calibration.txt gives the complete proposed two-way
+consistency comparison. It constructs a proper Boolean algebra modulo
+literal F20 proof equality, chooses an ultrafilter, then forms a numerical
+quotient by the checked delta relation. Arithmetic congruence, structural
+bounded-formula guards, arbitrary-index rules, the new witnesses and full
+downstep prove the exact unary-EA axioms and genuine bounded induction.
+Beklemishev2005 section1.1 pp6-7 gives the conservative extension by all
+elementary functions and extended bounded induction, covering binary power.
+The target remains the original full binary-power EFA-1. The strict-order
+conversion is supplied by explicit bounded-induction arguments.
+
+Equality_seed is independently auditing this conventional argument. No
+kernel proof, PA-internal comparison or unbounded literal-TM theorem is
+claimed. The43-node Pow candidate itself remains unproved and optional.
+The frozen307-DAG source SHA remains
+f848082e5815da43ff2821645b1ccca661de5e066466ca2dcef36806658f76d9.
+
+2026-11-13T04:22:45Z: conventional full-EFA comparison independently accepted
+
+Equality_seed reviewed the complete quotient-model argument, source
+constructors, exact order/witness endpoints and primary theorem. It found
+no remaining mathematical gap after the explicit strict-order clarification.
+The audited calibration note is preserved unchanged at SHA256
+5289b859bddd799f5adefe92254d0bf952803d4052e4f7d231feee9aead2202f.
+Review: lanes/equality-seed/efa-conventional-calibration-review.txt.
+The definitive scope record is lanes/efa-machine/calibration-status.json.
+
+The frozen20 calculus is now conventionally calibrated to full first-order
+binary-power EFA-1. This is not a kernel theorem, a PA-internal comparison,
+an implemented global proof extractor, or an unbounded427-state TM simulation.
+The existing local replay receipts keep their original limited-scope flags.
+
+2026-11-13: native PA-driver formula/source adaptation independently reviewed
+
+The current earlier packaged runtime is EFA380, not the historical427-state
+candidate. calibration-status.json now records both explicitly; the audited
+full-EFA mathematical note is unchanged.
+
+The new experiment retains all20 term/schema meanings and changes formula
+coding only, from I=2pair/E=2pair+1 to I=4pair/E=4pair+3. The exact old target
+29=E_old(0,C(S,0)) becomes59. A single appended implication59->1 is code7324.
+Native rho8 and dummy2 are retained. The reverse comparison is conservative:
+interpret each new equality by old Horn derivability, set0 and2 true and1
+false, and extend implication classically. Under non-derivability of29 all
+emitted rows, rho8 and the bridge are true. The native t/h/stack truth invariant
+rules out spurious halts for all command words, not only compiled proofs.
+
+check_native_pa_recoding.py independently reconstructed all20 ASTs, checked
+540 numeric recodings and27 abstract command identities for m22. It also
+compared the complete7443-op word/CFG and symbolically executed the retained
+prefix/emitter for both the original and repaired new sources. The safe
+source SHA is01ee9cce7fc4c6136de62b127ac9b84661b087e948b52b31fdb20566117c7ccb.
+Receipts and full mathematical/source review are native-pa-safe-review.json
+and native-pa-conservativity-review.txt. POP/PUSH/DISCARD shift counts are
+24/22/23 respectively. Only the final bridge is affected by the old guard.
+
+Formula_encoding reports a311-state allocation with all9506 symbolic cases
+passing, but exact blank startup/packaging was still in progress at this
+checkpoint. This lane did not duplicate the runtime check. The conventional
+full-EFA comparison remains distinct from new kernel or internal-PA proofs.
+
+2026-11-13T04:40Z: EFA311 packaged by the runtime lane
+
+The runtime lane completed the exact128704-step blank startup, complete
+tape/head/used-row comparison and dense/native identity. Its package is
+lanes/efa-runtime/efa311-native-pa/ with summary efa311-summary.json.
+The new311-state two-symbol candidate saves69 states against EFA380.
+Native SHA25679153292bf46029b002416b37d1b2ee7d8ca0169e6918dbe35f2c8360eba4749;
+dense SHA256a79b2e29fe84258c61e30502af865429d38f3126cccd2ce60065d11527532984.
+
+calibration-status.json now identifies311 as the current candidate and
+retains380/427 as previous/historical packages. The mathematical comparison
+and original20 schemas are unchanged. The package binds this lane's exact
+safe-source review and target-conservativity note. It remains a research
+source/runtime package rather than a new kernel or PA-internal theorem.
+
+2026-11-13: bounded composition-congruence deletion audit
+
+No frozen schema or runtime source changed. Row16, which permits replacing
+the first operand of C by an E-equal term, is not derivable from the other19.
+The explicit model takes unary functions, E=equality at input0, ordinary
+composition, constant pairing, and SUM(f,g) with values f0,f0+g0,0 at inputs
+0,1,>=2. All other rows hold; Z and L are E-equal, but composing them with
+S separates their values. EXP can be wrong above1, so the previous EA
+quotient proof fails for this weakened system. An all-right-context equality
+repair fails the right-identity axiom because I becomes constant0.
+
+For opposite row17, Q's successful canonical-representative trick does not
+transfer directly: EFA associativity contains C(a,C(b,c)), with a computed
+second argument. Replacing that computed term by its chosen representative
+is precisely the missing congruence. A possible one-step selector/Goodstein
+proof was identified, but its arbitrary-context selector identity risks
+using the omitted row and has not been supplied.
+
+See lanes/efa-machine/congruence-deletion-analysis.txt. The independent
+check_congruence_deletion_model.py reads the unchanged frozen AST and checks
+19,000 retained-row instances plus the exact counterexample and two failed
+repair witnesses. The universal countermodel is justified row by row in the
+note. This does not show nonequiconsistency under every possible new
+interpretation. It does rule out claiming either proposed deletion as an
+already calibrated saving. The full-EFA calibration SHA remains5289b859...
+
+2026-11-13: formula equation-tag2 probe against EFA308
+
+The runtime lane's current preserved candidate is EFA308. Its row10-first,
+reader-only m21 source has SHA4ba97fe587cc2e52759f8763a62d4fa7b5b6433758e1c230d72c04a2bf11566b.
+One bounded probe changed ONLY formula E=4pair+3 to E=4pair+2, keeping all
+term tags, row order, I, goal1 and the retained dummy2. The dummy now is
+E(0,0), already the zero-left axiom at a=0. Forward and reverse finite-proof
+translations are explicit in efa-tag2-recoding.txt. Target59 becomes58;
+bridge7324 becomes7084. No original schema or EFA comparison changed.
+
+efa_tag2_probe.py changed exactly30 E macro occurrences and checked the
+entire primitive word plus CFG contraction, with567 bidirectional formula
+recoding instances. It saved30 expanded instructions,7099->7069, but source
+sharing worsened288->294 DAG nodes. Depth38/zero6 remain unchanged.
+Candidate SHA0c1f684366176a75e5a4b5bb4660c8da72b4133094040b595dbdada23ca93e54
+and receipt are in efa-machine/tag2-probe/. No allocator or runtime run was
+attempted; EFA308 remains the active candidate. This first exact source
+price is negative despite the mathematically valid recoding.

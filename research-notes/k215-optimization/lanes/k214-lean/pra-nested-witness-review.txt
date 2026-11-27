@@ -1,0 +1,19 @@
+PRA nested witness provenance independent source review
+2026-11-13T11:32:01.757626+00:00
+PASS at 691b4376aaee738ef88146cda80c00a62698d441ff9e2e93be59ea42a14fc2ed
+
+COMP: The cited term-map equality Rew.subst_comp_subst:330-332 has exactly (subst w).comp(subst v)=subst(subst w o v). TransitiveRewriting.comp_app:970-971 rewrites composite formula action to sequential action; use its symmetric direction for the stated COMP conclusion. The concrete formula instance at Classical/Rew:172-176 supplies it through binders. No injectivity, closedness or semantic premise is required.
+
+CONS: Here v maps Fin k to zero-bound terms and A has k+1 slots. q_subst produces [#0,bShift o v] with target one slot. Instantiate by singleton t and apply COMP. At index0, subst_bvar gives t; at succ i, subst_bShift_app gives v(i). Thus the exact map is Fin.cases t v. The restriction that v(i) and t have zero bound slots is explicit and precisely matches subst_bShift_app; it must not be dropped when generalizing. The Fin1 singleton/constant equality is already an identified transport, not assumed definitional.
+
+order: Quantifier:163-165 defines exsClosure recursively by first constructing exs A and then closing the remaining slots. Therefore original#0 becomes the innermost binder, and original#(k-1) the outermost. For three chronological witnesses u,v,w, successive lifted maps yield [#0,#1,bShift^2 u], then [#0,bShift v,bShift u], then [w,v,u]. The reverse list in the note is correct. Naive chronological [u,v,w] is wrong in general.
+
+negative-root: Semisentence means Empty free-variable type. emb_allClosure plus neg_allClosure gives exactly neg(emb(allClosure A))=exsClosure(neg(emb A)); Rewriting.app is a logical-connective homomorphism and also commutes with negation. Leaves are embedded substituted NEGATIVE matrices. emb_subst_eq_subst_emb:1135-1146 and rewAux_neg:52-54 give the exact same term as neg of the embedded positive instance. The final tautology orientation is therefore a disjunction of negative instances versus implication from positive instances to falsum, not a disjunction of positives.
+
+actual-witnesses: The note uses each exsCons stored witness/head and its tail; it retains root occurrence index j and duplicates. It does not choose fresh witnesses or introduce a Skolem symbol. Ground witnesses have zero bound slots and empty Nat freeVariables, so toEmpty returns ClosedTerm; emb_toEmpty proves its embedding is the original stored term. Matrix substitution with the converted tuple is tied back to the actual terms by the cited embedding law.
+
+zero-arity-empty-and-rigidity: Arity0 has one empty tuple; an empty existential witness list has no instances; separate falsum contributes none. Quantifier-free expansion rigidity is mathematically valid by the actual indexed constructors, but its Lean lemma is still required as the note acknowledges. All duplicate occurrences may remain; no set quotient or atom-injectivity premise is used.
+
+cast-and-closure-boundary: smul_exsItr uses source type F(n1+k) and target G(n2+k), with qpow k. It is not by itself an exsClosure outermost-destructor theorem. The note correctly flags the required closure/iteration equality with Nat casts, qpow tuple-order equality and original-matrix provenance construction as still to prove. Do not mark the entire tuple extractor complete merely from COMP/CONS. No unacknowledged stronger hypothesis or missing cast was found beyond those declared obligations.
+
+No unacknowledged source defect or extra premise found. No Lean build performed.

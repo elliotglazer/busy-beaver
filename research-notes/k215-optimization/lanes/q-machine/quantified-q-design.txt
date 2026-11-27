@@ -1,0 +1,75 @@
+Quantified standard-Q variant, 2026-11-12
+Status: executable syntax/proof checker; no literal TM yet.
+
+Why this variant is needed
+
+The ground applicative Q316 baseline has an explicit standard-natural valuation with term value bounded by term code. That may allow B=Q+I-Delta0+Omega1 to prove its nonhalting. Its external equivalence to Con(Q) therefore does not supply the B-internal consistency bridge needed for the new Busy Beaver independence objective. The new checker retains quantified formulas and modus ponens on arbitrary quantified lemmas. It does not extract or enumerate only Herbrand instances.
+
+Exact standard theory
+
+The seven axioms are the standard first-order Q axioms in0,S,+,* with equality. They are stored as their universal closures. De Bruijn terms use zero z, free/bound index v(n), successor s(t), addition p(t,u), and multiplication m(t,u). Formulas use falsity f, equality e(t,u), implication i(A,B), and universal quantification a(A). At binder depth d, indices<d are bound and n>=d denotes free variable n-d.
+
+The seven universal axioms serialize to15,30,37,15,32,14,38bits respectively, total181bits. This number is literal syntax length, not a TM state estimate.
+
+Proof rules
+
+Record tags0..14 select:
+0. One of the seven closed Q axioms.
+1. ((C->U)->A)->((A->C)->(B->C)), with four arbitrary formulas.
+2. All(A->B)->(All(A)->All(B)).
+3. All(A)->A[t/0], with capture-avoiding substitution and index lowering.
+4. A->All(lift(A)), where lift shifts all free variables up one.
+5. E(t,t).
+6. E(c,a)->E(c,b)->E(a,b).
+7. E(a,b)->E(Sa,Sb).
+8/9. Congruence in the two addition arguments.
+10/11. Congruence in the two multiplication arguments.
+12. Modus ponens from two earlier line indices.
+13. Universal generalization of an explicitly named free variable of an earlier theorem.
+14. Falsity elimination F->A, with any formula A.
+
+Generalization abstracts the named free variable k. At depth d, index d+k becomes d; every other free index n>=d becomes n+1. Wrapping All then binds exactly k without silently renaming the remaining free-variable identifiers. Q axioms are closed, so no hypothesis/eigenvariable side condition is needed.
+
+Truth is not a special initial theorem and falsity is not identified with an equality atom. This is an ordinary quantified Hilbert calculus. Propositional completeness uses the existing unrestricted rho8 basis plus explicit falsity elimination. equality_seed independently found that omitting falsity elimination would require a separate refutation-translation proof, so opcode14 was added. The universal rules are the standard instantiation/distribution/vacuity/generalization basis. The equality schemas generate equivalence and all function congruences; equality replacement for arbitrary formulas is derived structurally. A complete source-to-standard-proof comparison and its weak-arithmetic bounds still need independent proof.
+
+Compact certificate coding
+
+Terms are prefix-coded:
+  zero00,variable01 gamma(n),successor10 term,
+  addition110 term term,multiplication111 term term.
+Formulas are prefix-coded:
+  falsity00,equality01 term term,implication10 formula formula,
+  universal11 formula.
+Here gamma(n) is the Elias gamma code of n+1. A record has a4-bit opcode and self-delimiting arguments. Its formula output is computed by the checker. MP/GEN use backreferences to earlier lines. There is no nested Cantor encoding of proof trees.
+
+quantified_q.py is executable. Parsing, syntax transformation and serialization use explicit stacks. An earlier recursive prototype was replaced so that no host recursion limit rejects deep finite proofs. The tests include2,000 nested quantifiers, exact capture-avoiding substitution under binders, all13 non-reference record kinds, and a46-bit four-line proof: Q's addition-zero axiom, its universal instance, MP, then GEN. Malformed MP, a nonexistent Q axiom and an invalid opcode are rejected. No infinite search was run.
+
+Size and weak-base requirements
+
+Let N be certificate bit length. Input term/formula syntax and all natural indices have at most N bits. Instantiation duplicates an explicitly supplied term at most N times. Increases to variable indices add at most logarithmic factors. Repeated GEN adds at most N binders. A conservative bound is O(N^3) bits per derived formula and O(N^4) bits for all stored lines; the earlier informal quadratic bound omitted a possible index-length logarithm. The explicit stack verifier therefore has polynomial bit-time and space. These are design bounds, not formal B theorems yet.
+
+The raw polynomial-time checker must not automatically be called Delta0 in the language0,S,+,*. The proposed arithmetic Proof_Q package adds bounded parsing/substitution/checking witnesses, or a complete bounded verifier computation tableau. Its validity should be checked by a Delta0 relation with all quantifiers bounded by the package code. A feasible translation from conventional Hilbert proofs to these witnessed packages remains to be specified and proved. equality_seed owns the interpretability and cut argument.
+
+A feasible checker alone also does not imply B proves unrestricted Proof_Q(p)->Halt(search). Exhaustive enumeration up to numeric code p takes polynomial(p) time, but coding its whole run may need2^poly(p), which B does not prove total for arbitrary p. The proposed route is a logarithmic-cut bridge:
+  Log(p) and Proof_Q(p) -> Halt(search),
+where Log(p) asserts that2^p exists. Omega1 gives closure of the logarithmic cut under fixed powers. Keep a fixed polynomial numeric bound on the search time and space, hence an explicit trace-size bound2^poly(p). The restricted consistency unprovability required for the final Busy Beaver result is being checked separately. No such theorem is claimed here.
+
+Next concrete work
+
+1. Freeze the witnessed arithmetic proof-package format with equality_seed.
+2. Independently audit the exact Hilbert schema and generalization definitions.
+3. Prove explicit checker bounds and the appropriate cut-restricted proof-to-run bridge.
+4. Compile a literal proof-search TM while preserving that encoding. Optimize after the strength-sensitive bridge is fixed.
+
+Q316 remains an externally calibrated baseline. The quantified variant has no machine state count yet.
+
+
+Independent review and runtime refinement
+
+The equality/BB lane independently read the binder definitions and found no defect in substitution or named generalization. It identified the missing explicit falsity-elimination schema, now added as opcode14. The checker has15 opcodes. Independent finite-structure tests in check_quantified_semantics.py pass11,880 cases for substitution, generalization and vacuity. These are binder tests, not claims that Q has finite models.
+
+The witnessed proof package can be kept outside the literal machine's accepted format. The machine searches raw bitstrings. The arithmetic proof predicate can use p=Quad(r,t,b,c), with beta(b,c,i) the remainder modulo1+(i+1)c, to witness acceptance of raw certificate r by a fixed efficient verifier. A verifier configuration can be coded by a fixed tuple(state,leftTape,rightTape); binary tape-stack transitions use halving, remainder and doubling, so no separate power-of-two table is required. The full contract is owned by the equality/BB lane in lanes/q-bb-independence/proof-package-contract.txt.
+
+A remaining physical-backend issue is that M6 represents registers in unary. A bit-efficient checker compiled by representing whole syntax strings as numerical registers can take2^poly(N) time on an N-bit raw certificate. One possible controlled solution is to polynomially pad raw certificates: append a checked zero block of lengthN^d for fixed d large enough to bound all materialized syntax/workspace. The proof encoding remains polynomial in original proof bit length, while all numerical register codes become bounded by a fixed power of the padded raw code. The verifier and padding check remain polynomial in padded input bit length. This is only a proposed compiler discipline; d and the numerical runtime bound are not yet proved or frozen.
+
+For a conventional Hilbert calculus with K,S,Peirce and explicit equality/function congruence axioms, the syntax comparison should be polynomial. The existing fixed rho8 certificate supplies K,S,Peirce with constant template overhead. The reverse propositional adapter is also a fixed finite tautology proof. If the conventional equality calculus uses formula-wide replacement, a structural proof adapter is needed; retain lemma sharing across formula subexpressions and choose fresh variable identifiers above the finite support. No completeness theorem or Herbrand extraction is needed for this direct proof translation.

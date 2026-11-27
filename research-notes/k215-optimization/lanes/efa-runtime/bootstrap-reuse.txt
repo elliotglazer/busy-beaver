@@ -1,0 +1,73 @@
+Native PA bootstrap reuse: exact mismatch, adapter and physical result
+
+Result
+A 380-state binary table now implements the frozen 20-schema EFA source using
+PA's native blank prefix and a short source adapter. This saves 47 states from
+the first 427-state runtime artifact. The earlier 427-state and safer-padding
+381-state candidates remain unchanged. No public record or equiconsistency
+claim is made by this runtime task.
+
+Exact mismatch
+PA's first root visit at step 38 is an incomplete frame. The original root-left
+25-instruction source prefix reaches a valid ten-field file at step 4,066,
+with source root1, gap21 and logical registers [0,0,1,0,0,1,0,0,2]. The physical
+file is [1,2,0,0,0,0,0,1,0,1]. Direct C0 admission there is incorrect.
+The unchanged full PA driver continues to its clean frame at step 58,154;
+that clean frame is not produced by the root-left source prefix alone.
+
+Adapter
+  clear register2; clear register5; clear register8;
+  increment register1 exactly32 times; clear register1;
+  increment register0 twice; enter C0.
+The source wrapper is (PA.rootLeft, (adapter, sealedC0Loop)). Its final CC1
+continuation returns to C0 alone, so the adapter executes only once.
+The source adapter uses 110 primitive steps, 36 positive decrements and
+34 increments. Positive decrements grow the gap, giving21+36=57.
+Increments append one-valued physical spare cells, giving1+34=35 spares.
+The final nine logical registers are [2,0,0,0,0,0,0,0,0].
+
+Checks
+- All original 6,800 C0 primitive instructions are preserved verbatim.
+- Every C0 control-flow effect/target is preserved, modulo the single identity
+  continuation for the original wraparound edges.
+- Source: 348 DAG nodes, 6,868 primitive occurrences, maximum depth50,
+  maximum zero run6; canonical increment suffix guard passes.
+- Conservative physical allocation:380 states, all native-box rows retained.
+- One uniform CC2 source role needs PA's suffix101 action(0,L,10) instead of
+  the allocator's generic(0,L,16). All uses and the complete runtime are checked.
+- All 8,781 symbolic cases pass at padding57, with arbitrary natural extra gap
+  and arbitrary valid complete register file. Each primitive adds at most one
+  zero-padding cell; this is NOT a bound on file tail length.
+- The exact blank run reaches the complete predicted file with all35 spares.
+- Native and dense tables agree exactly under the state renumbering.
+
+Artifacts
+  efa20-bootstrap380/machine.native.tm
+  efa20-bootstrap380/machine.tm
+  efa20-bootstrap380/artifact.json
+  allocation-bootstrap-adapter32/runtime.json
+  bootstrap-adapter32-source.json
+  arbitrary-spare-framing.txt
+
+Reproduction after the preserved first EFA source stages
+  python lanes/efa-runtime/build_bootstrap_adapter32.py
+  python lanes/integration/allocate_pa196.py --source lanes/efa-runtime/efa20-bootstrap-adapter32.sites.json --output lanes/efa-runtime/allocation-bootstrap-adapter32 --engine lanes/physical-folds/pa196-normalized-runtime-rows.json --fresh 260 --limit 30
+  python lanes/efa-runtime/repair_continuation.py --allocation lanes/efa-runtime/allocation-bootstrap-adapter32 --source lanes/efa-runtime/efa20-bootstrap-adapter32.sites.json
+  python lanes/efa-runtime/check_efa_candidate.py --source lanes/efa-runtime/efa20-bootstrap-adapter32.sites.json --table lanes/efa-runtime/allocation-bootstrap-adapter32/cc2-corrected.native.tm --output lanes/efa-runtime/allocation-bootstrap-adapter32/runtime.json --pad 57 --entry-path 1111000000 --spares 35
+  python lanes/efa-runtime/package_bootstrap380.py
+Output directories must be fresh. The original48-increment variant and its
+381-state/gap73 result remain separately reproducible.
+
+Shared applicability
+Q/PRA use the same register interface and can reuse this adapter construction,
+but each new source still needs exact closed-loop control-flow comparison,
+allocation, startup, and full symbolic checks. Gap57 was checked for this
+EFA source only; the48-increment/gap73 version gives more padding if needed.
+Native PA AX/MP driver reuse is a separate potentially smaller approach being
+studied in the Q lane; it changes formula coding and requires a new proof-search
+translation. None of those changes is assumed here.
+
+Remaining status
+The candidate20 EFA consistency/completeness calibration remains separate.
+The candidate's runtime replay is Python evidence against the pinned symbolic
+model, not a newly kernel-checked Lean/Rocq theorem.

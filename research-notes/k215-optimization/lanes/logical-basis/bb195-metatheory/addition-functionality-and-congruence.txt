@@ -1,0 +1,103 @@
+Finite derivation of addition functionality and congruence
+UTC: 2026-11-13T06:30:00Z
+Status: new conventional finite proofs from the saved relation definitions. No arithmetic functionality or congruence is assumed. No kernel certificate or new proof framework.
+
+Definition pin
+
+lanes/equality-seed/full-q/concrete-interpretation/arithmetic-formulas.txt
+SHA256 3eb5c54edeb7bbf70601c9749cb4227bdd510388d40481be2f153fd16746f5bd.
+The supported-relations and Gamma11 definitions are unchanged.
+
+All capital-letter classes and lower-case graph variables below range over the saved U relation domain. In that domain, every object still ranges over the original AS object domain. Equality of individual points is ordinary object equality. EqD is separately defined by existence of a bijection. No selection of EqD representatives is used.
+
+The statements proved are:
+
+ (F) Add(X,Y,Z) and Add(X,Y,Z') imply EqD(Z,Z').
+ (C) For D-objects X,X',Y,Y',Z,Z', if EqD(X,X'), EqD(Y,Y'),
+     EqD(Z,Z'), then Add(X,Y,Z) iff Add(X',Y',Z').
+
+1. Exact graph facts used, including their finite derivations
+
+A class X is a diagonal relation. X(a) abbreviates App(X,a,a). Fun(f,X,Y) says every f-edge lies in X times Y and every a in X has exactly one f-image. Bij additionally says every point in Y has a preimage and two f-preimages of the same point are equal. Compose(g,f,h) means
+
+ App(h,a,c) iff exists b, App(f,a,b) and App(g,b,c).
+
+D(X) directly implies X0(X): instantiate the universal subclass clause in D(X) with X itself. Therefore the following are available as conjuncts of the *definition* of D, not imported arithmetic laws:
+
+ - Given f:X->Y and g:Y->Z, X0(X) supplies h:X->Z satisfying Compose(g,f,h).
+ - Given a bijection f:X->Y, X0(X) supplies a bijection f_inv:Y->X whose graph is the converse of f.
+
+The U domain is closed under graph union. To see this from its definition, let F,G be in U. U(F) gives a P-relation H with graph F union G. For an arbitrary P-relation W, U(G) gives a P-relation J with graph G union W. U(F) then gives a P-relation K with graph F union J. By pointwise propositional associativity, K has graph H union W. Hence H satisfies U and is an allowed graph witness. This uses no infinite choice or comprehension beyond the defining union property.
+
+A composite of two bijections is bijective. The supplied h is already a function. If h(a,c), h(a',c), unpack composition to b,b' with f(a,b), g(b,c), f(a',b'), g(b',c). Injectivity of g yields b=b', and injectivity of f yields a=a'. For c in the final codomain, surjectivity of g supplies b, then surjectivity of f supplies a; composition gives h(a,c). All intermediate points have the required memberships by the range clauses.
+
+Consequently EqD is transitive on D-objects, using X0 of the first domain. Symmetry follows from the inverse conjunct of X0. Reflexivity has witness X itself: since X is a diagonal class, its graph is the identity bijection X->X. These proofs use neither Add nor Mul.
+
+2. Functionality of Add
+
+Assume Add(X,Y,Z) and Add(X,Y,Z'). Unpack the first witness as U,V and the second as U',V'. Retain all the D predicates, and choose bijections
+
+ f:X->U, g:Y->V, f':X->U', g':Y->V'.
+
+The first Add supplies
+
+ Z(a) iff U(a) or V(a),     not (U(a) and V(a)),
+
+and the second supplies the same two facts for Z',U',V'. These are pointwise statements for every object a.
+
+Use X0(X) to invert f, obtaining f_inv:U->X. Use X0(U) to compose f_inv followed by f'. Section 1 proves that the resulting graph h_U:U->U' is a bijection. Likewise, invert g using X0(Y) and compose using X0(V), obtaining a bijection h_V:V->V'. All graphs remain in U because the X0 witnesses range over that domain.
+
+Let h be the union of h_U and h_V, whose existence in U was proved above. We check every Bij(h,Z,Z') clause.
+
+ - Range: an h-edge comes from h_U or h_V. Its source lies in U or V and its target in U' or V', so the two Add union equations put them in Z and Z'.
+ - Totality: if Z(a), one of U(a),V(a) holds. The corresponding bijection supplies an h-image.
+ - Single-valuedness: two h-images arising in the same graph agree because that graph is a function. If they arise in different graphs, their common source belongs to U and V, contrary to disjointness. Thus this cross case cannot occur.
+ - Injectivity: two h-preimages arising in the same graph agree by its injectivity. In the cross case their common target belongs to U' and V', contrary to the second disjointness condition.
+ - Surjectivity: if Z'(b), one of U'(b),V'(b) holds. Surjectivity of the corresponding graph supplies a preimage in U or V and hence in Z.
+
+Thus Bij(h,Z,Z'), and existential introduction gives EqD(Z,Z'). Discharging the initially chosen graph and class witnesses proves (F). No representative equality Z=Z' was asserted.
+
+3. Congruence in the two inputs
+
+Assume Add(X,Y,Z), D(X'),D(Y'), EqD(X',X), EqD(Y',Y). Retain the same disjoint witnesses U,V of Add. Compose a bijection X'->X with the existing bijection X->U using X0(X'); compose Y'->Y with Y->V using X0(Y'). Section 1 makes these composites bijections. All the class, union and disjointness facts about U,V,Z remain unchanged. Therefore the same U,V witness Add(X',Y',Z).
+
+The converse follows from symmetry of EqD, already proved without arithmetic laws. This establishes two-input congruence independently of (F).
+
+4. Congruence in the output
+
+Assume Add(X,Y,Z), D(Z'), and EqD(Z,Z'). Choose a bijection q:Z->Z'. Retain Add's disjoint subclasses U,V of Z.
+
+This step uses two already specified Gamma11 operations, with exactly these bounds:
+
+ - gamma8 with bound Z', class parameter U and graph parameter q gives
+     U'(b) iff Z'(b) and exists a, U(a) and App(q,a,b).
+   The relation is diagonal because gamma8 includes equality of its two output coordinates.
+   Repeat with V to obtain V'.
+ - gamma6 with bound q and class parameter U restricts q to sources in U,
+   obtaining q_U. Repeat with V to obtain q_V.
+
+Every witness lies in U by the saved Gamma11 preservation argument. U' and V' are subclasses of Z', hence satisfy D: every subclass of either is a subclass of Z', so its X0 property follows directly from D(Z').
+
+The restriction q_U is a bijection U->U'. Its function, range and injectivity facts follow by restriction from q; totality follows from q being total on Z and U being a subclass of Z; surjectivity follows from the defining image equivalence. The same argument gives q_V:V->V'.
+
+The images are disjoint. If b belongs to both, choose a in U and c in V with q(a,b), q(c,b). Injectivity of q forces a=c, contradicting disjointness of U,V. They cover Z': given b in Z', choose its q-preimage a in Z; the first Add union equation puts a in U or V, so b is in U' or V'.
+
+Compose the existing bijections X->U and Y->V with q_U and q_V using X0(X) and X0(Y). The resulting bijections X->U' and Y->V', the D predicates, and the preceding union/disjointness facts witness Add(X,Y,Z').
+
+The converse again follows from symmetry of EqD. Together with section 3 this proves full congruence (C).
+
+5. Immediate finite consequence for Succ functionality
+
+Two One classes are EqD-equivalent. If I={a} and I'={b}, the single-edge relation {(a,b)} is a bijection I->I'. Such finite-edge graphs lie in U by the saved P/U construction; an explicit proof is recorded in delta-domain-successor.txt, section 1.
+
+Suppose Succ(X,Z) and Succ(X,Z'). Choose their One witnesses I,I', so Add(X,I,Z) and Add(X,I',Z'). By the preceding singleton bijection and input congruence, Add(X,I',Z). Apply (F) to this and Add(X,I',Z'), obtaining EqD(Z,Z'). Thus the saved successor graph is functional modulo EqD.
+
+The same input/output congruence proof for Add shows Succ respects EqD in its input and output, with the same One witness. This is successor *functionality*, not successor *injectivity*. Cancelling a singleton across an arbitrary bijection is a separate obligation and is not claimed here.
+
+6. Scope and remaining interface obligations
+
+Newly completed conventionally here: EqD reflexivity/symmetry/transitivity on D, Add functionality, all-coordinate Add congruence, and the displayed finite consequences for Succ functionality/congruence.
+
+Existing dependencies consumed: the exact definitions of D/X0, the defining U union property, and, only for output congruence, gamma6/gamma8 preservation in U. No quoted theorem that Add was functional or congruent was used. The finite-edge existence used for the Succ consequence was already expanded in delta-domain-successor.txt.
+
+Still distinct: multiplication functionality/congruence, successor injectivity, arithmetic recursion laws, formal proof serialization, native-calculus compilation, and cut-local execution correctness. This note removes part of P1 in the domain proofs from the list of unexpanded cited interface results; it does not close the full Q-minus interface.

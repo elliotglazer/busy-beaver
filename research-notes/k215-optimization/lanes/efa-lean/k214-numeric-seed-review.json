@@ -1,0 +1,121 @@
+{
+  "utc": "2026-11-13T10:03:20.269392+00:00",
+  "status": "PASS_SOURCE_REVIEW",
+  "reviewer": "efa_optimizer",
+  "subject": "lanes/k214-lean/Semantic/NumericSeed.lean",
+  "subject_sha256": "04086d23409d40871c9472ebe438c812e90ce09bd1c51008335402dbb92268d1",
+  "source_ranges": [
+    {
+      "path": "lanes/equality-seed/pa196-calibration.txt",
+      "lines": [
+        17,
+        27,
+        49,
+        70
+      ]
+    },
+    {
+      "path": "lanes/integration/k214-conventional-calibration.txt",
+      "lines": [
+        164,
+        182
+      ]
+    }
+  ],
+  "pins": [
+    {
+      "path": "lanes/k214-lean/Semantic/NumericSeed.lean",
+      "sha256": "04086d23409d40871c9472ebe438c812e90ce09bd1c51008335402dbb92268d1"
+    },
+    {
+      "path": "lanes/k214-lean/Semantic/NumericSeed-source-map.json",
+      "sha256": "79ab625e5d97b74ddb2425f49a378c0e8ec3af639845fe26a4d08d75abba246e"
+    },
+    {
+      "path": "lanes/k214-lean/Semantic/NumericDecode.lean",
+      "sha256": "9dfc132e116f1d7223e43c30ab9bc5b8385f1ea154943ce13c7124adce95bc17"
+    },
+    {
+      "path": "lanes/k214-lean/Semantic/SafeSeedEnvironment.lean",
+      "sha256": "3390392e44f6bfdc94fc1ad462fac21daedd9d11946e0de289c863686652ad20"
+    },
+    {
+      "path": "lanes/k214-lean/Semantic/SafeSeedSemantics.lean",
+      "sha256": "8c2511bfe16f1494e4e0df1df63426c5070218fa2cf559b59a72bb74e4985ad3"
+    },
+    {
+      "path": "lanes/k214-lean/Semantic/SafeSeedRepeated.lean",
+      "sha256": "0e5a9626d12390e9526cacde164c3c025aafe78b7c2078b85119d688df1b1311"
+    },
+    {
+      "path": "lanes/k214-lean/Semantic/SafeSeedLogic.lean",
+      "sha256": "68d5571d0d999372ed0d162aaeed2be6f6d795fa0b639a804b48d41fe857832d"
+    },
+    {
+      "path": "lanes/k214-lean/Semantic/KSeed222.lean",
+      "sha256": "c94733867d949066b9c9a0951974b979f45ed7af5a95176520324c1d2a889526"
+    },
+    {
+      "path": "lanes/bb196-lean-build/pa196/PA196/Logic/Basic.lean",
+      "sha256": "28913a0ecf46a2dff0b933155659fa0b03d5ebd390223f42b6aa902f5d6835ce"
+    },
+    {
+      "path": "lanes/equality-seed/pa196-calibration.txt",
+      "sha256": "169a199b22a93a344043acf23ce9a66de3c70b97f539e7f312c2f196e443a568"
+    },
+    {
+      "path": "lanes/integration/k214-conventional-calibration.txt",
+      "sha256": "01d2a167730a0c18be32c6d568f859b16b88afdb9cb8779bb5cb219fb0846009"
+    }
+  ],
+  "checks": [
+    {
+      "topic": "Numeric fields and polarity",
+      "finding": "PASS",
+      "detail": "sub/request/response/closure/core/gate match pa196-calibration lines49-63. wel(container,member) decodes to rel(member,container); wal(label,body) preserves the label while its numeric pair stores body first. gateCode is N(Delta -> (Vpa -> KS)), with native memVac(a,b,c), not the swapped membership gate."
+    },
+    {
+      "topic": "Private label and matrix",
+      "finding": "PASS",
+      "detail": "gateCode uses coreCode a b c c. All structural semantic lemmas retain binder c, and specialization uses decode c literally. decode_self_independent is supplied at that same c, rather than an assumed matrix re-encoding identity."
+    },
+    {
+      "topic": "Negation and formula-zero alias",
+      "finding": "PASS",
+      "detail": "sat_negCode uses the explicit irreflexivity hypothesis to interpret raw1=rel0,0 as false at every environment. sat_decode_imp is the already supplied semantic theorem including the zero/zero alias; no unjustified universal syntactic decode_imp equation is used."
+    },
+    {
+      "topic": "Gate guards and vacuity",
+      "finding": "PASS",
+      "detail": "sat_eqVac and sat_memVac require exactly c!=a and c!=b. sat_gate_iff_seed has those same guards and no a!=b. Its forward direction obtains not KS from the entire negated gate; reverse uses the proved true vacuity antecedents."
+    },
+    {
+      "topic": "Distinct roles",
+      "finding": "PASS",
+      "detail": "sat_gate_distinct_iff adds a!=b only for SafeSeed.sat_seed_iff. The resulting SeedProp has complement relation not Sat(update(update e a x) b y,decode c), rooted at e a. Both the input/output order and the complement agree with the source."
+    },
+    {
+      "topic": "Repeated roles",
+      "finding": "PASS",
+      "detail": "sat_gate_repeated separately invokes SafeSeed.sat_seed_repeated with r,r and c!=r. It never invokes the distinct-role theorem. Explicit empty-set/singleton premises match the source proof: choose empty if all unary matrix instances hold; otherwise choose a singleton counterexample. Repeated binders overwrite the input as verified by predecessor matrix_repeated and request_repeated_update."
+    },
+    {
+      "topic": "Zero private label",
+      "finding": "PASS",
+      "detail": "No positive-c premise is added. decode0 is the true T0 formula and is independent of label0. The exact guards exclude a=0 and b=0 when c=0; no other exceptional case is needed."
+    },
+    {
+      "topic": "Assumptions and status",
+      "finding": "PASS",
+      "detail": "Irreflexivity, role guards, and repeated-case empty/singleton hypotheses are explicit source model conditions. Matrix independence is discharged by the NumericDecode predecessor. No source theorem is repackaged as a new assumption, and no custom axiom or admission appears. This review does not itself claim kernel compilation."
+    },
+    {
+      "topic": "Scope boundary",
+      "finding": "PASS",
+      "detail": "This module proves semantics of its explicitly defined numeric gate family. Equality with the emitted program expression, all remaining numeric axiom families, complete calculus soundness, and literal-machine verification are separate obligations, as its source map states."
+    }
+  ],
+  "required_corrections": [],
+  "local_build": false,
+  "changed_k_sources": false
+}

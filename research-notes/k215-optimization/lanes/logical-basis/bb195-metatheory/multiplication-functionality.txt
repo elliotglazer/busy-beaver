@@ -1,0 +1,77 @@
+Finite derivation of multiplication functionality
+UTC: 2026-11-13T06:40:00Z
+Status: conventional finite proof from the saved categorical-product graph. No multiplication-functionality premise, kernel certificate, or new proof framework.
+
+Definitions and target
+
+Use arithmetic-formulas.txt at SHA256 3eb5c54edeb7bbf70601c9749cb4227bdd510388d40481be2f153fd16746f5bd. All class and graph variables below range over the saved U relation domain. Object equality is the underlying AS equality. EqRel is pointwise equivalence of graph application; EqD is existence of a bijection.
+
+Mul(X,Y,Z) includes D(X),D(Y),D(Z), and projections p:Z->X, q:Z->Y such that for every D-class W and functions f:W->X, g:W->Y there is a function h:W->Z with
+
+  Compose(p,h,f), Compose(q,h,g),
+
+unique up to EqRel among functions with those two properties. Compose(g,f,h) means that the graph h is g after f:
+
+  h(a,c) iff exists b, f(a,b) and g(b,c).
+
+The claim is
+
+  Mul(X,Y,Z) and Mul(X,Y,Z') imply EqD(Z,Z').
+
+1. Graph facts derived directly from the definitions
+
+For any D-class A, its own diagonal relation is an identity function id_A:A->A. Range, totality, and uniqueness follow from classhood. Composition on either side of any appropriately typed function by id_A leaves the graph unchanged. For example, p after id_Z has an edge (a,x) exactly when there is c with Z(a,c) and p(c,x); diagonality forces c=a, and Range(p) supplies the required Z(a,a) in the converse direction.
+
+For a D-class A, D(A) implies X0(A) by taking A itself as the subclass in the definition of D. Thus if f:A->B and g:B->C, the first X0 clause supplies a U-graph for g after f, already satisfying Fun(A,C). No general comprehension for relational composition is assumed.
+
+Associativity of any compositions that have been supplied is a pointwise first-order equivalence:
+
+ exists c [(exists b, f(a,b) and g(b,c)) and h(c,d)]
+ iff exists b [f(a,b) and (exists c, g(b,c) and h(c,d))].
+
+This is only reassociation of two existential quantifiers and conjunctions. It constructs no new graph and uses no choice.
+
+Finally, the displayed unique-existence condition for a product implies any two appropriately typed maps with the prescribed composites are EqRel-equal. Indeed choose its promised map u. Its uniqueness clause makes each proposed map EqRel-equal to u; pointwise symmetry and transitivity give equality to one another. EqRel symmetry/transitivity are propositional facts about the defining biconditionals, not arithmetic axioms.
+
+2. Obtain maps between the two products
+
+Unpack the two Mul hypotheses. Let p:Z->X, q:Z->Y be the first projections, and p':Z'->X, q':Z'->Y the second projections. Retain D(Z),D(Z').
+
+Use the second product property with W=Z and inputs p,q. It supplies a U-function h:Z->Z' with
+
+  p' after h = p,     q' after h = q,
+
+where each equality denotes EqRel of the corresponding supplied graphs.
+
+Use the first product property with W=Z' and inputs p',q'. It supplies a U-function k:Z'->Z with
+
+  p after k = p',     q after k = q'.
+
+All domain hypotheses for these two instantiations are actual conjuncts of the two Mul hypotheses.
+
+3. Both composites are identities
+
+By X0(Z), compose h then k to obtain a function r:Z->Z. Pointwise associativity and the four commuting equations yield
+
+  p after r = (p after k) after h = p' after h = p,
+  q after r = (q after k) after h = q' after h = q.
+
+The identity id_Z has those same composites. Apply uniqueness of the first product with W=Z and inputs p,q. Therefore EqRel(r,id_Z).
+
+Likewise X0(Z') supplies s=h after k:Z'->Z'. Its projection composites are p',q', so uniqueness of the second product gives EqRel(s,id_Z').
+
+No cancellation property of multiplication or of arbitrary functions was used to establish these two identities.
+
+4. The map h is a bijection
+
+Range, totality and single-valuedness already hold because Fun(h,Z,Z') was part of its construction.
+
+For injectivity, suppose h(a,b) and h(a',b). Range gives b in Z'. Totality of k supplies c with k(b,c). By the definition of r, both r(a,c) and r(a',c). Since r is the diagonal identity on Z, these imply a=c and a'=c. Hence a=a'.
+
+For surjectivity, fix b in Z'. Totality of k supplies a in Z with k(b,a). Totality of h supplies b' with h(a,b'). The definition of s gives s(b,b'). Since s is the identity on Z', b=b'. Equality substitution gives h(a,b). Thus every b in Z' has an h-preimage.
+
+Therefore Bij(h,Z,Z'), and existential introduction proves EqD(Z,Z'). Discharge h,k,r,s and the projection witnesses by ordinary existential elimination. None is free in the conclusion.
+
+Scope
+
+This closes the functionality part for the exact saved Mul graph using D/X0 and the literal product universal property. It does not assume the cited general theorem that products are unique up to isomorphism. It does not yet prove all-coordinate Mul congruence, the product arithmetic recursion law, or any literal-machine theorem. Those remain distinct obligations.

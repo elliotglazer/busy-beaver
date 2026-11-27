@@ -1,0 +1,45 @@
+Source-only scope inspection of C2 P0 Gamma8,9,10
+================================================
+Recorded UTC: 2026-11-13 12:00:32 UTC
+Scope: bounded read-only syntax inspection, not a native clause proof.
+
+Inputs are actual P0_11484 in full-X0 source07b40d6a... and actual P0_7385
+in the reconstructed witnessca1fa0f1.... Both eleven-clause conjunctions
+were decoded directly. The source uses free relation17; the intended
+aligned local source role is24.
+
+Gamma8: old7161, actual11292.
+Gamma9: old7244, actual11398.
+Both old clauses bind parameter pairs12/21 and3/14, filter22/23,
+members6/7 and inner object30. Neither binds24. Lexical free17->24 is
+therefore capture-safe, and an independent de Bruijn comparison gives
+exact alpha identity with the actual clause. Their actual roles are
+parameters26/27 and28/29, filter30/31, members32/33, inner object34.
+
+The distinguishing inner formulas remain
+ Gamma8: Nb(x,y) AND ExD z(App(A,z,z) AND App(B,z,y));
+ Gamma9: Nb(x,y) AND ExD z(App(A,z,z) AND App(B,x,z)).
+The old right-hand free supports are1,3,7,30 and1,3,6,30 respectively;
+the actual supports are1,28,33,34 and1,28,32,34. These checks expose a
+possible x/y transposition instead of treating the two clauses as aliases.
+
+Gamma10: old7355, actual11454.
+Unlike the preceding clauses, its old parameter pairs are24/25 and26/27.
+Its old filter is22/23, members6/7 and inner object30. Thus bound24 is
+ALREADY PRESENT while source17 is free. A substitution operation that
+only changes free17 to24 without alpha-renaming a conflicting binder
+would capture that source variable. My deliberately rejecting lexical
+substitution correctly rejected this case.
+
+The actual Gamma10 has parameters26/27 and28/29, filter30/31,
+members32/33 and inner object34. Its inner condition is
+ Nb(x,y) AND ExD z(App(A,x,z) AND App(B,x,z)).
+The old inner application free supports are1,6,24,30 and1,6,26,30;
+the actual supports are1,26,32,34 and1,28,32,34.
+
+This is a source-interface caution, not a defect in epsilon's producer.
+Epsilon confirmed its existing driver uses true capture-safe subst.
+When Gamma10 is authored, retain the exact resulting freshened syntax
+and pay the outer alpha interface, rather than declaring the simple
+17->24 shape used for Gamma4 or Gamma8/9. No Gamma10 native certificate
+has been produced or accepted by this inspection.

@@ -1,0 +1,136 @@
+FIXED-HEIGHT GROWTH FOR THE PROPOSED EPSILON ROUTE
+Status: conventional upper-bound argument for an unimplemented full proof
+compiler and source loop. This does not assert an existing machine trace or
+a formal theorem inside T. E_h(x) denotes h iterates of x |-> 2^x.
+
+A. AN EXACT INSTANTIATION BOUND FOR epsilon_codec.py
+Fix a parsed input matrix A that passes the one-ambient-binder scoping test.
+Replace every target Bound(d) leaf by an indeterminate X, respecting the
+depth counter. The reconstructed numerical code is a polynomial p(X) with
+nonnegative integer coefficients. Indeed
+ I(a,b)=(a+b)^2+(a+b)+2b;
+ E(a,b)=I(a,b)+3; B(a,b)=I(a,b)+2; EPS(a)=8a+3.
+Unchanged leaves and subtrees are nonnegative constants. All replaced leaves
+had numerical value 8d+7>=7, so monotonicity gives p(7)<=A. The fact that
+I(0,0)=0 becomes a truth leaf does not change this numerical reconstruction.
+
+If D=degree p>0, its leading coefficient is a positive integer, hence
+ 7^D <= p(7) <= A, and D <= log_7 A.
+If t>=7, coefficientwise comparison gives
+ p(t) <= p(7)*(t/7)^D <= A*(t/7)^(log_7 A).
+If t<=7, p(t)<=A. If D=0, p(t)=A. The all-zero polynomial is immediate.
+Thus bitlength Inst(A,t) is O(log(A+2)*(1+log(t+2))).
+No bound on the number or nesting depth of epsilon terms is being assumed.
+
+A padded integer form: b=max(2,A,t). Then
+ p(t) <= b^(1+ceil(log_2 b)),
+which is comfortably below omega_1(b^2) under the usual padded definition
+omega_1(x)=x^ceil(log_2 x). Taking t=EPS(A)=8A+3 and wrapping both instances
+in I only changes b by a fixed polynomial and multiplies bitlength by a
+fixed constant. Hence a whole critical output is Omega1-sized relative to
+its inputs. Computing it has not yet been priced as a literal unary trace.
+
+B. DIRECT FULL-FIRST-ORDER TO EPSILON PROOF TRANSLATION
+Input conventions for this estimate: an ordinary finite Hilbert proof with
+explicit terms and formulas, using ->, falsity, forall, the fixed N signature
+and equality-free N^E axiom schemata; N is its total written symbol length.
+Variable labels can be renamed to numbers<=N first. N^E uses E as predicate.
+Equality erasure from an N proof is a separate structural translation with
+fixed elementary bounds; the fixed Q->N interpretation is another separate
+layer. Neither is silently counted as complete code in this estimate.
+
+A formula epsilon translation can duplicate its translated matrix when it
+forms A[x:=epsilon x not A]. A safe recurrence for its length is
+ S(n+1)<=4*(S(n)+1)^2,
+with linear-size base cases. Therefore S(n)<=E_2(C*n+C).
+The same bound covers epsilon terms in the fixed quantifier-axiom templates.
+Universal instantiation is obtained from one critical axiom and a fixed
+classical contraposition derivation. Restricted distribution uses one such
+instantiation. All templates have fixed shape, not a search for a new
+propositional proof of increasing logical complexity.
+
+For a fully explicit GEN accounting, fix S=E_2(c*N+c), bounding every
+original input formula's epsilon translation and each witness epsilon term
+formed from an original GEN premise. Maintain the invariant: the designated
+translation of input line i is exactly that line's standard epsilon image.
+A GEN witness is computed from this bounded ORIGINAL premise, not from an
+arbitrary larger intermediate line in the already-copied output proof.
+
+Let h_i be the accumulated number of output lines and L_i their maximum
+DECODED syntax size before native numerical encoding. An ordinary input
+axiom/MP step adds at most a fixed C lines, each of size at most C*S. A GEN
+step copies all relevant previous proof lines under one free-term
+substitution. Even copying the entire previous proof gives
+ h_(i+1) <= 2*h_i+C, hence h_N <= C*2^(N+1).
+Substitution visits every nested EPS matrix. Since its witness is locally
+closed, insertion under an EPS binder needs neither index shifts nor alpha
+renaming. Each free-variable leaf is replaced by at most S symbols, hence
+ L_(i+1) <= (S+1)*max(L_i,C*S).
+After at most N GEN steps, L_N<=C*S*(S+1)^N<=E_2(c'*N+c'). Copying proof
+lines multiplies h, not L; repeated GEN substitutions multiply L by S+1,
+not by a new tower. Total decoded proof size h_N*L_N is still E_2(O(N)).
+
+The exact free-variable closing and substitution routines, including nested
+EPS matrices and preservation of critical instances, are in epsilon_gen.py.
+Its tests are implementation diagnostics, not a formal proof of this
+invariant. The invariant follows by structural induction on terms/formulas
+and then on the input proof. It is valid even if a GEN variable occurs in
+witness terms inserted by an earlier GEN step: the uniform factor S+1
+bounds replacing every such occurrence as well.
+
+The final j transformation has fixed templates: lift has 23 K/S/MP lines,
+MP transfer 125, and identity 5 (friedman_templates.py/json). j(EFQ_A) is
+literally Peirce(F,A). Native dominated-rho8 leaves are then reconstructed
+through the existing fixed K/S/Peirce adapter. Thus final logical compilation
+changes the preceding bounds by fixed factors only; no unrestricted
+numerical domination claim is made.
+
+For a term/formula of L explicit symbols, variable labels<=N, and local
+binder indices<=L, recursive quadratic constructors give maximum numerical
+CODE BITLENGTH at most 2^L*O(log(N+L+2)). Thus for L<=E_2(poly(N)):
+ maximum decoded line size <= E_2(poly(N));
+ total decoded proof size  <= E_2(poly(N));
+ maximum numeric bitlength <= E_3(poly(N));
+ maximum raw numeric code  <= E_4(poly(N)).
+Encoding the list of h_N proof lines by nested pairing does not increase
+the last height: its extra bitlength factor is at most 2^(h_N).
+
+These are code/output bounds. A straightforward binary implementation of
+this explicit compiler also has a fixed-elementary running time, by using
+ordinary bounded traversal and schoolbook arithmetic, but NO complete
+runtime bound for the eventual literal unary machine has been established.
+That bound additionally depends on native command compilation, parameter
+enumeration, proof-stream scheduling, and the concrete instantiation
+subroutine's source. Section C lists these separate obligations.
+
+C. ENUMERATION AND REPEATED GENERATION
+For r successive locally checked constructor/critical operations, if L_j
+bounds all current code bitlengths and d the newly supplied input bitlength,
+Section A supplies L_(j+1)<=C*(L_j+d+1)^2. Fixed padding gives Y_(j+1)<=Y_j^3,
+so Y_r<=Y_0^(3^r). If r is polynomially bounded in the numerical original
+proof code, this is still a fixed-height elementary bound. It is not a tower
+whose height is r.
+
+To apply this to a concrete search machine, the enumeration must be checked:
+how many stages suffice to encounter the needed parameters and MP parents,
+which proof-set insertions are performed, and how its unary implementation
+realizes each stage. Existing ground-Q195 scheduling facts may be reused
+only after their hypotheses are checked for the eight-family emitter.
+A large unary-runtime overhead might add a fixed exp level. This note does
+not assert the complete trace bound before that source implementation exists.
+
+D. WEAK-ARITHMETIC USE AND REMAINING OBLIGATION
+The metatheory agent has a descending definable-cut construction: after a
+fixed number H of logarithm/shrinking steps, a proof parameter in J_H has
+E_H(poly(parameter)) available in the ambient T-model. Thus a fixed-height
+forward compiler and trace bound can support the LOCAL assertion
+ J_H(p) and Prf_Q(p,F) imply Halt(M).
+The assertion need not hold with a globally total translation on every
+ambient proof parameter. Conversely, an external elementary estimate alone
+is insufficient: source parsing, translation correctness and execution must
+be formalized with bounded witnesses and checked on that cut. The prototype
+provides the exact scoping algorithm for this task, not its formal proof.
+
+The reverse epsilon-elimination theorem can have very large Herbrand
+complexity. It is only used externally for consistency calibration, and is
+not part of the forward cut bridge or the fixed E_4 bound above.

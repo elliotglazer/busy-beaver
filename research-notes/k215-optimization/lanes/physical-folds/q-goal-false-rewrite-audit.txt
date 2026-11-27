@@ -1,0 +1,68 @@
+Independent audit: N2-forward uses goal 1 instead of relative falsity 7
+2026-11-13 UTC; reviewer: physical_folds
+
+Verdict: PASS. The one-row rewrite preserves finite refutability by explicit
+propositional proof translations. The target-false semantic comparison with
+the same N quotient is also unchanged. No additional equality, induction,
+consistency or choice premise is introduced.
+
+Source identity
+ goal-false-n.sites.json:
+ bd4afc90af7cc9f34f50bff29f210068de9cbe57ff546c4d501014cb5b597721
+ goal_false_n.py:
+ 2b5527a849f97c8035287571b87ea079242003f629c7f523ec9cf8dcbe34147a
+ goal-false-n-calibration.txt as read:
+ 7066047fd8f51dc99847581c5a5f6d3f325e732a9210e987f5092d528bcb0096
+The generator replaces exactly the F leaf inside the N2-forward row.
+Its assertion checks that only one row changes. F remains E(B(0,0),0)=7
+inside the antecedent of N1's zero instance; target G=1, dummy 2 and seed 3
+are unchanged. No global substitution of every formula 7 is performed.
+
+Precise row and proof-system directions
+Write O=L->((P->F)->R) and N=L->((P->G)->R). Both systems retain F->G as
+the zero instance of guarded N1. The valid adapters are
+ (F->G)->(N->O),
+ (G->F)->(O->N).
+These are instances of the intuitionistic implication theorem
+ (A->B)->((L->((P->B)->R))->(L->((P->A)->R))).
+The displayed lambda proof in the primary note has this exact type:
+ given ab,h,l,pa, apply h to l and to the map p |-> ab(pa(p)).
+This uses ordinary implication introduction/elimination and therefore has
+a finite K/S proof via the inherited deduction theorem. The unrestricted
+rho8All interface supplies those instances in the actual dominated basis.
+
+Consequently an OLD proof of G translates into a NEW proof of G: every
+old forward axiom is derived from its new counterpart and retained F->G.
+All other old proof lines use the same axiom instances or MP.
+For the other direction, work in OLD with temporary assumption H=G->F.
+Derive each needed new forward axiom from its old counterpart using the
+second adapter, and copy the finite new proof of G. The implicational
+deduction theorem yields (G->F)->G; the retained Peirce instance
+ ((G->F)->G)->G yields G. The temporary assumption is fully discharged.
+Thus neither F=G nor G->F is added as an axiom.
+The row implication direction and the refutation-translation direction
+are opposite here; the actual proof paragraphs in the primary note have
+them in the correct order.
+
+Independent finite checks
+I independently checked all 32 Boolean assignments to F,G,L,P,R for both
+adapters, and all 4 assignments to F,G for the Peirce closing formula.
+All passed. The claimed invalid direction is indeed invalid:
+F=false,G=true,L=P=true,R=false makes F->G and O true but N false.
+This rejects the tempting but incorrect direct OLD-row-to-NEW-row argument.
+The lambda proof supplies the general derivation; the truth tables are
+supplementary and are not being treated as a kernel certificate.
+
+Semantic and source scope
+In a target-false valuation the retained N1 zero instance makes F false,
+so O and N have the same truth value. The other two N2 clauses, seed,
+common-origin and LEFT are literally retained; the prior least-representative
+quotient therefore satisfies exactly the same N axioms. The reciprocal
+model construction remains unchanged.
+There are seven output rows, six unguarded and guarded N1; the m8 stack,
+POP10/PUSH8/DISCARD9 and guarded POP9 counts are unchanged. The AST/source
+composition check compares the new emitter with the expected single-row
+replacement and unchanged outside-emitter word/CFG. This audit does not
+rerun or replace the separate literal allocation, startup or runtime checks.
+No new kernel theorem, internal PA proof or weak-base independence claim
+is made by this finite-refutation calibration.

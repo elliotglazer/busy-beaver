@@ -1,0 +1,114 @@
+"""Bounded closed-rotation beam, retaining context-sharing in the score."""
+from pathlib import Path
+from functools import lru_cache
+from collections import defaultdict
+import sys,json,time,hashlib,itertools
+P=Path(__file__).parent;sys.path[:0]=[str(P.parent/'emitter-sharing'),str(P.parent/'formula-encoding/pa196-backend')]
+import source_language as s
+import baseline as pa
+SOURCE=P.parent/'formula-encoding/pa196-backend/pa-round2-0-0-h5swap.json'
+TABLE=P.parent/'emitter-sharing/unfold1305-214/candidate.native.tm'
+rows=json.loads(SOURCE.read_text());tree=s.tree(rows);T=pa.b.read_table(TABLE.read_bytes().replace(b'#! start 74\n',b'#! start 0\n',1));groups,oldpaths=pa.b.decoder_map(T,tree)
+N=[];intern={};CAP=120000
+class Budget(Exception):pass
+def node(x):
+ if x not in intern:
+  if len(N)>=CAP:raise Budget()
+  intern[x]=len(N);N.append(x)
+ return intern[x]
+def cv(t):return node(t if s.leaf(t) else tuple(cv(ch)for ch in t))
+def leaf(q):return isinstance(N[q][0],str)
+root=cv(tree)
+@lru_cache(None)
+def boundary(q):
+ if leaf(q):
+  op,a=N[q];return (1,0,False)if op=='CD' else(a,0,False)if op=='CB' else(0,a,False)if op=='CC' else(0,0,op=='CH')
+ a,b=map(boundary,N[q]);return max(a[0]-1,b[0],0),max(a[1],b[1]-1,0),a[2]or b[2]
+@lru_cache(None)
+def bounds(q):
+ if leaf(q):return 0,0,1,0
+ a,b=map(bounds,N[q]);lead=1+a[0];return lead,max(lead,a[1],b[1]),a[2]+b[2],1+max(a[3],b[3])
+def reachable(q):
+ seen=set();todo=[q]
+ while todo:
+  q=todo.pop()
+  if q in seen:continue
+  seen.add(q)
+  if not leaf(q):todo.extend(N[q])
+ return seen
+def rotations(q):
+ if leaf(q):return []
+ a,b=N[q];out=[]
+ if not leaf(b):
+  c,d=N[b]
+  if all(boundary(x)==(0,0,False)for x in(a,c,d)):out.append(('L',node((node((a,c)),d))))
+ if not leaf(a):
+  c,d=N[a]
+  if all(boundary(x)==(0,0,False)for x in(c,d,b)):out.append(('R',node((c,node((d,b))))))
+ return out
+def replace(root,old,new):
+ @lru_cache(None)
+ def go(q):
+  if q==old:return new
+  return q if leaf(q)else node(tuple(go(ch)for ch in N[q]))
+ return go(root)
+def expand(q,p=''):
+ if leaf(q):return [[p,*N[q]]]
+ return expand(N[q][0],p+'0')+expand(N[q][1],p+'1')
+# Suffix masks are enough for all remaining alias guards. Keep singleton
+# guard coverage in the score so moving an old node into a bad context costs.
+rawguards=json.loads((P/'pa196-complete-entry-guards.json').read_text())['rows'];G={(r['state'],s.subtree(pa.tree,r['source_prefix'])):r for r in rawguards}
+roleinfo=[];oldunion=defaultdict(int);aliases={q for q,ns in groups.items()if len(ns)>1}
+for q,ns in groups.items():
+ for n in ns:
+  r=G.get((q,n)) if q not in(1305,1339,1355) else None
+  mask=sum(1<<k for k in range(8)if r is None or any(format(k,'03b').endswith(g)for g in r['required_suffix_any']))
+  nid=cv(n);oldunion[nid]|=mask
+  if q in aliases:roleinfo.append((q,nid,mask))
+SHIFT=[[sum(1<<(((k<<1)|bit)&7)for k in range(8)if mask>>k&1)for mask in range(256)]for bit in(0,1)]
+# Repeated transitions collapse bits, so use set union rather than arithmetic sum.
+SHIFT=[[sum({1<<(((k<<1)|bit)&7)for k in range(8)if mask>>k&1})for mask in range(256)]for bit in(0,1)]
+def score(q):
+ reach=reachable(q);b=bounds(q)
+ if len(reach)>197 or b[1]>6 or b[3]>38:return None
+ ctx={q:1<<1}
+ for n in sorted(reach,reverse=True):
+  if leaf(n):continue
+  m=ctx.get(n,0)
+  for bit,ch in enumerate(N[n]):ctx[ch]=ctx.get(ch,0)|SHIFT[bit][m]
+ uses=defaultdict(int)
+ for state,n,mask in roleinfo:
+  if ctx.get(n,0)&mask:uses[state]+=1
+ retained=sum(max(0,k-1)for k in uses.values());uncovered=sum(bool(ctx.get(n,0)&~mask)for n,mask in oldunion.items()if n in reach)
+ return (len(reach)-retained+uncovered,len(reach),-retained,uncovered,b[3])
+def main():
+ start=time.monotonic();deadline=start+35;baseline=score(root);beam=[root];visited={root};hist={root:[]};evaluated=0;levels=[];promising={};budget=False
+ try:
+  for depth in range(1,11):
+   candidates={};generated=0
+   for parent in beam:
+    for q in sorted(reachable(parent)):
+     for dr,new in rotations(q):
+      if time.monotonic()>deadline:raise Budget()
+      rr=replace(parent,q,new);evaluated+=1
+      if rr in visited:continue
+      visited.add(rr);sc=score(rr)
+      if sc is None:continue
+      generated+=1;candidates[rr]=sc;hist[rr]=hist[parent]+[{'node':q,'direction':dr,'scope':'all_occurrences'}]
+      if sc<baseline or sc[1]<baseline[1]:promising[rr]=sc
+   if not candidates:break
+   ordered=sorted(candidates,key=lambda r:(candidates[r],r));plateau=[r for r in ordered if candidates[r][1]==197];diverse=sorted(candidates,key=lambda r:hashlib.blake2b(str(r).encode(),digest_size=8).digest())
+   chosen=[]
+   for r in ordered[:8]+plateau[:4]+diverse[:4]:
+    if r not in chosen:chosen.append(r)
+   beam=chosen[:16];levels.append({'depth':depth,'generated_valid':generated,'best':list(candidates[ordered[0]]),'beam':len(beam),'interned_nodes':len(N)})
+   print('level',levels[-1],flush=True)
+ except Budget:budget=True
+ saved=[];out=P/'plateau-layout';out.mkdir(exist_ok=True)
+ for i,q in enumerate(sorted(promising,key=lambda r:(promising[r],r))[:5]):
+  rr=expand(q);assert [r[1:]for r in rr]==[r[1:]for r in rows]
+  assert s.graph_intervals(rr)==s.graph_arithmetic(rr)[0]==s.graph_intervals(rows)
+  data=s.compact(rr);name=f'beam-promising-{i}.json';(out/name).write_bytes(data);saved.append({'file':name,'sha256':hashlib.sha256(data).hexdigest(),'score':list(promising[q]),'metrics':s.metrics(s.tree(rr)),'moves':hist[q]})
+ result={'scope':'Closed-factor global rotations, exact primitive word and two guarded CFG checks for every saved source. Context-retention score is a heuristic, not physical allocation. No table emitted.','source_sha256':hashlib.sha256(SOURCE.read_bytes()).hexdigest(),'baseline_score':list(baseline),'seconds':time.monotonic()-start,'budget_stop':budget,'evaluated':evaluated,'visited':len(visited),'interned_nodes':len(N),'levels':levels,'promising_sources':saved}
+ (out/'beam-result.json').write_text(json.dumps(result,indent=2)+'\n');print('RESULT',json.dumps({k:v for k,v in result.items()if k not in('levels','promising_sources')}),'saved',len(saved),flush=True)
+if __name__=='__main__':main()

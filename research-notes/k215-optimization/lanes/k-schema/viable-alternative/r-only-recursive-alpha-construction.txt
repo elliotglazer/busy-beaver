@@ -1,0 +1,263 @@
+Capture-safe recursive alpha construction for decorated R-only formulas
+=====================================================================
+Written: 2026-11-13T06:56:51.035552+00:00
+Status: precise conventional finite-proof recursion, submitted for review.
+This is not yet a serialized all-input native proof compiler or kernel theorem.
+The native target is the checked Q219 six-head-plus-SYM calculus, transported
+to Q218 only by its reviewed bundle adapter. A mutual-witness calculus without
+raw SYM needs its separate equality-interface adapter; this construction does
+not silently assume raw E symmetry there.
+
+1. Exact carrier, encoding, and the two code aliases
+-------------------------------------------------
+Use the freely generated DECORATED syntax
+  A ::= Top | Bot | Mem(i,j) | Imp(A,B) | All(i,A),   i,j in N.
+There is no primitive E constructor. An expanded neighborhood-equality
+formula is allowed because it is built entirely from R, implication,
+quantification and Bot. Any shorthand must be expanded before this recursion.
+
+The encoding is:
+  enc(Top)=0; enc(Bot)=1;
+  enc(Mem(i,j))=4*P(i,j)+1;
+  enc(Imp(A,B))=4*P(enc(A),enc(B));
+  enc(All(i,A))=4*P(enc(A),i)+2.
+Here P is the fixed Cantor pair. Encodings are NOT injective:
+  enc(Mem(0,0))=enc(Bot)=1;
+  enc(Imp(Top,Top))=enc(Top)=0.
+The syntax objects remain distinct. Substitution/renaming recurses on the
+chosen decorated object, never by decoding its numeric code again midway.
+Support and bound occurrences refer to that object, not to the number alone.
+In particular Bot has empty support, while Mem(0,0) has explicit label0.
+
+Top is a native theorem: the finite identity schema at numeric argument0
+has conclusion I(0,0)=0. Bot supports explosion by the retained h1-based
+finite derivation of 1->C. Thus both aliases have the required native proof
+behavior. Transforming Mem(0,0) uses R-transport as an atom; transforming Bot
+uses identity as a fixed constant. No illicit rename of hidden zeros occurs.
+
+A canonical raw-code intake can separately be defined: decode0 as Top,
+decode1 as Bot; for n>1 decode tag0 recursively as Imp, tag1 as Mem using
+the two pair components AS LABELS, tag2 as All using its binder AS A LABEL
+and recursively decoding its body, and reject tag3. Every recursive
+formula-code argument is strictly smaller than n once n=0 is the explicit
+base case. Accepted inputs satisfy enc(decode(n))=n. Not every decorated
+formula is this canonical decoding of its own code; that is intentional.
+A native proof may be produced from any supplied decorated representation.
+Do not canonicalize again after a rename, which could erase occurrence data.
+
+The existing positive-code-only freshening-main implementation is NOT an
+implementation of this carrier. It treats1 as false and rejects zero
+arguments. Connecting it requires a separate checked restriction/normalization
+or extension. Nothing below consumes it as if it already handled Top or Mem00.
+
+2. Supports and deterministic capture-avoiding substitution
+---------------------------------------------------------
+Let Labs(A) contain ALL explicit labels, including binders. Let FV(A) be
+standard free labels: FV(Top)=FV(Bot)=empty, FV(Mem(i,j))={i,j}, implication
+uses union, and FV(All(z,B))=FV(B) minus {z}. Height is0 at constants/atoms,
+and one plus the maximum child height otherwise.
+
+Define S(A,x,y), substitution of label y for free occurrences of x:
+- If x=y, return A. Constants return themselves.
+- Mem(i,j) replaces each argument equal to x by y, simultaneously.
+- Imp(B,C) recursively substitutes both children.
+- All(z,B), z=x: return All(z,B). The inner binder shadows the requested
+  variable, so none of its bound occurrences is changed.
+- All(z,B), z!=x and x not in FV(B): return All(z,B).
+- All(z,B), z distinct from x,y: return All(z,S(B,x,y)).
+- All(y,B), x!=y and x in FV(B): choose
+    w=1+max({0,x,y} union Labs(B)),
+  put C=S(B,y,w), and return All(w,S(C,x,y)).
+The last branch first frees the target name using a genuinely fresh w.
+Both recursive calls there have the height of B, strictly below All(y,B).
+S preserves constructor count and height. Its free-variable law is
+  FV(S(A,x,y))=(FV(A) minus {x}) union ({y} if x in FV(A), else empty).
+The law follows by structural induction, with the fresh-name branch using
+w absent from all old labels. Fresh names need not be globally unique across
+independent proof branches; only each displayed local freshness is required.
+
+3. Three mutually defined proof constructors
+--------------------------------------------
+V(A,z), requiring z not in FV(A), returns a CLOSED native proof
+  enc(A) -> Q_z enc(A).
+T(A,x,y) returns TWO CLOSED proofs, with H=E(y,x):
+  H -> (enc(A) -> enc(S(A,x,y))),
+  H -> (enc(S(A,x,y)) -> enc(A)).
+Aalpha(B,x,y), requiring y not in FV(B) minus {x}, returns two CLOSED proofs
+  Q_x enc(B) -> Q_y enc(S(B,x,y)), and the reverse.
+The E appearing in T is a proof condition from the native logic; E is not
+part of the traversed formula syntax. No E substitution theorem is assumed.
+
+Construct V and T for formulas of height n first; then construct Aalpha
+for bodies of height n. V/T at height n call Aalpha ONLY on bodies of
+strictly smaller height. Substitution preserves height, so freshened bodies
+remain smaller. This lexicographic height/phase order is well-founded.
+No numerical code-decrease or semantic completeness is used for the proofs.
+
+4. Structural vacuity V, including the same-binder trap
+------------------------------------------------------
+Top: use the closed native proof0, apply closed GEN_z, then K to obtain
+0->Q_z0. Bot: use the finite explosion proof1->Q_z1.
+Mem(i,j): z not in {i,j}; extract MemVac(i,j,z) from the exact guarded GATE.
+Imp(B,C): recursively obtain V(B,z), V(C,z). Use the explicit finite
+implicationVacuity recipe in the pinned Vacuity.lean. In detail, under
+B->C, split classically on B. If B, derive C and then Q_z C and Q_z(B->C)
+by lifting K. If NOT B, negationVacuity derived from V(B,z), h1 and K gives
+Q_z NOT B; lift the closed implication NOT B->(B->C). Discharge and combine.
+Every GEN in these recipes is applied only to a closed theorem.
+
+All(u,B), u!=z: z not in FV(B). Lift V(B,z) under Q_u, then use h2:
+  Q_u B -> Q_u Q_z B -> Q_z Q_u B.
+
+All(z,B), the shadowed case: DO NOT assume Q_z B->Q_z Q_z B as a modal rule.
+Choose fresh w outside Labs(B) union {z}. Put C=S(B,z,w).
+Aalpha(B,z,w), on the smaller body, gives L=Q_z B <-> R=Q_w C.
+The FV law gives z not in FV(C). V(C,z), again on the smaller body, plus
+closed lifting under Q_w and h2 gives R->Q_z R. Lift the CLOSED reverse
+alpha implication R->L under Q_z, obtaining Q_z R->Q_z L. Compose
+  L -> R -> Q_z R -> Q_z L.
+This supplies the required V(All(z,B),z) without assuming modal transitivity.
+
+5. Pointwise transport T
+------------------------
+Identity cases x=y, constants, or x not in FV(A): use identity enc(A),
+then K with condition H. For constants the decorated node is unchanged.
+
+Mem(i,j): replace precisely the explicit occurrences of x. If only the
+first changes, use native H3; if only the second changes, use H4; if both
+change, use H3 then H4. For the forward direction under E(y,x), compose
+with native SYM to obtain E(x,y); for the reverse use E(y,x) directly.
+All remaining arguments may coincide with x,y or each other. These are
+explicit one/two atomic transports, not a primitive simultaneous merge.
+For example, E(x,y) and R(x,x) give R(y,x) by H3, then R(y,y) by H4.
+This argument covers explicit Mem00 even though its code is1.
+
+Imp(B,C): recurse for BOTH directions on both children. Apply the accepted
+conditional implication template with common H. The antecedent input is
+contravariant and the consequent input covariant. Use the reversed inputs
+for the reverse implication. No new freshness condition is introduced.
+
+All(z,B), z=x: S leaves the entire formula unchanged; use identity under H.
+This is shadowing, not a quantified application of T(B,x,y).
+The x-not-free identity branch is handled the same way.
+
+All(z,B), z distinct from x,y: recursively obtain T(B,x,y). Apply closed
+GEN_z to each resulting CLOSED conditional implication. Use the accepted
+primitiveEqualityForallLift template, with its exact guards z!=x,z!=y,
+to obtain both transported Q_z formulas. The required H-vacuity is actual
+EqVac(y,x,z); it is never silently assumed.
+
+All(y,B), x!=y and x free in B: choose w and C as in the definition of S.
+On the smaller body B, Aalpha(B,y,w) gives
+  All(y,B) <-> All(w,C).
+On the smaller body C, T(C,x,y) plus the previous safe-quantifier branch
+(w distinct from x,y) gives, under H,
+  All(w,C) <-> All(w,S(C,x,y)).
+Compose the closed alpha implications with these conditional implications
+in the appropriate two directions. The right formula is exactly S(A,x,y).
+No arbitrary E formula is alpha-renamed or instantiated in this branch.
+
+6. Alpha from pointwise transport, without an inverse-substitution fiction
+-------------------------------------------------------------------------
+If x=y, Aalpha is identity. Otherwise its freshness premise implies y is
+not in FV(B). Set C=S(B,x,y); the FV law gives x not in FV(C).
+Get T(B,x,y), V(C,x) and V(B,y), all of the same already-constructed
+height n. Write H=E(y,x).
+
+For forward specialization, T gives H->(B->C). Exchange the antecedents,
+GEN the CLOSED B->(H->C) at x, and use h6 under Q_x B to obtain Q_x(H->C).
+Mirrored h5 gives Ex_x E(y,x); V(C,x) supplies the exact target vacuity.
+The already finite existsElim recipe yields Q_x B->C.
+
+Lift V(B,y) under Q_x and use h2 to obtain
+  Q_x B -> Q_y Q_x B.
+Lift the CLOSED specialization Q_x B->C under Q_y and compose. The result
+is Q_x B->Q_y C.
+
+For reverse specialization use the other T proof H->(C->B). Compose SYM
+with it to obtain E(x,y)->(C->B). Mirrored h5 at y with parameter x and
+V(B,y) give Q_y C->B. Lift V(C,x) under Q_y, commute quantifiers by h2,
+and lift this CLOSED specialization under Q_x. Obtain Q_y C->Q_x B.
+
+This reverse proof does NOT assert S(S(B,x,y),y,x)=B. That syntax identity
+can fail because capture avoidance may rename inner binders. Both alpha
+directions instead use the SAME pair B,C and the two pointwise transports.
+
+7. Closure and exact numerical side conditions
+----------------------------------------------
+Every returned proof is closed. A recursive result may be inserted as a
+closed theorem; ordinary assumptions used inside implication/existsElim
+recipes are discharged before any outer GEN. GEN on an assumed conditional
+body is never used. In a contextual presentation, each generalization is
+paid by the displayed V or EqVac proof instead of being silently promoted.
+
+All newly introduced object-label inequalities come from the explicit FV
+hypothesis or the local fresh maximum. Each actual GATE invocation checks
+its quantified label against both atomic argument labels. Repeated atom
+arguments are allowed. The fixed numeric false code is never confused
+with its possible role as an explicit label1.
+
+Substitution of actual codes into schematic implication templates rechecks
+each restricted-rho8 order witness or rebuilds the row by rho8All; it does
+not assume numerical dominance is preserved under code substitution.
+The existing compact CALL mechanism enforces precisely this discipline.
+
+8. Finite size bound without materializing trees
+------------------------------------------------
+Let h be the input formula height, N its constructor count, and L the largest
+of its explicit labels and the requested labels. Every S call preserves N
+and height; a single capture-avoiding S call introduces at most N fresh
+labels, each chosen by a local maximum. The entire recursion is primitive
+recursive in the decorated syntax and labels. Exact sizes can be computed
+bottom-up from the proof DAG without writing an expanded tree.
+
+A uniform expanded-node upper bound follows as well. Fix C>=2 large enough
+that each LOCAL finite assembly recipe above uses at most C primitive
+nodes and at most C occurrences of each incoming proof. This is a constant
+determined by the pinned finite basis, vacuity/existsElim recipes and the
+accepted composition templates; it does not depend on the formula codes.
+At height n, V or the pair T needs at most four previously built proofs
+whose height is<n. Alpha at height n needs at most three V/T results at n.
+Thus, enlarging the constant if necessary, put D=16*C*C and
+  S_0=D; S_(n+1)=D*(1+S_n).
+All three constructors have expanded native proof-node count at most S_h,
+and hence at most (2D)^(h+1). This is a deliberately coarse existence bound,
+not a measured certificate size. Shared DAG representation can be far smaller.
+
+Numerical label magnitudes do not affect the count of proof-rule nodes.
+For a completely explicit bit-size bound one may propagate, at every
+constructor, the maximum actual label and natural code through the fixed
+Cantor formulas, and propagate proof-size by the same local recurrence.
+This computes a primitive-recursive bound including numerals; no assertion
+of a polynomial binary encoding bound or efficient PA internalization is made.
+The constant C has not yet been extracted numerically from every remaining
+assembly recipe. Therefore no exact all-input runtime/byte forecast is claimed.
+
+9. What is and is not completed here
+------------------------------------
+The recursion specifies a finite native proof for each decorated input,
+with the shadowing/capture branches and code aliases explicit. Its accepted
+atomic and composition building blocks are compact checked certificates.
+The structural vacuity and final assembly recipes are explicit finite native
+constructions pinned below, but this whole recursive compiler has not yet
+been serialized and independently replayed for all inputs or formalized in
+Lean/Rocq/MM0. This note is a conventional construction submitted for review.
+It does not upgrade the old positive-code freshener, assume primitive-E
+substitution, or claim the full K/Q machine's PA-internal bridge is complete.
+
+Input pins
+----------
+lanes\k-schema\viable-alternative\native-implication-transport-certificate.json
+  SHA256 4d720468e6c6ad621c5d76e4980578a7229db5358d78693479c610da19caa0d5
+lanes\k-schema\viable-alternative\native-quantifier-transport-certificate.json
+  SHA256 5f6317e685a775b0dc935c7a979d7634ec7ebc9df7eb14e17fc65c246a0476e7
+lanes\equality-seed\full-q-n-calculus\native-atom-slots-certificate.json
+  SHA256 e89ed5a5aac76e4b6a8a65129070e6054a15b3c1bdb874be20105df8d5fa44a7
+lanes\bb196-lean-build\pa196\PA196\Logic\Vacuity.lean
+  SHA256 c43a783d0332def89dbaa736cad210afc9addea67b0d51695af4d248560f6eb9
+lanes\bb196-lean-build\pa196\PA196\Logic\Deduction.lean
+  SHA256 14572f7de92160cc16df0bcadf79b02d2c933ac6e3450b3a2ef2c0842ef600f5
+lanes\bb196-lean-build\pa196\PA196\Logic\Reverse.lean
+  SHA256 6c6607acc6dcad5b2cdee33b9cf3b8cee493fa6943c625d3fa0c7978842ba5c0
+lanes\k-schema\viable-alternative\symmetry-head-adapter.txt
+  SHA256 001044e45935b9d61a5078dfbb896af7e9edc1efdc52e792d7d82121d1406f61

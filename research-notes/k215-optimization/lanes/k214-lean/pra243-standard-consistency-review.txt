@@ -1,0 +1,110 @@
+Independent review of the exact PRA243/StandardPRA source comparison
+
+Verdict: PASS at the conventional finite-proof level. No required correction.
+No Lean theorem, machine endpoint, PA-internal proof, or empty axiom audit is
+claimed by this review. Frozen files and the producer's sources were not edited.
+
+Reviewed assembly SHA256:
+1db026e5017cbdb8d555200887203e43c891b613f87af42ccf6783292ff6338a
+Reviewed pairing leaf SHA256:
+b219e26190ea855a3de6e23106ec7e92c28f41a8819d17920135f1379efb858e
+Frozen Meaning SHA256:
+4a42a573f519c809de9b7aa8bdb347468ce1ea210786d155b5084101f7ca8fb2
+All 25 manifest input hashes and cited line ranges match.
+
+1. Exact endpoints and syntax
+Meaning lines 18-24 permit precisely the finite zero/successor/projection,
+positive-outer-arity composition and primitive-recursion descriptions used here.
+Recursion's step arguments are index, previous value, then parameters, as
+DefiningEquation.recSucc lines 111-115 states. The induction axiom at 124-128
+admits arbitrary quantifier-free formulas with every other slot a parameter.
+The assembly's Formula.falsum has context 0 and agrees with Consistent at 151.
+Horn's eleven schemas and MP at 178-199 contain no initial zero or implicit
+equality rule. equal zero succ is 4*pair(0,5)+2 = 82, not the historical target 10,
+the older two-tag target 5, or the machine halt marker 1.
+
+2. Finite descriptions for the new pairing proof
+The recursion displayed as M(n,k) is a finite binary description F(k,n).
+Its base is Zero(1). Its three-input step uses only the index k, previous
+value, n, Tri, successor, LE and IF. Its displayed parameter permutation is
+necessary and correct. s(n)=F(n,n) is composition, not diagonal recursion.
+Tri is Rec(Zero(0), step(k,v)=ADD(v,S(k))). N and predecessor are the existing
+null-parameter Rec descriptions. IF(b,u,v) is obtained by swapping the last
+two arguments of the existing COND, whose zero case selects its second input.
+Thus all conditionals, differences, and l/r/p are finite descriptions with
+positive outer composition arity. No bounded maximum oracle, division symbol,
+new function-existence axiom, or unproved pairing property enters a definition.
+
+3. Arithmetic proofs are available in actual PRA without the Horn compiler
+Each equation-source rule has a direct finite FOPRA derivation. In particular,
+for GOODSTEIN the equation f(n,a)=g(n,a) is the QF induction matrix. Its three
+actual prior premises give the base and the two update equalities. Congruence
+transports the induction hypothesis through w(n,previous,a), and transitivity
+gives f(Sn,a)=g(Sn,a). This consumes the actual premises in their stated order.
+SUBST uses universal specialization and reclosure; it does not assume arbitrary
+substitution of a closed nonlogical axiom. Parameter-free rules use the recorded
+dummy parameter and its later specialization. None of these direct proof maps
+uses pairing, iteration uniqueness, or the equation-to-Horn compiler.
+
+For the one reused max identity, I additionally checked only the small original
+source proof: 484 rows, 14 GOODSTEIN rows, and maximum context size 3. The exact
+source checker validates all original defining equations, positive outer arities,
+and earlier references. All 484 saved conclusions match; the final conclusion
+is literally x+SUB(x,y)=y+SUB(y,x), where SUB(a,b)=b minus a. The check imported
+only pra12_equations.py and took 0.031 seconds. It did not compile/replay a Horn
+certificate or import the Horn compiler. This supports the direct PRA proof
+of MAXEQ used at pairing lines 70-77, without circularity.
+
+4. Quantifier-free invariant and inverse laws
+Every induction in pairing lines 45-110 has a QF matrix after expanding the
+order relations and Boolean abbreviations. POS keeps x fixed when inducting
+on k. The maximum invariant keeps n and j fixed and has exactly three clauses:
+M(n,k)<=k, Tri(M(n,k))<=n, and
+(j<=k AND Tri(j)<=n) -> j<=M(n,k).
+Its successor proof needs only j<=Sk -> (j<=k OR j=Sk), already derived from
+subtraction and predecessor. It does not quantify over smaller j inside the
+induction formula. After generalizing j, its specialization to S(s(n)) proves
+the strict upper interval bound, including n=0 and s(n)=n. This is legitimate
+allSpec on a proved theorem, not a varying parameter in the induction hypothesis.
+Tri monotonicity uses QF induction on the offset. The interval uniqueness,
+r(n)<=s(n), recovery p(l(n),r(n))=n, and both projection equations then follow
+from the proved subtraction/addition laws. The direction D(x,y)=SUB(y,x) and
+the right-coordinate convention p(x,y)=Tri(x+y)+y are correct throughout.
+
+5. Horn-to-PRA map
+Each symbolic term maps to a fixed unary description. The iterator description
+J(l(z),r(z)) uses Rec with the parameter u and ignores index/u in its step except
+through the previous value. For iterUnique the exact QF matrix is
+a*(p(n,u))=J_b,c(n,u). Both antecedents are closed pointwise equations, so all
+generalizations preserve the required freshness conditions. The pairing laws
+supply the final specialization n=l(x), u=r(x). The twelve schema cases therefore
+give genuine finite PRA proofs, not assertions of standard numerical truth.
+The final universal equation 0=Sx specializes at zero and contradicts the exact
+successor-separation axiom. The previously reviewed presentation bridge sends
+this proof to frozen StandardPRA.Derivation falsum in context 0.
+
+6. Reverse map and exact consumption of reviewed suppliers
+The finite PRA proof is first mapped to the same named presentation. Each
+induction occurrence is replaced by the actual W_phi derivation, retaining
+all parameters. Equality inference becomes the explicit universal ER/ES/ET/EC_f
+families. The signature is finite with original description identities and a
+closed zero constant. The reviewed Hilbert/LK, Type-valued Hauptsatz, cut-free
+expansion, and indexed-grounding suppliers preserve the original occurrence
+indices and negative QF matrices; their output has the exact closed tuples
+consumed by universal_instance. The empty extraction cannot have a valid false
+empty disjunction. Booleanization and the finite-case construction act only on
+ground QF atoms, never on quantified formulas. Theorem-MP consumes its two actual
+earlier equations. All Goodstein premises survive in the structural compiler.
+The final source equation 0=one first gives E(Z,C(S,Z)); the explicit target
+adapter is needed and is consumed before the right-identity deletion and S/L
+involution produce exactly frozen Horn.Derivation82. No consistency, standard
+model, semantics oracle, or final bridge is assumed in this composition.
+
+7. Scope and next work
+The conventional proof maps in both directions are supported by the pinned
+source constructions. This verdict does not change the status of those maps
+as unimplemented in Lean. The new arithmetic task is to implement the exact
+finite PR descriptions and direct equation-source-to-StandardPRA proof map,
+then the QF maximum invariant and pairing laws. The uniform extraction and
+Boolean/compiler consumers still need their exact Lean implementations and
+composition. Machine startup/runtime and command enumeration remain separate.

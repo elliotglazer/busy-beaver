@@ -1,0 +1,276 @@
+Constructive universal-instance extraction for the PRA comparison
+2026-11-13. Conventional source proof for independent review.
+
+Status and exact input
+
+This supplies a rule-level route for Section D of hsym-fopra-interface.txt.
+It neither changes an endpoint nor asserts a completed Lean implementation.
+Input is a concrete finite named Hilbert derivation of falsity from finitely
+many CLOSED universal sentences U_i = forall x_1 ... x_k A_i, where A_i is
+quantifier-free. Its remaining logical rules are propositional tautologies,
+allSpec, allDist with its freshness condition, MP, and GEN. The signature has
+a closed term 0. The required output records actual ground term tuples and
+axiom indices, with a propositional refutation of the corresponding matrices.
+
+The equality step has already put ER, ES, ET and every used EC_f on this same
+universal premise list. The former equation atom is now an application of a
+binary predicate Eq. No equality rewrite rule remains to translate. In
+particular we do not interpret Eq as equality in a model, quotient terms, or
+assume a congruence closure oracle. Nullary EC_f is an ordinary closed Eq atom.
+
+Use the finite sublanguage containing all symbols in the transformed finite
+proof, its finitely many universal premises, and 0. This is taken AFTER the
+finite replacement of induction uses, so every used witness function w_phi
+is included. It has decidable symbol equality. Term formation, substitution,
+and each proof rule preserve this sublanguage. Passing to it only renames
+symbol identifiers and proves membership by traversing the supplied proof.
+
+1. Exact existing normalization implementation
+
+The inspected checkout is lanes/bb196-lean-build/pa196, Git HEAD
+407cdc356f6b586635e71ac92be394255f4bfea4. The following paths are relative to it.
+They are tracked at that HEAD and git status for the four LK/LJ paths was
+empty on inspection. The result JSON pins their actual SHA256 bytes as well.
+
+vendor/Foundation/Foundation/FirstOrder/LK/Hauptsatz.lean:443-456 defines
+FFL.FirstOrder.LK.Derivation.Canonical.hauptsatz. In ordinary notation its
+complete meaningful type is
+  {L : Language} [L.DecidableEq] {Gamma : LK.Sequent L} ->
+  LK.Derivation Gamma ->
+  { d : LK.Derivation Gamma // LK.Derivation.IsCutFree d }.
+The actual L argument/instance are inherited at lines19 and99. It returns a
+cut-free derivation, not an existence assertion from semantic completeness.
+It uses the Goedel-Gentzen translation and a Type-valued canonical forcing
+construction. We reuse its complete cut-elimination proof, not its name as
+an unproved assumption. Its imports are FirstOrder.LJ.GoedelGentzen and
+FirstOrder.LK.CutFree. Root subsequently ran the exact-type probe on AWS successfully. Its reported
+axioms are propext, Classical.choice, and Quot.sound. This is a checked
+Type-valued transformation with classical dependencies, not an empty-axiom
+proof. The dependent extraction adapter still needs its own compile and audit.
+
+The source-facing interface in FirstOrder/LK/Basic.lean is:
+  lines60-69: identity, cut, contraction, weakening, verum, or, and, all, exs;
+  line159 onward: eta F, a derivation of the multiset {F, neg F};
+  lines205-238: rewrite by an arbitrary substitution of free variables;
+  line300 onward: generalizeByNewVar, with explicit freshness hypotheses.
+FirstOrder/LK/CutFree.lean:108-113 proves that rewrite and free-variable map
+preserve IsCutFree. Logic/Calculus.lean:128-137 implements modusPonens by
+exactly two cuts; its conclusion contains both input side contexts.
+
+A bounded search found no declaration containing Herbrand or midsequent in
+this vendored Foundation tree. This does not claim that all remote libraries
+or Mathlib were searched. The local Mathlib ModelTheory directory was absent.
+Thus the reusable existing component is cut elimination. The two adapters
+below still require formal implementation and checks.
+
+2. Translate the actual Hilbert derivation into one-sided LK
+
+Use the library's negation-normal-form syntax. Define positive and negative
+translations P,N simultaneously. P(bot)=bot, N(bot)=top; an atom maps to rel
+and nrel; P(A->B)=N(A) or P(B), N(A->B)=P(A) and N(B);
+P(forall x A)=forall x P(A), N(forall x A)=exists x N(A).
+Structural induction proves N(A)=neg P(A) and commutation with capture-free
+term substitution. At a binder, lift the substitution and check the new
+bound slot separately; the other slots use the induction hypothesis.
+
+Let Gamma be the multiset of N(U_i). Translate each Hilbert line A to an LK
+derivation of Gamma + {P(A)}. Carry repeated premises as repeated multiset
+occurrences. All context duplication below is removed by finite contraction.
+
+A universal-premise line U_i uses eta(P(U_i)), followed by weakening for the
+other occurrences of Gamma. There is no assumption rule added to LK.
+
+A propositional-tautology line uses a finite truth-table construction, as
+follows. Treat equation atoms and outermost quantified subformulas as opaque
+atoms Q_1,...,Q_r. Under a valuation nu let C_nu contain the complement of
+each assigned literal: neg P(Q_j) if nu(Q_j)=true, P(Q_j) otherwise. Induct
+on the propositional skeleton to derive C_nu plus the translation of its
+true signed form. An opaque atom uses eta(P(Q_j)); falsity uses verum for its
+negative form; a true disjunction uses the chosen true child, weakening and
+or; a true conjunction uses both children and and. These are the cases of
+positive/negative implication. Since the input is a tautology, its positive
+form is obtained for every nu. Pair the valuations differing on Q_r, cut on
+P(Q_r), and contract the duplicated remaining context and conclusion. Repeat
+for Q_(r-1),...,Q_1. This constructs {P(A)} using finitely many LK rules;
+weaken Gamma. It does not invoke propositional completeness as an assumption.
+
+For allSpec, from eta(P(A[t/x])) take {P(A[t/x]),N(A[t/x])}. Apply exs with
+the SAME term t to the second formula. This gives {P(A[t/x]),exists x N(A)}.
+Apply or in the required order to obtain P((forall x A)->A[t/x]). The
+substitution-commutation lemma checks the exact principal formula.
+
+For allDist, its input side condition is x not free in A. Choose a free label
+a fresh for all formulas currently involved. Put B_a=B[a/x]. Eta and
+weakening give these two sequents with identical side context:
+  {N(A),P(B_a),P(A)} and {N(A),P(B_a),N(B_a)}.
+Apply and to get {N(A),P(B_a),P(A) and N(B_a)}. Apply exs with witness a to
+its last formula to get
+  {N(A),P(B_a),exists x (P(A) and N(B))}.
+The side context of P(B_a) has no free a: A has no free x and a was fresh;
+the existential binds the replaced occurrences in B. Apply
+ generalizeByNewVar to P(B_a), obtaining
+  {N(A),forall x P(B),exists x (P(A) and N(B))}.
+Two or rules, with the appropriate multiset permutation, give precisely
+P((forall x (A->B))->(A->forall x B)). Weaken Gamma.
+
+For MP, the already inspected modusPonens is exactly the needed two-cut
+construction from Gamma+{N(A) or P(B)} and Gamma+{P(A)}. Its conclusion is
+Gamma+Gamma+{P(B)}. Contract each duplicated occurrence of Gamma.
+
+For GEN on free variable x, first choose a label a fresh for A and Gamma.
+Rewrite the ENTIRE preceding LK derivation by the finite free-variable
+renaming x |-> a and y |-> y for y!=x. Gamma is unchanged because every U_i
+is closed. The resulting principal formula is P(A[a/x]). Apply
+ generalizeByNewVar to abstract a and conclude Gamma+{P(forall x A)}.
+The binder body's free labels and Gamma omit a, exactly as required by the
+library helper. The named-to-bound-index interface and alpha conversions are
+the explicit ones already proved at source level in
+standard-pra-presentation-bridge.txt; no literal identity of alpha-different
+named formulas is assumed.
+
+At the last line we have d : LK.Derivation(Gamma+{bot}). Apply the exact
+Canonical.hauptsatz to d. Every root formula is now purely existential:
+it is an existential prefix with a quantifier-free NNF matrix, or bot.
+
+3. The new finite-expansion lemma and its complete rule recursion
+
+Call an NNF formula E-only when its constructors are rel, nrel, top, bot,
+and, or, exs. It has no all constructor anywhere. Term substitution preserves
+this class by structural induction. In a CUT-FREE derivation whose conclusion
+is entirely E-only, all premises are E-only. Check each constructor: and/or
+expose E-only subformulas; exs exposes a term instance of one; contraction
+duplicates an E-only formula; weakening removes one. Identity/verum are
+leaves. An all rule would display an all formula in its conclusion and is
+impossible. A cut constructor is excluded by IsCutFree. This is a direct
+backward induction, not an appeal to an unproved general subformula theorem.
+
+Define a typed finite expansion of an E-only formula F recursively:
+- For rel, nrel, top, bot, it is the unchanged formula.
+- For and/or, it is one expansion for each child, with the same connective.
+- For exists x B, it is a finite list of pairs (term t, expansion of B[t/x]).
+Its quantifier-free reading q(E) replaces an existential list by the
+DISJUNCTION of its child readings. The empty list reads bot. All readings
+are ordinary finite quantifier-free NNF formulas. Define the indexed expansion
+datatype inductively, or recurse by the number of logical constructors in F.
+Term substitution preserves that number, and each B[t/x] has fewer logical
+constructors than exists x B. This justifies the recursion despite B[t/x]
+not being a literal syntactic subterm. Witness terms can at first
+have free labels, but no unbound de Bruijn slots. The default expansion uses
+empty lists at existential nodes and defaults recursively at and/or nodes.
+
+There is a uniform merge operation on two expansions of the SAME formula:
+retain an atom; merge and/or children componentwise; concatenate the lists
+at an existential. It satisfies, for EVERY valuation v of atomic formulas,
+  v(q(E1)) or v(q(E2)) implies v(q(merge(E1,E2))).                 [M]
+Proof is structural on F. At atoms it is immediate; at exs it is exactly
+list-disjunction concatenation; at or use child monotonicity. At and the
+only extra Boolean step is
+  (a1 and b1) or (a2 and b2) -> (a1 or a2) and (b1 or b2).
+Apply child induction to the right side. No independence of these Boolean
+values is assumed. This proves [M] even when syntactically different atoms
+later become identical under term substitution.
+
+Exact extraction lemma: given a concrete d : LK.Derivation Delta,
+IsCutFree d, and E-only membership for every occurrence of Delta, construct
+one finite typed expansion for EACH occurrence such that the disjunction of
+all its readings is true under EVERY atomic valuation. Recursion is on the
+Type-valued derivation d, with IsCutFree used to exclude the cut case. It
+need not eliminate a many-constructor Prop directly into Type.
+
+For representation, carry a finite enumeration of the multiset occurrences.
+At each rule split off its principal occurrence(s). If recursive enumerations
+of a shared context have a different order, align them by repeatedly finding
+and deleting the first syntactically equal unmatched formula. Decidable
+formula equality and equality of the two finite multisets prove success.
+Repeated equal formulas remain separate occurrences. This is finite search,
+not choice or an injectivity assumption on valuations.
+
+The complete rule recursion is:
+ identity: retain the rel/nrel expansions; their disjunction is true.
+ verum: its unchanged reading is true.
+ weakening: append the default expansion; a true disjunction stays true.
+ contraction: replace the two principal expansions by their merge. [M]
+   preserves validity even if only one of the duplicate readings was true.
+ or: combine the two principal expansions with or. The reading is unchanged.
+ exs: wrap the principal expansion in the SINGLETON list with the exact
+   witness term carried by the inference. Again the reading is unchanged.
+ and: align the two premise enumerations of the side context. Pointwise
+   merge their context expansions, and combine the principal expansions
+   with and. Write C1,C2 for the old context readings and C for the merged
+   one. [M] gives C1->C and C2->C. For each valuation the two premise
+   validities give C1 or a and C2 or b. If C is false, both old contexts are
+   false, hence a and b are true. Thus C or (a and b) is true.
+ all: impossible by E-only membership of the conclusion's principal formula.
+ cut: impossible by IsCutFree d.
+
+In particular, merely retaining the first premise's context in the and
+case is NOT this proof. Both sets of existential witnesses may be needed.
+The merge lemma accounts for the witness duplication from contraction and
+from different branches without any quantifier-rule permutation algorithm.
+
+4. Close all witness terms and recover the original matrix instances
+
+Substitute the fixed closed term 0 for EVERY free label in every witness
+term and expansion reading. Expansion typing is preserved by the usual
+substitution-composition identity under a binder. This is proved recursively
+on each expansion, using the same lifted-substitution clauses as in Section2.
+There are no all inferences in the extracted proof whose eigenvariable
+condition could be invalidated. Alternatively the existing LK rewrite and
+IsCutFree rewrite lemma justify applying this substitution to the complete
+cut-free derivation before extraction.
+
+Validity survives grounding: given a valuation of grounded atoms, pull it
+back along the term substitution to a valuation of the original atoms.
+Evaluation of each connective commutes with this pullback by induction.
+Different original atoms may collide; no injectivity is required. This is
+syntactic substitution of formulas, not an interpretation of PR functions.
+
+For a root N(U_i)=exists x_1 ... exists x_k N(A_i), traverse each existential
+expansion list. At a full branch collect its concrete tuple (t_1,...,t_k).
+The child typing equations give, by simultaneous-substitution composition,
+the matrix N(A_i)[t_1,...,t_k]. Variables for remaining quantified slots are
+still bound during this traversal; each chosen t_j is a syntactic term with
+only free labels. After grounding every tuple entry is a CLOSED term in the
+same finite signature. Since A_i is quantifier-free, its typed expansion is
+literally that matrix, not a further approximation. A root with k=0 produces
+one empty tuple; a root with an empty existential expansion produces none.
+Keep the axiom index i with every tuple. Duplicate instances may be retained.
+The bot root reads false and is discarded.
+
+The resulting finite disjunction of N(A_i)[tuple] is a tautology. Structural
+induction on A_i identifies its Boolean value with the negation of the
+original matrix's value. Consequently the right-associated implication
+  A_(i1)[tuple1] -> ... -> A_(ir)[tupler] -> bot
+is a propositional tautology. Insert this as one allowed propositional-axiom
+line, then apply MP r times to the ACTUAL listed matrix assumptions. This is
+a finite propositional refutation with exact provenance. An empty list would
+force bot itself to be a tautology, contradicting its false evaluation; the
+recursion never needs to invent an instance to cover that impossible case.
+
+5. Small explicit witness example
+
+Take U0=forall x P(x) and U1=forall y (P(f(y))->bot). Their negative root is
+  {exists x not P(x), exists y P(f(y)), bot}.
+Start with the identity sequent {not P(f(a)),P(f(a))}. Apply exs to the first
+formula with witness f(a), then exs to the second with witness a; weaken bot.
+The extraction returns (0,[f(a)]) and (1,[a]). Ground a to0. The actual
+instances are P(f(0)) and P(f(0))->bot, and two MP steps from their implication
+chain derive bot. No symbol other than those in the input plus0 was added.
+This example checks the tuple convention; [M] and the and-rule recursion
+above address the general branching case, which the example alone does not.
+
+6. Boundary and next checked module
+
+The result is a complete conventional construction relative to the exact
+existing cut-elimination implementation, with a new direct finite-expansion
+proof. It uses no model completeness, compactness, Skolem-choice axiom, or
+PRA consistency assumption. The root-run AWS audit found the classical dependencies listed in Section1;
+no axiom-free claim applies to the imported cut-elimination proof.
+
+The exact-type and axiom probe has now passed as reported above.
+The first new dependency-ready lemma is merge_dominates [M], with finite
+expansion syntax and no Hilbert/LK adapter dependencies. Then implement the
+rule recursion in Section3 against the pinned LK constructors. The Hilbert
+adapter in Section2 is independent authoring work once the NNF substitution
+interface is fixed. Compose them only after separate checks. No proof file
+or endpoint declaration was added by this source task.

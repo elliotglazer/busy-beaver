@@ -151,3 +151,33 @@ Those conditions, and the <=218-state limit, remain open.
 
 Retained source:
 C:/Users/glaze/Documents/Codex/2026-11-12/k215-optimization/lanes/integration/pra-proof-translation-technique-review/pra-positive-vta-corollary.txt
+
+## Explicit size consequence of the helper hierarchy
+
+This consequence is conditional on completing the finite-template binding above;
+it is not a completed ordinary-Q translation theorem.
+
+Let n be the total explicit bit length of one input formula and its supplied
+labels. With prior closed proofs available by row reference, Vac and bundled
+TrF/TrR use O(n) structural calls. UI uses a constant number of those traversals.
+Fresh alpha uses two UI traversals and two Vac traversals. A normalization pass
+makes at most n alpha calls on formulas of unchanged tree shape, hence O(n^2)
+helper calls in total. Unlike the old VTA recurrence, this bound does not use a
+coding inequality relating depth to numeric bit length.
+
+Every instantiated fixed template has O(n) formula nodes. Each label has O(n)
+bits after choosing fresh labels above the original maximum by adding a
+polynomial in n. The raw prefix codec therefore gives O(n^2) bits per emitted
+formula, conservatively including repeated labels and length prefixes. A fixed
+finite template expansion per helper call yields O(n^2) rows and O(n^4) bits for
+the resulting shared proof bank. These are uniform asymptotic bounds with fixed
+library-dependent constants, not measured row counts.
+
+For a B proof of totality, an implementation must expose its bounded loops and
+its row-validity invariant. A fixed polynomial bound on its bit operations lets
+one bound the entire construction trace by a fixed iterate of Omega_1 applied
+to the input. B can then construct that particular trace by bounded induction.
+This does not license an appeal to an unspecified polynomial-time oracle.
+The ordinary functional interpretation, finite guard checker, and physical
+blank-search program are separate consumers and are not certified by this
+helper-size calculation.

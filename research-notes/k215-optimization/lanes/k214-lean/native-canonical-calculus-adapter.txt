@@ -1,0 +1,159 @@
+Exact native-to-canonical no-G calculus adapter
+
+Status: complete source-level proof recipe, not a Lean theorem. This is a
+representation adapter for the fixed K214 target, not a new endpoint.
+
+1. Two predicates on the SAME natural-number conclusions
+
+Use I(x,y)=4*pair(x,y), W(s,x)=4*pair(s,x)+1,
+Q(i,p)=4*pair(p,i)+2, E(x,y)=4*pair(x,y)+3, F=1,
+N(p)=I(p,F), Ex(i,p)=N(Q(i,N(p))), and R(x,y)=W(y,x).
+Let KS(a,b,c) be the exact safe-negative core in the pinned calibration.
+Put Delta(a,b,c)=I(E(a,b),Q(c,E(a,b))),
+Vp(a,b,c)=I(W(a,b),Q(c,W(a,b))), Vk(a,b,c)=Vp(b,a,c),
+BP(a,b,c)=N(I(Delta(a,b,c),I(Vp(a,b,c),KS(a,b,c)))),
+BK(a,b,c)=N(I(Delta(a,b,c),I(Vk(a,b,c),KS(a,b,c)))).
+The SAME core KS(a,b,c) is used in BP and BK. It is never transposed.
+
+Native proofs have MP, closed GEN, the dominated rho8 rule, the six literal
+heads below, and gateValue(a,b,c), which is BP(a,b,c) if c!=a and c!=b,
+and zero otherwise. Equivalently use only guarded BP axioms; zero is a theorem.
+  H1(d,h)=I(Ex(d,Q(d,h)),h)
+  H2(d,a,h)=I(Q(d,Q(a,h)),Q(a,Q(d,h)))
+  H3(h,d,a)=I(W(h,d),I(E(h,a),W(a,d)))
+  H4(h,d,a)=I(E(h,d),I(W(a,h),W(a,d)))
+  H5(d,h)=Ex(h,E(h,d))
+  H6(d,a,h)=I(Q(d,a),I(Q(d,I(a,h)),Q(d,h))).
+H5 is the ACCEPTED source's final complete D/H transposition, not the earlier
+safe-K H5(d,h)=Ex(d,E(d,h)). Direct macro parsing of accepted source positions
+1677-1908 gives Ex(a,E(a,b)) with a=H,b=D, confirming the displayed H5.
+
+Canonical proofs have the same MP, closed GEN and dominated rho8 rule, plus
+  r1(a,b)=Ex(a,E(a,b))
+  r2(a,b,c)=I(Q(a,I(b,c)),I(Q(a,b),Q(a,c)))
+  r3(a,b,c)=I(E(a,b),I(R(c,a),R(c,b)))
+  r4(a,b,c)=I(Q(a,Q(b,c)),Q(b,Q(a,c)))
+  r5(a,b,c)=I(E(c,a),I(R(c,b),R(a,b)))
+  r6(a,c)=I(Ex(a,Q(a,c)),c)
+and BK(a,b,c) under exactly c!=a,c!=b.
+Both dominated rules emit
+  L(a,b,c,u)=I(I(I(c,u),a),I(I(a,c),I(b,c))) when u<=a.
+No rule asserting a tautology, equality symmetry, substitution or G is added.
+
+The adapter theorem is: for every n, a finite native proof of n can be
+converted to a finite canonical proof of the IDENTICAL n, and conversely.
+The conversion acts on proof trees. It is stronger than equiconsistency.
+
+2. Common derived propositional tools
+
+Both systems have identical dominated rho8 and MP. The existing generic
+M6.Logic.RestrictedImplication.Rules is instantiated with natural <= and I.
+Its reflexivity requirement is Nat.le_refl; its two monotonicity requirements
+follow from each component <=pair and hence <=I. This supplies unrestricted
+rho8,K,S,Peirce and exchange. It does not require constructor injectivity.
+Each system also has H1=r6. As in Lukasiewicz.ex_falso499-507, H1 plus K,S
+proves I(F,p) for arbitrary p. Peirce plus this explosion proves DNE: under
+N(N(p)), assume N(p), derive F and then p; discharge to I(N(p),p), use Peirce
+at p,F, and discharge the initial assumption. The deduction theorem needs
+only the already derived K,S. Thus all propositional steps below expand to
+finite native/canonical proof trees with no additional axiom or semantic oracle.
+
+Zero is a theorem in BOTH systems: the instance L(0,0,0,0) is literally zero,
+since I(0,0)=0, and the only row guard is 0<=0. Consequently failed gateValue
+branches are covered without adding a default-value axiom. No positive-code
+hypothesis is needed in the adapter theorem.
+
+3. Exact six-row conversions
+
+Write exchange(p) for one MP with the derived theorem transforming
+I(X,I(Y,Z)) into I(Y,I(X,Z)). Literal constructor expansion gives:
+  r1(a,b) = H5(b,a)
+  r2(a,b,c) = exchange(H6(a,b,c))
+  r3(a,b,c) = exchange(H3(a,c,b))
+  r4(a,b,c) = H2(a,b,c)
+  r5(a,b,c) = H4(c,a,b)
+  r6(a,c) = H1(a,c).
+Conversely:
+  H1(d,h) = r6(d,h)
+  H2(d,a,h) = r4(d,a,h)
+  H3(h,d,a) = exchange(r3(h,a,d))
+  H4(h,d,a) = r5(d,a,h)
+  H5(d,h) = r1(h,d)
+  H6(d,a,h) = exchange(r2(d,a,h)).
+All parameters range independently over Nat. These equations need no
+freshness, positivity, inequality, equality symmetry or seed hypothesis.
+
+4. Bidirectional two-gate adapter, with a finite proof
+
+For arbitrary formulas D,V,P, write B(D,V,P)=N(I(D,I(V,P))). From B derive
+D, V, N(P) by the following explicit classical natural-deduction templates,
+which expand by the K/S deduction theorem above.
+  D: assume N(D); under D derive F, then I(V,P) by explosion. Discharge D,
+     contradict B, discharge N(D), and apply DNE.
+  V: assume N(V); under D,V derive F then P. Discharge V and D, contradict
+     B, discharge N(V), and apply DNE.
+  N(P): assume P; K twice yields I(D,I(V,P)). Contradict B and discharge P.
+Conversely, from D,V,N(P), assume I(D,I(V,P)), apply MP twice to get P,
+contradict N(P), and discharge the assumed implication. This gives B.
+These are fixed finite templates, valid for arbitrary numeric formula codes.
+
+To derive a canonical gate axiom inside the native calculus, take
+BP(a,b,c) and BP(b,a,c).
+From the first extract Delta(a,b,c) and N(KS(a,b,c)). From the second extract
+Vp(b,a,c)=Vk(a,b,c). Reassemble BK(a,b,c) with the converse template.
+To derive a native gate axiom inside the canonical calculus, take
+BK(a,b,c) and BK(b,a,c).
+From the first extract Delta(a,b,c) and N(KS(a,b,c)). From the second extract
+Vk(b,a,c)=Vp(a,b,c). Reassemble BP(a,b,c).
+Both source gate instances have the SAME guard pair c!=a,c!=b. This works
+also when a=b. No equation between KS(a,b,c) and KS(b,a,c) is used; no
+transposition or renaming of private c occurs. The second gate supplies only
+the needed membership-vacuity clause.
+
+5. Full finite-proof conversion and connection to the named route
+
+Induct on a source proof tree. MP maps its two premises and reapplies MP;
+closed GEN maps its premise and reapplies GEN at the same label; dominated
+rho8 uses the identical parameters and inequality witness. Each head leaf
+uses the corresponding fixed conversion from section3. A guarded gate leaf
+uses the two target gate axioms and section4. Native-to-canonical proof
+translation uses the BK-to-BP construction; canonical-to-native proof
+translation uses BP-to-BK. An unguarded gateValue leaf is
+split on its decidable inequalities; its failed branch uses the zero theorem.
+This completes both proof-tree maps for every identical raw conclusion n.
+All recursive calls use strict proof subtrees. Finite template expansion does
+not search for proofs, change encodings or invoke first-order completeness.
+
+The canonical predicate is exactly the presentation needed by the no-G
+neighborhood certificates. Thus a named Thm proof is first translated into
+canonical proofs of kappa(th f), then converted to native proofs with this
+adapter. At f=bot the output is the identical numeral1. In the other direction,
+command soundness may return native proofs and this adapter feeds canonical
+soundness/calibration. The previously reviewed thirteen-case named induction
+is not reproved or assumed completed by this note.
+
+Still required in Lean: define the exact native/canonical finite proof types,
+instantiate the generic dominated basis, implement these finite templates,
+and prove the command/compiler interface for the accepted source. The literal
+source-to-head binding remains a separate machine semantics obligation.
+
+Evidence and source pins
+lanes/formula-encoding/pa196-backend/pa-round2-0-0-h5swap.json
+SHA256 cb95a219e1f4fd9fbd620fd1667312ef31975c24457adf23a01c45fa86aee8bb
+lanes/equality-seed/pa196-calibration.txt
+SHA256 169a199b22a93a344043acf23ce9a66de3c70b97f539e7f312c2f196e443a568
+lanes/equality-seed/pa196-unbounded-obligations.txt
+SHA256 a6ecf7eab8b728b20feee9cd6e23f60268ded14f0ce7c5c4f73acd276c7a1f87
+lanes/k214-lean/scheduler-coverage.json
+SHA256 6728e6450257c3310eb2d75b5a89f755b47dca66623c251a7578ba6b5c19c594
+lanes/equality-seed/pa196-bundle-adapter-certificate.json
+SHA256 08a08ec2875f675a5feee0d9df2460b2124fd2daadd217f44c5f3facf0304d97
+lanes/bb196-lean-build/pa196/PA196/Logic/Basic.lean
+SHA256 28913a0ecf46a2dff0b933155659fa0b03d5ebd390223f42b6aa902f5d6835ce
+lanes/bb196-lean-build/pa196/PA196/Logic/ImplicationBasis.lean
+SHA256 176b9f9560a02da8d6f383446d340802888c36a224da8ba14fa54a96329d5628
+lanes/bb196-lean-build/pa196/M6/Logic/RestrictedImplication.lean
+SHA256 279a4c43fa64d8f1e1032d9bcee571eb1d40937ad0e860c0af7ebfedf8411eee
+lanes/champion-lean-build/semantic-reference/Computability/BusyBeaver/Lean/BusyBeaver/ZFC/Lukasiewicz.lean
+SHA256 5bae5186d702414adc6f1f7006d241a48ef9f24e53de48c90f84394ce3c500d3
+Review UTC 2026-11-13T07:53:13.505905+00:00

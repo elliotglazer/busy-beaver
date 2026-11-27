@@ -1,0 +1,168 @@
+Canonical graph/value macro expansion convention v2
+
+This fixes mathematical syntax for the original-Q compiler and its fixed
+supplier interfaces. It does not assert that a complete expanded six-macro
+artifact or all supplier packets have been serialized. All formulas below are
+finite definitions. There is no new nonlogical axiom or free domain predicate.
+
+Pinned meaning sources:
+ arithmetic-formulas.txt SHA256 3eb5c54edeb7bbf70601c9749cb4227bdd510388d40481be2f153fd16746f5bd;
+ supported-relations.txt SHA256 cbf348431188c84554d5f0173ca67d45a7a75dc19e11e9bd219273c6609064f6;
+ finite-comprehension-list.txt SHA256 3782eb6fa0d7e0ec0e5dd0228e0bba1a9cb1cc980dd52c7c78ba743f4161f528;
+ adjunction-irr-interpretation.txt SHA256 985c77567df57b4079c866964f30b2afe39b2f0c651ea3b320face6c1e2879ab.
+The first three are under lanes/equality-seed/full-q/concrete-interpretation/;
+the fourth is under lanes/k-schema/viable-alternative/.
+
+1. Connectives, sorts and binding
+
+Before lowering to the positive relational frontend, use distinct variable
+sorts Object and Relation. A Relation variable has two Object coordinates,
+row first, support second. Relation equality means EqRel, never object Eq.
+All syntax stores nearest-binding incidences, so a bound local is not confused
+with a free argument placeholder. F/I/Q are the primitive logical constructors.
+N(A)=I(A,F); And(A,B)=N(I(A,N(B))); Or(A,B)=I(N(A),B);
+Iff(A,B)=And(I(A,B),I(B,A)); Ex(v,A)=N(Q(v,N(A))).
+AND on a nonempty list is right-associated with its last member unchanged;
+AND([])=I(F,F). Tuple binders use component order, row outermost. Universal
+closures use listed arguments in their first-occurrence order, each tuple in
+component order. Do not insert a trailing True into a nonempty conjunction.
+
+At the AS level, M(u,v) has element first. Sing/Dbl/Pair/Well/App are exactly
+the supported-relations definitions. In particular App((r,c),x,y) is
+ Ex p [M(p,r) AND Pair(x,y,p)], with no added endpoint-membership conditions.
+Well, rather than a weakened App, supplies support. Pair's three conjuncts
+are Sing(x,s), Dbl(x,y,t), Dbl(s,t,p), in that order. All displayed multi-part
+conjunctions use the fixed AND above. EqRel and Subset are the two pointwise
+App formulas, with outer object binders x then y.
+
+2. The finite restriction tower
+
+Interpret an initial relation quantifier over Well(r,c). Define P0 and P as
+in arithmetic-formulas with initial-relation quantifiers. P0 is the right-
+associated conjunction of exactly gamma0..gamma10 in the pinned finite list,
+in that order. Parameter order within a gamma is the displayed order; object
+parameters precede relation parameters. Each clause keeps its original bound
+relation App factor and every Nb/equality and domain condition after lowering.
+P=sub(P0) quantifies its subset relation over the initial Well domain.
+
+Stage P relation guard is Well AND P. U is defined in this stage: its universal
+S and existential T both have the P guard, and its union equivalence uses the
+same fixed Or. Stage U guard is Well AND (P AND U). All subsequent relation
+quantifiers in classes/functions/X0/cardinal arithmetic range over stage U.
+Their object quantifiers still range over the entire AS object domain.
+
+Class(X)=forall x,y [App(X,x,y)->Eq(x,y)]. X(x)=App(X,x,x).
+Fun(f,X,Y) is AND of its displayed range condition and total-unique condition.
+The latter is forall x [X(x)->exists y (App(f,x,y) AND
+ forall y' (App(f,x,y')->Eq(y',y)))].
+Bij(f,X,Y)=AND(Fun(f,X,Y),Injective(f),Onto(f,Y)), where
+ Injective=forall x,x',y [(App(f,x,y) AND App(f,x',y))->Eq(x,x')],
+ Onto=forall y [Y(y)->exists x App(f,x,y)].
+Compose(g,f,h)=forall x,z [App(h,x,z) iff
+ exists y (App(f,x,y) AND App(g,y,z))]. Thus Compose(g,f,h) means g after f.
+A singleton class condition is forall t [Y(t) iff Eq(t,y)].
+
+X0 has Class(X) followed by the three clauses (i),(ii),(iii) of the pinned
+arithmetic source, in that order. A displayed class-quantified Y is a stage-U
+relation quantifier with the Class(Y) guard. A displayed f or g is a stage-U
+relation quantifier without an extra Class guard. The constant-function clause
+retains its forall x [X(x)->App(f,x,y)]; the inverse clause retains
+forall x,y [App(g,y,x) iff App(f,x,y)]. No f/g domain is restricted to cardinal D.
+Card(X)=AND(StageU(X),Class(X),forall Y [
+ (Class(Y) AND Subset(Y,X))->X0(Y)]), where this Y ranges over stage U.
+The explicit StageU factor records the formerly ambient relation domain.
+
+EqBase(X,Y)=exists f Bij(f,X,Y), with f over stage U.
+ZeroBase/OneBase, AddBase/SuccBase/MulBase are exactly the source's Zero/One,
+Add/Succ/Mul, replacing its D by Card and EqD by EqBase. Every quantified
+relation has the stated stage-U guard. Keep the two projection ranges X,Y,
+both composition equations and uniqueness up to EqRel in MulBase. No equation
+of set objects follows merely from equal members.
+
+Build the partial-arithmetic cuts A_cut,B_cut,C_cut,K_cut,I_cut,J_cut in source
+order from these base graphs. Partial terms are lowered before further macro
+expansion: a variable's value formula is Card(z) AND EqBase(z,X); constants
+0,1 use ZeroBase,OneBase; S,+,* use the corresponding base graphs with explicit
+value witnesses. A term equation means existence of both values and EqBase of
+them; !(t) means existence of a value. All cut quantifiers range over Card,
+not over the cut currently being defined. Preserve the unrestricted u in K,
+the existence reading in K(y+x), and the explicit existentials in I and J.
+This is a fixed finite use of the value translation, not a recursive definition
+of a cut in terms of itself. The macro dependency order is acyclic.
+
+At the AS level define Delta(X)=Card(X) AND J_cut(X). This exact predicate
+includes the relation-domain restrictions. The macros contain only membership,
+object equality and object quantifiers after eliminating the relation sort.
+
+3. AS-to-CADJ lowering and the six final macros
+
+Fix free parameter a=1. Let Dom_a(v)=forall w [R(a,w)->R(v,w)], with its local
+w allocated hygienically. Rel_a is the ordinary AS interpretation:
+ M(u,v) maps to R(v,u); object Eq is unchanged; F and I commute;
+ Q(v,B) maps to Q(v,I(Dom_a(v),Rel_a(B))).
+Expand Ex via its exact N/Q definition before this operation. If a supplier
+uses Ex(v,And(Dom_a(v),B)) instead, it must pay the fixed classical comparison;
+those syntaxes are not silently identified.
+
+For a pair X=(r,c) set the FINAL arithmetic domain to
+ D_a^Q(X)=And(Dom_a(r),And(Dom_a(c),Rel_a(Delta(X)))).
+These two guards are necessary for formerly free AS coordinate arguments.
+They are not dropped on the grounds that internal quantifiers are restricted.
+Define the final six macros by this literal order:
+ D(X)=D_a^Q(X);
+ E(X,Y)=AND(D(X),D(Y),Rel_a(EqBase(X,Y)));
+ Z(X)=And(D(X),Rel_a(ZeroBase(X)));
+ S(X,Y)=AND(D(X),D(Y),Rel_a(SuccBase(X,Y)));
+ A(X,Y,Z)=AND(D(X),D(Y),D(Z),Rel_a(AddBase(X,Y,Z)));
+ M(X,Y,Z)=AND(D(X),D(Y),D(Z),Rel_a(MulBase(X,Y,Z))).
+Arguments occur in source operation order, with the output last. These are
+ordinary positive relational formulas with Eq, R, F, I and Q. They use no
+new arithmetic predicate symbols in final output. In particular E here is
+restricted arithmetic EqD; F_q subsequently replaces only underlying object
+Eq by neighborhood equality. It never replaces E by Nb between coordinate
+pairs. These final definitions are guard-free theorem targets with a free
+parameter, not formulas assuming a belongs to a designated raw domain.
+
+4. A definite total PR instantiation policy
+
+Represent fixed macro bodies with bound variables as de-Bruijn indices and
+free arguments as distinct numbered slots, with a separate parameter-a slot.
+Their code is fixed by sections 1-3 and the pinned finite formulas. Macro calls
+form an acyclic finite DAG. Unroll by dependency rank; no semantic search is
+used. A malformed table, arity, slot or call is rejected before expansion.
+No stored proof receipt certifies this fixed table's correspondence to source.
+
+Expand(m,args,W) first expands the fixed DAG to its binding tree. W is a
+finite reserve including a, all source coordinates and all active free output
+or substitution tuples. Require its free args positive and include them in W.
+Set h=1+max(W). Traverse binding nodes in preorder, assigning h+k to the kth
+bound node, starting at k=0. A bound occurrence uses its nearest binding node's
+assigned label; a free slot uses exactly the requested argument. Repeated free
+arguments are permitted by the formula expander. A helper lemma requiring
+distinct outputs tests that additional condition explicitly. This is not
+arbitrary homomorphic relabeling of native numbers.
+
+The result is positive and has the fixed source binding incidence. Its free
+labels are exactly the images of the syntactically occurring free slots, hence
+a subset of the requested arguments together with parameter a. An unused slot,
+such as the support coordinate in App, does not become free. The six final
+graph macros retain all their displayed arguments through their D factors. Because binding trees are finite, expansion
+and preorder assignment are PR; a stack traversal bounded by twice the number
+of tree nodes plus one suffices after DAG unrolling. A finite-rank majorant
+T(0)=1+max_body_nodes and T(k+1)=(1+max_body_nodes)*(1+T(k)) bounds the unrolled
+node count at rank k; fixed macro rank is a constant. The largest fresh label
+is at most max(W)+number_of_binders. Invalid inputs return a failure flag.
+
+Each canonical term/formula translation uses a reserve derived from the same
+whole original proof, never from its position in the proof. At Imp, translate
+both children independently with that SAME reserve. Thus equal source formulas
+receive literally equal outputs and tau(Imp(B,C)) is literally Imp(tau(B),tau(C)).
+Subterm value calls extend the reserve by all active ancestor/output witnesses
+before allocating fresh internal tuples. Local scopes in separate branches may
+reuse labels; they cannot capture a source coordinate or active free output.
+
+Different legal reserves can change bound labels. A comparison must check
+identical binding incidence and literal free labels, then emit the actual
+AlphaEqR packet after F_q. A differing conjunction association, domain factor,
+argument order or free label fails that test and requires a separate proved
+logical implication. No full expanded macro block is generated by this note.

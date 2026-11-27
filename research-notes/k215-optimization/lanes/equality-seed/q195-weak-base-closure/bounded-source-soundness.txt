@@ -1,0 +1,236 @@
+Q195 bounded-arithmetic closure: exact ground and command layers
+================================================================
+Status: conventional metamathematical proof of T-provability at the ground
+and abstract-command layers. It is not a Lean theorem. The literal-table
+conclusion is not asserted by this note before its separate inverse-protocol
+and HFS-trace obligations have been checked.
+
+T is the approved classical theory Q + I-Delta0 + Omega1. Omega1 is the
+floor-log-square convention from _OmegaProbe.lean, with the pinned Delta0
+logDef and exponentialDef graphs. This is not Omega1 alone without I-Delta0.
+
+Exact target and source
+-----------------------
+Package: lanes/formula-encoding/q195/q195-binary-unguarded/
+Artifact SHA256 a4f2ec60d29da07cec9fdf6904f8e6ef8d62e115a83a13815f861c23c52da559
+Source SHA256 9ce76bc3a739a7e655d5bcccf7646085fba8ad7f3049b4c13f5161afb7d67b33
+Dense SHA256 a3c87ebe67b89905e62ea4902a3db1623271e6ee5104a762785e25c6ac593257
+Native SHA256 3a4b850342494d2670744e0e57d9ee0109b9a1d732f2dcf01c2b365f0bf86699
+
+P(a,b)=(a+b)(a+b+1)/2+b. Term B(a,b)=P(a,b)+1.
+Formula I(a,b)=2P(a,b), E(a,b)=2P(a,b)+3; true0, false1; initial seed3=E(0,0).
+Every positive even formula is I, every odd formula>=3 is E. There are no
+unassigned junk atoms. Term code1 is B(0,0), but formula code1 is false; the
+parser has an explicit mode and never confuses them. I(0,0)=0 is the sole
+non-strict formula-constructor alias and is evaluated as true.
+
+Let L=E(B(B(a,b),c),B(a,b)), A=E(B(a,c),a), R=E(c,b).
+The exact six emitted rows are
+  I(L,I(I(A,1),R)); I(A,L); I(R,L);
+  I(E(c,a),I(E(c,b),E(a,b)));
+  I(E(a,b),E(B(a,c),B(b,c)));
+  I(E(B(0,a),0),1).
+All six are unconditional in this Q195. The diagonal alternative was not used.
+The prefix row is I(I(I(C,U),A),I(I(A,C),I(B,C))), with U<=A.
+Its Boolean validity does not need that inequality.
+
+1. Exact bounded arithmetic ingredients
+---------------------------------------
+In the pinned Foundation/FirstOrder/Arithmetic/Exponential/Exp.lean:
+- exponentialDef is explicitly Sigma0/Delta0 at lines131-140;
+- Exponential.succ/zero/uniqueness/monotonicity/add_mul are in section ISigma0;
+- end ISigma0 is at line775, before the ISigma1 range_exists at line784.
+Log.lean defines logDef at line80 as Delta0 and proves floor-log existence and
+uniqueness in its ISigma0 section. No Exponential.range_exists is needed.
+Div/rem and pairing are bounded formulas and have elementary I-Delta0 proofs.
+These references supply existing explicit formulas rather than a silent
+claim that a polynomial-time predicate is automatically Delta0.
+
+Let b bound all raw numerical fields under discussion and put
+  L=1+floor(log2(b+2)), X=(b+2)^4096.
+Apply Omega1 once to X, giving H=floor(log2 X) and W with Exp(H*H,W).
+Since floor(log2(b+2))>=1, H>=4096*floor(log2(b+2)), hence
+  H*H >= 4194304*L*L.
+This very loose fixed polynomial padding suffices for all tables below.
+Fixed powers such as (b+2)^4096 and W^4 are ordinary terms, not a total
+variable-exponent function. Downward existence for Exp(i,p), i<=H*H, follows
+by bounded induction with the supplied W as the value bound.
+
+For z<W and i<H*H, a bounded bit formula is
+  Bit_W(z,i) := exists p<=W, q<=z, k<=q [
+    Exp(i,p) and q*p<=z and z<(q+1)*p and q=2*k+1].
+All witnesses inside Exp(i,p) are themselves polynomially bounded by p in the
+pinned Delta0 definition. Thus Bit_W is Delta0. Fixed-width fields are decoded
+by the analogous bounded division/remainder formula. No bit oracle is added.
+
+2. Parse and evaluation certificates
+-------------------------------------
+A mixed formula/term syntax tree has at most 4L+1 nodes for one code<=b.
+For n=P(a,b)+1,
+  2(n+1)-3(a+1)(b+1)=a*a-a*b+b*b-2*a+1 >=0,
+so (n+1)^2>=2(a+1)^2(b+1)^2. This also applies to positive I and all E nodes,
+since their codes dominate P(a,b)+1. For the formula0 alias do not recurse.
+
+A bounded top-down construction stores a stack of pending mode/code pairs.
+At each internal expansion, the product of the pending (code+1)^2 factors
+loses at least a factor2. Keeping that product and the current power2 below
+(b+1)^2 proves the internal-node bound by bounded induction. Leaf removal
+only lowers the potential. The total number of leaves is one more than the
+number of internal nodes. This proves termination and table existence, not
+merely verification of a supplied unbounded parse.
+
+Reverse the preorder indices to obtain children-before-parent order. Store
+mode, raw code, two child indices, and the root index. Use fixed-width fields
+and bounds m<=16L for a single evaluation certificate. Joint forests used to
+compare two or three certificates have m<=64L. Code fields use at most L bits;
+indices need at most L+8 bits. Two m-by-m Boolean matrices plus annotations
+and a constant number of scratch arrays occupy less than 65536*L^2 bits,
+well below H^2. All partial packs and masks are therefore bounded by W.
+
+For each term node i store member row M_i. Zero has empty row; B(a,c) has
+M_a union {c}. Every member index is below i. Fill the equality matrix by
+increasing maximum index:
+  D(i,j) iff
+    (forall k<i [M_i(k)->exists l<j (M_j(l) and D(k,l))]) and
+    (forall l<j [M_j(l)->exists k<i (M_i(k) and D(k,l))]).
+All referenced entries have a strictly smaller maximum index. This is a
+Delta0 construction with bounded induction on the matrix index. The same
+induction gives uniqueness. Reflexivity/symmetry/transitivity use bounded
+quantifiers over the table and induction on max(i,j,k). No choice principle
+is used to select matching members: bounded existential witnesses suffice.
+
+Formula bits use ordinary implication and D at equality atoms. A valid
+certificate has a Delta0 relation Eval_b,W(f,v,e); Truth_b,W(f) means
+exists e<W Eval_b,W(f,1,e). All auxiliary lengths/indices are bounded.
+Every f<=b has exactly one truth value. Coherence between separate certificates
+is proved by their disjoint joint forest and bounded induction on raw codes;
+term children and nonalias formula children are strictly smaller. Therefore
+Truth is independent of occurrence numbering and of extraneous parsed terms.
+
+3. Soundness of every raw-code rule
+----------------------------------
+D(B(a,c),a) iff some member k of a satisfies D(c,k). Consequently the N2
+absorption equivalence holds, and all three exact N2 clauses above are true.
+N1 is true because the singleton B(0,a) is not empty. Common-origin is symmetry
+plus transitivity of D. LEFT matches old members using D(a,b) and matches the
+new member with itself. Seed3 is reflexive. These proofs use finite matrix
+entries, not Ackermann encodings of HF values.
+
+The exact rho8 is a Boolean tautology for arbitrary raw formulas. Whenever the displayed constructor and argument codes lie below the common ambient bound, the identity
+Truth(I(a,b)) iff (Truth(a)->Truth(b)) holds also at a=b=0. Hence MP preserves
+truth for arbitrary numerical a,b, not merely syntactically preselected terms.
+This proves T-consistency for any Delta0 finite-line proof encoding with
+bounded field access. A single W is chosen from a bound on the supplied proof,
+then all induction assertions are Delta0 with W as a parameter.
+
+4. Stack predicate and abstract commands
+---------------------------------------
+The stack uses P(head,tail), with unpair(0)=(0,0). For positive tail t,
+P(a,t)>=2t. Thus repeated tails reach0 after at most L steps for stack<=b.
+A bounded tail-table certificate has O(L^2) bits and can be constructed with
+the same W by bounded induction. Its entries and all heads are <=b.
+
+StackTrue_b,W(w) says there is such a tail table and every nonempty tail's
+head is Truth_b,W-true. It is Delta0: table, length and all local evaluation
+certificates are bounded by W. Empty stack is true. For a,w,P(a,w) within the common ambient bound,
+  StackTrue(P(a,w)) iff Truth(a) and StackTrue(w).
+The zero alias P(0,0)=0 is harmless because Truth(0) is true. Empty pop returns
+true0 and empty0. This argument does not need an unbounded list function.
+
+Abstract state is (t,w,d,h). Invariant:
+  Truth(t) and StackTrue(w) and Truth(h).
+There is no truth restriction on d, the numerical counter.
+
+AX(c,x,y): D=d+x, H=h+y. Push old t, seed3, the exact rho8(D,c,H,d), and the
+first five emitted rows; set t to the sixth row N1(D), and d=h=0. The invariant
+is preserved by the rule truths and finite stack lemma. The exact order does
+not affect soundness, but it agrees with the source's m7 emission.
+
+SHIFT: halts only if t+h=1. Over T's ordered arithmetic this forces t=1 or
+h=1, contradicting their truth. Otherwise set t:=h, h:=head(w), w:=tail(w),
+leaving d unchanged. The invariant is preserved, including empty pop.
+
+MP(x): let y=d+x. If I(t,y)=h, set t:=y, w:=P(0,w); otherwise set t:=0 and
+leave w unchanged. In either case d:=y and h:=0. MP truth gives the match
+branch; true0 gives the other branch. Thus every raw command preserves the
+invariant and no command halts from an invariant state.
+
+5. Precise provability conclusion and remaining layer
+-----------------------------------------------------
+For any supplied Delta0-coded finite abstract command trace, let b be a term
+bound on all its state/command fields and the fixed-depth formulas emitted
+from those fields. The latter requires only a fixed polynomial enlargement
+of b. Choose the common W above. Induct on the supplied trace index, using the
+Delta0 invariant. Starting at (0,0,0,0), no final command can halt.
+
+This gives an ordinary mathematical proof that T proves abstract-source
+nonhalting, provided SourceRun is defined by the explicitly displayed raw
+command transition relation and a bounded field-access trace code. It also
+gives T-provable ground-calculus consistency. It does not require generating
+an exhaustive-search execution, proving a proof-search completeness theorem,
+or bounding the duration of a successful search.
+
+To conclude T proves the pinned literal Q195 nonhalting, one still has to
+verify INSIDE T that every allegedly halting literal trace either violates
+its local transition rules or yields the above boundary invariant through
+the decoder/primitive protocols, including blank startup and reset paths.
+The HFS nth predicate used by the existing halting sentence must likewise
+be related inside T to bounded direct field access. Those are assigned to
+physical_folds and logical_basis respectively. No finite testing result is
+being substituted for these two implications here.
+
+
+6. Bounded-update and coherence details from independent review
+---------------------------------------------------------------
+Every constructor law above has the common-bound side condition: all its
+argument/result codes are <=b. When applying a law to a supplied source trace,
+first enlarge the trace-field bound by a fixed polynomial to cover all
+fixed-depth emitted/intermediate formulas. The single Omega1 witness is then
+chosen from that enlarged bound. In particular StackTrue(P(a,w)) is not asserted
+with P(a,w) outside the bound used to define its bit tables.
+
+No full history of the evaluator's construction is stored. For stage i,
+I-Delta0 proves there exists a CURRENT partial packed table e<W satisfying a
+Delta0 invariant. A local update either appends a new bounded-width field or
+changes a specified bit. Powers2 for its position exist below W by downward
+existence from Exp(H^2,W). Division/remainder isolate the old field; bounded
+addition/subtraction changes it without disturbing other fields. The bit
+capacity bound guarantees the new pack remains below W. This is ordinary
+bounded induction on i, not recursive-function totality or countable choice.
+
+Parse invariant: the output forest plus pending stack account for the root,
+all known parent/child relations are exact, and the pending potential is below
+the initial square bound. Completed-node indices use a bounded permutation
+when reversing the preorder. The pending stack and partial output are current
+arrays of O(L^2) bits, not a list of O(L) copies of those arrays.
+
+Member invariant: completed rows obey M_i=M_a union {b}, zero rows are empty,
+and all nonzero membership columns are earlier term nodes. Equality invariant:
+every previously filled pair obeys mutual coverage, all future bits are unset.
+Fill pairs in increasing max(i,j). All entries read by a recurrence have a
+smaller maximum. Reflexivity and transitivity are established by bounded
+induction with quantifiers over the finite table; matching a member requires
+only bounded existential elimination, not a global selection function.
+
+For coherence, concatenate two topological forests after shifting the second
+forest's references. Construct a fresh equality matrix on the joint forest.
+By bounded induction on the old maximum index, its restriction to either old
+forest is the old equality matrix: both satisfy the same recursive equations.
+The old membership rows and formula truth bits are preserved as well.
+
+Within a joint forest, bounded induction on raw term code proves that equal
+codes at different nodes have equal HF values. Pairing injectivity gives equal
+child codes. The induction hypotheses identify both children. Mutual coverage,
+using the already proved equality equivalence laws, then identifies the two
+adjunction nodes. For formula mode use bounded induction on raw formula code;
+I children are strictly smaller except the separately handled zero alias,
+and E truth is invariant under replacing its term nodes by equal nodes.
+This proves truth-value uniqueness across arbitrary valid certificates.
+
+The tail-stack table is constructed in the same manner. The local update is
+the unique Cantor right projection. For a nonzero next tail, its value is at
+most half its predecessor. After at most L steps it must be zero. A table
+with a zero endpoint therefore exists below W; each head is bounded by the
+original stack code. The invariant carries Truth only at those heads, with
+its own bounded local evaluation witnesses. It does not collect all those
+witnesses into one larger table.

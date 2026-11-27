@@ -1,0 +1,8 @@
+from pathlib import Path
+import json,zlib,base64,hashlib
+H=Path(__file__).resolve().parent;roots=json.loads((H/'readiness.json').read_text())['weak_theory']['external'];files={'remote_bootstrap.py':(H/'remote_bootstrap.py').read_text(),'cache-roots.json':json.dumps(roots)}
+transfer='import pathlib,json,zlib,base64; p=pathlib.Path("C:/K215Proof/BB196"); p.mkdir(exist_ok=True); d=json.loads(zlib.decompress(base64.b64decode("'+base64.b64encode(zlib.compress(json.dumps(files).encode(),9)).decode()+'"))); [(p/n).write_text(t,encoding="utf-8") for n,t in d.items()]'
+ps='$ErrorActionPreference="Stop"; & C:/K215Proof/tools/python314/python.exe -c '+"'"+transfer+"'"+'; if($LASTEXITCODE -ne 0){throw "transfer failed"}; & C:/K215Proof/tools/python314/python.exe C:/K215Proof/BB196/remote_bootstrap.py; if($LASTEXITCODE -ne 0){throw "bootstrap failed; inspect retained log"}'
+payload={'DocumentName':'AWS-RunPowerShellScript','InstanceIds':['i-0d554310f02f6be10'],'Comment':'BB196 exact Lean435 and weak-theory dependencies only','Parameters':{'commands':[ps],'executionTimeout':['14400']},'TimeoutSeconds':180}
+(H/'ssm-bootstrap.json').write_text(json.dumps(payload,indent=2)+'\n');enc=base64.b64encode(zlib.compress(json.dumps(payload).encode(),9)).decode();cmd="python3 -c 'import pathlib,zlib,base64;pathlib.Path(\"/tmp/bb196-bootstrap.json\").write_bytes(zlib.decompress(base64.b64decode(\""+enc+"\")))' && aws ssm send-command --cli-input-json file:///tmp/bb196-bootstrap.json --query Command.CommandId --output text --no-cli-pager"
+(H/'cloudshell-bootstrap-command.txt').write_text(cmd+'\n');print(cmd);print('bootstrap SHA',hashlib.sha256((H/'remote_bootstrap.py').read_bytes()).hexdigest())

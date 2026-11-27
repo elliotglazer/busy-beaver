@@ -1,0 +1,150 @@
+A DECIDABLE MODEL OF RAW CADJ WITHOUT SYMMETRY
+Written: 2026-11-13T06:08:53.316117+00:00
+Status: new conventional construction, submitted for independent review.
+This strengthens the previous countermodels: if correct, the no-SYM theory
+cannot interpret Q by ANY ordinary finite-dimensional interpretation,
+including a supported-finite-relation interpretation or finite parameters.
+No formal proof or new machine is claimed.
+
+1. CANONICAL POINTS AND RAYS
+Let P={U,L} x Z. Write coord(o,n)=n. For any a in Z, define subsets of P
+ H(U,a)={(o,n):n>a},  H(L,a)={(o,n):n<a}.
+The orientation of the member o is irrelevant to these two ray predicates.
+Each ray and its complement are infinite.
+
+A row descriptor is (o,a,F), where o is U or L, a is an integer, and F is a
+finite subset of P. Its row is A(o,a,F)=H(o,a) symmetric-difference F.
+Every descriptor has a dominating canonical ray of the SAME orientation:
+for o=U choose b<min({a} union coord(F)); for o=L choose
+b>max({a} union coord(F)). Then A(o,a,F) is a subset of H(o,b).
+The finite empty-F case is included by retaining a in the minimum/maximum.
+In particular the canonical point (o,b) does not belong to A(o,a,F).
+
+2. RAW OBJECT DOMAIN
+D is the disjoint union of:
+ (i) canonical objects p=(o,n), one for each point of P;
+ (ii) tagged ghosts g=(o,a,F,b) for EVERY descriptor and EVERY b satisfying
+      A(o,a,F) subset H(o,b).
+Ghosts remain distinct tagged tuples even when they carry identical rows.
+
+For canonical p=(o,n), set A_p=H(o,n) and pi(p)=p.
+For ghost g=(o,a,F,b), set A_g=A(o,a,F), pi(g)=(o,b).
+The map pi:D->P is surjective because canonical objects are fixed.
+
+Interpret the raw relations by
+ R(x,u) iff pi(u) belongs to A_x;
+ E(x,y) iff y is canonical and y=pi(x).
+Use ordinary first-order quantifiers on D and ordinary classical connectives.
+Primitive E is not the ambient logical equality of tagged tuples.
+
+3. RETAINED NATIVE AXIOMS
+Outgoing E witness: E(x,pi(x)) always holds. It is unique and canonical.
+Canonical reflexivity: E(p,p) holds for each p in P.
+If E(x,y), then pi(x)=pi(y), so E(x,v) iff E(y,v) for every v and
+ R(u,x) iff R(u,y) for every u. Thus the direct element-transport head holds.
+Also A_x subset A_y by the ghost domain condition (or equality for canonical
+x), so R(x,u)->R(y,u). Thus the direct container-transport head holds.
+These are the E properties used by the six retained native logical heads.
+Ordinary quantifiers supply their modal/universal rules and all guarded
+atomic vacuity, GEN and classical rho8 instances.
+
+IRR: canonical (o,n) is not in its own strict ray H(o,n). For ghost x,
+A_x subset H(pi(x)) and pi(x) is excluded from that ray. Hence
+R(x,x) is false for every raw x. This validates the false-atom alias as well.
+SYM is false: any ghost g satisfies E(g,pi(g)), while E(pi(g),g) is false.
+Reverse container transport may fail when the chosen dominating ray is
+strictly larger than the ghost row, as intended.
+
+4. ALL RAW CADJ INSTANCES
+Fix any raw objects x,y. We need a z whose point-row is
+ C = (P minus A_x) union S_y,
+where S_y={y} if y is canonical and S_y is empty if y is a ghost.
+Then, for every raw u,
+ R(z,u) iff not R(x,u) or E(u,y), exactly the raw CADJ biconditional.
+
+The family of descriptors is closed under this operation. Put
+ Level(a)={(U,a),(L,a)} and let opposite(U)=L, opposite(L)=U. Then
+ P minus H(o,a)=H(opposite(o),a) symmetric-difference Level(a).
+Consequently the complement of A(o,a,F) has descriptor
+ (opposite(o),a,F symmetric-difference Level(a)).
+If y is canonical, force its membership bit to true: remove y from the
+finite exception set if y belongs to the new base ray, and add y to the
+exception set if it does not. All other membership bits are unchanged.
+If y is a ghost, no singleton update is made.
+
+The resulting descriptor has some dominating ray by Section1. Take the
+corresponding tagged ghost as z. This works for canonical/ghost x,y alike;
+there is no assumption of canonical-witness closure. IRR for z follows
+from its dominating-ray domain condition, not from any circular assertion.
+
+5. DECIDABILITY OF THIS PARTICULAR MODEL
+The complete first-order theory of D is effectively reducible to weak
+monadic second-order arithmetic of one successor, WS1S.
+First use the structure (Z,<) with variables for integers and finite subsets
+of Z. A point of P is one orientation bit and one integer. A finite subset
+F of P is represented by TWO finite subsets F_U,F_L of Z. Ghosts are fixed
+finite tuples of bits, integers, and these finite sets. The domain condition
+A(o,a,F) subset H(o,b) is a first-order universal condition over an integer
+and one of two orientation bits; R, E and tuple equality are likewise
+explicitly definable. First-order quantification over D therefore becomes
+only a fixed block of integer/finite-set quantification, never quantification
+over arbitrary binary relations or sets of finite sets.
+
+For a fully uniform tuple presentation, represent EVERY raw object by
+ (tag,o,a,b,F_U,F_L).
+Tag0 means canonical: require a=b and F_U=F_L=empty. Tag1 means ghost:
+require for each j in {U,L} and integer n that
+ Row(o,a,F_U,F_L;j,n) -> H(o,b;n),
+where Row is H(o,a;n) XOR (n in F_j). Both o and tag range over two fixed
+bits. Thus the interpreted domain is one fixed tuple sort with a definable
+guard. For x,y in that guard, the defining formulas are exactly
+ R(x,y) := Row(o_x,a_x,F_Ux,F_Lx; o_y,b_y),
+ E(x,y) := tag_y=0 AND o_x=o_y AND b_x=b_y.
+Ambient object equality is coordinate equality, using extensional equality
+of the two finite-set coordinates. This displays the entire reduction
+without a hidden coding function, cardinality comparison, or quantification
+over sets of sets. The Python row checker uses the corresponding fields.
+
+Reduce (Z,<,finite subsets) to WS1S over N by representing nonnegative n
+as (+,n), negative integers -(n+1) as (-,n), and each finite integer subset
+by its positive and negative finite-N parts. Integer order is a finite
+case split using the definable natural order. All tags are finite choices.
+Thus every D sentence has an effectively computable WS1S translation.
+Buchi's theorem decides WS1S, hence decides the COMPLETE theory of D.
+
+Primary source for the decision theorem:
+ J. Richard Buchi, Weak Second-Order Arithmetic and Finite Automata,
+ Zeitschrift fur mathematische Logik und Grundlagen der Mathematik 6
+ (1960), 66-92, https://doi.org/10.1002/malq.19600060105 .
+The source was checked in the publisher record. The present reduction uses
+only finite-set quantifiers, not full arithmetic multiplication/addition.
+
+The same holds after naming any finite tuple from D: every parameter is a
+fixed tuple of integers and finite integer sets and can be explicitly named
+in the WS1S translation. A quotient interpretation or additional finite
+Cartesian powers do not change effective translatability of sentences.
+
+6. CONSEQUENCE FOR THE PROPOSED Q ROUTE
+If the no-SYM native theory uniformly interpreted Q by ordinary formulas,
+apply that interpretation to D (and any admissible finite parameter tuple).
+The interpreted Q model would have a decidable complete theory: translate
+a Q sentence through the interpretation and use the D decision procedure.
+This contradicts the essential undecidability of Robinson arithmetic Q.
+Equivalently, no consistent decidable theory can interpret Q.
+
+Therefore this would rule out not merely the old canonical restriction, but
+also any supported-finite-relation interpretation in the unstrengthened
+no-SYM theory. The point/class construction can supply finite unary classes;
+it cannot uniformly supply the additional definable relation coding needed
+to reach Q in every model. Adding a genuine new axiom/head may still work.
+This does not address other optimized calculi, the accepted SYM machines,
+or the separate epsilon construction.
+
+7. EXECUTABLE DIAGNOSTIC
+cadj_no_symmetry_model.py/json constructs314 canonical/ghost test objects,
+checks3000 raw-CADJ witness constructions and3000 transport cases, and
+records a strict reverse-container failure. For each selected tuple, row
+equality is checked at every finite breakpoint and adjacent interval; since
+the formulas are constant between those breakpoints, this compares the
+whole integer line for that tuple. It remains a finite collection of tuple
+checks, not a kernel proof of the universal construction.

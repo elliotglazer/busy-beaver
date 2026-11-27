@@ -1,0 +1,204 @@
+PRA243 raw recursion equations and no-parameter transports, 2026-11-19
+
+Status: SOURCE_PREPARED_PENDING_INDEPENDENT_REVIEW_AND_LEAN.
+Two new source-only Lean modules construct the actual Horn proofs required by
+the previous Function/Term packet. No recursion equation, invariant, constancy
+law, simulation, interpretation or final refutation is an input premise.
+No build, certificate/proof/machine replay, remote request, frozen edit or proof
+status change occurred. All new files are under function-term/recursion/.
+
+Inputs and source fidelity
+The exact original recipe is lanes/pra-machine/compiler-construction.txt:81-111
+(SHA256 94bc6e11301cb84cee5b3ca644079df53c8adc8b01a455f5837a43eae49639c2)
+and pra12_calibration.py:140-165
+(SHA256 bce923bb88de6d1fbbe6643601db2debc9904b23fe0316b1d4136134c74d686e).
+They were read, not executed. The historical recursion certificate is only
+hash-pinned at 0fafbdbcdf35924628d2e4a257014aa25241e1749a3c8a5acc073c740cb69507;
+no old twelve-schema certificate is imported, trusted as a Lean theorem or replayed.
+The construction below is an explicit new source proof in the eleven retained
+schemas, using the unchanged HornEquality/PackedTuples proof constructors and
+the exact frozen Horn.Derivation. In particular right identity is not a retained
+primitive rule: the sole needed use calls PRA243.Proof.rightIdentity succ,
+from the unchanged source SHA256
+ee75246c48b80e0497d57e0baecc332eb1f2b2e6e141009f9bd0a4592a0f056f.
+No earlier compilation result is transferred to the new modules.
+
+HornEquality remains69771b69a40e6cb4d94b1d00e7b266c95849d07eef4f3128e98a290aea6939f8.
+PackedTuples remains198428d0bd304803de07bbe5372ca15486c0dcf718e0c1db5904d367fb9d8ed2.
+FunctionCodes remainsd4662d6ca70afc1c5f20930ccca90cd21c8c5a67d3775a057798f81d13d55eae.
+TermCompilation remains915541a7eacf04b60a8366814def255ff909eb0e9810b66dfbf7c7a7b476cea8.
+The stage2 and stage3 root source acceptances and all frozen files are pinned in
+input-pins.json. No input or previous output was rewritten. No result of batches
+69/70, staged packet72, or any remote job is inferred or needed by this proof.
+
+Exact notation and auxiliary bodies
+Write C(a,b) for frozen compose, P(a,b) for pairing, It(a,b) for iterate and
+E(a,b) for the raw equality code. I=P(L,R), B=P(Z,I), T=P(C(S,L),R).
+Composition is applied right argument first, retaining the source's first
+recursion coordinate. All displayed codes are raw naturals: equal and iterate,
+and imp and compose, retain their original numeric collisions. There is no
+syntactic injectivity assumption, decoder, distinct-tag claim or altered rule.
+
+recInitial G = A = P(Z,P(G,I)).
+recTransition H = U = P(C(S,L),P(H,C(R,R))).
+recState G H = V = It(A,U).
+The existing rawRecCode G H is definitionally X=C(C(L,R),V).
+These three helper definitions name subexpressions already present in the exact
+unchanged FunctionCodes definition. They are not an alternate recursion or
+semantic evaluator. The derived middleProjection and lastProjection laws are:
+ C(C(L,R),P(a,P(b,c))) = b,
+ C(C(R,R),P(a,P(b,c))) = c.
+Each uses associativity, a supplied right projection, and then the appropriate
+left/right projection. No terminal zero is appended to the triple.
+
+Uniform index proof
+Set index=C(L,V). The two actual iteration schema instances are
+ VB=A and VT=UV. Compose each on the left with L and reassociate. Projection
+then yields index B=Z and index T=S index. The code constructs both proofs:
+ib through iterBase and left(A), istep through iterStep and left(U).
+The retained iterUnique instance at (index,Z,S), discharged by ib and istep,
+returns index=It(Z,S). Independently, ordinary projection gives LB=Z and
+LT=SL. A second iterUnique instance gives L=It(Z,S). Derived symmetry and
+transitivity give index=L. These are two actual applications of uniqueness,
+not an induction invariant or recursion equation passed in from the caller.
+
+Uniform parameter proof
+Set rr=C(R,R), parameter=C(rr,V). The same iteration base and step instances,
+now composed on the left with rr, give parameter B=I and parameter T=parameter
+by lastProjection. The latter is transported to parameter T=I parameter using
+the existing derived leftIdentity in reverse. iterUnique(parameter,I,I) thus
+gives parameter=It(I,I).
+The ordinary right coordinate has RB=I and RT=R=IR. The second uniqueness
+instance gives R=It(I,I), hence parameter=R. All four uniqueness premises are
+constructed before their MP consumers. No proof premise survives the public
+recParameterInvariant type, which has only the data G,H.
+
+State reconstruction and raw recursion equations
+Reverse pairEta at V gives V=P(LV,RV). Reverse pairEta at RV gives
+V=P(LV,P(L(RV),R(RV))). Reassociate the inner terms to X and parameter, and
+consume recIndexInvariant and recParameterInvariant. This constructs
+ V=P(L,P(X,R)).
+rawRecursionBase composes iterBase with LR and projects the middle component
+of A, producing XB=G. No uniqueness fact is needed for this base equation.
+rawRecursionStep composes iterStep with LR, reassociates and projects the middle
+component of U to obtain XT=HV. It then consumes the full state reconstruction
+inside H, producing
+ XT=H P(L,P(X,R)).
+Both raw laws quantify over arbitrary G,H : Nat and return actual
+Horn.Derivation objects. They do not assume G or H denotes an evaluable or
+well-formed primitive-recursive function.
+
+The positive-parameter actual-syntax consumers are functionRecursionBase and
+functionRecursionStep. For n:Nat, g:StandardPRA.Function(n+1) and
+h:StandardPRA.Function(n+1+2), they reduce the actual .primRec branch of the
+unchanged functionCode and consume the two raw laws at functionCode g/h.
+Their index is first, then previous result, then all packed parameters, exactly
+as the frozen StandardPRA.DefiningEquation.recZero/recSucc require.
+These are code-level defining laws; the full arbitrary-context Term DEF compiler
+is a separate consumer still to be assembled below.
+
+Exact no-parameter transport
+recEmbed E0=P(I,Z) and recDrop Q=P(L,LR).
+noParameterRecCode G H = F = C(X,E0), where X=rawRecCode G (C(H,Q)).
+This is definitionally the zero-parameter .primRec branch of functionCode.
+There are no parameter-bound or dummy-freshness hypotheses.
+
+recEmbedAtZero constructs E0 Z=B Z. Pair distribution and left identity/zero
+reduce both sides to P(Z,Z). Neither an empty tuple nor a singleton is silently
+represented by a differently terminated pair.
+recEmbedAtSucc constructs E0 S=T E0. Distribution reduces E0 S to P(S,Z).
+For T E0, right projection returns Z. Its first component is (SL)E0=S(LE0)=SI;
+that final SI=S step consumes the actual existing rightIdentity succ proof.
+Thus both sides reach P(S,Z) in the retained calculus, without reintroducing the
+removed right-identity schema or normalizing numeric codes by evaluation.
+
+recDropAfterEmbed is uniform in raw X and constructs
+ Q (P(L,P(X,R)) E0) = P(I,X E0).
+Reverse associativity puts Q against the three-component state. Distribution,
+left projection and middleProjection give Q P(L,P(X,R))=P(L,X). Compose with E0,
+distribute again, and use LE0=I, retaining X E0 literally. This is the exact dummy
+removal identity used by the unary step, not an assumed transport lemma.
+
+noParameterRecursionBase takes actual g:Function0 and arbitrary step code H.
+Associativity and recEmbedAtZero transform FZ into (XB)Z. The constructed raw
+base law transforms that to GZ. It then consumes nullaryConstancy g zero from
+the unchanged actual syntax compiler to obtain G. The restriction to actual
+g:Function0 supplies a proved source constancy law and avoids a false blanket
+claim that arbitrary raw G is constant. No desired constancy theorem is a binder.
+
+noParameterRecursionStep is uniform in raw G,H, with no constancy assumption:
+ FS = X(E0 S) = X(T E0) = (XT)E0
+    = ((HQ)P(L,P(X,R)))E0
+    = H(Q(P(L,P(X,R))E0)) = H P(I,XE0) = H P(I,F).
+Each displayed equality is the actual corresponding eqTrans/composeFirstEq/
+composeSecondEq constructor in the code. It consumes rawRecursionStep,
+recEmbedAtSucc and recDropAfterEmbed. No state invariant is duplicated as an
+extra input. functionRecursionBaseZero and functionRecursionStepZero instantiate
+these proofs with actual g:Function0, h:Function2 and the exact existing compiler.
+
+Binder, definition and consumption audit
+The two modules contain 22 definitions, including 6 auxiliary raw-code names,
+with 37 named input binders recorded individually in binder-audit.json. All are
+raw Nat data or exact finite StandardPRA.Function syntax at the displayed arity.
+There are zero logical proof-input premises in any new declaration. No section
+variables or typeclass assumptions add hidden data. Local ib/istep/pb/ps and the
+uniqueness conclusions are constructed proofs, not binders. Nat arities only
+select the actual positive-parameter constructor; no nonzero assumption is
+secretly stronger than its type. The nullary base uses actual finite syntax,
+not an existential constant representation or equality premise.
+BODY_MATCH: auxiliary bodies are exact names for the original source terms.
+PUBLIC_CARRIER: full raw natural codes or exact frozen finite descriptions.
+WELL_DEFINEDNESS: literal total code expressions; no choice or quotient.
+CHARACTERIZATION: the displayed raw base/step and unary transports have explicit
+Horn proof constructors; no semantic evaluator/uniqueness specification is
+added as a definition. DEFINITION_VERDICT: source-only, pending Lean/review.
+
+Every new invariant has a consumer in recStateReconstruction; reconstruction
+is consumed by rawRecursionStep. The raw equations have both positive-parameter
+Function consumers and the no-parameter transport consumers. The three transport
+lemmas are consumed by noParameterRecursionBase/Step, whose actual Function
+consumers cover the previously missing zero-parameter case. The old tuple/Horn
+helpers consume every equality proof supplied to them using original schemas
+and MP. The new modules import no draft endpoint or registered provider.
+
+Validation and review boundary
+check_source.py performs only bounded file hashes, source import traversal,
+comment-stripped declaration/binder scanning, delimiter balance and literal
+consumer-reference checks. It neither executes the old Python compiler nor
+replays any certificate, proof or source machine. It checks seven reachable
+Champion modules, all frozen pins and the unchanged earlier tuple/function files.
+It finds no sorry, admit, custom axiom, unsafe, native_decide or proof-limit
+increase. The sole source option is autoImplicit false. The actual arithmetic
+code constructors remain locally irreducible to preserve source proof structure.
+The 37 top-level data binders and all 22 declaration names are recorded. Source
+text and declaration checks do not verify Lean elaboration or transitive axioms.
+The checker ran in0.0653921000193805 seconds; total bounded local process work
+stayed below25 seconds. New Lean source is11864 bytes/1143 lexical tokens, with
+zero generated trace terms; all artifacts remain below3 MiB/50000 terms.
+The virtual map in source-check.json is for future integration only. These two
+files have not been installed into the production project or compiled.
+
+Remaining exact obligations
+1. Independent source review of these fixed bytes and this proof, followed only
+   on authorized capacity by exact elaboration and axiom/type inspection. Check
+   definitional unfolding of recState/rawRecCode/functionCode, local let aliases,
+   dependent Function arities, source-opaque constructor unification, and MP
+   premise order. Existing RightIdentity evidence does not compile these files.
+2. Consume these code equations in the full frozen Term defining-equation
+   compiler for arbitrary packed actual arguments and every positive context,
+   including the closed/nullary route. The present Function consumers are real,
+   but no full interpreter over DefiningEquation or equation derivations is claimed.
+3. Construct the actual Goodstein/equational induction derived rule and its
+   consumption in the complete finite equation interpreter. This is not implied
+   merely by having the recursion defining equations.
+4. Continue the original positive-instance interpretation and finite Boolean/Horn
+   production from the exact PRA refutation route. The required closed
+   Derivation(E(Z,C(S,Z))) input to ConstantOneConversion remains UNSUPPLIED.
+   Hilbert/LK/Horn consumption, the historical unobserved tuple observations and
+   the separate literal-machine obligations remain outside this packet.
+
+DRAFT_ANCHORS: 8 unchanged, including all 3 PRA243, DRAFT_SORRY/FROZEN_UNPROVED.
+FROZEN_MEANINGS: 3 unchanged.
+UNREGISTERED_SORRIES: 0 in the seven-module checked Champion source closure.
+DRAFT_IMPORT_VIOLATIONS: 0 in that source closure.
+SEALED_THIS_TURN: 0; no kernel node or proof status was promoted.

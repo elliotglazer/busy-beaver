@@ -1,0 +1,196 @@
+K214 primitive AX producer: complete conventional refinement argument
+
+Status: SOURCE_PROOF_COMPLETE, NOT_LEAN_CHECKED.
+This closes the producer obligation deliberately excluded from
+ax-nine-shifts-source-proof.txt. It does not close the dispatcher, whole
+scheduler, source-to-literal-machine simulation, or final ZFC equivalence.
+No new Lean module is created. No output-stack premise is assumed.
+
+1. Exact predecessor and conclusion
+
+Let S be the resolved source array of the accepted 4,363-leaf K214 source
+pa-round2-0-0-h5swap.json, SHA256
+cb95a219e1f4fd9fbd620fd1667312ef31975c24457adf23a01c45fa86aee8bb.
+Source ordinals in this note are zero-based; intervals are half-open.
+For arbitrary naturals T,W,A,d,h,x,y,L,n, start at source ordinal 50 with
+  R0=n, R1=T, R2=W, R3=A, R4=d, R5=h,
+  R6=0, R7=0, R8=pair y (pair x L).
+These are precisely the ordinary AX-body entry registers: A is the already
+read AX argument, and y then x are the next two stream fields. Nothing is
+assumed about T, W, A, d, h, x, y, L, or n, including positivity or freshness.
+The two zero scratch registers are part of this actual routine interface.
+
+Put D=d+x and H=h+y. Use the exact definitions in NumericSeed.lean and
+NumericEmitter.lean, not the historical PA gate or historical fifth head:
+  B = K214.Numeric.gateCode H D A;
+  G = if A=H or A=D then 0 else B;
+  hs = K214.Numeric.nativeHeads D H A d h;
+  Wout = foldr pair W (hs ++ [T]).
+Then there is a finite positive k such that Steps S k carries that entry to
+ordinal 4350 with
+  R0=n, R1=G, R2=Wout, R3=R4=R5=R6=R7=0, R8=L.
+Projecting to command-store registers (R1,R2,R4,R5) gives exactly
+  nativeAxOutput(T,W,d,h; A,x,y) = (G,Wout,0,0).
+In particular the preserved input top is T, the eighth emitted head is
+wal d h using the OLD d,h, and W may be any natural number.
+
+2. Primitive binding, without inheriting the old PA full-effect theorem
+
+The companion check_ax_producer.py resolves the actual source-tree jumps.
+It partitions accepted ordinals [50,4209) into 309 consecutive operations:
+82 push, 73 cons, 23 copyH, 29 copyD, 23 copyA, 77 incT, one readH and one
+readD. Every resolved instruction and every successor is compared, not just
+the printed increment/decrement word. Every operation's targets lie within
+its own interval or at its one-past-end exit. No root-escape convention is
+used by any checked operation.
+
+Reference op   old PA interval   generic realization used
+push          [50,69)           AXMacro.push_realizes
+copyH         [69,76)           AXMacro.copyH_realizes
+copyD         [95,102)          AXMacro.copyD_realizes
+copyA         [389,396)         AXMacro.copyA_realizes
+cons          [102,129)         AXMacro.cons_realizes
+incT          [129,130)         AXMacro.inc_realizes
+readH         [131,145)         PA196.Source.Readers.readH_realizes
+readD         [224,238)         PA196.Source.Readers.readD_realizes
+
+The small reference bindings are AXBindings/B000.lean:8-85 and
+B001.lean:24-36,111-117. These invoke the generic lemmas with complete
+resolved-row Bound hypotheses. Our checker binds those SAME row schemas to
+every accepted copy, including changed jump depths after source rewriting.
+It also confirms the reference rows are the actual original Program tree,
+and that the backend Program text equals the shared pinned Program text
+(the two files differ only in newline encoding).
+
+More explicitly, for a new operation beginning at s:
+* push uses AXPushParam.Bound S (s-25), exactly its 19 rows s through s+18;
+* cons uses UnpairPartial.Bound S s (11 rows), AXPair.Bound S (s-20)
+  (10 rows s+11 through s+20), and AXTimes4.Bound S (s+21) (6 rows);
+* copy uses CopyToT.Bound S r s, seven rows, r=3,4,5 as appropriate;
+* each reader uses Readers.Bound S (readerH s) or (readerD s), 14 rows;
+* incT is precisely resolveAt S s = some(inc 1 (some(s+1))).
+The finite comparisons establish all these premises conventionally. The
+future Lean implementation must prove them against its exact K source
+array; the old PA Program.sites cannot be substituted for that array.
+
+3. Why every operation terminates on the unrestricted input
+
+AXMacroSound.lean:10-118 proves Realizes for arbitrary abstract stores,
+stack bottom, and untouched-register frame. It is quantified over the
+source array: the only source assumptions are the just-checked row Bounds.
+Push's pair loop decreases its scratch counter and drains finite counters
+(AXPushParam.lean:10-66). Cons uses total Cantor decoding, finite pair loops,
+and the times-four drain (AXCons.lean:18-43). Copies restore their source
+register and scratch after a finite drain. Readers use the total decoder's
+finite execution for every natural input (Readers.lean:28-37,49-84).
+These are unbounded arguments by induction, not tests on small registers.
+
+Represent the current physical stack by foldr pair W abstractStack, with
+initial abstractStack=[] and bottom W. Every abstract cons below has an
+explicit list entry, as the full symbolic execution checks. Therefore
+Cantor.decode_pair supplies its top and tail for ANY W. No unique stack
+length is required: even pair(0,0)=0 causes no problem, because the proof
+uses the displayed pair decomposition, not an emptiness test on its code.
+The arbitrary frame in Realizes retains R0 and the input-tail register
+except at the two readers, and every macro returns scratch R6=R7=0.
+
+Composing the 309 finite executions by Steps.append gives a finite execution
+from ordinal 50 to 4209. This is exactly the induction of AXMacro.Plan.sound
+(AXMacroPlan.lean:11-26); every nonempty component has positive length, so
+this composite has positive length. It remains to identify its result.
+
+4. Complete symbolic evaluation and exact head order
+
+Use free symbols T,A,d,h,y,x; additions D=d+x and H=h+y; and arithmetic
+constructors I(u,v)=4*pair(u,v), M(u,v)=I(u,v)+1,
+U(u,v)=I(v,u)+2, E(u,v)=I(u,v)+3, N(u)=I(u,1),
+Ex(u,v)=N(U(u,N(v))). All equations here hold for arbitrary natural values,
+including aliased zero codes. The symbolic rules are exactly AXMacro.exec:
+push saves current t then sets it to zero; cons sets t=I(savedTop,t);
+copies add the indicated register; incT adds one; readers add the next
+field to H then D. They are justified for all valuations by the structural
+induction AXSymbolic.exec_sound/run_sound (AXSymbolic.lean:61-87).
+
+The source prefix and all complete head boundaries are:
+PC    current t                                  stack, top first
+131   U(d,h)                                     [T]
+145   U(d,h), now H=h+y                           [T]
+224   I(H,d)                                     [U(d,h),T]
+238   I(H,d), now D=d+x                           [U(d,h),T]
+291   I(I(H,d),D)                                [U(d,h),T]
+503   rho8(D,A,H,d)                              [U(d,h),T]
+786   head1(D,H)                                 [rho8,U(d,h),T]
+1085  head2(D,A,H)                               [head1,rho8,U(d,h),T]
+1381  Logic.head3(H,D,A)                         [head2,head1,rho8,U(d,h),T]
+1677  Logic.head4(H,D,A)                         [head3,head2,head1,rho8,U(d,h),T]
+1908  Ex(H,E(H,D))                              [head4,head3,head2,head1,rho8,U(d,h),T]
+2258  head6(D,A,H)                              [nativeHead5,head4,head3,head2,head1,rho8,U(d,h),T]
+4209  B                                          nativeHeads(D,H,A,d,h) ++ [T]
+
+The abbreviated earlier heads in each stack are precisely the entries
+already displayed, with those same parameters. At 4209 the other registers
+are A,D,H,L, with both scratch registers zero. The first two readers
+consume pair y (pair x L) and return L, including zero or coinciding fields.
+
+For explicit gate orientation, define
+ sub(a,b,c) = U(c,I(M(a,c),M(b,c))),
+ req(b,c,p) = U(b,I(U(b,I(M(c,b),p)),p)),
+ response(a,b,c,p) = U(a,I(sub(a,b,c),req(b,c,p))),
+ closure(a,b,c,p) = U(b,I(M(c,b),N(U(a,I(response(a,b,c,p),p))))),
+ core(a,b,c,p) = U(c,I(closure(a,b,c,p),N(req(b,c,p)))),
+ eqvac(a,b,c) = I(E(a,b),U(c,E(a,b))),
+ memvac(a,b,c) = I(M(a,b),U(c,M(a,b))).
+The exact result at 4209 is
+ N(I(eqvac(H,D,A),I(memvac(H,D,A),core(H,D,A,A)))),
+which is B by NumericSeed.lean:21-40. Thus membership orientation, same
+bound labels, matrix code A, outer negations, and the swapped native H5
+are all retained. This calculation is over symbolic expressions, not a
+sample of the enormous numerical formula codes.
+
+5. Collision guard: exact behavior and all saved registers
+
+Accepted [4209,4244) is the exact instruction-and-successor relocation by
++551 of original PA [3658,3693). Its final jump goes from 4243 to 4350.
+The collision comparison is generic AXGateCompare.compare; its 12-row Bound
+is checked for starts 4213 and 4231. The other loops are the same decreasing
+counter inductions as AXGate.copy_a, y_to_x, d_to_h, now at the relocated
+PCs. This use transports their proofs through the checked rows; it does not
+apply the old hardcoded Program.sites theorem to the new source array.
+
+Writing (t,a,d,h,x,y) for work registers R1,R3,R4,R5,R6,R7, the exact chain is:
+4209  (B,A,D,H,0,0)
+4213  (B,0,D,H,A,A)                  after 4*A+1 steps
+4225  (if H=A then 0 else B,0,D,0,0,A)
+4228  (if H=A then 0 else B,0,D,0,A,0) after 3*A+1 steps
+4231  (if H=A then 0 else B,0,0,D,A,0) after 3*D+1 steps
+4243  (if D=A then 0 else if H=A then 0 else B,0,0,0,0,0)
+4350  same work registers, after one jump.
+Both comparisons take a finite positive number of steps. In every branch,
+including A=D=H and A=0, all five work registers R3-R7 are zero at the end.
+The final nested conditional equals G by symmetry of equality and the two
+Boolean cases. The whole guard preserves R0, R2=Wout, and R8=L because its
+instructions never write them; the generic frame identities preserve them.
+Appending this finite positive execution to section 3 proves section 1.
+
+6. Scope and next kernel implementation
+
+Together with ax-nine-shifts-source-proof.txt, this now derives the output
+store used there from actual AX primitive code. The output stack is a
+conclusion of the above full macro evaluation, not a premise of the
+producer theorem. There is no freshness premise and no omitted collision
+case. No logical axiom is invoked for the operational argument.
+
+The remaining Lean work for this producer is finite exact-source bindings,
+the accepted 309-operation Plan, its symbolic identity, and the relocated
+guard. Existing generic loop lemmas can be reused unchanged. The dispatcher
+must separately supply the entry interface at PC50; source compiler and
+literal runtime proofs must separately link this source execution to the
+frozen machine. This note asserts no such remaining theorem and does not
+turn NumericEmitter or this source check into a completed final endpoint.
+
+Reproduction: Python -B lanes/k214-lean/check_ax_producer.py --write.
+The adjacent ax-producer-source-check.json pins every consumed source file,
+exact use ranges, all 309 macro blocks, the source/Program correspondence,
+and the finite symbolic equality. Its PASS is finite source evidence; the
+unbounded reasoning is sections 2-5 above, not an output count or a bounded
+machine simulation.

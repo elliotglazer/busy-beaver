@@ -1,0 +1,178 @@
+Numeric preservation for the actual freshening main loop
+Recorded UTC: 2026-11-13T06:53:37.4079835Z
+Status: conventional bounded-arithmetic preservation theorem. This is the
+numeric component needed by the subsequent main-array existence proof.
+No prior execution array, syntax tree, or total exponential is assumed.
+
+Depends on freshening-main-control-and-rank.txt, SHA256
+fcf610a38dd0acae1c0994d65e77ff1ccac2dbec66a74108d067011d52ad1fcc,
+and the reviewed exact one-scan/query arithmetic constructions. Existing
+Exp uniqueness, add_mul, monotonicity and bounded extraction are reused.
+
+1. Fixed parameters and explicit result predicate
+
+Fix c>=1,H>=1. Put Lc=log(c)+1, choose b>=2,c,H+Lc, and let
+m=log(b)+1. The previous two-Omega1 construction supplies
+ Exp(m,q), with b<q;
+ Exp(65536*m^4,W);
+ Exp(2*m^2,B).
+Also Lc<=m. All smaller exponent values used below are extracted from W.
+No unbounded exponential function is introduced.
+
+For 1<=o<=c define the literal Delta0 predicate
+
+ Value(o,v,d) := d<=m AND 0<v AND
+   [d=0 OR exists j<d exists z<=W
+       (j+1=d AND Exp(j,z) AND z<=o)] AND
+   exists p<=W [Exp(m*d,p) AND v<=o*p].
+
+The witnesses are bounded by W. This is a result-bound relation, not a
+semantic assertion that v is the correct freshly renamed subformula.
+It suffices for constructing a bounded execution. The semantic identity
+with lexical freshening remains a separate later verification.
+
+Every Value result satisfies v<B. Indeed d<=m gives p<=P where
+Exp(m^2,P), by bounded extraction and monotonicity. Since o<=c<q,
+v<=o*p<q*P. The latter has exponent m+m^2<=2*m^2, so v<B. This also
+covers d=0. Conversely, when constructing Value, it is enough initially
+to know d<=2*m and the displayed lower/upper witnesses. If d>m then
+d-1>=m, so its lower witness is>=q>c>=o, contradiction. Thus d<=m.
+
+2. One polynomial inequality handles the genuine constructor cases
+
+For t in {0,1,2,3}, C_t(x,y)=2*(x+y)^2+2*x+6*y+t.
+If x'<=x*s, y'<=y*s and s>=1, then
+ C_t(x',y')<=C_t(x,y)*s^2.                                       (C)
+Proof: monotonicity reduces to x'=x*s,y'=y*s. The quadratic part
+scales by s^2, each linear part by s<=s^2, and t<=t*s^2. This is a
+fixed polynomial inequality in ordered arithmetic.
+
+If k>0 and one original argument u has a witness
+Exp(k-1,z), z<=u, then
+ C_t(x,y)>=2*u^2>=2*z^2,
+and Exp(2*k-1,2*z^2) by Exp.add_mul and the successor lemma. Hence
+the new degree2*k has its required lower witness.
+
+IMPLICATION RETURN, source phase2:
+Let o=C_0(a,b), with a,b>=1, Value(a,l,d1), Value(b,r,d2).
+Set k=max(d1,d2), d'=2*k, v'=C_0(l,r). A bounded witness s with
+Exp(m*k,s) dominates both input scaling witnesses. Thus l<=a*s and
+r<=b*s. By(C), v'<=o*s^2, and Exp(m*d',s^2). If k>0, the input
+attaining k supplies the lower witness above. If k=0, d'=0 needs none.
+We initially have d'<=2*m; section1 then gives d'<=m and v'<B.
+Thus Value(o,v',d') holds, with v'>0 because l,r>0.
+
+QUANTIFIER RETURN, source phase3:
+Let o=C_2(a,u), a,u>=1, Value(a,r,d), and 1<=v<=b<q for the stored
+fresh label. Put k=max(d,1), d'=2*k and v'=C_2(r,v).
+Take Exp(m*k,s). The body scaling witness is<=s; also q<=s since k>=1.
+Therefore r<=a*s and v<=q<=u*s. Apply(C). If k=d>1 the body supplies
+the degree lower witness. If k=1, the original binder u>=1 supplies
+Exp(0,1) as the lower witness. Again d'<=2*m first, then section1
+forces d'<=m and v'<B. Thus Value(o,v',d') holds.
+
+ATOM RETURN, source phase0 with tag1 or3:
+The original arguments a,u are positive. Their replacement labels
+satisfy 1<=a',u'<=b<q by section3 below. Apply(C) with scaling q.
+The new value is<=o*q^2 and its degree is2. Since o>=2, Exp(1,2)
+supplies the lower witness. Exp(2*m,q^2) is the upper scaling witness.
+Therefore Value(o,C_t(a',u'),2), and the result fits below B.
+
+FALSE-LEAF RETURN:
+Value(1,1,0) follows from Exp(0,1). Source code1 is handled before any
+tag/argument decoding, exactly as in the saved implementation.
+
+3. Fresh-label bounds, with the correct count dependence
+
+Add this bounded invariant to the structural invariant: every phase3
+frame stores H plus the number of phase3 frames strictly below it.
+All other phases have stored fresh label0. Counts are supplied by the
+already proved bounded scan; they are not assumed total list functions.
+Initially there are no phase3 frames. A Q entry counts exactly the
+previous ancestors, installs the new phase3 frame with H+count, and pushes
+a phase0 body. The count is correct because the old top frame was phase0.
+Every old phase3 frame retains exactly the same preceding phase3 frames.
+Other pushes/pops cannot change the preceding ancestors of a retained
+phase3 frame. Error clears all of them. This proves preservation.
+
+The count before any installed frame is at most its depth, strictly below
+the total positive-code chain bound Lc. Thus its stored fresh label lies
+in [H,H+Lc), hence below or equal to b. At an atom, an unmatched label
+has already passed the source guard 1<=a<H and therefore lies in [1,b].
+A matched label is taken from the last matching phase3 frame, as proved
+by the scan invariant, so it has the same bound. This proves the exact
+hypotheses used in the atom and Q return cases above. No bound H+m<=b
+is assumed; only the sharper actual depth bound Lc is used.
+
+4. Full data invariant and each transition's use of it
+
+Retain the structural invariant from the control note. Add:
+ - every phase2 frame's saved l,d satisfies Value(a,l,d), where a is
+   its original left child;
+ - other phases have saved l=d=0;
+ - the fresh-label invariant of section3 and reserved zero fields;
+ - global return r<B and degree g<=m;
+ - if the nonempty top has phase1, Value(its left child,r,g);
+   if phase2, Value(its right child,r,g);
+   if phase3, Value(its body,r,g);
+ - when the top is phase0, no source-subformula meaning is asserted for
+   the stale global r,g, but their numeric bounds are retained;
+ - an empty successful state satisfies Value(c,r,g);
+   an error state is exactly empty with r=g=0,error=1.
+The initial nonempty state has global r=g=0; it needs no Value witness.
+
+These are bounded arithmetic clauses on frame positions, with existing
+bounded decoder/Exp/scan-count witnesses. In particular no clause says
+'a previously existing execution computed this value'.
+
+For an I/Q entry, the new top is phase0, so the retained global fields need
+only their existing bounds. Saved fields are zero, and Q's fresh field
+has just been verified. Phase1 transfers its valid left result into its
+own phase2 saved fields and pushes a phase0 right child. Its stale global
+fields remain bounded. A phase2/3 return invokes the corresponding exact
+constructor lemma of section2. If it exposes a parent, the structural
+child-link invariant identifies the just-popped original with precisely
+the source child required by that parent's new top-phase clause. If no
+parent remains, the popped original is the bottom c, giving the successful
+empty clause. F/atom returns use the other two Value lemmas and the same
+parent-link argument. Failure produces the explicitly allowed error state.
+Terminal states stay fixed. This checks every source transition.
+
+5. Fixed-width storage and local arithmetic existence
+
+All stored fields now lie below B: original codes<=c<q<B; phases<=3;
+left/result values are<B; degrees and length are<=m<B; fresh labels<=b<q;
+reserved and error values are0/1. The main configuration is canonical:
+with ell frames, D<R^ell, and C=G+B^4*D, where G<B^4 contains the four
+global fields. Thus C<B^4*Pell with Exp(12*m^2*ell,Pell). Since ell<=m,
+its exponent is 8*m^2+12*m^2*ell<=16*m^3. A supplied A0 with
+Exp(16*m^3,A0) therefore bounds every configuration strictly.
+
+Local encoding changes require only bounded arithmetic. For ell>0 let
+t be the supplied top place, satisfying Exp(12*m^2*(ell-1),t). Split
+D=Dpre+t*Ftop with Dpre<t and Ftop<R. The canonical bound removes any
+higher quotient. Popping gives Dpre. Replacing the top and pushing one
+child gives Dpre+t*Fnew+t*R*Fchild. Field packing is the fixed polynomial
+sum over the six B-fields. The new global prefix is the fixed sum over
+four fields. These explicit polynomials construct the unique next code.
+Its field bounds and the proved new stack bound give C'<A0.
+
+All top places and comparison powers exist by the already proved bounded
+Exp extraction. Cantor decoding is total by the new bounded proof. All
+needed scans exist because the structural phase3 condition implies their
+exact FrameOK premise. Scan outputs and field lookup are unique by the
+reviewed invariant, so different allowed scan certificates cannot alter
+the computed next code. Thus the local transition is genuinely deterministic.
+
+The only size estimate used for an auxiliary rank/count field is
+m*(3*m+2)<2^(2*m^2). One elementary proof establishes the stronger
+16*m^2<=2^(2*m^2) for m>=2: check m=2, then the exponential ratio from
+m to m+1 has exponent4*m+2 and is at least4, while (m+1)^2<=4*m^2.
+This is bounded induction using the supplied comparison powers, not a
+new total exponential function.
+
+Conclusion: for every canonically encoded state satisfying the displayed
+structural/data invariant, the source's exact next state exists as a number
+below A0 and satisfies that invariant. The proof has supplied the actual
+case operations and all their arithmetic witnesses. The final global
+execution-array induction remains to be written and checked separately.

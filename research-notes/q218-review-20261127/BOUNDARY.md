@@ -1,6 +1,6 @@
 # The exact coverage requirement for a B-qualified Q machine
 
-27 November 2026. B is I-Delta0+Omega1 in its conventional finite smash presentation. Ref_G is ordinary unrestricted Q refutability in the pinned explicit formula/shared-line convention. M is one fixed deterministic binary machine on blank input. Its proposed history predicate is the ordinary bounded flat explicit predicate FlatH_M(D), with every accepting duration t(D) <= |D|.
+27 November 2026. B is I-Delta0+Omega1, used through its conservative expansion to the finite smash language with the full bounded-induction scheme. Finite refers to the language, not to a finite axiom set. This full theory is conventionally S2=T2, not S1_2. See B-PRESENTATION.md for the exact presentation and theorem hypotheses. Ref_G is ordinary unrestricted Q refutability in the pinned explicit formula/shared-line convention. M is one fixed deterministic binary machine on blank input. Its proposed history predicate is the ordinary bounded flat explicit predicate FlatH_M(D), with every accepting duration t(D) <= |D|.
 
 ## Necessary conditional polynomial time
 

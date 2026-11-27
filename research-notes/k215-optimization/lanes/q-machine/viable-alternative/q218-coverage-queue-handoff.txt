@@ -1,0 +1,55 @@
+Q218 bounded coverage queue successor
+Status: source/planning checked; queued range has not been executed by this worker.
+
+Driver q218_coverage_queue.py
+SHA256 d3ba69d246cf25b53974bedf9c5f90b1ff592c1f66dbaeedf3ab1ac717b027dd
+Plan q218-coverage-queue46-430-plan.json
+SHA256 eb2f24409e6499cc863b7a841338bb41953256dfa7c322e5a604eb9481e01286
+Canonical compact JSON chunk-map SHA256
+ f28f5346638f9c844d4d1dd60e97e842be22604bb5675167e051de11b820e33b
+
+Changes from the accepted pilot abff0996... are confined to range planning,
+queue naming/metadata and the exported entrypoint. validate_audit is AST-identical.
+All generation, compile, complete-root audit, failure-stop, hash and artifact
+preservation logic remains. The old pilot is unchanged.
+
+Stage the same nine accepted Q218 cache modules and existing bounded runner once.
+Place this new driver beside the same pinned generator/source. Use a fresh AWS
+output directory, with the same LEAN_PATH setup. Call:
+
+ queue.run_queue(generator=OUT/'generate_q218_coverage_chunk.py',
+                 source=OUT/'source.sites.json', out=OUT,
+                 lean=TOOL/'bin/lean.exe', run_step=run_step,
+                 start=46, stop=430, max_sites=6)
+
+run_step is the unchanged adapter to root's existing Windows Job runner.
+Generation remains15 seconds, Lean120 seconds/-j1/-M4096, with existing16GiB
+process/96GiB job bounds and4GiB disk reserve. No larger resources are requested.
+
+The next range is exactly64 sequential chunks,384 sites and503 new branches.
+Each chunk has6 sites and6 to9 new branches. First[46,52), last[424,430).
+The general entrypoint permits at most8 sites/12 new branches per chunk and
+at most64 chunks; it shortens the final chunk when necessary. A range exceeding
+64 chunks fails before any Lean source generation. Planning stores only index
+triples, never a backlog of generated Lean modules.
+
+Each chunk is generated only after the prior source+audit passes. On the first
+failure, retain all files and stop; no retry or next-chunk generation occurs.
+The queue uses distinct q218-queue0046_0430-plan.json,
+q218-queue0046_0430-results.jsonl, and q218-queue0046_0430-complete.json names.
+Per-chunk source, audit, logs, manifest and result files remain exclusive and
+are preserved on AWS. All source hashes and expected axiom checks are retained.
+The completion receipt concerns this interval only, not full Coverage/startup.
+
+Small local validation, without Lean generation or compilation:
+- Python syntax/import passed; import runs no queue.
+- Checked all64 chunk boundaries/counts against exact pinned source.
+- Last partial chunk tested at stop429.
+- Six invalid ranges/cap requests rejected, including a65-chunk request.
+- Additional8-site plans respect the12-branch cap and reused accepted sites.
+- Axiom validator AST exactly matches the accepted pilot.
+
+Unchanged pins:
+ generator0913ccb3e292687d32d6cc2fec4ac48592360b3b176b5c5e94cbaa805ab8f7a1
+ source70cfd2c7fb18e49ac47d0e2ce9b578f4d3ef69943a8bad1efd72d167cea5ddfd
+ complete resolved source map8b2410aab621524abf80e27c49236c365d1f75cd4cfcec43e39750c0997c57ae

@@ -1,0 +1,104 @@
+PRA243 independent dependency review
+Verdict: FAIL complete closure pending four corrections; frozen root meanings pass.
+Reviewed packet SHA256: e6b2499750b51376edd0767304ae2f869ee04c40caec297d1bcf96684849c204
+No implementation Lean proof bodies read; no central graph or frozen targets edited.
+
+PRA-GRAPH-R1 (required)
+raw-coding claims the current H11 comparison but has no dependencies and cites an H12 proof using historical E=2pair+1/Imp=2pair. The note says to compose row/atom changes but the graph omits that composition. TAG starts from E3=4pair+3 and proves E3/E2 conversion; it does not supply the missing historical binary-formula-to-four-tag conversion.
+{
+  "replace_raw_coding_conclusion": "At historical atom assignment Z,S,L,R=0,1,5,9 and formula coding E=2pair+1, Imp=2pair, numerical H12 target derivability is equivalent to symbolic H12 target derivability, with arbitrary extra atoms and the C00 alias handled.",
+  "add_node": {
+    "NODE": "pra243#current-code-transport",
+    "SOURCE_CONCLUSION": "Current H11 E2=4pair+2/Imp=4pair target derivability, at the old atom assignment, is equivalent to historical H12 E=2pair+1/Imp=2pair target derivability.",
+    "DEPS": [
+      "pra243#raw-coding",
+      "pra243#right-id"
+    ],
+    "NOTE": "SOURCE_GAP: provide the exact four-tag/historical formula translation or a direct current-code symbolic H12 interpretation; TAG alone begins after this missing coding change. Do not infer it merely from the old residue argument."
+  },
+  "h11_pra_replace_dep": {
+    "old": "pra243#raw-coding",
+    "new": "pra243#current-code-transport"
+  },
+  "h11_pra_keep_deps": [
+    "pra243#atom-swap",
+    "pra243#right-id",
+    "pra243#h12-upper",
+    "pra243#h12-lower",
+    "pra243#exact-presentation"
+  ]
+}
+
+PRA-GRAPH-R2 (required)
+The owner proposition includes both tautology equations and proof-producing MP. Its finite-cases route concludes only the former, so that route does not discharge the entire owner. The source gives MP explicitly and it should be represented.
+{
+  "add_node": {
+    "NODE": "pra243#equation-mp",
+    "SOURCE_QUANTIFIERS": "For every common nonempty context k, quantifier-free A,B in that context, and actual earlier equation proofs p:b_(A->B)=1 and q:b_A=1.",
+    "SOURCE_HYPOTHESES": "The two stated proof objects, in the same context with exact matching A.",
+    "SOURCE_CONCLUSION": "An equation proof of b_B=1.",
+    "PROOF_SOURCE": "lanes/pra-machine/boolean-substitution-transport.txt:59-64",
+    "DEPS": [],
+    "NOTE": "Use source congruence, the defining identity Imp(1,t)=t, and transitivity. No Booleanity assumption or unproved logical premise."
+  },
+  "owner_add_dep": "pra243#equation-mp",
+  "routes_remain_OR": true,
+  "clarify_route_scope": "Both alternative routes supply the tautology component; the common equation-mp dependency supplies MP independently."
+}
+
+PRA-GRAPH-R3 (required_for_complete_closure)
+The packet explicitly defers guard arithmetic but the omitted sources are available and directly consumed. Also boolean-characteristic uses max at CAL84, yet has no edge to that lemma. Acknowledging the omission is honest; it still prevents complete root-closure acceptance.
+{
+  "add_sources": [
+    "lanes/pra-machine/guarded-shift-construction.txt",
+    "lanes/pra-machine/max-identity-construction.txt",
+    "lanes/pra-machine/equality-guard-construction.txt"
+  ],
+  "add_nodes": [
+    {
+      "NODE": "pra243#literal-max",
+      "SOURCE": "lanes/pra-machine/max-identity-construction.txt:21-67",
+      "CONCLUSION": "For all a,b, a+(b monus a)=b+(a monus b), by the displayed accumulator invariants and literal substitution.",
+      "DEPS": [
+        "pra243#goodstein"
+      ]
+    },
+    {
+      "NODE": "pra243#guarded-shift",
+      "SOURCE": "lanes/pra-machine/guarded-shift-construction.txt:5-44",
+      "CONCLUSION": "For every supplied m>=1 term context F and all z,y,parameters, N(z)*F(y+z,parameters)=N(z)*F(y,parameters).",
+      "DEPS": [
+        "pra243#goodstein"
+      ]
+    },
+    {
+      "NODE": "pra243#literal-equality-guard",
+      "SOURCE": "lanes/pra-machine/equality-guard-construction.txt:19-58",
+      "CONCLUSION": "For every finite PR term context F, EQ(a,b)*F(a,parameters)=EQ(a,b)*F(b,parameters).",
+      "DEPS": [
+        "pra243#literal-max",
+        "pra243#guarded-shift",
+        "pra243#goodstein"
+      ],
+      "NOTE": "Expand arithmetic prerequisite subnodes for the displayed associativity/distributivity and N-absorption obligations if the central graph adopts the single-independently-failing-lemma threshold."
+    }
+  ],
+  "equality_guard_add_dep": "pra243#literal-equality-guard",
+  "boolean_characteristic_add_dep": "pra243#literal-max",
+  "use_sites": [
+    "lanes/pra-machine/induction-equality-checkpoint.txt:52-58",
+    "lanes/pra-machine/conventional-pra-calibration.txt:84-89"
+  ]
+}
+
+PRA-GRAPH-R4 (metadata)
+The shared SOURCE_QUANTIFIERS value says only uniformly for every finite input named in the conclusion; it does not record the exact context/order restrictions. For the three closed roots it invents a generic input quantifier where there are no binders.
+{
+  "root_SOURCE_QUANTIFIERS": "none",
+  "term_compiler_SOURCE_QUANTIFIERS": "For each finite PR description f of arity n; each nonempty source context k>=1 and well-scoped term t; each nonempty target context l>=1 and simultaneous substitution of exactly k l-context terms. The recursion index is first and its step arguments are index,previous,parameters.",
+  "boolean_substitution_SOURCE_QUANTIFIERS": "For each k>=1, l>=1, quantifier-free k-context formula phi and exactly k well-scoped l-context substitution terms sigma, with all parameters retained.",
+  "goodstein_SOURCE_QUANTIFIERS": "For each k>=2; f,g in context k; w in context k+1 ordered index,previous,parameters; then the three actual prior derivations of the exact base,step-f,step-g equations in the source-specified contexts. k=1 requires the explicit dummy-parameter wrapper.",
+  "runtime_contracts_SOURCE_QUANTIFIERS": "For every current source site, every allowed decrement outcome and every complete valid frame meeting the yet-to-be-specified current path/gap/file bounds; there exists a positive finite native trace to the stated frame or halt."
+}
+
+The current packet correctly separates the full first-order target from H11, uses OR for alternative logical routes, and marks scheduler/runtime/current-presentation gaps. The right-identity instance task is unaffected. These observations do not certify any Lean proof.

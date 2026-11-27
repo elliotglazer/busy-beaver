@@ -1,0 +1,121 @@
+Independent review of represented bounded SUM in an arbitrary EFA1 model
+
+Verdict: PASS at source687f78b227ebd472f46c0d5fa86ed5e5148454dbf5d65cddbdd445d131b09b07,
+manifestaadff421fe07610c5bbb9d489663ea57a282dc929836e825ce3d87e7d07bcac1.
+This is conventional model-construction evidence, not a Lean kernel theorem.
+
+The input is an arbitrary model of the exact frozen EFA1 with actual equality.
+The independently reviewed unary reduct keeps its carrier and arithmetic.
+All internal induction below is bounded induction in this model; the external
+recursion is only over finite descriptions. No standardness, bounded collection,
+uniform internal evaluator, or general elementary-closure theorem is assumed.
+
+Representation and finite-language induction
+
+For each described function the construction supplies an old-language bounded
+graph, a unique total value, and a monotone old-language bound on that value.
+The bound is monotone; the represented function need not be. Composition and
+pairing introduce bounded witnesses for the child values. Every variable used
+for an auxiliary witness can be chosen fresh from the surrounding finite
+syntax. The bounded-universal translation first introduces the uniquely
+determined value of the bound term, then bounds the original variable by that
+value. Its original freshness condition is preserved. Totality and uniqueness
+make this translation equivalent at every valuation. It therefore transfers
+bounded induction with all parameters, rather than assuming induction in a
+larger function language.
+
+Keeping the original binary pow causes no gap. The majorant
+pow(a,n)<=E(a*n) follows by original-language bounded induction, including a0
+and n0, since pow(a,0)=1 and a<=E(a). E(M_t*M_u) is a monotone majorant for
+mixed power terms even though pow itself is not jointly monotone at base0.
+The graphs can remain in the original EFA1 language while unary E is expanded
+to pow(2,...). No proposed raw binary-power term is used.
+
+Internal pairing and basis cases
+
+Tri(s,t) is bounded and uniquely specifies half of s(s+1). Its existence proof
+is bounded induction with explicit successor t+s+1. Positive cancellation
+gives uniqueness. The resulting pairing is tau(a+b)+b. The inverse construction
+is internal induction on c with witnesses a,b<=c. Its two successor cases
+pi(0,b)+1=pi(b+1,0) and pi(a+1,b)+1=pi(a,b+1) check algebraically.
+The intervals [tau(s),tau(s+1)) prove uniqueness of the sum a+b, then both
+coordinates. Thus L,R are total bounded functions on the supplied model,
+rather than external decoding applied to a nonstandard number.
+
+The basis graphs and bounds agree with the literal atoms0,1,5,9,13,17,21,25.
+Proper difference uses the actual ordered-difference graph; its output is
+bounded by the left argument. Unused positive atoms may be interpreted by
+zero in this model construction. This does not modify any frozen definition.
+The external raw decoder's sole composition alias C(0,0)=0 is sound under
+this interpretation. All other constructors use their actual child functions.
+
+The SUM totality proof
+
+For fixed n,x, set Q=Pi(n,x), A=B_f(x), D=B_h(Q), T=A+nD, m=T+1,
+B=E(m), and R=E(m(n+1)). Monotonicity of the CHILD MAJORANTS, not the child
+functions, gives h(pi(i,x))<=D for i<=n. Every partial value is at mostT<B.
+
+I checked the actual Prefix clauses: initial digit, value bounds for every
+i<=j, and the complete recurrence witnesses p<=Q,z<=D for every i<j.
+All graph and digit expansions use bounded quantifiers. The induction formula
+j<=n -> exists C<R,Prefix(n,x,j,C) has one fixed R and retains n,x as
+parameters. At0, C=f(x)<B<=R. At the successor, v=u+z<=A+(j+1)D<=T.
+The append equation C'=C+vE(m(j+1)) gives C'<E(m(j+2))<=R and preserves all
+old digits. The bounded growth and recurrence clauses split at the new last
+index. This supplies a trace for arbitrary model n; it never iterates
+externally n times or invokes an unspecified sequence-collection principle.
+
+The append proof consumes only prior unary-E arithmetic and division/digits
+from binary-power-expansion-source-proof sections1-4. Its quotient adjustment
+q'=q+vE(mk), with i+1+k=j+1, has the required bound q'<=C' from the new
+decomposition. It does not depend on that earlier paper's later construction
+of binary power or on represented SUM. Thus there is no dependency cycle.
+
+Uniqueness and actual recursion
+
+Because m depends on n, uniqueness across two traces cannot compare their
+whole codes at one radix. The source instead inducts on the bounded [AGREE]
+formula comparing digit values for i<=j and i<=k, allowing different radices.
+At0 both represent the same unique f(x). At the successor, internal pairing
+uniqueness and G_h uniqueness equate the summands, so the next digits agree.
+Both previous-digit bounds are fixed parameters of this induction.
+The guarded successor remains valid when either trace length is exceeded.
+
+This gives unique outputs and both equations:
+sum(0,x)=f(x);
+sum(n+1,x)=sum(n,x)+h(pi(n,x)).
+The second equation explicitly compares traces at n and n+1 using AGREE.
+No unjustified fixed-radix assumption is present. Zero initial values,
+zero summands and nonunique whole numerical codes are harmless.
+
+The unary raw bound B_f(t)+t*B_h(Pi(t,t)) follows from n,x<=t for the internal
+decomposition of t. It is an old-language monotone term. This closes the
+structural SUM representation step without a uniform evaluator for internally
+nonstandard raw syntax codes.
+
+Exact retained row19
+
+For raw f,g,w, the induction body f(pi(n,x))=g(pi(n,x)) has a bounded
+old-language translation by the finite-definition lemma. Its base is the
+first row19 premise. The second premise evaluates w at
+pi(n,pi(f(pi(n,x)),x)); the induction hypothesis identifies this with the
+argument containing g; the third premise gives the required next g-value.
+Surjectivity of internal pairing extends the equality to every input.
+This is the exact frozen D(f)=P(L,P(f,R)) orientation. No single standard
+input or arbitrary external-function induction replaces whole-function
+equality. The same argument supplies SUM congruence for pointwise equal
+represented children.
+
+Conclusion and remaining obligations
+
+Every finite raw description now has the required represented interpretation
+on the same arbitrary EFA1 model. The nineteen retained Horn rows are sound.
+HornErasure separately reduces a full target1 derivation to the bare equality
+0=one; the model refutes that equality at input0. No formula-mode alias is
+dismissed merely by term decoding.
+
+This closes the reverse represented-function construction at source level.
+The exact logical completeness/finite-proof adapter, forward model assembly,
+candidate source/machine assembly and Lean implementation remain separate.
+Frozen statements and their proof status are unchanged.
+

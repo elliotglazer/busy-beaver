@@ -1,0 +1,87 @@
+Frontend normalization from decorated R-only syntax to positive parser syntax
+============================================================================
+Written: 2026-11-13T06:57:51.683246+00:00
+Status: conventional finite-proof construction; not yet a serialized bridge.
+
+Exact input and result
+----------------------
+Use the decorated Top/Bot/Mem/Imp/All carrier in the pinned recursive-alpha
+note. Assume 0 is NOT in FV(A). This includes every closed formula, and
+allows open formulas with positive free labels. The construction returns
+Pos(A) with all explicit object labels positive and no Top node, together
+with CLOSED native proofs
+  enc(A) -> enc(Pos(A)),  enc(Pos(A)) -> enc(A).
+The free-variable set is unchanged. This is an unconditional equivalence
+for precisely the stated input class, not an arbitrary free-variable shift.
+
+Stage1: remove zero binders by actual alpha proofs
+------------------------------------------------
+Recursively process A. At All(0,B), choose fresh positive w above every
+explicit label currently in scope, set C=S(B,0,w), and use the two finite
+Aalpha(B,0,w) proofs to replace All(0,B) by All(w,C). Recurse on C, whose
+constructor count/height equal B and are strictly smaller than All(0,B).
+This also handles shadowing: S stops at a nested All(0,...), and that nested
+binder is processed in its own recursive call rather than merged with w.
+At other quantifiers keep their positive binder, normalize their smaller
+body and lift each CLOSED equivalence by GEN and h6. At implication use
+contravariant/covariant congruence on the two closed child equivalences.
+Constants and atoms themselves are unchanged in this stage.
+
+The output Z(A) has no zero binder. Alpha equivalence preserves FV, so
+0 is not in FV(Z(A)) either. Consequently no Mem node can contain label0:
+such an occurrence would now have no zero binder to bind it and would be
+free. Thus all Z(A)'s object labels are positive. In particular an explicit
+Mem(0,0) originally under All0 is renamed as an atom, while Bot remains
+fixed. They were never conflated just because both encode to1.
+
+Stage2: replace the truth alias by a positive formula
+---------------------------------------------------
+Replace each decorated Top by Imp(Bot,Bot). Its code is
+  4*P(1,1)=16,
+which is positive. Both the old code0 and new code16 have finite native
+proofs: identity at argument0 concludes I(0,0)=0; identity at argument1
+concludes I(1,1)=16. K therefore supplies closed implications0->16 and16->0.
+This uses the alias identities directly and never recurses into code0.
+
+Lift the two implications structurally through every implication and
+unchanged quantifier, using only closed GEN/h6 for the latter. The result
+Pos(A) has Bot as its only constant, positive atom labels and binders,
+and only Imp/All as constructors. Encoded children are strictly positive.
+It therefore lies in the positive parser's F/I/R/Q fragment, a subgrammar
+of its F/I/R/E/Q grammar. No primitive E substitution is required.
+
+A global positive fresh counter may start at1+L, where L is the largest
+initial explicit label. At most one fresh label is allocated for each zero
+binder, hence at most the original constructor count N. Taking H=L+N+2
+ensures every output object label is positive and strictly below H. The
+positive parser's other input size/coding hypotheses still require their
+own arithmetic checks; this bound is not a substitute for them.
+
+What happens when label0 is free
+-------------------------------
+An arbitrary free0 cannot be moved to a positive label while claiming an
+unconditional equivalence to the same open formula. For a fresh positive p,
+the earlier pointwise transport gives only
+  E(p,0) -> [enc(A) <-> enc(S(A,0,p))]
+as two implications. That condition is meaningful and may not be erased.
+Alternatively one may universally close the formula, then apply the closed
+input normalization above. Moving from a proof of an open theorem to its
+universal closure is a legitimate META-LEVEL GEN construction, not a claim
+that A->All(0,A) holds unconditionally for arbitrary open A.
+A proof-search compiler needing open free0 inputs must choose and prove one
+of these explicit interfaces; this note does not silently choose one.
+
+Implementation boundary
+-----------------------
+The current positive-code numeric freshener is still distinct from this
+frontend. Its semantic/coding proof can be consumed only after the chosen
+input's normalization proof and encoding bound have been constructed.
+The recursive-alpha note supplies a conventional finite proof algorithm,
+not yet a serialized or arithmetic-internal realization of this bridge.
+No assertion that the existing numeric implementation already accepts
+Top0, zero atom labels, or decorated Mem00 is made.
+
+Pinned prerequisite
+-------------------
+r-only-recursive-alpha-construction.txt
+SHA256 4f5ad190bc2b83225bbbea03d505bd34e6d69613b50bffc74b545387b4a40e27

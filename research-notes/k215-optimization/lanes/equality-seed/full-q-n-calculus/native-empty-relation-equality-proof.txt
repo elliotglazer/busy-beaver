@@ -1,0 +1,92 @@
+Empty supported relations have equal extensions
+Recorded UTC: 2026-11-13T09:24:25.110055+00:00
+Status: exact finite native source certificate, self-replayed. Independent
+review is pending. No kernel or literal-machine completion is claimed.
+
+Exact output
+------------
+ emptyApplicationsGiveRelationEqualityFixed:
+   NoApp_D(row3) -> NoApp_D(row11) -> EqRel_D(row3,row11).
+
+The fixed labels are d=1,w=2,r=3,s=11,p=5,u=6,v=7,ps=8,pt=9,k=10,q=100.
+Here D is the underlying AS domain, not the final arithmetic delta_Q.
+All definitions below are fully expanded in the certificate term pool:
+ N(A)=I(A,NUM1); AND(A,B)=N(I(A,N(B))); EX_x A=N(Q_x N(A)).
+ Iff(A,B)=AND(I(A,B),I(B,A)); OR(A,B)=I(N(A),B).
+ D(x)=Q_w I(R(d,w),R(x,w)).
+ All_D x A=Q_x I(D(x),A); Ex_D x A=EX_x AND(D(x),A).
+ Nb(a,b)=AND(Q_q Iff(R(a,q),R(b,q)),Q_q Iff(R(q,a),R(q,b))).
+ Sing(x,z)=All_D k Iff(R(z,k),Nb(k,x)).
+ Dbl(x,y,z)=All_D k Iff(R(z,k),OR(Nb(k,x),Nb(k,y))).
+ Pair(u,v,p)=Ex_D ps Ex_D pt
+   AND(Sing(u,ps),AND(Dbl(u,v,pt),Dbl(ps,pt,p))).
+ App(row;u,v)=Ex_D p AND(R(row,p),Pair(u,v,p)).
+ NoApp_D(row)=All_D u All_D v N(App(row;u,v)).
+ EqRel_D(r,s)=All_D u All_D v Iff(App(r;u,v),App(s;u,v)).
+
+These definitions have the container-first R orientation. The generator and
+checker independently reconstruct Pair/App3/NoApp3 and check exact identity
+with the accepted109 parent's definition IDs. The final formula's free labels
+are exactly 1,3,11. It has no Well or support assumption: extensional equality
+of empty applications holds even before the supported-coordinate restriction.
+This is safe for every later Well restriction. It is not the final arithmetic
+EqD, which asserts a bijection, and it is not graph fact Z2.
+
+Finite derivation
+-----------------
+For A=App(row3;u,v), B=App(row11;u,v), temporary assumptions N(A),N(B)
+give A->B and B->A by native explosion. The explosion is the accepted H1
+construction using binder0; it is not a new falsity rule. The two arrows give
+the encoded conjunction by implication introduction. Discharge both temporary
+assumptions using the finite native deduction transformation. The result is
+  N(A) -> N(B) -> Iff(A,B).
+
+For any CLOSED proof X->Y->Z and fixed label x, propositional deduction gives
+  (D(x)->X) -> (D(x)->Y) -> (D(x)->Z).
+GEN_x is applied to this closed theorem. With temporary premises
+Q_x(D(x)->X) and Q_x(D(x)->Y), two exact H6 applications give Q_x(D(x)->Z).
+Discharge these premises. The resulting closed theorem is
+  All_D x X -> All_D x Y -> All_D x Z.
+First use x=v=7, then x=u=6. This proves the exact output with matching binders.
+There is no quantifier specialization, open-assumption GEN, raw-E substitution,
+freshness assumption, semantic completeness invocation, or new code alias.
+
+Certificate and checks
+----------------------
+Parent native-empty-supported-row-certificate.json
+ SHA256 abbc0db5586b933b23d1b152f59800dec8d35baa8a1c7ba9749fcd3c16c0af1b.
+New native-empty-relation-equality-certificate.json
+ SHA256 3a96d02917ebb590d17df2fb56e29a675efd4f0b967415db85ffcc7f1ba23142.
+Generator build-native-empty-relation-equality.py
+ SHA256 4c4fb7f7ed76f7ceb53fbb860598662c5a93db27f2dd8b2607e9fad614b6fc22.
+Exact checker check_native_empty_relation_equality.py
+ SHA256 0218751fe56396510b8b7d964e063e8acf9a6b02301709892975507366ef8ceb.
+The certificate is 551718 bytes with110 templates; the109-template parent
+and all its original terms are literal prefixes. The new root has355 rows:
+170 CALL,177 MP,4 H6,2 H1,2 closed GEN. No parameters or guards.
+Full symbolic replay succeeds. The new tree count is3051323, depth80;
+no tree was expanded. The maximum tree of THIS110-template branch remains
+97756142, inherited from109. These numbers do not apply to a future merge.
+
+The exact checker rejects eight invalid variants with valid acyclic term
+pools: remove either premise, replace the equalized row, reverse the encoded
+Iff endpoint without changing proof, change either GEN binder, insert HYP,
+and make an MP self-reference. Its free-label traversal checks1,3,11 exactly.
+The checker reuses the previously independently reviewed native reader with
+the accepted strict R00 overlay only for the inherited parent. No new alias
+row occurs. The evidence here is self-check, not independent review.
+
+For a read-only replay without replacing the immutable receipt, evaluate the
+checker source through (but excluding) its final top-level assignment to
+pout, then print report. A reviewer can alternatively load the certificate
+into the existing native reader and inspect the single appended template.
+
+Boundaries
+----------
+This supplies empty-extension equality, useful for arbitrary empty subsets
+in P and later empty graph identities. It supplies neither a new empty
+witness nor cardinal EqD. The AS-empty109 parent already supplies the empty
+supported witness; surviving P/U/cardinal-D/J and the eventual twenty graph
+facts remain separate obligations. No old fixed resource envelope is asserted
+for the new subset111 branch or a merged library.
+

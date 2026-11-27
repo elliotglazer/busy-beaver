@@ -1,0 +1,219 @@
+EFA bound term operations, source proof and audit, 2026-11-19
+
+Status and destination
+SOURCE ONLY, pending independent review and Lean compilation.
+No prior helper, frozen declaration, Meaning file or production source is edited.
+The three EFA303 endpoints retain their exact approved declarations and hashes.
+The sole champion manifest remains
+9cb6ce8dffcf673e0842b420b2fc26008c9722c945e9196e1cb5a2efeefc2bf7.
+The approved EFA Meaning hash remains
+7c8d1171c84d1179f2846df73550b03c836ee1582586df1b7119fc709a756efe.
+
+Files and intended module names
+FoundationTermRenaming.lean, SHA256
+f141f3d621226e6cb9a763fd429a1b1923cf947ec31e9bbdc3cad3c2f3497783,
+has intended module name Champion.EFA303.Proof.FoundationTermRenaming.
+FoundationBoundTermSubstitution.lean, SHA256
+defb3e41dc852749c819990d9e9310d4ad26f1c6d1931f340dcd1edba12bf6b1,
+has intended module name Champion.EFA303.Proof.FoundationBoundTermSubstitution.
+These names describe a future import placement. No production copy or build
+request is created by this packet.
+
+Why these are the next operations
+The preceding source packet proves free-variable substitution/readback and the
+exact named encoder law. Its bytes remain
+b6a0acf6776b6d4959168ca91e3691e45d102f36e57059141fb3a6db583ddede.
+Its independent source review passed, with compilation still pending.
+It did not prove bound-index substitution, bound lift or free renaming.
+
+The actual Foundation LK all rule uses a shifted context and phi.free.
+The exs rule uses phi/[t]. In the pinned formula rewriting definition, descending
+under either quantifier applies omega.q. Thus terms in these proof rules need
+the exact operations dealt with here. An encoded-input-only theorem would not
+cover arbitrary intermediate LK terms. Every theorem in this packet quantifies
+over the entire appropriate FTerm carrier; none assumes encoder membership.
+
+Exact source map
+Frozen Meaning.lean:3399-3406 gives zero, variable, successor, addition,
+multiplication and binary power. Meaning.lean:3428-3435 is the exact substTerm.
+FoundationTerms.lean:105-124 gives the existing literal readTerm and encoder.
+Its finite signature preserves those arities and operations.
+
+Pinned Foundation Syntax/Predicate/Rew.lean:
+110-118: rewriteMap, map and bound-variable subst.
+130-131: bShift increments bound indices using Fin.succ.
+148-149: q fixes new index zero and bShifts every former variable image.
+481-483: q_subst expands that actual lift on a bound substitution.
+501: shift increments free variable names and fixes bound indices.
+509: free removes the LAST bound index as free zero and increments old free
+names. It does not remove the newly introduced index zero at every depth.
+
+Foundation FirstOrder/Syntax/Classical/Rew.lean:42-50 uses omega.q in the all/exs
+recursive cases. Foundation FirstOrder/LK/Basic.lean:68-69 uses shift/free and
+single bound substitution in its actual quantifier rules.
+Vorspiel/Matrix.lean:14-21 and65-72 gives the actual prepend/append vectors and
+their zero/successor and castSucc/last equations.
+The source/API discovery note and accepted conventional EFA calibration are
+pinned in input-pins.json. Their conventional completion is not kernel evidence.
+
+Definition audit
+There is exactly one new definition, EFA1.FoundationSyntax.renameTerm.
+Its entire body is the six-case structural map of frozen Term:
+zero stays zero; var x becomes var(rho x); successor and each binary operation
+recursively retain their original constructor. It has no fallback or choice,
+preserves binary power, and defines no new arithmetic interpretation or theory.
+renameTerm_id and renameTerm_comp characterize its identity and composition.
+No replacement EFA grammar, formula, induction predicate, model or endpoint is
+introduced. Existing readTerm, substTerm and Foundation operations are reused.
+
+Premise audit
+All natural numbers, finite dimensions, name functions, index functions, terms
+and replacement terms are syntactic data.
+
+readTerm_map_bvars allows any index map, including a map that identifies two
+indices. readTerm_rewriteMap allows any Nat-to-Nat map, including a constant
+map. Neither has an injectivity premise. The latter renames bound labels AND
+Foundation free names, which is the exact statement needed for whole-term
+renaming. It must not be silently read as changing only free labels while
+keeping bound labels fixed.
+
+readTerm_bShift, readTerm_shift and readTerm_free have no freshness premises.
+An unused inserted bound label can equal an existing label or a free name.
+The free opening identity is true as a term identity even if a retained bound
+label is zero. That identity alone does not prove eigenvariable freshness for
+a formula rule.
+
+readTerm_subst_last names x u t has exactly two proof premises:
+- boundFresh: every RETAINED bound label differs from the removed label x;
+- freeFresh: the actual Foundation input term has no free occurrence of x.
+Only the distinguished label x needs this separation. Retained labels may
+repeat each other, and their names need not be surjective or injective.
+freeFresh concerns t.FVar? x, the actual Foundation free-variable predicate,
+not a guessed support of a named reading.
+
+Both premises prevent a specific ambiguity in literal named readback. A
+retained bound label x would be changed by substTerm even though Foundation
+fixes that index. A free Foundation x would also be changed by substTerm even
+though bound-variable subst fixes free variables. The negative controls
+exhibit both failures without these respective premises.
+
+The replacement u is unrestricted. It can contain x freely, use any retained
+bound index, and share labels with other variables. No freshness condition on
+u is needed for the term equality. readTerm_subst_one removes boundFresh by
+Fin.elim0, rather than retaining a vacuous hypothesis.
+
+readTerm_q_subst_last additionally requires the newly retained inner label to
+differ from x. This is exactly boundFresh for the extended vector. It is
+derived pointwise in the proof, with old boundFresh used on successor indices.
+There is still no condition that this label be absent from u. Formula-level
+capture avoidance must separately establish that condition before lifting a
+named subst? through a binder; this packet does not claim that formula theorem.
+
+No premise supplies alpha equivalence, derivability, semantic truth, model
+existence, consistency, a rewrite law, or a conclusion of an unfinished proof.
+
+Universal source proofs
+1. Bound-index maps and whole-term renaming.
+Induct on an arbitrary Foundation term. Bound and free variable cases reduce
+to their literal map definitions. Zero is immediate; successor uses its one
+argument; each binary symbol uses the two actual argument positions.
+readTerm_map_bvars simply precomposes the bound name vector. The parallel
+rewriteMap proof applies rho to every read variable label. Neither argument
+uses an inverse map, so noninjective maps and repeated labels are covered.
+
+2. Lift, shift and free.
+readTerm_bShift consumes readTerm_map_bvars with indices=Fin.succ and the actual
+label-prepended vector. Its successor entries are the original names.
+readTerm_shift consumes readTerm_rewriteMap at rho=Nat.succ; Foundation shift
+is definitionally the same rewriting here.
+For readTerm_free, split bound indices using Fin.lastCases. The last index
+becomes free zero on the left and reads as the appended label zero on the
+right. Other bound indices retain their names. Both sides shift every actual
+free name. The function cases again recurse over every arbitrary term.
+
+3. Last-index substitution.
+Use names <: x for the input reading and bvar <: u for the actual Foundation
+substitution. At Fin.last n, Foundation inserts u and named substitution replaces
+var x with readTerm names u. At a castSucc index, Foundation preserves the bound
+variable and boundFresh makes named substitution preserve its reading. At a
+free variable y, freeFresh gives y != x, so both sides preserve it.
+For a function, the exact Foundation fvar?_func theorem gives absence of x in
+each argument from absence in the parent. Each constructor then consumes those
+argument induction hypotheses. This includes arbitrary function argument
+vectors, not merely vectors produced by encodeTerm.
+
+4. Singleton consumer.
+At dimension zero the old bound vector is empty. Extensionality and
+Fin.lastCases identify its appended replacement with the constant Fin 1 vector.
+The same proof identifies the input label vector with constant x.
+readTerm_subst_one consumes readTerm_subst_last, discharging the entire retained
+bound freshness condition by Fin.elim0. This is the term operation used by the
+actual outermost phi/[t] expression.
+
+5. Quantifier lift and its consumer.
+q_subst_last first consumes Foundation Rew.q_subst, then compares the two finite
+substitution vectors pointwise. Index zero is fixed. A successor of the former
+last index becomes the new last index and receives bShift u. All other
+successors remain the corresponding bound variables. This proves an equality
+of actual Foundation rewritings, with no condition on a term.
+
+readTerm_q_subst_last rewrites by that equality, applies readTerm_subst_last to
+the extended name vector, and consumes readTerm_bShift to read the shifted
+replacement back as the original u. The final input t is arbitrary at dimension
+n+2. This proves one actual under-quantifier term lift; it is not a theorem
+about formula substitution or its capture check.
+
+Actual consumption
+readTerm_map_bvars -> readTerm_bShift -> readTerm_q_subst_last.
+readTerm_rewriteMap -> readTerm_shift.
+readTerm_subst_last -> readTerm_subst_one and readTerm_q_subst_last.
+Foundation Rew.q_subst -> q_subst_last -> readTerm_q_subst_last.
+Foundation fvar?_func is consumed inside readTerm_subst_last, rather than
+assuming each argument's support condition separately.
+readTerm_free is a new exact term interface for the later all-rule work.
+There is no claim that an absent formula/LK implementation already consumes it.
+
+Checks and evidence limits
+check_source.py ran once in 0.13651650003157556 seconds.
+It checked frozen and prior-helper hashes, the new source module graph,
+the checked Champion import closure, module headers, placeholder absence and
+draft/provider import quarantine. The only new definition is renameTerm.
+No new source statement mentions encodeTerm or Function.Injective.
+
+Finite regressions checked 16814 equations over 150 distinct generated Foundation
+terms. They include all signature operations, arbitrary bound/free terms,
+repeated labels, noninjective maps, zero-dimensional contexts, and each actual
+operation's separate indexing convention. Three negative controls show the
+necessity of the three freshness positions. A fourth catches confusing the
+removed last index with the new innermost index. A positive control explicitly
+allows x in the replacement. These are finite transcription checks, not a
+universal proof or Lean elaboration.
+
+All generated outputs are small. No Lean/Lake invocation, proof replay,
+remote action, remote observation, source-table change, cache change or
+production installation occurred.
+FoundationTerms remains a source-only dependency. Earlier compiled receipts
+for other helpers retain their exact-file scope and do not certify this packet.
+No new axiom closure has been observed.
+
+Remaining boundary
+Independently review and, only on separately authorized capacity, compile the
+exact dependency/helper bytes and audit the eleven theorem exports plus the
+new literal definition. Until then all new Lean results remain source-only.
+Next, implement full Foundation formula encoding/readback, finite support and
+capture-admissible formula substitution. Use paid alpha-normalization when bound
+labels must avoid replacement terms. Prove the actual formula consequences of
+q, free and shift and the eigenvariable conditions; these do not follow merely
+from the term equalities without the formula proof.
+Then reflect all nine LK rules and the exact finite theory-axiom list, obtain
+the exact EFA1 model result, and complete the remaining calculus/source/runtime
+proofs before assembling the existing frozen endpoints. No new final declaration
+or stronger assumption is authorized by this packet.
+
+DRAFT_ANCHORS: 3 unchanged EFA303 files under
+lanes/champion-lean-build/project/Champion/EFA303/Targets/,
+HaltsIffCalculus.lean, HaltsIffEFARefutation.lean,
+NonhaltingIffEFAConsistency.lean. The full champion manifest retains 8 drafts.
+UNREGISTERED_SORRIES: 0 in the new modules and checked Champion import closure.
+DRAFT_IMPORT_VIOLATIONS: 0 in that checked closure.
+SEALED_THIS_TURN: 0.

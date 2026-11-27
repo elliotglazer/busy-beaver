@@ -1,0 +1,92 @@
+Binary-power arithmetic route, 2026-11-13T04:11:56Z
+
+The43-node closed Pow proposal is unchanged and still unproved. The next
+proof work is arithmetic correctness, not machine emission or new schemas.
+This pass proves and independently replays its first reusable ingredients.
+
+Checked ingredients
+
+1. N((a+b) monus c) monus N(a monus c)=0.
+   Coordinates are (a,(c,b)). Zero cases a=0 and c=0 use the actual
+   N-add/Boolean laws; simultaneous a,c successors preserve the expression
+   by ADD's proved left-successor identity and SUB's frozen joint-successor
+   axiom. The existing two-coordinate diagonal construction discharges
+   those cases by bounded SUM and schema19.
+
+2. Put Q(i,(x,y))=N(((i+1)*y) monus x), the precise Div summand.
+   Then Q(i+1,(x,y)) monus Q(i,(x,y))=0.
+   The proof consumes1 and the literal MUL successor equation. Thus the
+   actual counted predicate is nonincreasing, including at y=0; no
+   positive-divisor assumption has been silently introduced.
+
+3. Let A_Q(k,(x,y))=N(sum_{j<k}N(Q(j,(x,y)))). Then
+   A_Q(i+1,(x,y))=Q(i,(x,y)) literally.
+   monotone_prefix(raw,proof) validates an actual proof of Pnext monus P=0,
+   then compares A_P(Si) and P(i) by schema19. Both have the recurrence
+   And(previous_value,Pnext); a two-Boolean complement identity derives
+   And(P,Pnext)=Pnext from the consumed monotonicity equation. This is a
+   proof-producing rule, not an added monotonicity axiom or inference rule.
+
+Why this advances the actual quotient proof
+
+Div(x,y)=sum_{i<x}Q(i,(x,y)). By3 and literal SUM congruence, Div is exactly
+the already calibrated prefix-count C for Q, evaluated at (x,(x,y)). The
+checked first-failure results can therefore be transported by literal
+equality. The next bracket targets for y>0 are
+  Div(x,y)*y <= x < (Div(x,y)+1)*y.
+The lower bracket follows from the true-prefix/pred result when Div>0,
+and directly when Div=0. The upper bracket needs the separate arithmetic
+lemma (x+1)*y>x for y>0, which makes Q(x,(x,y)) false. These guards and
+brackets are not yet claimed proved. From them derive literal or quotient
+x=y*Div+Rem and 0<=Rem<y, retaining y>0 explicitly.
+
+Route after quotient/remainder correctness
+
+Prove the standard unary EXP addition/product identity and elementary
+monotone bounds from its frozen zero/doubling equations and multiplication.
+For fixed radix q=2^B and d=q-a, analyze the sequence of quotients and
+remainders of 2^(B*(j+1)) divided by d. The remainder recurrence is
+multiplication by a as long as the next value is below d. An exponential
+bound will keep it below d through the required finite range when
+B=(a+1)*(n+1)+1. This supplies the geometric remainder<1 condition from
+the interface note without assuming an unproved binary-power recurrence.
+Bounded comparison/induction then shows that the extracted digit does not
+depend on which sufficiently large radix is used. That final comparison
+is necessary because the candidate's B changes between n and n+1.
+
+This route is preferable at present to encoding arbitrary bounded
+recursive trajectories: the latter adds a general sequence codec and
+step-function interpreter before proving the same bounds. A product
+defined as EXP(sum logarithms) does not work over exact integer arithmetic
+without an exact logarithm/product theorem, and so is not a cheaper route.
+This is a mathematical comparison of obligations, not a measured labor
+claim. The radix proof may still reveal a reason to replace the candidate.
+
+Reproduction and evidence
+
+Producer sum_division.py; checker verify_sum_fragments.py.
+  python sum_division.py
+  python verify_sum_fragments.py --division-order
+  python sum_division.py --predicate
+  python verify_sum_fragments.py --division-predicate
+  python sum_division.py --prefix
+  python verify_sum_fragments.py --division-prefix
+
+sum-division-order.json.gz
+  50298 rows,58752 nodes,2112987 raw bytes,504588 stored bytes.
+  Raw SHA256 d4d11ab11b4ae4115bf943661ac2c35dab945b77bb357af15df43db99b0a3bc9
+  Stored SHA256 3fd02d15d96082fc87d6aaa2831c7c9008299d9a5fc445f32bf1194f3eed8853
+sum-division-predicate.json.gz
+  52236 rows,61040 nodes,2196730 raw bytes,524223 stored bytes.
+  Raw SHA256 d4abb9640271ebe67c28f389933d52306bf7227871334a88b5ba22aa638c1a8b
+  Stored SHA256 7f2da8dc6bd790ec668eb3558ae65eef819c115272d3d29afaeae0d7315fadb1
+sum-division-prefix.json.gz
+  64284 rows,75115 nodes,2714992 raw bytes,646524 stored bytes.
+  Raw SHA256 a69c884fe28cd236f8da4220accba5e00143854a4390b9e4d51e3467e8ea228c
+  Stored SHA256 bcaf04866e4b8831464461ba49a5df69b1f0ed1fa1da428930df4be175f4eb0c
+
+All three exact endpoints independently replay against frozen20, rejecting
+changed endpoints and schema20. Each build/check takes under3seconds.
+No giant numeral expansion, heavy compiler job, or new axiom was used.
+Division brackets, geometric correctness, binary-power defining equations,
+and the full first-order EFA comparison remain open.

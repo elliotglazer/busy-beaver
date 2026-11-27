@@ -1,0 +1,58 @@
+EFA303 semantic comparison: exact model-existence API reuse map
+
+Status: read-only source/API discovery. No Lean source was changed, no compiler was run, and no new axiom closure or endpoint completion is claimed. The accepted conventional Henkin proof 78b48902 and finite-refutation equivalence 12abd60e are unchanged. Paths and exact hashes are in the companion JSON. The source APIs below exist in the pinned checkout; this note does not independently certify their compiled caches.
+
+Finding
+
+The pinned Foundation library already supplies arbitrary-language first-order completeness, model existence, and a model quotient turning a provable equality predicate into literal equality. These remove any need to implement a second Henkin enumeration or a second equality quotient for EFA. They do not directly apply to the frozen named-variable EFA1.Derivation. No existing EFA1-to-Foundation consistency adapter was found in current champion production files, owned EFA proof modules, or the pinned PA196 source. The indispensable missing direction is Foundation finite refutation -> exact EFA1 finite refutation. Translating EFA proofs into Foundation only proves the opposite consistency implication and cannot fill this gap.
+
+1. Exact source boundary
+
+Champion/EFA303/Meaning.lean3397-3501 defines top-level EFA1, not EFA303.EFA1. Term has zero/var/succ/add/mul/binary pow; Formula has falsum/eq/lt/imp/named all. The partial substitution at3441-3450 preserves a binder when it binds the substituted name or the name is not free, rejects genuine capture, and otherwise recurses. Bounded at3452-3458 includes nested guarded universal binders and implication. Its guard's variable must not occur in the bound term. This is the frozen bounded-body theory, not a quantifier-free replacement.
+
+Derivation3479-3500 has arithmetic, inductionSchema with its actual Bounded and two successful-subst? witnesses, k, s, dne, instantiate with successful subst?, exportImp with freshness, reflexive, leibniz with two successful substitutions, mp, and unrestricted theorem generalize. Arithmetic3465-3477 has exactly nine open formulas and binary-power recursion. All open axioms are required under every assignment. No endpoint or definition is to be replaced with an existing Foundation arithmetic theory.
+
+Foundation instead uses Semiformula L xi n with separate free variables and de Bruijn bound variables: Syntax/Classical/Formula.lean25-46. Its constructors are verum/falsum/rel/nrel/and/or/all/exs. Implication is an abbreviation for or(neg A)B at68-72, and neg pushes through formulas at55-63. Neither the binder treatment nor connective representation is definitionally the same as EFA1.
+
+2. Existing APIs which supply the difficult model construction
+
+All names in this paragraph are under FFL.FirstOrder.
+- Theory.small_satisfiable_of_consistent, LK/Completeness/CounterModel.lean225-234, works for an arbitrary language and theory: Consistent T -> Satisfiable T.
+- Theory.satisfiable_iff_consistent236-243 handles the displayed universe-polymorphic structure type. Theory.Proof.complete246-256 and complete_iff260 are available, but the model-existence theorem is the direct consumer needed here.
+- satisfiable_iff_eq, LK/Eq.lean28-32, changes satisfiability into existence of a nonempty identity-equality structure, provided the syntactic subtheory instance EQ L <= T is established. ModelOfSatEq37-39 is the explicit carrier, with Nonempty45, structure47, identity-equality50, and models53-56. It reuses Tarski.Structure.Eq.QuotEq, not a new EFA quotient.
+- Syntax/Classical/Eq.lean29-57 gives the exact equality obligations: refl, symm, trans, funcExt for every function symbol, and relExt for every relation symbol. The last two include binary power and less-than in the proposed EFA signature. Equality alone without these congruences would not justify the quotient.
+- Semiformula.eval_univCl, Tarski/Basic.lean490-493, and models_iff_proposition581-582 turn a closed translated axiom back into truth under every assignment. Syntax/Classical/Rew.lean527 defines univCl. There is no need to write a second universal-closure semantics proof.
+
+3. Minimal concrete integration target
+
+Use one finite signature with function symbols zero:0, succ:1, add/mul/pow:2 and relation symbols eq/lt:2, choosing eq as the equality operator. Translate named EFA formulas with a binder-name stack, looking up the nearest matching bound name and leaving unbound names as Nat free variables. Introduce no stronger arithmetic signature or axiom.
+
+Let T be Foundation's EQ theory union the universal closures of the literal translations of exactly the frozen nine arithmetic formulas and each exact inductionSchema instance. Membership in the latter range must carry the actual original Bounded and successful-substitution witnesses. Do not silently replace this range with Foundation's own bounded-arithmetic class.
+
+The missing proof interface is:
+
+  Foundation.Theory.Proof T falsum -> Nonempty (EFA1.Derivation EFA1.Formula.falsum).
+
+This is an intended interface, not a declaration already present. Its consumer is immediate: absence of EFA1 refutations implies Foundation Consistent T via consistent_iff_unprovable_bot; small_satisfiable_of_consistent then supplies a model, ModelOfSatEq supplies identity equality, and named-formula evaluation compatibility plus eval_univCl recovers the exact EFA1 model under every assignment. This yields the required model existence without invoking external consistency or the standard natural model. Only existence/Nonempty is needed, so classical selection of a finite proof is allowed at this layer; no Prop-to-Type executable extraction promise is being made.
+
+4. Exact finite proof input and missing proof work
+
+LK/Basic.lean361-364 exposes Theory.Proof as a finite multiset of used closed axioms, their membership witnesses, and an LK derivation of conclusion together with their negations. Thus the needed reverse adapter can consume that actual finite list. No Herbrand theorem, cut elimination, proof-length bound, or new completeness theorem is required for this step.
+
+The LK derivation has exactly nine constructors at60-69: identity, cut, contraction, weakening, verum, or, and, all, exs. A reverse induction proves a Hilbert derivation of the finite disjunction of their reified formulas. The propositional constructors reduce to finite K/S/DNE derivations. all uses the actual shifted context Gamma^+ and phi.free, then generalize and exportImp with proved freshness; exs uses the actual phi/[t], instantiate and classical duality. The finite used theory axioms are separately proved in EFA1 and their negative alternatives eliminated by propositional reasoning. EQ membership must be handled by reflexive/leibniz plus generalization; its function/relation congruences must not be assumed as new axioms.
+
+The smallest dependency-ready new leaf is the named/de Bruijn substitution and renaming bridge, including shadowing and the exact partial-subst? success premises. It must supply both evaluation compatibility for the forward named encoding and proof-preserving alpha-renaming/readback for arbitrary formulas in an LK proof. Substitution identities alone do not discharge the all eigenvariable/freshness case. Reifying a Foundation formula with fresh bound names generally returns an alpha-equivalent formula, not the original frozen syntax, so a proof-producing alpha adapter is a real obligation. One can choose fresh names using the finite proof's support, but the support must cover rule parameters as well as visible conclusions, exactly as the accepted Henkin source explains. This note does not claim these syntactic proofs already exist.
+
+The optional LK2 route is already available: LK/Simplified.lean181-195 has Theory.Proof.toProof2 and provable_iff_derivable2. LK2 is a finite-set calculus with additional wk/shift/cut cases. It may simplify finite axiom management but is not itself an EFA Hilbert adapter. Choose one calculus once; do not implement both.
+
+5. Nearby code which does not close this gap
+
+PRA's current FragmentSubstitution/ReadingSubstitution modules concern Foundation formulas, existential-only expansions and quantifier-free readings. They do not mention EFA1, supply named-variable substitution, or turn an arbitrary Foundation refutation into EFA1.Derivation. The conventional PRA Hilbert/LK adapter is in the opposite direction. These files should not be credited as the missing bridge.
+
+The K214 semantic completeness source has SetTheory.completeness_inf_context at1082, but its Fol language is fixed to equality and membership with variable terms. EFA's function symbols cannot be instantiated into it directly. Encoding them as graph relations would add avoidable totality/uniqueness and interpretation work; Foundation's arbitrary-language theorem is the closer fit.
+
+Foundation.Logic.Calculus.OneSidedLK.AxiomDerivation.cl266-294 constructs classical Hilbert axiom instances from an existing sequent calculus. It also runs in the opposite direction. Entailment.Minimal at Propositional/Entailment/Minimal.lean129-135 requires more derived connective laws than just K/S, so registering frozen EFA as a generic classical entailment is not currently a zero-proof adapter. It can be considered only if those exact finite K/S/DNE proofs are supplied.
+
+Recommendation
+
+Reuse Foundation's existing model and equality-quotient theorems and implement the one finite-refutation reflection bridge. Start with the exact named-variable substitution/readback leaf; then nine LK constructor cases and the translated theory-axiom cases. Keep the accepted direct Henkin source as the mathematical reference and fallback. This saves implementing its model construction, but does not establish that the syntax bridge is already compiled or that the full EFA endpoint is complete. Required final validation still includes exact statement/definition identity, actual imports, compilation, and axiom audits. No new hypothesis may be added to a frozen target to stand in for this missing adapter.

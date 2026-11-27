@@ -1,0 +1,93 @@
+Independent source review of the indexed PRA tuple extractor
+
+Verdict: PASS_SOURCE_CONSTRUCTION. This is a review of the mathematical
+construction against the pinned definitions, not a Lean compilation result.
+Source: lanes/pra-lean/indexed-tuple-extraction-source.txt
+SHA256 467c7c99ddd85339a69b00a939678aa2f8b760177615f8556de34bfca4bc57d6
+All ten recorded input hashes were independently checked and match.
+
+I inspected the pinned Quantifier.lean closure and iteration definitions,
+Rew.lean cast/q/qpow/substitution/embedding laws, FiniteExpansion constructors
+and readings, ClosedGrounding, ClosedSourceIndices and OccurrenceAlignment.
+ClosedSourceIndices is still an uncompiled dependency. Its existence on disk
+is not evidence of a kernel theorem.
+
+1. Outer existential order and casts
+
+The source exsItr recurses by putting an existential on the matrix before
+calling the smaller iterator. The proposed OUTER-ITR equality is nevertheless
+valid by induction on the number of binders, generalizing the remaining arity.
+In the successor case both transports of the matrix have endpoints
+n+(k+2) and (n+1)+(k+1). Nat.add_succ makes the successor endpoints coincide;
+proof irrelevance identifies the equality witnesses. CAST-EXS then moves the
+transport past the one existential. The same calculation gives CLOSURE-ITR.
+This does not assume that the source iterator already had outer recursion.
+CAST-REW explicitly connects the subsequent Rew.cast operation to Eq.rec.
+
+2. The substitution really fills the final matrix slot
+
+Rew.q fixes bound index zero and shifts each old bound image. Consequently
+qpow m protects the first m slots. QMAP sends indices below m to themselves
+and the last index m to the lifted actual outer witness. Both Fin casts keep
+numerical values. On free variables the map is the identity. At m=0 the sole
+slot goes to the witness; the successor proof follows the exact q recursion.
+This gives the stated theta, not a reversed or zero-slot substitution.
+
+The pinned smul_exsItr has exactly the direction needed by QPUSH. Combining
+it with CAST-REW, QMAP, emb_subst_eq_subst_emb and emb_toEmpty proves ONE.
+COMP then proves SNOC pointwise: lower slots take the inner tuple and the
+last slot takes the closed outer witness. The closed-term induction has no
+bound-variable or free-variable cases. Thus chronological u,v,w yields the
+original matrix tuple [w,v,u]. Merely consing the outer witness would fail.
+
+3. No existential branch or original occurrence is lost
+
+The actual Expansion constructors are the six quantifier-free cases plus
+exsNil and exsCons. QF excludes both existential constructors, so the claimed
+RIGID proof covers all possible constructors at a quantifier-free index.
+The nil existential case returns no tuple, whereas an arity-zero matrix
+returns one empty tuple, even when that matrix is falsum. This distinction
+is needed for exact provenance and is preserved here.
+
+The recursive head decreases matrix arity, and the recursive tail decreases
+expansion size at the same arity. Cast invariance of size follows by equality
+elimination. This gives genuine well-founded recursion despite dependent
+indices; no informal structural termination assumption is needed.
+Lift_tau changes only a tuple and its produced provenance proof. It leaves
+the actual quantifier-free reading and the original occurrence label intact.
+Every tuple entry comes from an actual stored witness, converted through
+toEmpty using Ground. No arbitrary representative or semantic witness choice
+is introduced.
+
+4. Valuation and sign
+
+At each existential cons, the exact reading is the disjunction of the head
+and tail readings. List concatenation and the unchanged readings under
+Lift_tau give VALUATION for every one fixed atom valuation. The arity-zero
+case gives the same reading followed by False, and nil gives False.
+The provenance equation concerns neg A_j, not A_j. Commutation of negation
+with substitution and embedding therefore makes each leaf a negative original
+instance. Boolean complement is proved on the six QF constructors and atom
+truth values. It does not assume first-order model satisfaction or equality
+congruence for an arbitrary atom valuation.
+
+5. Context order and scope
+
+OccurrenceAlignment selects one actual matching occurrence and erases only
+that occurrence. Its permutation recursion preserves duplicates. Performing
+alignment before groundClosed therefore produces a ground context already at
+the prescribed original list, using the existing align_holds and common
+valuation pullback. No unproved Ground-through-alignment lemma is needed.
+The separate sequent falsum is discarded only because its reading is False;
+it is not confused with an arity-zero original matrix.
+
+The construction supplies the finite original-instance list with exact syntax
+and valuation preservation. It does not yet supply the upstream conversion
+from the frozen first-order proof to the needed closed universal sequent,
+cut elimination, or the downstream Horn-calculus derivations. Those remain
+separate dependencies; none is moved into a final endpoint hypothesis.
+
+Implementation order after cloud36 feedback: CAST-REW/CAST-EXS and OUTER;
+QMAP/ONE/COMP/SNOC; QF rigidity; the lexicographic extractor; context assembly.
+No new Lean source, axiom, target change, compilation, or endpoint sealing
+was performed for this review.

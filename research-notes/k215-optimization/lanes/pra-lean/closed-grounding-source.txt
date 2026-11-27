@@ -1,0 +1,42 @@
+Groundness of the actual extracted expansion
+
+This module implements the closed-substitution part of the reviewed Herbrand
+route, after the checked typed witness transport. It accepts a represented
+ClosedTerm L and substitutes its embedding for every named variable. The
+argument can be the eventual PRA zero term; the lemma does not assume any
+arithmetic property of zero. It is intentionally valid for every closed
+term and adds no consistency, truth, or injectivity assumption.
+
+The term proof uses the exact pinned Semiterm.fvar?_rew lemma from
+Syntax/Predicate/Rew.lean:806-820. A free variable in a rewritten term must
+come from the image of a bound variable or of an old free variable. The
+former has an index in Fin 0 and is impossible. The latter is in the
+embedding of the supplied ClosedTerm, whose free-variable set is empty by
+Semiterm.freeVariables_emb (:757-763). Thus the actual rewritten term's
+freeVariables Finset is empty. This agrees with the pinned definition at
+Syntax/Predicate/Term.lean:162-181; no alternative notion of groundness is
+substituted for that syntax property.
+
+Expansion.Ground checks every argument at a rel/nrel node, both children
+at and/or, and the actual witness plus both recursive branches at exsCons.
+exsNil has no recorded witnesses or reading atoms. The predicate concerns
+stored witnesses and finite-reading terms; it does not assert that an
+unvisited exsNil body has been expanded. ground_cast proves that the exact
+formula-index transports used by typed substitution change none of this.
+Structural induction on the actual Expansion proves substClosed_ground.
+
+ContextExpansion.Ground requires that property at EVERY occurrence, with
+no filtering or quotienting of the original context. Its grounding lemma
+is another finite structural induction. The final theorem explicitly
+consumes the context built by the checked extract function, then combines
+its groundness with checked substFree_valid and extract's stored validity.
+This produces an actually ground, propositionally valid finite expansion
+context, rather than merely a validity theorem for an untyped rewritten
+formula.
+
+Remaining work: identify the exact represented PRA zero in the future
+named-language adapter; prove closed source sentences retain their exact
+indices under this substitution where needed; recover each original
+universal-axiom index and the ground witness tuple with its matrix equality.
+This module does not claim that provenance, Hilbert-to-LK translation,
+standard-PRA interpretation, or any frozen champion endpoint is complete.

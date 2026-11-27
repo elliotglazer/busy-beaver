@@ -1,0 +1,72 @@
+Finite derivation of the addition-successor recursion law
+Recorded UTC: 2026-11-13T06:11:24.6850231Z
+Status: conventional finite graph construction. No arithmetic recursion axiom is assumed, and no kernel certificate is claimed.
+
+Definitions and exact goal
+
+Use the same saved D/EqD/Add/Succ definitions and support interpretation as in the preceding finite-derivation notes. Every class below lies in D, and every graph in the U relation domain. Equality between class values is EqD; point equality is ordinary AS object equality.
+
+The graph form of the required one-way recursion is
+
+  Add(X,Y,A) and Succ(Y,Y1) and Succ(A,A1)
+  imply Add(X,Y1,A1).
+
+Together with totality/functionality of Succ and functionality of Add, this is exactly the strict partial-arithmetic law
+
+  if x+y exists, then x+S(y)=S(x+y).
+
+Previously expanded finite dependencies
+
+ - D is closed under binary union, singleton formation and subclasses.
+ - The supported-relation representation gives a point outside every D-class: its support object cannot belong to its own diagonal class by IRR.
+ - EqD is an equivalence relation; Add has all-coordinate EqD-congruence.
+ - Succ is functional modulo EqD.
+ - The union of bijections with pairwise disjoint source classes and pairwise disjoint target classes is a bijection between the two unions. Its five defining clauses were checked pointwise in addition-functionality-and-congruence.txt, section 2.
+
+These dependencies are already explicit conventional derivations in this lane. In particular no instance of the recursion law being proved is used.
+
+Construction
+
+1. Unpack Add(X,Y,A). Choose D-classes X0,Y0, a bijection f:X->X0, and a bijection g:Y->Y0, such that
+
+   A(t) iff X0(t) or Y0(t),
+   not [X0(t) and Y0(t)]
+
+for every point t. Retain D(A), D(Y) and all other displayed domain premises.
+
+2. Form the D-class A union Y. Its support supplies a point p outside that union. Thus p is outside A and outside Y. Since X0 and Y0 are subclasses of A, p is also outside both X0 and Y0.
+
+3. Let P={p}. Singleton closure gives D(P), and its defining membership equivalence gives One(P). Form the D-classes
+
+   Ystar = Y union P,
+   Astar = A union P,
+   Bstar = Y0 union P.
+
+All three use only previously proved binary union closure.
+
+4. The identity bijections on Y,P witness Add(Y,P,Ystar), because the two source classes are disjoint. Together with One(P), this gives Succ(Y,Ystar). Likewise the identities on A,P give Succ(A,Astar).
+
+5. Extend the bijection g:Y->Y0 by the single identity edge (p,p). The graph exists in U as the union of g and that edge. Its source pieces Y,P are disjoint, and its target pieces Y0,P are disjoint. The previously checked disjoint-union lemma makes it a bijection
+
+   gstar:Ystar->Bstar.
+
+This is not an unbounded extension-by-replacement construction; exactly one edge is inserted.
+
+6. X0 and Bstar are disjoint. An element of both would either lie in X0 and Y0, contradicting step 1, or equal p, contradicting step 2. Their union is extensionally Astar:
+
+   X0(t) or Bstar(t)
+   iff X0(t) or Y0(t) or P(t)
+   iff A(t) or P(t)
+   iff Astar(t).
+
+The bijections f:X->X0 and gstar:Ystar->Bstar therefore witness Add(X,Ystar,Astar) by the exact saved definition of Add.
+
+7. The original hypothesis Succ(Y,Y1) and step 4's Succ(Y,Ystar) give EqD(Ystar,Y1) by successor functionality. Likewise Succ(A,A1) and Succ(A,Astar) give EqD(Astar,A1). These are EqD equalities, not literal equality of class representatives.
+
+8. Apply the already proved Add congruence to Add(X,Ystar,Astar), using EqD(X,X), EqD(Ystar,Y1), and EqD(Astar,A1). This yields Add(X,Y1,A1), as required.
+
+All intermediate points, classes and graphs are introduced by finite existential elimination and removed from the conclusion. The proof uses no induction, no multiplication, no cancellation of addition, and no assumption that the objects are externally finite.
+
+Interface consequence
+
+This supplies P4 of delta-domain-nonempty.txt and delta-domain-successor.txt from the saved relation construction. It is no longer merely a cited Q-minus-interface premise at the conventional level. The multiplication-successor law P5 remains a separate obligation; so do proof serialization and the actual weak-base compiler.

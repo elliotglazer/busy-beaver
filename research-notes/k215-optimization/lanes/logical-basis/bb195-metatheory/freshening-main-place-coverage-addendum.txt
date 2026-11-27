@@ -1,0 +1,34 @@
+Index-to-Place coverage for the main freshening array
+Recorded UTC: 2026-11-13T06:57:47.4796501Z
+This supplies the final interface lemma in freshening-main-trace-existence.txt,
+SHA256 efec6759148146938065963b706c19acdfbeda3d233d997478877bd43e6c3b01.
+That file is unchanged. The lemma was requested by its independent reviewer.
+
+Fix h>0, Exp(h,A), A>=4, n=N+1, and Exp(h*n,E). Then I-Delta0 proves
+ forall q<E [Place(A,q) iff exists k<n Exp(h*k,q)].
+The index k is unique by Exp monotonicity since h>0.
+
+Use bounded induction for j<=n on
+ C(j):= exists p<=E [Exp(h*j,p) AND Place(A,p) AND
+   forall q<p (Place(A,q)->exists k<j Exp(h*k,q))].
+The literal unrestricted induction formula is j>n OR C(j). It is Delta0.
+At j=0 choose p=1; there are no positive Place values below1.
+For j<n, put p'=A*p. Exp.add_mul and monotonicity give Exp(h*(j+1),p')
+and p'<=E, and Place closure gives Place(A,p'). Any Place q<p' either
+is below p, where the old witness applies, or equals p, where k=j applies.
+There is no third case by the no-intermediate-Place lemma. This proves C(j+1).
+At j=n, Exp uniqueness identifies p=E, proving the forward implication.
+
+For the reverse implication, repeat the same bounded multiplication
+induction through k<=n to obtain Place(A,q) whenever Exp(h*k,q), and use
+monotonicity to get q<E for k<n. Equivalently this Place conclusion is
+already carried by C(k) and Exp uniqueness. No exponential totality is
+inferred from the Place predicate.
+
+For the main proof n=N+1=4*m+1. Thus every Place position queried by the
+batch-scan theorem is exactly one State index k<=N of the constructed
+main array. Its Inv state supplies the required length and FrameOK facts.
+Conversely all those State indices are array positions. This closes the
+previously implicit passage between the indexed Prefix predicate and
+the Place-quantified batch-assembly premise. All witnesses are bounded
+by n or E before induction; no array, collection, or new Omega1 use occurs.

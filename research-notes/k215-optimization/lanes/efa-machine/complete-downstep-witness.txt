@@ -1,0 +1,91 @@
+Complete elementary downstep witness, 2026-11-13T04:08:43Z
+
+The frozen20 calculus now has an independently replayed uniform derivation
+of the complete downstep clause. Let
+  P(n,x)=N(raw(n,x)),
+  A(n,x)=N(sum_{j<n}N(P(j,x))),
+  C(n,x)=sum_{i<n}A(i+1,x),
+  w(n,x)=pred(C(n,x)),
+where N(t)=1 monus t and pred(t)=t monus1. Let
+  LT(s,t)=NN(t monus s), And(a,b)=a monus N(b).
+The exact literal equation is
+  And(P(0,x),N(P(n,x))) monus
+    And(LT(w(n,x),n),And(P(w(n,x),x),N(P(S(w(n,x)),x)))) = 0.
+This is the Boolean implication saying that a true base and a false
+endpoint have a downstep below n, with this explicit elementary witness.
+The function description uses nested SUM and arithmetic, not unrestricted
+primitive recursion, a choice operator, or an unbounded search.
+
+New predecessor clauses
+
+First derive, by cases on c, that NN(c) and A(c,x) imply P(pred(c),x).
+The successor case is exactly the last-index bounded-all rule from
+A(S(c),x)=And(A(c,x),P(c,x)); the zero case is vacuous. Substitute c=C
+and consume the actual checked A(C,x)=1 certificate. This proves
+  NN(C) monus P(w,x)=0.
+
+Separately, zero/successor cases on c prove
+  And(NN(c),N(P(c,x))) monus N(P(S(pred(c)),x))=0.
+The successor case uses literal pred(S(c))=c, so substituting arbitrary
+raw is justified by literal composition congruence. Substituting c=C
+gives the required false-successor transport. No quotient-reflection
+principle or quotient congruence for an arbitrary raw symbol is assumed.
+
+Assembly consumes the accepted count-positivity, predecessor-bound,
+true-prefix and false-at-C certificates. Three-variable Boolean clauses
+compose implications and introduce conjunction. The final checker sees
+only original AX instances and MP; it assumes none of these lemmas.
+
+Uniformity and parameters
+
+The endpoint is proved with a symbolic raw term. All schemas and MP are
+closed under structural substitution of that term. Coordinate pairs keep
+the input as (n,x), with all extra parameters in x; each P(w,x) is the
+literal composition P with pair(w,R). No source variable is rebound by
+textual replacement. check_witness_substitution.py independently replays
+all three new certificates at P(n,(a,b))=N((n monus a)+(b monus n)), with
+changed-specialized-endpoint controls. It writes no certificate copies.
+
+Artifacts and reproduction
+
+Producer: sum_downstep.py
+  python sum_downstep.py
+  python sum_downstep.py --false
+  python sum_downstep.py --full
+Independent checker:
+  python verify_sum_fragments.py --downstep-true
+  python verify_sum_fragments.py --downstep-false
+  python verify_sum_fragments.py --downstep-full
+Substitution consumer:
+  python check_witness_substitution.py downstep-true downstep-false downstep-full
+
+sum-downstep-true.json.gz
+  Endpoint predecessor_true_clause.
+  87581 AX/MP rows,101924 nodes,3721784 raw bytes,883911 stored bytes.
+  Raw SHA256 b364381efea7b78139b0e0560aa45050836d925875c54eacacd53501a849df22
+  Stored SHA256 596027f5d817aec4be0130756ced34143ea87c75f7512e448f5937fbbc2cd382
+sum-downstep-false.json.gz
+  Endpoint predecessor_false_clause.
+  18576 AX/MP rows,21806 nodes,754263 raw bytes,184594 stored bytes.
+  Raw SHA256 fceacea7c76eb4c12bbfed4019e549259a6d80666f8c6fa19938b71d9c6378e3
+  Stored SHA256 28bd98e443318b9661b6c29db7d9bacc9c5c49ffda958ab3bff061abaac2aa25
+sum-downstep-full.json.gz
+  Endpoint predecessor_full_clause, the complete equation stated above.
+  220630 AX/MP rows,256765 nodes,9966016 raw bytes,2244187 stored bytes.
+  Raw SHA256 dec980dc872f7b928494437c4eb3953450288ff2aa6f38bfb6db009bdcd3a8f6
+  Stored SHA256 23b136c2df3b0ff9f74d3c9652c6163a9ff6dbdedd725a3c21e9314acd10d700
+
+Each independent checker run rejects a changed endpoint and forbidden
+schema20. Original caps are unchanged. Full generation took4.5seconds;
+the successful full replay including controls took4.1seconds. Assembly
+avoids importing unused quotient-compatibility modules, preserving the
+same proof system while keeping memory and certificate size bounded.
+
+Scope
+
+This closes the explicit uniform elementary downstep obligation for the
+planned universal induction presentation. It does not by itself close
+bounded existential/counterexample extraction, binary power, the complete
+standard first-order EFA interpretation, or a kernel-level TM theorem.
+The numerical/runtime candidate and all20 schemas remain unchanged.
+See binary-power-interface.txt for the next separate reconstruction task.

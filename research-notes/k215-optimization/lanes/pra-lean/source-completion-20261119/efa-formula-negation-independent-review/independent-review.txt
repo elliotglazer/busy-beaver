@@ -1,0 +1,198 @@
+Independent EFA arbitrary-formula negation/implication review, 2026-11-19
+
+Verdict: SOURCE_REVIEW_PASS_PENDING_LEAN. No producer correction is required.
+The full arbitrary-formula negation comparison and its implication/MP consumers
+are conventional finite proof constructions at these bytes. This does not imply
+full substitution/readback, quantified encoder comparison, LK reflection,
+compilation, an axiom-closure result, or a frozen endpoint theorem.
+
+Reviewer: /root/pra243_source_completion. Producer: /root/efa303_source_completion.
+Only efa-formula-negation-independent-review/ was written. All prior packets,
+producer files, frozen targets/meanings and dependency files were read-only.
+
+Fixed package under
+lanes/efa-lean/source-completion-20261119/formula-syntax/formula-equivalence/:
+handoff.json 50a8035654e2355f12604de67880fb63ef9cfbfd457844ef3147d571d2ebf50a
+FoundationFormulaNegation.lean 72b1fb6c192b5dd7f16e9f22e522cc472842749a907ad1d70911638fb614b260
+FoundationFormulaImplication.lean 270a9dd2d70b181c14a94883cbc0599a1489a34754ad3ded8e5c5c12b044452b
+source-proof-audit.txt 73bd9074b436b3f599ee9da857c88d149728e9b64f40891a153f5914f52ab251
+binder-audit.json b665003e57355521234295be9d91151333d440695bdf98bf840a2450ff0f1f38
+All remaining fixed files, source inputs and import paths are in independent-check.json.
+
+Read scope and prerequisites
+I read both new modules completely, the complete proof/audit note, all 47 binder
+rows/types, producer checker source and reported checks/pins. I independently
+traversed the actual imports instead of executing the producer's checker.
+I compared the actual Foundation eight-constructor NNF negation/fvarList,
+unchanged readFormula/binderName, frozen K/S/DNE/MP/GEN/INST/exportImp constructors,
+and complete NamedContextCongruence bodies for identity, composition, implication
+congruence and allCongr. I read allCongr's actual subst_self and not_free_all_self
+inputs at their source bodies. The earlier formula review remains pinned at
+2a718154040b7278db52b461b1d1dbb9d978e651caec189f68a41fbe800d3304.
+Root's already communicated conventional review is corroborating source evidence,
+not substituted for this review or treated as kernel validation.
+
+Exact carrier and unchanged meanings
+FFormula n is the existing Semiformula language Nat n with all eight constructors.
+The language still has zero/0,succ/1,add/2,mul/2,pow/2 and eq/2,lt/2. Labels are
+arbitrary Fin n -> Nat vectors; they need not be injective or globally fresh.
+Named formulas are the exact frozen EFA1 falsum/eq/lt/imp/all grammar. Named neg
+is a -> bottom; conj is neg(a -> neg b); existsFormula x a is neg(all x(neg a)).
+Foundation implication is or(Foundation.neg a,b). The packet changes none of
+these definitions, the finite named calculus, its axioms, or frozen endpoints.
+New defs produce actual finite Derivation values or pairs of such values.
+There is no alternate formula carrier, semantic oracle, quotient, custom proof
+calculus, assumed equivalence field, output-correctness supplier or new choice.
+
+Actual binder equality, not assumed alpha conversion
+Foundation neg swaps verum/falsum and rel/nrel, maps and/or to the opposite
+connective without swapping children, and swaps all/exs while recursing on the
+same body. fvarList gives equal lists for rel/nrel, append in the same child
+order for both Boolean constructors, and the unchanged body list at both
+quantifiers. The eight recursor cases of foundation_fvarList_neg therefore prove
+LIST equality, preserving order and duplicates; set-support equality alone would
+not be the stated theorem.
+binderName_neg rewrites this exact equality inside
+freshName(Matrix.toList names ++ body.fvarList), proving equal selected labels.
+readBinderNames_neg generalizes names, handles both child append cases, and at
+both quantifiers consumes binderName_neg before the smaller-body IH. It covers
+all recursively selected labels, retaining their multiplicities. No injectivity
+or disjointness premise appears. The principal quantifier proof uses this real
+binder identity; no alpha theorem is silently assumed.
+This fact is specific to negation. A replacement may change free support and
+binder selection, so the full substitution alpha problem remains untouched.
+
+Finite proof primitives and directions
+The original identity proof is K/S/MP. compose consumes a->b and b->c using K/S;
+impCongr consumes a'->a contravariantly and b->b' covariantly to prove
+(a->b)->(a'->b'). These exact direction conventions match every new call.
+doubleNegIntro a uses K to prove a->(not-a->a). identity(not-a) supplies the first
+premise of S(not-a,a,bottom), giving (not-a->a)->(not-a->bottom). Composition
+therefore gives a->not-not-a with only K/S/MP. No DNE is required for introduction.
+negateImplication applies impCongr to the displayed input p:a->b and identity
+bottom, yielding not-b->not-a. The actual finite p is consumed.
+
+allCongr x a b p first instantiates all x a to a by the actual successful
+self-substitution proof, composes with p, generalizes x, then applies exportImp.
+Its antecedent is all x a, so not_free_all_self discharges the export condition.
+That proof follows directly from the frozen freeVars filter. subst_self covers
+the same-binder short-circuit and noncapture recursive branches of the actual
+partial subst?. Consequently allCongr has no missing eigenvariable hypothesis,
+even for repeated labels. This uses the closed Hilbert Derivation carrier,
+whose generalize constructor is unrestricted; it does not reflect a sequent rule.
+
+All eight principal comparison cases
+Write A=read a, B=read b, R=read(neg a), S=read(neg b).
+Each IH is the pair R->not-A and not-A->R (and the analogous B/S pair).
+The principal readFormula_neg has only n,names,phi inputs. It returns both
+read(Foundation.neg phi)->named-neg(read phi) and the converse. It recurses on
+strictly smaller original formulas, not on transformed syntax supplied by a caller.
+
+verum: the two formulas are bottom and not(top), with top=bottom->bottom.
+K proves bottom->not(top). identity bottom is an actual proof of top;
+MP with doubleNegIntro top yields not-not(top), definitionally not(top)->bottom.
+falsum: both formulas are bottom->bottom; both directions are identity.
+rel: both formulas are the same negative named atom; both directions are identity.
+nrel: the formulas are the positive atom and its double negation; directions
+are doubleNegIntro and the exact frozen DNE, respectively.
+
+and: read(neg(and a b)) is not-R->S. Negation of named conj A B is
+not-not(M), where M=A->not-B. The forward implication congruence uses
+A->not-not-A->not-R, derived from doubleNegIntro A and contraposition of R->not-A,
+and S->not-B from the second IH. Its reverse uses
+not-R->not-not-A->A and not-B->S. Composing these two M comparisons with
+introduction/DNE on M produces exactly the two stated directions.
+
+or: the two negative formulas are not(R->not-S) and not(not-A->B).
+The inner forward comparison (R->not-S)->(not-A->B) consumes not-A->R and
+not-S->not-not-B->B. The inner reverse consumes R->not-A and
+B->not-not-B->not-S. Contraposition reverses these two inner directions.
+The code selects innerBackward for the outer forward implication and
+innerForward for the outer reverse implication. No variance reversal is missing.
+
+all: exact binderName_neg makes the two formulas
+not(all x(not-R)) and not(all x A) at the same x. From the body IH, obtain
+not-R->not-not-A->A and A->not-not-A->not-R. Lift both through the actual allCongr,
+then negate the opposite direction for each required outer implication.
+The recursive vector is exactly x prepended to the same old vector.
+
+exs: the two formulas are all x R and not-not(all x(not-A)), again at the same x.
+The body IH lifts to both implications between all x R and M=all x(not-A).
+Compose the forward with doubleNegIntro M and the reverse after DNE M.
+The code includes arbitrary existential bodies and repeated label vectors.
+No unproved logical equality or renamed-binder identification appears.
+
+Actual consumers
+negatedReadback and readbackOfNegation feed an actual displayed named theorem
+into MP with the appropriate computed component. Neither takes a reflection
+certificate or assumes the transformed theorem as input.
+readFormula_complementary_or returns the reverse comparison directly because
+read(phi or neg phi) is exactly not(read phi)->read(neg phi).
+The reverse-order consumer contraposes that reverse comparison and uses DNE to
+produce not(read(neg phi))->read phi. Both cover arbitrary formulas, not only
+positive atoms or encoded images. These give the complementary-pair proof core;
+multiset/side-sequent identity organization is not implemented here.
+
+readFormula_imp writes the actual Foundation implication readback as not-R->B.
+It constructs A->not-R and not-R->A from the negation comparison, then uses
+impCongr with the correct contravariant antecedent and identity B. Both returned
+directions are actual named proofs; neither assumes input formula equivalence.
+readFormula_mp first applies MP to major and the forward comparison, yielding
+the literal implication A->B, then applies the frozen minor-first MP to minor.
+Both supplied finite theorem inputs are consumed. readbackOfImplication consumes
+the opposite comparison by MP. read_encodeFormula_imp instantiates these proofs
+at the actual encodeFormula stack a/b expressions; it does not assume those
+children already roundtrip to a/b, nor state false whole-formula syntax equality.
+
+Binder audit
+The independent annotated binder-review.json contains every one of the fixed
+47 rows: 36 SOURCE and 11 TYPING; zero STANDING/RULED/EXCESS. Fourteen declarations
+are covered. Eleven arities are typing inputs; formulas, stacks and vectors are
+ordinary exact source data. Six SOURCE rows are local finite proof inputs:
+negateImplication.p; negatedReadback.p; readbackOfNegation.p;
+readFormula_mp.minor and major; readbackOfImplication.p.
+Their full Derivation types were expanded and checked against their immediate
+impCongr/MP consumers. None asserts the whole recursive comparison or a frozen
+endpoint. All other rows are data, including the implicit a,b formula arguments
+of negateImplication. The principal negation/implication comparisons have zero
+proof inputs. There are no hidden section variables, typeclass assumptions,
+semantic hypotheses, alpha premises or formula-image restrictions.
+
+Independent validation scope
+check_independent.py hashes the exact handoff/files and all inherited input pins,
+checks all eight anchors and three Meaning files, traverses the actual 17-module
+Champion source closure using only the explicit overlay, and checks declaration
+coverage against the 47-row table. The checked closure has no textual holes,
+custom axioms, unsafe/implemented_by/native_decide, or quarantined draft/provider
+imports. The new modules add no option overrides or hidden opaque declarations.
+External Foundation/Mathlib imports are recorded but not recursively certified.
+The script does not execute the producer checker, Lean, a serialized proof,
+a machine, a syntax enumerator, or any remote request. Small checks stayed below
+25 seconds total process time, and artifacts below3 MiB. Exact elapsed time is
+in independent-check.json. Static text checks do not establish elaboration or
+transitive axiom closure. All prior files remained unchanged.
+
+Unresolved exact obligations
+- Authorized isolated compilation must stage these and the earlier uncompiled
+  adapters at canonical module paths. Check actual Semiformula.rec' motive/argument
+  elaboration, simp conversion at all/exs, let-alias reduction in change/exact,
+  and definitional type matching for the verum and complementary-or consumers.
+  The conventional direction checks above found no defect; no compilation was run.
+- Inspect actual elaborated export types and transitive axioms. Source acceptance
+  or prior similar proof receipts cannot stand for these exact-byte checks.
+- Full substitution/readback still needs recursive alpha transport for changed
+  binder choices, q-lift/replacement support, and frozen subst? short-circuit/
+  capture branches. Negation's unchanged fvarList does not settle any of that.
+- Full quantified named encode/read comparison remains open. The implication
+  consumer compares encoded children as readbacks, not to their original names.
+- Arbitrary-sequent LK reflection still requires weakening, contraction, cut,
+  connective/quantifier organization and actual exs/all-rule consumers. Theory
+  axioms, bounded induction, calibration and literal/numeric bridges remain open.
+The precise next PRA Term DEF target is recorded separately in this directory;
+it treats the queued recursion packet as source-only, never as compiled evidence.
+
+DRAFT_ANCHORS: 8 unchanged DRAFT_SORRY/FROZEN_UNPROVED, including all3 EFA anchors.
+FROZEN_MEANINGS: 3 unchanged.
+UNREGISTERED_SORRIES: 0 in the checked 17-module Champion source closure.
+DRAFT_IMPORT_VIOLATIONS: 0 in that source closure.
+SEALED_THIS_TURN: 0. No kernel node or proof status promoted.

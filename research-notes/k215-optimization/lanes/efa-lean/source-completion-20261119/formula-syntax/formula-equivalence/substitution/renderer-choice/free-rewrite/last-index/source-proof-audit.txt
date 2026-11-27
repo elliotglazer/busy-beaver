@@ -1,0 +1,177 @@
+EFA303 LAST-INDEX FORMULA SUBSTITUTION — CONVENTIONAL SOURCE PROOF
+Status: SOURCE_PREPARED_PENDING_INDEPENDENT_REVIEW_AND_LEAN
+Scope: six new helper declarations in three modules. No frozen node is promoted.
+
+1. Source boundary and exact statement
+
+FFormula n is the actual Foundation Semiformula at the exact frozen EFA
+language, free-variable carrier Nat, and n de Bruijn bound indices. FTerm n
+is the corresponding actual Semiterm. The source formula phi has arity n+1;
+u has arity n. The source label vector is names <: x, while the target
+label vector is names : Fin n -> Nat. Names may repeat. Neither an encoded
+image restriction nor injectivity is imposed.
+
+Set s_u := Rew.subst (Semiterm.bvar <: u).
+The main result constructs both finite EFA1 derivations
+    normalSubstResult(readFormula (names <: x) phi, x, readTerm names u, reserve)
+        --> readFormula names (Semiformula.rewAux s_u phi)
+and the reverse implication. The displayed left side means the .val of the
+actual successful normalized-substitution subtype; it is not a chosen output
+or an assumed success certificate.
+
+The exact source hypotheses are:
+  A. for every retained index i : Fin n, names i != x;
+  B. not phi.FVar? x.
+These are actual syntactic conditions, not a freshening oracle. A ensures that
+named substitution leaves retained bound indices alone. B ensures it leaves
+original Foundation free variables alone. Foundation's s_u fixes free names;
+named substitution would otherwise replace a source free x. These conditions
+can be weakened for particular formulas, but are necessary for this uniform
+interface over arbitrary formulas. No condition on the free variables of u is
+imposed. In particular u may contain free x or retained bound variables.
+
+2. Exact prior sources and dependency qualification
+
+The unchanged FoundationBoundTermSubstitution file proves
+readTerm_subst_last and q_subst_last. The unchanged FoundationFormulaOperations
+file proves readAtom_subst_last, formula_subst_last_all, and
+formula_subst_last_exs. These use literal Foundation Rew.subst, its .q lift,
+and Semiformula.rewAux; their meanings are not replaced in this packet.
+
+The comparison uses the pending/uncompiled FoundationFreeRewriteOperations
+only for the unrestricted replacement falsum result and its transitive
+normalization infrastructure. It does not use the whole free-rewrite
+comparison as though it were last-index substitution. The free-rewrite
+packet's independent review was pending when this packet was prepared.
+All inherited files are pinned, unchanged, and explicitly uncompiled here.
+Static checking is neither independent mathematical review nor Lean checking.
+
+3. Atom output is an equality of actual computations
+
+normalSubst_readAtom_substLast first proves that normalize leaves readAtom
+unchanged, by the actual finite EFA relation cases. The defining property of
+normalSubstResult gives the actual partial-substitution success equation.
+Composing that equation with readAtom_subst_last and using injectivity of
+Option.some identifies its actual .val with the rewritten atom. The cited
+atom law consumes readTerm_subst_last at every actual atom argument; both A
+and B are consumed there. No certificate of the desired output is an input.
+
+4. Complete recursive comparison
+
+The recursion is over the actual phi.complexity, not a guessed bound.
+For conjunction/disjunction, each child has complexity at most the maximum
+of the child complexities, strictly below max+1. A quantifier body has
+complexity strictly below body.complexity+1. Changing arity, label vector,
+replacement, and reserve below a quantifier therefore does not compromise
+termination. The Lean source supplies these strict inequalities explicitly;
+the elaboration of this termination block remains untested.
+
+All eight constructors are covered:
+  verum: readback is falsum -> falsum. normalSubst_imp, together with the
+    actual falsum substitution result, supplies the comparison.
+  falsum: both sides are literally falsum; use both identity derivations.
+  rel: the actual atom equality from section 3 gives identity derivations.
+  nrel: source free-name avoidance passes to the corresponding positive atom
+    through Foundation's actual fvar?_nrel/fvar?_rel equivalences.
+    normalSubstResult_neg and the atom equality give both directions.
+  and: source B restricts to each child by fvar?_and; retain A. Recurse on
+    both children with empty reserve. normalSubst_conj compares the actual
+    parent computation to the two child computations, and rendererConj
+    lifts both recursive derivations.
+  or: likewise use fvar?_or. Readback is neg(left) -> right; use the actual
+    implication substitution law and rendererImp(rendererNeg(left),right).
+  all and exs: the common-label argument is spelled out below.
+
+5. Universal quantifier: complete freshness and index accounting
+
+Let source phi = all body, so body : FFormula (n+1+1). Let
+    rewritten := rewAux (Rew.subst (Semiterm.bvar <: Rew.bShift u)) body,
+    avoided := rewritten.fvarList ++ reserve,
+    z := commonRendererLabel (names <: x) body x (readTerm names u) avoided.
+This is a defined finite freshName computation, not a hypothesized label.
+
+commonRendererLabel_fresh proves z != x, z absent from the named replacement,
+z distinct from all labels names <: x, z absent from body free names, and
+z absent from avoided. Restrict the label fact to i.castSucc to obtain
+names i != z. If rewritten.FVar? z, the actual fvarList membership equivalence
+puts z in the first part of avoided, contradicting the computed freshness.
+This proves the target renderer's source-level freshness requirement even
+when replacement free names or bound-name collisions have changed support.
+
+Foundation's fvar?_all propagates B to body. For the new retained vector
+z :> names, its zero label differs from x by the computed z != x; every
+successor label differs by A. Apply the smaller-body recursive comparison
+at arity n+1 with that vector, body, x, Rew.bShift u, and empty reserve.
+Its source labels are (z :> names) <: x. Matrix.vecCons_assoc gives exactly
+    (z :> names) <: x = z :> (names <: x).
+The exact readTerm_bShift theorem gives
+    readTerm (z :> names) (Rew.bShift u) = readTerm names u.
+Thus this is the required comparison at the common source and target
+binder, not a comparison of superficially similar terms.
+
+On the source, preparedSubstitution_change_reserve and prepared_all_common
+give both finite derivations from the original actual parent substitution
+to all z of the actual prepared common-body substitution. On the target,
+readFormula_all_with_label names rewritten z uses the two just-proved
+target freshness facts. Lift the body comparison by rendererAll z and
+compose with the reversed target renderer comparison.
+
+Finally formula_subst_last_all identifies the target with actual rewAux s_u
+of all body. This theorem consumes the exact q identity
+    (Rew.subst (Semiterm.bvar <: u)).q
+       = Rew.subst (Semiterm.bvar <: Rew.bShift u).
+Consequently nested quantifiers retain their new zero index while shifting
+the replacement, and continue to remove the original LAST index.
+
+6. Existential quantifier
+
+The same construction uses fvar?_exs, prepared_exists_common,
+readFormula_exists_with_label, rendererExists, and formula_subst_last_exs.
+The same exact q identity and vector association apply. Existential readback
+is the frozen encoded existential, not an extra primitive derivation rule.
+There is no nesting restriction in either quantifier case.
+
+7. Consumers and a source-name-free instantiation endpoint
+
+preparedSubstitution_substLast chooses the original reserve
+phi.fvarList ++ Matrix.toList(names <: x) and consumes
+normalSubstResult_eq_prepared, so the output is the exact old prepared value.
+
+instantiateReadback_substLast normalizes the actual named source body,
+lifts the normalization proof under all x, invokes the frozen
+Derivation.instantiate rule with the actual normalSubstResult.property,
+then composes with the forward comparison. It accepts no derivation,
+normalization, alpha-equivalence, or substitution-success input.
+
+At n=0 only, the outer Foundation universal binds the sole index and hence
+also the last index. instantiateFoundationAll_substLast relabels this actual
+universal at x via readFormula_all_with_label; its retained-index condition
+is vacuous, and the explicit Fin 1 vector equality identifies x :> elim0
+with elim0 <: x. Composition with the preceding instantiation gives
+    readFormula elim0 (all phi)
+        --> readFormula elim0 (rewAux (Rew.subst (bvar <: u)) phi).
+There is deliberately no claim that outer-first and ambient-last substitution
+are interchangeable for n>0.
+
+instantiateFoundationAll_substLast_fresh chooses x = binderName elim0 phi.
+binderName_not_free proves its source free-name condition. This final
+consumer has ONLY phi : FFormula 1, u : FTerm 0, and a finite reserve input.
+No freshness hypothesis remains. The replacement may contain the chosen x;
+normalization already avoids all replacement variable names, so that is safe.
+
+8. Binder audit and proof status
+
+binder-audit.json enumerates every explicit/implicit declaration binder and
+expands the retained-index quantifier and source free-name condition.
+No new declaration takes a Derivation or the requested comparison as input.
+No custom axiom, sorry, unsafe computation, reflected oracle, injected image,
+or freshening premise is introduced.
+
+The checker reads and hashes source only, checks the prospective import
+closure, source presence and declaration/binder inventory, and frozen bytes.
+It does not execute Lean, Lake, a machine, a source program, or a proof replay.
+The conventional argument and Lean sources still require independent review
+and Lean elaboration. Further EFA obligations include formula free/shift
+readback and encode/read roundtrips, finite LK reflection, EFA instance
+transport, and frozen endpoint assembly. Eight champion targets remain
+DRAFT_SORRY/FROZEN_UNPROVED; three BB196 targets remain SEALED/PROVED.

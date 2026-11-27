@@ -1,0 +1,76 @@
+Q repeated-L source scheduling probe, 2026-11-13
+
+Disposition: CLOSED NEGATIVE SOURCE-PRICE RESULT. No machine allocation.
+Parent: binary-formula-n.sites.json
+SHA256 d0932824189b8687463049cf2455f62e3732d947848b8d6b405355544091ec0c
+Candidate: q-L-reuse.sites.json
+SHA256 29414ed8aab4d08143d7077b262a3aded73cd0511de6bd56b2446ec5d4aad992
+
+Formula preservation
+Let B(x,y)=Cantor(x,y)+1, E(x,y)=2*Cantor(x,y)+3, X=B(a,b).
+The repeated formula is L=E(B(X,c),X). Its old postfix emission is
+  a b A c A a b A E
+and its replacement is
+  a b A DUP c A EREV.
+These emit the identical integer formula, not its symmetric equivalent.
+The six axiom rows, guarded last row, row order, generic command selectors,
+initial seed3 and all term/formula coding are unchanged.
+
+Registers and contracts
+T=register1, W=register2; variables c,a,b use registers3,4,5 respectively.
+Registers6,7 are scratch and must both initially be zero. Register8 and all
+other registers may contain arbitrary numbers and are preserved.
+DUP (20 leaves) maps T=t,W=w,6=7=0 to T=t,W=Cantor(t,w),6=7=0.
+EREV (31 leaves) maps T=r,W=Cantor(l,s),6=7=0 to
+T=2*Cantor(r,l)+3,W=s,6=7=0.
+The exact implementations are in q_l_reuse.py. Register renaming changes
+only CI/CD register arguments, never CB/CC control depths.
+
+Uniform semantic argument
+The accepted 7-leaf copy macro copies its source into an empty destination,
+using empty scratch, preserving the source and every other register. Rename
+its touched registers {5:1,1:6,6:7} to copy T into6 via7. This is injective on
+the touched registers, so no overlap assumption is hidden.
+
+The accepted pair-core triangular phase uses right input t, left input x,
+accumulator z, and invariant
+  K=z+t+tri(t+x), tri(n)=n*(n+1)/2.
+Its first loop decreases t and increases x,z, preserving K. Once t=0 and
+x=n>0, the next block changes the state to t=n-1,x=0,z'=z+1, again preserving
+K. The outer value n decreases, and each inner drain terminates. At exit
+t=x=0 and z=old_z+Cantor(old_x,old_t). The final drain can copy z into the
+empty output once or twice per unit, giving the unscaled or twice-scaled
+pair. All other registers are untouched.
+
+For DUP, rename the unscaled core's input/output register1 to2. Its left
+input6 is the copied old T, and its right input2 is old W. It computes
+W=Cantor(T,W), clears6,7, and never touches the original T.
+
+For EREV, the accepted pop/unpair macro yields6=l,W=s,T=r,7=0. Swap the
+pair core's registers1 and6. The twice-scaled result is then in6, with1=7=0.
+Drain6 into1 and increment1 three times. This gives the stated EREV contract.
+
+For the complete L replacement, after a b A we have T=X and stack[old_T].
+DUP yields T=X and stack[X,old_T]. Pushing c and applying A yields T=B(X,c)
+and stack[X,old_T]. EREV therefore yields E(B(X,c),X), stack[old_T].
+Every substituted macro is closed and returns clean scratch, so the existing
+clean-scratch composition invariant is preserved.
+
+Evidence and limits
+156 bounded full-register cases passed:49 DUP,75 EREV,32 complete L. These
+include arbitrary nonzero values in preserved registers. The complete L
+was compared with the prior primitive program. Wrong E orientation and
+dirty scratch were rejected by explicit negative controls. Largest concrete
+execution took1,342,722 primitive steps. This is a bounded source diagnostic,
+not a kernel proof or a replacement for the uniform argument above.
+
+The symbolic token interpreter checked all six exact output ASTs and their
+order. Full CFG comparison checked584 unchanged outside instructions and
+all their mapped successors. The single width1 dynamic-programming price
+kept maxzero6. Expanded leaves fell2589->2427, but unique source DAG nodes
+rose177->205. Depth fell44->42. No physical state-saving claim is made.
+
+Reproduce from this directory:
+  python -B q_l_reuse.py
+The original parent is hash checked before execution and byte checked after.
+Accepted Q, PRA, EFA and K machine artifacts were not edited.

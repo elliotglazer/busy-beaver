@@ -1,0 +1,57 @@
+Independent signed-code K/S-only feasibility review
+2026-11-13, equality-seed lane
+
+Reviewed proposal
+Let P be Cantor pairing. Use
+  R(i,j)=8P(i,j)+1, Q(i,A)=8P(i,A)+2, E(i,j)=8P(i,j)+4,
+  I(A,B)=A xor1 if B=1, and8P(A,B)+6 otherwise.
+Codes with residues0/1 are negative/positive R atoms;2/3 are positive/negative Q;4/5 positive/negative E;6/7 positive/negative implication. F=1, native default truth=0. The proposal supplies actual unrestricted K and S families, retaining the modal/equality/K rows and dropping the separate quantified-stability axiom. It is not a direct unchanged-rho8 variant.
+
+Conclusion
+There is no circularity in obtaining DNE or quantified stability from this signed constructor. The proposal is semantically coherent under the exact conditions below. However, several inherited numeric calibration lemmas are false, and the old proof/source chain cannot simply be reused. These are concrete mathematical restrictions, not merely untested implementation details. No source emitter, literal state estimate, or full K/ZFC equivalence is supplied by this review.
+
+1. Semantic recursion must be direct by residue
+Decode a raw n by its residue and pair components floor(n/8). For a negative R or E code negate the atom directly. For a negative Q or implication code negate the corresponding formula after recursively decoding its genuine formula children. Do not define decoding of every negative code by a recursive call to n xor1: at codes0/1 this can alternate forever or call a larger code. The direct definition only recurses on proper smaller formula children; atom labels are not recursive formula calls.
+
+For n>0 every pair component is <=floor(n/8)<n. A strong induction shows that every variable label occurring anywhere in the decoded formula is <n. For Q, include its binder label and apply the induction to its body. The raw literal decoding of0 is NOT R(0,0), whose label0 equals the code. Thus the no-free-self-label bound needs n>0. A decoder that instead treats0 as truth must separately prove its equivalence to this literal decoding.
+
+2. The F/zero aliases require irreflexivity
+Valuation must have R(x,x) false for all assignments. Then1=R(0,0) is false,0=NOT R(0,0) is true, and toggling the low bit is semantic negation. Consequently val(I(A,B)) is ordinary implication, including the B=1 shortcut.
+
+This condition is necessary. In a structure with R(0,0) true, I(1,1)=0 evaluates false, while semantic implication val(1)->val(1) is true. Therefore constructor correctness fails already on F->F. The K comparison must explicitly use its existing irreflexive model class, not arbitrary relational structures. This review does not introduce irreflexivity as a new unproved axiom or silently assume it for a larger class of models.
+
+At the syntactic level, default truth0 is derivable: I(1,1)=0, and the identity theorem is available from K/S. Also6=I(0,0) is an identity theorem. This is enough for the padding argument without assuming truth0 as an extra primitive axiom.
+
+3. DNE and quantified stability are genuinely immediate
+Define N(A)=I(A,1). Then N(A)=A xor1 and NN(A)=A for every natural code, not merely codes output by a canonical encoder. DNE becomes I(A,A), hence is the ordinary K/S identity theorem. The same holds with A=Q(i,B), giving quantified stability without modal assumptions or the old stability induction.
+
+EFQ also follows directly from K. Instantiate K(x,y)=I(x,I(y,x)) at x=1 and y=N(A). Since I(N(A),1)=NN(A)=A, this K instance is exactly I(1,A). Thus deriving EFQ/DNE does not require rho6. Keeping rho6 is nevertheless necessary for the previously accepted modal proof interfaces unless a separate replacement is proved; this review does not show the whole rho6 family redundant.
+
+Once EFQ and DNE are available, the existing classical propositional constructions can be rendered over the new I. There is no appeal to quantified stability in this derivation, so the advertised removal of a separate QS/QI family is not circular.
+
+4. Padding must change
+Double-negation padding is now useless for freshness, because NN(A)=A. Instead use T=6=I(0,0) and Pad(A)=I(6,A).
+If A=1, Pad(A)=7>A and >1. Otherwise Pad(A)=8P(6,A)+6>A and >1. Hence iterates Pad(A),Pad^2(A),Pad^3(A) are distinct positive codes. One of these avoids any two forbidden labels. Pad(A)<->A has a closed K/S proof: A->I(6,A) is K, and I(6,A)->A follows by applying the closed theorem6. No DNE, rho4, or K-seed premise is needed for this equivalence.
+
+Every old no-G argument that chose N^2(A),N^4(A) to avoid a private label must be rewritten with Pad. If raw matrix c=enc(N(phi)) could be0, choose c=Pad(enc(N(phi))) and use its closed/semantic equivalence in the generalized safe-seed lemma. Keep c fixed as the actual private binder on both sides; do not replace it by the old encoding of phi or silently alpha-rename it.
+
+5. Exact inherited numeric statements that fail
+(a) Implication dominance fails: I(3,1)=2<3 and I(1,1)=0<1. The old dominated-rho8 recovery proof explicitly uses constructor bounds, so it cannot be reused. The signed proposal must really emit unrestricted K/S, or provide an entirely new restricted-rho8 argument.
+
+(b) Exact old-code homomorphism is impossible. Old native implication has0=Iold(0,0). Any homomorphism preserving implication would send this to t=Inew(t,t). There is no such natural t: if t=1 the right side is0; otherwise the ordinary constructor is strictly greater than t. In particular, mapping old0 to new0 fails because Inew(0,0)=6. A proof translation must handle truth aliases and normalize formulas by proved equivalences; it cannot claim unchanged structural equality.
+
+(c) Not every raw code is a canonical constructor output. Raw62 has residue6 and decoded children(2,1), while Inew(2,1)=3. Both denote the same formula under the semantic conditions, but encode(decode(62)) is not62. Every arbitrary-natural-code theorem must tolerate such noncanonical codes. Either supply a total semantic decoder plus normalization equivalence, or restrict a named-formula translation to canonical outputs while separately treating raw seed matrices. Merely testing emitted canonical codes does not close this gap.
+
+6. Sufficient remaining calibration conditions
+- Prove the total direct decoder and exact semantic constructor equations over irreflexive K structures, including0/1 and raw noncanonical codes.
+- Prove the unrestricted K/S source enumeration under the new arithmetic I routine. Keep native0 as a theorem in every reset/default path.
+- Replace all old implication-dominance and exact round-trip uses rather than citing them unchanged.
+- Re-run the no-G proof recipes with Pad freshness, the positive-code label bound, and the generalized safe-seed interface whose raw matrix/private binder remains the same number.
+- Check the source MP routine against the actual piecewise I constructor. A raw residue6 test is insufficient because a canonical implication can have any residue after the B=1 shortcut.
+- Recheck command selection/cleanup and unbounded physical semantics only after the new source has been priced. Low-bit toggle is not a free operation on unary counters, and generic I needs the B=1 branch.
+
+Independent bounded check
+check_signed_k_conditions.py uses its own direct decoder over two small irreflexive structures, then a reflexive counterexample. It passes18432 constructor/negation valuation comparisons, checks the positive-label bound and Pad growth through4095, and records the explicit dominance, old-zero-alias, noncanonical62, and reflexive-R failures. These are regression tests plus concrete counterexamples; the uniform reasoning is stated above. Result: signed-k-conditions-result.json.
+
+Current status
+A potentially viable logical representation change, with no DNE/QS circularity and explicit repairable calibration obligations. Not yet a calibrated source or a measured state saving. The cost of piecewise implication and unary parity handling can outweigh the removed schema, so a source-metric result must precede any allocation claim.

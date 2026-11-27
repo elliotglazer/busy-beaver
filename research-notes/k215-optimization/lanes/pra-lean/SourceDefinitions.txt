@@ -1,0 +1,203 @@
+module
+public import Init
+
+@[expose] public section
+namespace PRA243
+namespace StandardPRA
+set_option autoImplicit false
+universe u
+
+def fzero {n : Nat} : Fin (n + 1) := ⟨0, Nat.zero_lt_succ n⟩
+
+/-- A nondependent case split on a finite index, with no extensionality axiom. -/
+def finCase {n : Nat} {α : Sort u} (zero : α) (succ : Fin n → α) : Fin (n + 1) → α
+  | ⟨0, _⟩ => zero
+  | ⟨k + 1, h⟩ => succ ⟨k, Nat.lt_of_succ_lt_succ h⟩
+
+/-- Finite primitive-recursive descriptions. The recursion index is first. -/
+inductive Function : Nat → Type where
+  | zero (n : Nat) : Function n
+  | succ : Function 1
+  | proj {n : Nat} (i : Fin n) : Function n
+  | comp {n m : Nat} (g : Function (m + 1))
+      (fs : Fin (m + 1) → Function n) : Function n
+  | primRec {n : Nat} (g : Function n) (h : Function (n + 2)) : Function (n + 1)
+
+inductive Term (n : Nat) : Type where
+  | var (i : Fin n) : Term n
+  | app {k : Nat} (f : Function k) (args : Fin k → Term n) : Term n
+
+namespace Term
+
+def rename {n m : Nat} (ρ : Fin n → Fin m) : Term n → Term m
+  | .var i => .var (ρ i)
+  | .app f ts => .app f (fun i => rename ρ (ts i))
+
+def subst {n m : Nat} (σ : Fin n → Term m) : Term n → Term m
+  | .var i => σ i
+  | .app f ts => .app f (fun i => subst σ (ts i))
+
+def zero {n : Nat} : Term n := .app (.zero 0) Fin.elim0
+
+def succ {n : Nat} (t : Term n) : Term n := .app .succ (fun _ => t)
+
+def liftSubst {n m : Nat} (σ : Fin n → Term m) : Fin (n + 1) → Term (m + 1) :=
+  finCase (.var fzero) (fun i => rename Fin.succ (σ i))
+
+end Term
+
+inductive Formula : Nat → Type where
+  | falsum {n : Nat} : Formula n
+  | equal {n : Nat} (t u : Term n) : Formula n
+  | imp {n : Nat} (A B : Formula n) : Formula n
+  | all {n : Nat} (A : Formula (n + 1)) : Formula n
+
+namespace Formula
+
+def rename {n m : Nat} (ρ : Fin n → Fin m) : Formula n → Formula m
+  | .falsum => .falsum
+  | .equal t u => .equal (t.rename ρ) (u.rename ρ)
+  | .imp A B => .imp (rename ρ A) (rename ρ B)
+  | .all A => .all (rename (finCase fzero (fun i => (ρ i).succ)) A)
+
+def subst {n m : Nat} (σ : Fin n → Term m) : Formula n → Formula m
+  | .falsum => .falsum
+  | .equal t u => .equal (t.subst σ) (u.subst σ)
+  | .imp A B => .imp (subst σ A) (subst σ B)
+  | .all A => .all (subst (Term.liftSubst σ) A)
+
+def neg {n : Nat} (A : Formula n) : Formula n := .imp A .falsum
+
+def conj {n : Nat} (A B : Formula n) : Formula n := neg (.imp A (neg B))
+
+def quantifierFree : {n : Nat} → Formula n → Prop
+  | _, .falsum => True
+  | _, .equal _ _ => True
+  | _, .imp A B => quantifierFree A ∧ quantifierFree B
+  | _, .all _ => False
+
+def close : {n : Nat} → Formula n → Formula 0
+  | 0, A => A
+  | _ + 1, A => close (.all A)
+
+def instantiate {n : Nat} (A : Formula (n + 1)) (t : Term n) : Formula n :=
+  subst (finCase t Term.var) A
+
+/-- Propositional evaluation treats equations and quantified formulas as atoms. -/
+def propEval {n : Nat} (v : Formula n → Bool) : Formula n → Bool
+  | .falsum => false
+  | A@(.equal _ _) => v A
+  | .imp A B => !propEval v A || propEval v B
+  | A@(.all _) => v A
+
+def allEqual {n : Nat} : {k : Nat} → (Fin k → Term n) → (Fin k → Term n) → Formula n
+  | 0, _, _ => .imp .falsum .falsum
+  | _ + 1, ts, us => conj (.equal (ts fzero) (us fzero))
+      (allEqual (fun i => ts i.succ) (fun i => us i.succ))
+
+end Formula
+
+/-- The original defining equations, with recursion arguments ordered
+    (index, previous value, parameters). -/
+inductive DefiningEquation : {n : Nat} → Term n → Term n → Prop where
+  | zero (n : Nat) : DefiningEquation (.app (.zero n) Term.var) Term.zero
+  | proj {n : Nat} (i : Fin n) : DefiningEquation (.app (.proj i) Term.var) (.var i)
+  | comp {n m : Nat} (g : Function (m + 1)) (fs : Fin (m + 1) → Function n) :
+      DefiningEquation (.app (.comp g fs) Term.var)
+        (.app g (fun i => .app (fs i) Term.var))
+  | recZero {n : Nat} (g : Function n) (h : Function (n + 2)) :
+      DefiningEquation (.app (.primRec g h) (finCase Term.zero Term.var))
+        (.app g Term.var)
+  | recSucc {n : Nat} (g : Function n) (h : Function (n + 2)) :
+      DefiningEquation
+        (.app (.primRec g h) (finCase (Term.succ (.var fzero)) (fun i => .var i.succ)))
+        (.app h (finCase (.var fzero)
+          (finCase (.app (.primRec g h) Term.var) (fun i => .var i.succ))))
+
+/-- The nonlogical axioms are closed sentences, not only ground equations. -/
+inductive Axiom : Formula 0 → Prop where
+  | defining {n : Nat} {t u : Term n} : DefiningEquation t u → Axiom (.close (.equal t u))
+  | succNeZero : Axiom (.close (.neg (.equal (Term.succ (.var (fzero : Fin 1))) Term.zero)))
+  | succInjective : Axiom (.close (.imp
+      (.equal (Term.succ (.var (fzero : Fin 2))) (Term.succ (.var ((fzero : Fin 1).succ))))
+      (.equal (.var (fzero : Fin 2)) (.var ((fzero : Fin 1).succ)))))
+  | induction {n : Nat} (A : Formula (n + 1)) : A.quantifierFree →
+      Axiom (.close (.imp
+        (.conj (A.instantiate Term.zero)
+          (.all (.imp A (A.subst (finCase (Term.succ (.var fzero)) (fun i => .var i.succ))))))
+        (.all A)))
+
+inductive LogicalAxiom : {n : Nat} → Formula n → Prop where
+  | tautology {n : Nat} (A : Formula n) : (∀ v, A.propEval v = true) → LogicalAxiom A
+  | allSpec {n : Nat} (A : Formula (n + 1)) (t : Term n) :
+      LogicalAxiom (.imp (.all A) (A.instantiate t))
+  | allDist {n : Nat} (A : Formula n) (B : Formula (n + 1)) :
+      LogicalAxiom (.imp (.all (.imp (A.rename Fin.succ) B)) (.imp A (.all B)))
+  | eqRefl {n : Nat} (t : Term n) : LogicalAxiom (.equal t t)
+  | eqSymm {n : Nat} (t u : Term n) : LogicalAxiom (.imp (.equal t u) (.equal u t))
+  | eqTrans {n : Nat} (t u v : Term n) :
+      LogicalAxiom (.imp (.equal t u) (.imp (.equal u v) (.equal t v)))
+  | functionCongr {n k : Nat} (f : Function k) (ts us : Fin k → Term n) :
+      LogicalAxiom (.imp (.allEqual ts us) (.equal (.app f ts) (.app f us)))
+
+/-- Finite classical Hilbert derivations from the closed PRA axioms. -/
+inductive Derivation : {n : Nat} → Formula n → Type where
+  | logical {n : Nat} {A : Formula n} : LogicalAxiom A → Derivation A
+  | axiom {n : Nat} (A : Formula 0) : Axiom A →
+      Derivation (A.rename (fun i => Fin.elim0 i) : Formula n)
+  | mp {n : Nat} {A B : Formula n} : Derivation A → Derivation (.imp A B) → Derivation B
+  | gen {n : Nat} {A : Formula (n + 1)} : Derivation A → Derivation (.all A)
+
+def Consistent : Prop := ¬ Nonempty (Derivation (Formula.falsum : Formula 0))
+
+end StandardPRA
+
+namespace Horn
+
+/-- Cantor pairing, with the same right-coordinate convention as the machine. -/
+def pair (a b : Nat) : Nat := (a + b) * (a + b + 1) / 2 + b
+
+def compose (a b : Nat) : Nat := 4 * pair a b
+def pairing (a b : Nat) : Nat := 4 * pair a b + 3
+def iterate (a b : Nat) : Nat := 4 * pair a b + 2
+def equal (a b : Nat) : Nat := 4 * pair a b + 2
+def imp (a b : Nat) : Nat := 4 * pair a b
+
+def zero : Nat := 0
+def succ : Nat := 5
+def left : Nat := 1
+def right : Nat := 9
+def identity : Nat := pairing left right
+def base : Nat := pairing zero identity
+def advance : Nat := pairing (compose succ left) right
+
+attribute [local irreducible] compose pairing iterate equal imp identity base advance
+
+/-- Exactly the eleven retained PRA243 Horn schemas, with arbitrary raw
+    numeric parameters, and modus ponens. No equality rule is implicit. -/
+inductive Derivation : Nat → Type where
+  | assoc (a b c : Nat) : Derivation
+      (equal (compose (compose a b) c) (compose a (compose b c)))
+  | zero (a : Nat) : Derivation (equal (compose zero a) zero)
+  | left (a b : Nat) : Derivation (equal (compose left (pairing a b)) a)
+  | right (a b : Nat) : Derivation (equal (compose right (pairing a b)) b)
+  | iterBase (a b : Nat) : Derivation (equal (compose (iterate a b) base) a)
+  | iterStep (a b : Nat) : Derivation
+      (equal (compose (iterate a b) advance) (compose b (iterate a b)))
+  | commonOrigin (a b c : Nat) : Derivation
+      (imp (equal c a) (imp (equal c b) (equal a b)))
+  | composeFirst (a b c : Nat) : Derivation
+      (imp (equal a b) (equal (compose a c) (compose b c)))
+  | composeSecond (a b c : Nat) : Derivation
+      (imp (equal a b) (equal (compose c a) (compose c b)))
+  | pairExt (a b : Nat) : Derivation
+      (imp (equal (compose left a) (compose left b))
+        (imp (equal (compose right a) (compose right b)) (equal a b)))
+  | iterUnique (a b c : Nat) : Derivation
+      (imp (equal (compose a base) b)
+        (imp (equal (compose a advance) (compose c a)) (equal a (iterate b c))))
+  | mp {a b : Nat} : Derivation a → Derivation (imp a b) → Derivation b
+
+end Horn
+
+end PRA243

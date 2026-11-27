@@ -1,0 +1,346 @@
+Fixed-library guarded instantiation and append for native Q218
+
+Status: conventional mathematical source proof, pending independent review.
+No new native replay, expanded proof, PRA formalization, Lean theorem, machine
+simulation, or arbitrary-formula Vac/Transport/Alpha correctness is claimed.
+This file proves a syntactic proof-transformation lemma. It does not assume
+semantic soundness of the numeric calculus.
+
+1. Exact fixed data and the finite syntactic premise
+
+L is native-neighborhood-probe-change-certificate.json, SHA256
+65bb0af135fd81aabc88e318e691d2bb9c319aadce5bc00eee4ce28f4828e23c,
+in lanes/k-schema/viable-alternative. It has 97 templates, 7694 term rows,
+at most 499 proof rows per template, at most 6 parameters, and maximum
+literal NUM 4096. The evidence file records a bounded static scan of these
+facts. No expanded length has been computed or allocated.
+
+The row checker is review_native_implication_transport.py, SHA256
+e5c1ef4a68cd35245203af5062dd8320c0f258728b2aeda5e680889bd71e934e,
+with the Q218 adapter check-native-library-q218.py, SHA256
+b7b3c98b8c87cd5981e54bc103a64e9ac96430772d3e09fbfce0642d07c55750.
+The latter changes only the gate rule token and gate formula in the row
+semantics. L extends the 95-template Q218 parent with SHA256
+3616f0eacb87e4f1261621014cd2fd47f825f99a93a7cf698bfa063a97e99c36.
+The Q218 source.sites.json pin is
+70cfd2c7fb18e49ac47d0e2ce9b578f4d3ef69943a8bad1efd72d167cea5ddfd.
+The adapter compares its gate AST to q218-logical-delta-audit.json. The
+12-field Q218 proof predicate is specified by section 1 of
+lanes/q-machine/viable-alternative/positive-native-compiler-q218-transfer.txt,
+using the unchanged packed-native-proof-delta0.txt layout and other heads.
+The old packed-native-proof.py has the Q219 gate; it is NOT an executable
+Q218 checker without that precise head-8 replacement. Its u <= a rule agrees
+with the unchanged Q218 R8. Source pins are identities, not theorem premises.
+
+Write Check218(L) for the following finite syntactic assertion, exactly the
+core row conditions of the identified checker and adapter. The term DAG is
+well formed, with unique rows and backward constructor references. Each
+schema has distinct VAR parameters, scoped guards, scoped output and rows,
+and a valid endpoint whose formula equals its output. Every CALL names a
+strictly earlier schema, has the exact arity, and has the checker's order
+witnesses and declared disequality pairs after homomorphic instantiation.
+Every MP/GEN reference is to an earlier row with the exact conclusion
+formula; every AX matches the formula and guard conditions listed below.
+There are no HYP, alpha, formula-substitution, equality-rewrite, or receipt
+rows. All of the schema's rows, including any after its selected endpoint,
+are checked. Library roots do not constrain which proved schema may be used.
+
+Check218(L) is an explicit, finite syntactic hypothesis of the lemma. Existing
+native-library replay evidence can discharge it. This task reads its entire
+rule definition and proves what it entails uniformly; the new static evidence
+file does not reperform or replace a full row replay. The same proof works for
+any fixed library satisfying these conditions with its own finite bounds.
+Thus no unproved semantic assertion about a named library is being silently
+used as an inference rule.
+
+2. Numeric constructors and the actual native rows
+
+All arguments in this section range over N, including zero. Define
+ I(a,b) = 2(a+b)(a+b+1) + 4b,
+ Q(x,A) = I(A,x)+2,  R(a,b) = I(a,b)+1,  E(a,b) = I(a,b)+3,
+ F = 1,  N(A) = I(A,1),  Ex(x,A) = N(Q(x,N(A))),
+ And(A,B) = N(I(A,N(B))).
+Q has the body before the label in its numeric pairing. E is this numeric
+constructor; no equation between formulas is licensed by an E row.
+
+The primitive AX conclusions, in stored argument order, are
+ H1(x,A)       I(Ex(x,Q(x,A)),A);
+ H2(x,y,A)     I(Q(x,Q(y,A)),Q(y,Q(x,A)));
+ H3(x,z,y)     I(R(x,z),I(E(x,y),R(y,z)));
+ H4(x,y,z)     I(E(x,y),I(R(z,x),R(z,y)));
+ H5(x,y)       Ex(x,E(y,x));
+ H6(x,A,B)     I(Q(x,A),I(Q(x,I(A,B)),Q(x,B)));
+ SYM(x,y)      I(E(x,y),E(y,x));
+ R8(a,b,c,u)   I(I(I(c,u),a),I(I(a,c),I(b,c))), provided u <= a.
+The H3 order is x,z,y, not x,y,z. The R8 comparison is non-strict.
+
+For head 8 put z=E(a,b), t=R(a,b), X=R(z,t), Y=R(a,t), Z=E(t,b),
+ C(a,b)=Ex(z,Q(t,And(I(I(Y,Z),X),I(X,I(Y,Z))))),
+ Ev(a,b,c)=I(E(a,b),Q(c,E(a,b))),
+ Mv(a,b,c)=I(R(a,b),Q(c,R(a,b))).
+GATE_Q218(a,b,c) concludes
+ G218(a,b,c)=I(I(C(a,b),I(Ev(a,b,c),I(Mv(a,b,c),1))),1),
+provided c != a and c != b. This is the actual theory/Ev/Mv order. In
+particular it is not G219=N(I(Ev,I(Mv,N(C)))). Reusing G219 requires its
+existing derived wrapper and the wrapper's full native proof.
+
+For a row sequence D and current index j, MP(p,q) is allowed when p,q<j
+and conclusion(D[p])=I(conclusion(D[q]),B); its conclusion is B. The major
+premise is p. GEN(v,p) is allowed when p<j and concludes Q(v,conclusion(D[p])).
+GEN has no extra numeric freshness side condition in this native calculus.
+The proof sequence has no undischarged hypotheses. It may have free object
+labels. CALL is not a primitive row and will be eliminated by the emitter.
+
+3. Coding, evaluation, and the hypotheses on an instance
+
+Finite sequences may be coded by nil=0 and cons(a,s)=1+P(a,s), where
+P(a,s)=(a+s)(a+s+1)/2+s is Cantor pairing. Bounded search below the code
+recovers each pair. Each nonempty tail is strictly smaller than its list
+code. Length, selection, append, finite maxima, tags and bounded validity
+checks are consequently primitive recursive, for example by a loop bounded
+by the original list code with a stopped-state flag. Fixed-length tuples use
+this same coding. Template names are their fixed indices 0,...,96, not
+strings on which the arithmetic function relies. Different JSON spellings
+are an engineering intake issue, not a proof-code ambiguity.
+
+A symbolic term is a VAR parameter, NUM(n), or a backward DAG application of
+I,Q,R,E. Given a tuple eta of natural values for one template's parameters,
+Eval_eta is the left-to-right DAG evaluator. NUM(n) evaluates to n and the
+four constructors evaluate by section 2. For an implementation evaluating
+the entire shared pool, extend eta by 0 on other VAR nodes. Scoping means
+those arbitrary off-scope values never affect a consumed term.
+
+Define Good_s(eta) to mean correct parameter arity, and for EVERY declared
+order pair (u,a), Eval_eta(u) <= Eval_eta(a), and for EVERY declared
+disequality pair (u,v), Eval_eta(u) != Eval_eta(v). These are inequalities
+of evaluated natural numbers. Distinct DAG IDs are not enough: NUM(1) and
+R(NUM(0),NUM(0)) are different symbolic terms with equal value 1. Even a
+checker-accepted symbolic disequality declaration supplies no valid numeric
+instance unless this additional Good_s condition holds. Parameters need
+not be injective or positive, except where Good_s actually requires it.
+
+A CALL's symbolic Inst replaces only the callee's VAR parameters by the
+actual symbolic terms. It preserves every NUM and commutes with all four
+constructors, including BOTH slots of Q. This is metavariable instantiation.
+It is not free object-variable substitution, binder alpha-conversion, or an
+arbitrary function applied to all numeric codes. For a callee term T scoped
+to its parameters, actual tuple d, and caller assignment eta, put
+ theta_i=Eval_eta(d_i). Then
+ Eval_eta(Inst_d(T)) = Eval_theta(T).                         (E)
+Proof: induction over T's earlier DAG children. VAR is the corresponding
+actual tuple entry; NUM is fixed; each constructor follows by applying its
+same numeric polynomial to the two induction equalities. No injectivity,
+canonical numeric parsing, or freshness is required for this equality.
+
+The positive formula frontend is a separate contract. Its decorated F/R/I/Q
+trees have positive explicit object labels, F has code 1, and all formula
+codes are positive by constructor induction. That condition supports its
+parser and capture-safe recursive algorithms. It is neither a condition on
+all native AX instances nor a license to drop Good_s. This lemma works on
+raw naturals and does not invert formula codes. Any use by Vac/Transport/
+Alpha must separately establish its exact decorated-syntax and freshness
+hypotheses; a meta assignment may put a number in Q's label slot without
+proving a valid object-variable renaming.
+
+4. Numeric soundness of the checker's guard witnesses
+
+For all a,b in N, I(a,b) >= a and I(a,b) >= b. If a+b=0 all are zero;
+otherwise 2(a+b)(a+b+1) >= a+b and the remaining summand is nonnegative.
+Therefore evaluation of a term reached by an I-child path is at most the
+evaluation of the path's starting term. Induct on the path length. The
+empty path gives equality and is allowed by the actual checker.
+
+A ['path',p] witness for u <= a has Descend(a,p)=u, so the preceding fact
+proves Eval(u)<=Eval(a). A ['guard',i,p,q] witness selects a declared pair
+(l,r) with Descend(l,p)=u and Descend(a,q)=r. Under Good_s,
+ Eval(u)<=Eval(l)<=Eval(r)<=Eval(a).
+This proves the desired non-strict inequality, with no unstated positivity.
+
+For CALL, apply this argument to every instantiated callee order pair and
+use (E). The checker also requires every instantiated callee disequality
+as an exact unordered pair among the caller's declared disequalities.
+Good_s therefore makes it a true numeric disequality, and (E) transfers it
+to the callee assignment. Thus every actual child call satisfies Good_child.
+For a primitive GATE_Q218 row, the same declared-pair argument proves both
+of its literal numeric guards. For R8 the order witness proves u<=a.
+
+H1--H6 and SYM are unconditionally stable under homomorphic metavariable
+instantiation. R8 and GATE_Q218 are stable only with their transferred
+numeric guards. For example, changing an initially valid assignment with
+u=a=0 to u=1,a=0 invalidates R8's guard. Identifying a gate's c with a
+invalidates its guard. No arbitrary relabeling theorem is true or used.
+MP and GEN are stable by (E) and their exact premise equations; CALL's
+stability is the induction below, not an additional native rule.
+
+5. Emitter, offsets, and explicit primitive-recursive bounds
+
+Number templates in checked order. For schema s write e_s for its selected
+endpoint and keep the prefix of local rows 0,...,e_s. Earlier references
+ensure that this prefix contains every local premise of these rows. Later
+rows cannot be needed. Let c(s,j)=1 for AX, MP and GEN. For CALL to t<s put
+c(s,j)=L_t, where
+ L_s=sum_{j=0}^{e_s} c(s,j),
+ o(s,j)=sum_{i<j} c(s,i),
+ r(s,j)=o(s,j)+c(s,j)-1.
+These are finite recursions on s and j. L_s>=1 and r(s,e_s)=L_s-1.
+Using <=499 local rows, induction gives
+ L_s <= 499^(s+1), and Cstar=499^97 bounds every L_s.       (L)
+For s=0 there are no CALLs. At step s each child has length <=499^s;
+each single row also has length <=499^s; summing at most499 terms proves
+(L). This bounds a proof list with shared earlier references. It is not
+an estimate of the checker's fully duplicated proof-tree size. Cstar is
+an explicit fixed natural constant, not a request to construct that list.
+
+Emit_s(eta,m) returns L_s primitive rows with global indices beginning at m.
+Process local rows j=0,...,e_s in order.
+ * AX: evaluate its stored arguments and conclusion, emit the corresponding
+   numeric head with all unused fields zero.
+ * MP(p,q): emit a numeric MP row with references m+r(s,p), m+r(s,q),
+   and evaluated declared conclusion.
+ * GEN(v,p): emit a numeric GEN row with reference m+r(s,p), evaluated v,
+   and evaluated declared conclusion.
+ * CALL(t,d,w): put theta_i=Eval_eta(d_i); emit
+   Emit_t(theta,m+o(s,j)). The child's last row is the local row's result.
+There is no extra row for CALL and no assumption inserted in its place.
+
+This defines a primitive-recursive function: evaluate a fixed finite DAG by
+a loop; obtain each template emitter by composition and a finite row loop
+using only already defined lower-index emitters. Equivalently use a stack
+of depth at most97 and unfold at most Cstar output rows. Guard checking and
+failure are also bounded operations. Totalize the function on malformed
+arity or false guards by returning a distinguished Failure record. Its
+proof claim concerns only successful inputs satisfying the listed premises.
+This is a mathematical arithmetic algorithm, not a claim that the current
+Python drivers with runtime caps and recursion limits already implement an
+uncapped total function. Hash checks and dynamic Python exec are not used
+inside the arithmetic function.
+
+Here is a concrete bound on every newly emitted numeric formula and axiom
+parameter. Define B_0(M)=M and
+ B_(k+1)(M)=8(B_k(M)+1)^2.
+For a,b<=v, I(a,b)<=8v^2+8v, so each of I,Q,R,E is <=8(v+1)^2.
+Set T=7694, D=98*T, M=max(4096, all initial actual parameters).
+Within one frame every term has depth <=T above that frame's parameters,
+so its value is <=B_T(M). Each nested CALL evaluates an actual tuple in
+its caller before entering a strictly earlier frame. There are at most97
+frames along any call path. Induction on this depth bounds every frame
+parameter and every emitted formula by V=B_D(M). The extra frame in D
+makes this a conservative bound. The stored formulas already include all
+head constructors, including the full gate. No further unbounded formula
+expansion is hidden here. The displayed B recursion, exponentiation in (L),
+and all compositions are primitive recursive. No small-size claim is made.
+
+6. The instantiation-and-append lemma and proof
+
+Lemma. Suppose Check218(L), schema s is in L, Good_s(eta), and P is any
+valid closed native-Q218 primitive row sequence of length m, possibly empty.
+Then D=P ++ Emit_s(eta,m) is a valid closed native-Q218 row sequence,
+its last row has conclusion Eval_eta(output_s), and its first m decoded
+rows equal P. Its length is m+L_s. In particular Emit_s(eta,0) is a closed
+native proof of that exact output, with no CALL rows left.
+
+Proof. Induct on schema index s. Within s induct on local row index j,
+maintaining validity of the appended prefix, the exact offset o(s,j),
+and, for each i<j, a row at m+r(s,i) with conclusion Eval_eta(formula_i).
+All local premise indices are <j, hence their mapped rows are earlier
+than the next emitted row, and already satisfy the induction invariant.
+
+At AX, the checked symbolic conclusion is exactly the displayed head
+expression. Equation (E), or direct constructor induction for the current
+row, makes its numeric evaluation the exact numeric head expression.
+Section 4 supplies R8's comparison and the gate's two disequalities; the
+other heads have no extra guards. Correct padding and arity give a valid
+numeric AX row. Its position and conclusion give the new invariant.
+
+At MP, Check218 says formula_p=I(formula_q,formula_j). Evaluation commutes
+with I, so the two earlier mapped rows satisfy the numeric MP equation
+with result Eval_eta(formula_j). Both mapped references are earlier.
+At GEN, evaluation of the checked equation gives exactly Q(Eval_eta(v),
+Eval_eta(formula_p)), and the mapped premise is earlier. The row is a
+closed-theorem generalization because no HYP row exists in the sequence.
+
+At CALL to t<s, section 4 proves Good_t(theta). Apply the outer induction
+hypothesis to the already valid prefix at length m+o(s,j), not to an
+assumed theorem field. It appends the actual child's primitive derivation
+and ends at Eval_theta(output_t). By (E) and the checked CALL formula this
+equals Eval_eta(formula_j). Its length L_t gives precisely r(s,j), so the
+invariant advances. This consumes a proof of the callee, not a receipt or
+an unchecked CALL premise.
+
+After row e_s, the final position is m+L_s-1 and its conclusion is the
+output by the checked endpoint equality. Prefix rows were never changed;
+all new references address earlier new rows or their already mapped
+premises. Every appended row is native AX/MP/GEN. This proves the lemma.
+The proof is ordinary finite induction over schemas and rows, uniform in
+eta and the arbitrary valid prefix P. It is not a sampling argument.
+
+7. Packing and a variable-length history corollary
+
+To obtain an actual numeric proof code, encode rows as the exact tuples
+(tag,head,conclusion,p,q,g,a,b,c,u,0,0). Use tag 0/1/2 for AX/MP/GEN,
+heads 1,...,9 as in section 2, arities 2,3,3,3,2,3,2,3,4, and zeros in all
+unused fields. The GEN premise occupies p and its label occupies g.
+Let A be the maximum existing prefix row field, or 0 for an empty prefix.
+Put n=m+L_s, K=max(9,A,m+Cstar,V), w=K+4 and radix b=2^w.
+All row fields, n, the chosen root n-1, absent-second-root marker n, and w
+are <b, and w>=4. Encode the header [n,w,n-1,n] and all rows little endian:
+ X=sum_{j<4+12*n} field_j * b^j.
+Then X<2^(w*(4+12*n)). Digit division recovers every field, by induction on
+the partial sums and uniqueness of division with remainder. The row lemma
+therefore proves Valid218(X,n,w,b,2^(w*(4+12*n)),n-1,n) for the Q218 version
+of the existing predicate. With its existing witness-bounding calculation,
+this also supplies PackedNativeProof218(X,Eval_eta(output_s)). The concrete
+width and exponentials here are PR functions. This does not assert their
+totality in Q+I-Delta0+Omega1 or reuse the old library's smaller bounds.
+Appending preserves decoded prefix rows. Repacking at a wider width need
+not preserve the old packed integer's bytes; no such claim is made.
+
+More generally let H be a finite list of h>=1 numeric source records. A
+record is an exact numeric primitive AX, a CALL to one of L's templates
+with actual numeric arguments satisfying Good, or MP/GEN referencing
+earlier H records with the exact numeric premise equations. Every record
+carries its exact numeric result. There are no HYP records. Define its
+numeric validity by those bounded conditions, including every CALL output
+equality. Process H in order, append Emit for CALL and one primitive row
+for each other case, and record each result's final emitted row index.
+The preceding lemma for CALL and the MP/GEN argument for the other cases
+prove by induction on h that the resulting row list is valid and preserves
+every declared result at its recorded index. Length is <=h*Cstar. Use the
+corresponding index for any selected H endpoint, rather than claiming it
+is last when the source endpoint is not last. A second root is handled by
+the same explicit index map; no duplication is necessary.
+
+For an explicit bound put M=max(4096, all numeric fields of H), V=B_D(M),
+and replace m+Cstar by m+h*Cstar in K above. Primitive records have fields
+already <=M. CALL expansions satisfy V, and reference fields are bounded
+by m+h*Cstar. All evaluations, row loops, finite maxima, appends and final
+packing are PR. If H first uses a symbolic DAG of length t and maximum
+numeric leaf M, evaluate it by t iterations; its fields are <=B_t(M), so
+replace V with B_D(B_t(M)). A bounded validator makes this a total PR
+function returning Failure on invalid histories. There is no proof search,
+unbounded least-fresh search, machine run-until-halt, or truth oracle.
+
+8. What this removes and what remains
+
+This lemma pays once for actual fixed-library instantiation, its numeric
+side conditions, and the elimination of CALL into native derivations. A
+valid variable-length V/T/Alpha history can now use the same append theorem
+instead of reproving the native emitter for each formula shape.
+
+It does not establish that every admissible positive input formula yields
+such a valid history. The next structural theorem must prove capture-safe
+substitution properties, freshness and each call's numeric Good condition;
+it must prove the same-binder and capture branches of mutually recursive
+Vac/Transport/Alpha produce their exact outputs and closed histories.
+A decreasing height/phase rank alone does not give that correctness or a
+sufficient PR recursion bound. Those assertions need their own induction
+and an explicit bound on label growth, fanout and emitted history length.
+
+The fixed interpreted Q axiom suppliers, functional term-value and formula
+substitution proofs, complete theory bridges, and the proof-line invariant
+G_V -> tau(A) remain separate obligations. A full refutation translator
+would prove Prf_Q(p,False) -> Prf_N218(Tr(p),1); its consistency direction
+is Con(N218) -> Con(Q). Literal transition-table simulation and complete
+search enumeration remain separate again. Section 6.2 of the NF paper is
+used for this proof-translation method only, not as a theorem about this
+calculus or machine. No uniform PRA-internal statement is certified here.

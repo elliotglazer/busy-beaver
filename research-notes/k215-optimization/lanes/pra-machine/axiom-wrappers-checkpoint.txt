@@ -1,0 +1,86 @@
+PRA axiom wrappers and simultaneous congruence
+2026-11-12
+
+Simultaneous finite-arity congruence
+
+pra12_multi_congruence.multi_congruence(fn) accepts the exact finite PR
+function description. For positive arity n it constructs the closed equation
+ b_(x0=y0 -> ... -> x(n-1)=y(n-1) -> f(x)=f(y))=1.
+Each argument is changed in turn. The previously checked one-context theorem
+is instantiated with the actual other arguments, giving a real proof for each
+coordinate. Under the conjunction H of all input equalities, these implications
+become absorption equations AND(H,output_equality)=H. Associativity,
+commutativity on Boolean arguments, the actual transitivity theorem and
+explicit Boolean absorption manipulations compose them. Proved currying then
+returns the standard nested-implication formula.
+
+The source constructor also handles nullary functions via the literal-equation
+wrapper and EQ reflexivity. Separate actual-source checks passed for nullary
+zero, nullary one and unary successor. These extra checks are source-rule
+checks, not additional low-level certificates.
+
+The binary ADD instance has 1,732 source rows, 187,109 AX/MP rows, 219,415 shared
+nodes, 9,985,956 bytes, and zero premises.
+File: pra12-multi-congruence.json
+SHA256: 31ead72c372b57bf113a21119267f51b291342794325030831a50579e3735db9
+Checker: check_pra12_multi_congruence.py
+The independent checker reconstructs the exact binary congruence formula,
+replays source rules and the twelve emitted schemas, and rejects a changed
+schema, an injected premise and a broken compacted proof reference.
+
+The initial straightforward lowering hit the existing 200k-row cap. The final
+run used bounded in-memory reachability compaction between complete source
+rows. It retains every prior source proof referenced later and every AX/MP
+ancestor of those proofs, drops unreachable expression nodes, and clears
+caches before resuming. Final output is still an ordinary closed AX/MP proof;
+compaction adds no rule. The 200k-row/240k-node limits were not raised. The
+independent replay is the correctness check for the emitted compacted proof.
+No further compiler infrastructure work is required for this mathematical lane.
+
+Successor axioms
+
+pra12_axiom_wrappers.successor_axioms supplies actual proofs of the exact
+Boolean translations of not(Sx=0) and Sx=Sy -> x=y. Separation reduces by N's
+actual recursive equations. Injectivity uses the proved literal subtraction
+successor-pair equation inside EQ, then a proved Boolean implication identity.
+It does not invoke equality reflection or assume that EQ already has the
+intended arithmetic interpretation.
+
+File: pra12-successor-axioms.json
+164 source rows, 20,714 AX/MP rows, 24,031 nodes, 924,737 bytes, zero premises.
+SHA256: d0264017639fea343fd3cdfe9794e935dd937f1912a5158335a1c971ad635180
+Checker: check_pra12_axiom_wrappers.py
+Changed schema and PREM injection are rejected.
+
+Defining-equation wrappers
+
+literal_to_boolean requires an actual earlier literal proof s=t. It instantiates
+proved EQ reflexivity, transports the actual equation by source congruence, and
+uses Booleanization/substitution commutation, yielding b_(s=t)=1 even when a
+side is syntactically zero. defining_axiom inserts and validates the actual
+DEF, REC0 or RECS source row before invoking that wrapper. There is no premise
+that an input axiom is already compilable. It covers the zero, projection,
+composition and primitive-recursion definitions in the fixed PR syntax.
+
+The checked examples include nullary zero, composition, and the exact addition
+recursion base and step rows. The step retains the actual named step-function
+application; its meaning is not silently replaced by an abbreviated equation.
+
+File: pra12-defining-axioms.json
+91 source rows, 16,157 AX/MP rows, 18,751 nodes, 683,166 bytes, zero premises.
+SHA256: 9733978c4d789fac17dd412ad00e9cbfde2b859c169c561446c8759a5d2a1927
+Checker: check_pra12_axiom_wrappers.py --definitions
+Wrong actual equations and nondefinition input rows are rejected. Independent
+replay rejects altered defining schemas and injected premises.
+
+Status boundary
+
+These wrappers close the previously listed axiom-class gaps at the ordinary
+source-construction level, with concrete independent low-level examples.
+conventional-pra-calibration.txt now supplies the full mathematical reduction
+between the distinguished H12 target and inconsistency of standard first-order
+PRA, including the universalization and Herbrand steps. A fully implemented
+quantified proof extractor and a kernel correctness theorem for the entire
+pipeline remain open, separately from that conventional mathematical argument.
+The existing machine stays a clearly labeled research candidate. No H12 schema,
+source pin or accepted machine table was changed in this work.

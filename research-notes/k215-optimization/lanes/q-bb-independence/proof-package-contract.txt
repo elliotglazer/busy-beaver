@@ -1,0 +1,114 @@
+Arithmetic proof-package and guarded-search contract
+
+This is an interface proposal, not a frozen literal checker or proved B theorem.
+The Q lane owns quantified_q.py and the eventual literal machine. This note owns
+the arithmetic coding requirements used by the cut argument.
+
+1. Raw proof and arithmetic proof package are different objects
+
+The literal TM may enumerate raw flat binary Hilbert-Q certificates r, checking
+them with a fixed deterministic verifier V. It need not construct or enumerate
+arithmetic witnesses and need not implement CRT or beta coding. The added
+witness is solely for a transparent Delta-0 arithmetic proof predicate.
+
+Let V have a proved running-time bound (|r|+c0)^d on every input. The prototype
+currently retains quantified formulas, MP, GEN, seven closed Q axioms, rho8,
+quantifier axioms, equality and EFQ. Its exact transition machine, c0,d, and
+proof-checker calibration remain to be frozen.
+
+2. Package format
+
+Let Pair be ordinary Cantor pairing. Use a fixed-depth tuple, for example
+  Quad(r,t,b,c)=Pair(r,Pair(t,Pair(b,c))).
+This fixed number of pairing levels increases bit length only by a constant
+factor. It is unrelated to the problematic arbitrarily nested ground-term code.
+Define
+  Beta(b,c,i,z) := z<1+(i+1)c and exists q<=b,
+                         b=q*(1+(i+1)c)+z.
+This is Delta-0. A unique remainder exists for every positive modulus.
+
+Use a conventional finite-alphabet deterministic verifier V with binary tape
+stacks. Each configuration is a fixed tuple (state,leftStack,rightStack).
+At each step, a tape bit is a remainder modulo2, popping uses quotient by2,
+and pushing uses 2x+bit. All transition formulas are Delta-0 arithmetic.
+A configuration tuple can be decoded by bounded quantifiers. There is no need
+for primitive exponentiation or a power-of-two table in the transition relation.
+For a multitape verifier use a fixed number of tape-stack fields.
+
+PrfPkg_Q(p,bot) says there exist r,t,b,c<=p such that:
+  p=Quad(r,t,b,c);
+  t<=(|r|+c0)^d;
+  Beta(b,c,0,initial_V(r));
+  every adjacent pair of the t+1 beta entries is a V transition;
+  the last configuration is accepting.
+All decoded configurations and quotient witnesses are bounded by p or a fixed
+arithmetic polynomial in p. Binary length is represented by its conventional
+bounded graph, or a length witness may be included explicitly. The final
+chosen arithmetic formula must be audited after V and conventions are fixed.
+Do not silently call the raw Python predicate Delta-0.
+
+The time guard prevents invalid packages with enormous t from making package
+checking exponential in the package bit length. On an actual accepting run,
+the bound follows from V's complexity proof.
+
+3. Feasible witness existence, with explicit CRT size bound
+
+Suppose a verifier run has T+1 configurations and all configuration codes are
+at most M. Set c=(T+1)!*(M+1). Each modulus mi=1+(i+1)c for 0<=i<=T exceeds M.
+They are pairwise coprime. Indeed, a common divisor of mi,mj divides (j-i)c,
+is coprime to c, and hence divides j-i. But j-i divides (T+1)!, and thus c,
+forcing the divisor to be1.
+
+Chinese remaindering gives b<product_{i<=T} mi with the desired residues.
+For an elementary bit-size estimate:
+  bitlen(c) <= bitlen(M+1)+(T+1)*bitlen(T+1)+constant;
+  bitlen(b) <= (T+1)*(bitlen(c)+bitlen(T+1)+constant).
+If T and bitlen(M) are polynomial in the original certificate bit length N,
+then bitlen(b),bitlen(c),bitlen(Quad(r,T,b,c)) are polynomial in N.
+Extended Euclid plus iterative CRT computes the package in polynomial bit time.
+The mathematical correctness and these bounds must be formalized in B/S^1_2;
+polytime is not by itself a certificate of correctness. Alternatively use a
+standard already formalized bounded-sequence coding theorem with these bounds.
+
+The intended standard-proof comparison has two directions:
+  an ordinary Hilbert Q proof -> raw certificate -> accepting V trace -> package;
+  an accepting package -> V correctness -> ordinary Hilbert Q proof.
+Use DAG/line sharing and preserve quantified cut. Both translations should be
+feasible under the fixed conventions. This establishes the conventional Q
+provability predicate required by the finite-interpretation Godel argument.
+
+4. Logarithmic and smaller-cut completion
+
+For a raw input r, exhaustive search through r candidates takes at most a fixed
+polynomial in numeric r if the checker is polynomial time in |r| and the search
+uses ordinary binary-tape routines. A complete trace then has code at most
+2^(r+c)^e for a fixed exponent e. Given PrfPkg_Q(p), r<=p.
+Thus the desired simple contract is
+  B proves Log(p) & PrfPkg_Q(p,bot) -> Halt(M).
+The computation witness inside p proves the checker accepts r; the trace bound
+allows B to construct the whole outer search up to r.
+
+If an implementation instead uses unary numerical operations and costs a fixed
+quasipolynomial in r, do not assert that Log is closed under that growth. A more
+general sufficient contract uses the initial B-subcut J of Log from the
+revised theorem architecture:
+  B proves J(p) & PrfPkg_Q(p,bot) -> Halt(M).
+If its numerical time bound R(p) is one of the functions whose totality and
+correctness B proves, and J is closed under R with the intended absolute graph,
+then R(p) lies in J, hence in Log. The full trace code exists in the ambient B
+model. This generalized route needs an explicit R-closure proof, but does not
+require untrue global exponentiation totality.
+
+The non-provability proof becomes shorter with this guard. If B proved NH,
+it would prove Con(Q) on J. Since J already interprets B and the proof predicate
+is absolute, J interprets B+Con(Q). Composing with Q's interpretation of B again
+contradicts the finite-theory no-interpretation lemma. This generalized contract
+is useful if the final compiled source has a larger but B-provably total bound.
+
+5. Current checks and next measurable milestone
+
+No compiler complexity exponent is frozen here. Next milestone: pin V and raw
+proof syntax; audit its soundness/completeness, the exact Delta-0 package formula,
+and a single bounded run-realization theorem with the actual time/space bound.
+Only after those checks should the literal machine's state count be attached
+to the conditional BB nondecision theorem.

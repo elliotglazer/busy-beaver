@@ -1,0 +1,35 @@
+PA196 build route, exact pin 407cdc356f6b586635e71ac92be394255f4bfea4
+
+Prepared local source-only checkout: lanes/bb196-lean-build/pa196.
+Existing local read-only mathlib cache: C:/Users/glaze/Documents/Codex/2026-11-02/lo/formalization/z-in-q/.lake/packages.
+Installed local Lean: C:/Users/glaze/.elan/toolchains/leanprover--lean4---v4.35.0/bin/lean.exe.
+The exact mathlib pin and cached import were checked. No Foundation or project dependency build has run locally.
+
+REMOTE WINDOWS ROUTE (commands to submit only after checking the live EC2 host, disk/memory, and installed toolchain):
+Use a new workspace C:/K215Proof/BB196/pa196. Reuse it on subsequent iterations. Do not clean or overwrite another build.
+
+git init C:/K215Proof/BB196/pa196
+git -C C:/K215Proof/BB196/pa196 remote add origin https://github.com/jamesyc/BusyBeaver.git
+git -C C:/K215Proof/BB196/pa196 fetch --depth=1 origin 407cdc356f6b586635e71ac92be394255f4bfea4
+git -C C:/K215Proof/BB196/pa196 checkout --detach FETCH_HEAD
+
+Use the actual installed Lean 4.35.0 bin directory (lean --version must report commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc). Put this exact bin directory first on PATH; use its lake executable directly. Set working directory to the new workspace.
+
+lake exe cache get
+lake build +Foundation.FirstOrder.Arithmetic.Q.Basic:olean +Foundation.FirstOrder.Arithmetic.Exponential.Log:olean +M6PA.Theory:olean
+
+The above focused targets compile only 93 Foundation modules and one project module over cached external packages. They do not import PA196.Independence. After that, copy the author-owned _OmegaProbe.lean into a separate probes/ subdirectory and run:
+
+lake env lean -j1 -M8192 probes/_OmegaProbe.lean
+
+Retain the exact source hash, exit status, complete diagnostics, and elapsed time. On a failure, fix the small probe only. Do not update lake-manifest.json, change the toolchain, run lake clean, or rebuild unrelated dependencies.
+
+Only after target/source review and when the bridge needs the endpoint, build:
+
+lake build +PA196.Independence:olean
+
+This endpoint has a much larger import closure: 1,916 project modules and 144 Foundation modules. Do not use a bare lake build for target-declaration review.
+
+The existing source contains exact upstream publication checks and axiom audits. Those remain mandatory for final integration but are separate from this first elaboration milestone.
+
+Current access finding: refreshed browser inventory has three Chrome connections and no existing AWS/CloudShell tab. That is not a determination that the AWS login has expired. Work profile identification and actual console-state check remain pending.

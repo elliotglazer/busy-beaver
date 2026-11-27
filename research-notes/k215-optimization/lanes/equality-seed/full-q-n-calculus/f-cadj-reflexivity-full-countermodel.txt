@@ -1,0 +1,140 @@
+A FULL F-CADJ COUNTERMODEL TO THE MISSING F-WITNESS LEMMA
+Written: 2026-11-13T06:23:27.956903+00:00
+Status: conventional modal/assignment countermodel; submitted for independent
+review. It extends the earlier logical-fragment obstruction to the complete
+proposed F-CADJ+REFL theory. No state or kernel claim is made.
+
+TARGET AND PRECISE CONCLUSION
+Drop the SYM head, add REFL: E(a,a), and put
+ F(a,b):=E(a,b) AND E(b,a)
+in the point position of CADJ. Retain all six native logical heads,
+EqVac, MemVac, GEN, rho8, and IRR. The missing desired theorem is
+ Ex_u F(u,y), for distinct labels u,y.
+The structure below validates this COMPLETE proposed theory but falsifies
+that formula at some assignments. Therefore the proposed witness bootstrap
+is not derivable from these rules. SYM is also false in the model.
+This does not exclude other Q interpretations or prove weak-arithmetic
+nonhalting: the countermodel itself is built over a Q-strength base model.
+
+1. ORDINARY BASE STRUCTURE
+Take any nonempty ordinary CADJ+IRR structure (A,B), using literal equality,
+where B is container-first and
+ forall a,b exists z forall t [B(z,t) iff (not B(a,t) or t=b)].
+Such a structure was explicitly constructed in the earlier CADJ notes via
+finite colored hereditarily finite sets. Its rows also admit complements:
+CADJ(a,a) gives a row not B(a,-), since IRR makes the added equality point
+redundant.
+
+For completeness, the colored-HF version has objects a=(c_a,S_a), with
+c_a in{0,1} and S_a a finite set of earlier such objects. Set
+ B(a,t)=c_a XOR c_t XOR [t in S_a].
+Complementing a flips c_a and retains S_a. For CADJ(a,b), choose color1-c_a,
+and change only b's support bit to c_a XOR c_b. This makes the row true at b
+and complements it everywhere else. Rank and color ensure IRR.
+
+2. VALUE DOMAIN, ATOMS AND QUANTIFIER SEMANTICS
+Let D=A x {0,1} x Z. Write v=(base(v),color(v),index(v)).
+Assignments map every native variable label into D. Define
+ R(v,w):=B(base(v),base(w)).
+Define E(v,w) to require base(v)=base(w), plus one of these cases:
+ - colors equal: no restriction on indices;
+ - color(v)=0, color(w)=1: index(w)=index(v);
+ - color(v)=1, color(w)=0: index(w)=index(v)+1.
+
+Consequently E is reflexive. Its symmetric part is EXACTLY
+ F(v,w) iff base(v)=base(w) AND color(v)=color(w).
+No cross-color pair is mutual: the two cross-edge conditions would require
+both j=i and i=j+1. Within a color, all indices of one base object are mutual.
+
+Evaluate implication classically. At assignment g, define Q_x A to mean A
+at every assignment g[x:=v] with color(v)=1-color(g(x)). Thus a native
+quantifier ranges over every base value and every index, in the OPPOSITE
+color from the variable's current value. Its existential dual has the
+corresponding existential meaning. This is a derivability countermodel,
+not an ordinary first-order interpretation of Q_x.
+
+3. ALL RETAINED NATIVE HEADS
+h1, Ex_x Q_x A -> A: changing x to the opposite color is a symmetric
+accessibility relation. If Q_x A holds at a successor assignment, that
+quantifier includes the original value g(x); hence A holds originally.
+This works for every formula A, including nested quantifiers.
+
+h2, Q_x Q_y A -> Q_y Q_x A: for x!=y, the two coordinate changes are
+independent and their allowed colors depend only on the corresponding
+original coordinate. They commute. For x=y the formulas are identical.
+
+h3/h4, the two direct R transport heads: E(v,w) implies base(v)=base(w).
+Thus R is in fact invariant, in both directions and both coordinates, along
+E. Both required one-way implications follow immediately.
+
+h5, Ex_x E(y,x): if x=y, REFL holds at every successor assignment and the
+opposite color is nonempty. If x!=y, hold value(y) fixed. That value has an
+E-related target of EITHER desired color: use its own color/base with any
+index, or use the specified cross-edge index in the opposite color. Thus
+there is always an E target in x's permitted quantifier domain.
+
+h6 is normal universal distribution, valid for this accessibility semantics.
+EqVac and MemVac hold under the stated syntactic freshness guards because
+changing an unused label does not alter the atom. Closed GEN preserves
+validity at all assignments. MP and rho8 are classically valid.
+
+REFL holds as already noted. IRR holds because
+ R(v,v)=B(base(v),base(v)) is false. Therefore the native false-code alias
+R(0,0) remains false at every assignment; code0 may be interpreted as true.
+No E transitivity or E-atom substitutivity is used or assumed.
+
+4. THE FULL F-CADJ AXIOM IS VALID
+Use distinct labels x,y,z,u as in the proposed source formula. Fix any
+assignment g to those labels, and write a=base(g(x)), b=base(g(y)).
+The universal Q_u domain has fixed color k=1-color(g(u)). Consider two cases.
+
+Case A: color(g(y))=k. For every quantified value t, its color agrees with
+y, so F(t,g(y)) is exactly base(t)=b. Choose an ordinary base CADJ witness
+z0 for (a,b). Then for every such t,
+ B(z0,base(t)) iff (not B(a,base(t)) or F(t,g(y))).
+
+Case B: color(g(y))!=k. Every quantified t has opposite color to y, hence
+F(t,g(y)) is false. Choose a base complement-row witness z0 for a. The
+same biconditional now follows from B(z0,-)=not B(a,-).
+
+In either case, choose the existential z value to have base z0, the color
+1-color(g(z)), and any index (for example0). This is an allowed Ex_z choice.
+R ignores z's color and index, so the preceding universal equation holds.
+Thus Ex_z Q_u[R(z,u)<->(R(x,u)->F(u,y))] is valid at EVERY assignment.
+Any outer native universal closure is valid as well.
+
+This argument covers arbitrary coincidences between the VALUES assigned
+to distinct labels. It does not identify syntactically distinct bound/free
+labels. Only the freshness constraints of the proposed CADJ formula are
+used, exactly as in its statement.
+
+5. F-WITNESS AND SYMMETRY FAIL
+Take distinct labels u,y and an assignment with
+ color(g(u))=color(g(y)).
+Every permitted Ex_u value has the opposite color to y. Therefore
+ Ex_u F(u,y) is false, regardless of their base values and indices.
+REFL still proves F(y,y), demonstrating why substituting y as an existential
+witness would be circular in this native logic.
+
+For symmetry, choose any a in A and integer i. Then
+ E((a,0,i),(a,1,i)) is true,
+ E((a,1,i),(a,0,i)) is false.
+Thus full F-CADJ does not restore the deleted SYM head either.
+
+6. BOUNDARY OF THE RESULT
+The old logical-fragment countermodel used empty R and failed F-CADJ.
+This construction uses a genuine ordinary CADJ base and validates F-CADJ
+by the precise equality-versus-complement split above. It therefore closes
+that specific countermodel gap.
+
+However, E->neighborhood equality DOES hold in this model because E-related
+values have the same base. Neighborhood witnesses also exist, since every
+opposite-color domain contains every base value. Therefore this model does
+not refute a potential alternative derivation through a different
+neighborhood argument. It refutes the requested Ex F supplier and primitive
+SYM, not every possible Q-strength proof for this proposal.
+
+A source change justified by the existing F->N plus Ex F adapter remains
+unsupported: Ex F is not derivable in the complete proposed calculus.
+Any viable continuation must use a different supplier, change a head, or
+change the quantified point construction. No such replacement is proved here.

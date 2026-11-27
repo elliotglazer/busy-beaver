@@ -1,0 +1,355 @@
+FULL EXACT DECLARATION REVIEW PACKET
+Ready for author review: the complete BB definitions and all three proposed
+logical types passed focused Lean checks. The proposed final theorems are
+not yet proved, author-approved, or frozen. No approval is assumed.
+
+Proposed result: B = Q + bounded induction + Omega1 proves no numerical
+upper bound for the runtime Busy Beaver function at 196 states, and proves
+no exact numerical value. The true value's equation is independent in both
+directions. This does not say that every false numerical equation is
+independent.
+
+The exact signatures proposed below have no added truth, consistency,
+PA-containment, or runtime-correctness hypotheses. All such facts used in
+the argument are separate proved steps, not source-facing assumptions.
+
+PROPOSED EXACT ONE-THEOREM ANCHOR FILES
+
+The three full files below are review text only. No target file has been
+created or frozen. Their displayed `by sorry` bodies mark unproved targets;
+after approval any such files must remain quarantined under targets/ and be
+excluded from production imports, the production build, and its axiom audit.
+They do not count as proof progress. The helper imports are the exact checked
+_OmegaProbe and DefinitionsProposal modules already displayed below, with no
+renaming and no import of any final target.
+
+FILE: targets/NoUpperBound.lean
+
+module
+public import _OmegaProbe
+public import DefinitionsProposal
+public section
+
+open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic FFL.Entailment
+open scoped FFL.FirstOrder.Arithmetic
+
+namespace WeakArithmeticBB196
+
+theorem no_upper_bound (k : Nat) :
+    theory ⊬ BusyBeaver196.upperBoundSentence k := by
+  sorry
+
+end WeakArithmeticBB196
+
+FILE: targets/NoValue.lean
+
+module
+public import _OmegaProbe
+public import DefinitionsProposal
+public section
+
+open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic FFL.Entailment
+open scoped FFL.FirstOrder.Arithmetic
+
+namespace WeakArithmeticBB196
+
+theorem no_value (k : Nat) :
+    theory ⊬ BusyBeaver196.valueSentence k := by
+  sorry
+
+end WeakArithmeticBB196
+
+FILE: targets/TrueValueIndependent.lean
+
+module
+public import _OmegaProbe
+public import DefinitionsProposal
+public section
+
+open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic FFL.Entailment
+open scoped FFL.FirstOrder.Arithmetic
+
+namespace WeakArithmeticBB196
+
+theorem true_value_independent :
+    ∃ k : Nat,
+      (Nat↓[ℒₒᵣ] ⊧ BusyBeaver196.valueSentence k) ∧
+      (theory ⊬ BusyBeaver196.valueSentence k) ∧
+      (theory ⊬ ∼BusyBeaver196.valueSentence k) := by
+  sorry
+
+end WeakArithmeticBB196
+
+In these signatures, ⊢ is Foundation's actual finite classical first-order
+provability relation, ⊬ is its negation, and Nat↓[...] is the ordinary natural
+number structure. The first two quantify externally over every numeral k.
+The third asserts existence of the actual true-value equation, without
+computing that numeral.
+
+COMPLETE LOCAL WEAK-THEORY DEFINITIONS AND CHECKED CONTAINMENT SOURCE
+The following is the exact successful Omega probe source, apart from the
+trailing diagnostic commands. It compiled with exactly propext,
+Classical.choice, Quot.sound, without a custom axiom or sorryAx.
+
+/- Transient exact-declaration elaboration probe. Not a frozen target. -/
+module
+public import Foundation.FirstOrder.Arithmetic.Q.Basic
+public import Foundation.FirstOrder.Arithmetic.Exponential.Log
+public import M6PA.Theory
+@[expose] public section
+
+namespace WeakArithmeticBB196
+open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic FFL.Entailment
+open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
+
+def omegaOneSentence : ArithmeticSentence :=
+  “∀ x, ∃ l, ∃ y, !logDef l x ∧ !exponentialDef (l * l) y”
+
+def theory : ArithmeticTheory :=
+  (RobinsonQ ∪
+    InductionScheme ℒₒᵣ (ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 0)) ∪
+    {omegaOneSentence}
+
+private theorem omega_one_valid (V : Type*) [ORingStructure V]
+    [V↓[ℒₒᵣ] ⊧* M6.PA.theory] : V↓[ℒₒᵣ] ⊧ omegaOneSentence := by
+  have h : ∀ x : V, ∃ l y : V, l = log x ∧ Exponential (l * l) y := by
+    intro x
+    obtain ⟨y, hy⟩ := Exponential.range_exists ((log x) * (log x))
+    exact ⟨log x, y, rfl, hy⟩
+  simpa [omegaOneSentence, models_iff] using h
+
+theorem peano_proves_omega_one : M6.PA.theory ⊢ omegaOneSentence := by
+  apply Arithmetic.complete.{0} M6.PA.theory omegaOneSentence
+  intro V _ _
+  exact omega_one_valid V
+
+theorem weaker_than_peano : theory ⪯ M6.PA.theory := by
+  apply WeakerThan.ofAxm!
+  intro φ hφ
+  change (φ ∈ (RobinsonQ ∪
+    InductionScheme ℒₒᵣ (ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 0)) ∪
+    {omegaOneSentence}) at hφ
+  rcases hφ with (hq | hi) | ho
+  · have hQ : RobinsonQ ⪯ M6.PA.theory :=
+      WeakerThan.trans (inferInstance : RobinsonQ ⪯ PeanoMinus)
+        (inferInstance : PeanoMinus ⪯ M6.PA.theory)
+    exact hQ.wk (Axiomatized.by_axm hq)
+  · obtain ⟨ψ, _, rfl⟩ := hi
+    apply Axiomatized.by_axm
+    exact Or.inr ⟨ψ, Set.mem_univ ψ, rfl⟩
+  · obtain rfl := Set.mem_singleton_iff.mp ho
+    exact peano_proves_omega_one
+
+end WeakArithmeticBB196
+
+COMPLETE CURRENT BB DEFINITIONS AND ENUMERATION SOURCE
+
+module
+public import PA196.Arithmetic.Machine.Exact.PAHaltingFormula
+@[expose] public section
+
+/-! Proposed source-facing definitions only. The author has not frozen these
+as final endpoints. No theorem in this file asserts the unfinished bridge. -/
+namespace BusyBeaver196
+open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
+open scoped FFL.FirstOrder.Arithmetic
+open PA196.Arithmetic.Machine.Exact
+
+/-- All total binary transition tables with 196 working states and one
+halting control. Every transition writes one bit, moves one cell, and chooses
+a working or halting control. Blank initial tape, working control 0. -/
+abbrev Machine := WorkingState → Bool → Action
+
+def allControls : List Control :=
+  none :: (List.finRange 196).map some
+
+def allActions : List Action :=
+  [false, true].flatMap fun w =>
+    [false, true].flatMap fun d =>
+      allControls.map fun q => ⟨w, d, q⟩
+
+def allRows : List (Bool → Action) :=
+  allActions.flatMap fun zeroAction =>
+    allActions.map fun oneAction =>
+      fun b => if b then oneAction else zeroAction
+
+def allAssignments : (n : Nat) → List (Fin n → Bool → Action)
+  | 0 => [fun i => Fin.elim0 i]
+  | n+1 =>
+    allRows.flatMap fun firstRow =>
+      (allAssignments n).map fun tail => Fin.cases firstRow tail
+
+def allMachines : List Machine := allAssignments 196
+
+theorem mem_allControls (q : Control) : q ∈ allControls := by
+  cases q with
+  | none => simp [allControls]
+  | some q => simp [allControls]
+
+theorem mem_allActions (a : Action) : a ∈ allActions := by
+  rcases a with ⟨w, d, q⟩
+  apply List.mem_flatMap.mpr
+  refine ⟨w, ?_, ?_⟩
+  · cases w <;> simp
+  apply List.mem_flatMap.mpr
+  refine ⟨d, ?_, ?_⟩
+  · cases d <;> simp
+  exact List.mem_map.mpr ⟨q, mem_allControls q, rfl⟩
+
+theorem mem_allRows (r : Bool → Action) : r ∈ allRows := by
+  apply List.mem_flatMap.mpr
+  refine ⟨r false, mem_allActions _, ?_⟩
+  apply List.mem_map.mpr
+  refine ⟨r true, mem_allActions _, ?_⟩
+  funext b
+  cases b <;> rfl
+
+theorem mem_allAssignments (n : Nat) (m : Fin n → Bool → Action) :
+    m ∈ allAssignments n := by
+  induction n with
+  | zero =>
+    simp only [allAssignments, List.mem_singleton]
+    funext i
+    exact Fin.elim0 i
+  | succ n ih =>
+    apply List.mem_flatMap.mpr
+    refine ⟨m 0, mem_allRows _, ?_⟩
+    apply List.mem_map.mpr
+    refine ⟨fun i => m i.succ, ih _, ?_⟩
+    funext i
+    exact Fin.cases rfl (fun _ => rfl) i
+
+theorem mem_allMachines (m : Machine) : m ∈ allMachines :=
+  mem_allAssignments 196 m
+
+/-- The pinned literal PA196 table, without a padding clause. -/
+def literalMachine : Machine := row
+
+def rowFormula (m : Machine) (src : WorkingState) (read : Bool) :
+    ArithmeticSemisentence 6 :=
+  let a := m src read
+  if a.right then
+    “q l r q' l' r'. q = ↑src.val ∧ q' = ↑(PA.StepFormula.controlCode a.next) ∧
+      ∃ t, r = (1 + 1) * t + ↑read.toNat ∧
+        l' = (1 + 1) * l + ↑a.write.toNat ∧ r' = t”
+  else
+    “q l r q' l' r'. q = ↑src.val ∧ q' = ↑(PA.StepFormula.controlCode a.next) ∧
+      ∃ t u e, (e = 0 ∨ e = 1) ∧ l = (1 + 1) * u + e ∧
+        r = (1 + 1) * t + ↑read.toNat ∧ l' = u ∧
+        r' = (1 + 1) * ((1 + 1) * t + ↑a.write.toNat) + e”
+
+def disjoin (m : Machine) : List (WorkingState × Bool) → ArithmeticSemisentence 6
+  | [] => ⊥
+  | (q,b) :: rs => rowFormula m q b ⋎ disjoin m rs
+
+def stepFormula (m : Machine) : ArithmeticSemisentence 6 :=
+  disjoin m PA.StepFormula.rows
+
+/-- A genuine arithmetic trace of exactly n transitions, using the pinned
+HFS sequence code and the same six-place row formula convention as PA196. -/
+def traceFormula (m : Machine) : ArithmeticSemisentence 1 :=
+  “n. ∃ qs ls rs,
+    !nthDef 0 qs 0 ∧ !nthDef 0 ls 0 ∧ !nthDef 0 rs 0 ∧
+    !nthDef 196 qs n ∧
+    ∀ i < n, ∃ q l r q' l' r',
+      !nthDef q qs i ∧ !nthDef l ls i ∧ !nthDef r rs i ∧
+      !nthDef q' qs (i + 1) ∧ !nthDef l' ls (i + 1) ∧
+      !nthDef r' rs (i + 1) ∧ !(stepFormula m) q l r q' l' r'”
+
+def haltsSentence (m : Machine) : ArithmeticSentence :=
+  “∃ n, !(traceFormula m) n”
+
+def haltsWithinSentence (m : Machine) (k : Nat) : ArithmeticSentence :=
+  “∃ n, n < ↑(k+1) ∧ !(traceFormula m) n”
+
+/-- The conventional upper-bound assertion: every halting 196-state binary
+machine halts within k transitions. The finite conjunction is never unfolded
+to enumerate all tables during the proof. -/
+def upperBoundSentence (k : Nat) : ArithmeticSentence :=
+  List.conj' (fun m => haltsSentence m 🡒 haltsWithinSentence m k) allMachines
+
+/-- Exact value of the step-count Busy Beaver function, taking zero as the
+least possible bound. Positive values are least upper bounds. -/
+def valueSentence : Nat → ArithmeticSentence
+  | 0 => upperBoundSentence 0
+  | k+1 => upperBoundSentence (k+1) ⋏ ∼upperBoundSentence k
+
+end BusyBeaver196
+
+
+
+
+PINNED IMPORTED MEANINGS
+
+Repository: jamesyc/BusyBeaver
+Commit: 407cdc356f6b586635e71ac92be394255f4bfea4
+Lean: 4.35.0
+Mathlib: 56a005855ea17e0b0958f73ec801ae140b0a1679
+
+PA196.Arithmetic.Machine.Exact.PAMachine declares:
+  abbrev WorkingState := Fin 196
+  abbrev Control := Option WorkingState
+  structure Action where
+    write : Bool
+    right : Bool
+    next : Control
+  def target (n : Nat) : Control := if h : n<196 then some ⟨n,h⟩ else none
+  def start : Control := target 0
+  def halt : Control := none
+
+The literal row function reads PA196.Literal.transition and converts its
+successor by target. The generic BB definitions quantify over every Action
+at every working-state/read-symbol pair, not only over this literal row.
+StepFormula.controlCode none is 196; controlCode(some q) is q.val.
+StepFormula.rows is
+  (List.finRange 196).flatMap fun q => [(q,false),(q,true)]
+
+RobinsonQ and InductionScheme are pinned in Foundation arithmetic Q/Basic.lean
+and Schemata.lean. Q has the usual seven successor/addition/multiplication
+axioms in the definitional language 0,1,+,*, with successor a+1, equality
+axioms, and a<b iff exists c,a+(c+1)=b. InductionScheme universally closes all
+free parameters. Bounding.PrenexHierarchy.zero_iff_bounded proves the exact
+Sigma0 class in the definition equals all bounded formulas.
+
+logDef is the pinned bounded graph with arguments (output,input), log0=0;
+exponentialDef is the pinned bounded relation with arguments (exponent,value),
+meaning value=2^exponent. Their full source hashes and bodies are in the
+reference/ directory and reference-pins.json. They are graph formulas, not
+new total function symbols. The displayed Omega1 sentence requests totality
+only at exponent floor(log2 x)^2. The proven containment source invokes
+full exponential totality only inside a PA model.
+
+nthDef is the pinned Foundation HFS vector graph, arguments (value,vector,index).
+Its nth_defined theorem characterizes it in every ISigma1 model. The generic
+trace uses that same graph as the published PA196 arithmetic trace.
+
+M6.PA.theory is definitionally Foundation.Peano, its full induction theory.
+The published PA196 negative endpoint has no unproved consistency premise;
+its Goedel-II consistency premise is discharged by the standard Nat model.
+See pa196-endpoint-source-review.txt for the exact source chain and remaining
+compiled endpoint audit requirement.
+
+REVIEW STATUS
+The independent source review is in bb196-definition-review.txt. The type-only
+probe contains the three exact logical types and no theorem declarations.
+DefinitionsProposal passed in 6.008 seconds; all three type expressions passed
+in 6.007 seconds on the exact pinned remote toolchain and dependencies.
+All new final signatures await author approval and actual proofs. Existing
+Omega/containment proofs do not count as completed BB independence proofs.
+
+SNAPSHOT HASHES
+Omega probe: 45b84f9026a35e088aecb8c2eb088deec4cd89327fed1c5977ac0eb9ea18f59e
+BB definitions: 2622a3b8ce9154c864ea589b592e2ae05b5de91deb91da77ae7d58ca9695a15c
+Type-only probe: cac7bec081a3d54e49227d6a0c16eb3fe1bf7cd7ee8b990321921752bfcc7412
+Packet prepared UTC: 2026-11-13T03:55:25.169220+00:00
+
+OBSERVED SUCCESSFUL PRINTED TYPES
+∀ (k : ℕ), WeakArithmeticBB196.theory ⊬ BusyBeaver196.upperBoundSentence k : Prop
+∀ (k : ℕ), WeakArithmeticBB196.theory ⊬ BusyBeaver196.valueSentence k : Prop
+∃ k,
+  ℕ↓[ℒₒᵣ] ⊧ BusyBeaver196.valueSentence k ∧
+    WeakArithmeticBB196.theory ⊬ BusyBeaver196.valueSentence k ∧
+      WeakArithmeticBB196.theory ⊬ ∼BusyBeaver196.valueSentence k : Prop
+
+Receipt: lanes/bb196-lean-build/round2-results.json
+Independent local/remote source hash match UTC: 2026-11-13T03:57:41.207706+00:00

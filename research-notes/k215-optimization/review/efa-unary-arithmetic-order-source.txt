@@ -1,0 +1,170 @@
+EFA303: arithmetic and order in the actual one-ultrafilter quotient
+
+Status: COMPLETE_CONVENTIONAL_LOCAL_CONSTRUCTION_PENDING_REVIEW.
+This source proof consumes the reviewed numerical quotient and supplies its
+unary-EA arithmetic axioms. It proves the strict-order witness equivalence
+needed by frozen EFA1. It does not assert bounded induction, binary power,
+a complete EFA model, a Lean theorem or any final endpoint.
+
+1. Fixed carrier and notation
+
+Use exactly B,U,beta,R_U,M and q from the corrected numerical-quotient proof
+b51a635c1956793a4b2d327f496da598af8fdc22055e4b12ad530318157ffcad.
+One local no-target1-refutation assumption supplied that proper U.
+The eventual contrapositive discharges it; it is not a new final premise.
+
+For arbitrary raw codes a,b let a+b, a*b, a-b, S(a), E(a), N(a), delta(a,b),
+LE(a,b)=N(a-b), and LT(a,b)=N(N(b-a)) have exactly that proof's definitions.
+E is unary EXP=2^x. Let one=C(S,0), pred=C(SUB,P(I,one)).
+The model operations and both order predicates have already been shown to
+descend to this same quotient. q(a)=q(b) iff U(beta(delta(a,b))).
+An actual Bare equality identifies model values. A supplied Boolean guard
+p-r==0 sends U(beta(p)) to U(beta(r)); it does not imply literal p=one.
+
+Every old symbolic AX/MP certificate below is consumed by the explicit
+current-Bare proof interpretation in the numerical-quotient source section2.
+Retained hashes and complete replay receipts are pinned in the companion
+JSON. They are prior checked finite proofs, not newly replayed here.
+
+2. Literal arithmetic equations, with no model induction
+
+For addition, frozen symbolic row8 composed with a proves a+0==a.
+Row9 composed with P(a,b) proves a+S(b)==S(a+b). Composition associativity,
+pair congruence and projections normalize both exact endpoints. These are
+the same current operations as ArithmeticBase.addZero and its row9 analogue.
+
+Write m=SUM(0,R). Its row6, composed with b, gives
+ C(m,P(0,b))==0, hence 0*b==0. The raw row6 right side is C(0,b), which
+normalizes to0; do not omit this composition.
+Its row7, composed with P(a,b), gives
+ S(a)*b==(a*b)+b.
+The literal MCOMM theorem proves a*b==b*a for arbitrary a,b.
+Consequently
+ a*0 == 0*a == 0,
+ a*S(b) == S(b)*a == (b*a)+a == (a*b)+a.
+Every arrow here is an actual equality proof, lifted through addition as
+needed. These arguments use SUM's finite proof rules and MCOMM, not induction
+on an element of M, nor a claim that arbitrary SUM functions descend.
+
+Frozen row13 states E(0)==one. Row14 states C(EXP,S)==ADD(EXP,EXP).
+Composing row14 with a and normalizing gives E(S(a))==E(a)+E(a).
+Thus these are exactly the unary exponential base/doubling equations.
+They are not the frozen binary pow equations.
+
+The reviewed quotient construction already proved delta(S(a),0)==0 and
+delta(S(a),S(b))==delta(a,b). Properness of U therefore gives
+S(x) != 0 and S(x)=S(y) implies x=y in M.
+It also proves q(0)!=q(one). The eight unary-EA arithmetic families P1-P8
+now hold for every assignment in M. Quotient induction supplies raw
+representatives of the finitely many arguments; no global choice function
+or assertion that M is standard is required.
+
+3. Actual non-strict order recursion P9/P10
+
+The exact certificate sum-ea-order.json.gz has these relevant endpoints:
+ le_zero: LE(I,0)==delta(I,0).
+ le_successor_forward:
+   LE(a,S(b)) - Or(LE(a,b),delta(a,S(b))) == 0.
+ le_successor_reverse:
+   Or(LE(a,b),delta(a,S(b))) - LE(a,S(b)) == 0.
+ strict_successor_le_forward: LT(a,S(b))-LE(a,b)==0.
+ strict_successor_le_reverse: LE(a,b)-LT(a,S(b))==0.
+
+The first uses coordinate I and is composed with the arbitrary raw a.
+All four binary endpoints use L,C(L,R), as the independent verifier at
+verify_sum_fragments.py:417-434 explicitly reconstructs. They are composed
+with P(a,P(b,0)), preserving the unused tail. Normalization uses actual
+Cartesian equations, not an assumed encoding injection.
+
+All displayed inputs are stable Booleans; Or is the same Boolean disjunction
+as in the reviewed quotient. Applying beta and the two guards, then using
+the ultrafilter's disjunction law, gives
+ x<=0 iff x=0,
+ x<=S(y) iff (x<=y or x=S(y)).
+These are P9/P10. The last two guards similarly give
+ x<S(y) iff x<=y.                                      [STRICT-SUCC]
+This result is available before bounded induction and before any proof of
+order totality or subtraction recursion. No such extra order fact was used.
+
+4. A new explicit consumer for the strict-order existence axiom
+
+The frozen EFA1 axiom is
+ x<y iff exists z, x+S(z)=y,
+with an ordinary unbounded existential. Its forward witness is a raw term,
+not an assumed minimization or predecessor property of the quotient.
+
+The retained strict_order_witness theorem in sum-quantifier-offset.json.gz
+is literally the guard
+ LT(a,b) - delta(b,a+S(C(pred,b-a))) == 0.                [WIT]
+Its source coordinates are L,C(L,R); again specialize with P(a,P(b,0)).
+If x=q(a), y=q(b) and x<y, the guard puts
+beta(delta(b,a+S(C(pred,b-a)))) in U.
+Set z=q(C(pred,b-a)). Exact quotient equality and symmetry give x+S(z)=y.
+This is one value of the SAME quotient. No predecessor function on the
+quotient is required by the existential proof, even though subtraction
+already descends. In particular no global witness-selector function or
+external induction on b is being invoked.
+
+For the reverse implication first derive the following literal equality for
+all raw a,z:
+ a-(a+z)==0.                                            [DOM]
+The retained subtraction_bounded_zero endpoint is
+ L-(R+L)==0. Compose with P(a,z); it gives a-(z+a)==0.
+The actual addition commutativity proof, lifted inside subtraction, rewrites
+this to [DOM]. This addition commutativity is supplied by the explicit row19
+construction in sum_diagonal.py:17-25. Its generic normalized equation is
+ADD(R,L)==ADD(L,R); composing with P(z,a) gives a+z==z+a.
+For completeness that row19 compares F=ADD(R,L), G=ADD(L,R).
+Its base uses the retained addition-left-zero theorem and addZero.
+Its first update follows addition in the second argument. Its second
+uses the preceding row19 theorem
+ADD(S(R),L)==S(ADD(R,L)), with witness C(S,C(L,R)).
+Thus the required commutativity is an actual finite proof construction,
+not a semiring fact assumed of M.
+
+Applying N to [DOM] gives LE(a,a+z)==one. Therefore x<=x+q(z).
+[STRICT-SUCC] gives x<S(x+q(z)). The literal addition-successor equation
+identifies S(x+q(z)) with x+S(q(z)).
+Now let an arbitrary quotient witness w satisfy x+S(w)=y. Choose a raw
+representative z of w by quotient induction. The established strict inequality
+and equality substitution in the already well-defined ltM yield x<y.
+At the raw level this substitution is precisely the reviewed DLT guard
+with delta(a,a)=one and R_U(a+S(z),b), followed by BR-U. No unproved
+congruence rule or literal equality reflection is needed.
+
+Both directions preserve the exact x,y and the single carrier M.
+This proves the ninth arithmetic family of frozen EFA1 whenever the later
+binary-power expansion supplies its two power families.
+
+5. How the bounded truth/induction work consumes this result
+
+The bounded compiler currently uses strict LT. Unary EA is stated with <=.
+[STRICT-SUCC] supplies a direct interpretation of every <=-bounded quantifier:
+ forall i<=t,phi is forall i<S(t),phi,
+and similarly for bounded existentials. The freshness side condition for t
+also holds for S(t), because successor introduces no free variable.
+Atomic <= is LE, whose congruence and quantifier-free truth follow from the
+already reviewed subtraction/N guards. This translation uses no induction
+and no bounded existential definition of order.
+
+After the bounded truth theorem and downstep consumer have proved induction
+for the strict-bounded unary language, the translation above proves induction
+for every <=-bounded unary formula, with all other variables retained as
+parameters. P1-P10 from sections2-3 then give exactly the unary-EA model
+required by the separately reviewed binary-power expansion.
+That expansion must use this SAME carrier and arithmetic operations.
+Its preservation of bounded induction in the expanded language remains a
+real consumed theorem, never an assertion that unary EXP is binary power.
+
+The first-order equality, implication and universal-quantifier rules are
+interpreted by ordinary semantics over M; their soundness and the exact
+subst? consumer remain separate formal proof tasks. This note adds no
+arbitrary extra axiom and does not count a partial model as a final theorem.
+
+Remaining obligations
+- bounded-formula compiler guards and both bounded truth directions;
+- full bounded induction/downstep consumer for this M;
+- same-carrier binary-power expansion and frozen theory refutation comparison;
+- Lean implementations and exact endpoint/axiom checks;
+- literal EFA303 machine source/runtime comparison.
+

@@ -1,0 +1,51 @@
+Closed tuple composition for original-matrix provenance
+
+Conventional source: indexed-tuple-extraction-source.txt, SHA256
+467c7c99ddd85339a69b00a939678aa2f8b760177615f8556de34bfca4bc57d6,
+lines 123-137 (COMP and SNOC), plus 139-147 (QF preservation).
+
+snocClosedTuple sigma tau uses the original numeric Fin value: lower slots
+receive sigma and the last slot receives the recovered outer witness tau.
+The explicit lower/last theorems fix this ordering, including the empty
+remaining tuple. No tuple entry or witness is selected from a model.
+
+The complete proof of SNOC:
+1. subst_closedLiftWitness proves that applying any closed remaining tuple
+   to Rew.empty tau returns tau itself. The composite rewrite has source
+   bound arity0 and free type Empty. Rew.ext therefore eliminates both
+   variable cases; its preservation of function symbols handles every
+   closed term, without a semantic or normalization assumption.
+2. subst_closedLastSlot checks both literal branches of closedLastSlot.
+   The lower branch uses Rew.subst_bvar; the last branch consumes step1.
+   Function extensionality gives equality of the complete substitution
+   vectors, not only selected indices.
+3. closedRemainingMatrix_subst consumes the actual original closed matrix
+   B, the existing closedRemainingMatrix definition, Foundation's exact
+   TransitiveRewriting.comp_app and Rew.subst_comp_subst, then the complete
+   vector equality from step2. Its conclusion is:
+     subst (closedRemainingMatrix B tau) sigma
+       = subst B (snocClosedTuple sigma tau).
+   It is literal formula equality, preserving all original symbols and
+   bound-slot order. Embedding this equality later preserves the same
+   original-matrix provenance for each actual reading.
+4. The two QF exports instantiate the already checked QuantifierFree.rewAux
+   on Empty-variable formulas and the actual substitutions. The smaller
+   matrix and final closed tuple instance stay in the literal QF grammar.
+   The matrix grammar is a source property to discharge for actual PRA
+   axioms, not a new final equivalence premise.
+
+Exact imported source APIs:
+Foundation/Syntax/Predicate/Rew.lean:67-70 Rew.ext; 72 ext'; 78 id_app;
+126 empty; 319-325 substitution actions; 330-332 subst_comp_subst;
+965-971 TransitiveRewriting.comp_app. The original-matrix definitions are
+the accepted ClosedWitnessInstance module. QF preservation comes from the
+accepted QfRigidity module. All exact source pins are in the build manifest.
+
+Next substantive step: construct the finite list of actual closed tuple
+branches from the typed grounded expansion, retaining its original axiom
+occurrence, exact reading and this provenance equality. The present module
+does not claim that recursive construction or the final PRA equivalence.
+
+Status: one bounded module ready for first AWS elaboration and seven exact
+type/axiom probes. No local Lean compilation; no custom axiom, new final
+premise, alternate witness, frozen edit or shared/dependency source edit.

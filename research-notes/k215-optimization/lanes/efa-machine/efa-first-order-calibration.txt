@@ -1,0 +1,172 @@
+Exact first-order EFA target and proof-extraction route
+======================================================
+
+Current update: efa-conventional-calibration.txt contains the complete
+conventional comparison, independently reviewed on2026-11-13. See
+calibration-status.json for its exact hash, scope and review. The historical
+open witness clauses below are closed by quantifier-witness-calibration.txt.
+Full binary-power EFA is preserved through a primary-source conservative
+expansion of unary EA; the optional explicit Pow term remains unproved.
+The old global proof-extractor implementation is not claimed complete.
+
+The target remains EFA-1 version1 in theory-efa1.json and efa_search.py.
+The source checker hash still equals its frozen manifest hash. The language
+has0,S,+,*,BINARY exponentiation and <, with classical first-order equality.
+Its nine arithmetic axiom families and bounded induction with parameters
+match Avigad's displayed presentation on printed p260:
+https://www.andrew.cmu.edu/user/avigad/Papers/elementary.pdf
+The order-definition existential is unbounded. The bounded-formula grammar
+uses capture-free named-variable updates and requires a binder absent from
+its bound term. These details are audited in efa1-target-audit.json.
+
+No change to the compact frozen20 source is made. Its EXP is unary2^x.
+The existing binary-power term is only a proposed elementary reconstruction;
+its defining equations are still unproved. The two theories must not be
+identified solely because both contain an operation called exponentiation.
+
+Current bounded-formula construction
+
+False, atomic equality/order, implication and bounded quantifiers have explicit
+Boolean terms. The quantifier clauses are N(sum of failures) and NN(sum of
+successes). Arithmetic, unary EXP and SUM have checked quotient interfaces.
+An implementation must recursively retain actual representative-congruence
+proof objects for every syntax node. The parameter/bound interfaces and the
+arbitrary-index elimination/introduction constructors now exist, with checked
+consumers. They are not yet a complete recursive compiler for all source ASTs.
+
+Real induction-axiom discharge
+
+For arbitrary P=N(raw), the stored proof now gives literally
+  [P(0,x) and forall i<n (P(i,x) implies P(i+1,x))] implies P(n,x),
+as a Boolean equation equal to1. It does not assume that P0 or its step has
+already been proved. The existing internal-induction certificate uses a SUM
+with initial failure N(P0); a new literal SUM splitting theorem and the
+already proved N-add law identify this with the displayed conjunction and
+bounded step quantifier.
+
+An actual bounded source instance phi(n,a)=forall j<n (j<a) is instantiated
+and independently checked. A second instance P(n,a)=N(n monus a) has the
+explicit downstep witness a whenever P(n,a) fails: a<n, P(a,a)=1 and
+P(a+1,a)=0. This demonstrates genuine induction-failure discharge rather
+than a proof that happens to concern an identically true predicate.
+Artifacts: sum_induction_calibration.py and sum-induction-calibration.json.gz.
+
+Uniform elementary downstep witness
+
+For any Boolean elementary P, define
+  A(k,x)=N(sum_{j<k}N(P(j,x))),
+  C(n,x)=sum_{i<n}A(i+1,x),
+  w(n,x)=pred(C(n,x)).
+This is a24-node term built using C,P,SUM and the existing arithmetic constants.
+It uses neither unrestricted primitive recursion nor an unbounded search.
+Under P(0,x)=1 and P(n,x)=0, let k be the first failure index. Bounded least
+search gives0<k<=n. The summands defining C are1 exactly for i<k and0 for
+k<=i<n, so C(n,x)=k, w=k-1<n, P(w,x)=1 and P(w+1,x)=0.
+
+This last paragraph is a mathematical proof in standard EFA, using bounded
+least search and finite counting. Its full frozen20 derivation is NOT yet
+supplied. The expression has an executable bounded evaluator with8190 Boolean
+sequences through bound11, including2047 induction failures, but those tests
+are not substituted for its missing uniform algebraic proof. The checked
+concrete witness a above is separate.
+
+A common next extractor can also serve every bounded quantifier. Define
+  mu_P(n,x)=sum_{i<n}N(sum_{j<i+1}P(j,x)).
+If any P(j,x)=1 below n, this counts the initial failures and returns the first
+successful index. If no such j exists, it returns n. This is nested SUM only.
+Applying it to N(P) supplies a counterexample to a false bounded universal;
+applying it to P supplies a witness to a true bounded existential. Proving
+these two conditional statements uniformly in frozen20, with actual index
+congruence proofs for the source predicate, is the next substantive witness
+obligation. The existing boundary and arbitrary-index rules do not imply
+such extraction merely by being named quantifier rules.
+
+Exact intended first-order proof-extraction route
+
+1. For the finitely many bounded formulas and elementary terms used in a
+   given EFA-1 derivation, introduce their characteristic/witness functions
+   by conservative elementary definitions. Binary power must be handled by
+   its still-required concrete reconstruction proof. Keep all numerical
+   function descriptions elementary; do not import PRA's unrestricted Rec.
+
+2. Replace bounded formulas by their Boolean equations. Universal clauses
+   for their characteristic functions require both directions: elimination
+   and an elementary witness to failure/success. The uniform mu constructor
+   above is intended to supply the latter direction. Check equality/order
+   clauses with the quotient relation E, using the stored congruence proofs.
+
+3. Replace induction by universal elementary clauses, for example
+     P0=1 and Pn=0 -> w<n and P(w)=1 and P(w+1)=0.
+   Such a clause directly yields the original first-order induction axiom:
+   if P0 and every successor step hold, a failed Pn produces a contradicting
+   downstep. The bounded-induction Boolean axiom is already checked; the
+   uniform witness clause is the remaining substantive strengthening needed
+   for this particular universal presentation.
+
+4. Once those universal clauses are actually proved, apply the classical
+   first-order Herbrand theorem to a finite refutation. It yields a finite
+   propositional consequence of substitution instances of universal axioms,
+   including equality/congruence axioms. Compile those ground instances to
+   frozen20 and the propositional steps with the finite Boolean procedure.
+   The target false statement must compile to literal0=1.
+
+5. For an executable extraction, use a cut-free/midsequent Herbrand algorithm,
+   or enumerate finite ground instances and propositional certificates until
+   the guaranteed refutation is found. Neither algorithm is implemented or
+   kernel-verified here. Do not claim the extraction is elementary, or that
+   EFA proves its totality, without a separate proof-complexity analysis.
+
+The general universal-theory Herbrand step is standard; Ferreira explicitly
+discusses the finite substitution-instance consequence and treatment of
+equality as universal axioms in section2:
+https://webpages.ciencias.ulisboa.pt/~fjferreira/yet.pdf
+This use is a general logical theorem, not an appeal to PRA's stronger
+function class. Avigad separately identifies elementary recursive arithmetic
+with term-bounded recursions as conservative over EFA in section4, printedp12:
+https://www.andrew.cmu.edu/user/avigad/Papers/nonstandard2.pdf
+That confirms the correct elementary bridge to aim for; it does not prove
+the frozen20 clauses or justify replacing their missing proofs with a citation.
+
+Remaining mathematical versus implementation obligations
+
+Mathematical: uniform bounded witness/counterexample correctness; binary-power
+defining equations; complete source arithmetic/order/quotient interpretation;
+the precise universal presentation and both consistency directions.
+Implementation: syntax-wide proof-producing guard/axiom compilation, actual
+first-order extraction, numeric coding substitution, and final kernel audits.
+Runtime table checking remains separate. The427-state runtime candidate does
+not close any missing EFA consistency comparison by itself.
+
+Update 2026-11-13T03:54:04Z: one uniform witness invariant is now checked.
+For the A,C above, sum-witness-invariant.json.gz proves
+  A(n,x) monus E(C(n,x),n)=0
+for arbitrary schematic raw. Its35269 literal AX/MP rows independently
+replay against exactly frozen20. See sum-witness-invariant.txt for the
+prerequisite, exact recurrence and hashes. This replaces bounded-test
+evidence for this single invariant; full downstep/mu correctness remains
+open and is not implied merely by this one-sided quotient relation.
+
+Update 2026-11-13T03:57:40Z: the stronger literal equations
+Select(A(n),C(n),n)=n, A(C(n),x)=1, and P(C(n),x)=A(n+1,x) are now checked.
+Literal selection permits substitution into arbitrary raw without assuming
+quotient congruence. See sum-first-failure-calibration.txt for derivations,
+parameter/index audit and an independently replayed two-parameter consumer.
+Downstep bounds, positivity and pred transport remain required. Binary
+power and full-target gaps are unchanged.
+
+Update 2026-11-13T04:05:06Z: literal C+D=n, positivity of C under the
+induction-failure mask, and NN(C) implying pred(C)<n are now independently
+checked in frozen20. See sum-witness-bounds.txt. The remaining downstep
+proof transports P through pred and assembles these implications; no
+quotient congruence for arbitrary raw has been imported. Binary-power and
+full first-order comparison obligations remain unchanged.
+
+Update 2026-11-13T04:08:43Z: the complete uniform downstep witness clause
+in step3 is now independently checked in frozen20. Its explicit w is
+pred(sum_{i<n}A(i+1)), with no unrestricted recursion or quotient reflection.
+See complete-downstep-witness.txt and sum-downstep-full.json.gz. The full
+220630-row certificate and its two-parameter substitution consumer pass.
+Binary-power reconstruction is now specified separately in
+binary-power-interface.txt, with an unproved closed-term proposal. Bounded
+witness/counterexample extraction and the full first-order bridge still
+need their own derivations; this update does not claim full equiconsistency.

@@ -1,0 +1,73 @@
+Compact native fresh-result existential elimination
+==================================================
+Written: 2026-11-13T07:03:43.536680+00:00
+Status: producer typechecks; independent replay pending. The prerequisite
+negation/implication vacuity pair passed independent replay before generation.
+The313017-byte batch is below1MiB; no expanded proof tree was generated.
+
+Exact root
+----------
+For arbitrary formula codes A,B and quantified label x:
+  existsElimQuantifiedVacuity:
+    Q_x(B -> Q_x B) ->
+      [Q_x(A -> B) -> [Ex_x A -> B]].
+Ex_x A abbreviates N(Q_x N(A)), with the native fixed false code1.
+The root has no numerical-order or label-disequality assumptions. The
+quantified target-vacuity premise is explicit and cannot be omitted.
+
+Application to the recursive proof constructor
+----------------------------------------------
+Given a CLOSED actual native proof hv:B->Q_x B, construct v=GEN_x(hv).
+Then apply the root to v, the proof of Q_x(A->B), and the proof of Ex_x A.
+The latter two proofs may be in an ordinary shared context; only hv must
+be closed for this GEN operation. The root itself is a closed theorem,
+so applying it by MP in that context introduces no extra generalization.
+
+In structural uses, hv is produced by the explicit vacuity constructor
+when x is not free in the chosen decorated target B. Its atomic GATE
+freshness obligations remain checked there. This root neither guesses
+free-variable support nor turns a target-vacuity annotation into an axiom.
+It also works whenever a legitimate hv exists for another reason.
+
+Finite proof
+------------
+Assume v=Q_x(B->Q_x B), p=Q_x(A->B), q=Ex_x A, and temporarily N(B).
+The accepted negationVacuityQuantifiedInput root with v gives
+  N(B) -> Q_x N(B),
+so obtain Q_x N(B).
+Generalize the CLOSED contraposition theorem
+  (A->B) -> (N(B)->N(A))
+at x. Combine it with p using H6 to get Q_x(N(B)->N(A)). Another H6 with
+Q_x N(B) gives Q_x N(A). But q is its negation, yielding code1.
+Discharge N(B), apply the retained H1-based double-negation elimination,
+and discharge q,p,v. All discharges are expanded by the existing finite
+K/S deduction operation. No open assumption was generalized.
+
+The only new GEN is on the closed contraposition theorem. There is no
+HYP, SUBST, proof-input axiom, arbitrary-equality rule or completeness step
+in the exported root. Existential witnesses are used through their native
+quantifier encoding, not selected in the host language.
+
+Compact certificate
+-------------------
+The certificate embeds the accepted75-template structural-vacuity prefix
+unchanged and adds one270-row template. Total76 templates,4847 shared terms.
+New row kinds are CALL, GEN, H1, H6 and MP. Each CALL must retain the
+ordinary independent checks of its instantiated numerical order premises.
+The native source pin remains the inherited Q219 source. This new root's
+proof uses only the retained logical machinery, not a new theory axiom.
+
+It supplies the finite existsElim operation needed by the recursive alpha
+recipe. The all-input recursive compiler, its numerical proof packaging,
+and its internal weak-arithmetic correctness remain separate work.
+
+Pins
+----
+Certificate native-exists-elim-certificate.json
+ SHA256 fa7a109b1575b77937553d2f3a84a6f1dcf6ead49aa3792b1da075d6afe04468
+Generator build_native_exists_elim.py
+ SHA256 9fe65774894cbec38d866654aa188d1407994c86bc294ea6fd1caabaf27da506
+Producer receipt native-exists-elim-generation.json
+ SHA256 76c609532561586d76c9574ef326f6da9a9a974484ad1847c9344f149fc647f2
+Parent native-structural-vacuity-certificate.json
+ SHA256 2dce84e291e0de10d8d72ac75fa7b7bc4bd9fa18d13539deb6d9c3c497484b47

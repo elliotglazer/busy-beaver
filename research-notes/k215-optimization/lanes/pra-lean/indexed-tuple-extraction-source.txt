@@ -1,0 +1,271 @@
+Indexed closed-tuple extraction from the actual finite expansion
+
+Status: complete source construction for this local extraction step; NOT a Lean
+module or a kernel theorem. ClosedSourceIndices97e0 remains pending the cloud
+check. No new axiom, generic completeness premise, tuple-existence premise,
+or second unchecked Lean module is introduced.
+
+Scope and exact carriers
+Let an ORIGINAL universal-axiom occurrence j have arity k and quantifier-free
+matrix A_j : Semisentence L k = Semiformula L Empty k. Set B=neg A_j. The input
+is the actual Ground expansion e : Expansion L (exsClosure (emb B)), obtained
+from the checked extraction and grounding operations after their pending index
+transport check. The output will be a finite LIST of closed tuples for this
+very occurrence, with its actual readings and exact formula identities.
+Quantifier-free shape and Ground are properties supplied by the actual matrix
+and actual grounded expansion, not new premises of a final consistency theorem.
+
+The embedding is Empty-to-Nat free-variable embedding. ClosedTerm L means
+Semiterm L Empty 0; SyntacticTerm L means Semiterm L Nat 0. Neither a model,
+valuation-dependent witness, nor a decoded term-code representative is chosen.
+All finite witnesses below come from existing exsCons fields.
+
+1. Obtain the outer binder, including the index transports
+Write T_h for ordinary type transport along h : a=b in any family alpha : Nat->Type.
+For formula indices this is Eq.rec, not rewriting a term's variable values.
+The basic cast law, proved by cases h, is
+  T_h (exs C) = exs (T_(congrArg (fun n=>n+1) h) C).                 [CAST-EXS]
+Two transports with the same endpoints agree by proof irrelevance; their
+composition is transport along the composite equality. Fin.cast preserves .val.
+The bridge to the term-rewriting API is also explicit:
+  rewAux (Rew.cast h) C = T_h C.                                  [CAST-REW]
+Prove it by cases h; Fin.cast rfl is identity, so Rew.cast rfl=Rew.id by
+term-map extensionality and identity formula rewriting gives C. This is the
+bridge used whenever QMAP's Rew.cast is compared with OUTER's type transport.
+
+Define
+  z_k : k = 0+k := (Nat.zero_add k).symm,
+  eps_n_k : n+(k+1) = (n+1)+k
+using Nat addition associativity/commutativity, with the indicated direction.
+Foundation's existing recursion is INNER-first:
+  exsItr 0 C=C,
+  exsItr (k+1) C=exsItr k (exs C).
+It does not supply the needed outer-view theorem. Derive it as follows:
+  exsItr (n:=n) (k+1) C
+    = exs (exsItr (n:=n+1) k (T_eps_n_k C)).                      [OUTER-ITR]
+Proof is induction on k, generalizing n and C. At k=0 both sides are exs C
+after the trivial casts. At k+1, unfold the left once and apply the induction
+hypothesis to exs C. This yields
+  exs (exsItr k (T_eps_n_k (exs C))).
+Use CAST-EXS inside, then unfold the desired right-side exsItr once. The two
+casts of C agree because eps_n_(k+1) and succ(eps_n_k) have definitionally the
+same endpoints and proof-irrelevant equality witnesses. This completes the
+constructor-level proof for arbitrary indexed alpha, with no semantic input.
+
+Likewise, induction on k using the source closure recursion gives
+  exsClosure C = exsItr (n:=0) k (T_z_k C).                       [CLOSURE-ITR]
+The successor case is exactly CAST-EXS plus the induction hypothesis; z_(k+1)
+and succ(z_k) give the same transport.
+
+For B : Semiformula L xi (m+1), set
+  c_m : m+1 = 1+m := Nat.add_comm m 1,
+  OuterBody(B) := exsItr (n:=1) m (T_c_m B).
+Combining CLOSURE-ITR and OUTER-ITR at n=0 gives the exact syntax equality
+  exsClosure B = exs (OuterBody(B)).                              [OUTER]
+Here the composite transport z_(m+1) followed by eps_0_m is c_m, by proof
+irrelevance. OuterBody has bound-variable arity ONE, as Expansion.exs requires.
+
+2. The exact qpow direction and last-slot substitution
+Let t : SyntacticTerm L and sigma_t := Rew.subst (fun _ : Fin 1 => t).
+The pinned smul_exsItr lemma is used in its LEFT-to-RIGHT direction:
+  sigma_t ▹ exsItr (n:=1) m C
+    = exsItr (n:=0) m ((sigma_t.qpow m) ▹ C).                     [QPUSH]
+Its input C has arity1+m, and the rewritten matrix has arity0+m. This is not
+qpow of the inverse substitution and it does not put the witness in slot zero.
+Bridge Rewriting.app and Semiformula.rewAux by the existing local rfl equation.
+
+For an arbitrary xi and a term u : Semiterm L xi 0, define lift_m(u) by the
+bound-variable map Fin.elim0 : Fin0->Fin m and identity on free variables.
+For a CLOSED tau, this is exactly Rew.empty tau (target free type as indicated).
+Define the last-slot substitution theta_m,u : Fin(m+1)->Semiterm L xi m by
+  theta(i) = #<i.val, i.val<m>       if i.val<m,
+             lift_m(u)             otherwise.
+In the second branch i.val=m, by i.isLt : i.val<m+1. No Fin reverse operation
+or uninspected vector-append API is needed. Source Fin constructors use the
+same numerical .val; casts only change bound proofs.
+
+The actual map identity, including both arity casts, is
+  Rew.cast (Nat.zero_add m) .comp
+    ((sigma_t.qpow m).comp (Rew.cast c_m)) = Rew.subst theta_m,t.   [QMAP]
+The source is aritym+1, the intermediate arities are1+m then0+m, and the target
+is aritym. Function composition here means Rew.comp, not list composition.
+
+Proof of QMAP: extensionality on bound/free variables and induction on m.
+At m=0 the sole bound index is0 and sigma sends it to t. At m+1, source qpow
+recursion is (sigma.qpow m).q. Rew.q fixes #0, maps #(i+1) to bShift of the old
+image, and maps free x to bShift of the old free image. Thus indices0 throughm
+remain themselves, while the old last indexm becomes the new last indexm+1
+and its image is bShift(lift_m t)=lift_(m+1)t. Free variables remain themselves.
+The lift equality is a term induction; bvar is impossible at arity0, fvar is
+unchanged, and func commutes componentwise. Fin.cases handles zero/successor;
+Nat inequalities identify the same if-branch. The two Fin.cast maps preserve
+values, so their bound proofs are equal by Fin.ext. This proves the exact
+finite map identity, not just its action in a model.
+
+3. One existential witness yields the smaller ORIGINAL matrix
+For B : Semisentence L (m+1) and tau : ClosedTerm L put
+  B_tau := Semiformula.subst B theta_m,tau : Semisentence L m.
+All free types here are Empty. Let t be the actual exsCons witness and h_t its
+Ground proof. Define tau := Semiterm.toEmpty t h_t. The pinned emb_toEmpty
+lemma proves Rew.emb tau=t; no existence theorem or choice is involved.
+
+Combining QPUSH and QMAP, and commuting embedding with substitution, gives
+  instantiate (OuterBody (emb B)) t
+    = exsClosure (emb B_tau).                                    [ONE]
+Complete equality chain: unfold instantiate as sigma_t ▹ OuterBody; use QPUSH;
+transport the resulting matrix from0+m to m by Nat.zero_add m; use QMAP on
+every bound/free term and then formula rewriting; rewrite t as emb tau using
+emb_toEmpty; use emb_subst_eq_subst_emb, whose target arity n is m in this
+application; use CLOSURE-ITR in reverse. Transports move past exsItr by cases
+on the underlying Nat equality. There is no capture because qpow protected
+exactly the m still-unopened bound variables.
+
+The key simultaneous-substitution composition is the pinned
+  subst (subst B v) w = subst B (fun i=>Rew.subst w (v i)).        [COMP]
+It follows from Rew.subst_comp_subst and TransitiveRewriting.comp_app.
+For sigma : Fin m->ClosedTerm L define
+  snoc(sigma,tau)(i) = sigma(<i.val,i.val<m>) if i.val<m,
+                       tau otherwise.
+Then
+  subst B_tau sigma = subst B (snoc(sigma,tau)).                  [SNOC]
+Proof: apply COMP. At a lower slot, subst_bvar returns sigma(i). At the last
+slot, substituting any sigma into lift_m(tau) returns tau. Prove that last
+identity by induction on the CLOSED term tau: bvar has Fin0, fvar has Empty,
+and func follows for each argument. Therefore the composed vector is snoc by
+function extensionality. This establishes [SNOC] for arbitrary B, not merely
+an arithmetic fragment. It is why an outer witness is APPENDED, not prepended.
+Chronological outer witnesses u,v,w give the original Fin-index tuple[w,v,u].
+
+4. Quantifier-free rigidity is an actual constructor proof
+Use the syntactic shape predicate QF on the pinned eight formula constructors:
+  QF(top),QF(bot),QF(rel r ts),QF(nrel r ts) are True;
+  QF(and A B),QF(or A B) are QF(A) AND QF(B);
+  QF(all A),QF(exs A) are False.
+This is a literal shape check, not a semantic assumption or quantifier-elimination
+result. neg preserves it by swapping top/bot, rel/nrel and and/or. rewAux and
+embedding preserve it by their six nonquantifier constructor equations. Thus
+QF(B_tau) is derived from QF(B); no new induction premise is introduced.
+
+For A : Proposition L, h : QF A and e : Expansion L A prove
+  e.reading.toFormula = A.                                       [RIGID]
+Induct on the ACTUAL e, retaining h. The verum/falsum/rel/nrel cases are rfl;
+and/or use their two induction hypotheses under the matching constructor.
+exsNil and exsCons are impossible because their index is exs B and h is False.
+There is no all constructor in Expansion. This covers every pinned constructor.
+A related faithful-valuation fact follows by the same six constructor cases:
+if q : QfFormula L and q.toFormula=emb(subst B sigma), with QF B, then
+  q.holds v <-> EvalMatrix(v,B,sigma).                            [READ-EVAL]
+Here EvalMatrix is the literal finite Boolean reading of that source matrix:
+rel r ts reads v r (fun i=>emb(Rew.subst sigma (ts i)))=true; nrel reads=false;
+top/bot and and/or read True/False and conjunction/disjunction. Quantifier
+cases are eliminated by QF, rather than assigned an arbitrary fallback.
+Constructor injectivity transports exactly the same relation and argument
+function in atomic cases. This is not satisfaction in a first-order model.
+
+5. Output records and the COMPLETE recursive equations
+For a fixed original occurrence label j and current matrix B of arity k, let
+Leaf(j,B) contain
+  the unchanged label j,
+  tuple : Fin k->ClosedTerm L,
+  reading : QfFormula L,
+  provenance : reading.toFormula = emb(subst B tuple).
+The proof field is PRODUCED below. It is not a caller-supplied extraction
+assumption. The actual branch reading is kept, rather than replaced by a
+valuation-equivalent formula. Lists preserve repeated equal records.
+
+Define Leaves(j,B,hQF,e,hGround) by these equations.
+
+k=0:
+  return [ {j, empty_tuple, e.reading, provenance} ].
+The source closure is definitionally empty. RIGID gives e.reading.toFormula=
+emb B. Rew.subst_zero and formula identity rewriting give subst B empty=B,
+which supplies provenance. This branch is a singleton EVEN if B is falsum;
+its reading contributes False and will not affect the valuation equation.
+
+k=m+1:
+  first cast e using OUTER to an Expansion(exs(OuterBody(emb B))).
+  exsNil _        => []
+  exsCons t h tl  =>
+    let tau = t.toEmpty hGround.witness
+    let h' = Expansion.cast ONE h
+    let headLeaves = Leaves(j,B_tau,QF_subst hQF,h',Ground_cast hGround.head)
+    let lifted = map (Lift_tau) headLeaves
+    let tail' = Expansion.cast OUTER.symm tl
+    lifted ++ Leaves(j,B,hQF,tail',Ground_cast hGround.tail).
+
+Lift_tau changes only the tuple and its provenance:
+  (j,sigma,q,hq) |-> (j,snoc(sigma,tau),q,
+                       hq followed by congrArg emb SNOC).
+It leaves the ACTUAL reading q and the ORIGINAL label j untouched.
+Both Ground projections come directly from ClosedGrounding.Ground.exsCons.
+Cast_reading and ground_cast show the index casts change no stored term,
+reading or Ground property.
+
+Termination is lexicographic in (k, expansion-node-count). At a head recursion
+k decreases fromm+1 to m, regardless of index transport. At a tail recursion
+k is unchanged and node-count decreases strictly. Define node-count as1 plus
+child counts for and/or/exsCons and1 for other constructors; its invariance
+under Expansion.cast is proved by cases on the equality. Alternatively use
+induction on k with an inner structural fold over the existential witness
+list. Do not depend on Lean accepting fixed-index structural recursion without
+this explicit measure; DefaultExpansion already exposed that elaboration issue.
+
+6. Proof of exact provenance and valuation preservation
+Provenance induction follows exactly the three recursive equations. At arity0
+RIGID and subst_zero prove it. Nil produces no record. For a cons, the head
+induction hypothesis supplies provenance for B_tau; SNOC changes its matrix
+back to B and its tuple to the correct original-slot tuple. Tail provenance
+already concerns B. Concatenation changes no record. Every output tuple is
+closed because its entries are recursively closed and tau is toEmpty t.
+
+Let V_v([])=False and V_v(l::ls)=l.reading.holds v OR V_v(ls). Then prove
+  e.holds v <-> V_v(Leaves(j,B,hQF,e,hGround))                     [VALUATION]
+for EVERY AtomValuation v, by the same lexicographic induction. At arity0,
+V([e.reading]) is e.holds OR False, equivalent to e.holds. At nil both sides
+are False. At cons, source reading is h.reading OR tl.reading; casts preserve
+these readings. Apply both induction hypotheses, note Lift_tau preserves
+readings entrywise, and use V(xs++ys) <-> V(xs) OR V(ys), proved by list
+induction. No witness branch, tuple multiplicity or original label is removed.
+READ-EVAL strengthens this to the disjunction of literal instances of B under
+the returned closed tuples, at the SAME valuation of original atoms.
+
+At the original negative matrix B=neg A_j, rewAux_neg and embedding's negation
+law change each provenance identity to
+  reading.toFormula = neg(emb(subst A_j tuple)).                  [NEG-ORIGIN]
+NNF negation swaps each atomic Bool test and the two connectives. Induction on
+QF A_j, with cases on the Bool values, proves its reading is the Boolean
+complement of the POSITIVE instance reading. Hence a valid extracted context
+yields a finite tautological disjunction of NEGATIVE original instances,
+equivalently the conjunction of the corresponding POSITIVE instances implies
+False. This last propositional conversion adds no arithmetic axiom.
+
+7. Original sequent occurrence j and duplicate formulas
+An input finite source list carries records(j,k_j,A_j), even when two A_j are
+equal. Attach j by its LIST POSITION, not by searching a set for a formula.
+The actual extract has its own traversal list, so first use the checked
+ContextExpansion.align to the original ordered negative-axiom list, with the
+permutation obtained from equality of the two underlying multisets. This
+consumes occurrences by first-match removal and therefore retains duplicates.
+Align BEFORE ContextExpansion.groundClosed: align_holds supplies validity,
+then groundClosed supplies Ground at that same original ordered list. This
+ordering avoids needing an unimplemented Ground-through-align lemma.
+Now recurse through that context list, calling Leaves with its known j and
+concatenating the output lists. The separate sequent falsum occurrence is
+omitted because its expansion reading is False. It is not confused with an
+arity-zero falsum MATRIX, which correctly contributes one empty tuple above.
+Induction on the context combines VALUATION with its disjunctive holds rule.
+Repeated identical formulas and repeated identical tuples remain repeated.
+This supplies exact source-instance provenance, not history of which LK rule
+first generated an identical contraction copy. No proof needs that history.
+
+8. Precise API/implementation boundary
+Inspected pinned APIs provide q/qpow, smul_exsItr, subst_comp_subst,
+comp_app, subst_zero, emb_subst_eq_subst_emb, rewAux_neg and toEmpty/emb_toEmpty.
+No outer-view exsItr/exsClosure helper or last-slot qpow characterization was
+found in the exact inspected Quantifier/Rew files. They are fully derived in
+Sections1-3 above, not left as unavailable-theorem assumptions. QF rigidity,
+SNOC, and the list-valued recursor are also source-derived here. The remaining
+step is to implement and kernel-check these bounded lemmas in dependency order
+after the already pending module succeeds. None is currently reported as Lean
+completion. The upstream Hilbert-to-LK/universal-matrix bridge and downstream
+Horn interpretation remain separate actual project obligations.

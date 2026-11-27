@@ -1,0 +1,62 @@
+Conservative full-first-order adjunctive-set-theory baseline
+
+The coding and six original logical heads are PA196/Logic/Basic.lean at
+the pinned local PA196 checkout. I(a,b)=4 pair(a,b), R(a,b)=4 pair(a,b)+1,
+Q(a,B)=4 pair(B,a)+2, E(a,b)=4 pair(a,b)+3. R is container-first.
+F=1=R(0,0), N(A)=I(A,F), and GEN acts on all proved formulas.
+
+Retain all six PA196 heads and the native GEN and dominated-rho8 outputs.
+Add the OUTGOING common-target axiom
+  E(a,c) -> (E(b,c) -> E(a,b)).
+The final guarded output becomes
+  N(EqVac(a,b,c) -> (MemVac(a,b,c) -> N(S))),
+where c differs numerically from a and b. S is a fixed closed sentence:
+either standard Empty AND Adjunction, or reset-or-adjoin, whose exact AST
+is in as_baseline.py. Logical equality is retained for this first baseline.
+
+Why the new equality head is needed
+
+PA196 deleted old PA209 rho7 by using pointed separation to derive reverse
+membership rewrites. That proof does not survive arbitrary replacement of
+the pointed-separation axiom. It also mirrored the existential witness:
+the retained witness is exists y E(x,y), not exists y E(y,x).
+Adding incoming common-origin alone with this witness is inadequate:
+E(x,y) iff y is a fixed distinguished object satisfies both but need not
+be reflexive. Use outgoing common-target instead.
+
+Proposed finite derivation restoring the old complete calculus
+
+For fresh label c, common-target instantiated with a=b gives
+E(a,c) -> E(a,a). E(a,a) is vacuous at c by guarded EqVac. The retained
+witness exists c E(a,c) and the existing existential elimination theorem
+therefore yield E(a,a). Common-target applied to E(a,b),E(b,b) gives
+E(b,a). Thus symmetry is available, and then common-target gives the
+incoming common-origin rule. With c0=R(a,b), arithmetic gives c0>a,b,
+so EqVac yields E(a,b)->Q(c0,E(a,b)). Composing this with incoming
+common-origin recovers exactly the old seventh head
+  E(c,a)->(E(c,b)->Q(R(a,b),E(a,b))).
+Symmetry plus existential monotonicity also recovers the old witness
+orientation. The remaining six heads differ from PA209 only by the
+documented propositional antecedent permutations. Thus the old full-FOL
+proof compiler can be reused after finite adapters. This reasoning is
+under independent mathematical review; it is not a new checked Lean proof.
+
+Native irreflexivity
+
+The tautology I(1,1) is N(R(0,0)). GEN at label0 gives Q(0,N(R(0,0))),
+the universal irreflexivity sentence. It need not be emitted separately.
+The correct semantic calibration is therefore AS+IRR, not arbitrary AS.
+The forward ordinary-Q-to-AS interpretation and reverse AS+IRR-to-Q
+interpretation remain separate audited obligations. Merely knowing that
+both standard theories are consistent would not provide the needed
+weak-base proof translation.
+
+Source boundary
+
+Only native source interval2258..3658 is replaced. Everything before it,
+including the existing six heads and GEN/rho8 prefix, stays literal. The
+native final numerical freshness check and scratch cleanup stay literal.
+Seven logical heads plus GEN and rho8 precede the guarded bundle, giving
+nine stack heads above the saved top, or ten pushed items including it.
+Thus m=9, POP uses11 Shifts, PUSH uses9, DISCARD uses10. Source price is
+not a state count.

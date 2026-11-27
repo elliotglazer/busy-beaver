@@ -1,0 +1,40 @@
+Confirmed BB196 build route (2026-11-13)
+
+Source pin: jamesyc/BusyBeaver 407cdc356f6b586635e71ac92be394255f4bfea4.
+Lean 4.35.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc.
+Mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679; Foundation is vendored.
+The original lake-manifest.json is unchanged.
+
+The active checked workspace is C:/K215Proof/BB196/pa196 on the authorized AWS Windows instance. The exact installed Lean bin directory is C:/K215Proof/BB196/toolchains/lean-4.35.0-windows/bin. Use its lake.exe and lean.exe directly; no elan proxy is needed.
+
+The targeted external cache has already been fetched with normal certificate verification. Do not repeat a broad cache request. Cache transport uses MATHLIB_CACHE_DIR=C:/K215Proof/BB196/cache and CURL_CA_BUNDLE=C:/K215Proof/BB196/cache/curl-ca-bundle.crt. The cached curl-7.88.1 pathname contains the verified official curl executable, as selected by the unmodified Cache.IO code.
+
+The full external dependency build command, from the workspace, is:
+  lake --fail-fast build +PA196.Independence:olean +PA196.Arithmetic.Truth:olean
+
+The current endpoint driver sets LEAN_NUM_THREADS=16 for Lake scheduling. Upstream weakLeanArgs keeps individual Lean jobs at -j1. The job group is limited to 96 GiB, each process to 16 GiB, and the driver stops below a 4 GiB free-disk reserve. Existing output and source pins are retained. Never run a second full Lake writer concurrently.
+
+Narrow proof modules live in C:/K215Proof/BB196/probes, outside the upstream source tree. Obtain LEAN_PATH and LEAN_SYSROOT through the exact workspace's `lake env`; prepend the complete probes directory to LEAN_PATH. For one module Name:
+  lean -j1 -M8192 -o C:/K215Proof/BB196/probes/Name.olean C:/K215Proof/BB196/probes/Name.lean
+This is the command used by the retained remote_probes and remote_providers scripts, with process/disk/time bounds. Do not create a partial probes/PA196 namespace: that shadows the entire upstream package.
+
+The checked dependency order is:
+  _OmegaProbe; DefinitionsProposal; _EndpointTypesProbe
+  GenericStep; GenericTrace; GenericTape; FiniteBound; StandardMeaning
+  LiteralStandardStep; LiteralFiniteTrace; LiteralBinding; LiteralBound
+  WeakTheoryTransfer
+Then EndpointProvider and _EndpointProviderAudit consume the actual built PA196.Independence. At this note's timestamp, those final two are queued behind the still-running upstream build. The note is not a final success claim.
+
+Frozen _OmegaProbe and DefinitionsProposal are the approved meaning inputs. The three quarantined DRAFT_SORRY targets have never been imported or built. Ordinary providers use distinct names. Source hashes, complete diagnostics, and successful axiom reports are in the round2/3/5/6 and provider2 receipts beside this note. The final provider audit must be obtained before integration.
+
+Heavy builds have run on AWS only. Local activity has been source preparation, read-only cache inspection, and receipt storage.
+Build scope: use only the two explicit upstream targets above. Do not build the repository's Challenge target or use a bare `lake build`.
+
+Identity anchors:
+  lake-manifest.json: 598ef51f792023cf8d71f32b174ecfdf4317e79bcb27ea423f454de66264cf3c
+  approved _OmegaProbe.lean: 45b84f9026a35e088aecb8c2eb088deec4cd89327fed1c5977ac0eb9ea18f59e
+  approved DefinitionsProposal.lean: 2622a3b8ce9154c864ea589b592e2ae05b5de91deb91da77ae7d58ca9695a15c
+  EndpointProvider.lean (queued): d8c8f01563a85fd5b09f58e0e1d345901fc95a89fd35941b3c1cd5fa8dd183da
+  _EndpointProviderAudit.lean (queued): 23826e1c20253804305ee20fd07f0ef62ce929c5395762d12e2f9f4b3a7dd47a
+All hashes are SHA-256. Additional helper source hashes are recorded in their successful result JSON, rather than relying on filenames alone.
+Final provider status update: 2026-11-13T04:20:13Z, pinned upstream build and all three provider checks PASS. Final provider axioms are exactly propext, Classical.choice, Quot.sound. Root-sealed target wrappers remain the next integration check.

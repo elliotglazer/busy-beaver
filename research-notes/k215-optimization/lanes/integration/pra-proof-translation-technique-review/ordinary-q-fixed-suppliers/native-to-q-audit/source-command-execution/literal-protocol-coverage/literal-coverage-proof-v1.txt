@@ -1,0 +1,311 @@
+Q218 literal instruction Coverage from exact symbolic protocols
+Conventional all-input proof, independently reviewable source construction
+
+1. Claim and exact scope
+
+Let S be Q218.Program.sites and M be Q218.Table.machine. Use exactly the
+CheckCoverage64 frame F(i,n,vs), with i:Fin4702, n any natural, and vs an
+arbitrary complete physical register file with length at least10. Then
+Q218.CheckCoverage64.Coverage holds conventionally:
+ for every i there is an actual resolved source instruction code such that
+ resolveAt S i = some code and Implements i code.
+Here Implements is the literal definition in CheckCoverage64.lean. In the
+halt case it says Halts M F(i,n,vs). Otherwise it supplies k,n',vs', length
+at least10, the exact equality
+ restart(execute code (readFile vs)) = <at k,readFile vs'>,
+and a strictly positive literal Reach1 from F(i,n,vs) to F(k,n',vs').
+All n and all complete vs are quantified. Both decrement branches are paid.
+
+This is a conventional source proof using the generic protocol arguments
+and a complete finite symbolic calculation. It is not a claim that the
+1199 missing Lean site exports now exist, nor a claim about the physical
+blank prefix or dense/arithmetic trace encodings. Those are separate.
+The check never substituted concrete values for n or vs, ran no concrete
+tape, invoked no compiler, and performed no remote action.
+
+Inputs are pinned by static-source-intake.json and symbolic-contracts.json.
+The latter has SHA256
+a8219269d6d0c4ef9a0199a9d245f98c0ad7d85e195f98267ed01e11547f3b97.
+The literal flattened source pin is
+70cfd2c7fb18e49ac47d0e2ce9b578f4d3ef69943a8bad1efd72d167cea5ddfd;
+the sparse native table pin is
+c9f62f6f88158b5c64a40d0b699f9313e19ea14a9c81e6a85f74502088970b8f.
+CheckCoverage64.lean is
+8e9959c414cbef5aaa210161323e8a883b84a5283bdb923aaedf4ca2a0a9f249;
+Program.lean is
+1157bf1604ef8d07ce2ae3156a2afe7617b4af84e235444c79bcbe2a34b0a58b.
+Every other directly consumed source hash is in the pin lists. Receipts
+identify these calculations but are not theorem premises.
+
+2. Exact table, source, frame and engine binding
+
+The static intake expands the176 explicit Program node definitions from
+its actual trie root, obtaining all4702 path/opcode pairs literally equal
+to source.sites.json. The Program source defines sites as (flatten trie).toArray.
+The already read PathTrie/FastResolve proofs identify its ordinal lookup
+and resolved instructions with those of the source array. An independent
+prefix resolver obtains every destination from the actual path and counted
+branch occurrence. There are no invalid destinations or normal exits in
+this particular source. Source root return4701 is an actual jump to0.
+The maximum path length is37, so every target satisfies the required <=38
+condition. The complete program has1407 CD,1313 CC,95 CB,1 CH and1886 CI
+sites, hence6109 branch cases. The formerly missing interval [3502,4701)
+contains1199 sites and1559 branch cases.
+
+The native table has436 entries and218 working labels. Its exact rows
+agree with the row-producing expressions in Table.lean. A separate
+literal-lookup-guards check follows every nested q<k/q=k condition in that
+source: all218 row-producing branches require q to equal their own label,
+and every ancestor condition allows that label. Thus every listed label
+really reaches its listed pair of rows, and no other label can return a
+row. This supplies more than extracting matching text from a potentially
+unreachable branch. The terminal label254 has neither row. Directions are
+literal booleans, true meaning right, exactly as in M6.Zip.
+
+The actual frame is
+ zc84 [true] (path(i) ++ zeros(n+64-length(path(i))) ++ [true] ++ sepsR(vs)),
+where sepsR encodes each v as 0 followed by v+1 ones. No tail cells are
+removed. The physical projection is [6,2,0,4,3,7,8,5,1], a permutation of
+0..8. The fixed zero reserve is at least27, since paths have length<=37.
+The variable n is arbitrary, including0. The padding constant64 is bound
+to the actual PaddedFrame26/old-base38 definition, not to a simulated run
+that adds padding. PaddedFrame.effect is a tape identity converting the
+final symbolic offset to a new parameter n+extra.
+
+The44 rows of M6.Native.boxRows agree exactly with Reference230.tm230,
+and the separately required append-one row is M(198,0)=(1,left,40).
+The static check verifies those row equalities directly from the literal
+table. No assertion that all K-family engines agree is used. In particular
+an append-zero variant would fail. These are precisely the hypotheses of
+the generic all-input engine proof below.
+
+3. The actual all-input register engine arguments
+
+We read M6.Native.lean, including its complete register routines, and
+M6.Runtime's oracle interface. The needed statements retain an arbitrary
+left tape context l and an arbitrary whole vs of length>=10:
+ mark: zc(sk(r),l,sepsR(vs)) reaches
+       zl(markExit(r),l,sepsM(r,vs));
+ inc:  zc64(l,sepsM(r,vs)) reaches
+       zl40(l,sepsR(incr(r,vs)++[1]));
+ dec0: zc0(l,sepsM(r,vs)) reaches zl97(l,sepsR(vs)), if vs[r]=0;
+ decp: zc0(l,sepsM(r,vs)) reaches
+       zl40(true::l,sepsR(decr(r,vs))), if vs[r]!=0.
+Here r<9 and sk=[51,36,25,48,32,33,22,55,60]. The mark removes the first
+one of the selected field, giving sepsM. The claim never discards the spare
+tail or assumes particular values in it.
+
+These are proved by list and natural-number induction, not by sampling.
+The skip induction crosses each prefix field using the actual self-loop
+on its v+1 ones and a zero separator transition. It reaches the selected
+field, marks it by the fixed three steps, and returns over the prefix using
+the reverse-file scan. This proves mark. The forward carry invariant uses
+carryR(pre)=flatMap(v -> 1,0,1^v). Induction on pre proves that its traversal
+returns the exact carry encoding; carryR(pre)++[1]=[1]++sepsR(pre).
+
+For positive decrement, write vs=pre++(v+1)::rest with length(pre)=r.
+Forward carry reaches the marked cell, the fixed local steps remove one
+value unit, and the carry identity plus reverse-file scan restores the
+prefix, leaving an additional true cell to the left and exactly decr(r,vs).
+For zero decrement, vs=pre++0::w::rest; such a next field exists because
+r<9 and length(vs)>=10. The fixed local zero path and rollback induction
+restore the carry prefix and whole file, exiting97 with no offset cell.
+For increment, forward scan and carry reach the end of the entire file,
+the actual198/0 append-one tail adds the spare [1], and reverse-file scan
+restores the full incremented file, exiting40. The original field values
+and arbitrary tail remain in these equations. This is the proof of the
+four BoxLemmas for this literal M, using the finite row binding in section2.
+
+A stale comment in Source/FileInvariant.lean says 'fresh zero'. Its actual
+definitions and theorems, Runtime.boxList and RootFrame.effectFile, append
+[1]. The proof and our finite checks use [1]. This is a comment discrepancy,
+not a different premise or an attempted change to the frozen source.
+
+4. Segment rules and positive literal progress
+
+A symbolic run segment (b,a,c) denotes exactly a*n+c cells of value b.
+A symbolic box denotes the entire sepsR/sepsM/effected file. Symbolic
+configuration conc(n,vs,s) retains both full zipper sides and the actual
+state. Read M6.Runtime.sstep_sound and exec_sound with these definitions.
+There are no symbolic free register assignments hidden in their proof.
+
+Each possible symbolic step has the following conventional proof.
+- Changing the on-left view of an empty side or a single bit is a zipper
+  identity, hence Reach with zero steps.
+- Peeling a run with c>0 is replicate(a*n+c)=b::replicate(a*n+c-1).
+  A zero-coefficient, zero-constant run is empty. A run with a>0,c=0 cannot
+  be peeled; the checker rejects that case unless a proved scan applies.
+- A same-state scan moves over exactly a*n+c cells. Induction on that
+  natural length uses the specific table self-loop and preserves the
+  remainder of the tape. It may have zero length and is only Reach.
+- A bit instruction uses one actual table row and is a literal step,
+  hence Reach1. The fallback move at a box uses its guaranteed leading
+  zero cell and the actual row that leaves that zero intact and moves left.
+- A box excursion uses precisely one of the four all-input statements
+  from section3. The branch register must match and its zero/nonzero
+  condition must be the actual Valid condition. It supplies Reach.
+
+The boolean moved is initially false. Only a genuine bit/fallback step
+sets its per-step progress flag true; view/peel/scan/oracle operations do
+not claim strict progress. Induction on the finite symbolic sequence,
+composing Reach and Reach1 on the correct side, proves that a successful
+sequence with moved=true supplies Reach1 for every admissible n,vs.
+This is exactly the read exec_sound proof, including its m0=false clause.
+It excludes the unsound use of a zero-step loop as positive continuation.
+
+The final comparison also has a proof, not a sampled tape equality.
+Normalize each bit to a constant one-cell run, delete a constant empty
+run, and merge adjacent runs of the same bit by adding their affine
+coefficients. Structural induction proves that flat is preserved for
+all n,vs. On the left, only a final all-zero run may be discarded, because
+zipper trimming removes trailing blanks. There is no such right-tail
+trimming rule in sMatches. Equality of state, orientation, normalized
+right side and normalized left side therefore implies equality of conc
+for every n,vs, exactly as sMatches_conc states. Effect boxes must match
+literally; the complete file is not forgotten during comparison.
+
+5. The complete finite path-specific calculation
+
+The checker check_symbolic_protocol.py uses only the already read generic
+symbolic_step/match functions from
+lanes/k214-lean/Runtime/check_runtime_contracts.py, pinned at
+1fd0ba55dd72f8ceb6d097a76beecf5b0cfc1d150cfeb0dd9aa033622b1c22ba.
+We compared that complete operational function, all its cases and its
+fold-right normalizer with the M6.Runtime definitions just proved sound.
+The generic function's old K214 main routine is never called. No K214
+source, frame constant, table or endpoint is used. The new wrapper supplies
+the exact Q218 table, actual source paths and base64 frame in every case.
+The duration bookkeeping returned by that function is not a premise for
+symbolic soundness or Coverage and is not asserted to be an exact verified
+literal duration here.
+
+For each actual source instruction, the wrapper starts with its complete
+symbolic frame F64(path(i)). It uses these exact targets:
+ CI r -> F64(path(next), extra0, effect inc(physical(r))), no branch;
+ CD r zero -> F64(path(zero), extra0, no effect), branch (physical(r),true);
+ CD r positive -> F64(path(positive), extra1, effect dec(physical(r))),
+                  branch (physical(r),false);
+ jump -> F64(path(next), extra0, no effect), no branch;
+ halt -> actual terminal state254, no branch.
+All paths and targets come from the independently resolved literal source.
+There is no source-path decoder shortcut. Each symbolic transition either
+reads the actual table at its current state/bit or uses the already bound
+box theorem. Table reads are collected by the wrapper. The static table
+check establishes every such row equality; the final result also checks
+that no missing row was read.
+
+All6109 cases returned their specified endpoints with moved=true, in at
+most506 symbolic steps. The records contain site, branch, exact step count
+and sufficient exec fuel. Their keys form exactly the expected case set:
+there is one for each non-CD instruction and one for each CD branch, no
+duplicates or omissions. Every recorded sufficient fuel is <=507, so the
+uniform fuel600 used by CheckCoverage64 suffices. The additional fuel is
+harmless: a successful shorter exec returns the same final configuration
+under larger fuel, by induction on the successful computation.
+
+The records represent successful fixed finite equations of the symbolic
+transition definitions, rather than tests at numerical register values.
+There is no enumeration of n or vs. Sections3 and4 prove the universal
+meaning of each equation. Thus a failure of a generic loop proof would not
+be cured by this calculation; conversely the generic proof alone would
+not identify these particular source destinations. Both are consumed.
+
+The compact packet is112512 bytes and31981 serialized terms, not a bulk
+transcript. Its endpoint fields are reconstructed unambiguously by the
+wrapper from the pinned source plan. The wrapper has no oracle returning
+'coverage' on receipt metadata. It computes every segment transition and
+compares each endpoint under the proved normalization rules. An independent
+reviewer can repeat this finite equation calculation or inspect its cases.
+
+6. Deduction of exact Implements and Coverage
+
+Fix i, n and vs with length(vs)>=10, and take its literally resolved code.
+For CI, the successful no-branch contract, section4 and the box result
+give Reach1 from the input frame to the target symbolic effect frame.
+PaddedFrame.effect rewrites that endpoint to
+ F(next,n,incr(physical(r),vs)++[1]).
+The full output file length is length(vs)+1. By the injective physical
+register permutation, the projection readFile of incr at that field is
+exactly write(readFile(vs),r,readFile(vs)(r)+1). Appending [1] does not alter
+any of those nine projected positions because the old length is>=10.
+Therefore the exact restart/execute equality holds, and the witnesses
+k=next,n'=n,vs'=incr(physical(r),vs)++[1] prove Progress.
+
+For CD, split on readFile(vs)(r)=0. This is definitionally the corresponding
+Valid branch condition on vs[physical(r)], not an unrelated flag. On zero,
+the contract returns F(zero,n,vs) and source execute changes no register.
+On positive, the contract returns
+ F(positive,n+1,decr(physical(r),vs)).
+The file length is unchanged. Projection equals the single source-register
+decrement; its nonzero branch was the one used by both source execute and
+the box theorem. This gives the required Progress with the exact n+1
+padding update. Neither side erases the physical spare tail.
+
+For a jump, the no-branch contract supplies Reach1 to F(next,n,vs), and
+execute/restart leaves the register projection unchanged. In general an
+actual source exit none restarts at0, but the checked plan contains no such
+exit. No invalid target is coerced into0. All its literal next values lie
+in Fin4702. For CH at site10, the successful contract reaches actual control
+254. Both literal transition rows there are none, so that reached zipper
+configuration is terminal. Reach followed by terminality proves Halts.
+This uses the actual terminal state, not an ordinary source-root return.
+
+These are exactly the four cases of checked_instruction/target_sound,
+whose full source was read, now with every path-specific finite premise
+supplied by section5. Hence Implements holds for the actual resolved code
+at every i. Universal introduction over the finite Index gives Coverage.
+This proves all4702 sites conventionally, including the previously missing
+1199, without depending on compact historic build receipts or on a bare
+Assembly.olean. The interval join/assembly theorem is optional here because
+the complete case set was checked directly.
+
+7. Quantitative metadata and limits
+
+The output dynamic-padding offset is exactly0 for CI, zero-CD and jumps,
+and exactly1 for positive-CD. There is no halt output frame offset. The
+initial raw symbolic frame contains at most37+4=41 segments. Inspection of
+sstep shows that every symbolic step adds at most one raw segment: peeling
+splits one into two; the empty-left view or positive-decrement oracle adds
+one; all other rules preserve or decrease the count. With the measured
+maximum506 steps, every successful contract therefore uses at most547 raw
+segments. This is a proved upper bound, not a measured maximum. The sole
+variable run starts with coefficient1 and no transition changes its affine
+coefficient or duplicates that run. Normalization is used for comparison,
+not to feed a different symbolic computation. The output frame has the
+same variable coefficient1.
+
+Collected engine calls across the whole finite calculation are mark4700,
+inc1886, dec01407 and decp1407, totaling9400. The packet also retains the
+collected duration-coefficient maxima
+ [8,652,4,2,4,4,4,4,4,4,4,4,0]
+for gap, constant, file length, file sum and physical fields0..8 respectively.
+Those coefficients are additional output from the inherited checker; an
+exact literal-duration theorem is not proved or needed here. Root is
+separately deriving a primitive recursive expander and coarse bounds from
+the actual Native scan/carry loops. Qualitative Coverage must not be used
+as an unstated quantitative trace bound in a weak arithmetic theory.
+
+The symbolic run took12.204 seconds. All local reads, static checks and
+writes together remain below the25-second aggregate process allowance;
+no check was restarted after a time cap. The missing interval was ordered
+first, and the wrapper would have written explicit partial status had its
+13-second symbolic deadline been reached. It completed all branches before
+that deadline. No per-site Lean files, huge certificates, concrete tape
+histories or machine startup traces were generated.
+
+Eight endpoint/progress controls reject omitted increment/spare effect,
+wrong zero-branch gap, missing positive-branch gap, omitted decrement,
+wrong fixed padding for CI/CD0/CD1, and accepting an unmoved initial match.
+Static controls distinguish append-zero and append-one, a corrupt mark
+scan row, and a changed missing-interval instruction. The padding reserve
+identity is checked explicitly; it is not described as a mutation test.
+The literal lookup-guard check independently closes the possible gap
+between extracted table rows and their actual nested decision conditions.
+
+The final conclusion is conventional all-input Coverage for the exact
+sparse native table and source. Existing compiled exports still cover only
+the retained intervals stated in the runtime-frontier note. This work does
+not create missing exports or a compiled final Coverage theorem. The exact
+blank startup prefix, dense relabeling, agreed arithmetic trace encoding,
+and any quantitative weak-base closure remain separate obligations.
+Independent review and root acceptance of this source proof are pending.

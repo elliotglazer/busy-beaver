@@ -1,0 +1,308 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=1in]{geometry}
+\newcommand{\T}{\mathsf T}
+\newcommand{\U}{\mathsf U}
+\newcommand{\M}{\mathsf M}
+\newcommand{\A}{\mathsf E}
+\newcommand{\N}{\mathsf N}
+\newcommand{\R}{\mathsf R}
+\newcommand{\file}[1]{\texttt{\detokenize{#1}}}
+\title{Compiling first-order adjunction and separation into the PA184 proof calculus}
+\author{PA184 project}
+\date{November 27, 2026}
+\begin{document}\maketitle
+The native constructors, six heads, restricted $\rho$ and gate $F$ are
+those of the PA184 manuscript. All arithmetic checks in this argument
+are in ordinary PA. Our source is the first-order theory $\T$ of
+\file{finite-ordinal-interpretation.tex}, with genuine logical identity.
+The compilation works on derivations and uses no satisfaction predicate.
+We write $A\to B$ for the native code $I(A,B)$, $\bot=1$,
+$\N A=A\to1$, and use the native conjunction, equivalence and existential
+abbreviations. All labels for source variables are positive; label 0
+is reserved for native falsity $\M(0,0)$.
+
+\section{Propositional deductions}
+The finite certificate \file{implication-templates.json} gives 57
+implicational schemata. The accompanying \file{check-implication.cjs}
+checks all rows and rejects removing a necessary bound or changing an
+MP parent. Each expression is prefix notation with a single character
+per variable and binary operator \texttt{>}. A row contains a list of
+variables, dominance assumptions between two expressions, its conclusion,
+and either one restricted axiom instance or the two earlier lines
+and their full substitutions for MP. In checking an instantiated bound
+$u\le a$, either $u$ is a syntactic subtree of $a$, or some assumed
+$c\le d$ has $u$ a subtree of $c$ and $d$ a subtree of $a$.
+These imply numerical dominance because both arguments of $I(x,y)$
+are bounded by its value. This holds also for $I(0,0)=0$.
+For an axiom check the exact $\rho$ expression and its required
+inequality; for an MP row check that the first instantiated conclusion
+is precisely the second implying the advertised result. Induction
+over this finite certificate allows substitution of \emph{arbitrary
+numeric formula codes} satisfying the displayed guards. The three
+results without a guard on rows 13, 16 and 57 are
+\[
+ A\to(B\to A),\quad ((A\to B)\to A)\to A,\quad
+ (A\to(B\to C))\to((A\to B)\to(A\to C)).
+\]
+The candidate recipes were extracted from the pinned
+\file{Engine/Logic/RestrictedImplication.lean}. Their validation is a
+fresh calculation on the displayed finite certificate.
+
+The first and third rules give the deduction theorem for propositional
+assumptions: for the assumed formula use $A\to A$ (the usual two
+instances of the first rule and one of the third); for an independent
+line use weakening; at MP use the third rule. Head 1 with free parameters
+$r,H$ is $\N X\to H$, where $X=\U_r\N(\U_rH)$. From $\bot$ one gets
+$X\to\bot$ by weakening, hence $H$. Classical reasoning under assumptions
+now has explicit proof generation. For example double negation elimination
+uses the second displayed rule with $B=\bot$: under $\N\N A$ an
+assumption $\N A$ gives $\bot$ and then $A$. More generally the
+truth-table proof for a propositional tautology splits on its finitely
+many schematic atoms. For each assignment derive each subformula or
+its negation by structural induction: for a false antecedent use
+explosion, a true consequent gives weakening, and a true antecedent
+and false consequent give the negative implication by deduction.
+Discharge the two cases using double negation elimination. This supplies
+a primitive-recursive proof compiler for every finite propositional
+manipulation below.
+
+\section{Vacuity and the two rewrites}
+A theorem $P\to Q$ lifts to $\U_rP\to\U_rQ$ by generalization and
+head 6. Call $P$ vacuous at $r$ when $P\to\U_rP$ is derivable.
+The gate at $(a,b,r)$, for $r\ne a,b$, entails both
+$\A(a,b)\to\U_r\A(a,b)$ and $\M(a,b)\to\U_r\M(a,b)$ by classical
+logic. If $P$ is vacuous, contraposition gives
+$\N\U_rP\to\N P$; lift this and contrapose to get
+$\N\U_r\N P\to\N\U_r\N\U_rP$. Head 1 then gives
+$\N\U_r\N P\to P$, and contraposition and double negation yield
+$\N P\to\U_r\N P$. For implications of vacuous formulas use the two
+cases $\N P$ and $Q$ of $P\to Q$. Lift the tautologies from these
+cases to $P\to Q$. For $\U_sP$ with $s\ne r$, lift the vacuity of
+$P$ at $s$ and interchange the two binders by head 2. By induction,
+a formula is vacuous at a label absent from all its atom and binder
+indices. Closed truth code zero has a direct proof from $\rho$.
+For a vacuous $C$, one can eliminate $\exists_r B$ using
+$\U_r(B\to C)$: given $\N C$, vacuity gives $\U_r\N C$, and head
+6 and lifted tautologies give $\U_r\N B$, contrary to $\exists_rB$.
+
+Heads 3 and 4 give
+$\A(v,y)\to(\chi(v)\to\chi(y))$ for membership in either argument,
+where $\chi(t)$ is $\M(d,t)$, $\M(t,d)$ or $\M(t,t)$. For the last
+use both rewrites in succession. Here and below the parameter $d$ may
+coincide with the input $v$. We also need the converse membership
+rewrites with the same orientation of primitive equality. For distinct
+$y,v$, $c\ne y$, and $d\ne y$ if present, put
+$P(t)=\M(c,t)\to\N\chi(t)$. Direct rewriting gives
+$\A(v,y)\to(P(y)\to P(v))$: the occurrences of $y$ in $P(y)$
+are negative. Generalize the rearranged implication at $y$, then use
+head 6 to get
+$\U_yP(y)\to\U_y(\A(v,y)\to P(v))$. Since $P(v)$ is vacuous at
+$y$, eliminate the witness $\exists_y\A(v,y)$ from head 5 to obtain
+$\U_yP(y)\to P(v)$.
+
+We now prove $\A(a,b)\to(\chi(b)\to\chi(a))$. The case $a=b$
+is tautological. Assume $a\ne b$ and first $d\ne a$ when present,
+and put $\phi=\N\chi(a)$, with code $c$. If $c=b$, double-negate
+$\phi$. The new code is strictly greater. Since the first negation
+already exceeds all indices in the membership atom, $c$ differs from
+$a,b$ and from $d$ if present. The gate at $(a,a,c)$ gives
+$\exists_c(S\land P)$, where $P=\phi\to\M(c,a)$ and $S$ entails
+$\U_a(\M(c,a)\to\phi)$. Indeed $F$ entails $\N Q$ propositionally;
+$Q=\U_c(S\to\N P)$, and the conjunction/negation equivalence under
+$\U_c$ follows by lifting both implications. Lifting the equivalence
+between $\phi$ and $\N\chi(a)$ and using the preceding specialization
+shows $S\to(\M(c,b)\to\N\chi(b))$. Under $\A(a,b)$,
+$\chi(b)$ and $\N\chi(a)$, $P$ yields $\M(c,a)$, the direct rewrite
+yields $\M(c,b)$, and now $S$ gives a contradiction. The desired
+conclusion contains only $a,b,d$ or zero and is vacuous at $c$, so
+eliminate the existential. If $d=a$, the two required implications
+start from $\M(a,b)$ or $\M(b,a)$. Direct rewriting takes either
+to $\M(b,b)$. The just-proved case for $\chi(t)=\M(t,t)$ takes
+$\M(b,b)$ to $\M(a,a)$. We have both directions of membership
+substitution under $\A(a,b)$, for all numerical label coincidences.
+
+\section{Quantifier rules with fresh names}
+First consider pure membership formulas, with logical falsity,
+implication and universal quantification. A realization assigns positive
+labels to the free names, forms the displayed native atom $\M$, and
+gives the binder of each universal occurrence a fresh positive label.
+The labels appearing in a formula are bounded by one plus its code,
+apart from code zero which has no labels. Binder names can be allocated
+above any finite given collection; they need not occur in the source.
+Two realizations of the same syntax may use different free assignments
+and different bound names. To compare them choose all their bound names
+disjoint from the union of free assignments, outside parameters and each
+other. Two realizations whose bound-name pools overlap can instead each
+be compared to a third with a disjoint pool when the free assignments
+are identical. More generally use first a fresh copy on each side;
+the comparison for unequal assignments then has disjoint pools.
+These are choices in a proof-generating algorithm. The rule below is
+applied on freshened operands; it does not assume that two equal native
+numbers have unique grammatical presentations.
+
+For each differing free slot with labels $u,v$, assume either
+$\A(u,v)$ or $\A(v,u)$, in either chosen orientation, and let $\Gamma$
+denote the conjunction of the assumptions. Under $\Gamma$ two such
+realizations $B,B'$ of the same formula are provably equivalent.
+For a membership atom apply the forward and backward rewrites above
+to one position at a time. For falsity or identical arguments use
+propositional reasoning. The implication case combines the two
+inductive equivalences. For a binder let the two realizations be
+$\U_r C,\U_s C'$, taking $r,s$ fresh, distinct labels. For the
+forward implication apply the body induction with additional guard
+$\A(s,r)$. We obtain, by propositional rearrangement,
+\[
+ \Gamma\to(C\to(\A(s,r)\to C')).
+\]
+Generalize this theorem at $r$ and apply head 6 twice using vacuity of
+$\Gamma$ at $r$. The result is
+$\Gamma\to(\U_r C\to\U_r(\A(s,r)\to C'))$.
+The formula $C'$ is vacuous at $r$. Elimination of the head 5
+witness $\exists_r\A(s,r)$ gives
+$\Gamma\to(\U_r C\to C')$. Now generalize the theorem at $s$ and
+distribute through the two premises; both $\Gamma$ and $\U_r C$
+are vacuous at $s$. This gives the forward implication. Reverse
+roles with guard $\A(r,s)$ for the converse. In the case of empty
+$\Gamma$ simply omit this premise throughout. This induction needs
+no symmetry or transitivity axiom for primitive $\A$. To compare
+two otherwise identical realizations when an extra free label on
+one side also occurs as a bound label on the other, first rename each
+side using the identical-free-assignments comparison to completely
+fresh pools; keep the resulting equivalences as outer cuts.
+
+The same body argument, stopped before generalizing at $s$, proves
+universal instantiation at a free label $s$ using $\A(s,r)$ after
+freshening. Generalization under hypotheses chooses a new eigenlabel
+absent from them. The realized hypotheses are vacuous there, and head
+6 distributes the generalized implication to yield the conclusion.
+These give a uniform simulation of classical first-order deductions
+in the pure membership language. For precision an assumption line is
+its own implication from the finite context, a propositional inference
+uses the finite truth-table construction, universal elimination uses
+the preceding body proof, and universal introduction uses the stated
+eigenvariable condition. Existential introduction/elimination and the
+usual disjunction rules are the classical derived rules for
+$\neg\forall\neg$ and the propositional abbreviations, with the same
+fresh eigenlabel condition. Alternative realizations of a repeated
+subformula are joined by the just-proved equivalence. This also explains
+why a native binder-renaming operation on arbitrary proof codes is not
+a hidden assumption. All new labels can be generated by a counter above
+the free-name ranges and labels of already fixed operands. Comparison
+recurses on the body, introduces finite proof trees and uses previously
+proved propositional and quantifier templates. Freshening a literal to
+a third pool uses the disjoint-pool induction on its original syntax,
+not a recursive freshening at the same pair of conflicting pools.
+
+\section{Identity, separation, and adjunction}
+Interpret the identity of the first-order language by a pure membership
+formula
+\[
+ \R(a,b)=
+ [\forall z\,(\M(a,z)\leftrightarrow\M(b,z))]
+ \land[\forall z\,(\M(z,a)\leftrightarrow\M(z,b))],
+\]
+with fresh positive $z$. Pure first-order logic proves it reflexive,
+symmetric and transitive by instantiating both universal assertions
+at a common variable, applying the propositional equivalences and
+generalizing. Both positional congruences for $\M$ follow by universal
+instantiation from the respective conjuncts. By structural induction
+on a formula, replacement of a free name by an $\R$-equivalent name
+preserves it: use the positional congruences on atoms, ordinary
+logical rules on implications, and a fresh variable for both binders
+at a universal. This supplies logical identity rules for all interpreted
+formulas. Distinct labels may be equivalent in this logic; source
+variable coincidences are likewise permitted.
+
+The literal gate outputs a fresh witness for a pointed property.
+Use distinct fresh positive labels $a,b$ and an arbitrary pure formula
+$\psi(b,\bar p)$ with fixed parameters. Its code can also serve as
+the gate's fresh witness label. Pad its native realization, if needed,
+by pairs of negations until its code $c$ exceeds $a,b,0$, all parameters,
+and every bound name fixed so far. Each negation strictly increases
+a code, since $I(x,1)>x$. At most $L+1$ pairs suffice for a prior
+bound $L$. DNE gives a proof of equivalence to the original property
+and the new code-label occurs nowhere inside the padded property.
+The calculus proves the existential
+\[
+ \exists_c\left[
+ \U_b\big((\M(a,b)\to(\psi(b)\to\M(c,b)))
+              \land(\M(c,b)\to\psi(b))\big)
+ \ \land\ (\psi(b)\to\M(c,b))\right].
+\]
+Indeed the gate yields $\N Q$ and the conjunction/existential
+equivalence was proved above. Inside the displayed universal the
+name $b$ is bound and its occurrences in $\psi$ follow that binding.
+Outside that universal $b$ is a free name for the distinguished
+point. Vacuity and lifting replace the padded property by the supplied
+one. The universal can be brought to any clean first-order realization:
+if the prescribed label $b$ also occurs free in the final conjunct,
+freshen each bound occurrence by the body/guard argument to another
+label distinct from every atom or binder in the other argument.
+For a raw mixed expression one can perform this freshening locally
+before combining its logical consequences. Process strict subexpressions
+first. Under $\U_r C$ regard $r$ as a free name of the body and first
+normalize the inner binders to a pool disjoint from every free name
+and from the chosen new name $s$. Equivalence of the old and normalized
+body lifts to $\U_r$ by head 6 in both directions. To change this outer
+binder compare its normalized body with a fresh, disjoint-pool realization
+where every free occurrence of $r$ is replaced by $s$. The two guard
+directions above prove equivalence of the original and renamed universal.
+The reverse direction uses vacuity of the freshened $\U_s C'$ at $r$:
+inside this local subexpression every free occurrence of $r$ was replaced.
+A sibling subexpression may still contain a free $r$; propositional
+replacement under that sibling does not generalize its hypotheses.
+Analogous lifting for $\neg\forall\neg$ handles existential binders.
+This bottom-up process covers repeated binder names without capture.
+
+For separation use $\psi(b)=\M(a,b)\land\phi(b,\bar p)$. The universal
+conjunct alone gives
+$\forall t\,(\M(c,t)\leftrightarrow(\M(a,t)\land\phi(t,\bar p)))$.
+Existentially introduce the result and eliminate $c$. This works also
+if the actual parameters coincide: the closed schema follows by taking
+distinct variable names, proving it with parameters and then applying
+the proven ordinary instantiation rules. An empty set follows by
+using $\phi=\bot$ and then generalizing away the arbitrary source
+parameter.
+
+For adjunction let $y$ be the point to add, using a separate free
+name $b$ for the distinguished point of the gate, and choose
+$\psi(b)=\M(a,b)\lor\R(b,y)$. The universal gives the upper bound
+$\M(c,t)\to(\M(a,t)\lor\R(t,y))$ and containment of the original
+members. Assume $\R(b,y)$. The free point clause gives $\M(c,b)$,
+hence $\M(c,y)$ by congruence; every $t$ with $\R(t,y)$ belongs to
+$c$ as well. This is the entire adjunction condition. Discharge
+$\R(b,y)$, generalize over $b$ once the witness $c$ is eliminated,
+and instantiate at $y$. Reflexivity gives the desired existential.
+Using $b=y$ syntactically \emph{inside} the gate would capture the
+external parameter in the universal; the separate free name and final
+instantiation avoid that error. The output existential uses interpreted
+identity throughout. All these proofs are in the pure language after
+expanding $\R$, so the preceding universal rules apply.
+
+This gives a proof compiler from first-order $\T$ deductions in the
+specified named-variable presentation to native tagged lines. Quantifier
+and separation procedures operate on the finite source syntax. Their
+loops are primitive recursive in the data: reserve or allocate sufficiently
+many new labels, compose proofs by index shifts and append, and recurse on
+formula size for the realization comparisons. For the fresh-copy
+comparisons with label overlaps, the disjoint comparisons increase the
+number of traversals at that formula by at most a fixed factor before
+passing to strictly smaller subformulas. Full PA induction proves their
+specified effects on all coded inputs. Composition with the independent
+finite-order interpretation replaces the usual arithmetic-interpretation
+part of P by these explicit templates. Exact identification and transport
+of the literal Foundation bootstrapped derivation and axiom codes, and
+the source-command contract K, remain separate.
+
+\section*{Provenance}
+The pinned PA196 paper identifies the equality rewrite problem and its
+negative-property specialization. We used that construction, supplied
+its arithmetic side conditions and a simultaneous realization comparison,
+and derived the two first-order set axioms explicitly. The construction
+source is James Chang, \file{PA196/paper/pa196.tex} at BusyBeaver revision
+\texttt{88c1fdbbddb1f9759d9a12a6345acfecfbcdcbfc}.
+The numerical check input and checker for the 57 proof schemata accompany
+this supplement. Run \file{node check-implication.cjs}.
+\end{document}

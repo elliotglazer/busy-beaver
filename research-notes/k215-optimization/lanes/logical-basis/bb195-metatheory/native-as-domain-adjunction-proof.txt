@@ -1,0 +1,101 @@
+Full native AS adjunction axiom on the fixed D-domain
+Recorded UTC: 2026-11-13T09:11:45.2572349Z
+Status: compact replay and negative controls passed; independent review pending.
+No claim is made yet for the supported-relation arithmetic graph facts.
+
+1. Exact source interpretation and endpoint
+
+Fix distinct numeric labels d,a,b,w and a probe v. Put
+ D(y)=Q_w(R(d,w)->R(y,w)).
+The fixed domain binder is w, not the variable y being tested.
+For the actual two-supplier construction, c=E(a,a), u=R(c,b), z=E(c,b).
+Let n=Nb_v(u,b) be the exact two-sided neighborhood formula, and
+ Ad(u)=AND(((Neg(R(a,u))->n)->R(z,u)),
+           (R(z,u)->Neg(R(a,u))->n)).
+This is R(z,u) iff R(a,u) OR Nb_v(u,b), in the inherited encoding.
+Let
+ P(z)=AND(D(z), Q_u(D(u)->Ad(u))).
+
+asDomainAdjunctionWitnessRestriction proves D(a)->Q_u Ad(u)->P(z).
+asDomainAdjunctionInstance proves D(a)->D(b)->Ex_z P(z).
+asDomainAdjunctionAxiom proves exactly
+ Q_a(D(a)->Q_b(D(b)->Ex_z P(z))).
+All numeric label guards are explicit in the certificate. They concern only
+syntactic names and prevent capture; they do not assert distinctness of
+objects inside the interpreted theory. Source logical equality in Ad is
+Nb, never primitive E. The only E in z,c is a numerical label constructor.
+
+2. Witness restriction with the actual fixed domain binder
+
+Under D(a) and Q_u Ad(u), use domainBinderAlignment(d,a,w,u) to obtain
+Q_u(R(d,u)->R(a,u)). The already proved matchingBinderAdjunctionDomainClosure
+then yields Q_u(R(d,u)->R(z,u)). Apply domainBinderAlignment(d,z,u,w) to get
+D(z), with the correct fixed binder w restored.
+
+The closed K instance Ad(u)->D(u)->Ad(u), generalized at u, and distribution
+give Q_u Ad(u)->Q_u(D(u)->Ad(u)). Conjoin this with D(z) and discharge both
+assumptions. This is the first exported root. No domain-closure premise or
+unspecified binder conversion is imported.
+
+3. Consume the actual existential witness
+
+The preceding layer nativeNeighborhoodAdjunctionExists(a,b,v) proves
+Ex_z Q_u Ad(u) from the real complement and CADJ suppliers. It is not a
+hypothesis in this proof.
+Generalize the first root at z. Build the exact D(a)->Q_z D(a) proof by the
+fixed R/I/Q vacuity construction, paying the explicit freshness inequalities.
+conditionalExistentialMapWithVacuity therefore gives
+D(a)->Ex_z Q_u Ad(u)->Ex_z P(z). Apply the actual witness theorem.
+D(b) is introduced by ordinary weakening; domain closure did not need it.
+Discharge D(a),D(b) to obtain the second root.
+
+For the final universal axiom, build D(a)->Q_b D(a) by the same fixed
+vacuity construction. Generalize the second root at b and use distribution
+to obtain D(a)->Q_b(D(b)->Ex_z P(z)). Generalize this closed result at a.
+Every GEN input is a closed native proof, and all temporary hypotheses are
+fully discharged before export.
+
+4. Concrete admissible syntax and remaining work
+
+The final root has29 explicit disequalities. The generator checks every
+one at this concrete source naming convention:
+ d=1, a=3, b=4, w=2, c=99, u=21441, z=21443, v=21444.
+These are ordinary distinct variable indices. The labels d,w remain the
+fixed interpretation parameter and fixed D binder. The labels a,b are the
+two variables bound by the final universal quantifiers. The existential
+and member-test labels are the literal ones produced by the native source.
+No large formula or proof code is numerically evaluated for these checks.
+
+Together with the independently reviewed native empty and IRR suppliers,
+this supplies the three finite AS-on-D operation proofs once the present
+adjunction chain receives independent review. The native arithmetic domain,
+its operations and the fixed Q arithmetic axioms still require their own
+expanded definitions and proofs. The end-to-end weak-base theorem is not
+claimed by these finite AS certificates.
+
+5. Artifact pins and validation
+
+Parent native-q218-adjunction-exists-certificate.json
+ SHA256 b027bd980db2bb635dcaa65a7b8fc22382a53ca8d8953bad97839ba99a95c7dd
+ Its127 templates are preserved exactly.
+native-as-domain-adjunction-certificate.json
+ SHA256 4fb0f734f5223c29ac805526c7db62c170096b87ef70d753c4bc8571d52fd66c
+ 828,296 bytes,130 templates.
+build-native-as-domain-adjunction-v2.py
+ SHA256 81858311c5df07cad17daa7457046855657e325b6e2f44796af93bb95e490ba2
+native-as-domain-adjunction-check.json is the completed replay receipt.
+
+The initial driver built the identical certificate and completed native
+replay, then hit a Python tuple-mutation error in a negative-control edit.
+It is retained unchanged. Version2 only repairs that test mutation and
+requires byte identity when the existing certificate is found. No proof
+or endpoint was changed to repair the testing code.
+
+All130 templates replay using the versioned exact-R00 native checker.
+Four negatives reject missing alpha-conversion guards, dropping D(a),
+reversing the domain conversion, and quantifying the wrong final label.
+The new roots use101,131,147 compact rows. Mathematical tree sizes are
+53,183,226 /511,837,385 /520,902,058, at depths106/128/132. No expanded trees
+are emitted. A later generic size envelope must be remeasured for this
+130-library and cover its new constants; previous smaller constants do not
+silently apply. The actual artifact remains below1 MiB.

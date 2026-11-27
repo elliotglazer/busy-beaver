@@ -1,0 +1,175 @@
+Uniform Boolean witness components, 2026-11-12
+
+Scope
+
+This pass supplies reusable proof constructors for the generic induction-witness
+pipeline. It does not claim the complete last-downstep witness theorem has been
+assembled. No theory axiom or machine changed. The three components below have
+independent exact-endpoint AX/MP replay, with no premise rows.
+
+1. Uniform selector transport
+
+For the actual primitive-recursive selector C(0,u,v)=u and C(Sn,u,v)=v, the
+schematic theorem is F(C(t,u,v))=C(t,F(u),F(v)). The certificate denotes this as
+an equation of unary functions on packed triples. If Sel is the compiled
+selector and Q=P(L,P(F LR,F RR)), its exact endpoint is
+ F Sel = Sel Q.
+F is a metasyntactic ground-term placeholder. It is not a new theory function or
+axiom. Substituting any closed term for F gives a closed zero-premise proof.
+The instantiate function checks that the supplied node is a closed term and
+then replays only AX and MP rows of this schema.
+
+The proof uses the actual selector recursion equations. Both sides have base
+F L and successor value F RR. Their shared update ignores its old value.
+The existing checked Goodstein certificate, with actual premise proofs, gives
+the conclusion. No general equality-substitution theorem is assumed.
+
+pra12-selector-schema.json: 5,380 proof rows, 6,238 nodes, 200,930 bytes.
+SHA256 6a01510524ab64b806f0b2c8afd794900e8d8037ee71fad117c1b26a54c98d34.
+check_pra12_selector_schema.py checks the exact selector definition and endpoints
+independently. Unproved premises and changed target metadata are rejected.
+
+2. Proof-producing finite Boolean cases
+
+pra12_boolean_cases.prove_identity(left,right,atoms) accepts Boolean expression
+trees with true, false, atom, not, and, or and implication. Atom i denotes the
+actual PR term N(x_i), so no Booleanity premise is needed. The implementation
+is capped at four atoms for this pass. Fixed logical rule schemas have bounded
+numbers of atoms and can subsequently be instantiated by source substitution.
+
+A truth-table check rejects an invalid requested identity early. It is not an
+inference rule. Accepted identities still receive source proofs: substitute
+zero and successor cases of a raw atom variable, recursively prove both cases,
+rename that variable to the induction coordinate, apply Goodstein with an
+update independent of the previous value, then rename back. At leaves only
+actual PR defining equations reduce the zero/one expressions. The independent
+AX/MP checker never consults the truth table.
+
+The checked identity uses four arbitrary Boolean inputs p0,D,p,q:
+ And(p0,And(Not(q),Not(Or(D,And(p,Not(q))))))
+   = And(And(p0,And(Not(p),Not(D))),Not(q)).
+It is exactly r_next=r and not p_next after substituting
+ D_next=D or (p and not p_next).
+
+pra12-boolean-defect.json: 767 source rows, 135,382 proof rows, 157,088 nodes,
+7,176,180 bytes, no premises.
+SHA256 8c3411823dce7483de5253090fd6dd672f2ef02ff786e00414c9cc4788a92cae.
+check_pra12_boolean_defect.py reconstructs the exact Boolean expressions and
+source terms, checks the source derivation, and independently replays AX/MP.
+It rejects changed expressions and unproved premises. A separate producer
+control rejects the false identity p=not p.
+
+3. Structural Booleanity of arbitrary formula translations
+
+The defect schema uses N(x_i), whereas an arbitrary formula or downstep term
+may have a compound Boolean root. This cannot be bypassed by assuming that the
+compound expression is Boolean. pra12_boolean_normalization.formula_boolean
+produces the missing proof N(N(b_phi))=b_phi by recursion on the quantifier-free
+formula. It first copies actual fixed closure proofs for atom, and, or,
+implication, true and false.
+
+An equality against zero is already an N-term. A general equality expands its
+actual EQ definition to N(absdiff). Negation is again an N-term. Binary
+connectives instantiate their fixed closure proof at N(b_left),N(b_right),
+then transport the child Booleanity proofs by ordinary congruence. This
+construction handles any formula size within the implementation resource cap;
+it does not require the whole formula to have at most four atomic subformulas.
+No statement that Eq expresses logical equality is needed for this Booleanity
+property alone.
+
+pra12-boolean-normalization.json contains six fixed closure endpoints and one
+composite-formula endpoint. It has 275 source rows, 41,660 proof rows, 48,238
+nodes, 1,935,389 bytes and no premises.
+SHA256 6930dc6b5b4315ff5e18d9b082c79c4efa276a8e1bfd1ed16c77c87d9a454aab.
+The independent checker reconstructs every function description, closure
+expression and the composite formula. Changed formula and premise injection
+are rejected. This is a checked instance plus an explicit structural source
+producer, not a kernel theorem asserting total correctness of the Python code.
+
+4. Instantiation at actual compound predicates
+
+pra12_boolean_instantiation.instantiate_identity checks the source schema's
+exact endpoint and each supplied proof N(N(b_i))=b_i before copying anything.
+It substitutes x_i=N(b_i) into the schema and transports the supplied proofs
+through both Boolean expression trees by congruence. There is no Booleanity
+premise rule. Wrong and absent proof indices are rejected.
+
+The finite-case syntax now also supports the actual PR selector. The checked
+compound instance is COND(delta,D,delta)=OR(D,delta), where delta and D are
+compound predicates in two variables. The certificate has 54,647 AX/MP rows,
+2,493,490 bytes, no premises; independent replay passes.
+SHA256 e5791e89d55dcf1638a656323e7f4d591f5c192a7bfb10ce94c8355248cdb5a0.
+
+5. Parameter-aware selector and actual witness recursion
+
+pra12_selector_context.selector_context(F,m) traverses the supplied source
+context F(y,parameters) only for congruence. Actual zero and successor selector
+equations yield
+ F(COND(t,u,v),parameters)
+   = COND(t,F(u,parameters),F(v,parameters)).
+The checked parameter-controlled context has 9,369 AX/MP rows, 366,890 bytes,
+no premises. SHA256
+ d61819324a84dcfd354c2be56201f24b37c2afe258f4ce07a0decd817d00f294.
+
+pra12_witness_recurrence unfolds syntactic abstraction with a structural proof:
+ App(abstract(t),args)=t[args]. Existing recursive function symbols inside t
+remain opaque; they are not evaluated. This gives the actual equations of
+ w(0,a)=0,
+ w(Sn,a)=COND(d(n,a),w(n,a),n),
+ d(n,a)=AND(p(n,a),NOT p(Sn,a)).
+Selector transport and the proved compound Boolean identity then give
+ D(Sn,a)=OR(D(n,a),d(n,a)), where D(n,a)=d(w(n,a),a).
+The checked p(n,a)=EQ(n,a) instance includes actual w equations, Booleanity,
+and persistent recurrence: 68,850 rows, 3,391,844 bytes, no premises.
+SHA256 ee40dcbffe7fe3b6fbe07f9ac8fa9da6f97578f3d5594c5f5a1b0b32ad31e4f2.
+
+6. Closed universal Boolean witness implication
+
+pra12_witness_defect.witness_defect(formula,k), with k>=2 (unused parameters
+may be added), constructs actual zero and successor proofs for
+ r(n,a)=AND(p(0,a),AND(NOT p(n,a),NOT D(n,a))).
+The zero case is a proved finite Boolean identity. The successor case uses the
+actual D recurrence and a three-input identity. The unchanged p(0,a) is
+factored out; associativity of AND is proved for arbitrary natural arguments
+by one zero/successor split. The common update is AND(old,NOT p(Sn,a)).
+Its zero solution is proved by actual AND definitions. The existing Goodstein
+adapter receives all three actual derivations and yields r=0.
+
+A proved three-input Boolean identity and N(0)=1 then give the exact endpoint
+ IMP(AND(p(0,a),NOT p(n,a)),d(w(n,a),a))=1.
+This is a closed equation, with no assumption that p(0) is true and no induction
+conclusion smuggled into a premise. The actual ordinary quantifier-free formula
+is first Booleanized; structural normalization supplies its Booleanity proof.
+
+The checked instance is p(n,a)=EQ(n,a). Source dependency slicing preserves
+all referenced derivations and removes only unreferenced source lines. The
+final artifact pra12-witness-defect.json has 1,191 source rows, 177,682 AX/MP
+rows, 205,961 shared nodes, 9,604,021 bytes and zero premises. Independent exact
+source/statement replay and twelve-schema replay pass. Altered witness update,
+malformed actual Goodstein update and PREM injection are rejected.
+SHA256 880ec35c10365de2666a4706dbfaffd36f6fb55fba104f6551ef1feca9afe224.
+
+An initial four-input expansion exceeded the fixed 200k proof-row limit and
+was stopped without a final low-level certificate. Factoring the invariant
+as above closed the final proof under the same cap. No global limits changed.
+The latest source and certificate are saved; no numerical sequence was emitted.
+
+Remaining exact comparison interfaces
+
+The witness producer is uniform Python source code, with the displayed closed
+instance independently checked. This is not yet a kernel theorem proving the
+producer correct for all formulas or a completed Con(PRA) comparison.
+
+The previously missing syntactic bridge was Booleanization versus substitution. The fixed
+Booleanizer special-cases equality to zero, so substituting zero into EQ(n,a)
+produces EQ(0,a), whereas Booleanizing the substituted formula gives N(a).
+Both actual EQ(0,a)=N(a) and EQ(a,0)=N(a) proofs and the structural substitution
+proof are now implemented; see boolean-substitution-transport.txt. The witness's displayed p(0,a) is literal
+substitution into p; no unproved identification with the alternate Booleanized
+syntax is used here.
+
+Booleanized first-order equality axioms still need their final interfaces to
+the already checked literal equality guard. Universalization and syntactic
+Herbrand/propositional proof transport, numerical proof coding, fair search,
+and kernel assembly remain separate obligations. All twelve schemas and all
+accepted machine tables are unchanged.

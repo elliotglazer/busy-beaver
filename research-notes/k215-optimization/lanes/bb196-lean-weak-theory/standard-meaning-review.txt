@@ -1,0 +1,46 @@
+Independent source review UTC: 2026-11-13T04:01:02.843979+00:00
+Status: mathematical/source review, not a compilation result.
+StandardMeaning.lean SHA256 b74a1ba4919c5ef1be35ec0c9b0c5fc466e072732cce1abbbac2f61688ba7e6d
+FiniteBound.lean SHA256 ae78e827c318687e9fde26b4ae8737afd5f738d01e50ad97b6dc350948c88d21
+GenericTape.lean SHA256 76c8c1191c8d9f2ba6507e802d0dfedc65eeadd34524b3883acb24b29476494a
+GenericTrace.lean SHA256 7467e4fca6d03c66cd6be25c2a70e2f66305d9d394468fca3108bd5af931c364
+
+StandardMeaning.lean is faithful to the approved all-machine runtime definition.
+
+trace_eval composes exact-length equivalences from arithmetic trace to the
+natural-number stack machine, then to the bi-infinite binary tape. Both retain
+the same natural number n. GenericTape.step uses the arbitrary input table m,
+not the literal PA196 row. Its blank configuration is the approved blank tape,
+control0 and head0. Each transition writes, moves, and enters its successor,
+including the final transition into halt. No additional failed step is counted.
+
+haltsWithinSentence_iff is exactly existence of n<=k, after rewriting n<k+1.
+upperBoundSentence_iff uses the compiled mem_allMachines theorem to eliminate
+list membership and ranges over every Machine. There is no reduction to only
+the witness machine or only a sampled collection of tables.
+
+Finite.exists_bound is constructive apart from ordinary classical case
+splitting on each member having some witness. It chooses a witness only in the
+positive branch and combines its finite value with the tail bound by addition.
+It does not assume decidability of halting, a uniform time bound, or an oracle.
+Since its relation R is arbitrary, it also does not assume unique halting times.
+Finite.exists_least_bound uses Nat.find on this established existence, and
+returns failure of each strictly smaller bound as part of its conclusion.
+
+exists_true_value correctly maps the least list bound through the all-machine
+characterization. Its zero branch uses valueSentence0 = upperBoundSentence0.
+Its successor branch uses the true bound at k+1 and falsity of the immediately
+smaller bound at k; Nat.lt_succ_self supplies precisely the strict inequality
+required by leastness. The semantic conjunction/negation rules then give the
+approved valueSentence(k+1). No numeral is computed and no object-language
+provability conclusion is inferred from standard truth.
+
+No mathematical issue found in the 53-line StandardMeaning source. Elaboration
+of its imported generic trace/tape proof and of StandardMeaning itself remains
+a separate required check. No source file outside this review lane was edited.
+
+The explicit approved weak theory needs no further normalization change for
+these statements. Its floor-log-square Omega1 convention and bounded induction
+class are already fixed and independently reviewed. Equivalence lemmas for
+other presentations may be added separately; they are not needed to alter or
+weaken the approved meaning.

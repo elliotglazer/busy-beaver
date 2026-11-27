@@ -1,0 +1,84 @@
+QH1/stream1 complete Q-axiom record path, 2026-11-12
+
+q_axiom_constructor.py connects the frozen opcode-0 decoder to literal
+formula construction. This is one complete record case, not a complete
+proof checker. Previous components and Q316 remain unchanged.
+
+Interface
+
+Initially r0=p is any natural, r1 through r6 are zero, and r7 and r8 are
+arbitrary. On a valid opcode 0000 followed by gamma(n), n<7, the component
+returns the exact unread suffix in r0, the sentinel stream code of
+quantified_q.Q_AXIOMS[n] in r4, and r5=1. The formula uses the frozen QH1
+syntax and the same Code(empty)=1, Code(bit::tail)=2*Code(tail)+bit coding.
+
+On another opcode, an unknown axiom index or truncated input, r0=r4=r5=0.
+In both cases r1, r2, r3 and r6 are zero, and r7 and r8 are unchanged.
+No instruction in this source accesses r7 or r8.
+
+Construction
+
+The component first executes q_axiom_record unchanged. On success, nested
+conditional decrements consume the selector and choose exactly one of
+seven literal builders. The chosen builder starts with r4=r6=0. It sets
+r4=1, then visits the formula's bits in reverse order. For each digit d it
+uses the checked doubling helper and an optional increment, so r4 becomes
+2*r4+d. Induction on those visited digits proves the final code is exactly
+the QH1 sentinel stream. The temporary register r6 is cleared after each
+doubling. The selected formula is also decoded by the frozen Reader.formula
+and compared with the original pinned AST, with no unread bits remaining.
+
+Source-time bound
+
+For a literal with reversed digits d_j and partial values v_0=1 and
+v_(j+1)=2*v_j+d_j, its exact constructor cost is
+
+  A = 1 + sum_j (10*v_j + 2 + d_j).
+
+The seven exact costs are recorded in q-axiom-constructor-check.json.
+The maximum is 3,675,865,963,201 source steps, for the 38-bit multiplication
+recursion axiom. The largest resulting numeric code is 367,586,596,335.
+These large constants reflect unary register arithmetic. No claim of
+practical exhaustive proof-search runtime is being made.
+
+The unchanged record decoder costs at most 300*(p+1). Successful dispatch
+uses at most seven selector tests and bounded control overhead. Failure
+exits without constructing a formula. A uniform bound for all inputs is
+
+  300*(p+1) + 3,675,865,963,251 source steps.
+
+All changed register values are at most max(p+1,367586596335). The large
+additive constant is fixed by the seven literal axioms. This remains a
+numerically linear source bound, not a physical tape bound or a theorem
+already formalized in a kernel.
+
+Exact bounded checking without huge unary runs
+
+The test evaluator accelerates only a precisely recognized CFG cycle.
+Its head conditionally decrements one counter. The positive branch takes
+a fixed path containing increments of other registers and identity edges,
+then returns to the same head. It contains no other decrement, halt or
+conditional branch, and never increments the head counter. Every edge is
+inspected. For counter n, the positive cycle therefore repeats exactly n
+times; its effects and source cost are n times the one-cycle effects and
+cost. The evaluator then executes the real zero branch normally.
+
+No literal output is injected into the evaluator. It executes the emitted
+source CFG using that exact acceleration rule. All seven constructors
+agree with the independent arithmetic cost recurrence above. The evaluator
+also agrees with ordinary small-step execution, including exact step
+counts and all registers, on 322 doubling/gamma cases.
+
+Validation and remaining work
+
+The full record component passes 2,101 cases, including every numeric
+input from 0 through 2048 and 52 targeted selectors, trailing suffixes and
+truncations. Tests compare the entire final register file with the frozen
+record decoder and infer((0,n),[]) result. All seven axiom constructors are
+checked separately. Both independent source CFG resolvers agree.
+
+The emitted source has 1,669 leaves, 399 source DAG nodes, depth 90 and
+maximum zero run 4. Its source JSON is the only emitted program artifact.
+It has not been allocated to a binary table. Global dispatch, formula
+storage, line lookup, substitution, the other inference rules, full search
+and a kernel endpoint proof remain open.

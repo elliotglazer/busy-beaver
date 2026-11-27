@@ -1,0 +1,95 @@
+PA196 backend with a K core: calibration review
+2026-11-13 UTC
+
+Assessment: viable at the symbolic-calculus level, with one required witness-row change and explicit constructor adapters. Price the actual modified source before making any state-count prediction. Merely replacing the pointed-separation formula while leaving every logical orientation untouched is not justified by our existing K proof.
+
+Read-only references examined
+  bb-champions-audit/pa196/PA196/Logic/Basic.lean
+  .../ImplicationBasis.lean, Decode.lean, FiniteModel.lean, Soundness.lean
+  .../Reverse.lean and Connectives.lean
+
+Small executable check
+  python lanes/equality-seed/check_pa196_calibration.py
+Result: pa196-calibration-result.json. It checks all six logical-head adapters, the translated safe core, and the atomic-vacuity orientation. It explicitly rejects the old PA witness row as the required K witness row. This is a symbolic check, not a Lean build.
+
+1. Exact constructor interpretation
+
+Write K membership R(x,y) for x in y. PA196's wel(s,x) is container first, meaning x in s. Define the new K-code constructors using PA196 arithmetic:
+  I(x,y) = wim(x,y) = 4*pair(x,y)
+  R(x,y) = wel(y,x) = 4*pair(y,x)+1
+  Q(i,p) = wal(i,p) = 4*pair(p,i)+2
+  E(x,y) = weq(x,y) = 4*pair(x,y)+3
+  F = 1 = wel(0,0)
+  N(p) = I(p,F), Ex(i,p) = N(Q(i,N(p))).
+
+Thus Q is written binder first but encoded body first. Membership is transposed. Equality orientation is unchanged.
+
+This is a parameterized reconstruction of the calculus with new constructors. Do NOT describe it as applying a homomorphism to arbitrary old natural codes while keeping every label fixed. A label used as its own matrix code must be rebuilt from that matrix's NEW encoding. Proof trees, freshness lemmas and named-formula decoding are then reconstructed with those new constructors.
+
+2. Logical row list and exact adapters
+
+Retain PA head1, head2, head3, head4, head6 and the dominated rho8. Change head5 only:
+  old head5(d,h) = Ex(d,E(h,d))
+  new head5(d,h) = Ex(d,E(d,h)).
+The original K rho1 orientation is essential to the current reverse-membership derivation. The old PA pointed-separation proof cannot be invoked to recover it after the pointed-separation gate has been removed.
+
+With the constructor interpretation above:
+  K rho1(a,b) = new head5(a,b).
+  K rho2(a,b,c) = exchange(head6(a,b,c)).
+  K rho3(a,b,c) = exchange(head3(a,c,b)).
+  K rho4(a,b,c) = head2(a,b,c).
+  K rho5(a,b,c) = head4(c,a,b).
+  K rho6(a,c) = head1(a,c).
+Here exchange changes X -> (Y -> Z) into Y -> (X -> Z). It is a retained propositional theorem and uses no K seed, G or equality facts.
+
+The PA dominated rho8 formula is exactly the same implication-only formula as K's. PA196/Logic/ImplicationBasis.lean supplies unrestricted rho8, K, S, Peirce and exchange from the restricted row alone. Its assumptions are modus ponens, the dominated row, reflexivity of <=, and both constructor-bound facts. No old pointed separation is involved. Explosion from head1 and implication K is unchanged, so the classical propositional basis remains available.
+
+There are still six logical rows and one rho8 row. Replacing the gate core and reversing head5 does not add an axiom-stack entry. Existing PA row-count constants therefore need no change for this proposal, though row selectors and exact parser binding still require checking.
+
+3. Exact safe-negative K core in PA notation
+
+Below W(s,x)=wel(s,x), Q(i,p)=wal(i,p), and I,N have the definitions above. All occurrences of membership in the K core are transposed, including subset and closure terms.
+
+  Sub(a,b,k) = Q(k,I(W(a,k),W(b,k)))
+  Req(b,k,m) = Q(b,I(Q(b,I(W(k,b),m)),m))
+  RR(a,b,k,m) = Q(a,I(Sub(a,b,k),Req(b,k,m)))
+  Clos(a,b,k,m) = Q(b,I(W(k,b),N(Q(a,I(RR(a,b,k,m),m)))))
+  KS(a,b,c) = Q(c,I(Clos(a,b,c,c),N(Req(b,c,c))))
+
+Replace PA196's qGate by KS and keep its bundle shape:
+  Delta(a,b,c) = I(E(a,b),Q(c,E(a,b)))
+  Vpa(a,b,c) = I(W(a,b),Q(c,W(a,b)))
+  BundlePAK(a,b,c) = N(I(Delta(a,b,c),I(Vpa(a,b,c),KS(a,b,c)))).
+
+Retain exactly the gate guards c!=a and c!=b. The matrix/private label is still the raw integer c; do not insert an unproved relation between c and a differently encoded matrix.
+
+4. Retaining PA membership-vacuity order is safe
+
+Our K proof wants VK(a,b,c)=I(R(a,b),Q(c,R(a,b))), which here is Vpa(b,a,c). The literal BundlePAK(a,b,c) supplies Delta(a,b,c), Vpa(a,b,c), and N(KS(a,b,c)). A second instance BundlePAK(b,a,c) supplies Vpa(b,a,c). Both instances have precisely the same pair of guards. Combine Delta(a,b,c), Vpa(b,a,c), N(KS(a,b,c)) propositionally to obtain the exact mapped K-safe bundle used by check_combined.py.
+
+Therefore keeping PA's existing Vpa emitter requires no mathematical strengthening or extra source axiom. It only adds a finite proof adapter. Transposing Vpa in the source is another valid choice if that prices better, and removes this adapter.
+
+5. Why the existing no-G proof survives the new coding
+
+Every retained modal proof is constructor-parametric: it uses implication K/S/DNE, modal distribution and commutation, rho6, and the specified witness orientation. No proof step requires numeric equality between a body-first and binder-first Q code.
+
+The existing guard checker uses only:
+  pair(x,y)>=x and pair(x,y)>=y;
+  every positive-tag constructor strictly exceeds both arguments;
+  implication exceeds an argument when one argument is positive;
+  N(p)>p and successor is strictly increasing.
+All remain true after exchanging pairing fields for Q or R. In particular the negative-matrix transformation chooses c=encNEW(N(P)), with triple-negation padding if it collides with a binder. Its strict-size and freshness arguments are unchanged. The safe-negative conversion holds under the SAME private binder; it never silently alpha-renames an old binder to a new formula code.
+
+For K's named-formula interpretation, define/decode membership with the reversed fields and quantify using the right field of a tag2 node. PA196 Decode.lean already has body-first Q. Interpret its container-first relation as converse ordinary membership. Rebuild the equality-free encoder's variable-bound/self-label freshness proof with these constructor bounds. Then reuse the neighborhood-equality interface and K-lower-bound theorem structure.
+
+6. Remaining proof obligations and reuse limits
+
+- Bind the changed emitted source forest to exactly the formulas above, including the flipped witness row and raw-code private binder.
+- Reprove or instantiate the numeric guard and decoder/encoder lemmas under the new R/Q constructors.
+- Implement the finite head and two-instance bundle adapters.
+- Reconnect the neighborhood-equality interpretation and K/ZFC comparison.
+- Update the source/command correctness theorem and literal table simulation for the chosen physical allocation.
+
+The original PA196 FiniteModel/Soundness proof is NOT reusable as the soundness proof of this new system. Hereditarily finite objects satisfy pointed separation, but they need not satisfy K. The new system requires K/ZFC soundness and strength arguments. In particular do not retain the unconditional old derivation_one_false theorem by changing its definitions underneath it.
+
+The proposal retains PA196's smaller backend conventions and uses the established K proof strategy. Whether it is cheaper than the best K215-source rewrite is an empirical compiler/allocation question, currently open in this lane.

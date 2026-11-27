@@ -1,0 +1,118 @@
+Updated 2026-11-13T01:34:05.396120+00:00
+
+Formula-encoding lane checkpoint
+
+Pinned source: VladimirReshetnikov/ProveIt c9dc79323429112c698100f3226a6e4d56c8b782.
+All experimental files are under lanes/formula-encoding. References unchanged.
+
+Baseline reproduced: 202 DAG nodes, 4751 primitive leaves, depth47, max zero run6; native table430 rows/215 states. Pinned source SHA17af207195179b2508bf91154cd00739374f8862207ca21b9a3cb9098aa6f5ba. The upstream conservative allocator reproduces EXACT native table bytes and all4751 leaf entry checks. See price-identity/result.json.
+
+encoding_experiment.py extracts actual register macros from native decoder: a=q98, b=q12, c=q166, implication=q90. It independently decodes source interval[2885,4482) and asserts exact AST equality to KCode222.nks. nks-rewrite.json records old61/new51 macro tokens for k_schema's complemented-matrix rewrite, eliminating five I/F pairs. Expanded primitive count falls4751->4516. This is not a state reduction by itself.
+
+The entire AX straight-line forest is decoded with a symbolic incoming rho8 partial term at[214,4556). Heads: rho8 tail214:479; G479:888; seriality888:1171; member substitution1171:1467; quantifier commutation1467:1766; reverse member substitution1766:2062; distribution2062:2412; equality witness2412:2643; guarded bundle2643:4556. GEN is26:107. Independent symbolic reparse validates all field-permutation outputs against their intended transformed formula forest.
+
+Measured initial closed-span field-reversal experiments (no global reassociation): Q reversal219DAG/maxzero10; R reversal207/6; E reversal208/6; R+E reversal204/6; Q+R223/10; Q+E222/10; all217/10. Q/E tag exchange206DAG,4767leaves,maxzero10. None improves accepted baseline. Q/E exchange leaves implication tag0 and relation tag1 fixed, retaining truth0/falsity1. It still needs numeric-calculus revalidation. Results: field-permutation-result.json. A later bounded per-head DP comparison also found no encoding win: identity211DAG, Q reversal215DAG, R/E reversal217DAG; all have unresolved outer zero-run8. Full AX+GEN symbolic reparse passes. These cannot replace the published zero-run6 source. Results: recode-dp-result.json. Initial137-atom fully split DP was stopped at about410MiB RAM before producing any result; the final search used first-load splitting and bounded35000 interned nodes/35 seconds per call, completing in3-4 seconds per full variant.
+
+Independent logical-head variable renaming: 720 configurations over12 randomized coordinate-descent restarts, with six a/b/c permutations for seven unrestricted logical heads and a/b interchange for the guarded bundle. Best remains exact202DAG baseline. Result: head-permutation-result.json. This is a bounded search, not optimality proof.
+
+Conservative allocation limits: emitter_sharing's204DAG nks-minus source gets258 literal states under old-row-preserving price.py. Its201DAG unchanged-word source gets256 states. These are poor upper bounds: old decoder references remain live, so nearly all changed nodes get fresh labels. Root is implementing a fresh allocator. Do NOT use DAG+13 as an established state count.
+
+Fixed-variable K experiments proposed by k_schema, using atom-level DP with zero-run6: private c+2/input0/output1, negative-safe seed212DAG/4455leaves; private+matrix2*c with input/output0/1 or1/0 gives214DAG/4453 or4447leaves; positive seed with privatec+2 gives213DAG/4690 or4684leaves. These are not improvements. Copies of emitter_sharing DP retained with explicit candidate scope. New copy2c is27leaves versus26copyc and passed36 finite macro diagnostics, max117steps. Universal source proof is straightforward loop arithmetic but has not been formalized.
+
+Important routing finding: exact EnumDom.lean has no fixed axiom-count field in the machine. AX pushes a nested Cantor stack and NIP pops one item. Removing G does not require changing any separate literal selector counter. The COMPLETENESS compiler proof has hardcoded list-length constants: discard/bundle/mp nips10->9, gen nips9->8, leaf nips(11-j)->(10-j), plus row indices past G. Source fetched at upstream/Computability/BusyBeaver/Lean/BusyBeaver/ZFC/EnumDom.lean. Its current command tag order is predecessor order; this observation concerns unchanged stack structure, not a claim that K215's parser is byte-identical.
+
+K/S alternative identified for logical_basis: replace exact rho8 construction span[107,479) by existing readB[159,173);readA[200,214);emitK(A,B);emitS(A,B,C). Reads preserve tw/ws and consume same numeric fields in same order; incoming GEN already exists. Hence no parser change needed for initial source price. K/S emits an extra stack row, so proof compiler list-length constants must increase accordingly. Add gated QI separately. This is a proposed construction, not a completed candidate.
+
+No new verified physical machine in this lane. No heavy proof compilation or large artifacts generated.
+
+Latest update 2026-11-13T01:35:53.041856+00:00
+All lane subprocesses terminal. No new physical record. Main productive handoff is exact source/formula extraction, safe unchanged baseline pricing, source span recipe for noG and K/S, and ruling out several naive encoding changes.
+
+K/S + bundled-QI follow-up, 2026-11-13T01:38:53.441030+00:00
+
+Generator ks_qi.py constructs K=I(a,I(b,a)), S=I(I(a,I(b,c)),I(I(a,b),I(a,c))), QI=I(Q(a,b),Q(a,Q(a,b))). Original G retained. Exact replacement of[107,479) by readB[159,173);readA[200,214);K;S has504leaves versus372. Replacing[2643,4556) by N(I(QI,I(Vrel,nks))) gives2184leaves with positive K or1949 with negative-safe K. Every generated K/S and bundle is independently reparsed from actual source; all2466 outside instructions and their guarded control edges agree with the original under an explicit ordinal splice map. These checks validate source identity, not new logic completeness or physical runtime.
+
+Initial bounded DP: positive K208DAG/5154leaves/depth43/maxzero10; negative-safe K211DAG/4919leaves/depth42/maxzero10. Eight-case sweep additionally interchanges a,b in QI and swaps QI/Vrel conjunction order. Both conjunction orders tie; transposed QI(b,a) worsens by2DAG. Best remains208DAG. Files ks-qi-tokens.json, ks-qi-result.json, ks-qi-variants-result.json, ks-qi-variants-best.json. Best source SHA b222f15102581b237b0591d0ff6f3cb6dcfbb06f935480d319dc7969773889a1. Maxzero10 means these are not ready for the existing physical decoder; raw token words were sent to emitter_sharing for context-aware assembly.
+
+Attempt to preserve original read locations by deleting only old C/U construction hit source_splice's open-right-remainder guard. It was not bypassed. A safe variant replaces each deleted expression by the all-natural identity (CD6,CI6), two leaves. This gives212DAG positive/215negative, maxzero9, and is worse.
+
+A separate counterfactual removes readA entirely, tying axiom parameter A to the cached GEN binder U. K/S do not require an independent U. This yields207DAG positive/210negative, maxzero10, saves14leaves and consumes one fewer numeric AX input field. It REQUIRES a new completeness compiler argument arranging cached A and adjusting command encodings; no such completed proof is claimed. The actual K215 source has only the two AX-local numeric reads described here, unlike predecessor EnumDom's common-input presentation. Files ks_qi_no_readA.py and ks-qi-no-readA-result.json.
+
+The logical_basis lane supplied a checked bundled-QI certificate, path lanes/logical-basis/bundle-qi-certificate.json, SHA b9b6ce1c7f5e0b38a705c35b8e76a4fb5f540269cd2453e6a615fde6fba805f8. That certificate derives QS and the old bundle using K/S plus retained logical families. Reusing it still requires connecting the exact new AX source and new command-length constants to the new numerical calculus.
+
+No new physical-state improvement from the K/S branch in this round. All subprocesses completed; no heavy proof builds or large artifacts.
+
+
+PA196 backend cross-compilation, updated 2026-11-13T01:49:19.498186+00:00
+
+Pinned PA196 commit407cdc356f6b586635e71ac92be394255f4bfea4 reproduced exactly from Program.lean/Table.lean. Dense196state table SHAe8bbccd4cfa325251ca95066db116b5aa766e404b0971c33c02772be1c3617a8; parsedsource182DAG/3812leaves/depth38/zero6, SHA7204b25d70f0bc6fbc5fbb19d0ccdcb3fa88f9d63fa3610ca0b1c950617d34f9. Native table exported with actual start74, dispatcher84, halt254; native SHA bd8d6561273cecd4468941ef99a5f0631bf2d229de5edd737a0722533cdb36c5. Decoder map has147physicalstates/160representedroles.
+
+PA numeric encoding differs: quantifier stores body before binder; membership is container-first. baseline.py explicitly interprets those orientations. Parameters a=H/register5, b=D/register4, c=A/register3. compile_k.py replaces only qGate[2746,3557) with fully transposed Kcore and flips original head5's two input loads to the equality-witness orientation required by K's current proof. It preserves2949otherinstructions and exact mapped CFG edges, reparses the new core and head5, and keeps PA's existing Delta and membership-vacuity conjuncts. Equality lane independently audits complete source and unbounded schema calibration.
+
+Safe-negative K candidate pa-k-safe-negative.json:200DAG/4363leaves/depth37/zero6, SHA5e9c1ec4777bf80caff1ba000e9b68529f58c78fcfd7bdbdafcd066c50a74f7d. Positive K:201DAG/4598leaves/depth37/zero6. emitter_sharing later reduces safe-negative to199DAG by closed rotations with exact word/CFG preservation. DAG counts are not physical state counts; root owns actual allocation and candidate runtime checks.
+
+PA runtime extraction: physical register permutation[6,2,0,4,3,7,8,5,1], frame padding48. Native.boxLemmas fixes45rows including append-one198/0, excluding113/0. runtime_footprint.py directly translates pinned M6.Runtime.sstep/norm/normL/oracle. All4959original source cases, including both decrement branches, pass exact symbolic full-frame comparison. The gap n and full register file remain symbolic; this is a finite Python check using the same execution model, not a new Lean theorem.
+
+Important runtime structure: a primitive may revisit dispatcher84 several times before reaching its correct full source frame. Firstq84arrival is not a primitive endpoint. Initial naive footprint included383rows because it included repeated source decoding. Factoring7582repeated SAME-path decoder intervals through the independently checked prefix-restoration decoder map reduces conservative protection to146rows. All occurrences check the actual terminal leaf bit. The physical-folds lane then normalized16locally certified leaf-entry actions and corrected entry classification across symbolic-run peeling, reducing protection to124rows while retaining4959/4959passing cases. Use its pa196-normalized-runtime-rows.json for root allocation; retain local guards as separate conditional obligations.
+
+A further experiment canonicalized q108 controls. CB1 normalization passed but saved no further rows. CC2 normalization to0L16 failed8original source cases; those contexts must retain the special entry semantics. runtime_canonical_footprint.py/result record this negative result and must not be treated as a valid engine fixture.
+
+Startup is not the first dispatcher arrival after38steps. Pinned Startup.Data gives complete target native84, left[1], right[1]++47zeros++[1]++sepsR([0,0,0,0,0,0,2,0,0]++26ones). Exact58154step native replay matches the complete target tape. startup-footprint.json records this and its source hash. New candidate tables require their own full-target startup replay; preserving just the first38steps is insufficient.
+
+No heavy proof build was run. No new verified record is claimed in this lane.
+
+
+Logical-head optimization update 2026-11-13T02:00:23.137224+00:00
+
+A complete census of 46,656 independent permutations of a,b,c in the six unrestricted logical heads finished in 18.9 seconds. The unique optimum on the 199-DAG PA-backed safe-K layout was 197 DAG nodes: swap a and b throughout the corrected equality-witness head, changing Ex_b E(b,a) to Ex_a E(a,b). This preserves the same complete axiom schema. The equality lane independently confirmed that AX's three unrestricted parameters cover all instances and that each selector merely needs the inverse permutation. Dominated rho8, initial GEN, K bundle, guards, and numeric input schedule remain unchanged.
+
+The winning source has SHA cd75626ef076ff2eb96b6251d176a746fc7d447391661567cfa9cc2ec7b08a73, with 4363 leaves, depth 37, maximum zero run 6. Generator: pa196-backend/permute_heads.py. Complete census: permute-heads-exhaustive-result.json. The head's exact AST, all other primitive instructions, and all control destinations were checked.
+
+Applying the same witness-head permutation to emitter-sharing's two 198-DAG layouts gives 196 DAG nodes in each, with unchanged 4363 leaves/depth37/zero6. Files pa-round2-0-0-h5swap.json SHA cb95a219e1f4fd9fbd620fd1667312ef31975c24457adf23a01c45fa86aee8bb and pa-round2-1-0-h5swap.json SHA 4df58258db1c87b96a017505281748259544c3f9db822e3ac6b40272888d506a. Root and physical-folds own their literal allocation and runtime validation. No physical count is inferred from these DAG counts.
+
+Further bounded tests did not improve the source. Antecedent exchange in heads 3,4,6, with all six variable permutations and both layouts, cost at least 198 DAG nodes through whole-head DP, with max zero run 8 in the best cases. Direct subtree exchange achieved 197 but max zero run 9. Both are inferior to the unchanged 196-DAG layout.
+
+For head1, tested the classically equivalent formulas (not a)->Q_b(not Q_b a) and a->Q_b(not Q_b(not a)), with parameter permutations. Best forms had 197 DAG nodes and max zero run 6. A context-aware DP including neighboring unchanged macros recovered the exact 196-DAG identity control, so the remaining one-node penalty is real for this bounded search rather than only a splice artifact. Files head1_duals.py, head1_context.py, and their result JSONs.
+
+Finally tested four contraposed presentations of head6's P->(Q->R), with six parameter permutations. All 24 altered cases cost 200-202 DAG nodes under the same DP; none was promising. File head6-duals-result.json. Logical adapters for these unused variants are ordinary classical contraposition and double-negation elimination; no new complete-calculus result was claimed for an unselected candidate.
+
+All bounded subprocesses in this lane have completed. No heavy proof compilation or large output generation occurred.
+
+
+Structural encoding investigation 2026-11-13T02:22:41.149762+00:00
+
+The requested combined commit a45f2ccfe13e17e3127f64dfa376c3af51bf81ae is a frozen archive of PA215, PA213, and PA211. Its exact root tree and README contain no ZF209 directory or result. Small metadata/source reads are saved under combined-a45/. The newer pinned main PA196 remains the relevant backend.
+
+Falsity/tag-zero proposal: move M/F to tag0, I to tag1, retaining Q2/E3. This would make the existing zero-valued failed-MP, guarded-off-AX, initial-cache, and exhausted-stack defaults manufacture falsity. A correct design needs different theorem defaults and empty-stack handling, potentially a positive stack encoding. MP's constructed implication also needs its added tag. Even the emitter-only price is negative:35 I constructions gain one increment;11 M constructions and7 F loads lose one each. Net+17 instructions;196DAG/4363leaves/zero6 becomes201DAG/4380leaves/zero7. Formula forest and2930 untouched instructions/edges checked. tag0/emitter-only-price.json marks this explicitly NOT A VALID MACHINE.
+
+Global Cantor reversal: swap T/X in the ten-instruction pair core, and X/Y in the eight-instruction inverse-pair core. Applied consistently to158 pair cores and79 inverse cores, this supplies pairNew(a,b)=pairOld(b,a) for formula, stack and command pairing. Source199DAG/4363leaves/depth37/zero6. Five macros passed625 bounded arithmetic checks; no unbounded all-command proof is claimed. All source control positions/edges remain unchanged. Exact retained-role analysis finds51 retained roles using48 old states,125 new roles, and loss of1350/1355 patterns. One bounded allocator call with30 fresh labels returned NO_ALLOCATION immediately without timeout. This is only a constrained allocation failure. Files pair-reverse/experiment.py, result.json, retention.json, allocation-attempt/.
+
+Implication-only reversal changes I(a,b) to4*pairOld(b,a), preserving Q/M/E, stack/command pairing, falsity1 and defaulttheorem0. Replace the arithmetic core inside35 AX implication calls, including fused rho8 outer call[264,291), plus MP constructor[4284,4311). All other primitive operands/control edges stay fixed. The constructor passed343 bounded arithmetic checks. Source207DAG/4363leaves/depth37/zero6, because both pairing orientations remain; retained94 roles using88 old states and90 new roles. Files pair-reverse/implication_only.py and implication-only-result.json. Full-command/calculus proof remains outstanding; no literal state claim.
+
+A separate possible future option reverses ordinary formula-emission order while retaining the original pair macro, with explicit special handling for fused rho8 and MP. It has not been implemented or priced as a complete checker. No savings are claimed.
+
+
+2026-11-12 conditional-pointed and local-request schema experiments
+Kept the full range/subset closure. Conditional-pointed initial Q(A,B)->B in C gives a ZFC-valid strengthening that implies old K; source saves116 primitives but costs199 DAG versus196. A=b upper case is empty/singleton. Exact formula and upper/lower argument: lanes/formula-encoding/conditional-pointed/README.txt.
+Local-request variant deletes only the initial SR outer universal binder. Full classical schema is equivalent to oldK; source saves55 primitives (4363->4308), whole-core DP198 DAG, narrow199, depth37/zero6. Root has a checked modal-T proof; complete reverse-membership adaptation remains explicitly open. No new physical state claim. See local-request.txt, local_request.py and local-result.json.
+
+2026-11-12 final bounded logic/macro pass
+Known complete Tarski-Bernays K/Syll/Peirce basis was implemented with existing fourth-input prefix reused for Peirce. Twelve full source layouts alllose: best208DAG versus196,4627primitives,depth39. See tarski-bernays/README.txt.
+New direct N20/N18 arithmetic macros preserve exact code N(A)=4pair(A,1). All-seven N20 replacement gives196DAG/4174primitives; N18gives197/4160. Both217literal tables pass complete symbolic runtime and canonicalstartup. N20folds to215 with fullreplayPASS, but accepted214unfolding cannottransfer because1339becameactualdecoderrole. All127selective replacement subsets priced; bestretention representatives4/124still218literal states. Parked without changing accepted214. Full unbounded loop invariant, source checks and receipts are under direct-negation/README.txt.
+
+2026-11-13T03:11:15.891876+00:00 Guarded-rho3 merge negative: delete PA head3 and add guarded congruence to bundle. Equality lane checked502-node same-theory adapter.10 whole-bundle variants204–206DAG;6 surgical variants202–204 with unsafezero7–9. Shared-antecedent factoring saves13primitives but206DAG. One bounded exact prefix allocator gives225states, no runtime replay warranted. Accepted214 immutable. See guarded-rho3/README.txt.
+
+
+2026-11-13T03:53:20.395469+00:00 Variable-length constructor coding: bounded negative. Full74-call AX/MP inventory recoded via closed counter edits. Binary prefix codings214DAG/zero8; ternary codings210-212DAG/zero7, versus196/zero6. Best expanded word saves21 instructions but loses16 DAG nodes. All outside CFG bindings and both resolvers checked. Truth0/falsity1 intentional aliases preserved algebraically; restricted-rho8 and freshness guard proof translation not claimed. No allocation justified. See lanes/formula-encoding/variable-tags-negative.txt. Accepted K214 unchanged.
+
+
+2026-11-13T03:56:31.057092+00:00 Bounded accepted-source neighborhood: independent Delta/V/K a-b swaps give196 identity versus198-203 altered DAG, all depth37/zero6. Closest alternatives worsen inherited physical retention(44->46 or50 new roles). Five adjacent complete-head order swaps plus identity controls give no acceptable source; identity controls themselves lose boundary sharing, so no global optimality claim. Exact source/AST/CFG checks pass. Source-region audit localizes only6 nodes exclusively to logical heads,21 toK,43 to cross-boundary composition. See lanes/formula-encoding/bounded-bundle-emissions.txt. Accepted214 unchanged.
+
+
+2026-11-13T03:59:20.676193+00:00 Independent Q233 review found no fatal calibration defect. Reconstructed10 rows from frozen source, checked657 nonemitter instructions/CFG and pins. Ordinary-Q quotient/expansion and alias handling are coherent. Added explicit candidate>=33 bound: counter4 at firstAX means candidate3 already fetched; published>=2 bound alone was insufficient explanation. Kernel/internal-PA/weak-base endpoints remain unclaimed. See q233-adversarial-review.txt and q233-static-review.json. No repeated runtime replay.
+
+
+2026-11-13T04:00:48.420361+00:00 Q229 dummy2 delta independently reviewed: exact[50,131)->21instruction splice,19 inherited push rows+two increments, all outside CFG bound. Uniform arbitrary-frame push theorem supplies dirty-store contract. Rho8 inputs preserved; constant2 satisfies every stack-word invariant. Published full PA compiler generalization branch would not transfer, but ground Q route does not use it. No new gap found; no repeated runtime replay. See q229-delta-review.txt/json.
+
+
+2026-11-13T04:05:51.638678+00:00 BB196 assembled endpoint source review passes, with all approved hashes and meaning bodies intact. No hidden target premises, Nat/nonstandard-model confusion, direction error or provider nonconsumption found within the provider assembly. Three frozen exports remain exact DRAFT_SORRY and do not yet consume providers; no closure/axiom claim. Exact reports bb196-endpoint-source-review.txt/json. Compilation and sealed-export audit remain root-owned.

@@ -1,0 +1,140 @@
+INDEPENDENT REVIEW: SCAN EXISTENCE FROM THE EXACT FROZEN OMEGA1
+Recorded UTC: 2026-11-13T06:48:45.475723+00:00
+Status: conventional PASS of closed statement (T) for this one scan.
+Not a Lean/Rocq/MM0 kernel verification or a complete proof-search bridge.
+
+Reviewed note SHA256:
+23b439c95be1ce06e9a3d0fe41af0e67d40e13758c8e6705901f3ce504165c79
+Reviewed induction-guard addendum SHA256:
+d099377f9ec3cf73dd8d2830139348a341039f60d16bc64454f43fd97309c66a
+Previously reviewed partial-correctness note SHA256:
+e2f6540a85009535079bd9d7cce459c404abf87273b1be2be63b31f7bcc3bfe0
+
+1. Exact frozen axiom and dependency audit
+I read the frozen _OmegaProbe.lean definition and checked its SHA256
+45b84f9026a35e088aecb8c2eb088deec4cd89327fed1c5977ac0eb9ea18f59e.
+It is exactly
+ forall x exists l,y [logDef(l,x) AND exponentialDef(l*l,y)].
+The reviewed proof uses this floor-log-square form directly. It does not
+replace it by total x^|x| or by a total exponential function.
+
+The pinned Exp.lean SHA16b0e560... defines exponentialDef as a literal
+Sigma0/Delta0 graph, with sequence witnesses bounded by fixed powers of
+the output (X,Y below y^4 and the final index below y^2). Its base,
+successor/predecessor, uniqueness, positivity, strict comparison and
+add_mul lemmas are all in section ISigma0, ending at line775. The
+ISigma1-only range_exists starts at line784 and is not used.
+
+Pinned Log.lean SHA0e334f86... has log_exists_unique_pos at line20 and
+Exponential.log_eq_of_exp at line110, both within ISigma0. Its displayed
+logDef at line80 is the bounded graph stated in the note, including a
+separate zero case. All uses here have positive input, so that zero branch
+is irrelevant. The pinned Pow2 definition SHA9f3208e1... is equivalent to
+the scan's P2 over positive values: a divisor is either1 or greater than1;
+zero is not a divisor of a positive number.
+
+These are real inherited base-arithmetic dependencies. I inspected their
+statements and section assumptions, not a fresh kernel build or every
+transitive library proof. The ordinary use of I-Delta0 here retains the
+existing project identification with the frozen Q-plus-bounded-induction
+base; no stronger induction schema is inserted into this argument.
+
+2. The initial power of two is available without Omega1
+For b>=2, bounded log existence supplies l<b and v<=b with Exp(l,v),
+b<2v. Set m=l+1, q=2v. The exponential successor lemma gives Exp(m,q).
+The bounds m<=b and q<=2b are immediate. If l=0 then uniqueness gives
+v=1, contradicting b>=2 and b<2v; hence m>=2.
+
+The note's elementary successor-induction sketch for log existence also
+checks: if n+1<2v keep l,v; otherwise n+1=2v and use l+1,2v. All witnesses
+remain bounded by n+1 and all formulas are Delta0. Thus the proof is not
+secretly assuming a binary-length function whose totality requires the
+very exponentiation principle being established.
+
+3. The two Omega1 instances are exact
+From Exp(m,q), four repeated squarings via add_mul give
+ Exp(16m,q^16).
+Put U=q^16, a fixed multiplication term, not a variable exponent function.
+The logarithm-of-an-existing-power lemma gives Log(16m,U). Applying the
+frozen axiom at U and using Log uniqueness yields
+ Exp(256m^2,Y).
+Y is positive and therefore Log(256m^2,Y). The second frozen-axiom instance,
+now at Y, yields
+ Exp(65536m^4,W).
+There are exactly two Omega1 uses. No growth-equivalence lemma between
+different Omega1 presentations is required.
+
+4. Downward extraction is genuinely bounded induction
+With Exp(N,W) fixed, Phi(i) is
+ exists e<=N exists v<=W [e+i=N AND Exp(e,v)].
+At i<N, e>0. The inherited predecessor lemma supplies e'=e-1 and v' with
+v=2v', Exp(e',v'). These satisfy e'<=N, v'<=W and e'+i+1=N.
+The addendum's literal induction predicate i>N OR Phi(i) handles the
+boundary and every i>N. Every occurrence of Exp expands to a bounded graph;
+its internal bounds remain fixed powers of W or the other parameters.
+Applying the result at i=N-e proves downward extraction for every e<=N.
+There is no unbounded collection of intermediate values or encoded chain
+implicitly obtained in this induction.
+
+It follows that B with Exp(2m^2,B) and, for each ell<=m, P with
+Exp(12m^2*ell,P) are available below W. Add_mul gives Exp(e,B^6), e=12m^2,
+and Exp(e*(ell+1),B^6*P). The estimate
+ e*(ell+1)<=18m^3<65536m^4
+for m>=2 is correct, giving R*P<W. Positivity/comparison give m<B and B>=4.
+
+5. Core avoids the incorrect changing-input-length premise
+Core removes HeadLen from Scan while replacing its endpoint length by i.
+Thus its intermediate induction states do not claim that the original
+configuration has each changing length i. FrameOK is kept at the fixed
+final P. This is essential, and the reviewed definition handles it.
+
+Psi(i) has fixed bounds p<=P and S<R*P, with Exp(e*i,p) and Core. The
+addendum uses i>ell OR Psi(i), so the proof only needs the append step
+for i<ell. Its formula remains Delta0 in i, even though some term bounds
+inside the expanded formulas depend on i; for i<=ell they have the stated
+fixed parameter bounds. No quantified variable is implicitly unbounded.
+
+For i<ell, Exp comparison gives p<P and p'=R*p<=P. Hence FrameOK supplies
+the actual next frame at p, including a QB binder witness when phase=3.
+The next row fields are all<=i+1<=ell<=m<B. Its fixed six-field polynomial
+H is below R=B^6. The new witness
+ S'=S+H*p'
+satisfies S'<R*p'<=R*P because S<p'. This proves the required bound before
+using the new value as an induction witness.
+
+6. The append law is sufficient and has no hidden array oracle
+At p', division of S+H*p' by p' gives quotient H and remainder S, since
+S<p'. Repeated fixed-radix division extracts the new six digits.
+For any old Place q<=p, P2 comparability gives p=q*t. For each fixed
+j=0,...,5,
+ p'=p*B^6=(q*B^(j+1))*(t*B^(5-j)).
+Thus H*p' is a multiple of the full modulus of the old j-th digit; adding
+it preserves that digit exactly. This is ordinary division with remainder,
+not a use of a variable-power table. Old rows and old Step equations remain
+true, the former terminal row acquires its computed Step, and the new row
+is terminal. The reviewed Place gap lemma excludes any unhandled position
+between p and p'.
+
+At i=ell, uniqueness of Exp(e*ell,_) identifies the constructed p with the
+supplied P. Reintroducing the fixed HeadLen yields precisely Scan. This
+also proves Place(R,P) through Core, avoiding an assumption that an Exp
+witness already satisfies an unproved radix predicate characterization.
+The edge case ell=0 uses p=1,S=0 and is valid.
+
+7. Diagnostic and scope audit
+I read the bounded append checker SHA37ea4776... . It imports the helper
+without running its guarded main/report block, computes actual append
+values only for small scans, checks old-row preservation, and tests growth
+inequalities using exponent integers. It does not numerically construct
+Omega1 outputs and it is not offered as a proof of nonstandard totality.
+The general argument above, not those finite checks, supplies the
+conventional totality conclusion.
+
+Conclusion: the stated closed theorem (T), including uniform scan existence
+for arbitrary C,a,d satisfying the explicit FrameOK/HeadLen premises, has
+a correct conventional I-Delta0+frozen-Omega1 proof. Combined with the
+already reviewed scan invariant it yields existence and correctness of
+this one bounded stack scan. It does not construct the entire freshening
+run, compile a Q proof, establish a literal machine bridge, or substitute
+for a kernel formalization. Those remaining boundaries are accurately
+stated in the source note.

@@ -1,0 +1,180 @@
+WEAK-ARITHMETIC ASSESSMENT OF THE NO-SYM RAY MODEL
+Written: 2026-11-13T06:15:45.693374+00:00
+Scope: T=Q+I-Delta0+Omega1, and the exact finite no-SYM proof calculus
+retaining the six native logical heads, EqVac/MemVac, GEN/rho8, and raw CADJ.
+This is a bounded mathematical assessment, not a new formal theorem or a
+claim about a literal machine. The accepted SYM machines are unaffected.
+
+RESULT
+No T-proof of consistency of the exact full quantified calculus has been
+obtained. Cheap finite-support row operations do not suffice to produce one.
+Indeed the explicit decidable ray model interprets WS1S back into itself.
+Thus arbitrary quantified truth in this particular model has genuinely
+nonelementary complexity. A fixed-height bounded truth evaluator, of the
+sort used for ground Q195, cannot cover its entire formula language.
+This does NOT prove that T fails to prove the calculus consistent: a
+proof-directed invariant or a different model might avoid full truth.
+
+1. WHAT FINITE RAY SUPPORT DOES MAKE CHEAP
+For one descriptor (orientation, threshold, finite exception set, profile),
+R(x,y) needs a single integer comparison and one finite-set membership bit;
+E(x,y) needs only canonical-tag and profile-coordinate comparisons.
+Complement toggles the two boundary points and reverses orientation. CADJ
+then optionally forces the canonical target point into the new row. Thus at
+most three point toggles suffice. A dominating profile can be chosen outside
+a bound on the threshold and all explicitly listed exception coordinates.
+There is no variable-height growth in these individual row operations.
+
+A suitable weak-arithmetic representation is a sparse PARITY LIST of point
+codes, not a dense bitset indexed by the point's integer coordinate. Use
+ cons(p,l)=Cantor(p,l)+1, nil=0,
+and interpret a point as belonging to the finite support iff it occurs an
+odd number of times. Toggling a point is then just one cons. Duplicates need
+not be removed, and complement/point insertion never constructs 2^coordinate.
+Point and signed-integer fields are fixed tuples of natural numbers.
+
+For l>=1, cons(p,l)>=2l. Hence decoding a list of code N takes at most
+O(log(N+1)) tail steps; each decoded item and tail is bounded by N. A table
+of all cursor values and accumulated parity bits has O(log^2(N+2)) bits and
+is bounded by Omega1 of a fixed polynomial in N. This is the same scale as
+the bounded lookup traces available in T. Fixed tuple decoding, integer
+comparisons and all three toggles have polynomial numerical growth. If N
+bounds the two input object codes, a CADJ witness code is bounded by N^C+C
+for an absolute fixed C after padding.
+
+For the weak-arithmetic construction one may restrict ghost profiles to
+lie strictly outside the threshold and EVERY listed point coordinate, not
+merely outside the parity support. This gives an easily checked sufficient
+domain condition. Every finite support still has such profiles; all CADJ
+witnesses can be chosen in this restricted domain. It is a harmless model
+variant, not an additional object-theory axiom.
+
+These observations give concrete bounded coding obligations for proving
+atomic validity and the uniform CADJ witness equations in T. They have not
+been installed in Lean/Rocq or connected to the exact native derivation
+encoding. They support quantifier-free/ground evaluation; they do not by
+themselves supply truth values for quantified intermediate proof formulas.
+
+2. WHY ARBITRARY QUANTIFICATION CHANGES THE PROBLEM
+A proof can generalize and reason with formulas quantifying over all row
+objects. A row-object quantifier includes a quantifier over arbitrary finite
+exception supports, not merely over points mentioned in the input proof.
+There is no fixed bound on their cardinalities or coordinates supplied by
+the fact that EACH individual support is finite.
+
+The exact finite EVENT check used in cadj_no_symmetry_model.py works for a
+fixed tuple of specified rows and their Boolean pointwise comparisons.
+It does not eliminate a quantifier over a new row or its finite support.
+Treating that test as a uniform quantified satisfaction algorithm would be
+a substantive missing step, not a routine reuse of the same certificate.
+
+3. WS1S IS INTERPRETABLE BACK IN THE RAY MODEL
+The original model D and the sparse-list variant above both have all finite
+perturbations of canonical integer rays. Define in the raw R/E language:
+ Can(p) := E(p,p).
+ Sub(p,q) := forall u (R(p,u)->R(q,u)).
+Fix any canonical parameter c and define
+ Chain_c(p) := Can(p) AND (Sub(p,c) OR Sub(c,p)).
+Among canonical objects, opposite-orientation rays are incomparable by
+inclusion; same-orientation rays form a chain. Thus Chain_c is exactly the
+canonical points of c's orientation. Under p<q := R(p,q), it is a copy of
+(Z,<), with the order reversed when c has lower-ray orientation.
+
+Define the natural-number domain
+ Nat_c(p) := Chain_c(p) AND (E(p,c) OR R(c,p)).
+It is the forward half-chain from c and is isomorphic to N, with zero c.
+Successor is definable as p<q with no Nat_c point strictly between them.
+Equality of these canonical points is E.
+
+Define finite-set REPRESENTATIVES by
+ Set_c(x) := exists p,q [Chain_c(p) AND Chain_c(q)
+                         AND Sub(p,x) AND Sub(x,q)].
+This is exactly the family of raw rows having c's orientation: such a finite
+ray perturbation lies between two canonical rays, whereas an opposite-ray
+perturbation cannot lie between them. For a representative x set
+ Member_c(n,x) := Nat_c(n) AND (R(x,n) XOR R(c,n)).
+
+Two integer rays of the same orientation differ on finitely many points,
+and x has finitely many exceptions. Therefore Member_c(-,x) is finite.
+Conversely, every finite subset S of Nat_c is represented: take the raw row
+H(c) symmetric-difference S and choose any outward dominating profile.
+Identify set representatives extensionally under Member_c. This gives
+exactly the two-sorted structure (N, finite subsets of N, successor, member).
+No pairing function, set of sets, or arithmetic multiplication was assumed.
+
+All formulas defining this interpretation have fixed size. A WS1S sentence
+therefore translates into an R/E sentence with at most polynomial size
+increase from ordinary binder renaming. Every canonical choice of c yields
+the same standard WS1S structure, so the parameter may even be removed by
+prefixing forall c (Can(c)->translated-sentence). Canonical points exist.
+
+4. A REAL COMPLEXITY BARRIER FOR THIS SATISFACTION ROUTE
+Meyer's theorem states that WS1S truth is not elementary-recursive. In
+particular no fixed-height tower of exponentials bounds a general decision
+algorithm. The original primary source is
+ A. R. Meyer, Weak Monadic Second Order Theory of Successor Is Not
+ Elementary-Recursive, MIT/LCS/TM-38 (December1973),
+ https://people.csail.mit.edu/meyer/monadic-TM38.pdf .
+The source's Theorem1 gives a tower-height lower bound increasing with
+sentence length; the result is stronger than mere exponential hardness.
+
+By Section3, the same non-elementary lower bound applies to truth in our
+specific ray model, including its equality-free R/E formula language.
+Thus the failure of a fixed-height bound is not simply an artifact of using
+an inefficient WS1S implementation or of the earlier one-way reduction.
+Finite ray supports do NOT provide an alternative fixed-height truth
+algorithm for unrestricted formulas of this model.
+
+The usual automata construction accounts for this: Boolean operations and
+projection are manageable, but alternating complement/projection can require
+successive powerset constructions. A coarse upper bound has tower height
+O(formula length), not a fixed height. Optimized symbolic automata can help
+individual inputs without removing the worst-case theorem.
+Primary algorithm reference:
+ T. Fiedor, L. Holik, O. Lengal, T. Vojnar, Nested Antichains for WS1S,
+ https://arxiv.org/abs/1501.03849 .
+
+Numerical syntax encoding does not erase the distinction. Pair-based
+formula coding uses at most a fixed elementary number of exponentials in
+the explicit syntax length. Replacing length by such a code can absorb a
+fixed number of tower levels, not an unbounded number. The earlier fixed-H
+logarithmic-cut argument consequently does not automatically cover this
+satisfaction construction: its required height would depend on the proof's
+quantifier structure.
+
+5. EXACTLY WHAT FOLLOWS, AND WHAT DOES NOT
+Established conventionally:
+ - The no-SYM theory has a model with decidable complete theory.
+ - That blocks any ordinary uniform finite-dimensional Q interpretation.
+ - Atomic evaluation and explicit CADJ witness construction have small
+   sparse-support implementations, with Omega1-sized lookup traces.
+ - Full truth in this SAME model is non-elementary, via the reverse WS1S
+   interpretation. No fixed-height general truth evaluator is available.
+
+NOT established:
+ - T proves consistency of the full native no-SYM derivation system.
+ - T proves its consistency false, or cannot prove it.
+ - A literal no-SYM machine is T-provably nonhalting.
+ - The full no-SYM axiom theory itself is decidable. A decidable model is
+   not the same as a decision procedure for all consequences of the axioms.
+
+A proof-directed consistency argument might be much cheaper than deciding
+truth of arbitrary formulas. For example, a tautology A->A is provable
+without deciding A, however complicated A is. Hence the Section4 lower
+bound cannot be promoted to an impossibility theorem for all T-consistency
+proofs. A suitable new invariant would have to avoid unrestricted quantified
+satisfaction while remaining closed under every actual GEN/MP/native rule.
+No such invariant is supplied by finite support alone.
+
+A separately coded universal Skolem/ground fragment is a more plausible
+short target: its explicit witness functions preserve finite ray supports,
+and bounded term evaluation could use the traces of Section1. But the
+Herbrand/quantifier-elimination translation from arbitrary full proofs can
+have unbounded-height growth. Establishing ground consistency would not
+close the exact quantified-calculus target.
+
+Practical recommendation: do not spend implementation effort porting the
+WS1S decision procedure into T at this stage. Preserve the strong no-Q-
+interpretation obstruction, and pursue a proof-directed invariant only if
+there is a specific rule-closed candidate. Any future claim of T-nonhalting
+must additionally prove the literal machine-to-calculus bridge.

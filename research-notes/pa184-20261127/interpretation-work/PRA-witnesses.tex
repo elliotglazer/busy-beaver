@@ -1,0 +1,219 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}\usepackage{amsmath,amssymb}
+\usepackage[margin=1in]{geometry}
+\newcommand{\PRA}{\mathrm{PRA}}\newcommand{\PA}{\mathrm{PA}}
+\newcommand{\file}[1]{\texttt{\detokenize{#1}}}
+\title{Primitive-recursive witnesses for PA184\\
+\large Base-theory audit of the physical and proof-search translations}
+\author{PA184 project}\date{November 27, 2026}
+\begin{document}\maketitle
+Here PRA means classical first-order arithmetic with symbols and
+defining equations for every primitive-recursive (PR) function and
+quantifier-free induction. PA is the object theory searched by the
+machine. We distinguish syntactic proof verification in the metatheory
+from the unrestricted inductions that occur \emph{as lines} in an
+ordinary PA or interpreted set-theoretic proof. This note gives
+witness maps and quantifier-free checks for the operational comparison,
+and records the additional numerical proof-compiler requirements
+for the exact ordinary-consistency target.
+
+\section{Conventions for bounded verification}
+A numeral tuple, bit mask or list is an input to PR operations.
+A bounded universal with a quantifier-free PR test $b(i,x)$ is represented
+by the product of tests below its bound, and a bounded existential
+by the associated first-success search. Lookup, append, projection,
+bounded search, binary powers, maxima and iteration of a \emph{fixed}
+PR function have PR definitions. Correctness of these scans follows
+by quantifier-free induction, with the bound and all other data as
+parameters; for example multiply the prefix flag by the next test.
+Checking every adjacent pair in a supplied trace is one such scan.
+For transitivity of histories check each segment's last and next
+first codes, append while suppressing the duplicate boundary, and
+verify adjacency by splitting the index at the segment length.
+Induction on the number of concatenated segments is then an induction
+on a prefix-validity bit.
+
+A finite template for arbitrary input data can have a branching
+recursive proof. For a fixed arity-$r$ descent of depth at most $d$,
+enumerate the $1+r+\cdots+r^d$ path slots, remove absent children,
+propagate the actual input environments down those paths and process
+the occupied slots in postorder. Unary or bounded-vector scans have
+their supplied bounds instead. If all local conclusions and child
+uses are PR checks, let $P_i$ be the flag that all completed records
+through slot $i$ meet those checks. Verification needs the equation
+$P_i=1\Rightarrow P_{i+1}=1$ for the actual data, followed by
+quantifier-free induction. This argument does not induct on an
+unbounded assertion concerning all possible environments at every
+child. It is applicable only after the local checks have been
+identified for the construction at issue.
+
+\section{The four operational witness maps}
+Use $R$, $W$, $D$ and $M$ with the meanings in the PA184 manuscript.
+A proof of $D$ is supplied as a tagged line list. $W$ histories store
+the scheduler fields and all four store fields at each command.
+$R$ histories store their source PC and all nine registers.
+$M$ histories are the actual literal tape histories from blank.
+
+\paragraph{Between $R$ and $M$.} Given an accepted source run of length
+$n$, compute its contracted arithmetic/halt list and reproduce the
+physical startup. Expand each target decoder, register and return block
+from its current frame using the proof of the full-frame invariant.
+Contraction follows at most three jumps on either side. Every address
+segment has the fixed certified bound 1,200. At any reached source
+stage after at most $n$ single-register instructions, total register
+contents are at most $2+n$ and gate distance is at most $86+n$.
+An arithmetic selector scans once toward the file. Increment scans
+to its end and returns; positive decrement returns with its marker;
+zero decrement crosses the earlier separators. The copy scan costs at
+most five moves per input cell, and each padding traversal is monotone.
+A conservative uniform blank-run bound on the expanded length is
+\[
+ 44181+(n+1)(10000+64(200+2n)).
+\]
+For example each contracted pure-jump path contributes at most three
+1,200-step windows, the entry and appropriate return add two further
+windows, and the traversals of the register file and padding cost
+less than $64(200+2n)$ using the nine separators and bounds above.
+The construction can therefore use bounded deterministic simulation
+and check the resulting literal history. Conversely from a literal
+halting history of length $t$, compute $t+1$ contracted source
+iterations or stop early at the halt. Their source PC/register records
+and literal boundaries form a bounded prefix certificate. If all
+continue the positive physical blocks give a deterministic prefix
+longer than $t$, a contradiction at the supplied terminal state.
+Extract the reached source halt and expand its at most three jump rows
+per contracted segment.
+
+The quantifier-free local checks use equality of the literal window,
+the decoded nine bounded unary runs (scan the finite tape code),
+the register values and the label/head. At each arbitrary run-length
+induction in the physical proof, the check is equality with a stored
+prefix or suffix of the input/output tape; the head is at the
+specified integer and the remainder is unchanged. Encoding a finite
+interval as a binary number makes this an equality using division,
+remainders and powers of two, all PR. The outer progress meters count
+remaining register or prefix cells. Determinism of two supplied traces
+through time $\min(t,s)$ is a quantifier-free induction on equality
+of their indexed configurations.
+
+\paragraph{Between $R$ and $W$.} Given a $W$ history ending in a failed
+shift, expand each command with the fetched seed to the literal $R$
+rows. Bounds and invariants are those in \file{register-commands.tex}.
+The transfer microloop tracks initial minus consumed and destination
+plus consumed times its multiplicity. For a reader after $m$ units
+verify $m=p(X,Y)$, the source is $n-m$ and $X,Y$ are the two current
+coordinates. For the pair loop check
+$X=m$, $T=0$, and $Y+\triangle(m)=b+\triangle(a+b)$.
+Equality cleanup tracks the common number consumed and the remaining
+difference. These are PR equalities. The checker proves the fixed
+symbolic AX plan by a computation on numerals; its substitution
+invariant is equality with the recursively evaluated expression
+tuple and folded list. Supply the PR-composed block bounds of the K
+paper and use quantifier-free induction on actual trace prefixes.
+For the converse, given a source halt at time $t$, compute at most
+$t+1$ commands and use the same positive-length deterministic
+prefix contradiction. Both maps generate actual witnesses.
+
+\paragraph{From $D$ to $W$.} Unfold a line proof of length $n$ along
+earlier premise indices, using at most $2^{n+1}$ tree slots. Produce
+the word of the compiler lemma, prefix the reset and append a shift.
+Backwards Cantor folding gives a candidate $k\ge2$. For a fresh candidate
+$i$ its first continuation is at most $i$, and every positive
+continuation strictly decreases when used as a seed minus one. Starting
+at candidate 2, at most $(k+2)^2$ commands are needed to encounter
+the end of the compiled word or an earlier halt. Compute that many
+abstract transitions with early stopping and store the first halt.
+The compiler postcondition per subcall is the PR flag
+\[
+   \text{early halt}\quad\hbox{or}\quad
+   (t_{\rm out},w_{\rm out},d_{\rm out},h_{\rm out})
+      =(B,w_{\rm in},0,0).
+\]
+Use the actual passed stack bottom of each subcall. To avoid induction
+on all possible bottoms, run the generated word and retain the entry
+and exit indices of the subcall intervals; they are determined from
+the compiler's concatenations. Mark unentered intervals after a halt.
+The postorder flags follow from the fixed validated AX/MP/Shift suffix
+equations and the two child flags at MP, or the one at generalization.
+Earlier candidates need no store invariant: they halt early or exhaust
+a decreasing continuation. The fresh reset supplies clean registers
+for the one selected word.
+
+\paragraph{From $W$ to $D$.} Traverse a supplied halting command
+history, appending native lines witnessing the current top, cache and
+finite stack annotation. Use fixed native zero line $\rho(0,0,0,0)$
+for initial values, underflow and a failed MP comparison. A successful
+MP appends its conclusion; AX appends its seven initial heads,
+its gate or zero and the generalization of the old cache. Shift
+transfers the recorded indices. Check at each prefix that all line
+premises are earlier, the line conclusions equal the store fields,
+and the annotated stack folds by $p$ to the actual stack word.
+These are bounded checks with the finite lists as data, including
+$p(0,0)=0$. At failure choose the line for whichever of top and cache
+is 1. Take its prefix, so the last line is literally 1. This proves
+the operational equivalences with PR witness functions and
+quantifier-free inductions in PRA.
+
+\section{Where ordinary proof predicates enter}
+Let $G_P(d)$ be the finite list proof produced by
+\file{foundation-refutation.tex} from an accepted Foundation proof, and
+let $G_O(w)$ be the syntactic ordinary PA proof assembled from a native
+derivation as in \S3 of the PA184 paper. A PRA proof of the \emph{exact}
+ordinary comparison additionally needs the quantifier-free witness
+verification of these two maps and the bridge from the literal arithmetic
+\file{theory.standardProvability} formula to its PR computation. Here
+are the concrete required predicates.
+\[
+\begin{array}{ll}
+ \mathrm{FOK}(d)&\text{Foundation's ten-tag derivation with end
+ singleton falsum};\\
+ \mathrm{NOK}(w)&\text{all tagged native lines valid and last
+ conclusion code 1};\\
+ \mathrm{FOK}(d)\Rightarrow\mathrm{NOK}(G_P(d)),&
+ \mathrm{NOK}(w)\Rightarrow\mathrm{FOK}(G_O(w)).
+\end{array}
+\]
+For $\mathrm{FOK}$ one can run the literal syntax, substitution, sequent
+and derivation checks by bounded descent of the codes with lists of
+previous results. The induction-axiom branch scans $m,b\le p$,
+computes $h$ from the opened matrix and scans $k\le h$; its termination
+does not rely on an unbounded search for a PA proof. In a numeric
+witness expansion of the arithmetized formula, every HFS recursion
+must additionally produce the \emph{actual original graph witness}.
+A PR recurrence history can be supplied by inserting the bit
+$B(i,v_i)$ at each new time index; lookup at previous indices is
+checked by the square inverse. In a finite-rule HFS fixpoint the
+stage witnessing a base entry $e$ is $e+1$; one can bound the stage
+for a derived entry by $1+\max(e,k_1,\ldots,k_r)$, using the stages
+for its identified children. Conversely any supplied graph stage
+can be read by scanning its history. Positive and negative
+\emph{formula} comparisons use the actual $\Sigma_1/\Pi_1$ graphs
+chosen by the fixed predicate; an informal equality of ordinary
+functions alone is insufficient.
+
+For $G_P$, keep an actual translation derivation and the source
+formula and environment in each postorder record. The guard implications,
+environment shift/vector equations, arities and comparisons of input
+and output indices become equalities of term/formula codes or validity
+of an already constructed target proof. The underlying set-theoretic
+induction belongs to a fixed target proof template with a
+separation instance, so proving its \emph{syntactic acceptance} in
+PRA would not require a PRA induction on its set-theoretic property.
+Analogously the native pointed-separation proof in $G_O$ uses an
+ordinary PA induction as a target proof line with the supplied property
+as syntax, without evaluating that property in PRA. The original PA
+paper and the new interpretation papers give mathematical PA-level
+constructions. A complete PRA endpoint audit must still verify the
+literal source graph formula correspondence and the generated Foundation
+proof-node and ordinary induction-axiom codes for $G_O$, including
+closure witness extraction, not only verify a conventional
+named-variable proof format.
+
+Consequently the result of this base audit is
+$\PRA\vdash H_M\leftrightarrow D$ for the explicit machine and
+explicit PR line predicate, under the operational proofs cited and
+reconstructed above. The ordinary consistency biconditional stays
+at its reviewed PA level unless these remaining exact ordinary
+proof-code obligations are also discharged for PRA. This paper
+does not change the frozen conditional manuscript or its tag.
+\end{document}

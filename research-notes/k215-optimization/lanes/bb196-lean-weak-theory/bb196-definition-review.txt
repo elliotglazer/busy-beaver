@@ -1,0 +1,99 @@
+Review UTC: 2026-11-13T03:52:10.011731+00:00
+Definitions SHA256: 2622a3b8ce9154c864ea589b592e2ae05b5de91deb91da77ae7d58ca9695a15c
+Omega probe SHA256: 45b84f9026a35e088aecb8c2eb088deec4cd89327fed1c5977ac0eb9ea18f59e
+
+Independent pre-approval review of BB196 and the weak theory
+
+Status: source review complete; BB definitions and all proposed type expressions compiled successfully. Local source hashes independently match the observed remote receipt. No author approval or final theorem proof is claimed.
+The Omega/B-to-PA helper compiled remotely in 4.01 seconds. Its two audited
+results depend exactly on propext, Classical.choice, Quot.sound. No custom
+axiom or sorryAx occurs in that result.
+
+All-machine coverage
+
+Machine is WorkingState -> Bool -> Action. WorkingState is exactly Fin 196;
+Control is Option (Fin 196); none is the terminal control. Each Action has
+one write bit, one direction bit, and one successor control. Thus every
+working state and read symbol has one total action, with two symbols, one
+bi-infinite tape, no stationary move, and a separate halt control.
+
+The fixed allControls list is none followed by every working state. allActions
+ranges over both write bits, both directions, and every control: 788 actions.
+allRows ranges over every ordered pair of actions, one for read0 and one for
+read1. allAssignments recursively ranges over every ordered sequence of 196
+rows. Its empty case is the unique empty-domain function; its successor case
+is Fin.cases on a first row and a tail. The displayed mem_allAssignments proof
+is a genuine structural coverage proof for every function, not a bounded test.
+It implies mem_allMachines for arbitrary machines. No canonical-startup filter,
+reachability assumption, or restricted alphabet of instructions is imposed.
+The list need not be materialized and no duplicate-freeness theorem is required
+for the conjunction's meaning.
+
+Trace and step count
+
+The row formulas match the usual two natural-number stacks for a blank binary
+tape. On a right move, r=2t+read, l'=2l+write, r'=t. On a left move,
+l=2u+e with e=0 or1, r=2t+read, l'=u, r'=2(2t+write)+e. The state changes to
+the selected successor in the same transition. Initial q,l,r are all0.
+The trace has n transitions and final control196. Since only working controls
+occur as row sources, a trace cannot continue after reaching halt.
+
+haltsWithinSentence m k means there exists n<k+1 with such a trace, hence at
+most k transitions. It counts the final transition into halt and no extra
+failed attempt to step the halted control. The source NatTape.run/Halts
+convention at PANatTape.lean:142-147 agrees with this reading.
+
+upperBoundSentence k is the conjunction, over ALL enumerated machines m, of
+haltsSentence m -> haltsWithinSentence m k. It is a genuine finite arithmetic
+sentence about every machine, not just the PA196 witness. Its syntactic size
+would be enormous if expanded, but it is deterministically defined and no
+expansion is required by the proof.
+
+valueSentence0 is upperBoundSentence0. valueSentence(k+1) is the upper bound
+at k+1 together with failure of the bound at k. Since upper bounds are monotone,
+this says that k+1 is the least upper bound. This is the runtime Busy Beaver
+function, not the maximum number of printed1s. Machines with unused states
+are included, as usual in a fixed 196-working-state state space.
+
+Weak theory and trust boundary
+
+The exact theory is RobinsonQ plus all universally parameter-closed bounded
+induction instances plus the displayed Omega1 sentence. It does not silently
+replace Q by a stronger ordered-semiring base. The Sigma0 predicate equals
+bounded-formula Closure by the pinned zero_iff_bounded theorem. Omega1 uses
+the published floor-log-square convention, log0=0, through fixed bounded graph
+formulas; exponentiation is not added as a total primitive function.
+The proved helper establishes actual derivability inclusion in PA, using PA's
+proved totality of the bounded exponential graph. It does not assume that
+inclusion or add it as an endpoint premise.
+
+The imported PA196 nonhalting sentence is the syntactic negation of its literal
+three-sequence trace. The generic trace at literalMachine has the same body;
+the explicit internal comparison is being proved in LiteralBinding.lean.
+The published negative endpoint has no consistency premise left over: its
+Goedel-II premise is discharged by the standard Nat PA model in Lean.
+See pa196-endpoint-source-review.txt for exact source-chain references and the
+comment-aware admission scan. Final composed Lean axiom audits remain required.
+
+Proposed distinction between endpoints
+
+A. Every numeral upper-bound sentence is unprovable in B.
+B. Every numeral exact-value sentence is unprovable in B.
+C. Some numeral k has a true exact-value sentence, and neither that sentence
+   nor its negation is provable in B.
+
+A is stronger than merely refusing to compute the exact value. B follows
+because each exact-value sentence entails the corresponding upper bound.
+C states the intended two-sided independence of the true value; it does NOT
+say that every incorrect numeral equation is independent. False small-value
+sentences may be refutable. None of the three proposed endpoints needs a
+truth, consistency, PA-inclusion, or runtime-correctness hypothesis.
+
+C needs only an additional finite-list argument beyond A/B: by induction over
+allMachines, each halting machine contributes some finite trace length, so
+there is a common finite bound. Take the least such bound. Its valueSentence
+is true. Standard-model soundness of B, or of PA after the proved inclusion,
+then rules out a proof of its negation. No actual value of BB196 is computed.
+
+No theorem declaration is frozen by this review. The type-only probe contains
+only three #check expressions, not an axiom, admitted theorem, or Prop alias.

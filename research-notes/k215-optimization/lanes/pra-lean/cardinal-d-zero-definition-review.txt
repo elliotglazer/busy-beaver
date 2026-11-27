@@ -1,0 +1,106 @@
+Independent review: cardinal-D and Zero native definitions
+
+Verdict: PASS_DEFINITION_ONLY. No required correction.
+Artifact 95d941d12011851d1118f3b86af6b7647e5f309561bc352c7a0a193b9c2381ec.
+Reviewer: PRA worker, independent of the definition producer. No Lean work,
+proof replay, regenerated formula tree, or endpoint promotion was performed.
+
+Source comparison
+arithmetic-formulas.txt:29-35 fixes binary inclusion and current relation
+quantifiers; 48-53 defines U inside the P-restricted structure; 55-77 fixes
+Class, all three X0 clauses, and hereditary cardinal D; 81-85 fixes Zero.
+supported-relations.txt:39-51 fixes row/support typing and Well-restricted
+relation quantification. All three artifact source pins match their actual
+files and the accepted full-X0 parent 07b40d6a.... The parent has 16,526 terms;
+every one is an identical prefix of the new 18,955-term DAG. All nine old roots
+and binding metadata are unchanged. Parent source methods explicitly retain
+all three X0 clauses and all current-U guards.
+
+The original AS domain and cardinal domain are distinct
+The inherited D(x) is All w (R(1,w) -> R(x,w)), from the underlying AS
+interpretation. AllD and ExD still call that D. CardinalD does not replace it.
+CardinalD(X) is Class(X) AND AllUClass Y (Subset(Y,X) -> X0(Y)). In particular,
+X0(Y)'s inner classes and relations range over the current-U structure, not the
+new cardinal domain. A circular restriction to cardinal D is absent.
+
+Current-U wrappers and support
+AllURel expands AllRel with P and U implications. AllRel binds BOTH the row
+and its support, supplies their underlying-D guards, and adds Well.
+AllUClass then adds Class. U itself uses AllPRel and ExPRel; P uses initial
+supported relations. The code does not confuse these three relation domains.
+The new hereditary formula, read directly from the DAG, is
+  All19 (D_AS(19) -> All20 (D_AS(20) ->
+    Well(19,20) -> P(19) -> U(19) -> Class(19) ->
+    Subset(19,17) -> X0(19))).
+Its D guards, Well/P/U guards, Class and X0 are identical node references to
+the corresponding accepted current-relation empty-X0 root. X0 is exact parent
+node16517 at active depth two. Binary Subset is quantified over both object
+labels21 and22, with source row19 on the left and row17 on the right. It is not
+diagonal inclusion. An independent DAG comparison also checked the two App
+matrices are the same inherited syntax with only that free row changed.
+
+Literal new roots
+CardinalD_X17 = And(Class_X17,CardinalHereditary_X17).
+Zero_X17 = And(CardinalD_X17,EmptyClass_X17).
+CurrentZeroTyped_X17 = And(UDomain_X17,Zero_X17).
+EmptyClass is AllD x NOT App(X,x,x), rather than EmptyObject or NoApp.
+The separate NoApp root is only an auxiliary binary-emptiness predicate.
+Zero itself has free row17 and parameter1; support18 is needed in the current
+carrier's UDomain but is correctly absent from Zero's formula body.
+
+Existential binder scopes and same witness
+CurrentZeroWitness is one ExD row19, then one ExD support20, followed by
+Well(row19,support20), P(row19), U(row19), and Zero(row19), all conjoined within
+those same existential scopes. I destructured those quantifiers and guards
+directly from the artifact. Its Zero body is node18933. Independently comparing
+this complete subtree with the open Zero root gives exact equality after
+mapping free row17 to19 and shifting ordinary bound labels by two. The probe
+4096 remains fixed. Therefore the inner hereditary row/support become21/22,
+and X0 is built at active depth four, as required. This is a syntactic audit of
+definitions. It does NOT provide a native proof converting those binder forms.
+
+A memoized lexical-scope walk checked 19,562 node/depth pairs without flattening
+the DAG. Ordinary binders are exactly19+active_depth; the separately reserved
+probe4096 occurs under the inherited neighborhood formulas. Free-variable sets:
+  CardinalHereditary, CardinalD, Zero: {1,17}.
+  CurrentZeroTyped: {1,17,18}.
+  CurrentZeroWitness: {1}.
+No accidental free support, bound-row capture, or loss of current typing found.
+
+The cited earlier witness was checked at its actual output
+The 1,886,840-byte certificate9c1e379f... has root
+emptySupportedPUEmptyClassExistsFixed, output30797. Its output is Ex3 of
+PUEmptyClass_row_body; the latter contains D_AS(3) and Ex14 of the support body.
+That support body's actual conjunction leaves are D_AS(14), Well(3,14),
+P_row3, U_row3, Class_row3, EmptyClass_row3, and NoApp_empty3. Thus the source
+map's SAME-row/SAME-support bundle is accurate. I did not recheck that accepted
+certificate's native proof steps. Its top-level inherited 'meaning' text still
+describes an older union supplier; the actual named output and definitions,
+not that stale descriptive field, were used here. This is not a defect in the
+new definition artifact or its accurate source map.
+
+No Zero theorem follows from these definitions
+The new artifact contains no native proof of hereditary cardinal D, Zero, or
+CurrentZeroWitness. Its source map correctly leaves pending the entire
+Class-and-EmptyClass implies X0 theorem, its applications to subsets, paid
+vacuity/quantifier closure, and conversion from actual labels3/14 to the exact
+existential labels19/20. The old same-witness certificate cannot be silently
+upgraded to cardinal Zero. Final Q-zero additionally needs the J and delta_Q
+restriction. None is inferred from this passing definition audit.
+
+Resources and independent evidence
+The independent shared-DAG check took0.0544504 seconds; artifact282,558 bytes,
+well below25seconds/3MiB. No expanded numeral or proof tree was constructed.
+Source hashes and parent-byte comparison were independently checked. The
+producer's nine corruption controls were read as supporting evidence, not
+claimed as independently rerun proof verification. No file outside PRA's
+review lane was changed.
+
+Definition audit summary
+BODY_MATCH: OK.
+PUBLIC_CARRIER: OK, current-U row/support pairs with original-AS object guards.
+WELL_DEFINEDNESS: N/A_LITERAL.
+CHARACTERIZATION: N/A_LITERAL.
+CHOICE_INDEPENDENCE: N/A, explicit bound coordinates only.
+DEFINITION_VERDICT: PASS_DEFINITION_ONLY.
+PROOF_STATUS: NO_NEW_THEOREM.

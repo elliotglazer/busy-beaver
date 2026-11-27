@@ -1,0 +1,96 @@
+Independent Q218 guarded-bundle review
+======================================
+Status: PASS at source and conventional finite-proof levels.
+Date: 2026-11-13T06:25:14.522792+00:00
+Reviewer: q195_theory, independent of the source author and allocator.
+
+Exact change
+------------
+Write E for EqVac(a,b,c), M for MemVac(a,b,c), and T for the exact Q219
+CADJ formula. T retains the ER fresh-label ordering and reversed internal
+biconditional conjunction. Let
+  C3(A,B,C) := N(I(A,I(B,N(C)))), with N(X):=I(X,F).
+The old final formula is C3(E,M,T). The new final formula is C3(T,E,M).
+Those three component ASTs are literally identical before and after the
+permutation. In particular, no EqVac/MemVac instance is omitted, and the
+CADJ point predicate, quantifiers and implication directions are intact.
+
+I independently wrote the expected formulas and postfix traversal, then
+decoded the actual Q219 package and q219-bundle-TEM.sites.json. Each source
+emits exactly two formulas in the changed interval: the same SYM at
+[2258,2449), followed by the expected single bundle at [2449,4548).
+The complete expanded words and control graphs match serial closed-macro
+emission of these exact formulas. An independently written prefix-range
+control resolver agrees with both existing graph resolvers.
+
+All 2,603 instructions outside the final bundle have identical opcodes,
+operands and ordinal control edges relative to Q219. This includes the
+original six heads, added SYM, GEN/rho8 prefix, numerical guard, command
+logic and cleanup. The original 2,412-instruction preservation check is
+therefore included. The source has 4,702 leaves and 199 DAG nodes.
+
+Finite proof adapter, without completeness
+-----------------------------------------
+Expanding the definition once, write
+  Old = ((E -> (M -> (T -> F))) -> F),
+  New = ((T -> (E -> (M -> F))) -> F).
+There are direct proofs using only implication introduction/elimination.
+
+Old -> New:
+  Assume p:Old and h:T -> E -> M -> F.
+  From e:E, m:M, t:T obtain h(t)(e)(m):F.
+  Thus g=(lambda e m t. h(t)(e)(m)) has type E -> M -> T -> F.
+  Apply p(g) to obtain F, then discharge h and p.
+  Proof term: lambda p h. p(lambda e m t. h(t)(e)(m)).
+
+New -> Old:
+  Assume q:New and g:E -> M -> T -> F.
+  From t:T, e:E, m:M obtain g(e)(m)(t):F.
+  Thus h=(lambda t e m. g(e)(m)(t)) has type T -> E -> M -> F.
+  Apply q(h), then discharge g and q.
+  Proof term: lambda q g. q(lambda t e m. g(e)(m)(t)).
+
+These are fixed implicational permutation proofs. They do not require
+first-order completeness, double-negation elimination, explosion, or even
+that F be logical falsity. Standard abstraction translates these finite
+terms into the retained implicational basis. No quantifier or raw-E
+specialization is used: E,M,T are opaque formulas. Thus the existing CADJ
+neighborhood adapter applies after the permutation adapter unchanged.
+
+The executable audit checks all eight Boolean assignments with F=false,
+and all sixteen assignments when F is treated as another arbitrary atom.
+These supplementary truth checks bind the exact expression. No kernel
+proof certificate is claimed to have been emitted.
+
+Guard and command stack
+-----------------------
+The unchanged guard controls whether the final bundled formula is offered.
+Reordering its three internal conjuncts does not move a formula across that
+guard. Outside it the two sources have identical instructions and control
+edges. The formula constructors in each emitter have checked net stack
+effect +1. Both sources emit SYM and exactly one final bundle; neither
+produces three separate stack entries. Thus all nine earlier heads keep
+their positions, and the guarded bundle remains the top entry. The m9
+identities, including POP eleven shifts, PUSH nine and DISCARD ten, retain
+their positional premises. Extracted EqVac/MemVac/CADJ proofs now use the
+finite propositional adapter instead of assuming the old conjunction order.
+
+Scope and pins
+--------------
+This accepts the logical/source delta relative to reviewed Q219. It does
+not verify the binary table, allocation, runtime or startup and does not
+claim a kernel theorem, a PA-internal proof compiler, or BB195 independence.
+Root retains machine acceptance. The review binds the named source before
+packaging so its inclusion in the Q218 manifest does not create a hash cycle.
+
+Q219 source SHA256:
+fbe5b7a86e142590cc8bbd919bcd32a3988c914e070933fd8b815e09da9a83c4
+Q218 source SHA256:
+70cfd2c7fb18e49ac47d0e2ce9b578f4d3ef69943a8bad1efd72d167cea5ddfd
+Audit script SHA256: 07f98fa1278ad36f4e677759f5ade3ba4d801a1e322850fe89bfe1f606083624
+Audit receipt SHA256: a2583eccf6b374f3a90bdde22216e2d537fa88e3efe3bd3b72fb30829b8fcc29
+
+Reproduce from the workspace root with Python -B on
+  lanes/k-schema/viable-alternative/audit_q218_logical_delta.py
+Add --write to refresh this lane's JSON receipt. This bounded checker does
+not run an optimizer, allocate a machine, or replay runtime verification.

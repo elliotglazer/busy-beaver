@@ -1,0 +1,192 @@
+PRA243 current-code comparison: explicit finite proof translations
+2026-11-13
+
+Status and exact scope
+
+This is a source-level proof, with small standalone-checked examples. It is not
+a Lean theorem or a claim that any contradiction has been found. All twelve
+schemas below mean the eleven frozen Horn constructors plus right identity
+E(C(a,P(L,R)),a), in its historical position1. There are no extra logical,
+equality, substitution, dummy, bridge, or initial-zero axioms.
+
+Use the historical atom assignment Z,S,L,R=0,1,5,9 first. Term operations are
+C(a,b)=4p(a,b), It(a,b)=4p(a,b)+2, P(a,b)=4p(a,b)+3, with
+p(a,b)=(a+b)(a+b+1)/2+b. The current formula coding is E4=4p+2,I4=4p.
+The historical formula coding is E2=2p+1,I2=2p. H4,12 and H2,12 use these
+formula codes but the SAME numerical term operations, atoms, twelve schema
+expressions and arbitrary raw natural parameters. Hsym,12 is the free term
+syntax Z,S,L,R,C,P,It with the same twelve ground Horn schemas and MP.
+The statement proved here is
+
+ H4,12 derives E4(0,1)=10 iff H2,12 derives E2(0,1)=5
+                         iff Hsym,12 derives E(Z,S).
+
+The second equivalence is supplied explicitly below, not assumed from a
+numerical decoder identity. Section5 then gives the frozen PRA243 conclusion.
+
+1. Exact formula classification and current/historical recoding
+
+Define abstract positive Horn spines with raw term operands:
+ H ::= Eq(a,b) | Imp(Eq(a,b),H), a,b arbitrary natural numbers.
+A spine is a finite list of equality premises followed by one equality.
+Encode Eq with E4 or E2; encode Imp with I4 or I2. Every encoded H is positive.
+Each encoding is injective on H: the equality/implication residues are disjoint,
+and Cantor pairing is injective. No property of the term operands is used.
+
+Each of the twelve axiom expressions is such a spine, with zero, one or two
+premises. This remains true for every raw parameter, including0 and unused
+term-atom codes. Suppose a numerical MP step uses minor a and major Ij(a,b).
+By induction the major is an encoded spine. It cannot be an equality, by its
+residue. Thus it is Ij(Ej(u,v),encode_j(tail)). Pair injectivity forces
+ a=Ej(u,v), b=encode_j(tail). The minor is exactly that equality spine.
+Therefore all derivable formulas are encoded H, and MP removes the first
+premise. This is induction on the supplied finite proof, not a semantic claim.
+
+Decode a reachable formula to H, then encode it with the other coding. An AX
+row becomes the same schema and SAME raw parameters; an MP row becomes MP on
+the translated earlier rows. Applying this construction in both directions
+is an exact inverse on all reachable formulas. Targets10 and5 correspond.
+
+Malformed formulas: in current coding,0 and every top-level residue1 or3 are
+outside H; residue0 is admitted only when its first decoded child is an
+encoded equality and its second is H. They cannot enter a bare H4,12 proof.
+Historical odd numbers are atomic equalities; historical0 is outside H.
+For a positive implication the unpaired children are strictly smaller, so this
+partial parser terminates. At0 it rejects rather than recursing on Ij(0,0).
+If an auxiliary source calculus includes initial0, the invariant becomes
+H-or0. A zero major can only yield0; a positive Horn major has a positive
+equality minor. Removing zero rows preserves every positive target proof.
+This optional erasure is not needed for the frozen Horn predicate.
+
+Important: current Eq(0,0)=2 maps to historical Eq(0,0)=1. This formula map
+DOES NOT fix1. The historical equality atom1 must not be confused with the
+current machine's halt marker1. This comparison concerns bare Horn proofs;
+the machine's guarded bridge and source soundness are separate obligations.
+
+2. Raw term decoding and the only constructor collision
+
+Let d(n) be a symbolic term. Set d(0)=Z. At residue1, use S,L,R for1,5,9 and
+Z for every other residue1 code. At any remaining positive n, unpair floor(n/4)
+and use C,It,P according to residue0,2,3 on the two recursively decoded children.
+Both children are at most floor(n/4), hence strictly smaller than positive n.
+This gives a total decoder by strong recursion on natural numbers.
+
+It and P commute literally with d. C commutes literally except at a=b=0:
+ d(C(0,0))=Z, whereas C(d(0),d(0))=C(Z,Z).
+The exact zero schema proves E(C(Z,Z),Z). Unused raw atoms are mapped to Z;
+there is no assertion that encode(d(n))=n. Formula operands are decoded as
+TERMS, even when the same number could also encode a formula.
+
+Here are sufficient derived equality operations, using actual Hsym,12 AX/MP:
+- Reflexivity at x: right identity gives E(C(x,I),x). Apply common-origin
+  with c=C(x,I),a=b=x twice to obtain E(x,x).
+- Symmetry from E(x,y): common-origin with c=x,a=y,b=x and reflexivity at x.
+- Transitivity from E(x,y),E(y,z): use symmetry on the first, then
+  common-origin with c=y,a=x,b=z.
+- C congruence: use the two composition congruence schemas and transitivity.
+- P congruence: projections and symmetry/transitivity give equal left and
+  right projections of P(a,b),P(a',b'); apply pair extensionality twice by MP.
+- It congruence from E(a,a'),E(b,b'): put u=It(a,b). Its base gives uB=a,
+  hence uB=a'. Its step gives uT=bu; composition congruence gives bu=b'u.
+  Uniqueness with parameters u,a',b' now gives E(u,It(a',b')).
+None of these operations is inserted as an additional axiom.
+
+For every finite term expression e in parameters x0,...,x[k-1] and every raw
+numeric environment rho, these operations construct an Hsym,12 proof
+
+ E(e[d(rho0),...,d(rho[k-1])], d(evaluated_numerically(e,rho))).       (N)
+
+Prove this by structural recursion on e. A parameter or constant uses the
+reflexivity proof. A constructor combines the two child proofs by its derived
+congruence. If the numeric C operands are both0, append the exact C(Z,Z)=Z
+proof; otherwise the decoded constructor is literal. The parameter case uses
+d(rhoi), not encode(d(rhoi)); thus malformed raw atoms introduce no gap.
+
+3. Numerical proof to a CLOSED symbolic proof: explicit holes, then filling
+
+One must not silently rewrite equal operands inside an implication: that is
+not an extra rule of Hsym,12. Instead associate a finite open AX/MP proof
+TEMPLATE to each numerical Horn spine
+ Eq(a1,b1) -> ... -> Eq(ak,bk) -> Eq(c,d).
+Its exactly k typed holes have formulas E(d(ai),d(bi)); its final formula is
+E(d(c),d(d)). A hole is a place to splice a supplied proof, not a new axiom.
+All actual rows besides holes are Hsym,12 AX or MP. At k=0 the template is an
+ordinary closed proof. Repeated premises still have separately labelled holes.
+
+For a numerical AX row with raw parameters rho:
+(a) Take the actual symbolic axiom instance at symbolic parameters d(rho).
+(b) For each premise with term expressions u,v, (N) supplies E(U,d(u(rho)))
+    and E(V,d(v(rho))), where U=u[d(rho)], V=v[d(rho)]. From its hole
+    E(d(u(rho)),d(v(rho))), the derived symmetry/transitivity operations give
+    E(U,V). Apply this proof to the corresponding symbolic axiom by MP.
+(c) After all premises, obtain the symbolic conclusion E(Uc,Vc). The two
+    conclusion normalizers (N), symmetry and transitivity convert it to
+    E(d(c),d(d)). This is the required finite template.
+There are at most two holes, because the schemas have at most two premises.
+
+For a numerical MP row, Section1 forces its minor to be an equality spine.
+Its already constructed template consequently has zero holes: it is a closed
+proof. Splice it into the first hole of the major's template and retain the
+remaining holes. All references still point to earlier rows after copying
+and reindexing. The resulting template has the exact tail-spine interface.
+Induction on the ordered numerical proof gives this construction for every
+row. At target Ej(0,1), there are no holes and d(0)=Z,d(1)=S, so the result is
+a closed Hsym,12 AX/MP proof of E(Z,S). No open assumption survives.
+
+This is a finite syntactic algorithm: term recursion establishes (N); ordered
+proof induction builds templates; splicing replaces every referenced hole by
+an actual supplied finite proof. The algorithm does not appeal to an unproved
+object-level deduction theorem, semantic completeness, a proof oracle, or an
+induction rule in Hsym,12. Shared proof DAGs may be used without changing it.
+
+4. Symbolic proof back to a numerical proof
+
+Encode symbolic terms homomorphically with the stated atom codes and C,It,P.
+Encode each equality/implication with either Ej,Ij. Each symbolic schema
+instance becomes the corresponding numerical schema with its three encoded
+term parameters; every MP step remains literal numerical MP. This is direct
+induction on the finite symbolic proof. Noninjectivity of term encoding is
+irrelevant in this direction. E(Z,S) becomes10 under current coding or5 under
+historical coding. Together with Section3 this proves both equivalences.
+
+5. Composition to the exact frozen eleven-schema PRA243 calculus
+
+Let H4,11(old) delete only right identity from H4,12 at old atoms0,1,5,9.
+The pinned194-row AX/MP certificate proves that deleted family for every raw
+parameter. Replace each old right-identity AX row by its actual instance and
+copy MP rows with reindexed references. The reverse inclusion is immediate.
+Thus H4,11(old) and H4,12 have equivalent proofs of their unchanged target10.
+
+Next use the pinned total term involution tau swapping atomic1 and5, fixing0
+and all other atoms, and recursing through C,It,P. Recursion terminates by the
+same strict child bound. In the C00 exception both sides are0, so tau commutes
+with C there as well. It is an involution on every raw term code.
+The formula involution phi applies tau to equality operands, recurses through
+current implication, fixes0, and fixes other formula atoms. It commutes with
+current E4 and I4; the I4(0,0)=0 case is explicit. It maps all eleven old schemas
+to the eleven frozen schemas, and preserves MP in both directions.
+
+Therefore old target10 maps to current E4(0,5)=82, with current atoms
+Z,S,L,R=0,5,1,9. The result is exactly
+
+ Nonempty(PRA243.Horn.Derivation(PRA243.Horn.equal
+   PRA243.Horn.zero PRA243.Horn.succ))
+       iff Hsym,12 has a finite AX/MP proof of E(Z,S).
+
+The established separate Hsym,12/FOPRA comparison and exact first-order
+presentation bridge are still required for full PRA inconsistency. This
+coding lemma supplies neither the machine runtime theorem nor Herbrand.
+
+6. Bounded evidence, not a replacement for the proof
+
+make_current_code_examples.py generates current-code-examples.json.
+check_current_code_examples.py imports neither producer nor its proof helpers.
+It checks both numerical encodings row by row, independently parses their
+positive Horn spines, checks all symbolic AX/MP rows and the decoded endpoints.
+The12 examples cover all12 schemas, C00/E00, unused term atoms13/17, and both
+premises of extensionality and iteration uniqueness. They contain1056 symbolic
+rows and345 shared nodes in69,339 bytes. Seven malformed controls are rejected:
+zero formula, wrong formula tag, changed historical encoding, extra schema,
+forward reference, negative term parameter, and wrong symbolic endpoint.
+No example derives E(Z,S); all endpoints are theorems already justified by
+the displayed axiom instances. General correctness rests on Sections1-5.

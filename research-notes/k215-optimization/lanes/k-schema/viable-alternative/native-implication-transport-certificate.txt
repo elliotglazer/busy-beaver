@@ -1,0 +1,127 @@
+Native conditional implication and negation transport
+====================================================
+Written: 2026-11-13T06:49:11.521754+00:00
+Status: producer typechecks; independent replay pending. This is a compact
+finite proof certificate, not a primitive substitution rule or a kernel proof.
+
+Exact bounded result
+--------------------
+Let H,A,A',B,B' be arbitrary natural formula codes. Write -> for the unchanged
+native implication constructor and N(X)=X->1 for fixed-code negation.
+The four new root schemas are:
+
+conditionalImplicationForward:
+  [H -> (A' -> A)] ->
+  ([H -> (B -> B')] ->
+    [H -> ((A -> B) -> (A' -> B'))]).
+
+conditionalImplicationReverse:
+  [H -> (A -> A')] ->
+  ([H -> (B' -> B)] ->
+    [H -> ((A' -> B') -> (A -> B))]).
+
+conditionalNegationForward:
+  [H -> (A' -> A)] -> [H -> (N(A) -> N(A'))].
+
+conditionalNegationReverse:
+  [H -> (A -> A')] -> [H -> (N(A') -> N(A))].
+
+All root numerical-order guard lists and all root disequality lists are
+EMPTY. The parameters are schematic natural codes, not object variables
+being substituted into an object-language expression by a primitive rule.
+Any repeated parameter values are permitted.
+
+Finite proof recipe
+-------------------
+For the forward implication root, use the closed typed proof term
+  lambda p q h f a'. q(h)(f(p(h)(a'))).
+Here p:H->A'->A, q:H->B->B', h:H, f:A->B and a':A'.
+The first premise is deliberately CONTRAVARIANT: A' goes to A.
+The second is COVARIANT: B goes to B'. Abstract the five hypotheses in
+reverse order by the already certified K/S deduction construction.
+The exported proof contains no hypothesis rows: every row is an earlier
+CALL or MP, eventually reducing to actual guarded R8 and MP.
+
+The reverse root is one CALL to the forward root with the actual parameter
+list (H,A',A,B',B). This explicitly exchanges both pairs and preserves H.
+It is not an appeal to symmetry of an unproved meta-level equivalence.
+
+For forward negation, specialize forward implication with B=B'=1. The
+second premise H->(1->1) follows from the certified identity of 1 and K.
+Apply the forward theorem to the first premise and this closed second
+premise, then discharge the first premise. The reverse negation root is
+a CALL with A and A' exchanged. No ex-falso, double-negation elimination,
+quantifier, or axiom about the semantic value of code1 is needed. The
+result is valid even if that fixed code is treated as an arbitrary atom.
+
+Proof representation and guards
+--------------------------------
+The certificate embeds the accepted atomic-slots prefix verbatim at the
+term/template level and adds four templates. New proofs contain 174,1,19,1
+rows respectively. There are 3,647 shared term nodes and 70 templates in
+total. The JSON file is 237,869 bytes. It is not an expanded proof tree.
+
+Each CALL references an earlier template. Its numerical side conditions
+must be checked AFTER actual parameter instantiation, using the existing
+explicit I-subterm-path/order-premise witnesses. The eventual restricted
+R8 leaves therefore retain valid numerical dominance evidence. Empty root
+guard lists do not mean restricted R8 was replaced by an unrestricted
+axiom or a tautology oracle.
+
+A dependency census of the four new roots reaches only native R8 and MP.
+No GATE, SYM, H1-H6, GEN, HYP, or SUBST is in their dependency closure,
+although the full reused prefix contains proofs using some of those rules.
+The new logical result can thus be instantiated in the retained native
+implicational basis of the current Q presentations, subject to its existing
+numeric coding and checked CALL guards. No earlier source target is changed.
+
+How this advances capture-safe alpha work
+----------------------------------------
+For a structural R-language transport proof, choose a fixed transport
+hypothesis H such as E(y,x), or the established mutual/neighborhood relation.
+From separate checked forward and reverse transports for two immediate
+subformulas, the roots above produce both transports for their implication.
+Negation follows using the same fixed false formula; the formula's code1
+is not scanned as a variable name and is not renamed.
+
+This step does NOT manufacture the leaf transports. They must be proved
+from the actual native R heads, with their appropriate atom cases and
+freshness conditions. It also does not identify labels, or reinterpret a
+computed bound-label code such as E(a,b) as an E atom to be translated.
+The ordinary atomic coincidence/capture dispatch remains mandatory.
+
+The immediate implication node introduces no binder, so it adds no fresh-
+label side condition of its own. Any side conditions of the supplied
+subformula transport proofs persist unchanged. A quantified extension
+still needs its own capture-avoidance, target-vacuity and closed-GEN proofs.
+In particular one cannot infer alpha conversion for Q_x(A->B) merely by
+combining the two separate alpha implications Q_x A->Q_y A' and
+Q_x B->Q_y B'. These new roots instead compose POINTWISE transports under
+one common H, which is the proper input to the later native specialization
+and quantifier argument.
+
+Remaining boundary
+------------------
+Independent symbolic replay is required before accepting the produced
+certificate. No compositional quantifier case, all-formula compiler,
+PA/T-internal proof, Lean/Rocq kernel theorem, or literal machine result
+is claimed. The certificate retains the inherited Q219 source pin; no
+reinterpretation of GATE for another source is hidden in this extension.
+
+Exact pins
+----------
+Certificate: native-implication-transport-certificate.json
+ SHA256 4d720468e6c6ad621c5d76e4980578a7229db5358d78693479c610da19caa0d5
+Generator: build_native_implication_transport.py
+ SHA256 43e0af111b0f743ced191359172190f71953f51f94e10ea6d2a6d321e6c21916
+Producer receipt: native-implication-transport-generation.json
+ SHA256 a592de535f75cea3e5242313f6934c9201e1e57019edcdf5f145e75f1fee4096
+Dependency census: native-implication-transport-dependencies.json
+ SHA256 3e9b07e524656ba23e3c6cf62b291c64168d3c1df77cb040f5ee159e110d1548
+Parent atomic-slots certificate:
+ e89ed5a5aac76e4b6a8a65129070e6054a15b3c1bdb874be20105df8d5fa44a7
+Read-only producer-functions source:
+ lanes/logical-basis/bb195-metatheory/native-atom-alpha.py
+ SHA256 903964497198d751e46b9713f073b5d3e7431f8abd6f274671bd614695302c8f
+Only its function definitions are loaded via AST. Its top-level generation
+code is not executed, and none of its files is modified.

@@ -1,0 +1,112 @@
+Finite derivation: the interpreted successor is never zero
+UTC: 2026-11-13T06:10:00Z
+Status: complete conventional finite first-order derivation, not a kernel certificate.
+Scope: one bounded component of Q axiom 1 in the existing Q-to-AS interpretation.
+
+Pinned definition source
+
+lanes/equality-seed/full-q/concrete-interpretation/arithmetic-formulas.txt
+SHA256 3eb5c54edeb7bbf70601c9749cb4227bdd510388d40481be2f153fd16746f5bd
+The proof uses its actual range condition in Fun. Omitting that condition would invalidate steps 10 and 17 below.
+
+Language and domain conventions
+
+Object variables a,b,c,t range over the object domain of the supported-relation interpretation. Its equality is the ordinary object equality inherited from AS. Relation variables X,Y,Z,I,U,V,f,g range over the already restricted relation domain, called U in the definition source. To avoid a name collision, write Rel(R) for membership in that relation domain; below U and V are ordinary relation variables, not the domain's name.
+
+Write X(a) for App(X,a,a). Every existential relation quantifier below includes Rel of its witness, and every universal relation quantifier is relativized to Rel. These domain predicates are retained even though the argument needs no closure theorem about Rel. All object quantifiers use the whole interpreted object domain. In the supported-relations implementation, each relation variable is a fixed pair of AS coordinates; this is syntactic notation and does not posit an actual quotient set.
+
+EqD is equality of cardinal objects, defined by a bijection. It is different from the ordinary point equality t=a occurring in One.
+
+Definitions actually consumed
+
+Zero(Z) means D(Z) and forall c, not Z(c).
+
+One(I) means D(I) and exists a forall t, [I(t) iff t=a].
+
+Fun(f,A,B) includes both:
+  Range(f,A,B): forall a,b, App(f,a,b) implies [A(a) and B(b)];
+  Total(f,A): forall a, A(a) implies exists! b, App(f,a,b).
+
+Bij(f,A,B) implies Fun(f,A,B), together with injectivity and surjectivity. Neither of those extra two properties is used here.
+
+EqD(A,B) means exists f, Bij(f,A,B).
+
+Add(A,B,C) means D(A), D(B), D(C), and existence of U,V such that
+  D(U), D(V), EqD(A,U), EqD(B,V),
+  forall t, [C(t) iff (U(t) or V(t))],
+  forall t, not [U(t) and V(t)].
+
+Succ(X,Y) means D(X), D(Y), and exists I, [One(I) and Add(X,I,Y)].
+
+The D and Rel predicates in these definitions remain in force throughout. The argument does not discard them by redefining any graph. It simply does not need all their conjuncts.
+
+Exact claim
+
+For all relation-domain X,Y,Z,
+
+  Succ(X,Y) and Zero(Z) imply not EqD(Y,Z).
+
+More explicitly, after expanding the outer restricted relation quantifiers, the antecedent also contains Rel(X), Rel(Y), Rel(Z). The proof works in this greater generality on D before the later J restriction.
+
+Finite natural-deduction derivation
+
+1. Fix arbitrary X,Y,Z with Rel(X), Rel(Y), Rel(Z). Assume Succ(X,Y), Zero(Z), and EqD(Y,Z). The last assumption is for negation introduction.
+
+2. Expand Succ(X,Y). Retain D(X), D(Y), and choose a fresh relation witness I with Rel(I), One(I), and Add(X,I,Y). The variable I is not free in the final conclusion.
+
+3. Expand One(I). Retain D(I) and choose a fresh object a such that
+     forall t, [I(t) iff t=a].
+
+4. Instantiate the formula from step 3 at a. Its right side a=a follows by reflexivity of ordinary object equality. Biconditional elimination therefore gives I(a).
+
+5. Expand Add(X,I,Y). Retain D(X), D(I), D(Y), and choose fresh relation witnesses U,V with Rel(U), Rel(V), D(U), D(V), EqD(X,U), EqD(I,V),
+     forall t, [Y(t) iff (U(t) or V(t))],
+   and the disjointness formula. No later step needs EqD(X,U) or disjointness.
+
+6. Expand EqD(I,V) from step 5. Choose a fresh relation witness f with Rel(f) and Bij(f,I,V).
+
+7. Expand the Fun component of Bij(f,I,V). Obtain Range(f,I,V) and Total(f,I). Keep the remaining Bij conjuncts unused.
+
+8. Instantiate Total(f,I) at a. Together with I(a) from step 4, obtain exists! b, App(f,a,b).
+
+9. Eliminate uniqueness to obtain exists b, App(f,a,b). Choose a fresh object b with App(f,a,b).
+
+10. Instantiate Range(f,I,V) at a,b. From step 9 obtain I(a) and V(b). Retain V(b).
+
+11. By disjunction introduction obtain U(b) or V(b).
+
+12. Instantiate the union equivalence from step 5 at b. Its right-to-left implication, applied to step 11, gives Y(b).
+
+13. Expand the standing assumption EqD(Y,Z). Choose a fresh relation witness g with Rel(g) and Bij(g,Y,Z).
+
+14. Expand the Fun component of Bij(g,Y,Z). Obtain Range(g,Y,Z) and Total(g,Y).
+
+15. Instantiate Total(g,Y) at b. Together with Y(b) from step 12, obtain exists! c, App(g,b,c).
+
+16. Eliminate uniqueness and choose a fresh object c with App(g,b,c).
+
+17. Instantiate Range(g,Y,Z) at b,c. From step 16 obtain Y(b) and Z(c). Retain Z(c).
+
+18. Expand Zero(Z). Retain D(Z) and forall t, not Z(t). Instantiate the latter at c to get not Z(c).
+
+19. Steps 17 and 18 yield falsity.
+
+20. Discharge the existential-elimination witnesses in reverse nesting order: c, g, b, f, U,V, a, I. Falsity contains none of them free, so every eigenvariable side condition holds.
+
+21. Discharge the EqD(Y,Z) assumption by negation introduction. Discharge Succ(X,Y) and Zero(Z) by implication introduction, and universally generalize the original X,Y,Z with the stated Rel guards. This proves the exact claim.
+
+No induction, comprehension, choice, cancellation law, cardinal-equivalence transitivity, or functionality of Add/Succ is used. Every introduced object or relation witness comes directly from a displayed existential or total-function premise. In particular the proof does not rely on the model being externally finite.
+
+Connection to the final Q interpretation
+
+The final domain is delta_Q(X)=D(X) and J(X). Its zero graph is Zero restricted to delta_Q, and its successor graph is Succ restricted to delta_Q on both arguments. Therefore strengthening the antecedent above by delta_Q(X), delta_Q(Y), delta_Q(Z) immediately yields the graph form of Q axiom 1:
+
+  succ_Q(X,Y) and zero_Q(Z) imply not eq_Q(Y,Z).
+
+Here eq_Q is EqD with the domain guards. If eq_Q(Y,Z) held, its EqD conjunct would contradict the established claim. This restriction step needs no theorem that J is successor-closed.
+
+What this does and does not close
+
+This completes the nonzero part of the interpreted successor axiom as a finite conventional derivation. It does not prove that delta_Q is nonempty, that zero_Q has a witness there, or that every X in delta_Q has a successor Y in delta_Q. Those totality/domain facts are separate prerequisites of a full interpretation of the function-language axiom Sx != 0. It also does not yet serialize the above derivation into a Hilbert/LK certificate or feed it through the native Q223 compiler.
+
+The next bounded proof object can be exactly this derivation, with the definitions above expanded or explicitly named by definitional axioms. A checker need only support first-order natural deduction or the existing full-FOL proof presentation and verify each eigenvariable condition. No new general metatheory framework is required.

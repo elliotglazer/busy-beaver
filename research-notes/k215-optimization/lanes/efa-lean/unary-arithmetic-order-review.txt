@@ -1,0 +1,105 @@
+Independent conventional source review: EFA unary arithmetic and order
+
+Verdict: PASS_CONVENTIONAL_SOURCE_FIDELITY. No required correction.
+This review does not certify a Lean theorem, full EFA model, target closure,
+or a fresh certificate replay. The exact source reviewed is root's
+review/efa-unary-arithmetic-order-source.txt
+SHA256 5344b7cb49dcf561fdd95ba5e14693061e2b39472018704911639c7e8056db8a.
+Its corrected reference-completeness manifest has SHA256
+22d1dcf1a30193376420d8b3316055e28b3818db8e9eedddbcb288ac25c5cd2b.
+All14 direct pins and8 retained-certificate/receipt pins match. Four prior
+receipts retain independent exact endpoint checks, no extra axioms and two
+negative controls. No large proof file was expanded or replayed.
+
+1. Exact mathematical inputs and quantifier scope
+
+The one fixed B,U,beta,R_U,M,q and actual raw proof interfaces come from the
+independently accepted numerical packet b51a635c.... They are consumed here,
+not supplied again as new model or truth axioms. For each asserted arithmetic
+law its arguments range over ALL elements of this M. Iterated quotient
+induction supplies representatives of each finite argument tuple. There is
+no standardness assumption and no global representative selector. The
+one local non-refutation assumption used in the model construction remains
+available for the eventual contraposition and does not become a new endpoint
+hypothesis. No induction or order-completeness property of M is assumed.
+
+2. Arithmetic equations and exact retained rows
+
+Checked symbolic schemas against sum_symbolic.py:36-54 and frozen Meaning.
+Rows8/9 give a+0=a and a+S(b)=S(a+b) at tuples a and P(a,b).
+For m=SUM(0,R), row6 composed with b gives C(m,P(0,b))=C(0,b)=0;
+row7 composed with P(a,b) gives S(a)*b=a*b+b. The literal MCOMM equality
+already consumed by the numerical packet has source coordinates L,R, so
+P(a,b) is the correct specialization. It converts these to exactly a*0=0
+and a*S(b)=a*b+a. The orientation of the added a in the successor equation
+matches frozen Meaning:3474; no semiring rewriting is assumed.
+Rows13/14 give unary E(0)=one and E(S(a))=E(a)+E(a), with an explicit
+composition at a for row14. These are correctly distinguished from the
+frozen binary-power equations. QSUC and delta(S(a),0)=0 give injectivity and
+nonzero through exact quotient equality and U-properness. Literal equality
+maps only forward to quotient equality; no reflection is used.
+
+3. Non-strict order and coordinate padding
+
+Checked sum_ea_order.py:18-53 and independent endpoint reconstruction
+verify_sum_fragments.py:417-434. le_zero has coordinate I and composes with
+a. The two LE-successor guards and two STRICT-SUCC guards have coordinates
+L,C(L,R), so the required specialization is P(a,P(b,0)). The source correctly
+retains this padding. Replacing it by P(a,b) would yield the wrong second
+coordinate L(b). Each endpoint is a literal Boolean monus-zero guard; the
+fixed-U implication and disjunction laws yield exactly P9/P10 and
+ltM(x,S(y)) iff leM(x,y). No hidden total order or arithmetic recursion is
+needed. The pre-existing DLE/DLT guards supply representative independence.
+
+4. Strict order forward witness
+
+Checked sum_arbitrary_index.py:7-24 and verifier:269-281. The exact retained
+endpoint is LT(a,b) -> delta(b,a+S(pred(b-a))), with source coordinates
+L,C(L,R), so P(a,P(b,0)) is again correct. Given ltM(q(a),q(b)), the actual
+guard sends U-membership to that delta. Exact quotient equality and symmetry
+give q(a)+S(q(pred(b-a)))=q(b). The witness belongs to this SAME M and needs
+no predicate minimization, numeral standardness, or primitive predecessor
+function on M. Its orientation is correct even though the delta puts b
+first and the frozen equation puts the additive expression first.
+
+5. Strict order reverse and actual addition commutativity
+
+Checked subtraction_bounded_zero in sum_subtraction.py:18 and independent
+verifier:137. It is L-(R+L)=0, with true two-coordinate L,R. P(a,z) gives
+a-(z+a)=0. The root source deliberately does NOT confuse this layout with
+the padded order endpoints.
+
+Checked the actual sum_diagonal.py:11-25 derivation of addition commutativity.
+For F=ADD(R,L), G=ADD(L,R), witness W=C(S,C(L,R)), its row19 base is F(B)=I
+using addZero, while G(B)=I uses the now-pinned addition_left_zero endpoint.
+Its first update uses addition in the second argument; its second update
+uses the separate row19 proof ADD(S(R),L)=S(ADD(R,L)), composed with P(R,L)
+and reversed. Thus it supplies actual proof arguments C(F,B)=C(G,B),
+C(F,T)=C(W,D(F)), C(W,D(G))=C(G,T), not an induction axiom for M.
+Composing F=G with P(z,a) gives a+z=z+a, exactly the equality needed inside
+subtraction to obtain a-(a+z)=0. Applying N gives LE(a,a+z)=one.
+
+STRICT-SUCC gives x<S(x+q(z)), and actual addition-successor identifies this
+with x<x+S(q(z)). For an arbitrary quotient witness w with x+S(w)=y, choose
+one raw representative z of w. DLT with reflexive first argument and
+R_U(a+S(z),b), followed by BR-U, transfers the strict inequality to x<y.
+This substitution is within the proved relation ltM, not arbitrary raw
+composition. The final first-order existential is unbounded as in frozen
+Meaning:3477; the witness construction does not add a bound or premise.
+
+6. Bounded syntax consumer and scope
+
+The two STRICT-SUCC guards interpret <=-bounded quantifiers as <S(t), with
+all parameters and the exact bound-variable freshness condition retained.
+This is available BEFORE bounded induction. Atomic <= has the already
+proved guard and truth via N(a-b). Thus the consumer does not circularly
+assume the induction it is meant to supply. The arithmetic packet stops at
+P1-P10 and order equivalence, leaving bounded truth, full induction, binary
+power expansion and proof-rule soundness explicit. The ninth frozen
+arithmetic family is the exact relation x<y iff exists z,x+S(z)=y. The two
+binary-power families remain a separate same-carrier expansion obligation.
+No frozen meaning, binder scope or endpoint assumption was changed.
+
+Conclusion: the conventional local arithmetic/order construction is correct
+at the stated source scope. Kernel proof status and full-target status are
+unchanged by this review.

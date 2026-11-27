@@ -1,0 +1,192 @@
+Independent review: full ADJ with a symmetry head
+2026-11-13 UTC. Reviewer: logical-basis.
+
+Verdict: the conventional finite-proof adapter is sound. The six native
+heads, dominated rho8, closed GEN, atomic vacuities, full raw-E ADJ and the
+additional symmetry head suffice for a complete ordinary first-order
+ADJ+IRR interpretation using neighborhood equality. No primitive-E
+reflexivity/transitivity/substitution or old pointed separation is needed.
+This is a source/mathematical review, not a new Lean theorem, implemented
+native compiler, or check of the candidate's physical table.
+
+Reviewed proposal:
+  k-schema/viable-alternative/symmetry-head-adapter.txt
+  k-schema/viable-alternative/adjunction-irr-interpretation.txt
+Source proposed by ground_presentation:
+  q-machine/viable-alternative/symmetry-computed-binders.sites.json
+  SHA256 876a1240eda1971b75ae4f35fd108d0fae0d6b41c11867930cbd2d0ce6b95a58
+It has full ADJ with free a=H,b=D, existential u=R(a,b), universal v=E(a,b).
+These are NUMERICAL variable labels, not functions of assigned objects.
+Both exceed a,b and are distinct; the existing third-label vacuity guard
+does not affect this freshness. The source owner still checks its exact
+emission, command contracts, allocation and physical execution.
+
+1. Exact dependency substitution
+
+I read these declarations in the pinned PA196 checkout at
+407cdc356f6b586635e71ac92be394255f4bfea4:
+  PA196/Logic/Basic.lean
+  ImplicationBasis.lean, Deduction.lean, Connectives.lean, Vacuity.lean
+  Reverse.lean, Neighborhood.lean
+  Relational/Interface.lean, Encoding.lean, Atoms.lean, Substitution.lean,
+  Alpha.lean and Freshening.lean.
+
+The retained six heads have exactly the requisite meanings:
+  h1: Ex_x Q_x A -> A;
+  h2: commuting universal quantifiers;
+  h3,h4: forward membership in the two coordinates under E;
+  h5: mirrored Ex_x E(y,x);
+  h6: universal distribution with its two antecedents reversed.
+Deduction.lean obtains conventional distribution by a fixed propositional
+exchange. Its memLeft and memRight have no freshness restriction.
+Dominated.rho8_all, K, S, Peirce and composition use only the numerical
+implication constructor bounds and rho8. Explosion additionally uses h1.
+None of those proofs uses a gate axiom or membership semantics.
+
+With SYM(a,b): E(a,b)->E(b,a), reverseRight(a,b,d) is just composition
+with memRight(b,a,d), and reverseLeft is composition with memLeft(b,a,d).
+This is valid even when labels coincide. It replaces the entire old
+reverseFromProperty/reverseChi proof chain. That old chain DOES use
+pointedSeparation, so importing its unchanged declarations would be wrong.
+The finite replacements have the same endpoint types and use no qGate.
+
+Neighborhood.primitiveToNeighborhood then copies literally: obtain both
+directions of membership implication and generalize at fresh probe q under
+the assumption E(a,b), paying EqVac(a,b,q). Conjunction gives
+  E(a,b)->N(a,b;q).
+Neighborhood symmetry is only symmetry of the two pointwise biconditionals.
+The existing neighborhoodWitness composes h5, existential monotonicity of
+primitiveToNeighborhood, and neighborhood symmetry. Thus its required
+orientation Ex_x N(x,y;q) follows from the actually mirrored primitive h5.
+
+The syntactic import graph includes Reverse.lean, but this is not a hidden
+logical premise. Relational/Interface's only uses of its substantive
+reverse proofs are the reverseRight/reverseLeft endpoints just replaced.
+specializeWithMirroredEquality itself uses h5, distribution, existsElim,
+and a supplied vacuity proof. Its body does not invoke pointedSeparation.
+
+The remaining relational chain uses N reflexivity, symmetry/transitivity,
+membership congruence, paid GEN, and the N witness. Its .eq case is the
+defined neighborhood relation, not primitive E. Relational/Pointed.lean
+and the old set-theory suppliers are not part of this logical adapter.
+No unchanged source type should be taken as an implementation of the new
+Derivation datatype; these are explicit proof recipes to instantiate.
+
+2. Raw-E ADJ to neighborhood ADJ
+
+Fix distinct witness/element labels z,u and fresh probe q, with all of them
+distinct from free x,y. Let
+  H(z) = Q_u [R(z,u) iff (R(x,u) or E(u,y))].
+The following are consequences of H by propositional reasoning lifted under
+Q_u, using the globally proved E(u,y)->N(u,y;q):
+  Q_u [R(z,u)->(R(x,u) or N(u,y;q))],
+  Q_u [R(x,u)->R(z,u)],
+  Q_u [E(u,y)->(R(z,u) and N(u,y;q))].
+No quantified E-containing formula has been specialized in this step.
+
+From mirrored h5 and SYM obtain Ex_u E(u,y). Quantified modus ponens, a
+fixed consequence of K distribution and classical duality, therefore gives
+  Ex_u [R(z,u) and N(u,y;q)].
+
+Choose v distinct from x,y,z,u,q. Pure N symmetry/transitivity and membership
+congruence prove the exact pointwise implication
+  [R(z,u) and N(u,y;q)] -> [N(v,y;q)->R(z,v)].
+Indeed N(v,y) gives N(y,v); composing N(u,y),N(y,v) gives N(u,v), which
+transports R(z,u) to R(z,v). All congruence probe side conditions hold
+because q is distinct from z,u,v,y.
+
+Let B=N(v,y;q)->R(z,v). Its u-vacuity follows syntactically: u differs from
+all the displayed labels, including the probe binder q. Generalize the
+pointwise implication at u, and use the actual existsElim template with
+that vacuity proof. In the H context the result is B. The context assumption
+H is vacuous at v: use atomic EqVac/MemVac, implication/negation vacuity and
+universalVacuity, since v is fresh even from its binder u. Paid GEN gives
+  Q_v[N(v,y;q)->R(z,v)].
+
+The first two consequences of H contain only R and N. Their Q_u binder can
+therefore be changed to Q_v using the actual relational alpha construction.
+The only internal binder is q, distinct from u,v. Combining all three
+universal implications gives
+  Q_v[R(z,v) iff (R(x,v) or N(v,y;q))].
+Discharge H and apply existential monotonicity at z to the raw ADJ witness.
+This is exactly neighborhood ADJ. In particular N->E, E substitution and
+E reflexivity are never assumed. This detail is necessary: E->N alone
+does not allow replacing E by N in both sides of a biconditional.
+
+3. IRR and the numerical false alias
+
+The native code1 is R(0,0), but also the designated false code. The theorem
+identity(1) is therefore literally R(0,0)->1. Closed GEN at0 proves
+  Q_0 [R(0,0)->1].
+Use the recovered relational universal instance on the named formula
+  neg(mem(0,0))
+with a fresh probe q distinct from0 and the replacement label a. Its
+relationalCode is exactly the displayed body. It gives R(a,a)->1 for a!=0;
+the a=0 case is identity(1) itself. GEN/alpha gives ordinary universal IRR.
+The target-vacuity proof here is negationVacuity applied to R(a,a), not an
+unjustified assertion that the hidden label0 in code1 is syntactically fresh.
+
+For a first-order source syntax with an explicit bottom constructor, the
+existing Named language can use neg(truth) as its representation. Its native
+code is I(0,1), which is not numerically1. This causes no consistency gap:
+identity(0) proves the true code0, and MP with I(0,1) yields1. Conversely
+explosion gives1->I(0,1). This is a fixed finite endpoint conversion; no
+decode/re-encode identity across the zero/false aliases is needed.
+
+Upper soundness interprets E as actual equality and R in an irreflexive
+ordinary ADJ structure. R(g(0),g(0)) is false for every assignment, so the
+false alias is valid even under Q_0. The code0 alias is assigned truth. All
+six heads, SYM, guarded vacuities and the freshly bound ADJ instance are valid.
+
+4. Freshness and a direct finite-proof size bound
+
+The computed labels u=4P(a,b)+1 and v=4P(a,b)+3 satisfy the required
+inequalities, including a=b=0. To obtain a fixed ordinary closed ADJ axiom,
+choose positive distinct a,b, for example1,2, select a different third guard
+label, and apply GEN/alpha. Computed labels remain fixed numbers while GEN
+varies their assigned objects. This avoids any confusion between a label
+constructor and an object-language function symbol.
+
+For a source proof with n lines, maximum formula tree size s and maximum
+label V, first choose one probe q larger than all original/fixed supplier
+labels. Use a further explicit fresh band above q for inner-first alpha
+conversion. The general relationalFreshening theorem permits any such band;
+one need not use relationalCanonicalFreshening's unnecessarily large
+p.encode+q+1 choice. No fresh index depends on the size of an already
+generated proof. A polynomial in n+s+V bounds the labels in this construction.
+
+Replacing a logical equality atom by N expands its formula tree by only a
+fixed factor. The SYM reverse-membership adapters and raw-ADJ-to-N-ADJ
+supplier are fixed templates in their label parameters. All other recursion
+is exactly the structural recursion inspected in direct-e-logical-bound.txt:
+replacement/freshening recur on original-sized formula bodies; deduction
+and paid GEN multiply proof costs but do not restart syntax recursion on
+newly generated proof formulas. With a larger fixed template constant C,
+the same conservative bound
+  H(s)=(8C)^(C(s+10)^2)
+applies to each logical supplier after absorbing N's fixed expansion into C.
+The whole line-DAG has at most n(H(s)+1) proof nodes; naive unfolding is
+bounded by (H(s)+1)*2^(n+1). Native formula/proof-command re-encoding retains
+a fixed elementary height, as in that prior note. No Herbrand expansion,
+cut elimination, semantic completeness or unbounded fresh-name search is
+part of this construction. This is a construction bound, not a measured
+implemented-compiler bound.
+
+5. Consequence and remaining engineering
+
+The recovered ordinary language has equality interpreted by N and relation
+R respecting it. Its full ADJ+IRR proofs reduce to native refutations through
+the preceding finite recipes. The separate supersets-of-a interpretation
+in adjunction-irr-interpretation.txt then supplies AS+IRR; that step does not
+need extensionality and does not require primitive E to be logical equality.
+
+The no-SYM countermodel in the proposal is also valid. Canonicalizing either
+argument only adds membership, full raw-E ADJ is realized exactly by the
+stated cases, and its two noncanonical representatives refute E->N. That
+countermodel limits the present interface, not every possible alternative
+interpretation without an extra head.
+
+The mathematical adapter is closed. Binding all recipes to a modified
+derivation datatype, emitting/selecting exact heads, and validating the
+new literal machine remain separate tasks. None is silently counted here
+as an existing Lean theorem or as a smaller BB independence result.

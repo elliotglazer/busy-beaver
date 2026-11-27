@@ -1,0 +1,76 @@
+Substitution-only full first-order calculus: bounded source-cost result
+
+Result: not competitive in this pass. Stop without creating a candidate.
+
+Exact numeric grammar
+  I(A,B)=4 pair(A,B)
+  Q_x A=4 pair(A,x)+2
+  R(a,b)=4 pair(a,b)+5
+  F=1
+  S(p,r)=4 pair(p,r)+3
+Here p=pair(x,y), r=pair(A,B) encodes the metasyntactic assertion that B
+is the proper capture-free substitution of y for x in A. S is not logical
+equality. The shifted R constructor keeps F separate from R(0,0).
+Pair is the existing Cantor pair, left/right projections denoted L,V.
+
+Three-input template packing
+
+Every row uses only arbitrary AX inputs p,r,t. Put x=L(p), y=V(p).
+  SF:  S(p,pair(F,F)).
+  SR0: S(p,pair(R(r,t),R(r,t))). Guard x!=r,t.
+  SR2: S(p,pair(R(x,x),R(y,y))).
+  SRL: S(p,pair(R(x,r),R(y,r))). Guard x!=r.
+  SRR: S(p,pair(R(r,x),R(r,y))). Guard x!=r.
+  SI:  S(p,r) -> S(p,t) ->
+       S(p,pair(I(L(r),L(t)),I(V(r),V(t)))).
+  SQ:  S(p,r) -> S(p,pair(Q_t L(r),Q_t V(r))). Guard t!=x,y.
+  SB:  S(pair(x,r),pair(t,t)) -> S(p,pair(Q_r t,Q_r t)).
+  US:  S(p,r) -> (Q_x L(r) -> V(r)).
+  UB:  S(p,pair(r,r)) -> (Q_x I(r,t) -> I(r,Q_x t)). Guard x!=y.
+  EFQ: F -> p.
+The twelfth output is the exact closed RESETc axiom from
+k-schema/full-q/as-formulas.json, key coextensional_equality_reset.
+Its Good/Ec interpretation, and the abstract ten-rule completeness proof,
+remain in the k_schema lane. This price does not replace those proofs.
+
+Actual projection and constructor implementation
+
+Native PA node17 unpairs register2 into right in2 and left in6, clearing7.
+Renaming register2 to1 gives the same operation on the current top, with
+the formula stack and all three parameters preserved. Clear6 for V; clear1
+and move6 into1 for L. The macros restore scratch6,7 to zero.
+The unshifted pair macro is the native4pair constructor with its sole
+four-increment subblock replaced by one increment. R uses the native4pair
+constructor followed by five increments. Q and S use existing tag2/tag3
+constructors.703 bounded full-register checks pass:578 projection cases
+and125 binary-constructor cases, including nonempty saved stacks.
+
+Measured source
+
+The constructor skeleton replaces native AX interval503..3658. It retains
+the native GEN/rho8 prefix, driver and final guard/cleanup. All eleven rule
+formulas are emitted unconditionally in this skeleton. In particular the
+five necessary rule guards are OMITTED. It is not a sound proof-search
+machine. The old final guard applies only to RESETc and does not repair this.
+
+Raw full source:329 DAG nodes,6504 primitive leaves,depth37,zero-run10.
+One whole-word layout attempt reached the existing35000-node cap. The cap
+was not increased. A single per-row fallback took5.44seconds and produced
+283 DAG nodes,6504 leaves,depth44,zero-run10. It preserves the complete
+primitive word and both independent control-flow calculations.
+
+Compare206 DAG nodes/5409 leaves/depth38/zero6 for the best conservative
+full-FOL AS source with primitive equality. The substitution skeleton is
+77 nodes larger and still needs five guard implementations and a valid
+six-zero layout. This is a competitiveness screen, not a proof of an
+optimality bound: adding code can change sharing, and DAG size is not a
+physical state count. No allocation or runtime/startup verification was run.
+
+Artifacts
+  price_substitution.py: reproducible ASTs, macros, checks and capped layout.
+  price-report.json: all exact row ASTs, omitted guards, macro counts/metrics.
+  constructor-skeleton.sites.json:
+    SHA256 0eb3cc0a1d55c00636abae203416e5cc7b29edab95871f33d31aa1c50b7c326c.
+
+The full-first-order AS206 source, accepted Q195 package, and all Lean
+targets are unchanged. No additional sweep is recommended for this branch.

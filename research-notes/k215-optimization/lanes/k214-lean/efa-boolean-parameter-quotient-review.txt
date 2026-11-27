@@ -1,0 +1,134 @@
+Independent review of the EFA Boolean parameter quotient
+
+Verdict: PASS as a conventional source construction. No correction required.
+This review does not certify a Lean implementation, a numerical model, the
+existence of a chosen ultrafilter, or either frozen consistency endpoint.
+The reviewed proof is boolean-parameter-quotient-source-proof.txt at
+f1c11ded8e94b9343872bcd2912dcb9c9d4e5c16ef166600d8ab218cdb893b18.
+Its manifest is deddc881905464956fe44103feb3480bb35fd63e1f51949e8898b8254c3e07e4.
+All ten stated source/input pins match. The frozen Meaning and HornErasure
+pins are additionally recorded in the companion review JSON.
+
+1. Exact calculus and proof-object boundary
+
+Meaning.lean:3357-3395 defines exactly the nineteen retained schemes,
+raw comp/pair/sum/imp/eqCode operations, and the full Derivation constructors.
+HornErasure.Bare omits the full-calculus zero/dummy/bridge constructors.
+Its equality proof operations and caseSplit consume actual Bare proof
+objects; no semantic equation is used as a premise in place of a proof.
+The shared raw encodings of comp/imp and pairCode/eqCode cause no extra
+assumption. Every representative is an unrestricted Nat, including aliases.
+
+LiteralQuotient.lean:16-69 proves the literal relation is an equivalence
+and gives ofCode_eq_iff with both directions. Its definitions:71-96 lift
+literal operations only through actual congruence witnesses. The reviewed
+Boolean carrier is a different quotient, with relation
+ Nonempty(Bare(eqCode(n(a),n(b)))).
+Thus the class [a] denotes the Boolean value n(a), not the raw value a.
+Its J map is well-defined and injective by exactly ofCode_eq_iff and
+Quotient.sound/exact. No numerical interpretation is required.
+
+2. Well-defined operations and exact representative endpoints
+
+Complement congruence follows from compRight N applied to a witness
+n(a)==n(a'). For meet, the reviewed three-part witness has endpoints
+ n(add(a,b)) == sub(n(a),n(n(b)))
+                 == sub(n(a'),n(n(b'))) == n(add(a',b')).
+The middle step uses pairCong da (compRight N db), then compRight17.
+This needs only the two Boolean equivalences, not a==a' or b==b'.
+It matches ZeroTestAddition.lean:137-150 exactly, including argument order.
+Join descends as composition of the descended complement and meet.
+
+The image equations follow from zeroTestZero/zeroTestOne and the preceding
+meet witness. In particular J([one])=ofCode0 and J([0])=ofCode(one).
+J preserves each connective on arbitrary quotient classes by quotient
+induction. Injectivity then transfers identities without assuming that
+J is surjective or that each Boolean value is literally zero or one.
+
+3. Complete finite identity procedure
+
+The base normalization table for n/and/or follows from the listed actual
+zero-test, subtraction-zero and subtraction-diagonal proofs. In particular
+and(one,0)=sub(one,one)=0 uses subtractionDiagonal; it is not assumed.
+Each AST normalization is a finite composition of congruences and those
+proofs. Equality of the two finite truth tables ensures equal constants
+at every leaf. A false identity supplies no leaf equality proof.
+
+For k>0, the first coordinate in B0=P(0,I) becomes n(0)=one; in
+B1=P(one,I) it becomes n(one)=0. Later coordinates lose exactly one R.
+The coordinate reduction pi_(j+1) composed with either base explicitly
+uses associativity, rightProjection, then IdentityAdapters.row1 pi_j,
+whose endpoint is comp pi_j I == pi_j. This checked right-identity proof
+is present in the pinned inputs. LeftIdentity alone would not suffice.
+For T=P(S L,R), later coordinates remain n(comp pi_j R). The first
+coordinate is zero by zeroTestAfterSuccessor L, matching the B1 face
+composed with R through zeroComp. Constants use zeroComp/oneComp;
+connectives use compAssoc and binarySubstitution recursively.
+Consequently the supplied positive-face equality gives the exact
+successor premise required by BooleanCases.caseSplit:51-57.
+
+I inspected that caseSplit body. Its witness is caseWitness f; its three
+row19 premises are base, symm(caseWitnessFrame f f), and
+trans(caseWitnessFrame f g) step. All have the exact frozen scheme
+orientation. It does not assume an internal row19 implication theorem.
+Both recursive face calls reduce k, and every normalization recurses on
+a strict finite expression subtree. There is no induction principle
+being added to the object calculus. Composing the result with the finite
+nested tuple recovers every n(a_j) by projection and congruence. There is
+no numeral or standard-model restriction on a_j.
+
+I independently checked all seventeen listed finite identities on their
+sixty-six Boolean assignments. These checks establish the truth-table
+premises only. The reviewed recursive proof procedure, rather than this
+finite test or an intended model, produces the actual Bare witnesses.
+The resulting commutativity, associativity, idempotence, units, absorption,
+distributivity, complements and involution suffice for the Boolean
+algebra structure under x<=y iff meet(x,y)=x. In particular transitivity
+and the meet/join bounds follow using the displayed equations. No
+BooleanAlgebra instance has been inserted as an assumption.
+
+4. Collapse and later ultrafilter consumer
+
+LiteralQuotient.lean:98-103 states exactly
+ ofCode0=ofCode(comp1 0) iff Nonempty(Calculus.Derivation1).
+Its proof consumes HornErasure.full_target_iff_bare:166-179 in the correct
+orientation; the literal equality target is Bare59. The J equations and
+injectivity therefore give both directions of bottom=top iff target1
+has a full derivation. This is actual syntactic refutation, not a chosen
+semantic consistency definition. The no-target1 hypothesis is local to
+obtaining nontriviality and is absent from the unconditional construction.
+
+For p=n(a), q=n(b), zeroTestTriple composed with b gives n(n(q))==q.
+Thus sub(p,q)==0 yields and(p,n(q))==0. With x=[a] and y=[b], J carries
+this to x meet compl(y)=bottom, and injectivity reflects it. In any
+supplied proper ultrafilter, membership of x and nonmembership of y
+then contradict closure under meet and exclusion of bottom. Neither
+ultrafilter existence nor a numerical quotient is used by this argument.
+
+Two optional implementation clarifications do not change the verdict:
+- In section6 write x=[a], y=[b] after p=n(a), q=n(b). The current text
+  explicitly says 'via parameters a,b', so its intended meaning is
+  correct, but writing [p] could otherwise mean the complementary class.
+- Name IdentityAdapters.row1 in the B0/B1 coordinate normalization.
+  Its checked proof is already included, so this is not a missing input.
+
+5. Next concrete dependency
+
+Construct one actual proper ultrafilter on this nontrivial B and retain
+that same witness throughout the numerical comparison. A small countable
+construction can avoid importing a general maximal-filter development:
+enumerate p_n=[n], start b_0=top, and choose
+ b_(n+1)=b_n meet p_n if that meet is nonzero,
+         b_n meet compl(p_n) otherwise.
+The Boolean identities prove nonzeroness and b_(n+1)<=b_n. Define
+ U(x) iff there exists n with b_n<=x.
+Taking the larger index proves filter intersection closure; nonzeroness
+excludes bottom; stage n decides p_n or its complement. Every class has
+a representative, so this supplies a proper ultrafilter. This is a
+suggested bounded next source task, not a new checked module.
+
+After selecting U, numerical delta must be proved an equivalence, all
+required arithmetic operations must respect it, and the resulting
+quotient must satisfy bounded truth/induction. None follows merely by
+renaming B. The source packet correctly leaves all of these open.
+No files outside the owned review lane were changed and no Lean build ran.

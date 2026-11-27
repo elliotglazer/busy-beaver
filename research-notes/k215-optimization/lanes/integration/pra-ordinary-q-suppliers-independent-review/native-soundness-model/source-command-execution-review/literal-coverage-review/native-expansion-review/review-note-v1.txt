@@ -1,0 +1,78 @@
+Independent review of the Q218 native trace expander
+
+Verdict: PASS as a conventional constructive PRA argument under the exact finite symbolic protocol-success data. That finite premise has now been independently reviewed in the parent literal-coverage-review lane. No defect in the proposed bounds, run construction or reverse reflection was found. This is not a kernel export, a produced giant trace, a proof of blank startup, or a claim of totality in the weaker theory T.
+
+Reviewed source: lanes/integration/q218-source-refutation-extraction/native-trace-expansion-v1.txt
+SHA256 10f88a629dcb3eaa9205cccb7f6af4da765cb2c10be4b16e26fbc6e824f17e44.
+Source pin manifest: native-trace-expansion-source-pins-v1.json
+SHA256 979f67a09ca652451b38af65db5e6a5c4b1b066cbaf17418f6b923327e1104e3.
+All manifest inputs were read and their actual byte pins checked. The relevant Native and Runtime proofs were read as mathematical programs, not consumed merely as an abstract Reach theorem. The input symbolic success is the complete 6,109-case packet a8219269d6d0c4ef9a0199a9d245f98c0ad7d85e195f98267ed01e11547f3b97, independently checked by review_v2.py 36fb8f3319a07caa920b831c77aed42b7e60aabdce1eaace1992e144661de864 and reviewed in note 9fd25704cb8e513a0e8941ddf47460ea3ee85622d7b5c4e4024dfd4118bcae1a.
+
+1. What is constructed
+
+For the actual fixed symbolic branch, substitute its input natural n and full finite vs into the segment interpretation. Expand each symbolic rule by the actual conventional proof of sstep_sound: equalities contribute an empty transition list, concrete bit/fallback cases one actual row, scans a finite repeated-row list, and box cases the finite skip/carry/return construction in Native. Concatenation shares one endpoint configuration; it does not insert an artificial transition when the two descriptions normalize to the same zipper. The file carried by this interpreter is the original vs of that source instruction. Its changed view is already represented by the exact box effect; it is not mutated twice.
+
+Each needed operation is primitive recursive on natural or finite-list codes: split at r<9, repeat a given row a*n+c times, prefix traversal, trimming, list concatenation, and finite control dispatch. The recursive programs mirror the source proofs and use no search for a proof of Reach or unbounded search for a destination. On inputs failing the explicit guard or finite-success check, a fixed default makes the functions total. Correctness is asserted only under the actual successful branch and Valid guards, so that default cannot enter a valid construction.
+
+The finite table of symbolic branches supplies constructive information that bare existential Coverage would not supply by itself. Every accepted branch has an actual finite source-definable rule sequence. This review therefore agrees with the source's distinction between a qualitative Coverage theorem and a bounded expander based on its finite successful checks.
+
+2. Exact counting of the box proofs
+
+Write F(vs)=sum(v+2), and Fp=F(pre) for the prefix before the selected field. The following counts are obtained directly from the source recurrences, rather than inferred from the producer's duration metadata.
+
+skip crosses a value p by one separator transition and a scan of p+1 ones, costing p+2. Therefore skip costs Fp. fwd likewise has two fixed transitions and a scan of p ones, again p+2. carry_fwd has two fixed steps and a scan of p ones, so costs Fp. rollback_block has a scan of v plus two fixed steps, costing v+2; rollback costs Fp. The ret recurrence costs one entry step, a scan of w, and one separator step per field, w+2. ret_file and ret_file_any add no transitions beyond those recurrences: their rearrangements and trailing-blank identities are zipper equalities. Their nonempty cases cost exactly F of the returned file; the empty case costs zero.
+
+The actual fixed go steps in box_mark number three. Its skip and prefix return each cost Fp, hence a run of 2*Fp+3 transitions is produced. This formula includes the zero-prefix branch, where both prefix traversals are empty.
+
+box_decp has four fixed steps between the two prefix traversals. Under the nonzero premise, writing the selected field as v+1 makes its local case valid. It costs 2*Fp+4 and returns the actual extra true boundary bit with decr(r,vs).
+
+box_dec0 has seven fixed steps, plus carry and rollback, hence 2*Fp+7. The required following field exists since r<9 and length(vs)>=10. It is not assumed zero. The whole original file is restored.
+
+box_inc has seven go steps and one separately paid stL using the append-one tail. Its loop contribution is Fp + v + F(rest) + F(incr(r,vs)) = (F(vs)-2)+(F(vs)+1). Adding eight fixed transitions gives 2*F(vs)+7. The return traversal is over the incremented old file while the newly appended spare is retained as its suffix, exactly as the source proof writes it. The full output encoded file has length F(vs)+4: one new unit in the selected value, plus the new spare's encoding of length three. This must not be confused with the return loop's length or the physical file's number of fields, which increases by one.
+
+Consequently each box cost is <=20*(F(vs)+1), since Fp<=F(vs). Even the tighter coefficients give nonnegative slack over all natural F; no hidden large-F premise is needed. The source's more conservative intermediate counts are also safe. The small reviewer checks the exact source fixed-step counts and this coefficient arithmetic, but the loop arguments above are the proof.
+
+3. Non-box lengths and the instruction bound
+
+The clean full frame has n+66 non-box cells: one left marker, the source path, the n+64-path.length zeros, and the right file marker. Every actual path is <=37, hence <=38, so there is no problematic truncated subtraction. The sum of the denoted non-box segment lengths grows by at most one at each symbolic rule. Bit transitions and scans move cells; peeling repartitions a run; a left-empty view inserts at most one representation blank; the positive-decrement box excursion adds its single boundary bit. No rule duplicates the sole variable run. The evaluator does not feed normalized comparison lists back into execution, so deleting final left blanks cannot invalidate this direct invariant.
+
+Before any of at most 600 symbolic steps, every explicit run has length <=n+666. This bound refers to denoted cell length, not merely the number of symbolic segments. Oracle costs are bounded separately by 20*(F+1). Thus summing the deliberately generous per-rule bound gives
+ C = 600*(n+666+20*(F+1))
+   = 600*n + 12000*F + 411600.
+The proposed G=65536*(n+F+1024) exceeds it by
+ 64936*n + 53536*F + 66697264.
+All coefficients are nonnegative. Successful branches actually require at most 506 symbolic steps, so 600 leaves further margin.
+
+The initial progress flag is false. A successful branch has encountered a genuine concrete bit/fallback rule marked true. The expansion of that rule contains exactly one transition, irrespective of any zero-length scans elsewhere. Therefore the expanded duration is at least one. View changes, peeling, oracle calls and scans do not manufacture a strict-progress flag.
+
+At the end, sMatches_conc and the padding/effect lemmas identify the last normalized configuration with the intended next frame. They add no physical transition. The terminal branch reaches native 254; both rows there are absent. Its last ordinary transition into that state is counted. A failed lookup after arrival is not counted as a transition or appended as a duplicate terminal configuration.
+
+4. Full finite source histories
+
+Each normal instruction increases n by at most one. The physical file remains complete and keeps length at least ten. Its F increases by at most four: a positive decrement reduces it by one, an increment raises it by four as above, and other normal instructions preserve it. Thus after j normal instructions,
+ n_j<=n0+j and F_j<=F0+4*j.
+All branch tests use the current full file through the actual physicalRegister permutation. The field updates and padding updates are applied once, and future branches continue from that exact frame.
+
+For a source history with a halted final control, boundedly select its first halted prefix. If it contains k source steps, the final halt instruction is one of those steps. Stop after expanding that instruction; do not expand absorbing source-halt repetitions. Every segment is bounded by 65536*(n0+F0+5*k+1024), so the concatenation is bounded by
+ k*65536*(n0+F0+5*k+1024).
+This includes the case of an initial source halt instruction: k=1 and its actual terminal protocol is expanded. An initial at-frame is not itself a halted source state, so a claimed zero-step halted history would fail the input predicate.
+
+The interpreter and concatenation are PR. Zipper normalization preserves adjacency and endpoints because a view/effect change is equality, not an added transition. After t physical steps, normalized tape side lengths are bounded by the initial explicit support span plus t: a single step can enlarge the total explicit span by at most one, and trimming only shortens it. Encoding those bounded finite lists by a standard fixed PR coding gives a PR code bound. This makes the construction total in PRA without assuming that a weaker base theory proves a particular exponential or iterated trace-code bound. The agreed arithmetic trace codec is still a separate obligation.
+
+5. Reverse reflection and PRA justification
+
+Given an actual native history from the frame to a terminal configuration after N ordinary transitions, simulate at most N+1 actual source instructions. Each source step and each branch expansion is PR. Stop as soon as source halt occurs. If no source halt occurs, all N+1 normal segments exist with positive duration and concatenate to a successful native run longer than N, ending at another live root-84 frame. The actual table has both rows at 84, so the next-frame liveness is literal; it is not inferred from a generic label convention.
+
+Determinism and run_add identify the first N transitions with the supplied terminal history. Since its endpoint has no next row, no successful run of length at least N+1 can start from the same frame. This contradicts the concatenated run. Therefore the bounded source simulation finds a source halt. It is essential to use N+1, not N, and to have strictly positive segments. The contradiction does not assume Con218, eventual alignment of an arbitrary terminal time with a source boundary, or source correctness beyond the paid instruction contracts.
+
+The reasoning can be proved in PRA by quantifier-free induction on the PR characteristic predicates for the constructed lists and traces. Universal bounded adjacency assertions have PR characteristic functions; guards, endpoints and literal table lookup are likewise PR. Induction on the known source history or bounded N+1 recursion verifies the explicit constructors. This is a conventional construction and proof, not a serialized formal PRA derivation. It does not invoke soundness of an unbounded proof system or assume consistency to prove source reflection.
+
+Combining this reflection with the independently reviewed source Extract function gives frame-halt -> native218 refutation. The forward source search/enumerator and this expander give native218 refutation -> a run from that same frame. These are constructive implications without a consistency assumption. They remain frame statements until the actual blank-startup prefix is supplied. The separate model proof of PRA Con218 can then be used at the frame; it is not a premise of either conversion.
+
+6. Evidence, controls and remaining boundaries
+
+check_review_v1.py SHA256 9606ada84a97aba6f008e11d051d9d83fd390cc1cdcccfdf0e43e8c5ed981b56.
+receipt-v1.json SHA256 d73305204c451b891b2450249ae6d85dbe1906a4b6ca0cefcfb48229e3a1e8f3.
+The static check took 0.0038083 seconds. It pins every source, checks actual fixed-step syntax counts, verifies the coefficient slack and the live/terminal rows, and records eight small altered-bound/endpoint controls. No failed attempt occurred. This separate task used less than five seconds aggregate local process time at completion and produced no large artifact, native execution, proof expansion, build or remote action.
+
+The complete mathematical argument above, not marker searches or these controls, supports PASS. The source's duration coefficients are not relied on. Blank startup, dense relabeling, the exact agreed arithmetic sentence, final frozen-declaration consumption and any kernel acceptance remain outside this review. The finite symbolic-success premise is explicitly consumed from the reviewed Coverage package; an abstract Coverage assertion alone was not substituted for that constructive data.

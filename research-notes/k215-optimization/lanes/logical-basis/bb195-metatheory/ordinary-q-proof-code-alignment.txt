@@ -1,0 +1,229 @@
+Ordinary Q proof coding: existing sources and a small flat recoding theorem
+Recorded UTC: 2026-11-13T08:17:22.9147083Z
+Status: source audit plus a conventional uniform recoding proof. The small
+implementation checks the two storage formats only. It does not implement
+all Q proof rules or establish the full Q-to-native compiler.
+
+1. What actually exists in the checkout
+
+All paths below are beneath lanes/bb196-lean-build/pa196/vendor/Foundation/
+Foundation/ and were read without editing.
+
+FirstOrder/Arithmetic/Bootstrapping/Syntax/Proof/Basic.lean
+ SHA256 f1c7d60f45aa33f72e6bdfbd115961dfd19de330584e2060b4912b16b7de2a86
+ assumes an I-Sigma1 model near its beginning. Derivation is the Fixpoint of
+ the displayed blueprint, not a directly available Delta0 proof checker.
+ Proof(d,phi)=DerivationOf(d,{phi}); proof/derivation are Delta1 predicates.
+ The blueprint calls formula, substitution, setShift and HFS predicates.
+
+FirstOrder/Arithmetic/Bootstrapping/Syntax/Proof/Coding.lean
+ SHA256 d5f898661c1279f250ae745aa83fd0343ec448626012af980b9f9ba0103d6121
+ likewise assumes I-Sigma1. Sequent.quote uses sum(phi in Gamma) 2^quote(phi).
+ typedQuote constructs the corresponding internal proof code recursively.
+ These declarations do not already provide the required S^1_2 comparison.
+ Their existence in Lean does not lower their ambient arithmetic theory.
+
+FirstOrder/LK/Simplified.lean
+ SHA256 c1f0156fc8e580acdce80faeb08f167eb25576666c6558d356601c8abc5690a0
+ supplies an actual external finite syntax, LK2.Derivation, with ten rules:
+ closed, axm, verum, and, or, all, exs, wk, shift, cut. Its explicit conversions
+ to/from Theory.Proof retain cuts. This syntax is usable reference material,
+ but importing its HFS quotation would reintroduce an extra coding theorem.
+
+FirstOrder/Arithmetic/Q/Basic.lean
+ SHA256 9b9a3a70270a7b74d76d11bcd441f96282e842820c4a870e732eeb52c187ba37
+ gives a concrete finite theory in 0,1,+,*,<, with equality axioms, seven Q
+ axioms expressed using x+1, and the defining axiom for <. It is not literally
+ the 0,S,+,* presentation used in Ferreira-Ferreira. A definitional-language
+ comparison is needed if this precise theory is chosen. No such comparison
+ is being silently imported by calling both theories Q.
+
+Conclusion of the source search: there is no already-established weak-base
+numeric Q verifier among these files. The external syntax can be reused;
+the current internal HFS proof predicate cannot simply be called Delta0 or
+cut-absolute in T. This is a concrete source boundary, not a conceptual
+obstacle to using a simpler proof code.
+
+2. A definite ordinary Hilbert interface that avoids the HFS dependency
+
+The following is a proposed intermediate interface, not a newly frozen Lean
+endpoint. It can be selected as the standard Hilbert presentation of Q in
+the noninterpretability theorem. The source-to-native author must consume
+this exact interface, or give an explicit rule translation to its choice.
+
+Terms: Var(i), Zero, Succ(t), Add(t,u), Mul(t,u), with i a natural label.
+Formulas: False, Eq(t,u), Imp(A,B), All(i,A). They retain named binders and
+all labels, including zero; no identification with the positive native parser.
+Use ordinary capture-free substitution with an explicit free-for check.
+
+A finite proof is an ordered list of annotated formulas. Its allowed rows are:
+ K:      A -> B -> A.
+ S:      (A -> B -> C) -> (A -> B) -> A -> C.
+ Peirce: ((A -> B) -> A) -> A.
+ EF:     False -> A.
+ UI:     All(x,A) -> A[t/x], provided t is free for x in A.
+ QK:     All(x,A -> B) -> All(x,A) -> All(x,B).
+ V:      A -> All(x,A), provided x is not free in A.
+ EQ:     one of the finite universal closures of reflexivity, symmetry,
+         transitivity, Succ congruence, Add congruence, Mul congruence.
+ Q:      one of the seven universally closed ordinary Q axioms in 0,S,+,*.
+ MP:     two earlier rows A -> B and A, with current conclusion B.
+ GEN:    one earlier row A, with current conclusion All(x,A).
+
+EQ uses logical equality as an explicitly axiomatized binary relation. It
+has the standard classical first-order equality meaning. False is logical
+falsity; a refutation ends with False. Q's seven axioms are exactly the
+presentation in Ferreira-Ferreira Definition 1, with negation A->False and
+disjunction/existential expressed by their classical abbreviations. The
+fixed formulas for EQ/Q can be stored once. This is a usual finite-schema
+Hilbert system, not the weak ground calculus of Q195.
+
+A concrete flat field stream is:
+ [number_of_rows, record_length_0, record_0, ..., record_length_(n-1), record_(n-1)]
+where record=[rule_id, formula_token_length, formula_tokens,
+              annotation_length, annotations].
+Terms use prefix tags 0 Var followed by its label, 1 Zero, 2 Succ, 3 Add,
+4 Mul. Formula tags are 0 False, 1 Eq, 2 Imp, 3 All followed by its label.
+Parsing knows whether a term or formula is required, so the two tag spaces
+are unambiguous. MP annotations are [major_index,minor_index]; GEN annotations
+are [premise_index,label]; UI annotations contain a length-prefixed term.
+EQ/Q annotations contain the finite axiom number. Other rows have no annotation.
+All counts must be checked against the available field count BEFORE looping.
+All earlier-row conditions are strict. The final formula must be False.
+
+This fixes a deterministic verifier V_H on finite natural-field lists.
+A straightforward parser, binder-stack free-variable test, direct free-for
+substitution and literal formula comparison are polynomial in the BIT LENGTH
+of the field stream. No loop ranges over the numeric value of a variable
+label. There are at most L input tokens and L rows; even a naive verifier
+with repeated linear scans and explicit substitution has O(L^6) bit-operation
+cost. This is a conservative asymptotic statement, not a measured constant.
+
+No change of proof rules occurs in the recoding theorem below. If a different
+Hilbert basis or the Foundation LK2 interface is selected, its rule conversion
+is an additional finite proof task. Cut elimination is neither required nor
+licensed by this note.
+
+3. Two completely specified storage formats for the SAME field stream
+
+For k>=1, gamma(k) is Elias gamma coding: bit(k)-1 zero bits followed by the
+ordinary binary representation of k. The representation of the natural code
+always starts with 1, which protects initial zero bits in the payload.
+
+For fields xs=[x_0,...,x_(m-1)], x_i>=0, define
+ G(xs) = bitstring 1 gamma(m+1) gamma(x_0+1) ... gamma(x_(m-1)+1).
+ F(xs) = bitstring 1 gamma(m+1) gamma(w) bin_w(x_0) ... bin_w(x_(m-1)),
+ where w=max(1,max_i bit(x_i+1)). Empty lists use w=1.
+The fixed-width decoder rejects noncanonical width, trailing bits, excessive
+counts and truncated fields. The gamma decoder likewise consumes exactly
+its declared number of fields and rejects any trailing bits.
+
+Define total recoders f:G->F and g:F->G, returning a distinguished invalid
+code 0 on malformed input. They decode the field stream and then encode the
+same stream. They do not inspect whether the fields form a logical proof.
+
+Let L=bit(G(xs)) and K=bit(F(xs)). Then
+  K <= 4*(L+2)^2,                 L <= 6*K+4.                    (B)
+Indeed m<=L and each bit(x_i+1)<=L, so w<=L and the fixed data occupies
+m*w<=L^2 bits. The two gamma headers occupy at most 4L+2 bits. This is below
+the first bound, including m=0. Conversely the data occupies m*w<=K, each
+gamma(x_i+1) occupies at most 2w+1 bits, and the count header occupies at most
+2K+1 bits. Since m<=K, the second bound follows. All inequalities are loose
+and cover zero and power-of-two boundary values.
+
+A simple scan-and-copy implementation takes O((L+2)^4) bit operations and
+O((L+2)^2) bits of working storage for f; the same bound in K suffices for g.
+Thus the recoder's value bound is 2^(4*(L+2)^2), not a tower in the numeric
+value of the input. Malformed-input checks preserve the same bounds.
+
+4. Actual uniform proof of round trips and rule preservation
+
+Gamma blocks are uniquely delimited: scan the zero prefix of length a, read
+exactly a+1 further bits beginning with 1, and return that positive integer.
+The cursor lands immediately after its original block. The input count is
+read by the same operation. Reject if it exceeds the number of remaining
+bits, since every data field consumes at least one bit.
+
+For the decoding loop, after i<=m iterations the invariant is:
+ (i) the cursor equals the end of the first i declared blocks;
+ (ii) the output list is exactly [x_0,...,x_(i-1)];
+ (iii) every remaining block and all its bits are unchanged.
+The base is the position after the count header. The delimiter lemma proves
+one step. At i=m, exact end-of-input checking proves decode_G(G(xs))=xs.
+For F the analogous invariant uses cursor=start+i*w and a fixed-width slice.
+The width check gives decode_F(F(xs))=xs, including the empty-list case.
+Encoding the equal lists proves both round trips on canonical inputs.
+
+These arguments formalize in S^1_2 by length-bounded induction, with all
+cursors, field counts and copied strings polynomially bounded in input length.
+The standard polynomial-time function introduction theorem gives the actual
+scan/copy functions bounded graphs; it does not prove correctness by itself.
+The displayed prefix invariant supplies that correctness. Longer polynomial
+loop bounds are handled by padding the length parameter with a fixed smash
+term. No number induction through the input code's full VALUE is used.
+
+For any fixed verifier V on field lists, put
+ Prf_G(p) := G-valid(p) and V(decode_G(p)),
+ Prf_F(q) := F-valid(q) and V(decode_F(q)).
+For V=V_H above these are ordinary Q refutation predicates. List identity,
+not an appeal to completeness, proves in S^1_2:
+  Prf_G(p) -> Prf_F(f(p)),       Prf_F(q) -> Prf_G(g(q)).           (R)
+Consequently S^1_2 proves Con_G(Q) <-> Con_F(Q).
+Every rule, bound variable, term and earlier-row reference is preserved
+literally. No new proof rows, truth evaluations, or proof-tree unfoldings
+appear in the recoding.
+
+5. Cut absoluteness and exactly which coding gap this removes
+
+Use the bounded graph definitions of the polynomial-time decoders and V_H
+in Buss's language. Their formulas have only bounded quantifiers, whose
+bounds are fixed terms built from arithmetic, length and smash. Every
+inherited T-subcut J from q218-fixed-height-cut-transfer.txt is closed under
+these functions, and their defining bounded graphs are absolute.
+Structural induction on the fixed bounded formulas therefore proves
+  J(p) -> (Prf_G^J(p) <-> Prf_G(p)),
+  J(q) -> (Prf_F^J(q) <-> Prf_F(q)).
+This is a proved conventional coding-alignment route for the proposed
+interface, not an extra arbitrary absoluteness hypothesis. It uses the
+finite proof checker only, not truth for arithmetic or the candidate theory.
+
+Thus selecting this ordinary flat Hilbert input would remove the storage
+part of section 5's agreement premise in the cut-transfer note. The standard
+Hilbert consistency predicate in the metatheoretic obstruction may be
+instantiated with G; F is then provably equivalent by (R). One must still
+fix the exact ordinary Hilbert interface as the source of the full compiler.
+There is no claim that current Q218 code consumes it already.
+
+If instead the existing Foundation internal HFS predicate is mandated, the
+above does NOT assert its S^1_2 equivalence to G/F. Its non-elementary-looking
+set quote, Delta1 fixpoint and I-Sigma1 proof assumptions require a separate
+bounded/guarded recoding analysis. Avoiding that optional dependency is the
+substantive simplification identified by this audit. The frozen BB196 meaning
+and its Foundation predicate remain unchanged.
+
+6. Bounded implementation and remaining work
+
+q-proof-flat-recoding.py
+ SHA256 3ff9e55e87e3d430ab02c849ccf326816918d5768cd51faa8fa8068609c942d9
+implements the two formats and recoders with a 4096-bit diagnostic cap.
+q-proof-flat-recoding.json
+ SHA256 0f625f799b3fc33c7380f789e64444dcb3aeee1e6f1294c1b62dfa99886ec6fb
+records 820 round-trip cases, both quantitative inequalities, and 10 rejected
+malformed inputs. Maximum tested sizes were168 and177 bits respectively.
+These tests do not establish the uniform theorem and do not implement V_H.
+
+Next bounded authoring step: choose this exact source interface, implement
+its small parser/V_H and exercise one row of every rule. The full logical
+translation then needs the separate Q interpretation, source-substitution
+alpha-coherence, and mapping of these proof rules into the native calculus.
+No huge HFS proof object is needed to start or finish that interface work.
+
+Primary references:
+ Ferreira-Ferreira, Interpretability in Robinson's Q,
+ https://webpages.ciencias.ulisboa.pt/~fjferreira/RobinsonQ.pdf
+ Definition1 specifies ordinary Q. Pages12-14 discuss S^1_2 polynomial-time
+ function/predicate introduction and their bounded graphs. Lemma2 uses the
+ standard Hilbert consistency predicate for the noninterpretability result.
+ Buss, Bounded Arithmetic, chapter3, polynomial-time definability, is the
+ underlying theorem cited there. Its UCSD-hosted direct PDF fetch timed out
+ in this turn; no uninspected page-specific claim is made about that PDF.

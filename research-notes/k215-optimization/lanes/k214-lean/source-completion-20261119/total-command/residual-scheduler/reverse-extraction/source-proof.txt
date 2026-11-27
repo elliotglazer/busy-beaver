@@ -1,0 +1,212 @@
+K214 reverse and exhaustive source scheduler extraction
+2026-11-19; source-only implementation and conventional proof; not compiled.
+
+Scope and read-only inputs
+Three modules are added: ScheduleProgress, SourceHaltExtraction and
+ResidualHaltExtraction. ReverseExtractionAudit supplies future exact-type
+applications and thirteen type/axiom probes. All changes are confined to this
+new reverse-extraction directory. Earlier residual, command, MP, source and
+frozen files are unchanged. The preceding residual packet is pinned by handoff
+28131a00c88136d1c55b95cd06e3ba1c542364f286e3850cbcbb0424ecccf605.
+Root has read that source and is independently reviewing it; no new kernel
+acceptance is inferred. The older stage3 source acceptance remains pinned.
+
+The boundary is commandConfig 25 n pointer 0 s, whose registers are exactly
+[n,s.t,s.w,0,s.d,s.h,0,0,pointer]. The four raw Store fields and all counters
+and pointers are arbitrary naturals. No invariant of valid arithmetic codes,
+evenness, stack structure, blank stores or nonhalting is required. Selector
+and scratch are clean as prescribed by that actual boundary definition.
+
+1. Actual source semantics, not a terminality assumption
+M6.Source.Semantics defines Configuration with control and registers. Control
+has distinct constructors at(ordinal), exited, halted and malformed. Its step
+matches control: at(n) resolves and executes an instruction (or becomes
+malformed); every other control returns the entire original configuration.
+In particular step sites (halted,r)=(halted,r) is definitionally rfl, for every
+site array and full register file. source_halted_step proves this exact fact.
+The proof does not assume every terminal mode is a successful halt, and does
+not turn exited or malformed into halted.
+
+Steps sites 0 c c is refl. Its cons constructor advances exactly one actual
+step before its tail. M6.Source.Determinism defines run by that same step and
+proves Steps.eq_run, Steps.append, stable_steps and stable_outcomes_unique.
+Halts sites c is literally an existential natural duration and register file
+with Steps to the halted configuration. These definitions and complete helper
+bodies were read before writing the extraction proof. The helper module is
+an existing source dependency; this review did not compile or replay it.
+
+2. Normal schedule duration, derived from actual candidate traces
+schedule_normal_duration has as its only logical input an equality selecting
+the computed normal result of executeSchedule count n s. It proves a finite
+physical trace to that same normal endpoint with duration m>=count.
+This is stronger than merely supplying a positive duration when count>0.
+
+Induct on count, generalizing n and s. At zero, executeSchedule is normal n s,
+so constructor injectivity identifies final=n and out=s; choose m=0 and refl.
+At count+1, case on the actual executeCandidate n s result. A halted candidate
+cannot yield the assumed normal schedule constructor. A normal after gives
+executeSchedule count (n+1) after=normal final out. The induction hypothesis
+supplies k>=count steps from that exact carried store. candidate_normal_steps
+supplies m>0 steps from the original clean boundary to it. Appending gives
+m+k>=count+1. The actual output store after is passed unchanged into the tail.
+There is no progress, correctness, source simulation or duration supplier.
+
+3. Equal-length determinism rules out an at-control after a halt
+source_halted_steps_extend takes an actual t-step halted trace and t<=m.
+The proved source_halted_step and existing stable_steps extend the same halted
+configuration by m-t steps. Append and t+(m-t)=m give a trace of exactly m
+steps, preserving every register. The inequality is an arithmetic typing
+condition for extension, not a halting or simulation assumption.
+
+source_at_not_after_halt compares that extended halted trace with an actual
+m-step trace to (at pc,registers), both from the same source configuration.
+Steps.eq_run identifies both targets with the unique run sites m start.
+Their controls would therefore satisfy Control.at pc=Control.halted, which
+is impossible by the actual inductive Control constructors. This argument
+uses no stability assumption for the at-control and no first-halting-time
+assumption for the given primitive trace. The trace may already contain
+absorbing halt steps; the reasoning remains valid.
+
+4. Exhaustive extraction using t+1 actual candidates
+halting_trace_schedule receives only n,t,s,r and an actual Steps Program.sites
+trace of length t from commandConfig 25 n 0 0 s to (halted,r).
+Case on executeSchedule (t+1) n s. If normal final out,
+schedule_normal_duration supplies a physical trace to commandConfig 25 final
+0 0 out with duration m>=t+1. This endpoint has actual at-control 25, and t<=m,
+contradicting source_at_not_after_halt. The only other result constructor is
+halted final tail out, yielding the advertised finite schedule equality.
+The fresh counter n and all incoming raw store fields remain arbitrary.
+The t=0 boundary is covered by the same argument; it does not introduce a
+zero-step halt from an at-control.
+
+halting_trace_schedule_exact also identifies the primitive trace's full
+halted register file. The selected schedule equality is consumed by the
+existing schedule_halted_steps, giving another actual trace from the same
+start to (halted,commandRegisters final tail 0 out). Both targets are absorbing
+by source_halted_step, so stable_outcomes_unique gives configuration equality.
+Applying Configuration.registers yields
+  r = commandRegisters final tail 0 out.
+This is equality of the entire nine-register function, not only a top/header
+or control projection. It does not require the two trace durations to match.
+
+5. Actual candidate, carried store and Shift consumption
+halting_trace_shift_witness consumes the preceding exact schedule result,
+then consumes schedule_halt_witness. It obtains completed<t+1, a before store,
+the normal completed-candidate prefix, and the actual halted candidate at
+counter n+completed. It next consumes candidate_halt_witness on that precise
+before store. The resulting conclusion gives:
+  completed<=t;
+  executeSchedule completed n s = normal(n+completed)before;
+  executeCandidate(n+completed)before = halted tail out;
+  Enumeration.word(n+completed) = prefix ++ Shift :: Enumeration.residual tail;
+  executeWord prefix before = normal atShift;
+  atShift.t+atShift.h=1;
+  out=(atShift.h,atShift.w,atShift.d,0);
+  r=commandRegisters(n+completed+1)tail 0 out.
+The previously completed candidate stores and the successful command-prefix
+store are actual computed values; neither is reset or supplied by an invariant.
+The arbitrary raw stack and D register are retained exactly at Shift's halt.
+The final continuation is the actual unconsumed residual pointer.
+
+fresh_boundary_halts_iff_schedule packages both directions using the existing
+literal M6.Source.Halts definition. A primitive halt of length t yields the
+schedule with count=t+1 above. Conversely, any actual halted finite schedule
+is consumed by schedule_halted_steps and produces the required existential
+primitive trace and exact halted register file. It is a source-boundary helper,
+not a new frozen machine/calculus/theory endpoint.
+
+6. Residual entry: preserve future halting after exhaustion
+A primitive halt from a positive residual boundary need not occur inside that
+residual: it may occur in a later fresh candidate after normal residual
+exhaustion. The new residual theorem handles both cases explicitly and does
+not incorrectly equate all source halting with executeResidual itself halting.
+
+source_steps_run constructs Steps sites length c (run sites length c) by
+induction on length, using refl and the actual cons constructor.
+source_run_add proves run sites(m+k)c=run sites k(run sites m c) by induction
+on m. The zero case uses Nat.zero_add; the successor case is exactly the
+induction hypothesis at step sites c. Both are ordinary facts about the
+existing source run, with no new interpreter definition.
+
+source_halts_at_after_steps_iff takes an actual finite prefix ending at an
+instruction control (at pc,registers). Forward, let a primitive halt from its
+start have length t, and let the prefix length be length. If t<=length,
+source_at_not_after_halt is a contradiction. Therefore length<t. The exact
+identity length+(t-length)=t, source_run_add, prefix.eq_run and halted.eq_run
+identify the suffix run from the prefix endpoint with the same halted result.
+source_steps_run supplies its actual t-length step trace. Reverse, simply
+append the supplied prefix to any halted suffix. The helper does not assume
+the prefix avoids halt; its ending at a genuine at-control and determinism
+establish exactly what is needed.
+
+residual_boundary_halts_iff first consumes the existing unconditional
+residual_steps n pointer s, then cases on executeResidual pointer s:
+  normal out: its actual trace ends at commandConfig 25 n 0 0 out, so the
+              preceding at-prefix equivalence identifies all future halting
+              with halting from that exact fresh boundary and carried store;
+  halted tail out: its actual residual trace itself supplies Halts, and the
+                   right side of the equivalence is True.
+This holds at every pointer, including zero. At zero the residual trace is
+reflexive and the normal continuation uses the original store. A halted
+residual never triggers a further fresh candidate.
+
+residual_normal_halt_schedule consumes a computed normal residual result and
+an actual source Halts proof, obtains Halts at the exact fresh boundary using
+that equivalence, and then consumes fresh_boundary_halts_iff_schedule. Its
+result is the actual finite schedule starting at unchanged counter n and the
+entire residual output store out. No blank-store or fresh-start convention is
+silently substituted.
+
+7. Binder and hypothesis classification
+Every counter, duration, pointer, instruction ordinal, site array, configuration,
+register function and Store is data. Generic helper implicit binders are included
+in binder-audit.json, not omitted from the audit. The proof inputs are only:
+  schedule_normal_duration: the actual computed normal schedule equality;
+  source_halted_steps_extend: an actual Steps trace and t<=m;
+  source_at_not_after_halt: two actual Steps traces and t<=m;
+  three halting_trace_* theorems: the actual primitive halted trace;
+  source_halts_at_after_steps_iff: its actual finite prefix Steps trace;
+  residual_normal_halt_schedule: the computed normal residual equality and
+                                actual source Halts proof.
+The unconditional equivalences and elementary step/run theorems have no
+additional logical premise. None of the proof inputs is the desired scheduler
+conclusion, a command/scheduler simulation, an arithmetic-calculus soundness
+assumption, a refutation compiler or a consistency hypothesis. All source
+premises are consumed, and the final witness produces the candidate/store/Shift
+facts rather than taking them as assumptions.
+
+8. Status, future compilation and remaining work
+The exact new source, proof note, per-binder audit, dependency pins, bounded
+check receipt and future compilation map are in this packet. Static checking
+only inspects file bytes, source forms, import identities and binder types.
+No Lean build, source/machine execution, proof/certificate replay, numeric
+evaluation, remote submission or cloud-status observation occurred.
+The single bounded check took 0.1651121 seconds including its nested prior
+source-identity checks. It inspected all thirteen new declarations and all 64
+named explicit/implicit inputs: 52 data binders, two computed-result selections,
+seven actual Steps traces, two arithmetic bounds and one actual source Halts
+proof. The three new module bodies total 9,592 bytes; no trace term is generated.
+
+All thirteen new theorem bodies remain uncompiled. Future authorized checking
+must stage the unchanged preceding dependency closure, then ScheduleProgress,
+SourceHaltExtraction and ResidualHaltExtraction, then ReverseExtractionAudit.
+Check actual elaborated types, complete axiom closure, implicit argument
+inference at commandConfig, run-add normalization, constructor equalities and
+the source-premise consumption before any status promotion. A read-only old
+receipt cannot certify these new bytes.
+
+This packet supplies exhaustive source scheduler extraction at every clean
+fresh boundary and the exact reduction of every clean residual boundary. The
+next independent mathematical obligations are an actual finite refutation
+compiler valid for every incoming carried store, source-calculus soundness and
+completeness using the extracted Shift/candidate witness and actual compiled
+words, and the separate literal binary runtime/startup plus frozen ZFC bridges.
+No refutation word, calculus equivalence, machine startup result or frozen
+endpoint is assumed or produced here. No arbitrary dirty intermediate state is
+claimed to be a clean command boundary. No further scheduler progress supplier
+is required by the fresh-boundary equivalence proved in this packet.
+
+DRAFT_ANCHORS: eight champion anchors unchanged; two are K214.
+UNREGISTERED_SORRIES: 0 in the new source, textual only.
+DRAFT_IMPORT_VIOLATIONS: 0 in the checked new/prior Champion import closure.
+SEALED_THIS_TURN: 0. No source node or frozen endpoint is promoted.

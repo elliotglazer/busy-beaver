@@ -14,7 +14,7 @@ This private repository archives the machines studied in this project, reproduci
 
 ## Verification standard
 
-Paper results are being assembled to [Protocol A, edition 2](https://github.com/elliotglazer/protocols/blob/9d4be56ed4955ad66a82db6ed1acdbaf4f4144cb/Protocol_A.md). This import is not yet a completed tagged Protocol A release. An inherited unpublished assertion is either proved in the project or stated as a condition.
+Paper results are being assembled to [Protocol A, edition 2](https://github.com/elliotglazer/protocols/blob/9d4be56ed4955ad66a82db6ed1acdbaf4f4144cb/Protocol_A.md). The [version 1.0 release record](releases/pa184-conditional-v1.0.md) specifies the conditional PA184 result and its tagged TeX/PDF package. No unconditional ordinary-consistency verification is claimed. An inherited unpublished assertion is either proved in the project or stated as a condition.
 
 PRA is acceptable for PA and stronger-theory targets. Q retains its B target. This policy does not automatically lower an existing proof's metatheory. Ordinary syntactic consistency, native-calculus consistency and blank-tape nonhalting are distinct until their connecting arguments are established in the specified base.
 
@@ -23,3 +23,5 @@ Run `node machines/pa184/verify.cjs` for the independent PA184 finite reconstruc
 [Import provenance](evidence/import-manifest.json) pins revisions and hashes. [PA184 construction notes](research-notes/pa184/construction/STATUS.md) preserve the original artifacts and explicitly correct their mathematical release scope. Q218 historical records are under `research-notes/q218/historical-review/`; their PRA acceptance must not be read as B acceptance.
 
 Conversations, credentials and unrelated private material are excluded. Original notices remain with imported material. No blanket license for newly authored research is implied.
+
+[Full saved research manifest](evidence/local-archive-manifest.json) | [Original supplied handoffs](handoffs/README.md) | [Q reproduction commands](research-notes/Q-REPRODUCTION.md).

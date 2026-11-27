@@ -1,0 +1,266 @@
+Independent review of the guarded Q218 source-history envelope
+
+Verdict: PASS for the conventional guarded theorem in
+T = Q + I-Delta0 + Omega1, at the corrected source v3 specified below.
+This is a source-level mathematical review, not a kernel theorem or root
+acceptance. It does not establish physical-machine halting or its arithmetic
+trace, and it does not provide an elementary bound for the ordinary-Q frontend.
+
+Authoritative reviewed note:
+ lanes/integration/pra-proof-translation-technique-review/
+ ordinary-q-functional-compiler/runtime-frontier-audit/source-history-envelope/
+ guarded-source-history-envelope-v3.txt
+ SHA256 c204a169f538fa90969eadd18ba97a3b76c7a9123befe4fca165151eff4a9074.
+The exact v2-to-v3 diff is
+ 0d3debdac977a503d3d97f102c54ccdb9d69ce5f4233076791f0fa7330cab907.
+The original requested v2 is preserved at
+ 01da2268983dcd840b4e0462238d7d6391a68cdc23cfba927b66750d8744349b,
+and its original handoff remains
+ ea015a712fe973cee19c5a193b33d8bccb9c0d60fbbb5390b3eedd70d4652c2d.
+
+The author of this review is /root/q_gamma2_producer. I did not author this
+source-history envelope. I did author the consumed site 50 enumerator adapter,
+which was separately reviewed by /root/q_parameter_well_audit and the root.
+That prior authorship is disclosed; this review is independent of the present
+envelope's author and code, not a new independent review of my own adapter.
+No producer Python module was imported or executed. Acceptance receipts are
+not mathematical premises.
+
+1. The defect found in v2 and the precise repair
+
+V2 section 6 said all digit/Exp witnesses were bounded by E*. The actual
+exponentialDef in Exp.lean has existential X,Y <= y^4, as well as u <= y^2.
+Thus an output value y <= E* did not justify that literal bound on expanded
+formula witnesses. This was a real source-bound omission, not the absence of
+a Lean implementation. It was reported to the author and root immediately.
+
+The bounded induction itself was still available with fixed polynomial bounds.
+To preserve the stronger common-Z assertion, v3 explicitly proves 4e* < W:
+ 4e* <= 96 s H < 128 s H = 2^(V^2 + 3p^3 + 7),
+ V^2 > 3p^3 + 7,
+ U >= 2 V^2.
+All powers here have their supplied/extracted Exp witnesses. The middle
+inequality follows from the conditional bounded induction
+2^(2z) > 3z+7, z>=3. Its base is 64>16 and its successor difference is
+9z+18>0. Hence the final exponent is <U and 4e*<2^U=W.
+Exp addition now gives (E*)^4=2^(4e*)<Z before history construction.
+
+I read the actual Exp, PPow2, and LenBit definitions. Ext uses quotient and
+remainder witnesses bounded by X or Y. PPow2(u) uses m<2u; its SPPow2/LenBit/
+Sqrt clauses have bounded auxiliary values. With u<=y^2, y<=E*, and E*>=2,
+these fit the stated fourth-power bound. Resource extractions with output
+<=W have internal witnesses <=W^4<2^W=Z. For the latter inequality the
+conditional induction starts at W=32. The successor follows because, for
+z>=32, 4z^3+6z^2+4z+1 <= 15z^3 < z^4, so (z+1)^4<2z^4.
+
+The supplied top guard Exp(W,Z) has its own literal Z^4 bounds. V3 explicitly
+excludes these from any assertion that Z bounds its own definition. Likewise
+the native E6 input guards retain their literal polynomial internal bounds.
+These fixed parameter formulas do not compromise Delta0 induction.
+No extra exponential level is needed. I find the v3 correction sufficient.
+
+The earlier v1 checker failure is also preserved by the author. It expected
+the LF-normalized Exp hash while the local file has CRLF. The bytes normalize
+to the intended source. V2 corrected only that pin convention; v3 repairs the
+separate mathematical bound above. Neither failure is hidden by this verdict.
+
+2. Exact finite control and halt convention
+
+I read M6/Source/Syntax.lean and Semantics.lean directly. The independent
+checker uses ordered path intervals and binary search to resolve every source
+edge, rather than the producer checker's trie walk. All 4702 rows agree with
+the exact resolved-table fingerprint
+ bd8e27b0e5d896bc055bed54ce2badf896dec1e195ff7fa9664ba58677bdd729.
+The literal source input is site 50 and registers [4,0,0,0,0,0,0,0,0].
+The sole halt instruction is site 10. Dispatch48/49 goes to SHIFT4690,
+MP4583, or AX50. Ordinary return4689 goes to 25; SHIFT return4701 goes to 0.
+The actual loop proof, not a table fingerprint, supplies execution of these
+branches. The fingerprint binds the finite program used by that argument.
+
+The proposed arithmetic control coding is injective on all source controls:
+halted=0, exited=1, malformed=2, at(i)=i+3. Valid site tags are3 through 4704;
+an at(i) with i>=4702 has tag>=4705 and takes the malformed branch. A missing
+destination becomes exited, not halted. Terminal states absorb ordinary
+source steps. Source Next218 retains all untouched registers exactly and
+uses the actual zero/positive distinction on dec. The finite expansion is a
+Delta0 arithmetic formula; there is no semantic oracle hidden in its name.
+
+The initial arithmetic control is53 because it denotes source at50. It is
+unrelated to any native TM state called53. The source CH10 instruction executes
+one transition to halted control 0. Thus m is the number of actual source
+transitions including that last CH step. Merely reaching tag 13 does not halt.
+SrcHalt218 requires every row before m to have a valid at tag, so it records
+the first halt and cannot pad with terminal self-loops. The startup is not
+halted, hence m>0 follows. The construction stops when the first arithmetic
+SHIFT halt occurs, even if unused commands remain.
+
+This prefix also agrees with cyclic-source execution because it contains no
+exited state to restart. No physical startup, blank tape, or tape coverage
+premise is used to identify this source history.
+
+3. The fixed exponent and per-command bounds
+
+I read the command-body proof's actual scalar-loop analysis and its finite
+phase partition. A single body is bounded by 4702 f^[4702](B), with
+f(B)=100(B+1)^3 and B=2+sum(entry registers). Its finite source proof covers
+the arithmetic macros, comparison/drain blocks, and intervening instructions;
+it is not a claim that a command takes only 4702 source steps.
+
+For B>=2, f(B)<=800B^3<=B^16. Fixed composition gives exponent
+16^4702=2^18808. At each clean fetch, four actual store entries are <R and
+N,L and decoded operands are bounded by c+1. Fetch scratch and selector data
+are bounded by the seed. The coarse body-entry bound16R is therefore valid.
+Startup has B=6 and is covered too. The coefficient absorptions
+16R<=R^5, 4702<R^13 and 2700R^3<=R^15 hold already for R>=2.
+After paying fetch and adding the two costs, the exponent is at most
+5*2^18808+14, strictly below C=2^18816.
+
+For p=c+v+256, V=2^(p^3), p>=256 gives V>=2C. The same supplied exponent
+resources therefore pay the conditional value R^C=2^(CV). Since K+1<R,
+startup plus at most K=(c+1)^2 commands has total length
+ m <= (K+1) R^C <= R^(C+1) <= 2^(V^2)=H.
+All intermediate values have the same bound. Fixed site codes are below H.
+
+The crucial reuse is legitimate: each returned command ends at the next
+record of the already built macro history, whose store is again <R.
+Only the bound is refreshed; the actual store is retained. Within a command
+one follows the fixed 4702-phase profile. Across K commands one sums their
+costs. Iterating the cubic profile4702*K times would be a different and
+unpaid estimate, and the note does not do that.
+
+4. Guarded construction, including every append obligation
+
+The three-level local guard supplies Exp(p^4,U), Exp(U,W), Exp(W,Z).
+Conditional extraction gives V,R,H,D with
+ V=2^(p^3), R=2^V, H=2^(V^2), s=V^3, D=2^s.
+The inequality V^3=2^(3p^3)<U makes these extractions available; no total
+exponentiation function is introduced. The preconstructed cap
+Exp(e*,E*), e*=12s(H+1), pays all positions for two header fields and
+at most H+1 ten-field records. Section1 of this review pays their literal
+internal Exp witnesses. All bounds are fixed before induction begins.
+
+The required I-Delta0 formulas existentially bind a length <=H, payload<E*,
+position<=E*, and bounded state fields. They assert the exact entry and
+endpoint, each earlier finite Next218 edge, and the relevant loop invariant.
+Their universal indices are bounded by the current length or the fixed phase
+count. Exp is literally Delta0 after its internal bounds are expanded.
+Consequently these are legitimate bounded induction formulas, even though
+they assert existence of a partial encoded trace. Their availability does
+not follow merely from the PRA history constructor.
+
+The local loop obligations are paid by their actual scalar invariants:
+transfer/COPY conserve sums and frames; PAIR follows its triangular counter
+and polynomial q bound; UNPAIR consumes J while J+Cantor(X,Y)=Jold and its
+inner drains are bounded; CONS/PUSH/READ/TIMES compose those traces; CMP/MP
+and SHIFT use paired decrements and cleanup. The fetch prefix has its exact
+2-step or7N+4-step branches, relocated14-row decoder and literal dispatch.
+Those assertions use the already read command source proof and site 50
+adapter, not samples. Their control paths remain within the stated blocks.
+
+Nested drains invoke previously established bounded local trace lemmas.
+Each finite phase composition retains the full unrelated register frame.
+No arbitrary recursive evaluator or unbounded history collection is used.
+The fixed phase profile can be handled by finitely many polynomial terms
+and finite composition of the bounded proofs; it is not a variable-height
+recursion being declared T-total.
+
+For field append, Y<pos and x<D imply Y+x*pos<D*pos. Exact position powers
+exist below E*. Old digit moduli divide pos by conditional Exp addition and
+downward extraction, so old digits persist. Ten such appends form a row.
+Concatenation reads existing bounded digits and omits the duplicated entry
+record. Local helper traces fit the same cap; no larger array is presumed.
+
+The outer induction is on j<=K through the supplied macro history. Its base
+constructs the actual StartupBody, then ends at Fetch(4,0,S3), where S3 is
+the fixed nonzero-stack result. The fixed symbolic W3 bound gives its width
+v3=2^130+1 without expanding W3. Live commands append the exact matching
+source segment. A genuine halt preserves its source prefix under subsequent
+macro padding. Done retains a nonhalting prefix and never sets the halt flag.
+The macro pre-HALT padding store is correctly not equated with post-halt
+source registers. Final flag1 excludes Done-only completion.
+
+5. Codec and capacity
+
+The history packet has little-endian headers m,s, then m+1 records of exactly
+ten fields: control,N,T,W,A,D,H,X,Y,L. Positions use Exp(s(2+10j),b), and
+the fixed Dgt formula is the same bounded quotient/remainder relation as
+the reviewed twelve-field native packing source. Its variables are bounded
+even for zero payload/digits; no uniqueness across different field widths
+is claimed or needed.
+
+H<D, m<=H, and s<D pay both header fields and every source field. The capacity
+inequality s(2+10(m+1))<=12s(H+1) pays the entire exact packet including
+headers and terminal row. P=m+D*s+D^2*Y adds headers without changing any
+source digit and satisfies P<E<=E*<Z. One must not use the seven-field macro
+radix R for these instruction histories; the proposed new D is explicit.
+
+My tiny artificial packet fixtures test only this field layout, radix
+capacity, and old-digit preservation. They are not claimed to satisfy
+Next218 or to be executions of the source program. Mutations reject wrong
+width, start state, terminal tag, early halt, exited/malformed prefixes,
+out-of-range tags, a high tail, and a field equal to the radix.
+
+6. E6 composition and exact reuse of the macro history
+
+I checked the radix question against the actual persistent-enumeration
+source. Its sections2,3,4 define exactly p=c+v+256, V=2^(p^3), R=2^V and
+seven-field records at R. Its E5 composition invokes those same parameters.
+The site 50 adaptation replaces N0=2 by N0=4 and the initial store by S3,
+with the adjusted rank base; it does not choose another radix. Thus section8
+can consume that SAME packed macro history. There is no silent recoding or
+identification of arrays at different radices. Exp uniqueness identifies
+independently extracted values with the original R and position witnesses.
+
+The compiled reset/SHIFT word has candidate c>=33 and c<E3(q^4), where
+q=n+w+v+256. The source command table, retained parser tails, earlier-candidate
+residue, and final halt flag are supplied by the existing E5 construction.
+Its partial-correctness argument uses intervals of the one constructed
+history, rather than asking for a fresh run on an enormously enlarged width.
+The guarded source construction does not reset those stores or restart at2.
+
+Writing A=E3(q^4), the retained bound
+ p^4 <16A^4 <=E3(q^5)<=E3(q^8)=T3
+allows successive downward extractions from the sixth-level input chain:
+Exp(T3,T4), Exp(T4,T5), Exp(T5,T6). They yield the required G3 with Z<=T6.
+The first five input levels already pay the native word and macro history;
+the sixth pays the new source history and its position witnesses. The native
+input predicate is the exact valid twelve-field218 packet with selected
+conclusion1. It is not an arbitrary list or a machine-halting premise.
+
+Old packet/compiler objects stay under the common bounds supplied by the
+earlier construction. Literal internal witnesses of supplied or extracted
+resource guards have their own polynomial term bounds, as v3 now states.
+This does not change the six successive exponent values required as inputs.
+I find no further missing bound in this composition.
+
+7. Scope and finite evidence
+
+The exact conclusion is a guarded arithmetic history of the nine-register
+source beginning at site 50 [4,0,...,0] and ending at its first source halt.
+It is not the HFS machine history and has no 66-field physical representation,
+native blank state 74, root 84, or blank-start prefix embedded in its definition.
+The separate physical expander is not a premise of this review.
+
+The nested-cut observation consumes the previously stated finite-height
+T-subcut construction. It supplies E6 for native dimensions in J6. The note
+correctly leaves quantitative ordinary-Q FullTr output dimensions and their
+cut membership unpaid. Bare PRA totality does not establish those bounds.
+No new BB independence, unconditional physical halting, or kernel theorem
+follows from the present verdict alone.
+
+Independent checker: check_review.py in this review directory.
+Saved receipt: independent-check.json, SHA256
+14d878d333a17dfb1f97c75e4ad297ddfb18aca6b8e5e6204eb21a6f0a80268b.
+It binds all original and corrected source pins, resolves 4702 literal sites,
+checks finite coefficient identities, and tests 56 tiny field appends and 16
+negative controls. Its measured process time is 0.046875 seconds. It runs no
+source instructions or TM steps, expands no towers, imports no producer
+code, and performs no build or remote action. Exact pins and file sizes are
+in the receipt and final handoff. The final checker syntax check and successful
+run had no ignored failures. The only mathematical defect found was the v2
+Exp internal-bound issue above, repaired in the authoritative v3.
+
+Reproduce from the workspace with the installed Python executable, -B -X utf8,
+and this directory's check_review.py. Without --record the saved receipt is
+read and compared; no file is written. Samples and source hash equality are
+finite evidence, not substitutes for the universal argument reviewed above.

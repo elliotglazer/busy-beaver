@@ -1,0 +1,49 @@
+Q283 frame-gap admissibility and smaller initializer
+2026-11-12
+
+Q283 has maximum source depth39. The earlier generic depth-plus-ten rule
+was sufficient, but was not an exact lower bound for this source. The new
+audit checks every source site, both decrement outcomes, every valid
+register file and a symbolic natural amount of additional padding.
+
+Uniform symbolic results, 4,061 cases per gap constant:
+  39:230 failures; 40:111; 41:37; 42:10;
+  43 through49: all cases pass.
+
+The smaller failures include cases where a variable run reaches zero
+constant length and the unchanged symbolic executor cannot peel it without
+splitting on its natural parameter. Exact fixed-padding checks resolve
+that uncertainty:
+  fixed39:48 failures; fixed40:10;
+  fixed41 and42: all4,061 cases pass.
+
+Thus41 is the smallest base gap justified by these checks. For a gap
+41+n, use the fixed41 proof when n=0, fixed42 when n=1, and the uniform
+43+m proof when n=m+2. This covers every natural n, with arbitrary valid
+register contents. The conclusion is an established admissibility bound,
+not a claim that no more refined invariant could admit smaller padding.
+
+At fixed40, a depth39 CI1 case reaches a register box at a noncontract
+entry, reported as boxblocked. A bounded literal run with zero registers
+and one spare does not return correctly within2,000 steps; the same input
+at gap41 returns correctly in372 steps. No finite repeated configuration
+or blank-drift proof was found, so this bounded nonreturn is not a proof
+of divergence. The fixed40 symbolic contract failure is the precise
+current obstruction.
+
+Gap48 passes the full variable-padding check directly. The four-bit
+counter with three-cell extensions therefore replaces Q283's gap64
+initializer. After the existing helper and disjoint-read sharing, it uses
+50 fresh states instead of51. The resulting Q282 has the same232-state
+runtime. Full symbolic replay again passes all4,061 cases. Its complete
+blank startup reaches the exact gap48 frame in1,188 steps. All protected
+runtime rows remain unchanged; only the already justified111/0 initializer
+sharing is retained.
+
+The smaller gap was established by the complete source-interface audit,
+not inferred from maximum depth. Q283 and its earlier receipts remain
+immutable. The exact new table is q282-merged-gap48/machine.tm.
+
+The later Q280 alias-layout candidate has its own complete gap48 runtime
+replay. This Q283 minimum-gap analysis is not silently transferred to that
+different source.

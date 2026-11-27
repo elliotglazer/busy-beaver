@@ -1,0 +1,65 @@
+PA196 to PA195: smallest Lean obligations for a physical-only fold
+2026-11-13. Read-only source audit, no new declarations frozen or proved.
+Reference checkout: lanes/bb196-lean-build/pa196, commit 407cdc356f6b586635e71ac92be394255f4bfea4.
+
+Main conclusion
+
+If the M6 source is literally unchanged, the large logical, proof-compiler, scheduler, and PA consistency comparison need not be redone. The critical replacement is the machine-specific boundary from an internally coded source halt to the new literal table halt. An external Nat-only simulation cannot replace that boundary for the PA-unprovability theorem.
+
+There are two potentially short routes:
+A. A total state-map homomorphism from the old table to the new table, including both read bits, gives an internal trace map with no source reproof. The map need not be injective. It must preserve writes, moves, target mapping, start, and halt. This is an especially cheap option if an exact row merge exists.
+B. For a context-dependent fold, re-establish the source-to-table contracts for the new table and reuse the all-PA-model runtime architecture. A test showing agreement only on observed executions is not enough. The local conditions must follow from the source frame invariant or be included and proved in the all-model symbolic contract.
+
+Existing dependency boundary
+
+PA196/Arithmetic/RefutationMachine.lean:23 defines refutation_implies_literal. Its first substantive call, line31, is refutation_root_two_halts. That theorem yields an internally coded source trace from source entry25, with candidate counter2 and otherwise clean registers. It is independent of the physical decoder once Program.sites is fixed. The final call is StartupLiteralTransport.source_halt_literal.
+
+PA196/Arithmetic/Machine/StartupLiteralTransport.lean:16 consumes
+  CodedSource.Trace n cs entryState b, and control b=0,
+with n,cs,b ranging over an ARBITRARY PA model, and produces the exact literal arithmetic halting sentence in that model.
+
+PA196/Arithmetic/RefutationHalting.lean:14 uses completeness to obtain
+  PA proves nonhaltingSentence -> noRefutationSentence.
+PA196/Independence.lean:12 composes that with the unchanged
+  pa_proves_no_refutation_consistency.
+The Gödel step at line18 is likewise unchanged.
+
+Thus a new version of the source_halt_literal bridge is sufficient to keep the entire logical strength argument. It is not necessary to prove the reverse implication inside PA for this unprovability direction.
+
+What the existing runtime interfaces actually provide
+
+1. RuntimeContracts.check and RuntimeContracts.sound, lines23 and28, interpret a finite symbolic check as positive physical reach for all natural gaps/files. They are specialized to PA196.Table.machine. Table.native_boxes reduces the fixed native-engine rows to M6.Native.boxLemmas.
+
+2. The stronger all-model interface is
+  PAInternalUniformOracle.lean:75, FileBoxes.checked_contract.
+It lifts an accepted symbolic contract to a trace segment with arbitrary model-valued gap n and HFS-coded file xs. Its proof supplies real all-model oracle semantics; the Boolean check is not itself the semantic proof.
+
+3. PANativeTable.lean:28 binds each sparse native row to the internal arithmetic table. Line42 checks exact agreement with M6.Reference230 on M6.Native.boxRows. PAInternalNativeRows.lean then turns these bindings into arithmetic right/left/scan steps. A new decoder can keep the box proofs when those exact rows are preserved, but new table bindings must still be proved.
+
+4. PAModelPrimitive.lean:67 defines Implements with an explicit universal quantifier over PA models. The inc/dec/jump/halt constructors consume the checked contracts and prove exact source-register effects. OriginalModelCoverage.lean:36 assembles all 3812 source sites. There are 1147 decrement sites, so 4959 branch-sensitive runtime cases, including the halt case.
+
+5. EndpointInternalCodedSourcePhysicalStep.lean:45 and
+EndpointInternalCodedSourcePhysicalTrace.lean:58,84 lift a model-length source trace by a definable invariant. This is what handles nonstandard trace lengths. Their arguments are reusable once coverage has been re-established for the new physical table.
+
+6. EndpointInternalFixedTraceSigma.lean:34 proves a FIXED true startup segment inside PA by Sigma-one completeness. The actual finite startup and its endpoint must be checked for the new table, even if its final file agrees with the old one. StartupSourceTransport then concatenates startup with the internal source trace.
+
+7. StateMapProjection.lean:28 maps the internal auxiliary control vector to the exact literal table, preserving model-length indices and both tape vectors. The current internal table has Fin215 plus halt, while the public literal machine has 196 states. The padding-exclusion proof and row binding justify that projection. The auxiliary 215 is a proof representation, not the physical state count.
+
+Required new machine-specific evidence
+
+- Freeze the exact candidate table separately, with 195 working states, both binary rows per state, closed targets, start and unique halt, and exact native/dense row agreement. Do not modify the original PA196 bytes or declarations.
+- Establish any new local fold guards universally. Preserve or reprove native box-row agreement. For context-dependent merges, explain how each intermediate configuration satisfies its guard, rather than relying on finite observed coverage.
+- Check and kernel-certify new symbolic source contracts, keeping the same 3812 source sites, paths, effects, full-file invariant and gap floor48. The path bound38 remains reusable because the source is unchanged. If changed execution takes more fuel or different gap increments, update the certificate data rather than silently retaining old numbers.
+- Bind the new arithmetic transition formula and establish the all-model source_halt_literal replacement. One can retain an auxiliary Fin215 table to reduce irrelevant changes, marking the newly removed physical state as padding; then the final projection must prove it cannot occur and target a literal Fin195 table.
+- Check the new literal startup and use the fixed-trace PA lemma. Its initial file must still be the source scheduler's exact candidate-two entry, not merely a visually similar decoder frame.
+- Establish standard nonhalting of the new table. This follows from the full source simulation/positive invariant, or from a valid total row-map fold. It is separately needed for the fixed-standard-k BB bound bridge; source-halt -> machine-halt alone does not exclude spurious machine halts.
+- Instantiate the already developed BB finite-prefix and all-machine enumeration argument at 195. Its exact sentence definitions and endpoints need a separate author-approved target if they are new frozen declarations; the BB196 declarations remain unchanged.
+
+Important reuse limit
+
+The present helpers are often written with hardwired PA196 namespaces/table constants, not a machine parameter. Their mathematical proof structure is reusable, but one cannot apply PA196.RuntimeContracts.sound or FileBoxes.checked_contract to a new check function just by providing a Boolean equality. A narrow parameterized adapter or candidate-specific wrapper is required at that boundary. The original logical compiler/scheduler proofs can remain compiled dependencies.
+
+Likewise, StateMapProjection currently treats an injective relabeling of reachable auxiliary states. A genuine state merge cannot be passed off as that conjugacy. For route A, prove a new possibly noninjective row-map trace theorem. For route B, project the NEW auxiliary table to the new literal table after new runtime coverage.
+
+No Lean compilation was run for this audit. No claim is made that a PA195 physical candidate exists yet.
+

@@ -1,0 +1,240 @@
+Independent K214 reverse scheduler source review
+
+Verdict: SOURCE_REVIEW_PASS_PENDING_LEAN. The exact new conventional proofs
+and their written Lean bodies supply reverse scheduler extraction at every
+specified clean fresh boundary and the complete residual-entry decomposition.
+No mathematical defect is identified. Elaboration, inferred implicit arguments
+and transitive kernel axioms remain unobserved. No source node or endpoint is
+promoted by this review.
+
+Candidate handoff: b407c379bf2d1664eed35148f9a45c9e0ce5af1d519b03e7b22353948c50bfb5.
+Source proof: ce2d576c273da57be98ac1a3f0e2bbd5eff450aa8ceec7d50dbbda0bfc216693.
+New modules:
+ ScheduleProgress 9078dff67d615e5c19ecec6160c05e3dcd98cb07f1a783cf1c626b7ee98bf92b;
+ SourceHaltExtraction 88768597305ec57abb18f8acbb76510e634d4024670fa70d8d1d16d323d04976;
+ ResidualHaltExtraction ad975b21fb6cbe88cd13f95e03264e60cace735bbf517ced67f9e754023c5e13.
+Accepted finite scheduler source record:
+ review/k214-residual-scheduler-source-accepted-20261119.json,
+ SHA ede3caf38d2cd6da5ae06be51586312a057e37c80f11f8cc169c1088598e8601.
+Its prior handoff28131a00... is the exact supplier packet used by the candidate.
+The acceptance is source-only, pending Lean, and is consumed at that level.
+
+1. Evidence and independence
+
+I read every new theorem body, the full source-proof note, binder audit and
+future exact-type audit. I also read the actual M6.Source.Semantics and
+Determinism bodies, all four prior finite-scheduler modules, TotalCommand and
+CommandScheduler, actual Enumeration, Store fields, clean-register definitions,
+and the accepted scheduler review. Existing lower command/branch arguments are
+reused at their accepted source pins rather than independently replayed here.
+The 86 bindings and 51-module Champion import closure are independently
+recomputed in check-review-v3.py. No producer helper is imported or executed.
+
+Root suggested the timing-contradiction route; I independently checked the
+argument from the actual definitions. I did not author the candidate or its
+finite scheduler supplier. The verdict does not rely on the producer receipt,
+future #print axioms commands, or the root's suggestion being correct.
+
+2. Literal states, registers and terminal behavior
+
+Registers is Fin9 -> Nat. Configuration consists of the actual control and
+that full register function. Control.at, halted, exited and malformed are
+distinct constructors. step resolves an instruction only for at; every other
+control returns the entire configuration unchanged. Thus halted absorption
+preserves registers definitionally, while exited/malformed are not successful
+halts. source_halted_step uses exactly this clause, not a postulated invariant.
+
+commandConfig pc n l a s is at(pc) with
+ [n,s.t,s.w,a,s.d,s.h,0,0,l].
+At the reviewed boundary pc=25 and a=0. The input counter, pointer and four
+Store fields t,w,d,h are arbitrary naturals. Scratch/selector cleanliness is
+part of this explicit boundary, not a theorem about arbitrary dirty states.
+No stack validity, parity, well-formed arithmetic code, credit, blank-store
+or consistency condition is added.
+
+The actual Steps constructors count one primitive step at each cons. run uses
+the same step in that direction. Steps.eq_run and append follow directly by
+induction on these constructors. stable_steps iterates an actual fixed point;
+stable_outcomes_unique extends two absorbing outcomes to the common length
+n+m and uses deterministic run. These are the concrete helpers read, not
+replacement relations named Steps or Halts. Halts is exactly an existential
+primitive duration and full register function at control halted.
+
+3. Actual normal duration, including count zero
+
+executeSchedule count n s is a finite recursion on count. It carries each
+normal candidate's complete output store into counter n+1 and stops at a
+halted result. The only logical input to schedule_normal_duration selects
+its actual normal result. The equality is not a supplied correctness theorem.
+
+At count0 the definition is normal n s, so injectivity identifies the selected
+final/out with n/s, and a zero-step reflexive trace proves duration>=0.
+At count+1 a halted candidate is incompatible with the assumed normal result.
+For a normal candidate after, the induction hypothesis uses exactly counter
+n+1 and that after store and supplies k>=count. candidate_normal_steps supplies
+an actual m>0 primitive trace to this same boundary. Append yields m+k>=count+1.
+The lower bound is therefore paid once for each actual candidate; it is not
+inferred from the older weaker statement that positive count has positive
+duration. Arbitrarily many zero-cost candidates are excluded by the real
+positive candidate trace supplier.
+
+I traced that positivity through candidate_steps: the fresh command executes
+at least one primitive step even at raw0, then the residual is appended only
+after normal completion. Its duration is nonnegative. Residual pointer0 is
+reflexive, but the fresh command itself never disappears. The actual parser
+reads raw for a fresh fetch and increments its counter once; a positive
+residual reads pointer-1 and does not increment the counter. The source
+supplier has no progress or simulation premise hidden in its arguments.
+
+4. Arbitrary primitive halt implies the t+1 schedule halt
+
+Given a t-step actual halt and t<=m, source_halted_steps_extend appends m-t
+absorbing steps and uses t+(m-t)=m. The inequality hle is used by omega from
+the local arithmetic context. It is a real bound required for this identity,
+not an assumed conclusion or a soundness condition.
+
+If an actual m-step trace from the same start ends at at(pc) with t<=m,
+Steps.eq_run equates its endpoint with the extended halted endpoint. Projecting
+control equates two distinct constructors, contradiction. No stability of
+at(pc) is assumed. The t-step halt need not be the first halt: added absorbing
+steps do not affect this argument.
+
+Now case on the actual executeSchedule(t+1)n s. A normal result gives the
+reviewed trace of some duration m>=t+1 to at25. In particular t<=m, contradicting
+the actual halt by the preceding lemma. Therefore the computed result is
+halted. This is an exhaustive case split of the two existing result
+constructors. It does not assume schedule correctness, unbounded progress,
+calculus completeness, a refutation compiler, or a successful candidate.
+At t=0 the input at25 configuration cannot already be a halt; the implication
+still holds by the same contradiction and has no spurious zero-step witness.
+
+5. The exact register and Shift witnesses
+
+The selected halted schedule is consumed by schedule_halted_steps, giving an
+actual primitive trace to halted(commandRegisters final tail 0 out). Its
+duration may differ from t. Both halted endpoints are absorbing, so the read
+stable_outcomes_unique theorem equates their configurations. Projecting the
+register field gives equality of all nine registers. Equality of just a
+control, top element or header would be insufficient, and is not what is used.
+
+schedule_halt_witness consumes that exact schedule equality and produces
+completed<t+1, its actual successful prefix and actual incoming store before.
+Its final counter is n+completed+1. candidate_halt_witness is applied to
+executeCandidate(n+completed)before, not to a new or blank store. The witness
+then contains, with completed<=t:
+ executeSchedule completed n s = normal(n+completed)before;
+ executeCandidate(n+completed)before = halted tail out;
+ word(n+completed) = prefix ++ shift :: residual tail;
+ executeWord prefix before = normal atShift;
+ atShift.t+atShift.h=1;
+ out=(atShift.h,atShift.w,atShift.d,0);
+ r=commandRegisters (n+completed+1) tail 0 out.
+The last line denotes the actual function application with the displayed
+arguments, not a packed word or a partial register projection.
+
+The word and candidate suppliers were read, including immediate halt and a
+normal command followed by a later halt. Only executeCommand.shift has a
+halted constructor. It uses both natural cases of t+h=1 and preserves w,d
+while clearing h and moving the old h into t. MP and AX remain normal.
+A halted word retains its remaining suffix; it is not relabeled normal when
+the suffix is empty. Enumeration.word(raw) always has the first parsed command,
+while residual0 is empty. The full unconsumed tail is preserved in the final
+witness. No claim identifies this witness with an arithmetic refutation yet.
+
+fresh_boundary_halts_iff_schedule uses the exact Halts existential in both
+directions. The forward direction constructs count=t+1; the reverse consumes
+the actual finite schedule trace. No additional assumption is introduced when
+the witness is packaged into an equivalence.
+
+6. Residual entry is correctly exhaustive
+
+The source-run addition identity is proved by induction on its first duration,
+using the actual run equation. source_steps_run follows the actual Steps
+constructors. Suppose a supplied finite prefix ends at an at-control at time
+length, and there is a halt from the same start at time t. If t<=length, the
+above at/halting contradiction applies. Therefore length<t. The identity
+length+(t-length)=t, run_add and the prefix/halting eq_run equalities identify
+the suffix run with the same halted configuration. source_steps_run makes
+that suffix an actual Steps proof. Conversely append the prefix and a halted
+suffix. This proves the exact future-halting equivalence without assuming
+that the prefix avoids halt: determinism and its actual at endpoint prove it.
+
+residual_boundary_halts_iff consumes unconditional residual_steps at the given
+counter, pointer and entire store, then splits its actual result. A normal
+result ends at commandConfig 25 n 0 0 out and invokes the at-prefix equivalence.
+A halted result itself supplies the existential primitive halt and the right
+side is True. Thus a positive residual that exhausts normally may still halt
+in a later fresh candidate; the theorem explicitly retains that possibility.
+It does not equate all future source halting with immediate residual halting.
+
+At pointer0, residual execution is the zero-step identity and retains counter
+n and store s. At a positive pointer, strict decrease is parse.next<=raw then
+parse.next<raw+1; the source enumeration and total-command theorem preserve
+this convention. A halted residual never launches an extra fresh candidate.
+The final residual_normal_halt_schedule consumes its normal selection and
+actual Halts input, moves to exactly the resulting clean fresh boundary, and
+then applies fresh equivalence with the same counter n and output store out.
+No reset or alternative continuation convention appears.
+
+7. All inputs and consumers
+
+The independent scanner reconstructs the three modules'13 theorem headers,
+including implicit binders, and obtains64 individual inputs:
+ 52 finite data inputs;
+ 2 equalities selecting actual computed normal results;
+ 7 actual source Steps proofs;
+ 2 arithmetic inequalities t<=m;
+ 1 actual source Halts proof.
+The extracted table agrees with the producer's table, but was parsed directly
+from the Lean headers. There are no new section variables or instance binders.
+
+The explicit logical inputs are h in schedule_normal_duration; h and hle in
+source_halted_steps_extend; halted,active,hle in source_at_not_after_halt;
+h in each of the three halting_trace theorems; prefix in the at-prefix lemma;
+and normal,halted in residual_normal_halt_schedule. I followed each use in
+the proof body. The other five theorems have only data inputs. Existential
+durations, stores, completed counts, word prefixes and guards are outputs.
+None is a caller-supplied progress, simulation, compilation, refutation,
+soundness, consistency or desired-extraction premise.
+
+The generic source lemmas apply to arbitrary site arrays, configurations,
+register files and at-ordinals. The actual extraction specializes to the
+pinned Program.sites and exact clean boundary. This distinction is preserved.
+The displayed ReverseExtractionAudit applies the new witnesses at their
+claimed full types; its thirteen #check/#print axioms commands have not run.
+
+8. Static closure, limits and failures
+
+check-review-v3.py independently verifies86 exact file bindings, traverses the
+actual51-module Champion import DAG (48 accepted prior modules plus3 new),
+checks all64 header inputs and recomputes all15 frozen identities. It rejects
+new axioms, proof holes and a deliberately added progress supplier, while
+allowing those words in nested comments. The external M6/PA196 frontier is
+explicit in the receipt, not represented as a recursively checked kernel
+closure. All new proof-relevant actual external definitions used in the
+reverse argument were read directly.
+
+The initial checker had two reviewer limitations. Version1 required every
+proof to use ':= by' and stopped on the valid direct ':= rfl' absorption proof.
+Version2 incorrectly demanded a textual occurrence of hle, overlooking omega's
+use of the local arithmetic context. Both failures, original scripts and exact
+corrective diffs are preserved. Version3 permits direct terms and the reviewed
+arithmetic-context use, while retaining explicit occurrence checks for the
+other logical inputs. These were static-audit errors, not source mathematical
+defects; no producer or prior file was edited. The final successful static
+check took0.170849 seconds. Aggregate local process time, including both
+failures and source reads, remained below12 seconds and the25-second task cap.
+
+No producer script, compiler, proof replay, source or machine execution, remote
+operation, new Lean target, large artifact or frozen edit occurred. All new
+artifacts are below3MiB and50,000 serialized terms/text words. Source-pin and
+lexical checks alone do not prove the mathematics described in sections2-7.
+
+Future authorized elaboration must check the exact staged imports, well-founded
+scheduler equations, constructor rewriting, argument inference, run normalization
+and full axiom closure. Nothing here reports those as passed. The eight champion
+endpoints remain frozen drafts; the three separate BB196 endpoints remain sealed.
+The incoming-store refutation compiler, source/calculus soundness-completeness,
+literal binary runtime/startup and final ZFC bridges are separate obligations.
+No claim of complete K214 verification, new state record or frozen endpoint
+closure is made by this review.

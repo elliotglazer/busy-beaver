@@ -1,0 +1,196 @@
+Complement-adjunction as a shorter full-first-order Q theory
+Date: 2026-11-13. Status: conventional proof, awaiting independent review.
+No kernel certificate or accepted new machine is claimed.
+
+Language and candidate
+----------------------
+Use ordinary first-order equality and container-first R. Replace ADJ by
+
+  CADJ: forall x,y exists z forall u,
+        R(z,u) <-> (R(x,u) -> u=y).
+  IRR:  forall x, not R(x,x).
+
+The raw numerical calculus uses primitive E(u,y) in place of u=y and retains
+SYM, the other six logical heads, GEN, rho8, EqVac, MemVac, and the existing
+IRR proof. The native-to-neighborhood adapter is given below.
+
+The standard biconditional encoding saves two implication constructors and
+two false leaves relative to R(z,u)<->(R(x,u) OR E(u,y)). The measured whole
+source price is 202 unique DAG nodes and 4710 expanded leaves, versus
+203 and 4804 for the previous full-Q source, depth37 and zero6 unchanged.
+Exact source SHA256:
+22467b7a1c6d089bcd050783fb07c86f976c91c09126cd7f674d656469c59a15
+See lanes/q-machine/viable-alternative/cadj-price-report.json.
+This is a source price, not a physical state count or completed verification.
+
+1. CADJ+IRR proves ADJ+IRR
+-------------------------
+Fix x. CADJ(x,x) produces c with
+ R(c,u) <-> (not R(x,u) OR u=x).
+IRR and equality substitution show u=x implies not R(x,u). Consequently
+ R(c,u) <-> not R(x,u).
+For arbitrary y, apply CADJ(c,y) to get z with
+ R(z,u) <-> (not R(c,u) OR u=y)
+        <-> (R(x,u) OR u=y).
+Thus ADJ follows from two CADJ instances by a fixed finite first-order proof.
+No extensionality is needed. ADJ+IRR interprets AS+IRR by the already proved
+parameter domain D_a(x) = forall u(R(a,u)->R(x,u)); a is empty on D_a.
+See adjunction-irr-interpretation.txt. Composing with the standard AS-to-Q
+interpretation gives Q interpretable in CADJ+IRR.
+
+This does not derive a raw empty object. Indeed raw empty together with CADJ
+would give a raw universal object, contradicting IRR. The empty object above
+exists only after restricting the interpreted domain to D_a.
+
+2. Reverse interpretation: an update-log model inside AS+EXT
+------------------------------------------------------------
+This section supplies an internal interpretation, not merely an external
+hereditarily finite model. The ambient theory B is ordinary AS+EXT. Its
+empty-set and adjunction axioms give singleton, unordered pair, and
+Kuratowski ordered pair. Extensionality proves their functionality and the
+usual injectivity of ordered pair. No foundation or induction is used in
+these coding facts. Write <a,b> for this definable unique ordered pair and
+use nested ordered pairs for fixed-length tuples.
+
+B interprets Q. Fix that interpretation and compose it with an interpretation
+in Q of the following finite fragment of bounded arithmetic:
+ a nonempty numeric domain N, equivalence approximately, and strict order <,
+ where < is congruent, irreflexive and transitive;
+ distinct equivalence classes are linearly ordered;
+ forall a,b in N exists n in N (a<n AND b<n).
+Write a<=b for a<b OR a approximately b.
+Only these properties will be used. Existence of this fixed interpretation
+follows already from local interpretability of I-Delta0 in Q, since all the
+listed axioms have fixed proofs in I-Delta0. See Ferreira and Ferreira,
+Interpretability in Robinson's Q, Theorem2, printed p10:
+ https://webpages.ciencias.ulisboa.pt/~fjferreira/RobinsonQ.pdf
+
+If the chosen interpretation has tuple variables, encode the fixed-length
+numeric tuples by nested ordered pairs in B. If it uses a quotient, retain
+its equivalence approximately in timestamp comparisons. We do NOT identify
+numeric representatives by B's literal equality. If the chosen interpretation
+has parameters, fix one admissible parameter tuple; its admissibility and
+existence are included in that interpretation. All following formulas are
+uniform in these fixed parameters. No new axiom about N is added to B.
+
+Let bit0 be the empty set and bit1 its singleton. They are distinct by the
+empty-set axiom. The two bits are ordinary B objects. XOR and bit negation
+are finite Boolean case abbreviations.
+
+Define Shape(x) by
+ exists c,n,L (x=<c,<n,L>> AND c in {bit0,bit1} AND N(n)).
+The fields c(x), n(x), L(x) are unique whenever Shape(x) holds. Shape does
+not recursively require anything of L or its elements.
+
+Write rec(t,u,b)=<t,<u,b>>. Define Good(L,n) by these three clauses:
+ G1. Every r in L is rec(t,u,b) for t in N, t<n, b a bit, Shape(u),
+     and n(u)<n.
+ G2. If rec(t,u,b) and rec(t',u',b') belong to L and t approximately t',
+     then u=u' and b=b'.
+ G3. For every u occurring as the child field of a record in L, some
+     rec(t,u,b) in L has a greatest timestamp for that child: for every
+     rec(t',u,b') in L, t'<=t.
+
+The domain D(x) is Shape(x) AND Good(L(x),n(x)).
+
+Good permits nonstandard or externally infinite logs. We do not infer G3
+from finiteness. It is an explicit first-order domain condition, and we prove
+it is preserved by the construction. Only ordinary AS quantifiers are used.
+
+Define P(L,u) by
+ exists t (rec(t,u,bit1) in L AND
+           forall t',b' (rec(t',u,b') in L -> t'<=t)).
+For Good logs, G2 and totality show that the latest bit is unique up to numeric
+equivalence. If no record for u occurs, P is false. Define interpreted R by
+
+ R*(x,u) = c(x) XOR c(u) XOR P(L(x),u),       for x,u in D.
+
+D is nonempty. Choose any n in N and L empty. Good(L,n) is vacuous, so
+<bit0,<n,L>> belongs to D.
+
+IRR holds. If any record with child x belonged to L(x), G1 and injectivity
+of the tuple coding would give n(x)<n(x), contradiction. Hence P(L(x),x)
+is false, and R*(x,x)=c(x) XOR c(x) XOR false is false.
+
+Now fix x,y in D. Put a=c(x), b=c(y), m=n(x), and choose n in N with
+m<n and n(y)<n. Put f=a XOR b. By adjunction choose
+ L' = L(x) union {rec(m,y,f)}.
+Let z=<NOT a,<n,L'>>.
+
+Good(L',n) follows by a finite case split on the displayed adjunction:
+ G1: Old timestamps and child ranks are below m, hence below n. The new
+     timestamp is m<n, and the new child y has n(y)<n.
+ G2: Every old timestamp is strictly below m, so none is equivalent to the
+     new timestamp. Old-old pairs satisfy G2 by hypothesis. New-new is
+     immediate from injectivity of tuple coding.
+ G3: For child y the new record has greatest timestamp m. For any child
+     u!=y, all its records are unchanged, and its old greatest record remains.
+Thus z is in D. In particular the witness construction does not appeal to
+separation, deletion, replacement, induction, recursion, or choice.
+
+For u in D different from y, the records of child u have not changed, so
+ P(L',u) <-> P(L(x),u).
+Since the root color was flipped, R*(z,u) <-> NOT R*(x,u).
+For u=y, every old timestamp is below m, so the new record determines the
+latest bit, and P(L',y) has value f=a XOR b. Consequently
+ R*(z,y) = (NOT a) XOR b XOR (a XOR b) = true.
+Together these two cases give
+ R*(z,u) <-> (NOT R*(x,u) OR u=y),
+which is exactly CADJ. Target equality is literal B equality on D. The
+quotient in the auxiliary numeric interpretation does not change it.
+
+All definitions above are fixed first-order formulas. Each validation is a
+fixed finite proof from AS+EXT and the interpreted numeric-order facts.
+Therefore CADJ+IRR is interpretable in AS+EXT and hence in Q, using
+Damnjanovic's AS+EXT <=I Q result. See Theorem1 / the first mutual
+interpretability theorem, printed pp49-50:
+ https://arxiv.org/pdf/1707.03531
+Together with section1 this gives mutual interpretability with Q.
+
+The interpretation uses update logs because AS alone does not supply
+arbitrary finite-set deletion. A prior colored-HF model suggests the same
+idea, but external existence of that model is not used for this comparison.
+
+3. Native E-to-neighborhood adapter for raw CADJ
+------------------------------------------------
+Retain the symmetry-head-adapter.txt interfaces. In particular E(u,y)
+implies neighborhood equivalence N(u,y;q), and the calculus proves an
+existential E witness. Choose distinct fresh bound labels u,z,q and a later
+fresh v, as in the prior adapter. Under the prospective witness z put
+
+ H = Q_u [ R(z,u) <-> (R(x,u) -> E(u,y)) ].
+
+Propositional reasoning, E->N, and normal universal lifting give
+ (i)   Q_u [R(z,u) -> (NOT R(x,u) OR N(u,y;q))],
+ (ii)  Q_u [NOT R(x,u) -> R(z,u)],
+ (iii) Q_u [E(u,y) -> (R(z,u) AND N(u,y;q))].
+These are transformations under Q_u. They do not specialize a quantified
+primitive-E atom.
+
+Head5 plus SYM supplies Ex_u E(u,y). Using K and classical duality with
+(iii) gives Ex_u[R(z,u) AND N(u,y;q)]. Neighborhood symmetry/transitivity
+and R congruence prove
+ [R(z,u) AND N(u,y;q)] -> [N(v,y;q) -> R(z,v)].
+The consequent is u-vacuous. Apply the previously proved existsElim rule,
+then generalize at v, paying the freshness vacuity of H at v. Obtain
+ Q_v [N(v,y;q) -> R(z,v)].
+Now (i) and (ii) contain only R/N, so recovered neighborhood specialization
+and alpha conversion rename their binder to v. Combine all three conclusions:
+ Q_v [R(z,v) <-> (R(x,v) -> N(v,y;q))].
+Existential monotonicity at z converts the raw CADJ witness to this one.
+The same existing IRR proof survives because the logical heads are unchanged.
+
+The neighborhood quotient therefore satisfies CADJ+IRR and interprets Q.
+For the reverse comparison, ordinary equality together with the model from
+section2 validates E, SYM, every other retained head, and the raw CADJ axiom.
+The resulting finite proof translations retain arbitrary quantified cuts.
+No Herbrand expansion or ground-only consistency comparison is invoked.
+
+4. Verification boundary
+-------------------------
+Sections1-3 are a conventional mathematical proof and must be independently
+reviewed. Source-shape identity, numerical axiom enumeration, stack contracts,
+allocator feasibility, literal runtime correctness, and internal arithmetic
+formalization remain separate obligations. The one-node source saving does
+not establish any physical state saving. The literal ground-Q195 machine
+and sealed BB196 Lean targets remain unchanged.

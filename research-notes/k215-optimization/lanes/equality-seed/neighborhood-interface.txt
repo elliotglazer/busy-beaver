@@ -1,0 +1,214 @@
+Neighborhood-equality interface for the G-free K calculus
+Date: 2026-11-12
+Status: exact API and proof dependency audit; not a Lean/Rocq implementation.
+
+Definitions to preserve exactly
+==============================
+Keep KEind222's existing named-formula definitions, including order of clauses:
+  wa(A,B) = not(A -> not B)
+  biff(A,B) = wa(A->B, B->A)
+  Bin(v,x,y) = biff(M(v,x), M(v,y))
+  Bout(v,x,y) = biff(M(x,v), M(y,v))
+  Ev(v,x,y) = wa(forall_v Bin(v,x,y), forall_v Bout(v,x,y))
+  aux(x,y) = x+y+1
+  Eind(x,y) = Ev(aux(x,y),x,y)
+  th(M(i,j)) = M(i,j)
+  th(Eq(i,j)) = Eind(i,j)
+  th(bot) = bot
+  th(A->B) = th(A)->th(B)
+  th(forall_i A) = forall_i th(A).
+
+Consequences of preserving these definitions:
+- All existing semantic statements sat_Eind, eqFree_th, sat_mk and
+  fullSeed_quotient in KIndisc222 remain mathematically unchanged.
+- Their proofs use ordinary structure/quotient semantics, not C222's G row.
+- KLower's full-seed-to-ZF argument needs no change to its mathematical input.
+- A new wrapper fullSeed_of_derivable will use the new calculus's DerivableNF.
+
+Available checked ingredients
+=============================
+The combined-certificate.json and combined-guards.json establish finite
+schematic derivations of both reverse membership directions for the actual
+safe-negative bundle. Together with retained rho3/rho5:
+  E(x,y) -> (M(x,d) <-> M(y,d))
+  E(x,y) -> (M(d,x) <-> M(d,y)).
+These are uniform over all name coincidences by the recorded case split.
+Atomic equality/membership vacuity come from the new guarded bundle. Normal
+modal rules, negation/implication vacuity and existential elimination were
+expanded in the existing small certificates. No G or primitive equality
+reflexivity/symmetry/transitivity is available or required.
+
+Exact new derived interfaces
+============================
+Write D(A) for derivability of the code enc(A) in the new calculus.
+
+1. primitive_to_ev(x,y,v), with v!=x,y:
+   D(E(x,y) -> Ev(v,x,y)).
+   Combine the direct and reverse rewrites into Bin and Bout. Generalize each
+   under the premise E(x,y), using the paid atomic vacuity
+   E(x,y)->forall_v E(x,y). Assemble the conjunction.
+
+2. ev_reflexive(v,x):
+   D(Ev(v,x,x)).
+   Generalize the propositional theorems A<->A and conjoin. No freshness is
+   needed for this algebraic statement.
+
+3. ev_symmetric(v,x,y):
+   D(Ev(v,x,y) -> Ev(v,y,x)).
+   Lift the propositional biconditional-symmetry theorem under forall_v.
+
+4. ev_transitive(v,x,y,z):
+   D(Ev(v,x,y) -> (Ev(v,y,z) -> Ev(v,x,z))).
+   Generalize propositional biconditional transitivity, then use rho2 twice
+   for each membership clause and conjoin. This uses no generalization on
+   open hypotheses.
+
+5. bin_spec(v,d,x,y), with v!=d,x,y:
+   D((forall_v Bin(v,x,y)) -> Bin(d,x,y)).
+   From both membership rewrite directions under E(v,d), obtain
+     E(v,d) -> (Bin(v,x,y) -> Bin(d,x,y)).
+   Exchange the first two premises, generalize at v, and apply rho2:
+     forall_v Bin(v,x,y)
+       -> forall_v(E(v,d) -> Bin(d,x,y)).
+   The target Bin(d,x,y) is vacuous at v by the stated inequalities.
+   Existential elimination with retained rho1(v,d): exists_v E(v,d) finishes.
+   This uses the original K witness orientation. No primitive E symmetry.
+
+6. bout_spec(v,d,x,y), with v!=d,x,y:
+   D((forall_v Bout(v,x,y)) -> Bout(d,x,y)).
+   Identical to (5), using rewriting of the second membership argument.
+
+7. all_bin_alpha(v,w,x,y), with v,w both different from x,y:
+   D((forall_v Bin(v,x,y)) -> forall_w Bin(w,x,y)).
+   If v=w this is identity. Otherwise use (5) with d=w, then generalize at w
+   under the old universally quantified premise. That premise is vacuous at
+   w because w differs from v,x,y. all_bout_alpha is identical using (6).
+   This is a finite special-form alpha lemma, not general formula substitution.
+
+8. ev_alpha(v,w,x,y), with v,w both different from x,y:
+   D(Ev(v,x,y) -> Ev(w,x,y)).
+   Apply (7) separately to Bin/Bout and conjoin.
+
+9. eind_to(w,x,y), eind_of(w,x,y), with w!=x,y:
+   D(Eind(x,y) -> Ev(w,x,y))
+   D(Ev(w,x,y) -> Eind(x,y)).
+   Apply (8), using aux(x,y)!=x,y.
+
+10. Eind_el_r(x,y,d):
+    D(Eind(x,y) -> (M(d,x)->M(d,y))).
+    Choose w fresh from x,y,d, e.g. w=x+y+d+1. Use eind_to, its Bin projection,
+    then bin_spec(w,d,x,y), then the forward biconditional projection.
+    Fresh w avoids all problematic cases d=aux(x,y), d=x, d=y.
+
+11. Eind_el_l(x,y,d):
+    D(Eind(x,y) -> (M(x,d)->M(y,d))).
+    Same proof through Bout. These two statements cover translated rho3/rho5.
+
+12. Eind_euclid(a,b,c):
+    D(Eind(c,a) -> (Eind(c,b) -> Eind(a,b))).
+    Choose w fresh from a,b,c. Normalize both premises to Ev at w via (9),
+    use symmetry (3) and transitivity (4), then normalize the conclusion back.
+    This proves the translation of rho7 without proving primitive E's rho7.
+
+13. Eq_Eind(a,b):
+    D(E(a,b) -> Eind(a,b)).
+    This is (1) with v=aux(a,b).
+
+14. Eind_ex(i,j):
+    D(exists_i Eind(i,j)).
+    Apply existential monotonicity to (13) and retained rho1(i,j).
+    The index aux(i,j) is fixed by the syntactic labels, not a changing domain
+    value. The numeric inequality aux(i,j)!=i,j is all the freshness needed.
+
+15. Eind_vac(a,b,c), with c!=a,b:
+    D(Eind(a,b) -> forall_c Eind(a,b)).
+    Put v=aux(a,b). If c!=v, structural vacuity applies directly, since c
+    occurs nowhere in Ev(v,a,b).
+    If c=v, choose w fresh from a,b,c. Convert Eind(a,b)->Ev(w,a,b), apply
+    structural vacuity to Ev(w,a,b) at c, and lift Ev(w,a,b)->Eind(a,b) under
+    forall_c. This resolves a bound-name collision without assuming general
+    bound-variable vacuity or quantifier idempotence.
+
+These interfaces are sufficient for the existing Tarski completeness route.
+General capture-avoiding substitution or alpha conversion for arbitrary formulas
+is NOT required as a separate new component before the interpretation works.
+
+Direct interpretation of the named proof calculus
+=================================================
+Replace the old two-step route
+  Thm Ax A -> ThmK (th Ax) (th A) -> C222(enc(th A))
+with a direct induction whose exact target is:
+  Given hAx: for every A, Ax(A) implies D(th(A)),
+  for every A and h: Thm Ax A, prove D(th(A)).
+
+Constructor cases:
+  ax       hAx
+  mp       new-calculus MP
+  gen      new-calculus closed generalization
+  rho8     existing dominated-rho8 calibration to unrestricted rho8
+  rho2     retained rho2 at enc(th A),enc(th B)
+  rho4     retained rho4
+  rho6     retained rho6
+  rho1     Eind_ex
+  rho7     Eind_euclid
+  rho5     Eind_el_l with the matching source argument order
+  rho3     Eind_el_r
+  vacRel   projection of Vrel from the actual new guarded bundle
+  vacEq    Eind_vac.
+
+This constructor list was read from KEind222.thm_th. It is exhaustive for the
+pinned named calculus. It avoids importing ThmK.eq_symm, rho7_222, helper222,
+or any other G-dependent lemma.
+
+New completeness statement, preserving the old contract
+=======================================================
+For T: NF -> Prop, assume
+  hT: forall f, T(f) -> Cnew(enc(th f)),
+and assume no irreflexive membership structure with a valuation satisfies T.
+Then Cnew(F).
+
+Proof is the existing c222_complete composition with the direct interpretation
+above. Add irNF := forall_0 not M(0,0) to Ax. Its translated code is derivable
+as generalization of the propositional identity F->F, because M(0,0)=F.
+Apply ordinary Tarski completeness to obtain Thm Ax bot, interpret it, and use
+th(bot)=bot. No new semantic premise is introduced.
+
+KSeedModel222 adjustment and potential trap
+==========================================
+Define DerivableNF_new(f) := Cnew(enc(th f)).
+The new emitted bundle contains Delta, hence it is NOT equality-free even when
+its matrix is. The old proof that the entire emitted bundle is fixed by th
+cannot be copied.
+
+Instead, first project the emitted bundle propositionally to its equality-free
+safe seed core:
+  CoreSafe(a,b,c) := not nksSafe(a,b,c).
+For an equality-free intended matrix psi, use raw matrix negNF(psi) and private
+c=enc(negNF psi). Thus the effective positive matrix is psi. The code is at
+least 4 and therefore differs from the fixed role names 0 and 1. The safe-
+conversion certificate preserves c on both sides, and existing sat_dec_agree
+supplies freshness of that private label in the decoded raw matrix.
+
+CoreSafe has no equality atoms when its matrix has none. Therefore th fixes
+its named formula; enc_dec_enc applies; its new-calculus derivation is obtained
+by projection from the actual emitted bundle. A model of DerivableNF_new
+satisfies this core. Reading its semantics, or using the pointwise safe-
+conversion equivalence, gives SeedProp for psi.
+
+The resulting seed_eqFree_new feeds KIndisc222.fullSeed_quotient unchanged.
+Only the wrapper fullSeed_of_derivable changes to call seed_eqFree_new.
+The full-seed KLower argument then takes exactly its existing input.
+
+Status and remaining work
+=========================
+The modal T/reverse membership ingredients have small independently replayed
+Hilbert certificates. The N interfaces above are exact statements with finite,
+noncircular proof recipes, audited against the source constructor list. They
+have not yet been rendered as machine-checked Lean/Rocq declarations or a new
+linked Hilbert certificate. No mathematical obstacle was found in this pass.
+The most likely implementation mistakes are source argument order in rho5,
+confusing aux-label arithmetic with domain terms, or applying th_eqFree to the
+whole new bundle rather than its projected equality-free core.
+
+Checked update, 2026-11-13
+Items2-4 (common-probe Ev reflexivity, symmetry and transitivity) are now represented by an independently replayed1306-node/53943-byte Hilbert certificate. Run check_neighborhood_common_probe.py; see neighborhood-common-probe-result.json. Only K,S,DNE,rho2,rho6, closed GEN and MP occur. No G, equality or K-seed axiom is used. The certificate does not include the probe-alpha and E-to-Ev steps.

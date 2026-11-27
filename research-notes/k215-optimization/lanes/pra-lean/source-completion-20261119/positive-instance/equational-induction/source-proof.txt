@@ -1,0 +1,350 @@
+PRA243 GOODSTEIN AND FINITE EQUATION COMPILER -- SOURCE PROOF
+20261119 packet
+
+STATUS: SOURCE_PREPARED_PENDING_INDEPENDENT_REVIEW_AND_LEAN.
+This packet constructs the retained-calculus Goodstein rule, exact frozen-Term
+premise transports, a finite intermediate equation interpreter and a concrete
+counter identity consumer. It does NOT translate arbitrary StandardPRA proofs.
+No frozen target, Meaning, prior source packet or source-node status is changed.
+
+Owned directory:
+lanes/pra-lean/source-completion-20261119/positive-instance/equational-induction/
+
+1. Mathematical source and exact boundaries
+
+Read first: lanes/pra-machine/conventional-pra-calibration.txt, especially B-E;
+induction-equality-checkpoint.txt; equation-calculus.txt:14-131; the actual
+pra12_equations.py goodstein_premises and nine rule-tag checks;
+pra12_equation_compiler.py:52-135; pra12_calibration.py:167-178. These historical
+Python sources were READ ONLY. No producer, certificate or proof replay ran.
+The older twelve-schema/calculus numbering is not imported into Lean: the
+new source uses only the eleven actual frozen PRA243.Horn constructors and
+the already derived rightIdentity theorem. Raw numeric collisions are retained.
+
+The frozen StandardPRA Function and Term datatypes, their literal substitutions,
+all five DefiningEquation constructors and full Formula/Axiom/Derivation
+constructors were read in Champion/PRA243/Meaning.lean. Full StandardPRA has
+unrestricted first-order formulas, logical equality and all parameterized QF
+induction. It is unchanged and is not defined to mean the intermediate calculus.
+The original induction matrix can be an arbitrary quantifier-free formula,
+not merely an equation or a formula with a Booleanity premise.
+
+Term DEF handoff a0e88fd761edd60e820f5ef02ed7e6773688508c8ddaf328374fc99ff06cdb5d
+and its independent review handoff e25ccda28ecfd1958d598b4e2693c46f1b719af53a61bff724d417ad46f3023a
+are pinned. Stage5 b024161bbad4df7b6b9e378032e9c9813db86515b01b2bff4f6d303385993d4b
+is source acceptance only. No prior helper is described as compiled from that
+acceptance. input-pins.json records all 52 checked file hashes, including every
+frozen anchor/Meaning and the exact older mathematical/implementation sources.
+
+2. Raw Goodstein proof, with exact premise orientations
+
+Write C(a,b) for compose, P(a,b) for pairing, B=P(Z,I),
+T=P(C(S,L),R), D(F)=P(L,P(F,R)), and Q=C(L,R).
+The new rawGoodstein consumes precisely three finite Horn proofs:
+  p0: E(C(F,B),C(G,B));
+  p1: E(C(F,T),C(W,D(F)));
+  p2: E(C(W,D(G)),C(G,T)).
+These are LOCAL rule premises. They are actual Derivation values, not added
+Horn constructors, axioms, semantic statements or assumed compiler outputs.
+
+Let b=C(G,B), initial=P(Z,P(b,I)), transition=P(C(S,L),P(W,C(R,R))).
+The state lemmas construct, using pair distribution and projections,
+  C(D(F),B) = P(Z,P(C(F,B),I));
+  C(D(F),T) = P(C(S,L),P(C(F,T),R));
+  C(transition,D(F)) = P(C(S,L),P(C(W,D(F)),R)).
+The last tail is C(C(R,R),D(F))=R, by the earlier literal lastProjection.
+The same three facts hold with G.
+
+p0 supplies D(F)'s base equality to initial; D(G)'s base is immediate.
+p1 supplies the equality of D(F)'s successor to transition after D(F).
+The REVERSE of p2 supplies the corresponding D(G) equality. These orientations
+are visible in the pairCongruence calls; the premise types are not altered.
+The code invokes the actual retained iterUnique constructor twice and pays
+both displayed premises by minor-first MP. It obtains
+  D(F)=It(initial,transition), D(G)=It(initial,transition),
+then transitivity/symmetry give D(F)=D(G). Composition with Q and the two actual
+middleProjection proofs recover F=G. There is no appeal to semantic equality,
+uniqueness outside the calculus, hidden induction principle or PREM rule.
+
+The existing recInitial/recTransition definitions are consumed literally.
+This is the same state-carrying construction as the conventional calibration,
+rebuilt from the retained eleven-rule API rather than importing a certificate.
+
+3. The zero-parameter raw adapter is paid, not dropped
+
+rawGoodsteinZero has the unary input equations
+  FZ=GZ, FS=W P(I,F), W P(I,G)=GS.
+It lifts candidates to F'=C(F,L), G'=C(G,L), and update to
+W'=C(W,recDrop), where recDrop=P(L,C(L,R)). No assumption is made about raw F/G/W.
+
+The actual algebraic transports are:
+  F' B = F Z;
+  F' T = C(C(F,S),L);
+  C(recDrop,D(F'))=P(L,F');
+  W' D(F') = C(C(W,P(I,F)),L).
+The last identity consumes pairComposition on P(I,F) and leftIdentity L;
+it does not erase a terminal coordinate by convention. The G identities are
+constructed identically. Thus the three original proofs, postcomposed with L
+where appropriate, supply EXACTLY rawGoodstein's three lifted premises.
+
+After rawGoodstein produces F'=G', compose with recEmbed=P(I,Z).
+goodsteinEraseDummy proves C(F',recEmbed)=F by associativity, L P(I,Z)=I,
+and the already PROVED retained-calculus rightIdentity F. The same holds for G.
+The code then derives F=G. The discarded right-identity AX schema is never used.
+This dummy transport is valid for arbitrary raw codes and requires neither
+nullary constancy of a guessed code nor injectivity of numeric constructors.
+
+4. Exact frozen-Term premise vectors
+
+The actual source substitutions are defined using frozen finCase and Term:
+  goodsteinBase: (0, all source parameters), from n+1 variables to n;
+  goodsteinStep: (S x0, x1,...,xn), in n+1 variables;
+  goodsteinUpdate f: (x0,f,x1,...,xn), from n+2 to n+1.
+Their order is exactly (index, previous result, parameters). No fresh name,
+binder or capture condition is involved in this binder-free Term substitution.
+
+For at least one parameter, goodsteinBaseContext proves the packed base is B
+using packEta on all parameters. goodsteinTailContext proves that packing all
+nonfirst source projections gives R: the one-parameter case is literal R;
+larger cases reverse packComposition, consume packEta under composition with R,
+and consume leftIdentity R. goodsteinStepContext and goodsteinUpdateContext
+then produce T and D(termCode f). The k=2 projection convention remains literal
+R, and singleton packing has no terminal zero. The explicit split on positive
+context size pays the differing projection definition clauses.
+
+goodsteinTermAt composes the existing structural termSubstitution proof with
+an actual packed-vector equality. Each packed proof at every call is computed
+by one of the above context constructors. Its proof input is a small local
+transport rule, not a premise claiming the desired source equation compiles.
+
+termGoodstein transports each of its THREE actual compiled source premises by
+inverse left substitution/context identification, the supplied premise, then
+the right identification. This yields exactly FB=GB, FT=W D(F), W D(G)=GT,
+which rawGoodstein consumes. No premise is skipped or silently reoriented.
+
+For zero parameters, goodsteinBaseZero places the closed base into the existing
+one-variable dummy target. Its packed code is literally Z. The successor
+vector's code is C(S,I), so goodsteinStepContextZero consumes derived
+rightIdentity S to obtain S. The update vector is literally P(I,termCode f).
+termGoodsteinZero therefore pays the exact unary raw adapter's three premises.
+The original frozen nullary Function coding, Comp suffix and recursion adapter
+are preserved by the unchanged term/DEF dependencies.
+
+5. Intermediate calculus and its fidelity limits
+
+EquationDerivation is a NEW, EXPLICIT INTERMEDIATE finite proof tree on the
+UNCHANGED StandardPRA.Function/Term datatypes. It is not a new frozen target,
+not StandardPRA.Derivation, not a replacement definition of PRA, and not a proof
+that arbitrary StandardPRA derivations already translate. That bridge is OPEN.
+
+Its constructors are:
+* defining: an actual frozen DefiningEquation certificate, covering all five
+  original cases. An arbitrary instance is obtained by its real subst rule.
+* refl, symm, trans: exact terms and matching contexts/middle term;
+* congr: one earlier equation tree for each exact finite argument position;
+* subst: the exact frozen simultaneous substitution, with every source slot;
+* goodstein: exactly the three earlier equation trees at their displayed
+  base/step/update indices and the same actual update term.
+There is no assumption/PREM constructor, arbitrary equation constructor,
+semantic truth predicate, result oracle or premise saying the tree compiles.
+
+These seven constructors represent the historical nine equation-rule tags:
+DEF/REC0/RECS are grouped using the ACTUAL five-case frozen DefiningEquation,
+while the other six tags retain their judgments. Historical ordered-list
+references can be unfolded to these finite trees by recursion on earlier rows;
+a byte/parser adapter for historical Python rows is not implemented or claimed.
+It is not needed for the displayed actual counter tree.
+
+Unlike the older checker, the intermediate grammar also permits context zero
+and the no-parameter Goodstein rule. This extension has its real dummy Horn
+interpretation proved above. It does not restrict frozen StandardPRA and does
+not assume a missing no-parameter theorem. The mathematical first-order
+justification of this equation rule is QF induction on f=g: base uses p0;
+under f=g, actual term congruence yields w(n,f,p)=w(n,g,p), and p1/p2 finish the
+step. A Lean translation of that argument into the exact StandardPRA Hilbert
+constructors is still separate, as is the much harder full-PRA-to-equations
+refutation route. Neither direction is inferred from this intermediate type.
+
+6. Actual finite interpreter, including the difficult rule
+
+equationInstance proves, for ANY finite intermediate proof p:s=t in any source
+context n and ANY actual sigma into a nonempty target context k+1:
+  Nonempty(Horn.Derivation(E(termCode(s.subst sigma),termCode(t.subst sigma)))).
+The conclusion stays in Prop. The source proof tree is the object being
+interpreted, not a predicate asserting successful compilation. All Horn proofs
+used by the hard Goodstein case are obtained recursively from actual children.
+
+DEF calls accepted definingEquationInstance, thereby consuming all five
+actual defining-equation producers (including both recursion arities).
+REFL/SYM/TRANS consume derived equality constructors and recursive outputs.
+CONG recursively compiles every coordinate, assembles the finite family by
+finiteProofFamily, then calls actual termCongruence. The zero-argument case
+is the existing bare-code reflexivity branch, not an omitted obligation.
+
+SUBST uses the new structural termSubstCompose theorem. Its var case is
+literal; app lifts each child equality through the exact finite argument
+function. The interpreter applies the induction hypothesis to the ACTUAL
+composed substitution. It does not assume substitution compilation.
+
+In GOODSTEIN with positive parameter arity, the interpreter recursively
+compiles the base and both step children at their own identity substitutions.
+termSubstIdentity removes those actual syntactic identity substitutions.
+The resulting three Horn witnesses are passed to termGoodstein. Only AFTER
+that proof yields F=G is substituteEquation called with the requested outer
+sigma. This is valid for arbitrary substitution of the induction variable and
+parameters; the code never attempts to preserve induction shape under an
+arbitrary outer substitution without proof.
+
+In GOODSTEIN with zero parameters, the base child has actual context ZERO.
+It is recursively compiled under the unique empty substitution into context 1.
+closedGoodsteinBase proves that this equals the term's substitution by the
+literal goodsteinBaseZero vector. Its proof is termSubstCompose, a Fin 1 case
+split and termSubstZero; there is no chosen closed-term numerical value.
+The two step children are compiled at identity in context 1. Their actual
+witnesses are passed to termGoodsteinZero and then substituteEquation as above.
+Thus the n=0 case is a real consumer of the closed-base/dummy adapters.
+
+equationInContext consumes equationInstance at identity. closedEquation
+consumes it at the empty variable embedding into context 1 and the existing
+termSubstVariables equality to obtain the EXACT closedTermCode convention.
+Neither consumer assumes an equation theorem beyond its actual finite input.
+
+7. Prop/Type boundary and finite family assembly
+
+The frozen DefiningEquation lives in Prop; Horn.Derivation lives in Type.
+The intermediate tree is Type-valued but its defining node merely stores the
+original Prop certificate. The interpreter never eliminates that certificate
+to Type: it calls the earlier theorem whose result is Nonempty in Prop.
+All `obtain` extractions of Nonempty witnesses take place while proving another
+Prop (Nonempty of the final Horn derivation). No Classical.choice, decidability
+oracle, new axiom or carrier modification is used.
+
+CONG needs a finite family of actual Horn witnesses. finiteProofFamily proves
+(∀ i:Fin n, Nonempty(a i)) -> Nonempty(∀ i,a i) by induction on n. The empty
+case is Fin.elim0; the successor case extracts head and recursively obtained
+tail WITHIN PROP and constructs the dependent Fin.cases function. This is not
+unrestricted choice and supplies the real family consumed by termCongruence.
+
+8. Concrete unconditional consumer: counter(n)=n
+
+CounterConsumer declares the actual frozen descriptions
+  counterStep = Comp Succ (sole component Proj[previous]), arity 2;
+  counterFunction = PrimRec Zero[0] counterStep, arity 1.
+Its source update term is S(previous), in the exact two-slot order.
+
+counterBaseProof uses actual REC0 then the actual nullary zero defining
+certificate to derive the base equality. In particular it does NOT silently
+identify the empty vector Term.var with Fin.elim0; the extra zero equation
+pays precisely that syntactic endpoint.
+counterStepProof uses actual RECS, then the actual composition defining
+certificate instantiated at (index,counter(index)), then function congruence
+with the actual projection defining certificate. This produces S(counter(n)).
+counterComparisonStep is literal reflexivity of S(n). counterEquation supplies
+all three real proof trees to the no-parameter Goodstein constructor.
+
+counterCompiled consumes that tree through equationInContext and yields the
+compiled counter equal to identity. It takes NO proof, equality, totality,
+recursion-correctness or consistency input. counterInstance substitutes any
+actual frozen term in ANY context, including zero. counterClosedCompiled then
+uses closedEquation on that real tree. These consumers do not evaluate the
+counter, serialize a machine trace, or assume the desired identity.
+
+9. Complete premise classification and source fidelity
+
+binder-audit.json contains 118 rows: 64 SOURCE_DATA, 26 SOURCE_PROOF, 28 TYPING;
+STANDING=RULED=EXCESS=0. It covers 43 top-level declarations, all seven new
+constructor input lists, datatype indices, leading Pi inputs and the named
+nested universal indices of finite proof families. Proof-local lets and the
+structural induction hypotheses are documented above, not exported premises.
+This is a source inventory, not elaborated binder/axiom output.
+
+The 26 logical inputs are fully accounted for:
+* rawGoodstein and rawGoodsteinZero: three Horn proofs each (6);
+* termGoodstein and termGoodsteinZero: three Horn proofs each (6);
+* goodsteinTermAt: one actual tuple equality proof (1);
+* intermediate constructors: defining certificate (1), symm child (1),
+  trans children (2), congr child family (1), subst child (1), Goodstein
+  children (3), total 9;
+* finiteProofFamily: finite Nonempty input family (1);
+* equationInstance, equationInContext, closedEquation: one actual finite
+  intermediate proof tree each (3).
+No main compiler argument is a StandardPRA-to-intermediate translation,
+Horn interpretation, complete equation correctness predicate or endpoint.
+No Boolean truth/value assumptions, function-code injectivity, reflection,
+model, induction oracle or consistency premise occurs.
+
+BODY_MATCH: the named constructors and actual equation directions above.
+PUBLIC_CARRIER: exact frozen finite Function/Term syntax; arbitrary raw codes
+in the derived algebraic rules; all parameter counts, including zero.
+WELL_DEFINEDNESS: structural source recursion and actual frozen constructors;
+no universal function evaluator or numeric normalization is used.
+CHARACTERIZATION: explicit finite Horn proofs/Nonempty thereof at literal
+compiled equations. This does not characterize all StandardPRA derivations.
+CHOICE_INDEPENDENCE: no selected arbitrary witnesses or classical extraction;
+finite witnesses are assembled in Prop with every one consumed.
+DEFINITION_VERDICT: SOURCE_PREPARED_PENDING_INDEPENDENT_REVIEW_AND_LEAN.
+
+10. Precise remaining StandardPRA obligation; no closure claim
+
+The full desired input remains an arbitrary finite frozen StandardPRA derivation
+of falsity, including unrestricted quantified logical rules and every original
+parameterized QF induction axiom. This packet has no theorem translating that
+input to an intermediate 0=1 equation proof and takes no such theorem as a
+hypothesis. Constructing that finite proof translation remains OPEN.
+
+The existing conventional route still requires genuine Lean producers for:
+* the finite PR Boolean translation of each actual original QF formula;
+* literal Boolean arithmetic/equality and simultaneous-substitution proofs,
+  including the optimized equality-to-zero cases where source syntax changes;
+* the original-formula induction-witness equations, retaining every genuine
+  parameter and the explicit unused parameter when needed;
+* closed equation proofs for all actual universal axiom/equality instances;
+* the full first-order Hilbert-to-LK/universalization/finite extraction route,
+  followed by the actual finite propositional equation proof construction.
+Those must produce actual EquationDerivation trees, not a promise of existence
+accepted as an axiom constructor. The present compiler will then consume them.
+The historical Python-row-to-tree parser is also unimplemented, if that input
+format is later selected. None of these gaps is removed by counterCompiled.
+
+The existing frozen refutation route still lacks the actual closed producer of
+E(Z,C(S,Z)). ConstantOneConversion therefore still has no supplied input here.
+No final Horn target, PRA inconsistency, machine halt/nonhalt or equivalence
+endpoint is claimed, altered, added or sealed.
+
+A concrete next arithmetic input for the equation stage is the exact finite
+zero-test/subtraction Boolean infrastructure, beginning with actual zero-test
+REC0/RECS equations and a Goodstein proof of diagonal subtraction. Its needed
+proof trees can now use this compiler. It must preserve the frozen Function
+syntax and actual Booleanization/substitution choices of the source route.
+
+11. Static checks and unperformed elaboration
+
+The checker only reads/hashes source, verifies exact previous/frozen pins,
+traverses imports, inventories binders, checks balanced delimiters and explicit
+consumer markers. It performs no Lean build, source proof/certificate execution,
+numerical encoding, trace replay, source machine run or remote action.
+The recorded static pass took 0.079222 seconds; aggregate small local process
+time for this bounded task stays below 25 seconds. New Lean files total 25469
+bytes and 2572 whitespace lexical tokens; generated proof/trace terms are zero.
+All review artifacts are far below 3 MiB and 50000 terms per artifact.
+
+The prospective Champion closure is 14 files. Every module/source hash and edge
+is in source-check.json; only external frontier M6.Zip is outside this source
+traversal. All prior tuple, term, recursion, DEF and rightIdentity bytes match
+their pins. No target/provider import, textual sorry/admit/unsafe/custom axiom
+was found in this closure. Text scanning is not a kernel axiom check.
+
+Separately authorized elaboration must check the exact new module overlay,
+implicit context arithmetic and projection reductions, dependent Fin.cases,
+EquationDerivation induction case binders and generalized sigma/k motives,
+Nonempty elimination/finite family recursion, exact empty substitution
+reductions, and the concrete counter proof's folded Function/Term equations.
+Then inspect actual elaborated binder and axiom closures. No such result is
+assumed, and source preparation does not promote a source graph node.
+
+DRAFT_ANCHORS: 3 PRA243 / 8 total, unchanged DRAFT_SORRY/FROZEN_UNPROVED.
+FROZEN_MEANINGS: 3, all exact bytes unchanged.
+UNREGISTERED_SORRIES: 0 found in the listed Champion source closure.
+DRAFT_IMPORT_VIOLATIONS: 0 in that closure.
+BUILDS / SOURCE EXECUTION / REPLAYS / REMOTE ACTIONS: 0.
+SEALED_THIS_TURN: 0.

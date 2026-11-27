@@ -1,0 +1,227 @@
+Finite occurrence alignment for the PRA cut-free extraction
+2026-11-13. Source proof and proposed bounded API; no new Lean file.
+
+Purpose and exact existing carriers
+
+Use ContextExpansion L xs from Proof/ContextExpansion.lean, indexed by the
+EXACT List (FFL.FirstOrder.Proposition L). A cons carries Expansion L A and
+one context for its tail. Its holds is head.holds OR tail.holds, and valid
+quantifies over every original Boolean atomic valuation. Existing merge
+requires the two input contexts to have the same list index. The next helper
+must align lists that enumerate the same multiset, retaining every occurrence
+and its existing expansion.
+
+Assume [L.DecidableEq], the same syntactic signature condition required by
+the already selected Hauptsatz and LK traversal. Foundation's Formula.lean
+has the induced DecidableEq for Semiformula at lines292-342, using decidable
+free-variable equality; free variables here are Nat. This is a condition on
+syntax, not on the truth of any atom or the consistency of the theory.
+
+Existing constructive enumeration, with exact sources
+
+All Foundation paths below are relative to the pinned PA196 checkout's
+vendor/Foundation/Foundation/ directory.
+
+Vorspiel/Multiset.lean:82-84 defines Traversal s in Type, with zero and succ.
+Its toList at97-99 places the new occurrence at the head. coe_toList at106
+proves that this list represents s. The same file provides ofList, cast,
+erase and remove, with remove extracting Traversal s from Traversal(s+{A}).
+The last noncomputable inhabited instance is NOT used by the proposed route.
+
+FirstOrder/LK/Basic.lean:131-144 defines d.traversal by recursion on an actual
+LK derivation, under [L.DecidableEq]. Thus a proof supplies its conclusion
+list constructively. The and case uses the first premise's remaining context
+traversal after removing its principal A; it then adjoins A and B as one
+conjunction formula. The second premise's context must be explicitly aligned
+to that first traversal. This is the use of the helper below.
+
+Lean4.35 Init/Data/List/Perm.lean:90 gives Perm.mem_iff;
+:198-200 gives perm_cons_erase when A belongs to a list;
+:408-414 gives Perm.erase;
+:419-423 gives cons_perm_iff_perm_erase.
+Init/Data/List/Erase.lean:334-340 gives erase_cons_head and erase_cons_tail.
+These are source-inspected names, not conjectured search results. List.erase
+here uses a lawful Boolean equality induced from the decidable formula
+identity. Freeze that same equality convention throughout the helper.
+
+1. Select one formula occurrence and retain its expansion
+
+Proposed data-valued operation, in mathematical type notation:
+
+ select(A, e : ContextExpansion L xs, h : A in xs)
+   : Expansion L A x ContextExpansion L (xs.erase A).
+
+Compute by structural recursion on the data e or its source list xs.
+For xs=[] the membership premise is false; eliminate that false proposition.
+For xs=B::ys and e=cons(b,tail), decide the exact syntactic equality B=A.
+If equal, transport b along that equality and return it with tail. The list
+index xs.erase A is ys by erase_cons_head. If unequal, membership implies
+A in ys. Recursively select(A,tail), obtaining a and remainder. Return a
+and cons(b,remainder), with the erase_cons_tail index equality.
+
+Only an equality proof or False is eliminated into Type. The membership
+proof is used to justify branches and the recursive call. There is no
+elimination of an arbitrary many-constructor Prop into Type, no extraction
+of data from a permutation proof, and no noncomputable choice.
+
+Exact truth-preservation lemma, for every atomic valuation v:
+
+ e.holds(v) iff selected.head.holds(v) OR selected.remainder.holds(v). [S]
+
+Prove by the same structural recursion. In the equal-head case it is the
+cons definition, after equality transport. In the unequal-head case, let b
+be the preserved head reading, a the selected reading and r the recursive
+remainder. The induction hypothesis transforms b OR tail into
+b OR (a OR r); the result is a OR (b OR r). Both directions follow by the
+three explicit disjunction cases. This is stronger than one-way validity
+preservation and requires no relationship between the readings of two
+separate occurrences of the same formula.
+
+Repeated formula occurrences are NOT collapsed. select always removes the
+first matching occurrence in the current list. It leaves every other
+occurrence, including other copies of A, with its own expansion. For example
+[(A,e0),(B,f),(A,e1)] yields e0 and [(B,f),(A,e1)] when selecting A. A second
+selection yields e1 and [(B,f)]. It never merges e0 and e1 at this stage.
+
+2. Align a whole context by recursion on the target list
+
+Proposed operation:
+
+ align(e : ContextExpansion L xs, ys, p : List.Perm xs ys)
+   : ContextExpansion L ys.
+
+Recurse structurally on ys, generalizing xs and e.
+If ys=[], p forces xs=[]; return nil after that index equality.
+If ys=A::zs, Perm.mem_iff gives A in xs. Apply select to e. Erasing A on both
+sides of p, then erase_cons_head, gives
+  p' : List.Perm (xs.erase A) zs.
+Return cons(selected.head, align(selected.remainder,zs,p')).
+The recursive target list is the literal tail zs, so termination needs no
+measure on proofs or on dependent transported contexts.
+
+Prove, by induction on ys generalizing xs,e,p, for every valuation v:
+  align(e,ys,p).holds(v) iff e.holds(v).                           [A]
+The nil case is False iff False. The cons case is [S] combined with the
+induction hypothesis for the selected remainder. valid is therefore
+preserved in both directions as an immediate consequence.
+
+List.Perm is used ONLY for membership, length or nil equality, and the next
+permutation proposition. Do not implement align by a Type-valued recursion
+on the Prop-valued List.Perm derivation. Although permutation induction is
+valid for proving a proposition, that implementation would violate Lean's
+Prop-elimination restriction and is unnecessary.
+
+For example, aligning [(A,e0),(B,f),(A,e1)] to [A,A,B] gives
+[(A,e0),(A,e1),(B,f)]. The two A witnesses remain separate, in their original
+relative order. A duplicate A selected from the side context rather than a
+syntactically indistinguishable principal occurrence is legitimate: the
+sequent is a multiset, and [S] accounts for the readings of all occurrences.
+
+3. Connect equal multisets to this finite operation
+
+For lists xs,ys, the exact relation needed is
+  ((xs : Multiset Formula) = (ys : Multiset Formula)) -> List.Perm xs ys.
+This is the defining quotient relation of Multiset, recoverable by the
+quotient equality theorem. The final Lean helper should use the available
+Mathlib coe-equality lemma after checking its exact name, or explicitly use
+Quotient.exact at this definitional instance. It is a Prop-valued conversion;
+it does not choose a representative from a quotient. The generic Mathlib
+multiset implementation source is not currently present in the local cache,
+so no uninspected convenience lemma name is asserted here.
+
+For two EXPLICIT traversals t,u of the same sequent S, coe_toList gives the
+required equality of their represented multisets. Thus align converts
+ContextExpansion L t.toList into ContextExpansion L u.toList with [A].
+No call to Multiset.toList or the noncomputable Traversal.inhabited instance
+is needed: t and u are data from existing derivations and remove operations.
+
+A useful equivalent wrapper accepts a target list plus its explicit equality
+to the source multiset. This only supplies proof of the input list relation;
+it does not assert existence of an expansion or encode the desired extraction
+result in a premise. select and align construct the expansions themselves.
+
+4. Feed the literal LK constructors
+
+The exact constructors in FirstOrder/LK/Basic.lean:63-69 are contraction,
+weakening, or, and, all, exs, with multisets as side contexts. Let a recursive
+extraction return expansions indexed by its concrete d.traversal.toList.
+Here are the operations needed for the three requested cases.
+
+Weakening d : Gamma -> Gamma+{A}.
+The existing traversal is d.traversal.succ A, whose list is A::oldList.
+The conclusion's E-only evidence supplies ExistentialOnly L A. Apply the
+already implemented defaultExpansion and ContextExpansion.weaken, obtaining
+that EXACT list index. holds_weaken preserves validity. This case needs no
+permutation operation at all.
+
+Contraction d : Gamma+{A,A} -> Gamma+{A}.
+Select A from the premise context, then A again from its remainder. The
+multiset equality proves membership on the second selection, even when
+Gamma contains further copies of A. Denote the two selected expansions e0,e1
+and the remaining context c, which represents Gamma. Use the already proved
+Expansion.merge e0 e1 and form cons(merge e0 e1,c). By applying [S] twice,
+the old disjunction is e0 OR e1 OR c. Expansion.merge_dominates proves the
+new disjunction. Align this candidate context to the concrete list of
+(d.contraction).traversal using their equal represented multisets.
+
+The existing contraction traversal removes only ONE A occurrence because
+its conclusion still contains one A. Our algorithm selects two temporarily,
+merges their expansions, then reinserts one. These counts agree exactly.
+Neither the existing traversal's chosen remaining A nor a duplicate in Gamma
+needs to be identified with a particular old expansion; final alignment
+retains all candidate occurrences and [A] preserves their disjunction.
+
+Conjunction dA : Gamma+{A}, dB : Gamma+{B} -> Gamma+{A and B}.
+Select A from the recursively extracted first premise and B from the second.
+Let eA,eB be the selected principal expansions and cA,cB their remainders.
+Their lists both represent Gamma. Choose the already supplied traversal
+  tGamma = dA.traversal.remove(A).
+Align BOTH remainders to tGamma.toList. This avoids relying on a definitional
+equality between the list returned by select and the list inside remove's
+casts. The needed multiset equalities follow from select's erase index,
+coe_toList, and cancellation of the adjoined principal occurrence.
+By [S] and [A], cons(eA,aligned cA) and cons(eB,aligned cB) are both valid.
+Apply the already checked ContextExpansion.and_valid. Its result is
+  cons(Expansion.and eA eB, merge(aligned cA,aligned cB)).
+The list is exactly (A and B)::tGamma.toList, hence the and constructor's
+chosen traversal list after unfolding traversal/succ/toList. It contains
+witnesses from BOTH premise contexts. If a harmless cast obscures that last
+list identity, use the same alignment wrapper and [A]; do not erase either
+context to force definitional equality.
+
+This also prepares the or and exs cases: select the required principal
+occurrence(s), combine or wrap them, retain the remainder, and align to the
+conclusion traversal. The all case is excluded by the already described
+E-only invariant. These extra cases are not implemented by this note.
+
+5. Exact first module boundary and remaining obligations
+
+The next bounded module can import the checked ContextExpansion and the
+minimal List permutation/erase API. It should define select, prove [S],
+define align, and prove [A]/validity preservation. All are finite operations
+on supplied lists and contexts, under decidable syntactic formula equality.
+It does not need the whole LK module, defaultExpansion, or a new global
+extraction assumption. The multiset/traversal wrapper can follow after those
+four definitions compile, using the exact existing traversal API above.
+
+The module's parameter p : Perm xs ys is precisely the source relation for
+an alignment lemma, derived from the actual LK sequent equalities at use
+sites. It is not an extra endpoint hypothesis. The final cut-free recursion
+must still derive E-only evidence for premises, invoke these helpers for
+every literal rule, and prove its output validity. No completion of that
+recursion, kernel audit or runtime theorem is claimed here.
+
+Source identity receipt
+
+ContextExpansion.lean SHA256
+baeb40bc2d3dbb2235df66a64210f838917a589443ae5e6b5b520cd2d0ef3193.
+Foundation/Vorspiel/Multiset.lean SHA256
+a774267d3e781e864a1e5b5f7b878c24a15d043fa84508df131897c7c78e50b7.
+Foundation/FirstOrder/LK/Basic.lean SHA256
+573adaf863f2238b8998c7280e02509b8e9a0e04424170e2b949f21a329f4cad.
+Foundation/FirstOrder/Syntax/Classical/Formula.lean SHA256
+9284f06eee5afaebb646b1fb55880abafbc4492348c4331de23e38814cac1991.
+Lean4.35 source Init/Data/List/Perm.lean SHA256
+d91620e1c9767119095b48601266b8c5267ed4ab0afb7fe31a4780209b9751fb.
+Lean4.35 source Init/Data/List/Erase.lean SHA256
+8a56a5a4368da5cbc0c7d5bed616cf71ecfbb4e937724d2ed306fdafcf5142bd.

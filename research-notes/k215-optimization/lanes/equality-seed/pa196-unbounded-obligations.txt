@@ -1,0 +1,169 @@
+Unbounded audit of the PA196-based safe-K theory
+2026-11-13 UTC
+
+Frozen candidate for this audit
+  lanes/formula-encoding/pa196-backend/pa-k-safe-negative.json
+  SHA256 5e9c1ec4777bf80caff1ba000e9b68529f58c78fcfd7bdbdafcd066c50a74f7d
+  4363 source leaves, 200 unique source DAG nodes, maximum zero run6.
+  No literal state count or final TM correctness follows from these figures.
+Baseline PA196 commit: 407cdc356f6b586635e71ac92be394255f4bfea4.
+
+Independent source binding
+  check_pa196_source_binding.py passes: 150 macro instances have the pinned
+  primitive macro CFGs, and all2949 unchanged instructions preserve their CFG
+  edges. The complete emitted forest is checked against the intended formulas.
+  Output: pa196-source-binding-result.json.
+
+Exact parameter enumeration
+
+The candidate preserves the PA command interface, NOT K215's NIP/DROP interface:
+  Shift: if t+h=1 halt, else (t,w,d,h) := (h,tail(w),d,head(w)).
+  MP x: y=d+x; if I(t,y)=h, return (y,P(0,w),y,0), else (0,w,y,0).
+  AX(c,x,y): D=d+x, H=h+y, A=c; return
+    (gate(H,D,A), push(heads(D,H,A,d,h)++[t],w),0,0).
+The source reads y then x. The command arguments are nevertheless written c,x,y.
+The gate parameters a,b,c are H,D,A: a=h+y, b=d+x, c=selector.
+
+After discard has produced (0,w,0,0), AX(c,b,a) emits Bundle(a,b,c).
+Therefore every guarded triple a,b,c is obtained. There is no hidden a<=b or
+b<=a restriction. The two bundle instances (a,b,c) and (b,a,c) used by the
+vacuity adapter are both enumerated, with the same c!=a,b guards.
+
+For logical heads, select(j,D,H,A) uses AX(A,D,H). D,H,A vary independently.
+The exact top-first list is
+  head6(D,A,H), newHead5(D,H), head4(D,A,H), head3(D,A,H),
+  head2(D,A,H), head1(D,H), rho8(D,A,H,d), Q(d,h).
+The saved t is the ninth stack item. Thus all required head instances occur.
+
+To emit rho8(a,b,c,u) for arbitrary u<=a, use discard, offset(u), AX(b,a-u,c).
+At AX, incoming d=u and h=0, hence D=u+(a-u)=a, A=b, H=c. The literal guard
+u<=a is exactly enough; no stronger ordering condition appears.
+
+GEN of any previously obtained p at any i is the existing generalize(i) word.
+It sets incoming d=i, h=p and executes AX(i,0,0), exposing Q(i,p). This includes
+p=1. The pointer encoding theorem M6.Source.Enumeration.word_candidate gives
+an exact finite command-word prefix for every nonempty word. AX command codes
+are P(c+2,P(y,P(x,tail))); parse_encode is a direct inverse identity. A halting
+word begins with the unconditional-reset AX(0,0,0), so its fresh candidate is
+at least3 and is not below the PA196 startup candidate2.
+
+These are universal algebraic substitutions and the existing finite-word
+encoding theorem, not sampled enumeration tests. Eventual search execution
+and literal TM simulation remain separate formal obligations.
+
+Why the command compiler can keep its structure
+
+PA Shift tests t+h=1, not just h=1. Every generated head and both gate branches
+have even codes: head1..head6 and rho8 have outer I, GEN has outer Q, and the
+gate is zero or outer I. Changing head5's equality order and the K core preserves
+those facts. Thus the first8 Shifts cannot halt. After9 Shifts the state is
+(Q(d,h),w,0,old t); Q(d,h)>=2 prevents a false halt involving arbitrary old t.
+The existing pop, push, discard, head selectors, generalize and MP suffix use
+only these tag/stack facts and the unchanged rho8/GEN positions. Their proofs
+must be replayed against the new definitions, but no new count is needed.
+The K215 nips9/nips8 recipes in source-binding.txt are NOT this backend's words.
+
+Body-first Q and transposed membership: unbounded freshness
+
+The K constructor interpretation is
+  I(x,y)=4P(x,y), R(x,y)=4P(y,x)+1,
+  Q(i,p)=4P(p,i)+2, E(x,y)=4P(x,y)+3, F=1.
+For every positive n, both fields of decode(n/4) are <=n/4<n. The decoder uses
+one field as a binder and recursively decodes the other at tag2. Either order
+therefore proves, by strong induction, that every label occurring in dec(n)
+is <n. At n=0 the PA decoder is truth, with no labels. Transposing R only swaps
+the two atomic labels. Consequently dec(c) is independent of variable c.
+
+Named formulas use mem, eq, bot, implication and forall. Their new encodings
+are positive. Each positive-tag constructor strictly exceeds both fields;
+I does so when a field is positive; N(p)=I(p,1)>p. Thus c=encNEW(not psi) is >1
+for any named psi and is fresh in psi. It differs from the fixed roles0,1.
+All114 guard checks across the five stored reverse-membership branches pass
+under these new constructor rules. See check_pa196_freshness.py and
+pa196-freshness-result.json. These are universal inequality paths with explicit
+case assumptions, not finite numeric valuations.
+
+Small proof gap closed in this audit
+
+The literal PA bundle has Vpa(a,b,c), whereas mapped K wants Vpa(b,a,c).
+check_pa196_bundle_adapter.py provides a stored315-node Hilbert derivation:
+  BundlePA(a,b,c) -> (BundlePA(b,a,c) -> MappedKSafeBundle(a,b,c)).
+Its resources are only K,S,DNE,rho6 and MP. It has no G, no gate axiom, and no
+quantifier generalization. Independent serialized replay and an altered-target
+negative control pass. Certificate SHA256:
+08a08ec2875f675a5feee0d9df2460b2124fd2daadd217f44c5f3facf0304d97.
+
+Exact route to StandardZFC equiconsistency
+
+A. Numeric calculus to ordinary equality-free semantics.
+The mapped six logical heads, dominated implication basis, two-instance bundle
+adapter, same-private-label safe-to-positive conversion and reverse-membership
+certificates provide the inputs listed in neighborhood-interface.txt. That
+interface constructs neighborhood equality N, including N-witnesses, equality
+congruence and the needed special-form bound-variable renaming. Rebuild the
+ordinary named-calculus derivation interpretation directly into the NEW calculus;
+do not import KThmK's G-dependent helper rule. The contradiction code is unchanged.
+The required named irreflexivity sentence forall0 not R(0,0) has code Q(0,I(F,F))
+and follows from propositional identity followed by closed GEN.
+
+B. An irreflexive model of the interpreted derivable formulas has every
+EQUALITY-FREE seed instance. For an equality-free named psi, choose
+  P=not psi, c=encNEW(P), input0, output1.
+Project not SafeCore(0,1,c,c) from the literal bundle BEFORE invoking equality-
+free interpretation: the entire bundle contains primitive equality in Delta.
+The projected core is equality-free. The same-private-label conversion gives
+the original positive seed core for not P, which is equivalent to psi by DNE.
+
+A concrete required interface change: KSeedModel222.seed_of_bundle hardcodes
+matrix=dec(c). Here the desired positive matrix is psi while c=enc(not psi).
+Generalize that semantic lemma to an arbitrary matrix m whose truth is invariant
+under updates of c, with c!=a,b and a!=b. Alternatively prove the safe-core
+semantic lemma directly for the relation not dec(c). Both follow by the same
+update calculations; neither may silently rename c to enc(psi). The strict
+code bound supplies the needed independence. This is an implementation task,
+not an assumption that psi's code equals its private binder.
+
+C. Use KIndisc222.fullSeed_quotient: quotient the underlying membership structure
+by two-sided membership indiscernibility. It extends equality-free seeds to all
+named formulas through the N interpretation. Its semantic mathematical statement
+does not depend on the numeric encoding or the old G row.
+
+D. The full seed gives FormSeed, then the established KLower tagged/bisimulation
+construction yields no ZF refutation: KLower.zf_consistent_of_formSeed. This is
+the substantive existing set-theoretic lower-bound proof, not replaced by the
+calibration checks here. With named-calculus completeness from A, a ZF refutation
+therefore yields a derivation of code1 in the NEW numeric calculus.
+
+E. Conversely, from a model of ZF, the existing constructible-universe argument
+KUpper222.seed_in_VL supplies K for every definable relation. Interpret PA wel
+as converse membership and primitive E as true equality. All changed logical
+heads and both vacuity clauses are valid. The safe core is the original K core
+for the complement of dec(c), by pointwise classical conversion under the SAME
+binder. Since dec(c) is independent of c, this validates every guarded literal
+bundle, including repeated endpoint labels. Thus a NEW-calculus derivation of1
+would refute ZF. This replaces, rather than reuses, PA196's HF soundness proof.
+
+F. Compose with ConstructibleChoice.zf_refutation_iff_zfc_refutation, as the
+pinned KEndpoint.lean does. Its endpoint is the exact sequent calculus
+BProv ZFCax_s [] Form.fBot. If the requested endpoint instead names another
+StandardZFC representation, preserve its existing equivalence bridge explicitly;
+do not identify the theories merely by name.
+
+Status boundaries
+
+The source-level forest, finite adapters and guard paths have independent small
+checks. The whole unbounded argument above is an explicit obligation map and
+mathematical audit, not a completed Lean/Rocq implementation. The N interpretation,
+generalized seed semantic lemma and both integration directions remain to be
+implemented or instantiated and kernel checked. The search/runtime and physical
+table proofs are further obligations after a literal candidate is selected.
+
+Potential optimization still open
+
+Keeping the original mirrored PA head5 would avoid two copied-block edits. The
+present reverse-membership certificate genuinely needs the incoming witness
+exists_y E(y,a) to derive exists_y(E(y,a) and not chi(y)) from not chi(a).
+The mirrored witness exists_y E(a,y) does not supply that implication. Deriving
+N symmetry after E->N only repairs the later N-witness step and is circular as
+a repair of the earlier reverse-membership dependency. No impossibility theorem
+is claimed; a different seed argument could still remove the flip.

@@ -1,0 +1,39 @@
+Recorded UTC: 2026-11-13T06:52:54.5348651Z
+Independent review of actual freshening query-array construction
+Status: PASS as a conventional bounded-arithmetic proof. No kernel claim.
+Reviewer: q195_epsilon
+
+Reviewed source
+lanes/logical-basis/bb195-metatheory/bounded-query-array-construction.txt
+SHA256 dadfc0d243b4caf6a3ac6af77602502ff04792abfa946818fa4ee41c55c42aa2
+
+Exact operation checked against the saved source pins
+bounded-native-freshening.py
+687c1da46f82bfad56e728e5ece77ba80863ee5eed8e469e6a6637fcdd6ce04c
+bounded-freshening-scan-check.py
+4c8b759b63112490082dca2507c92e542025b9a1363d161772b1c7eddc457972
+
+1. Cantor inverse
+The convention is P(a,d)=(a+d)(a+d+1)/2+d. The relation in the note has this orientation. Its maximum-triangular-index induction is bounded and supplies a maximum among indices at most N. The upper triangle inequality follows separately at s=N, so the argument does not require looking beyond the induction bound. Consecutive-product parity and division by 2 supply t; the gap between consecutive triangles gives d<=s, hence a=s-d. Conversely a candidate gives a+d<=N and the same two triangle inequalities, proving uniqueness.
+
+In particular PairInv(0,a,d) forces a=d=0. This correctly handles the native zero alias. Original codes 2 and 3 have quotient zero and therefore query (0,0); original codes 0 and 1 use the explicit special case. Codes 4 through 7 decode quotient 1 as (1,0), not (0,1). No positive-code assumption has been inserted.
+
+2. Frame extraction and local existence
+The source has four leading base-B fields and then six fields per stack frame, ordered from bottom to top. The original code is frame field zero. Dividing the packed configuration by B^4 and then selecting the base-B digit at R^(ell-1), with R=B^6, is therefore correct. The source computes this query from the original top-frame code regardless of its phase. The reviewed formula preserves that behavior and the empty-stack case.
+
+The formula uses Exp(e*j,t), not a total exponentiation symbol. For 0<=j<ell<=m, e*j<=12*m^3<65536*m^4. The previously reviewed downward extraction from W supplies t, whose positivity follows from the pinned Exp graph. Division by B^4 and selection of a base-B digit are total with bounded quotient and remainder witnesses. If o>1, division by 4 supplies N<=o and the Cantor outputs are <=N<B. This proves the stated existence bounds. Functionality of HeadLen, Exp, division, digits and PairInv proves uniqueness. Every quantified witness in Query is explicitly bounded.
+
+The optional identity with the j-th frame place uses a bounded induction below the already supplied terminal t. It does not require total exponentiation at arbitrary exponents.
+
+3. Paired array induction
+Given only the supplied configuration array X and the explicit length hypothesis (L), the prefix induction builds both query arrays. The displayed Psi is Delta0 after expansion of QueryAt, including its fixed W-bounded witnesses. The induction on i>n OR Psi(i) has the correct finite-segment guard. The base p=1,U=V=0 works also when n=0 and E=1.
+
+At i<n, Exp functionality and comparison give p<E. Hypothesis (L) applies at this p because Place(A,p) is part of Psi. Local query totality supplies a,d<B<A. Thus U+a*p and V+d*p are both strictly below A*p, and A*p<=E. These are valid bounded existential witnesses. For an earlier Place q<p, A*q divides p, so the additions preserve its radix-A digit. The reviewed gap lemma leaves exactly the old places and p below A*p. This is enough to maintain every conjunct, with no bounded collection principle or external choice assumption. At i=n, Exp uniqueness gives p=E.
+
+4. Consumption and size
+Hypothesis (G) implies (L). Digit functionality identifies the configuration used by the new query arrays with the same configuration and frame witness supplied by (G). The previously reviewed batch theorem therefore applies to these exact queries. The four-array bound E^4<W follows from 4*h*n<=576*m^4<65536*m^4. No new Omega1 instance is needed beyond the fixed available W. These are polynomial exponent comparisons in the pinned Exp graph, not assumptions of global exponential totality.
+
+5. Scope
+This closes local query totality and the existence of the actual two query arrays for a supplied admissible configuration array. It also allows the existing batch theorem to construct their scan witnesses. It does not construct that configuration array, prove it is an execution, prove the main-step invariant, or prove termination. No conclusion about a literal machine, Con(Q), or BB independence is licensed by this component alone.
+
+I inspected the small new diagnostic script and its stated cases. Its finite tests are supplementary and are not used in place of the bounded-arithmetic argument. I did not repeat old scan checks or produce any expanded proof files. No defect was found within the stated scope.

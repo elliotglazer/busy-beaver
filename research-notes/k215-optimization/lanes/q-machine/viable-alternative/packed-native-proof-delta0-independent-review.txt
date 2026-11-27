@@ -1,0 +1,163 @@
+Recorded UTC: 2026-11-13T07:18:57.1702074Z
+Independent review of the packed native proof predicate
+Reviewer: /root/q195_machine
+Verdict: PASS for the stated arithmetic specification, conditional packing
+proof, and bounded implementation. No required repair was found.
+This is not a completed native compiler, PA proof, or kernel certification.
+
+Exact reviewed sources in lanes/logical-basis/bb195-metatheory/:
+ packed-native-proof-delta0.txt
+ SHA256 efefdfc15af708b96571ddbfdeebd25156898b135125bd2efb17aae2f5180b98
+ packed-native-proof-bounded.py
+ SHA256 0ce79792750944a13ca292667bb912b4f31239b4fd0704a24f14ccd3959db81f
+Read-only native-source comparison:
+ lanes/k-schema/viable-alternative/review_native_atom_slots.py
+ and the CADJ AST for source SHA256
+ fbe5b7a86e142590cc8bbd919bcd32a3988c914e070933fd8b815e09da9a83c4
+ in lanes/q-machine/viable-alternative/cadj-ER-final-matrix-price.json.
+
+Method
+I checked every displayed arithmetic clause and both induction arguments,
+read the complete bounded implementation, and compared the nine AX families
+against the exact previously reviewed native source conventions. I also
+replayed the bounded implementation's main tests without its final receipt
+write: the parsed in-memory function returned the report instead. All fields
+other than the current timestamp matched the existing receipt. Source bytes
+were unchanged. Separately, the displayed CADJ expression was constructed
+symbolically and compared with the saved source AST; they were identical.
+
+1. Constructor and AX audit
+I(a,b)=2(a+b)(a+b+1)+4b is exactly 4 times the fixed Cantor pair.
+Q(x,A)=I(A,x)+2 has body-first numeric pairing. R and E add 1 and 3;
+N and Ex use the fixed false code 1. These are fixed arithmetic terms,
+including the nested CADJ/GATE expressions, not new function oracles.
+
+The exact nine branches, including parameter order, are correct:
+1. H1: I(Ex(a,Q(a,b)),b), with c=u=0.
+2. H2: I(Q(a,Q(b,c)),Q(b,Q(a,c))), with u=0.
+3. H3: I(R(a,b),I(E(a,c),R(c,b))), with u=0. The stored order is
+   source (i,d,j), so b is the unchanged SECOND membership argument.
+4. H4: I(E(a,b),I(R(c,a),R(c,b))), with u=0.
+5. H5: Ex(a,E(b,a)), with c=u=0; witness orientation is unchanged.
+6. H6: I(Q(a,b),I(Q(a,I(b,c)),Q(a,c))), with u=0.
+7. SYM: I(E(a,b),E(b,a)), with c=u=0.
+8. GATE: G(a,b,c), with u=0 and both c!=a and c!=b.
+9. Restricted rho8: I(I(I(c,u),a),I(I(a,c),I(b,c))), with u<=a.
+Every AX row also requires tag=0 and p=q=g=0. The common last two fields
+are zero. No positivity, disequality, or dominance guard was incorrectly
+added to or removed from any other head.
+
+For head 8, z=E(a,b) and t=R(a,b) are numeric binder-label constructions.
+The theory conjunct is exactly Ex_z Q_t of
+ And((R(a,t)->E(t,b))->R(z,t), R(z,t)->(R(a,t)->E(t,b))).
+It retains the Q219 conjunction order, computed binder orientation, and
+outer Ev/Mv/CADJ bundle order. Exact symbolic AST equality passed, not
+just agreement on the three sampled numeric substitutions. This review
+binds that source; another native source still requires its own adapter.
+
+2. MP, GEN, roots and padding
+MP's p is the major premise and q its antecedent. Both are strictly below
+the current row, and the comparison is Fp=I(Fq,Fout). Its head, GEN-label,
+and all four axiom parameters must be zero. GEN has only p and g active;
+q, head and axiom parameters must be zero, and its equation is
+Fout=Q(g,Fp). Both use Conclusion with the same X,w,B,W,n, so a premise
+cannot silently come from a different list or width.
+
+There are no HYP, CALL, substitution or equality-rewrite rows. Thus GEN
+uses a prior assumption-free derivation. This does not require its formula
+to have no free object labels. The meaning of 'closed proof' is correctly
+separated from 'closed formula'. Generalization is a native rule here.
+Root 0 may legitimately be referenced. root0<n, root1<=n, and root1=n
+is exactly the absent-second-root sentinel. Equal two roots are harmless.
+Unused zeros are determined by tag/head, not by treating index 0 as absent.
+
+3. Delta0 access and the single-number witness bound
+Dgt is functional under the stated p>0 and B>0 conditions. These hold at
+all uses because positions satisfy Exp and header positions are positive
+fixed powers of B. Its bounded quotient/remainder witnesses exist even
+when X=0 or the requested position exceeds X. All row accesses have only
+12 digit clauses and bounded position witnesses. Exp's own fixed bounded
+definition may use polynomial bounds in its arguments; that preserves
+Delta0 when expanded. No variable-length formula is being hidden.
+
+Valid quantifies each row index below n and each field below B. Every AX
+case is a fixed polynomial equation plus bounded comparisons. Conclusion
+also checks index<n and F<B. Hence the whole displayed predicate is
+Delta0 in its free parameters with the pinned Exp definition.
+
+The proposed Z_X=(X+1)^13 bound is sufficient. For a Valid representation,
+the header digit at place B is w>=4. A positive digit implies its place
+is <=X, so B<=X. In the final row let p be its initial place. If MP/GEN,
+its tag at p is positive. If AX, its head at pB is in 1..9. Thus in every
+case p<=X. Exp addition/uniqueness gives W=p*B^12, so
+ W<=X*B^12<=X^13<=(X+1)^13.
+All header values n,w,r0,r1 are <B by Dgt, and therefore <=X. The bound
+also includes B. This justifies bounding every outer witness of the
+single-number predicate by Z_X. It does not assert that every X has such
+witnesses, and does not need a unique width across all possible decodings.
+Conditional on a width witness, positions and digits are unique.
+
+4. Conditional packing and exact round trip
+The packing premise supplies Exp(w*L,W) and an actual fixed Delta0 Data
+relation with a unique field below B for every j<L. This is essential.
+The displayed induction starts at X=0,p=1. At i<L, one bounded Data
+witness v suffices; put p'=Bp and X'=X+vp. Since X<p and v<B,
+X'<p'<=W. The new digit is v. For every older position q, the exponent
+w(i-j-1) is nonnegative and its power is available by downward extraction;
+therefore qB divides p and the append preserves that digit. The literal
+i>L guard handles every index beyond the intended finite construction.
+All quantified witnesses are bounded before the induction starts.
+
+For the converse round trip, the common-remainder predicate is also
+bounded. From X=ps+r and Y=pt+r, equality of the next base-B digit gives
+s=Bs'+v and t=Bt'+v. Taking r'=r+pv and p'=pB proves the next common
+remainder, with r'<p'. At j=L, X,Y<W=p, so the common remainder is the
+whole number. This verifies injectivity at the fixed width and length.
+The proof does not imply unique decoding width, which the note rejects.
+
+5. Provenance and external versus internal claims
+Identical packed/source fields preserve exactly the original AX equation,
+all guards, and the earlier indices used by MP/GEN. This proves Valid only
+under the explicit assumption that the ACTUAL source rows are already
+valid and uniquely supplied by a bounded relation. Packing or a size
+bound does not establish that source-row premise.
+
+The existence theorem in I-Delta0 is conditional on an available exponent
+witness W. In an arbitrary model of I-Delta0, there may be no such witness
+for a proposed length/width. The note neither invokes total exponentiation
+nor infers its availability from standard-model arithmetic. The separately
+proved fixed Omega1 iteration can provide appropriate bounds once the
+compiler's actual row/size invariants are established. This remains a
+separate input to the packing theorem.
+A standard finite valid list yields an ordinary finite native derivation.
+A nonstandard coded list is only the arithmetic predicate claimed here;
+no semantic soundness or external finiteness is inferred from it.
+
+6. Bounded implementation comparison and replay
+The implementation matches the displayed field positions, constructor
+polynomials, padding requirements, AX guards, premise ordering, width
+header and root sentinel. unpack() supplies nonnegative numeric fields;
+row_valid() relies on that interface when it checks p<i rather than
+separately rechecking p>=0. It is not advertised as a standalone checker
+of arbitrary Python rows with negative integers. The public check() path
+uses unpack() and is sound with respect to that issue.
+The helper mp() uses a tiny search only to construct its test examples;
+the actual checker compares the exact polynomial equation directly.
+
+Read-only replay reproduced nine individual AX tests, the actual
+AX/GEN/MP shared-premise chain, 100 small GEN-chain round trips, three
+numeric CADJ/source comparisons, and all nine rejected corruptions:
+wrong MP conclusion, forward GEN, forward MP, reserved padding, rho8
+dominance, unknown head, GATE freshness, stored width, and high tail.
+The largest packet remained 504,901 bits. The 128-row and 2^21-bit limits
+are explicitly test-resource caps. The bounded implementation can reject
+larger mathematically valid certificates; it does not claim to implement
+the unrestricted predicate for those inputs. No packet was saved to disk.
+
+Conclusion and remaining obligations
+No repair is required to the pinned specification or the bounded checker
+within their stated scope. Still required are the actual bounded native
+row generator, validity and exact endpoints of its rows, CALL expansion
+or checked primitive reuse, sufficient compiler-specific power bounds,
+and the link to the literal machine's proof search. The mathematical
+packing proof and diagnostic replay do not complete those obligations.

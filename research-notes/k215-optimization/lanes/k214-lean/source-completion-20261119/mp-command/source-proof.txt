@@ -1,0 +1,186 @@
+K214 complete MP source command and fetch consumption
+
+Status: SOURCE_IMPLEMENTATION_COMPLETE_PENDING_INDEPENDENT_REVIEW_AND_LEAN.
+Every new file is beneath lanes/k214-lean/source-completion-20261119/mp-command/.
+The existing guard, source modules, frozen meanings, anchors, and upstream
+dependencies remain unchanged. No build, replay or remote action was run.
+
+1. Exact result
+
+Write C(pc,n,l,a,(t,w,d,h)) for the existing K214 commandConfig, whose physical
+register file is [n,t,w,a,d,h,0,0,l]. For arbitrary natural n,L,x,t,w,d,h, set
+v=d+x and J=4*Cantor.pair(t,v). The new body theorem supplies a positive finite
+source execution from
+
+  C(4244,n,pair(x,L),0,(t,w,d,h))
+
+to
+
+  C(25,n,L,0,(if J=h then v else 0,
+              if J=h then pair(0,w) else w,v,0)).
+
+The implementation uses AXCode.wim, whose literal definition is
+Cantor.implication, and Cantor.implication(t,v)=4*Cantor.pair(t,v).
+No formula interpretation, derivability, truth, positivity, valid-stack or
+macro-correctness premise appears. The positive duration is proved by adding
+the positive durations of the source-parametric components.
+
+The whole-command theorem starts at C(25,n,l,0,s), consumes the existing fetch
+and selector proof, and returns C(25,nextN(n,l),L,0,mpOutput(x,s)) when the
+actual seed equals pair(1,pair(x,L)). Here seed(n,l)=n if l=0 and l-1 otherwise;
+nextN(n,l)=n+1 if l=0 and n otherwise. The seed equality is a dispatch case,
+not an assumed command result. Two concrete consumers discharge it:
+
+- Fresh: from counter raw=pair(1,pair(x,L)) and pointer0, return counter raw+1.
+- Positive: from pointer raw+1 and arbitrary counter n, return counter n.
+
+Both consumers are premise-free apart from their unrestricted data inputs.
+There is no fresh code-1 adjustment and no reset of the carried store.
+
+2. Source identity and complete row coverage
+
+The accepted source JSON has SHA256
+cb95a219e1f4fd9fbd620fd1667312ef31975c24457adf23a01c45fa86aee8bb.
+The existing K214 Program.lean source and project copy both have SHA256
+260290b7d67b98b8cf738c3a935c78af1c973d841e74ef56510f619ce63f4643.
+The source checker confirms their complete 4363-leaf tree matches this JSON.
+
+All source ordinals 4244 through4350 are consumed exactly once as bindings:
+
+Rows          Generic interface or new guard             Effect
+4244-4257     Readers.unpair_add; MPField.bound            decode x,L; D becomes d+x
+4258-4276     AXPushParam.push; offset4233                 W becomes pair(t,w); T=0
+4277-4283     CopyToT.copy; register4; base4277             T=v; D=v retained
+4284-4294     UnpairPartial.Bound at4284                   pop saved t; restore W=w
+4295-4304     AXPair.Bound at offset4264                   form pair(t,v)
+4305-4310     AXTimes4.Bound at4305                        T=J
+4311-4323     independently reviewed MPGuard.guard        compare J,h; clear T,H,X
+4324-4342     AXPushParam.push; offset4299                 success: push0
+4343-4349     CopyToT.copy; register4; base4343             success: T=v
+4350          exact resolved jump to25                    return to fetch
+
+The guard exits at4324 precisely on equality and at4350 otherwise. The
+failure path skips both success phases. The final jump is to25, not the
+sequential4351 Shift entry. No inferred default destination replaces a
+missing source target. All consumed instructions have concrete bound proofs.
+
+3. Conventional proof and exact consumption
+
+MPField.read binds the 14-row reader with the register involution
+2<->8 and4<->5, base4244 and exit4258. The generic proof is parameterized by
+the target source array. Its literal Bound is proved locally, so this is not
+a relabeling of an arbitrary old PA196 trace. The existing reader includes
+the nonzero initial accumulator d. It returns L=decode(l).2 and
+D=d+decode(l).1, preserving N,T,W,A,H and clearing X,Y.
+
+MP.pre_guard first applies the actual MPPush.push. It copies D into T using
+MPCopy.first_copy, then applies MPCons.cons. AXCons.cons consumes all three
+locally proved bounds for the partial unpair, Cantor pair arithmetic and
+multiplication by four. Cantor.decode_pair identifies the just-pushed t and
+the old raw stack w, including pair(0,0)=0. The result is T=J,W=w,D=v,H=h.
+No positive or well-formed-stack property is used.
+
+MP.to_guard_result appends the field proof, pre_guard and the existing exact
+MPGuard.guard. Its register equalities preserve the same whole register file
+through every component. It returns T=H=X=Y=0, W=w,D=v,L=tail at the selected
+guard exit. The guard's proof and independent review are preserved unchanged.
+
+MP.success consumes the success push with T=0, so the stack becomes pair(0,w),
+then consumes MPCopy.last_copy to restore T=v while retaining D=v. It appends
+the actual one-step jump4350 to25. MP.command splits on J=h internally:
+the equality branch appends success; the inequality branch appends only the
+return jump. Thus no equality/inequality hypothesis survives the public type.
+MP.command_field specializes the total raw-field result using decode_pair.
+
+MPFetch.command_mp_registers proves the complete nine-register identity by
+cases on the actual Fin9 register. mp_body_command_steps consumes command_field
+and translates its exact whole-file endpoints into the existing commandConfig.
+mpOutput is the literal arithmetic store formula above on every raw input;
+it has no fallback outside a valid domain and does not redefine a frozen object.
+
+mp_command_steps consumes fetch_command_steps. The actual decoded selector is1,
+so Dispatch.target1=4244; selector-minus-two is0; the residual field is pair(x,L).
+This exact fetched configuration is the new body's input. Steps.append gives
+the claimed complete command trace. The fresh and positive consumers discharge
+the only selector premise from the actual seed definitions.
+
+The finite proof lengths are positive. Every intermediate trace ends at its
+next real source entry; no absorbing local-exit stutter is transported into
+the continuing source. The result does not claim anything about subsequent
+source execution or the literal binary machine.
+
+4. Binder and definition review
+
+All public body inputs are unrestricted Nat values and existing Registers or
+PA196.Commands.Store data. Registers is the full Fin9 register file; the
+existing four-field command Store is retained, not replaced by a stronger one.
+All generic Bound obligations are proved in the new binding modules and
+consumed at the generic macro calls. They are not final theorem binders.
+
+mp_body_command_steps: n,tail,x are data; s is data; no logical premise.
+mp_command_steps: n,l,x,tail,s are data; hseed is the explicit parser case.
+mp_fresh_command_steps: x,tail,s are data; no logical premise.
+mp_positive_command_steps: n,x,tail,s are data; no logical premise.
+The low-level MP.command and command_field likewise have data binders only.
+No implicit typeclass input encodes a proof result. No new final declaration,
+custom axiom, admitted premise, proof-limit override or draft/provider import
+has been introduced.
+
+The only reused PA196-named command theorem is Readers.unpair_add, whose
+explicit sites parameter and proved row Bound were inspected. No old
+PA196.Source.MP.command or source-specific whole-trace theorem is imported.
+MPStore/MPPrelude/MPCommand reuse the old arithmetic proof structure after
+rebinding every dependency to K214. Old compiler-limit overrides and all
+#print/#check commands were omitted. Generic upstream files stay read-only.
+
+5. Staging and exact dependencies
+
+Nine modules are staged below this directory's Champion/K214/Source/ tree.
+Their canonical names are Champion.K214.Source.MPField, MPPush, MPCopy,
+MPCons, MPStore, MPPrelude, MPSuccessPush, MPCommand and MPFetch.
+
+The existing guard has canonical module Champion.K214.Source.MPGuard but its
+owned file remains ../MPGuard.lean, SHA256
+30609af936e2e632332762004cbb980bfa93cf854dc81186513633f5c0a73624.
+A later authorized staging step must map that exact file to its canonical
+module path along with these nine files. No production file was installed
+or overwritten here. Existing Program and AXCommand come from their exact
+unchanged project copies. The future dependency order is:
+MPField/MPPush/MPCopy/MPCons/reviewed MPGuard, then MPStore, MPPrelude,
+MPSuccessPush, MPCommand, and finally MPFetch with existing AXCommand.
+
+MPFetch consumes the existing AXCommand only for its register/configuration,
+fetch, selector, and dispatch results. It does not use the AX calculus theorem
+or any frozen consistency endpoint. All imports and source pins are recorded
+in handoff.json and the source-check receipt.
+
+6. Checks and status boundaries
+
+check-mp-source.mjs reads the actual generic schema definitions, parses their
+instruction equations without executing Lean or imported scripts, resolves
+the exact accepted source paths, and compares each bound row and destination.
+It includes the prior guard/tree/hash source check. The first completed run
+took0.0598705 seconds; it checked all107 MP rows, comprising94 newly bound rows
+and13 existing guard rows. Total bytes read by that check were490246, below3MiB.
+No trace, machine execution, proof replay or large certificate was generated.
+
+SOURCE_STATUS: conventional proof and implementation complete for MP.
+INDEPENDENT_REVIEW: pending for the nine new modules.
+KERNEL_STATUS: uncompiled; elaborated types and axioms unobserved.
+PREVIOUS_COMPILER_EVIDENCE: no old result is transferred to the new modules.
+EXISTING_GUARD: independently source-reviewed, still uncompiled.
+EXISTING_AXCOMMAND: its local source map records READY_FOR_AWS_NOT_COMPILED;
+no later cloud result is inferred from local file presence.
+CLOUD_STATUS: unobserved; no status query, submission, restart or polling.
+
+The two K214 frozen anchors and Meaning hash still match the manifest.
+The next source implementation step is to compose AX, Shift and MP under the
+total parser, retaining both the normal-return and Shift-halting outcomes.
+Then source-scheduler extraction/coverage, the universal-store command proof
+compiler, runtime/startup and the full ZFC comparison remain distinct proof
+obligations. None is assumed by the new MP theorem or closed by this packet.
+
+DRAFT_ANCHORS: 2 K214 anchors, unchanged.
+UNREGISTERED_SORRIES: 0 in the nine new modules; scoped textual source check.
+DRAFT_IMPORT_VIOLATIONS: 0 in the new modules' direct imports.
+SEALED_THIS_TURN: 0.

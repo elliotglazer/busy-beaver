@@ -1,0 +1,22 @@
+; A representative is ready once all children are marked.
+(def ready (children g marks)
+  (if (nil? children) 1
+    (if (fetch (root (head children) g) marks)
+      (ready (tail children) g marks) 0)))
+(def sweep (i n g marks missing)
+  (if (eqn i n) (cons missing marks)
+    (let v (fetch i g)
+      (if (nat? v) (sweep (add i 1) n g marks missing)
+        (if (fetch i marks) (sweep (add i 1) n g marks missing)
+          (if (if (nil? v) 1 (ready (tail v) g marks))
+            (sweep (add i 1) n g (entry i 1 marks) missing)
+            (sweep (add i 1) n g marks (add missing 1))))))))
+(def passes (n g marks prev)
+  (let pair (sweep 0 n g marks 0)
+    (let missing (head pair)
+      (if missing
+        (if (ltn missing prev) (passes n g (tail pair) missing) 0)
+        1))))
+(def verify (p mode)
+  (let result (unpack p nil)
+    (if (nat? result) 0 (build (head result) 2 init nil nil mode))))

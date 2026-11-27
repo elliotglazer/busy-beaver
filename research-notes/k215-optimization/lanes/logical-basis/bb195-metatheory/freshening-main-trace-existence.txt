@@ -1,0 +1,185 @@
+Existence of the actual bounded freshening execution array
+Recorded UTC: 2026-11-13T06:54:36.8626646Z
+Status: conventional bounded-arithmetic proof, pending independent review.
+This constructs the main execution from its initial code. It does not
+assume an existing configuration array. It is not a kernel theorem or
+yet the semantic proof that every valid input returns its alpha-renaming.
+
+Dependencies, newly supplied and to be reviewed together:
+ freshening-main-control-and-rank.txt
+   fcf610a38dd0acae1c0994d65e77ff1ccac2dbec66a74108d067011d52ad1fcc
+ freshening-main-value-preservation.txt
+   f46d296bd2ede309f1bafea6b531ed680fce0f04fbc20d552b0168fecd555b30
+
+Already independently reviewed components supply: the exact frozen
+floor-log-square Omega1 and bounded power extraction; local scan existence
+and nearest-binder correctness; bounded query extraction; and bounded
+array append/digit preservation. There is no new completeness or
+unbounded collection input.
+
+1. Closed quantitative statement
+
+For every c>=1 and H>=1, choose
+ Lc=log(c)+1,
+ b=max(2,c,H+Lc),
+ m=log(b)+1.
+The max and logarithms use their bounded arithmetic graphs. As proved in
+the exact Omega1 note, two instances of the frozen axiom supply
+ Exp(m,q), with b<q;
+ Exp(65536*m^4,W).
+By bounded extraction choose
+ Exp(2*m^2,B),
+ Exp(16*m^3,A0),
+ Exp(32*m^3,A),
+ Exp(32*m^3*(4*m+1),E).
+Set N=4*m, h=32*m^3, R=B^6. Then E<W.
+
+THEOREM. T=Q+I-Delta0+the exact frozen Omega1 proves that there exists
+X<E encoding configurations C_0,...,C_N in radix A such that
+ - C_0=1+B^4*c, the exact initial single-frame configuration;
+ - every C_i<A0 is canonical and satisfies the structural/data invariant;
+ - each C_(i+1) is the exact saved source step applied to C_i;
+ - C_N has empty stack, either successful or the actual error state.
+No validity/freshness promise about the input c,H is needed for existence.
+Invalid encoded nodes take the saved implementation's error branch.
+
+If c,H are later shown to satisfy the intended input grammar and freshness
+conditions, a separate invariant can rule out error and identify the final
+result. This theorem does not pretend that that semantic proof is already
+contained in numerical execution existence.
+
+2. Exact bounded transition relation
+
+Next(C,D) is the finite disjunction of source cases displayed in the
+control note. Its arithmetic expansion uses:
+ - four global fields in radix B and six fields per frame;
+ - bounded division/remainder and PairInv for top original and children;
+ - the exact bounded Query and Scan formulas, with their arguments tied
+   to the actual top-frame original code;
+ - fixed polynomial constructors C_t and field packing;
+ - top-prefix decomposition and the explicit pop/update/push polynomials
+   in the value-preservation note;
+ - the actual error constant B^3 and the actual empty-state identity D=C.
+
+All auxiliary original/result/field numbers are bounded by B,A0 or fixed
+products of them. All position and comparison-power witnesses are bounded
+by W. Scan and rank-prefix certificates are bounded by A, not A0: their
+bit requirement can reach18*m^3, whereas A0 has16*m^3 bits. This distinction
+is retained in the transition and invariant formulas. Output D is<A0.
+Thus the disjunction is Delta0. It contains no call to an unspecified
+recursive function and no quantification over a pre-existing execution.
+
+Let Inv(C) be the conjunction of canonical encoding, the complete
+structural invariant and the complete data/fresh-label invariant from the
+two dependency notes. It is Delta0. Adjacent-frame checks are bounded
+frame-position checks. Values have bounded Exp witnesses. Counts and ranks
+have their bounded prefix certificates. Neither 'reachable' nor 'correct
+execution' is an atomic predicate in Inv.
+
+The two notes prove, with these exact expansions,
+ Inv(C) -> exists unique D<A0 [Next(C,D) AND Inv(D)].                (L)
+If C is nonempty, its rank strictly decreases. If C is empty, D=C.
+These are established local case proofs, rather than additional hypotheses
+of the theorem in section1. Their independent review is still required.
+
+3. Rank clock with no variable-length sum hidden in it
+
+Use Rank(C,r) from the control note's bounded prefix-sum definition.
+It is functional and has a bounded certificate<A. Let K=3*Lc and put
+
+ Clock(i,C) := Empty(C) OR exists r<=K [Rank(C,r) AND i+r<=K].
+
+A nonempty state has positive rank. The initial state has rank K, so
+Clock(0,C_0). Local strict decrease gives
+ Inv(C) AND Clock(i,C) AND Next(C,D) -> Clock(i+1,D).
+If D is empty the conclusion is immediate. Otherwise C was nonempty,
+its rank r' after the step is at most r-1, and i+r<=K gives i+1+r'<=K.
+This uses ordinary arithmetic and the proved local rank calculation.
+It does not assume a global trace or induction on semantic formula truth.
+
+4. Literal bounded prefix formula
+
+Define, for i<=N,
+
+ State(X,j,C) := exists t<=E [Exp(h*j,t) AND Dgt(X,t,A,C)].
+
+ Prefix(i,p,X) :=
+   Exp(h*i,p) AND X<A*p AND
+   Dgt(X,1,A,C_0) AND
+   forall j<=i exists C<A0
+      [State(X,j,C) AND Inv(C) AND Clock(j,C)] AND
+   forall j<i exists C,D<A0
+      [State(X,j,C) AND State(X,j+1,D) AND Next(C,D)].
+
+The actual induction formula is
+
+ i>N OR exists p<=E exists X<E Prefix(i,p,X).                      (I)
+
+All quantifiers shown are bounded. State/Next/Inv/Clock expand to bounded
+formulas as above. For example Exp(h*j,t) may have its own witnesses
+bounded by t^4, hence by the fixed term E^4. This does not invoke a new
+power function or an unbounded witness. Formula(I) is one legitimate
+I-Delta0 induction instance with c,H,b,m,q,W,B,A0,A,E fixed as parameters.
+
+5. Initial case and actual next-state construction
+
+Base i=0: take p=1 and X=C_0=1+B^4*c. The four global fields are length1,
+return0, degree0,error0. The one frame is (c,0,0,0,0,0). Every structural
+and data clause holds, the fresh-label clause is empty, and Clock has
+rank3*Lc. Since c<q<B and Lc<=m, the exact canonical code is<A0<A.
+There is no step clause yet. This proves Prefix(0,1,C_0).
+
+Step i<N: obtain p,X from Prefix. State at i yields the unique current
+C<A0 with Inv(C) and Clock(i,C). Apply the already proved local result(L)
+to construct the unique actual next D<A0, with Inv(D). The clock lemma
+gives Clock(i+1,D). This is where genuine main execution is produced;
+no array or unbounded computation is being assumed.
+
+Set p'=A*p and X'=X+D*p'. Exp.add_mul gives Exp(h*(i+1),p'). Since
+X<A*p=p' and D<A0<A, we have X'<A*p'. Comparing exponents with
+Exp(h*(N+1),E) gives A*p'<=E, so X'<E and p'<=E. These are the exact
+fixed bounds needed to use X',p' as the induction witnesses.
+
+The digit at p' of X' is D, because X<p'. For an old position t with
+Exp(h*j,t), j<=i, its full digit modulus A*t divides p'. One may prove
+this either by the reviewed Place quotient lemma or directly by bounded
+extraction of Exp(h*(i-j),u) and uniqueness in p=t*u. Hence adding D*p'
+preserves every old radix-A digit. The old State, Inv, Clock and Next
+clauses therefore remain true. The new pair C,D satisfies the new step
+clause by construction. This proves Prefix(i+1,p',X').
+
+At and above N, the next instance of the disjunctive guard in(I) is
+immediate. Thus unrestricted bounded induction proves the prefix at N.
+This proves existence of X<E from the exact initial state.
+
+6. Terminal result and total aggregate budget
+
+If C_N were nonempty, Clock(N,C_N) would imply N+r<=K for some r>=1.
+But N=4*m>3*m>=3*Lc=K. Therefore C_N is empty. The source repeats empty
+configurations unchanged, so this is the advertised padded run. It used
+at most3*Lc working steps, not a bound inferred from an assumed parsed tree.
+
+The main array has N+1=4*m+1 entries and lies below E, whose exponent is
+h*(N+1)<=144*m^4. Each configuration satisfies the frame-admissibility and
+length premises of the already reviewed query/scan assembly theorems.
+Apply those theorems to this CONSTRUCTED array X to obtain the two actual
+lookup-label arrays and one array of corresponding correct scan witnesses.
+The combined four-array package is<E^4<W, since its exponent is at most
+576*m^4<65536*m^4. This supplies actual aggregate witnesses, rather than
+only the assertion that separate scans happen to fit a numerical bound.
+No third Omega1 instance is needed.
+
+7. Exact completion boundary
+
+The new conventional result is bounded existence, determinism, storage
+control and termination of the saved error-reporting freshening algorithm,
+with actual queries and scans, for arbitrary c>=1,H>=1. It eliminates the
+previous supplied-configuration-array assumption from query/scan assembly.
+
+Still separate: proving the parser never errors on the intended syntactic
+domain; internal identification of the output with binding-preserving
+freshening; replay of native logical proof templates; native proof-search
+scheduling and literal TM traces. None of those conclusions is asserted
+here. The three new main-loop notes require independent mathematical
+review and eventual formal implementation. No Lean/Rocq/MM0 kernel proof
+or BB independence result is claimed.

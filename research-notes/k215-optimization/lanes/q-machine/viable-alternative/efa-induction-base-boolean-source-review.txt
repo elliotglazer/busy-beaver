@@ -1,0 +1,78 @@
+EFA303 InductionBase / InductionBoolean independent source review
+Status: SOURCE_FIDELITY_PASS; this is not a new compile or final-target closure.
+Recorded UTC: 2026-11-13T11:20:20.189312+00:00
+
+Exact modules in lanes/efa-lean/Proof/:
+InductionBase.lean a89d8fa3ea7eec4d22c6607854bfcb7d07acd2c10d2659651ae1f803fafd64ec
+InductionBoolean.lean 4f51bfa510de9b9014210a26f9c157bff4dac64a4d2cfc354d8398a4f7150e62
+Root-staged copies are byte-identical. The build-request/source maps are
+952c746bc5f945c60a23a4461c11b8ec72802d81bb05f0491397610d79d27d2f and
+d43d10fb98e9042f7f4f1659491425d36bfe7c4e43b52cb4dd2d2b70257d90fe.
+Every source_pins entry was recomputed and matched.
+
+Primary source in lanes/efa-machine/:
+sum_induction.py a20aa653b3c9571e2e4018bbb8fb1732f7bba5c6393c6475ec12e928b23f1862, lines77-115
+sum_boolean.py b459abc7765931767ba7d9afc7b84dd171f443d1a51443edc92ee29fa2d91092, lines21-51
+
+Definitions and base/step comparison
+N is the actual zero-test term, minus is proper subtraction, meet(a,b) is
+a minus N(b), and implication(a,b) is N(a minus b). InductionBase preserves
+pred=N(r), pred0=pred o B, nextpred=pred o T, initial=N(pred0),
+badStep=N(implication(pred,nextpred)), history=SUM(initial,badStep),
+condition=N(history), and defect=meet(condition,N(pred)). Its carrier is
+all raw Nat codes; no unproved well-formedness or semantic predicate gate is
+introduced. The Python producer normalizes composition; Lean retains the
+literal compositions and supplies the needed Cartesian proof operations.
+
+conditionBase uses the actual SUM base row and N-cubed=N to obtain pred0.
+defectBase transports both operands to pred0 and consumes the proved
+subtraction diagonal. conditionStep uses the SUM successor equation,
+N-addition, and stability of the Boolean implication. The extra zero-test
+inside meet is transported explicitly. defectStepBeforeBoolean is exactly
+the source successor defect before consuming the three-variable identity.
+No final row19 induction conclusion is being assumed in these definitions.
+
+Boolean statement and construction
+The exact statement is
+ ((A AND (B IMPLIES C)) AND NOT C) = ((A AND NOT B) AND NOT C),
+where A=N(a), B=N(b), C=N(c). Thus a,b,c are unrestricted raw codes but the
+three displayed Boolean values are their zero tests. The module does not
+incorrectly claim this identity for arbitrary unnormalized natural values.
+The zero case reduces both sides using the derived bound
+ (N(a) minus b) minus one = zero. In the successor case N(S(c))=zero makes
+the implication N(N(b)); the final meet reduces by subtraction of zero.
+The parameter projections survive the successor section and reduce correctly
+at the zero section. The final triple substitution P(c,P(a,b)) explicitly
+proves all three projection equalities and supplies them to both expression
+transport lemmas. It does not substitute a claimed semantic truth for a
+Bare equality proof. This is a different finite case organization from the
+Python recursion, proving the same unrestricted raw-term equality.
+
+Expanded input discipline (not a frozen endpoint binder audit)
+Input family | Classification | Evidence
+r and other raw Nat parameters | SOURCE | source symbolic predicate_body and arbitrary term substitutions
+left/right equality inputs to meetCong/meetApplied/implicationApplied | SOURCE | exact source congruence/substitution operations; each input has type Bare(eqCode ...)
+ha/hb/hc in booleanLeftApplied/booleanRightApplied | SOURCE | actual three projection/substitution proofs
+Extra induction/Boolean truth premises | EXCESS count0 | none appear
+Standing semantic assumptions or choice witnesses | count0 | none appear
+
+I read Bare's complete constructors: retained axiom-list membership and MP
+only. It excludes the full calculus's zero, dummy and bridge constructors.
+The reused caseSplit is itself derived from the actual row19 adapter with
+an explicit caseWitness and three supplied Bare proofs. The adapter handles
+the current identity atom25 versus the old P(5,9) using proved equalities,
+then uses the actual retained Horn axiom and three MP applications. Hence
+these modules introduce no new case-analysis or EFA-induction axiom. Merely
+calling caseSplit is not a semantic Boolean oracle.
+
+Definition checks for the displayed raw syntax:
+BODY_MATCH: OK; PUBLIC_CARRIER: OK; WELL_DEFINEDNESS: N/A_LITERAL;
+CHARACTERIZATION: N/A_LITERAL; CHOICE_INDEPENDENCE: N/A.
+No source edit, local Lean compile, generated proof expansion, or global
+consistency claim was made in this review. Root reports InductionBase's
+cloud32 build and empty axiom audit passed. InductionBoolean's cloud build
+and axiom audit are tracked separately and are not supplied by this review.
+Remaining source steps: consume the Boolean identity in the defect step,
+construct the explicit witness, apply final row19, and recover the terminal
+implication equality. Full EFA consistency and literal-machine proofs remain
+separate obligations.

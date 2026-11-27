@@ -1,0 +1,34 @@
+Independent K214 AX/nine-Shift source review
+2026-11-13T11:33:05.694693+00:00
+Result: PASS_SOURCE_REVIEW
+Subject SHA256: ab9f68b4be96740bd8c4df4749a01c12ef28eb93389e6b93afbb4c2adcd762dd
+
+Head order and field order: PASS
+Independently parsed all eight head spans from accepted literal source with baseline.parse, with Python bytecode writes disabled. Emission order is r7,r6,r5,r4,r3,r2,r1,r0, yielding the stated top-first order. The rho8 parse used its explicit saved prefix I(I(H,oldD),D). Accepted H5 is Ex(H,E(H,D)); Logic H3/H4 use H,D,A, as the note states.
+
+Shift semantics: PASS
+Store fields are exactly t,w,d,h. step.shift tests t+h=1 before decoding w; otherwise result is h,decode(w).2,d,decode(w).1. shift_pair has only the stated nonhalting premise and is valid at pair(0,0).
+
+All ten stores: PASS
+S0 through S9 follow consecutively by Shift. After8, t=r6,w=pair(T,W),d=0,h=r7. After9, t=r7=wal(oldD,oldH),w=W,d=0,h=T. No off-by-one or head/tail reversal found.
+
+All nine halt checks: PASS
+Checks are G+0,0+r0,r0+r1,r1+r2,r2+r3,r3+r4,r4+r5,r5+r6,r6+r7. G and every ri are even, including zero. No T parity condition enters those checks.
+
+Collisions and aliases: PASS
+A=H or A=D gives G=0; the stack is unchanged. H=D with A distinct also remains covered. All raw zero and pair(0,0) aliases are harmless because only decode_pair is used; no unique list length or nonempty raw-stack premise is inferred.
+
+Arbitrary saved top and original stack: PASS
+T is only decoded into h by the ninth Shift and may be1 or odd. The following check r7+T cannot be1 because wal(oldD,oldH)>=2. Its result is (T,decode(W).2,0,decode(W).1) for every W, specializing to the claimed pop result for W=pair(v,tail).
+
+Raw parameter scope: PASS
+D=oldD+x,H=oldH+y,A=c identify the upstream AX parameters. No relation among D,H,A or arithmetic/logical validity premise is needed. Original oldD/oldH, not updated D/H, occur in the final wal row.
+
+Reuse boundary: PASS
+Only shift_pair, run and run_append from the PA interpreter are reusable here. Old PA ax_step/ax_shift8/ax_shift9 contain Code.gate and old H5 and cannot justify the K AX transition. The proposed run inputs are shift-only, starting from explicit nativeAxOutput data; the note explicitly leaves source/TM production of that data separate.
+
+Compilation status: PASS_SCOPE_ONLY
+This review checks the conventional argument and literal head AST parse. It does not compile Lean or certify pending NumericEmitter feedback. No K files or pins were edited.
+
+No required correction within the stated consumer-trace scope.
+The literal AX producer/refinement remains unfinished, explicitly outside this note.

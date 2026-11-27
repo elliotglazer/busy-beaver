@@ -1,0 +1,90 @@
+Booleanization, substitution and two logical inference adapters
+2026-11-12
+
+Unchanged mathematical target
+
+The twelve emitted schemas and all accepted machine files are unchanged.
+The target remains ordinary first-order PRA, with full quantifier-free
+induction in its primitive-recursive function language. This work does not
+redefine that target as the source equation calculus.
+
+1. Literal equality-zero identities
+
+pra12_boolean_substitution.zero_bridges constructs actual source proofs of
+ EQ(0,a)=N(a), EQ(a,0)=N(a).
+The precise frozen subtraction convention is SUB(n,y)=y minus n, truncated.
+Only two arithmetic lemmas are needed:
+ ADD(n,0)=n, SUB(n,0)=0.
+The first uses the successor common update; the second uses the predecessor
+common update. Actual base and step equations are supplied to Goodstein.
+There is no cancellation, equality reflection or quotient surrogate.
+
+Expanding EQ(0,a) gives N(ADD(SUB(0,a),SUB(a,0))). The actual recursion equations
+and SUB(n,0)=0 reduce this to N(ADD(a,0)); ADD(n,0)=n finishes it.
+Expanding EQ(a,0) gives the reverse pair, hence N(ADD(0,a)), whose base equation
+is N(a). No commutativity of addition is assumed.
+
+2. Structural substitution commutation
+
+boolean_substitution(p,formula,k,sigma,l) produces the exact literal equation
+ b_formula[sigma] = b_(formula[sigma]).
+Here formula is quantifier-free, sigma has exactly k terms in target context l,
+and all source/target term scopes are checked. It supports arbitrary parameters.
+There are no bound variables in this specific interface.
+
+For each equality atom, an unchanged syntactic branch is reflexive. If a
+substitution makes one side syntactically zero, the corresponding actual
+EQ-zero identity is instantiated. Connectives transport the child equations
+by congruence. Thus the Booleanizer's equality-to-zero optimization is fully
+accounted for; it is not assumed invariant under substitution.
+
+pra12-boolean-substitution.json contains both arithmetic prerequisites, both
+zero identities, and a three-variable formula specialized to two parameters.
+The example exercises both zero orientations and a retained addition term.
+There are 76 source rows, 11,936 AX/MP rows, 13,855 shared nodes, 496,165 bytes,
+and zero premises. Independent exact statement/source/twelve-schema replay
+passes. Malformed substitutions and injected premises are rejected.
+SHA256 42459f8b8ae6902613cab87bce8311044079f8e3e191d7be6738ac84e60fd8af.
+
+3. Actual logical proof transport
+
+pra12_proof_transport.universal_instance accepts a real earlier source proof
+of b_formula=1. The formula represents the matrix of its universal closure.
+Source substitution yields b_formula[sigma]=1, and the proved commutation
+identity yields b_(formula[sigma])=1. This is a sound adapter for universal
+instantiation of a universally closed quantifier-free lemma. It does not
+assign a Boolean value to an unbounded quantified formula or yet implement
+the general first-order quantifier calculus.
+
+modus_ponens requires actual earlier proofs of b_(A->B)=1 and b_A=1 with exact
+matching formulas and contexts. Congruence replaces b_A by 1 in Imp(b_A,b_B).
+The actual defining equation Imp(1,t)=t then identifies the result with b_B.
+Transitivity gives b_B=1. This needs no Booleanity assumption or logical
+premise oracle. It is theorem-level MP, not an unimplemented deduction theorem
+for arbitrary open assumptions.
+
+The checked example starts from actual finite-case proofs of excluded middle
+P=(x=y or not x=y) and P->Q, where Q=not(x=y and not x=y). It specializes both
+universal closures at x=0 and y=u+v, using substitution commutation to account
+for the EQ-to-N branch change, then applies the actual MP adapter to obtain Q.
+All original premise derivations remain in the certificate.
+
+pra12-proof-transport.json has 431 source rows, 60,206 AX/MP rows, 69,629 shared
+nodes, 2,833,725 bytes and zero premises. Independent replay checks both original
+formulas, both exact instances and the MP conclusion. Wrong or absent premise
+indices, a changed substitution and PREM injection are rejected.
+SHA256 5f690d6843c61665232122a35f1c19a6e8e1b24b57475affee038294e170f02d.
+
+Boundary
+
+The constructors are uniform source programs with independently checked
+instances, not a kernel meta-theorem about all executions of those programs.
+General quantified first-order proof extraction is still not implemented.
+The Booleanized equality axioms still require their exact interfaces to the
+already proved literal guarded-substitution theorem. The newly proved
+commutation lemma can now convert the existing literal witness endpoint to
+the exact Booleanization of U_phi; that final splice is now implemented and checked separately in
+pra12-induction-witness.json. It is not included in these two certificates. No full Con(PRA) result is claimed.
+
+All runs stayed within the unchanged local 200k-row/240k-node cap; neither
+numerical sequence expansion nor a new machine compilation was performed.

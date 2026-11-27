@@ -1,0 +1,216 @@
+EFA1 proof-producing alpha conversion and finite simultaneous substitution
+
+Status: complete conventional source proof, pending independent review.
+This supplies a syntactic leaf for the proposed Foundation-to-EFA1 refutation
+adapter. It is not a Lean file, compiled theorem, completed adapter or new
+axiom audit. All uses of "proof" below mean an actual finite tree of the
+frozen EFA1.Derivation constructors. No new inference rule is added.
+
+Exact source: Champion/EFA303/Meaning.lean, namespace EFA1.
+Use its literal Term, Formula, termVars, freeVars, substTerm, hasNat, subst?,
+k, s, instantiate, exportImp, mp and generalize. In particular subst? rejects
+capture and can return the original quantified formula without traversing
+its body when the substituted name is not free there. A rejected
+substitution is never interpreted as a successful one.
+
+1. Finite supports and three structural identities
+
+For this source proof, names(A) is the finite set of all variable labels
+appearing anywhere in A, including binding labels. Term labels are exactly
+the set of its termVars list. This is an auxiliary mathematical measure,
+not a replacement meaning of Formula or freeVars. Membership in fv(A)
+means membership in the actual freeVars list, ignoring multiplicity.
+
+For all A and x:
+  subst? A x (var x) = some A.                              [SELF]
+
+For x distinct from y and y not in names(A), put
+  B = the successful result of subst? A x (var y).
+Then:
+  subst? A x (var y) = some B,                             [FWD]
+  subst? B y (var x) = some A,                             [BACK]
+  x not in fv(B), and y not in fv(A).                      [FRESH]
+
+All four statements are proved together by structural induction on A,
+using the corresponding elementary substitution identities on terms.
+Atomic and implication cases follow constructorwise.
+
+Here are the quantified cases explicitly. For A=all j C:
+- If j=x, FWD returns all x C without descending. Since y is absent
+  from names(C), BACK also takes its no-free-y branch and returns all x C.
+  The x-free-variable assertion holds because the outer binder filters x.
+- If j is distinct from x and x is not free in C, FWD again returns A.
+  y is absent from C, so BACK returns A; x was not free in A.
+- Otherwise j is distinct from x, x is free in C, and j is distinct from y
+  because y was absent from names(A). FWD passes its capture test and
+  descends. The induction hypothesis gives its body B0 and BACK identity.
+  BACK's replacement variable x is distinct from j. If y is free in B0
+  it passes the capture test and descends. If y is not free, the
+  no-free-variable substitution identity makes the returned B0 equal C.
+  Thus BACK returns all j C in either case. The induction hypothesis
+  gives x absent from fv(B0), hence absent after the outer filter.
+SELF has the same cases; if recursion is needed, j distinct from x
+makes its capture test false. The no-free-variable identity used above
+is itself structural: if z is absent from fv(F), subst? F z t returns
+some F for every t, including at the short-circuit all branch.
+
+These claims allow shadowing, repeated bound names, unused variables and
+x absent from A. They do not assert the false identity for an arbitrary
+non-fresh y. For example substituting var1 for free0 in
+all1(eq(var0,var1)) is rejected.
+
+2. Explicit finite logical proof operations
+
+Given actual derivations p:A->B and q:B->C, derive A->C using only K/S/MP:
+ K(B->C,A), applied to q, gives A->(B->C).
+ S(A,B,C), applied to that result and p, gives A->C.
+Call this finite construction COMPOSE(p,q). It has no assumption discharge
+or generalization side condition.
+
+From an actual derivation p:A->B, construct ALL(i,p), a derivation of
+(all i A)->(all i B):
+ SELF supplies the exact witness for instantiate i A A (var i).
+ COMPOSE with p gives (all i A)->B.
+ Generalize i this closed theorem.
+ exportImp i (all i A) B applies because i is not free in all i A.
+ One MP gives the claimed conclusion.
+This works whether i is free in A or B and whether either contains further
+binders named i. No open-assumption GEN is used.
+
+Implication congruence also has a finite K/S proof. Given A'->A and B->B',
+derive (A->B)->(A'->B'). A fully constructive way to produce the fixed
+propositional skeleton is the restricted K/S deduction algorithm:
+ for an assumption X, a line X has the fixed K/S derivation of X->X;
+ a previously proved closed line Y or a different undischarged assumption
+ Y gives X->Y by K;
+ an MP line follows by S from its two transformed earlier lines.
+Apply this algorithm to the finite MP-only trace
+ A'->A, B->B', A->B, A' |- A |- B |- B',
+discharging its assumptions from right to left. Instantiate the resulting
+fixed K/S theorem and apply the actual two input proofs. This restricted
+deduction algorithm contains no GEN case and so cannot smuggle an
+eigenvariable condition. Applying congruence twice transports equivalence
+through either side of imp, with the antecedent reversed. ALL transports
+both directions through all. Falsum and atoms require no context rule.
+
+3. Paid alpha theorem, with both actual substitution witnesses
+
+Under exactly FWD/BACK/FRESH above, construct separate finite derivations:
+  (all x A) -> (all y B),
+  (all y B) -> (all x A).                                  [ALPHA]
+
+Forward:
+ instantiate x A B (var y), with FWD, proves (all x A)->B.
+ generalize y this closed theorem.
+ exportImp y (all x A) B applies since y is absent from fv(all x A).
+ MP proves the first implication.
+
+Reverse:
+ instantiate y B A (var x), with BACK, proves (all y B)->A.
+ generalize x this closed theorem.
+ exportImp x (all y B) A applies since x is absent from fv(B), hence
+ from fv(all y B).
+ MP proves the reverse implication.
+
+These are literal constructor trees of EFA1.Derivation. They require neither
+DNE nor arithmetic nor induction axioms. For x=y, use the identity theorem
+instead of invoking the fresh-name statement. The statement does not
+identify alpha-equivalent syntax by equality.
+
+Using the implication and universal congruences from section2, these two
+proofs may be placed inside any Formula context. A renamed binder is
+therefore paid even when nested under negation, an implication antecedent,
+or another quantifier. The reverse implication at negative positions is
+actually consumed, rather than inferred from covariance.
+
+4. Fresh-bound-name normalization as a finite proof transformation
+
+Given finite forbidden set F and a formula A, recursively process its
+subformulas, carrying a finite set of already chosen binding names.
+Choose each new binder outside F, names of the current body, all other
+names used in the current context and every previously chosen fresh label.
+Such a natural exists by taking one plus the finite maximum, including0
+when the union is empty. The old label is included in the forbidden union.
+
+Apply ALPHA at that binder and the actual context congruences. Compose
+these implications for each finite change. The result A0 has all binding
+labels outside F and pairwise distinct; it has exactly the original free
+variable set. Actual finite proofs of A->A0 and A0->A accompany it.
+This includes nested shadowing. Renaming a binder uses subst? on its body,
+which leaves any inner binder of the same old name untouched. Process the
+inner binder separately rather than globally replacing label occurrences.
+
+No unique normal form or definitional equality is asserted. The finite
+choice algorithm and its two proofs are sufficient for this internal use.
+The frozen source-facing definitions and theorem targets are unchanged.
+
+5. Arbitrary finite simultaneous term substitution on theorems
+
+Let p be an actual EFA1 derivation of A. Let x1,...,xk list its distinct
+free variable names, and let u1,...,uk be arbitrary EFA1 terms. We construct
+a derivation of the intended simultaneous instance, up to the explicitly
+proved bound-name normalization of section4.
+
+First take F to contain all xi and every variable in the ui. Normalize
+the bound names of A outside F, obtaining A0 and use its A->A0 proof on p.
+Then choose pairwise distinct temporary names y1,...,yk outside names(A0),
+all xi and every variable in all ui.
+
+Phase one replaces free xi by var yi, one at a time, using successful
+partial substitution. Each step has an actual derivation:
+ from derivation C, generalize xi to obtain all xi C;
+ use instantiate with the successful partial-substitution witness;
+ MP yields the substituted theorem.
+Freshness of yi from the whole current syntax pays every capture test.
+
+Phase two replaces yi by ui one at a time, using the same three constructors.
+Every bound name was chosen outside all termVars(ui), so no capture test
+can fail when descent is needed. No yi occurs in any uj, so a later
+substitution cannot alter a term inserted at an earlier step.
+
+Structural induction on A0 shows the resulting formula C is the simultaneous
+instance with free xi replaced by ui and the chosen bound labels retained.
+Equivalently, define the result of capture-avoiding substitution by this
+explicit finite normalization-and-staging procedure. Different fresh choices
+are compared by the paid ALPHA/context operations, not by changing syntax
+definitions or adding an equality of formulas.
+
+For the empty list, use p directly; no substitution is required.
+The construction also allows noninjective substitutions and permutations.
+A direct sequential swap of names0 and1 is not the simultaneous swap:
+it would collapse eq(var0,var1) to eq(var0,var0). The distinct temporary
+names are essential to the actual proof construction above.
+
+Crucially, this transforms a proof using only its conclusion and allowed
+theorem generalize/instantiate operations. It does not assume that an
+arbitrary renamed arithmetic axiom is literally in arithmeticAxioms, and
+it does not need to prove that the nonlogical axiom predicate is closed
+under renaming or substitution. Induction and equality axioms appearing
+inside p remain the same finite proof subtrees.
+
+6. Semantic correspondence and exact remaining boundary
+
+For any interpretation of the frozen term operations and relations,
+term substitution satisfies the usual evaluation-update identity by
+structural induction. If subst? A x u=some B, formula evaluation satisfies
+ eval(B,e)=eval(A,update(e,x,eval(u,e))).
+At all j, either the binder is x or x is absent from its body and the
+short-circuit case is handled by free-variable independence, or the
+successful capture check says j is absent from termVars(u). In the latter
+case evaluating u commutes with the update at j. These are exactly the
+cases of the frozen partial function. This proves ALPHA and the staged
+simultaneous construction also preserve their intended semantics.
+
+This leaf supplies proof-producing bound-name changes and theorem
+substitution for the proposed named-variable/de-Bruijn readback. It does
+NOT yet give the forward encoding, an inverse readback theorem, the
+Foundation substitution/shift compatibility lemmas, the nine LK constructor
+cases, the finite translated-theory-axiom producers, or the whole
+Foundation-refutation-to-EFA1-refutation adapter. Those remain separate
+implementation/proof obligations. In particular a support bound for an
+entire LK proof must include all rule parameters and intermediate formulas,
+not just the concluding sequent. Nothing here asserts an arithmetic
+resource bound or an effective extraction result for the earlier
+classical Horn-to-EFA consistency argument.
+
+No Lean source was authored or compiled, and no final endpoint is sealed.

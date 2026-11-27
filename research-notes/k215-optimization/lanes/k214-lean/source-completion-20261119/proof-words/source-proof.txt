@@ -1,0 +1,228 @@
+K214 concrete reset and native-row words
+Status: SOURCE_IMPLEMENTATION_READY_FOR_INDEPENDENT_REVIEW; UNCOMPILED.
+
+Scope and exact claim
+
+This packet supplies concrete words for the actual accepted K214 command
+operation. It covers arbitrary entering stores, all six native head rows,
+dominated rho8, both gateValue branches, and a concrete encoded-candidate
+consumer of the existing source scheduler. It does NOT compile the frozen
+SetTheory.Prov or BProv calculus, define a new C214 proof grammar, establish
+command soundness, prove universal halting, or close an endpoint.
+
+The only new enumeration type, HeadRow, is a six-element stack-row index.
+Its constructors carry no derivability assertion and no proof premise.
+In particular, HeadRow.h5 means the actual fifth row nativeHead5 D H,
+not the different PA196.Logic.head5 D H. No historical C222 rule is used.
+
+All new mathematical binders are unrestricted natural numbers, raw four-field
+stores, literal command lists, or a HeadRow index except the following genuine
+local conditions: parity for a safe Shift, t+h != 1 for a safe Shift, u <= a
+for the dominated rho8 row, and c != a,c != b for the guarded gate. The two
+execution-equality premises of append_normal are solely the ordinary finite
+concatenation rule; every call in this packet discharges them using actual
+proved word equalities. They are not endpoint or compiler suppliers.
+
+Exact upstream meanings and dependencies
+
+CommandWords.executeWord executes the actual TotalCommand.executeCommand.
+AX is Numeric.nativeAxOutput; MP is Source.mpOutput; Shift halts exactly
+when t+h=1 and returns final store (h,w,d,0), otherwise returns
+(h,decode(w).2,d,decode(w).1). The prior branch implementations tie these
+operations to literal Program.sites, source entry25, and complete registers.
+No new instruction row theorem or alternate interpreter is introduced here.
+
+The numeric words I,U,E and the common heads in PA196.Logic.Basic are used
+as definitions, already consumed by NumericEmitter. No PA196.Commands AX
+theorem, PA196 proof-calculus rule, PA196 compiler, or C222 rule is consumed.
+The PA196.Derivation declaration is present transitively in the old Basic
+module but has no new reference; a module import does not turn that different
+calculus into the K214 calculus.
+
+The source-facing conventional recipe is native-canonical-calculus-adapter.txt
+section1, with nativeHeads checked against NumericEmitter and nativeAxOutput.
+The older PA196 Commands.Words/Selectors/HeadSelectors proofs were read only
+as a structural recipe. Their differing AX/H5/gate are not dependencies of
+the new proof. New proofs unfold the actual K214 definitions and use only
+the shared raw Cantor constructors and arithmetic facts.
+
+Proof of the primitive words
+
+1. append_normal follows immediately from executeWord_append. If the first
+   word returns normal middle, the append equation selects execution of the
+   second word at that exact middle; its supplied proved equality gives out.
+   No store is replaced, and the statement never discards an early halt.
+
+2. command_ax is the actual definitional AX branch. command_shift_pair uses
+   decode(pair(a,w))=(a,w) and the actual nonhalting guard t+h != 1. The even
+   variant discharges that guard from t mod2=h mod2=0: their sum is even and
+   therefore cannot equal1. Raw t,h,a,w,d may be zero or coincide.
+
+3. reset=[AX(0,0,0)]. For an arbitrary raw store s its exact result is
+   (gateValue(s.h,s.d,0),
+    foldr pair s.w (nativeHeads(s.d,s.h,0,s.d,s.h) ++ [s.t]), 0,0).
+   Thus only the two caches are cleared. The original top is saved in the
+   stack, and the original stack remains its tail. Neither is assumed zero.
+   reset_normal is definitional, and reset_store expands all four fields.
+
+4. AX(c,x,y) followed by eight Shifts returns
+   (rho8(d+x,c,h+y,d), pair(t,w), 0, U(d,h)). To verify every intermediate
+   Shift, expand nativeHeads in their actual order:
+      H6(d+x,c,h+y), nativeH5(d+x,h+y), H4(h+y,d+x,c),
+      H3(h+y,d+x,c), H2(d+x,c,h+y), H1(d+x,h+y),
+      rho8(d+x,c,h+y,d), U(d,h), saved t.
+   The initial top gateValue is even and the initial h is0. Each of the
+   first eight Shift guard pairs consists of two even values; the top and
+   cache move one position at each Shift. All six heads and rho8 have an
+   outer implication, while U is even. The saved original t has not yet
+   been used in a guard. The source proof unfolds only this symbolic list,
+   never evaluates a large numerical code or runs the source program.
+
+5. The ninth Shift also compares two even values, rho8 and U. It returns
+   (U(d,h),w,0,t), even if t=1. This consumes ax_shift8 through the exact
+   append equation. This is the actual native nine-Shift identity.
+
+6. pop=AX(0,0,0);Shift^10. Starting at (t,pair(a,w),d,h), the first nine
+   Shifts give (U(d,h),pair(a,w),0,t). The tenth guard is U(d,h)+t !=1,
+   since U(d,h)>=2 and t is natural. It returns (t,w,0,a). Thus pop
+   preserves every raw top, including1, and removes exactly one Cantor item.
+   pops(n) is n literal concatenated pops. Induction on xs proves that
+   pops(length(xs)+1) maps (t,foldr pair w (xs++[a]),d,h) to (t,w,0,a).
+   The cons case applies one actual pop to x and then the induction
+   hypothesis at the new exact caches (0,x). The final a is retained in h.
+
+7. discard=MP(1);AX(1,0,0);Shift^9;MP(0). At clean caches (t,w,0,0),
+   I(t,1) cannot be0 by implication_zero_iff, so MP(1) fails and yields
+   (0,w,1,0). Nine shifts of the following AX yield (U(1,0),w,0,0).
+   Since U(1,0)>=2, I(U(1,0),0) cannot be0, so the final MP(0) also fails
+   and returns (0,w,0,0). Neither MP changes w. No initial bound on t,w
+   or consistency assumption is used. Both MP branches here are proved
+   failures of the actual comparison, not assumptions about the calculus.
+
+8. offset(u) is empty for u=0, otherwise MP(u). At (0,w,0,0), a nonzero u
+   makes I(0,u) nonzero by the same zero characterization. Thus it returns
+   (0,w,u,0), preserving w. The zero and positive cases are both covered.
+
+9. detector proves the exact one-Shift operation at (a,w,0,0). If a=1 it
+   halts with empty remaining word and store (0,w,0,0); otherwise it returns
+   (0,decode(w).2,0,decode(w).1). The latter stack effect is not erased.
+   This is an operational detector, not a proof that any axiom has code1.
+
+Native row selection
+
+select(j,D,H,A)=discard;AX(A,D,H);Shift^(j+1);pops(8-j).
+discard produces (0,w,0,0), so the AX stack is exactly nativeHeads(D,H,A,0,0)
+followed by saved0 and then the caller's original w. For j=1,...,6 the shifts
+are safe by the same parity argument. The six intermediate stores before
+the final pops are, respectively:
+
+ j=1: top H6(D,A,H), cache nativeH5(D,H), stack [H4,H3,H2,H1,rho8,U,0]::w
+ j=2: top nativeH5(D,H), cache H4, stack [H3,H2,H1,rho8,U,0]::w
+ j=3: top H4(H,D,A), cache H3, stack [H2,H1,rho8,U,0]::w
+ j=4: top H3(H,D,A), cache H2, stack [H1,rho8,U,0]::w
+ j=5: top H2(D,A,H), cache H1, stack [rho8,U,0]::w
+ j=6: top H1(D,H), cache rho8, stack [U,0]::w.
+
+Here []::w denotes the displayed symbolic list folded with Cantor pair into
+w, not a different list-stack encoding. In every row d=0. Each omitted H,
+rho8 or U is the literal matching nativeHeads entry, with rho8(D,A,H,0)
+and U(0,0). The corresponding number of pops consumes all displayed items,
+preserves the selected top, and leaves the last saved0 in h. Thus all six
+results are (selectedCode,w,0,0). select_head1 through select_head6 each
+prove their actual parameter order; select_head5 selects Ex(H,E(H,D)).
+
+selectRho8(a,b,c,u)=discard;offset(u);AX(b,a-u,c);Shift^8;pop.
+The sole side condition u<=a proves u+(a-u)=a. The AX eight-Shift theorem
+then produces (rho8(a,b,c,u),pair(0,w),0,U(u,0)). One pop gives
+(rho8(a,b,c,u),w,0,0). No unguarded unrestricted rho8 rule is inferred.
+
+selectGate(a,b,c)=discard;AX(c,b,a);pops(9). Immediately after AX, the top
+is gateValue(a,b,c), and the stack is the eight native heads followed by0
+and w. pops_stack preserves that top and restores w, with both caches0.
+This is valid when c=a or c=b: gateValue is then the literal0. With exactly
+c!=a,c!=b, unfolding the actual gateValue gives gateCode(a,b,c). There is
+no a!=b condition, no positivity condition, and no change to the safe core.
+
+Arbitrary-store and actual scheduler consumers
+
+HeadRow is only a finite row selector. headFormula records exactly the six
+formulas above and headPosition their reversed stack positions. headWord_total
+performs all six constructor cases and consumes the six proved selectors.
+No logical closure or derivation grammar is asserted by this datatype.
+
+resetHeadWord concatenates reset and headWord. Since the exact reset result
+has d=h=0, headWord_total applies to its actual t,w. Therefore it returns
+(headFormula(row,D,H,A), resetStore(s).w, 0,0) for every incoming s.
+resetRho8Word, resetGateWord and resetGuardedGateWord likewise consume the
+actual selectors at that same retained reset store. Their only added proof
+arguments are respectively u<=a or the genuine two gate inequalities.
+
+headCandidate is the explicit natural code
+  encodeWord(resetHeadWord(row,D,H,A),0)-1.
+The prefix is nonempty because it starts with AX(0,0,0). The existing
+Enumeration.word_candidate theorem decodes it to exactly that word with
+residual(0)=[] appended. executeCandidate_normal_iff and the concrete word
+equality prove headCandidate_normal, with no encoded-run assumption.
+headCandidate_steps then consumes candidate_normal_steps. Its source trace
+starts at clean physical boundary commandConfig(25,candidate,0,0,s) and
+ends at commandConfig(25,candidate+1,0,0,selectedStore) in positive time.
+This statement retains the exact candidate counter, residual exhaustion,
+scratch field, full register file and reset-produced stack. It does not
+claim startup reaches that candidate or that an infinite schedule progresses.
+
+resetHeadWord_detector consumes executeWord_append, resetHeadWord_total and
+detector. It gives the literal conditional result of appending a Shift.
+All actual native heads are even, so these row words alone do not supply a
+refutation or universally halting candidate. No such claim is made.
+
+Precise remaining obligations
+
+1. The native finite derivation grammar described in the pinned conventional
+   source must be declared and independently audited before its use. It must
+   have exactly MP, closed GEN, six literal heads (including nativeH5), the
+   dominated rho8 guard, and either guarded gateCode or an explicitly proved
+   equivalence for default-zero gateValue. It cannot import PA196's differing
+   H5/gate or C222's deleted G rule. This packet has no such grammar.
+
+2. On the command side, prove native push, generalization and the MP suffix,
+   including the possible early halt at antecedent1. Then structural induction
+   on the audited finite native proof tree can assemble a concrete compile(p)
+   word with the necessary contract for EVERY t,w at clean caches: execution
+   either already halts or returns exactly (conclusion(p),w,0,0), retaining an
+   exact remaining tail/store in the halting case. The present selector lemmas
+   discharge every axiom-row branch of that future induction, not MP or GEN.
+
+3. At conclusion1, prefix the concrete reset and append the detector. The
+   compiler contract must prove this word halts from every raw incoming
+   store; it may not reset or discard the actual resetStore(s).w. Prove the
+   exact encoded candidate lower bound and consume finite scheduler coverage
+   from the actual startup counter. No reverse-extraction module is imported.
+
+4. The frozen endpoint calculus is SetTheory.Prov : List Form -> Form -> Prop
+   with seventeen constructors and de Bruijn rename/inst, and BProv is an
+   existential finite list of axioms with a Prov proof. It is not the native
+   numerical calculus. In particular P_eqRefl and P_eqElim are primitive in
+   the frozen calculus but not in native C214. No frozen Prov constructor is
+   compiled by this packet, and no result-shaped axiom bridges this gap.
+   The source graph's K214#calculus-zfc obligation remains: prove the exact
+   native-refutation/ZFC-BProv equivalence through the pinned calibration,
+   no-G named translation, semantic/model/quotient inputs and exact ZF/ZFC
+   comparison, or supply a fully audited alternative finite translation.
+   The source's standard route uses consistency contrapositives; row extraction
+   alone is not a structural compiler for arbitrary frozen Prov derivations.
+
+5. Native-command soundness, raw zero/default/Shift soundness, primitive-to-
+   physical runtime, blank startup, and both frozen endpoint bridges remain
+   separate. All eight champion anchors remain frozen and unproved. Three
+   already sealed BB196 statements are untouched.
+
+Evidence discipline
+
+The files contain source proofs without sorry/admit/new axioms. Static text,
+pin, binder and import checks are not Lean elaboration or kernel acceptance.
+All three new modules and their audit are uncompiled; their actual axiom
+outputs are unobserved. Older compiled receipts are evidence only for their
+own pinned files; no compilation status transfers to this packet. No cloud
+status was queried, no job was started, and no source program was executed.
+Exact source pins, all theorem binders, future type/axiom probes and the future
+isolated compilation map are delivered alongside this note.

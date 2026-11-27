@@ -1,0 +1,59 @@
+Complete exact Gamma2 producer handoff
+
+Status: COMPLETE_GAMMA2_LINKED_NATIVE_PASS_PENDING_INDEPENDENT_REVIEW.
+Export: canonicalInputPGamma2ToIntermediate.
+Certificate: native-gamma2-complete-linked-certificate.json
+SHA256: 4e0f21dfacf75cfebdec8d4dc388ee8f6a71f141784e86c8047bc7b773c0c174
+
+Exact claim
+The antecedent is the third conjunct of the entire capture-safe substitution S(P0_8078,31,26), original canonical clause7436. The consequent is literal intermediate1092. Source pins are canonical X0 07b40d6a66748d09154a2a0b7f2dc04f113438071c86cd6a022521f86731541f, accepted intermediate whole-U ed38b035e0b1079a1daa78d89f586a7e42985d2323c6840a77fe03febb10a4c7, and field-intake d351c71ffa9284031520e3801c45c9e21d50dab69a8b1865bc78304cb41a3148. Both full endpoints have free labels1,26. No arithmetic label shift is used as a proof inference.
+
+Exact source decomposition
+G0 is the common source; G1 changes only its first parameter pair33/34 to28/29.
+G1 = All_D28 All_D29 (WA0 -> S0).
+S0 has second parameter pair35/36. S1 changes it to30/31.
+S1 = All_D30 All_D31 (WB0 -> C0).
+C0 has output witnesses37/38. C1 changes only them to32/33.
+C2 changes the two output domain predicates to the target predicates without changing witnesses.
+C3 is the exact target output clause, including its output-Well and full filter.
+The target ULT = All_D28 All_D29 (WA1 -> All_D30 All_D31 (WB1 -> C3)).
+Here the source independent probes of the four parameter domains are34,35,36,37, while their target probes are29,30,31,32. Output domain probes38,39 become33,34.
+
+Full filter
+Source member binders39/40 become34/35. Each matrix says:
+ App(output32,x,y) iff
+   (App(source26,x,y) AND (App(parameter28,x,y) OR App(parameter30,x,y))).
+The OR is the actual encoded implication from negated first parameter App to second parameter App. gamma2_common.py checks both directions of the biconditional, all domain predicates, and exact fully expanded App relationships by substituting only the free relation slot in the expanded output App. Neither the common source relation nor either parameter is dropped.
+
+Native composition
+Six fresh closed native proofs are produced with the unchanged97-template operations prefix:
+outer, second, witness, second_well, output_well, filter.
+The first input-Well arrow WA1 -> WA0 is literally the existing shared Gamma0/1 parameter-Well export; its complete endpoint is compared before use.
+All nine actual parent libraries, including shared first_Well, domain schemas and operations, are replayed before any CALL. The new small consumer contains only CALL, MP and closed GEN. Concrete schema uses discharge every literal disequality guard.
+The consumer combines output domain maps and output-Well/filter implications under the same32/33 witnesses. It then applies WB1 -> WB0 contravariantly, lifts through the second pair's domains and binders, and consumes the actual second-alpha proof. Finally it applies WA1 -> WA0 contravariantly, lifts through the first pair's domains and binders, and consumes the actual outer-alpha proof.
+Closed GEN labels:33,32,33,32,31,30,29,28.
+
+Fresh component pins
+outer: 882f014720ff8b796500002d3825ea5bccae1b3837068c9764a8ea6185d1fc69
+second: 0e9864edae658d29461676c9c51a9455034e88c8e214eb4c3a12b2fbf4c42617
+witness: 155a04210034efa772554f66504990bbfc3e45d77632bcb65c01a9448e53cc0f
+second_well: 065db483424f0429429b064492e6bf85256c0c898cfead71dbe12d1a1899bd78
+output_well: e6325ebd26047f79c88d5fc886314a6e3c0ac9033fe7b0f5cc3aeb1b8301ffff
+filter: d98397afaa8263ae375200b24565210718d84eb20f2a116f2fcdb28d9f320f04
+All are named native-gamma2-<mode>-certificate.json in this directory.
+
+Metrics and controls
+Complete consumer:193linkedrows,1521serializedterms,35745bytes.
+Largest component:filter,31393terms,1930896bytes,16438rootrows.
+Each native component was saved, positively replayed, and rejected after deletion of one actual required native guard.
+Complete consumer rejected forged parent, raw SUBST, future MP, future GEN, unconditional target, wrong second Well, and deletion of an actual native filter guard.
+Components total6.618s and complete producer3.061s, aggregate9.679s. Observed command-process wall time for the source inspection plus six component runs plus final consumer stayed below18s. Each input/output is below3MiB and50000serializedterms. No kernel build, flat proof expansion or numerical-tree expansion ran.
+
+Reproduction
+gamma2_common.py recovers source and target syntax and checks interfaces without producing a proof.
+build_gamma2_component.py <mode> produces each of outer, second, witness, second_well, output_well, filter.
+build_gamma2_complete_linked.py replays all actual dependencies, builds and validates the closed consumer.
+Existing output guards prevent overwriting recorded certificates; reproduce in a fresh directory with the same source pins and missing output names.
+
+Remaining scope
+An independent source/native/consumption audit must accept this exact clause. It does not prove full P0/P/U/X0 equivalence, a uniform compiler bound, a literal-machine theorem, or a Lean/Rocq kernel endpoint. No old artifact or frozen target was changed.

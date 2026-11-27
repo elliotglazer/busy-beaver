@@ -1,0 +1,177 @@
+Measured constants for the compact native-template library
+Recorded UTC: 2026-11-13T07:11:38.3129139Z
+Status: bounded computational measurement with a conventional justification.
+Independent review of this extraction is pending. No full compiler claim.
+
+1. Exact inputs and measured subset
+
+The reviewed 76-template input is
+ lanes/k-schema/viable-alternative/native-exists-elim-certificate.json
+ SHA256 fa7a109b1575b77937553d2f3a84a6f1dcf6ead49aa3792b1da075d6afe04468.
+Its independent native-rule review is
+ lanes/equality-seed/full-q-n-calculus/native-exists-elim-independent-review.txt
+ SHA256 00ce4f596fc59dfdb6cfd6d49e86a0d5b0e37cf11ff00e97a99128bf84e2f049.
+
+A second, explicitly provisional measurement uses the 79-template extension
+ lanes/k-schema/viable-alternative/native-alpha-assembly-certificate.json
+ SHA256 4b782d298be1a0f7c31545a155bb08e2341a0582b693fe04b959c20ed4d20c30.
+Its author reports native-rule independent review still pending. The first
+76 templates and all their term entries are identical after JSON parsing.
+The new roots are nativeSpecializationQuantifiedInputs,
+quantifierVacuityQuantifiedInput and nativeAlphaLiftQuantifiedInputs.
+
+Both inputs have the same maxima:
+  maximum expanded linear primitive rows    5,196,746
+  maximum endpoint primitive proof-tree nodes 5,197,194
+  maximum intermediate-row tree nodes        5,197,194
+  maximum numeric constructor depth                 52
+  numeric literal values                         0, 1
+  maximum numeric-literal bit length                 1.
+
+For THIS finite subset, use C_sub=5,197,194, d_sub=52 and c0_sub=4.
+The padding c0=4 also accommodates an explicit finite rule/head enumeration
+with values below16. It does not assign a bound to arbitrary future tags.
+These are not the constants of the unimplemented outer V/T/Alpha recipes.
+
+The row/tree maximum is attained by implicationVacuityQuantifiedAntecedent.
+The depth maximum is attained by primitiveEqualityVacuity and
+primitiveEqualityForallLift. Their x and y input slots occur at depth52;
+the z slot reaches42. In the lift, a and b reach40. Literal depth is48.
+The earlier independent simple bound77 added the largest actual-argument
+depth to the largest callee depth without matching slots. The exact profile
+calculation below retains those matches and obtains52.
+
+2. What the analyzer computes
+
+measure-native-template-size.py
+ SHA256 96380b3d93402f56dcc5a771ac9a44aba5942e2f4eaa24ff1536140f5879344b
+is read-only on every input. Its result is
+ native-template-size-measurement.json
+ SHA256 4bc45bbf72906cd0f8fc0ca81d8b12898d7bcec8f459950defe942f96ad8dc66
+ 177,675 bytes.
+It records every template's formal-slot depth profile and both size notions.
+It creates no substituted proof tree and evaluates no huge formula numeral.
+
+All current formal parameters are VAR nodes. Actual CALL arguments can be
+arbitrary constructor terms. The analyzer rejects structural formal patterns
+rather than treating a pattern as an independent variable. Such patterns
+would need an explicit matching/variable-binding extension if later added.
+
+For each numeric expression e, define P_e(v) as the largest number of I/R/Q/E
+constructors on a path to formal variable v, or absence if v does not occur.
+Use one additional key * for a numeric literal. At a variable/literal leaf,
+its profile is0. At C(e,f), merge the child profiles by pointwise maximum
+and add1. All four constructors count1. Q uses the same depth recurrence
+even though its actual Cantor encoding pairs its body before its binder.
+
+For a fixed callee t, retain the pointwise maximum profile P_t over every
+intermediate conclusion, stored numeric rule argument, guard term and
+fully inlined lower-level CALL body. If t's formal v is replaced by actual
+argument e_v, then the exact substituted profile is
+  P_sub(w) = max_v [ P_t(v) + P_(e_v)(w) ],
+together with P_t(*) at the literal key. Terms absent from a profile make
+no contribution. The caller also includes its own explicit conclusions
+and actual arguments. This proves by induction over the strictly earlier
+CALL order that its recorded profile covers every numeric expression of
+its completely inlined finite proof. It is not a depth0 CALL convention.
+
+The formula-bit inequality from native-alpha-proof-numeral-size.txt is
+uniform in every natural-valued input slot, including zero and aliasing:
+  constructor inputs of <=t bits give <=2t+3 output bits.
+Thus a depth-d profile gives at most 2^d(t+3)-3 bits when all input slots
+and literals have at most t bits. No positive-code height argument is used
+inside this local library measurement.
+
+3. Proof size and guard treatment
+
+For a linear proof list, a primitive AX/MP/GEN row contributes1; a CALL
+contributes the entire inlined linear-list count of its earlier callee.
+This convention includes unused earlier rows, so it is safe for exporting
+the complete list. No extra CALL row remains after replacement.
+
+For the primitive proof TREE rooted at one row, AX contributes1;
+MP contributes1 plus its two premise-tree counts; GEN contributes1 plus
+its premise-tree count; CALL contributes its callee's endpoint-tree count.
+These are computed with integer dynamic programming on the compact rows.
+The larger of linear-list count and all row-tree counts is used for C_sub.
+This avoids silently substituting list sharing for the tree bound used by
+the earlier recurrence. Neither representation has recursive proof holes
+in these closed templates; hole multiplicities in future outer recipes
+still have to be measured separately.
+
+The analyzer checks strict earlier CALL order, all formal scopes, exact
+CALL output substitution, actual-argument arity, MP and GEN references,
+and every inherited numerical guard and label disequality. It verifies
+22 dominance obligations and28 disequality obligations on either input.
+Dominance witnesses follow I-child paths and declared inequalities,
+exactly as in the accepted schema. The guard is retained after actual-term
+substitution. It does not assume that arbitrary numerical substitution
+preserves a guarded leaf. GATE freshness is checked at its actual labels.
+The finite proof remains conditional on its recorded guards.
+
+This is a size/CALL-structure analyzer. The independent native-rule checker
+is still the authority for H1--H6, SYM, GATE and rho8 formula validity.
+The size analyzer does not replace it or add a substitution inference rule.
+
+check-native-template-size.py supplies eight rejected mutations: forward
+CALL, foreign argument, fake dominance witness, missing freshness, wrong
+CALL output, reversed MP, forward GEN and a structural formal parameter.
+It also checks500 small explicit tree substitutions against the profile
+identity. The separate small receipt is native-template-size-controls.json.
+This is bounded diagnostic evidence, not an internal-arithmetic proof.
+
+4. Completed components versus missing local recipes
+
+The reviewed subset contains the propositional basis, native distribution,
+second-slot/first-slot/diagonal atom alpha and same-binder identity roots,
+conditional implication/negation replacement, conditional forall lifting,
+primitive E vacuity and its forall lift, quantified negation/implication
+vacuity, and quantified-vacuity existential elimination.
+
+The provisional extension adds specialization, a quantified-vacuity step,
+and an alpha-lift step. Their required quantified inputs remain explicit.
+A caller must actually construct the closed proofs, apply GEN and then MP.
+Those caller operations are not free or silently part of C_sub.
+
+The following outer pieces remain absent from this measured library:
+  * The general pointwise R-atom T assembly, with all label coincidences.
+  * V at Top/Bot, including its numerical alias handling.
+  * The same-binder V assembly combining the smaller Alpha pair, quantified
+    vacuity and the lifted reverse implication.
+  * Capture-avoiding T composition at a quantifier conflict.
+  * The full Alpha/other V/T outer recipes, including all actual child-proof
+    GENs, MPs, deduction expansion and recursive-hole multiplicities.
+  * Any finite adapter needed to retarget the Q219-plus-SYM library to a
+    different native source, including a mutual-witness source.
+The list comes from the current recipe author, not a claim these are all
+remaining tasks in the whole Q-to-native consistency comparison.
+
+Top's code0 and the syntactic term I(NUM0,NUM0) have equal numeric values
+but different term-DAG syntax. A serializer may evaluate the identity, but
+the current reader does not add a general arithmetic-rewrite inference.
+The Top recipe must explicitly bridge that representation boundary before
+being declared serialized. R-only source formulas are interpreted directly
+using neighborhood relations. Nothing here converts arbitrary target E
+formulas to R formulas or proves native E alpha-equivalence.
+
+5. Relation to the earlier conditional recurrence
+
+In native-alpha-proof-numeral-size.txt, SHA256
+9459a252bf3d0dabe592bb2fa1419d21abad84138c59888f21e26f789af43980,
+section3's principal input/output formulas mean TRAVERSED SYNTAX formulas.
+The outer T/Alpha theorem wrappers belong to section4's template depth.
+This clarification preserves the pinned note rather than rewriting it.
+
+For illustration only, plugging C_sub,d_sub,c0_sub into that conditional
+recurrence gives k=50, r=156, and ceil(log2 r)=8 fixed Omega1 applications
+for the stated padded polynomial certificate bound. The padding power a
+can be2^164. This is not an assertion that eight applications suffice for
+the final compiler: an unmeasured outer recipe can increase C or d.
+Nor is the deliberately loose millions-of-nodes tree bound a prediction
+of a materialized output file. Reusable linear lemmas avoid such expansion.
+
+The precise next size obligation is to serialize the remaining fixed outer
+recipes with their child-proof interfaces, extend this same bounded DAG
+analysis to their exact GEN/MP/deduction use and hole multiplicities, then
+substitute the resulting global constants. The separate bounded recursive
+generator correctness and decorated-input frontend bounds still remain.

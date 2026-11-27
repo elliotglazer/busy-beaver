@@ -1,0 +1,86 @@
+Guarded N1 simplification of the Q214 presentation
+================================================
+
+The previous immutable candidate is q214-minimal_predicative. Its term codec
+is A(x,y)=2*Cantor(x,y)+2; I(x,y)=4*Cantor(x,y) and E(x,y)=4*Cantor(x,y)+3.
+Put P(x)=E(A(0,x),0) and F=P(0)=15. Its N1 row was P(x)->F, and its separate
+fixed bridge was F->1, code548. Consequently its old x=0 row was F->F.
+
+The proposed simplification is not merely deleting a duplicate literal row.
+Replace N1 by P(x)->1, move it to the final guarded output and remove the
+fixed bridge. Its new x=0 instance is precisely F->1. The other seven rows
+are unchanged: three clauses for N's exact adjunction biconditional and four
+equality/congruence schemas. In particular their occurrences of F remain F.
+
+Finite refutation translation, requiring no new model/Herbrand argument
+---------------------------------------------------------------------
+
+Write O for the old ground calculus and G for the new unguarded schema
+calculus. Every new N1 row follows in O by composing P(x)->F with F->1.
+Thus any G proof of1 translates into O.
+
+Conversely, work in G with the one temporary propositional hypothesis
+H=(1->F). Every old N1 row follows by composing P(x)->1 with H. The old
+bridge is the new N1 instance x=0. All other nonlogical rows are unchanged.
+An old proof of1 therefore becomes a G proof of1 under H. The ordinary
+implicational deduction theorem gives (1->F)->1. Peirce with A=1 and B=F
+then gives1. The existing dominated-rho8 calibration supplies K, S and
+Peirce for arbitrary numerical formula codes; no numerical code renaming
+is used here, so no preservation of the rho8 inequality is assumed.
+
+This gives an explicit fixed-template refutation translation in both
+directions. It preserves the preceding conventional N/Robinson-Q comparison.
+No efficient full first-order Herbrand translation is newly asserted.
+
+The guard does not lose any N1 instance
+------------------------------------
+
+The actual PA AX parameter mapping is a=D=old_d+x, b=H=old_h+y, and c is
+the selector. The unchanged final guard suppresses only the final top when
+c=D or c=H. It never suppresses the preceding seven rows or rho8.
+
+First use the checked DISCARD word to set both cached parameters to0.
+For any desired natural term code t, use AX(c=t+1,x=t,y=0). Then D=t,H=0
+and c=t+1 differs from both. This outputs P(t)->1 at the guarded top.
+Repeated POP removes the intervening stack heads without changing this top.
+Hence every N1 instance is available, including t=0 with c=1.
+
+The new stack contains seven rows, rho8 and dummy2 before the saved top:
+  [A7,...,A1,rho8,2,old_top] ++ old_stack.
+Thus m=9, POP=AX(0,0,0);Shift^11, PUSH=AX(0,0,0);Shift^9;MP0, and
+DISCARD=MP1;AX(1,0,0);Shift^10;MP0. An arbitrary N1 selector is
+  DISCARD;AX(t+1,t,0);POP^10.
+The standard unconditional selectors, rho8 word and MP word adjust only
+their m-dependent lengths. The new guarded output is either0 or at least548,
+so the previous command proofs' tag/zero tests remain valid.
+
+Source and checks
+-----------------
+
+guarded_n.py preserves all original PA instructions outside AX, including
+the complete cleanup guard. It replaces the old emission by exactly eight
+outputs, retaining dummy2 and the old rho8 prefix. The full instruction word
+and independently resolved CFG match the explicit macro construction after
+bounded reassociation. Symbolic composition confirms the top P(D)->1 and
+the nine-head stack, with a copied old d and unchanged input timing for rho8.
+The literal A macro is the same previously checked 2*Cantor+2 implementation.
+
+Nineteen symbolic command/selector identities pass, including the arbitrary
+term-code selector using the arithmetic facts t+1!=t and t+1!=0. Eight truth
+assignments independently check the two composition templates and the
+Peirce closing template. These bounded checks supplement the displayed
+uniform mathematical proof; they are not kernel-checked certificates.
+
+The source has191 DAG nodes,3147 leaves,depth46,maxzero6, versus Q214's
+194 DAG nodes,3402 leaves,depth48,maxzero6. Its SHA256 is
+18a53543722209f388e729776f009ada7bf16b7022c613a479e84863eafdfd9d.
+The allocated table has211 working states. All4096 symbolic runtime cases
+pass at gap64 plus arbitrary padding, with unchanged native box rows and
+gap preservation/growth. Exact blank startup and dense/native identity are
+bound in the separate candidate artifact by package_adjunction.py.
+
+The external comparison with Q remains Damnjanovic arXiv:1707.03531 section14,
+via the exact N presentation and the ground-term quotient described in
+pa196-base-and-adjunction.txt. The new simplification itself uses only the
+finite propositional adapter above. There is no new Lean/Rocq theorem,
+literal PA certificate or weak-base BB independence claim. Q214 is preserved.

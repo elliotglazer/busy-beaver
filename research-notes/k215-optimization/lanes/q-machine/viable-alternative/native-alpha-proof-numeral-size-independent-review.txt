@@ -1,0 +1,205 @@
+Recorded UTC: 2026-11-13T07:09:20.1950312Z
+Independent review of native alpha proof-numeral size bounds
+Reviewer: /root/q195_machine
+Verdict: PASS as a parametric conventional size argument, with the explicit
+implementation and finite-template obligations listed below still open.
+This is not acceptance of a completed all-input compiler or internal theorem.
+
+Exact reviewed note:
+ lanes/logical-basis/bb195-metatheory/native-alpha-proof-numeral-size.txt
+ SHA256 9459a252bf3d0dabe592bb2fa1419d21abad84138c59888f21e26f789af43980
+Algorithm prerequisite:
+ lanes/k-schema/viable-alternative/r-only-recursive-alpha-construction.txt
+ SHA256 4f5ad190bc2b83225bbbea03d505bd34e6d69613b50bffc74b545387b4a40e27
+Actual finite-template prefix inspected:
+ lanes/k-schema/viable-alternative/native-exists-elim-certificate.json
+ SHA256 fa7a109b1575b77937553d2f3a84a6f1dcf6ead49aa3792b1da075d6afe04468
+Builders inspected: build_native_implication_transport.py,
+ build_native_quantifier_transport.py, build_native_vacuity.py,
+ build_native_exists_elim.py, and bb195-metatheory/native-atom-alpha.py.
+The last has SHA256 903964497198d751e46b9713f073b5d3e7431f8abd6f274671bd614695302c8f.
+
+Method
+I checked the stated bounds against the actual recursive branches and
+current template representation, not only against the displayed recurrence.
+The finite-library inspection was read-only and did not expand a proof tree.
+Reproducible analyzer:
+ lanes/q-machine/viable-alternative/audit_native_template_size.py
+ SHA256 ab04f00adfd584efb196bd8243842c3840ddec9d2c65e63a6d7b153eceb35e1a.
+Run it with Python -B from the workspace. Its fixed input hash is enforced.
+
+1. Initial syntax and recursive path length
+The use of the positive-code height bound exactly once is correct.
+The input provides h<=floor(log2 b), N<=2b-1, and labels<=M. All recursive
+arguments thereafter are subformulas or capture-avoiding renamings with
+the same shape as such subformulas. Later zero labels or code aliases
+therefore do not invalidate the retained height parameter. No intermediate
+proof code is incorrectly decoded to recover its old decorated shape.
+
+Actual branch check:
+- V on constants/atoms uses only fixed templates.
+- V on implication calls V on the two smaller children.
+- V on a different binder calls V on its smaller body.
+- V on its own binder calls Alpha on the smaller body and V on its
+  renamed smaller body; it adds finite lifts/commutation/composition.
+- T on identity/constants/atoms uses only fixed templates.
+- T on implication calls the two directions on smaller children.
+- T under a safe binder calls T on the smaller body, then a finite lift.
+- T at a target-conflicting binder calls Alpha on the smaller old body
+  and T on its renamed smaller body, then finite compositions.
+- Alpha on a body of height j calls T of that body and V of the original
+  or renamed body at that SAME height, then finite assembly. It does not
+  recursively call Alpha at height j.
+Thus a root-to-leaf call path visits at most Alpha then V/T at a given
+height. It has at most 2(h+1) such calls. Freshened copies do not increase
+height, so there is no hidden same-height loop.
+
+2. Repeated substitution and principal label growth
+For one S(A,x,y), the conflicting-binder branch chooses w above all old
+labels and x,y, then first computes S(B,y,w). Since w is absent from B,
+this first call has no target-conflict branch and introduces no additional
+fresh label. The following S(C,x,y) has the smaller body's node count.
+Induction therefore bounds the fresh allocations in one S by N.
+This remains true with zero labels; it depends on decorated structure,
+not on positive raw decoding after the substitution.
+
+At a V shadowing branch, the fresh choice and substitution to that fresh
+target raise the maximum by at most one. At a T conflicting branch, the
+fresh-target substitution does likewise, and the subsequent requested
+substitution costs at most N more. At Alpha, C=S(B,x,y) costs at most
+N+1. A uniform charge of two times (N+1) per call is conservative.
+Combining it with 2(h+1) calls proves L*=M+4(h+1)(N+1), including temporary
+syntax. It does not charge a new global name for every independent branch.
+The actual local-max algorithm permits branch reuse; a later implementation
+with a global proof-wide name counter would need a different bound.
+
+The numerical relaxation checks: for b>=2,
+4(b+1)(2b+1)<=15b^2, b<=M, and M+15b^2<=16M^2.
+Since M<2^b, each principal label then has at most 2b+4 bits.
+Fixed-template auxiliary labels must not feed back into the recursive
+syntax/name pool. The displayed algorithm does not do this; preserving
+that separation is an explicit implementation requirement.
+
+3. Principal formula and all-line recurrences
+For inputs below 2^t, each numeric I/R/Q/E constructor is below
+2^(2t+3). Therefore an atom from principal labels has at most 4b+11 bits,
+and height h gives at most 2^h(4b+14)-3<=4b^2+14b-3 bits.
+Known decorated shape makes this upper bound safe even if a later code
+is 0 or aliases code 1. P(b) includes the fixed literals as claimed.
+
+Clarification: 'principal input/output formula' in section 3 means the
+traversed decorated formulas A and S(A,x,y), not the full theorem
+conclusions returned by Alpha or T. Those conclusions add Q/I/E wrappers.
+Their extra depth belongs to the finite local recipes in section 4.
+The author confirmed this reading during the review. Applying P directly
+to every native theorem conclusion would not be justified by section 3.
+
+A depth-d numeric constructor expression has the exact upper transform
+2^d(t+3)-3. Each V/T local assembly layer consumes smaller-height proofs;
+Alpha may add one more layer at the same height. This gives the stated
+F_j+3 <= 2^(2d)(max(P,F_(j-1))+3).
+Earlier child lines remain present with their previous bound. GEN adds
+one quantified conclusion; it does not rename or wrap every child line.
+MP selects an existing consequent, and its bound is already covered.
+
+The actual builders support this treatment. inst() substitutes numeric
+term holes structurally. CALL only substitutes into a fixed callee.
+The exported proof vocabulary has no arbitrary substitution rule.
+abstract() treats a supplied closed child proof as closed: it adds K/MP
+rather than recursively discharging assumptions through that child.
+Consequently its use on fixed open assembly fragments need not transform
+all recursively supplied proof lines. The completed recursive compiler
+must preserve this closed-hole interface.
+
+Iteration gives F_h+3<=2^(2d(h+1))(P+3). From 2^h<=b and
+P+3=4b^2+14b+c0+6 <=(c0+24)(b+1)^2, the displayed G(b) follows.
+This proves a polynomial numeral-bit bound only when d is a fixed finite
+library constant. The note correctly does not let d grow with the input.
+
+4. Inspection of the actual current finite library
+The pinned 76-template prefix contains only NUM, VAR, I, Q, R, E term
+nodes. Its row kinds are MP, CALL, GEN, R8, H1 through H6, SYM, and GATE.
+CALLs target earlier templates. The two R8 leaves are the direct restricted
+schema with either a containment-path or an explicit inherited guard.
+The symbolic reader checks those witnesses through actual substitutions;
+it does not license blindly retaining an inequality after arbitrary changes.
+GATE's computed R/E labels and full conjunction are fixed constructor
+expressions. No input-dependent search or loop is hidden in that expression.
+
+The bounded analyzer computes, without expansion, a conservative maximum
+of 5,196,746 primitive rows for a fully expanded fixed template and maximum
+numeric constructor depth 77. It counts CALL by its callee's expanded row
+bound and bounds callee depth by callee_depth+max(actual_argument_depth).
+Slot-sensitive analysis may improve the latter. For the new roots:
+ negationVacuityQuantifiedInput: 1,360,334 rows, depth <=67;
+ implicationVacuityQuantifiedAntecedent: 5,196,746 rows, depth <=68;
+ existsElimQuantifiedVacuity: 3,888,227 rows, depth <=67.
+These are conservative expansion bounds for the FIXED LIBRARY, not actual
+produced file sizes or final C,d values for the recursive compiler.
+The compact certificate is about 313 KB. No large proof was generated.
+The outer mutual-recursion assembly and Q219-to-Q218 adapter still have
+to be included before these finite-library numbers can become global bounds.
+
+5. Node recurrence and numeric instantiation costs
+With C covering each complete local recipe, its primitive rows, and each
+recursive-hole multiplicity, a V/T assembly costs at most C+4C*S_previous.
+Alpha can combine three such same-height V/T results, costing at most
+C+3C*(C+4C*S_previous). For C>=2 this is bounded by
+16C^2*(1+S_previous). Height-zero assembly is also below D=16C^2.
+Thus the coarse S_0=D, S_(j+1)=D(1+S_j) and (2D)^(h+1) bounds are sound.
+C must encompass both output directions where a constructor returns a pair.
+
+Numeric template instantiation may duplicate an expression or a callee,
+but expression-value growth is charged by d and proof duplication by C.
+The stored term DAG is not evidence that these costs are zero. Conversely,
+there is no repeated tail-Cantor encoding in the proposed serialization.
+Arithmetic effort to evaluate/check these values still needs a bounded
+implementation proof; the size estimate alone does not supply that proof.
+
+6. Packing and Omega1 algebra
+Let k=ceil(log2(2D)). The node bound is at most
+2^k(b+1)^k=L(b). For b>=2, log2(b+1)<=b, so J=k(b+2)+2 safely covers
+L+1 and all row indices. The proposed twelve fields fit primitive AX/MP/
+closed-GEN, including four R8 numeric arguments. CALL must be expanded
+before using this representation. The four header fields fit as stated.
+The width itself fits in its own field since w>=1 and bitlength(w)<=w.
+
+Writing s=2d+2, the bound
+w <=[2^(2d)(c0+24)+2k+c0+10]*(b+1)^s
+follows from b+2<=2(b+1). Multiplication by 12L+4 proves (7), including
+header, pointer, parameter and conclusion costs separately.
+
+The exact Omega1 iteration is correct. Existing bounded Log gives a
+highest power 2^(b-1); one multiplication by 2 gives q=2^b. For a fixed
+power-of-two a>=2K, log2(a) repeated squarings give q^a=2^(ab).
+Each floor-log-square Omega1 application squares the exponent of this
+known power of two. After t applications, exponent (ab)^(2^t) is known.
+With 2^t>=r, a>=2K and b,K>=1,
+(ab)^(2^t) >= 2^r*K*b^r >= K*(b+1)^r.
+Downward extraction then supplies the whole packing bound and smaller
+radix powers. The number t is fixed by the library, not by the input.
+This does not imply that the earlier two-application scan budget suffices.
+
+7. Exact residual obligations
+The reviewed bound is valid with these explicitly retained conditions:
+(a) Finish and pin every outer V/T/Alpha assembly recipe and the target
+    adapter. Measure C,d,c0 across their actual expanded dependencies,
+    including both proof outputs and each restricted-rho8 reconstruction.
+(b) Keep recursive inputs decorated, height-preserving, and separate from
+    proof-only auxiliary labels. Keep child proof holes closed.
+(c) Implement the all-input generator and primitive-row serializer; prove
+    its bounded control, numeric evaluations, index remapping, and row
+    validity. No complete recursive implementation was inspected because
+    the current artifact is the conventional algorithm plus finite templates.
+(d) Prove that each emitted AX/MP/GEN row has the exact intended statement,
+    all schema/freshness guards hold, and both final roots match their
+    specified substitutions. Size estimates do not discharge these.
+(e) Supply the decorated-to-positive input-size bridge before applying the
+    initial height bound. Arbitrarily deep code-0 aliases remain excluded.
+(f) Formalize the fixed-budget prefix construction in the chosen arithmetic
+    proof system. This review provides no Lean/Rocq/MM0 kernel theorem.
+
+No hidden input-dependent depth or repeated-substitution explosion was
+found in the specified algorithm. The note correctly exposes the unfinished
+finite-template and implementation obligations. Its quantitative result
+must remain parametric until those obligations are completed.

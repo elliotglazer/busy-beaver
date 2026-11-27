@@ -1,0 +1,199 @@
+PRA243 actual function/term compiler and structural substitution
+
+Status: SOURCE_IMPLEMENTED_FOR_THIS_COMPONENT; NOT_COMPILED.
+The new code uses actual frozen StandardPRA.Function and StandardPRA.Term.
+It does not introduce a replacement source grammar or final declaration.
+All files are confined to the owned positive-instance/function-term/ directory.
+Earlier HornEquality, PackedTuples, ConstantOneConversion and frozen files
+remain unchanged. No graph node or endpoint is promoted.
+
+Source identity and frontier
+Authoritative source: compiler-construction.txt:18-39,64-140;
+pra12_compiler.py:49-76,103-130; equation-calculus.txt:21-36,43-60;
+pra12_equation_compiler.py:21-30,114-133. Their exact hashes and the frozen
+Meaning/manifest pins appear in source-check.json. The graph nodes are the
+existing term-compiler and equation-compiler nodes. This packet follows the
+independently source-reviewed tuple component, not an assumed compiler oracle.
+
+There is no recursion-equation dependency in the syntactic substitution proof.
+That theorem uses tuple projection/distribution/congruence and actual nullary
+constancy. The equations giving primitive recursion its intended arithmetic
+meaning remain separate, precisely stated in Section7 below.
+
+1. Exact function code on the frozen descriptions
+Meaning.lean:18-25 defines the actual indexed Function datatype. functionCode
+handles every constructor by structural recursion on that finite description.
+There is no evaluator, table lookup, fallback or resource cutoff.
+
+Zero(n) compiles to the frozen Z. Succ compiles to frozen S=5. Proj(n,i)
+uses the already implemented exact projection n i. An arity-zero projection
+has no valid coordinate and therefore has no input inhabitant.
+
+For Comp(g,fs) with outer arity m+1, raw=C(F_g,pack(F_fs)). If its common
+input arity is positive, the result is raw. At input arity0 the code is
+C(raw,Z). This appended Z is preserved literally; it is not optimized away
+or replaced by evaluation of a closed program.
+
+rawRecCode(G,H) is exactly
+ C(C(L,R), It(P(Z,P(G,I)), P(C(S,L),P(H,C(R,R))))).
+For PrimRec(g,h) with at least one parameter, use rawRecCode(F_g,F_h).
+With no parameters, h has arity2. Set
+ W=C(F_h,P(L,C(L,R))), E=P(I,Z), F=C(rawRecCode(F_g,W),E).
+The exact W discards the carried dummy, and E inserts that dummy. This is
+pra12_compiler.py:49-68, with the unchanged first recursion coordinate and
+step argument order index,previous,parameters. These are literal codes,
+not newly asserted recursion equations.
+
+2. Actual term and closed-term codes
+termCode takes StandardPRA.Term(k+1), so its source context is nonempty as
+required by the source equation compiler. Var i uses projection(k+1,i).
+App f args uses applyCode at f's actual arity: the bare function code for
+arity0, and composition with the actual packed argument codes otherwise.
+Every argument is recursively compiled. Function and argument descriptions
+are retained as actual frozen data, rather than replacement symbolic atoms.
+
+closedTermCode accepts an actual StandardPRA.Term0. It first applies the
+existing literal Term.rename along Fin.elim0 into StandardPRA.Term1, then
+uses termCode. This is the source's explicit single unused dummy convention.
+It does not invent the value of a closed term or claim a missing formula-
+encoding comparison. Independence across other dummy conventions is not
+asserted by this definition.
+
+Definition audit for rawRecCode, functionCode, termCode and closedTermCode:
+BODY_MATCH: exact source constructor equations.
+PUBLIC_CARRIER: the complete actual finite function carrier and the exact
+nonempty term contexts; closed inputs use the explicit existing rename.
+WELL_DEFINEDNESS: literal finite structural definitions, not choice.
+CHARACTERIZATION: the actual substitution and nullary equations below consume
+these definitions. No arithmetic semantics theorem is silently included.
+CHOICE_INDEPENDENCE: N/A.
+
+3. Nullary constancy without a premise
+nullaryConstancy(f,v) produces E(C(F_f,v),F_f) for every actual Function0.
+Zero uses the original zero rule. The impossible projection branch eliminates
+its Fin0 coordinate. Succ and PrimRec cannot have arity0, so the indexed
+source datatype excludes those branches.
+
+A Comp0 code is C(raw,Z), by the actual functionCode body. Associativity gives
+ C(C(raw,Z),v)=C(raw,C(Z,v)),
+and composeSecond applied to zero(v) gives C(raw,C(Z,v))=C(raw,Z).
+The compiler constructs and combines these proof objects. There is no
+constancy hypothesis on f or on its components.
+
+nullaryComposition then proves the actual defining equation
+ F_Comp = C(F_g,pack(F_fs)).
+It applies assoc to the final Z suffix, distributes pack composition with Z,
+uses nullaryConstancy(fs_i,Z) for EVERY actual component, and consumes them
+through packCongruence and composeSecond. This closes the nullary Comp case
+previously absent from the tuple-only consumer.
+
+4. Full structural simultaneous substitution
+Let source context be k+1 and target context l+1, sigma its exact finite
+substitution, and V=pack(T(sigma_i)). The constructed equation is
+ T(t.subst sigma) = C(T(t),V).
+Its codomain is an actual frozen Horn.Derivation, not Nonempty or an oracle.
+
+Variable: reverse projectionEquation for the actual sigma coordinate.
+Nullary application: reverse the actual nullaryConstancy proof. The empty
+argument vector contributes no hidden term or default.
+Positive-arity application: recursively construct the equation for each
+actual argument t_i. packCongruence combines those proof objects. Apply
+composeSecond with F_f, reverse packComposition for the ORIGINAL argument
+codes and V, then reverse assoc. The result has the precise displayed
+orientation T(t[sigma])=C(T(t),V).
+
+The proof is structural in t. It never inspects the semantic action of f.
+Consequently it covers applications of arbitrarily nested Comp and PrimRec
+descriptions without assuming their defining equations. This is a syntactic
+substitution property of the exact compiler, not a claim that arithmetic
+recursion correctness has been proved.
+
+5. Actual frozen-syntax rule consumers
+termCongruence takes the actual Function n, two actual argument families,
+and the source CONG rule's earlier compiled equation proofs. It consumes the
+existing applicationCongruence at precisely those compiled arguments. The
+nullary case is already handled by that constructor with no earlier inputs.
+
+substituteEquation takes the actual earlier compiled source equation s=t.
+It constructs termSubstitution(s,sigma), applies composeFirst to that earlier
+proof at V, and composes the reverse of termSubstitution(t,sigma). Its output
+is exactly E(T(s[sigma]),T(t[sigma])). Both substitution proofs are produced
+inside the consumer; neither is supplied as a theorem-shaped premise.
+
+zeroInstance, projectionInstance and compositionInstance state their outputs
+using actual frozen Term.app and Function constructors. Zero consumes the
+tuple source zeroDefinition. Projection consumes projectionEquation and
+eliminates the impossible arity0 coordinate. Composition branches on its
+actual input arity, consuming nullaryComposition at0 and the actual earlier
+compositionDefinition with compiled functions and packed actual arguments
+at positive arity. All zero/projection/composition DEF instances are now
+supplied uniformly, including the formerly missing nullary Comp branch.
+
+These are proof-producing rule constructors. The finite proof-sequence
+interpreter, Boolean axiom producers and recurrence rule constructors are
+not yet implemented; their absence is not replaced by hypotheses.
+
+6. Binder, consumption and numeric-code review
+All n,k,l,m are typing data. Function descriptions, frozen terms, finite
+argument arrays and sigma are source syntactic operands. v in nullaryConstancy
+is an arbitrary raw Horn argument, matching the uniform source equation.
+The ONLY earlier-proof binders are the source CONG family in termCongruence
+and source SUBST equation in substituteEquation. Their conclusions are not
+the new output equations, and the constructors consume them directly.
+
+No model, consistency, semantic value, induction conclusion, nullary
+constancy, substitution equation or recursion equation is assumed.
+The source contexts and substitution length are enforced by Fin types.
+All original Horn rules and numeric constructors remain unchanged. The proof
+never decodes raw codes, assumes constructor injectivity/disjointness, or
+distinguishes syntactic expressions by numeric value. C(0,0)=0 and the shared
+C/Imp and It/E tags therefore remain valid. No numeric proof is expanded.
+
+7. Exact open recursion obligations for the next real proof
+For arbitrary raw G,H and X=rawRecCode G H, the two source requirements are
+actual constructors with these types:
+
+ (G H : Nat) -> Horn.Derivation
+   (Horn.equal (Horn.compose (rawRecCode G H) Horn.base) G)
+
+ (G H : Nat) -> Horn.Derivation
+   (Horn.equal (Horn.compose (rawRecCode G H) Horn.advance)
+     (Horn.compose H (Horn.pairing Horn.left
+       (Horn.pairing (rawRecCode G H) Horn.right))))
+
+They are NOT declarations, inputs, axioms or claimed outputs of this packet.
+The source proof is compiler-construction.txt:81-111 and the fixed source
+iteration construction in pra12_calibration.py:140-165. The historical
+pra12-recursion-calibration.json is pinned at
+0fafbdbcdf35924628d2e4a257014aa25241e1749a3c8a5acc073c740cb69507;
+it was read only for identity, never replayed or imported as a trusted proof.
+A real next implementation must construct these Horn proofs from the retained
+schemas and consume any deleted right-identity use through the existing
+proved rightIdentity constructor, rather than pass either result as a premise.
+
+Then the no-parameter adapter needs its actual tuple transports. With
+W=C(H,P(L,C(L,R))), E=P(I,Z), X=rawRecCode(G,W), F=C(X,E), it must construct
+ FZ=G and FS=C(H,P(I,F)),
+using actual constancy of the arity-zero g and the proved raw-recursion facts.
+Only after these constructors exist can REC0/RECS be compiled for arbitrary
+source descriptions/arguments. Goodstein and the finite equation interpreter
+remain further obligations, followed by positive-instance Boolean production
+and the actual closed E(Z,C(S,Z)) input. The latter remains UNSUPPLIED.
+
+8. Verification limits and unchanged status
+FunctionTermAudit.lean supplies exact applications and twelve axiom/type probes
+for a later authorized build. It is not compiled here. Structural recursion on
+the dependent Function/Term datatype, inaccessible arity cases, module exposure
+and all proof terms still need Lean elaboration and complete axiom checks.
+The imported tuple component remains source-reviewed but uncompiled.
+
+Static checking only verifies exact hashes, frozen bytes, imports, placeholder
+hygiene, and small output size. No build, certificate/proof replay, Python
+producer execution, remote observation/submission or upstream edit occurred.
+There are twelve new definitions and no generated proof certificate.
+The all-arity tuple files retain their exact prior hashes. Batches69/70 stay
+unobserved and packet72 stays staged/unsubmitted.
+DRAFT_ANCHORS: 8 unchanged, including 3 PRA243.
+UNREGISTERED_SORRIES: 0 in checked source closure, textual only.
+DRAFT_IMPORT_VIOLATIONS: 0 in checked source closure.
+SEALED_THIS_TURN: 0.

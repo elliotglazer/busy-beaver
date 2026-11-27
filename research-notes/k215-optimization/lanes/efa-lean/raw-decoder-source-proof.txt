@@ -1,0 +1,214 @@
+EFA303 raw-term decoding and the zero alias
+
+Source-level lemma and proof, 2026-11-13. Not a Lean theorem.
+Frozen EFA303 Meaning, machine table and target declarations are unchanged.
+
+1. Exact statement and coding conventions
+
+Write p(a,b)=tri(a+b)+b, tri(s)=s(s+1)/2. Numerical term constructors are
+ Cn(a,b)=4p(a,b), Sn(a,b)=4p(a,b)+2, Pn(a,b)=4p(a,b)+3.
+Sn here denotes SUM, not successor. The eight named atomic codes are
+ Z0,S1,L5,R9,ADD13,SUB17,EXP21,J25.
+
+Let F_J be the free symbolic term algebra on those constants, C,P,SUM and,
+optionally, additional atoms. Let H_J be the symbolic counterpart of the
+accepted nineteen EFA303 equality/Horn schemas. Its row numbers are the
+original source numbers; row5 is absent. Its B is P(Z,J), its
+T is P(C(S,L),R), and D(f)=P(L,P(f,R)). It has AX and MP only. In this lemma
+there are no bridge, initial0, dummy2 or additional equality rules.
+
+Choose an atom assignment alpha on the positive codes1 mod4. It sends each
+of the seven positive named codes to its corresponding symbolic constant.
+For unused atom codes it may return their own extra atom, or Z. The semantic
+reverse comparison uses Z; the quotient construction may retain extra atoms.
+
+There exists a total decoder d_alpha: Nat -> F_J with d_alpha(0)=Z and
+ d_alpha(n)=alpha(n)                         if n=1 mod4;
+ d_alpha(n)=C(d_alpha(a),d_alpha(b))          if n>0,n=0 mod4;
+ d_alpha(n)=SUM(d_alpha(a),d_alpha(b))        if n=2 mod4;
+ d_alpha(n)=P(d_alpha(a),d_alpha(b))          if n=3 mod4,
+where (a,b) unpairs floor(n/4) in the last three cases.
+It has the exact constructor laws
+ d_alpha(Pn(a,b)) = P(d_alpha(a),d_alpha(b)),
+ d_alpha(Sn(a,b)) = SUM(d_alpha(a),d_alpha(b)),
+ d_alpha(Cn(a,b)) = C(d_alpha(a),d_alpha(b)) unless a=b=0;
+ d_alpha(Cn(0,0)) = Z.
+Consequently H_J proves
+ E(C(d_alpha(a),d_alpha(b)),d_alpha(Cn(a,b)))
+for all raw a,b, and the analogous P and SUM equalities. These constructor
+laws combine into the uniform normalization theorem below.
+
+No claim encode(d_alpha(n))=n is made. For example an unused atom can decode
+to Z while its numerical code remains nonzero.
+
+2. Totality, uniqueness and exact zero case
+
+tri(s+1)-tri(s)=s+1>0, tri(0)=0 and tri(n+1)>n. Thus every n has a unique s
+with tri(s)<=n<tri(s+1). Put b=n-tri(s), a=s-b. Then 0<=b<=s, a>=0 and
+p(a,b)=n. Conversely the disjoint intervals [tri(s),tri(s+1)) recover s=a+b,
+then b and a. This proves bijectivity of p without a search oracle.
+
+For s=a+b, tri(s)>=s: this is immediate for s=0 and for s>=1 from
+s(s+1)>=2s. Hence p(a,b)>=a,b. Also p(a,b)=0 iff a=b=0.
+For positive n, floor(n/4)<n. Thus both children in every composite decoding
+branch are smaller than n. Strong recursion gives d_alpha, and strong
+induction gives uniqueness among maps satisfying its defining equations.
+
+The residues distinguish Pn,Sn and Cn. Pn and Sn are positive even when their
+children are zero. Cn is zero exactly when both children are zero. Therefore
+the displayed constructor equations follow from the unique inverse pair.
+The exceptional symbolic equality is exactly retained row2 with parameter Z:
+ E(C(Z,Z),Z).
+All other constructor-comparison equations are reflexive. Reflexivity is
+itself derivable from retained right identity and common-origin, as below.
+
+3. Derived equality operations in the actual retained calculus
+
+All operations in this section construct AX/MP proofs. They are not new rules.
+For E(x,x), use row1 E(C(x,J),x) twice in row15 with common source C(x,J).
+Given E(x,y), row15 with common source x and E(x,x) gives E(y,x).
+Given E(x,y) and E(y,z), symmetry followed by row15 with source y gives E(x,z).
+Rows16 and17 give the two positions of C congruence; transitivity combines them.
+For P congruence from E(a,a') and E(b,b'), compose the retained L/R projection
+axioms with those proofs to obtain equal projections of P(a,b),P(a',b').
+Row18 and two MPs give E(P(a,b),P(a',b')).
+
+The existing closed source proof of J=I, I=P(L,R), uses only retained
+rows1,3,4,15,18. Thus row17 transports E(J,I) through C(x,-); symmetry and
+row1 give E(C(x,I),x). No deleted eta axiom is used.
+
+Composition distributes through a pair by an actual derived equality:
+ C(P(a,b),h)=P(C(a,h),C(b,h)).
+Its L projection reduces by row0 associativity and row3 projection to C(a,h).
+Its R projection similarly reduces by row0 and row4 to C(b,h). Row18 compares
+the two sides. This supplies every pair-distribution step used below.
+
+4. SUM congruence with the correct EFA witness
+
+Given actual proofs E(a,a') and E(b,b'), put F=SUM(a,b), G=SUM(a',b'),
+ erase=P(L,C(R,R)), u=C(L,R), and W=C(ADD,P(u,C(b,erase))).
+For every f, direct row0/projection/pair-distribution calculations give
+ C(u,D(f))=f,
+ C(erase,D(f))=P(L,R)=I,
+ C(C(b,erase),D(f))=C(b,I)=b,
+and consequently
+ C(W,D(f))=C(ADD,P(f,b)).                                      (W)
+Here is the second calculation explicitly. Pair distribution gives
+ P(C(L,D(f)),C(C(R,R),D(f))). The first component is L. The second is
+C(R,C(R,D(f))) by associativity, then C(R,P(f,R)), then R. All these are
+instances of rows0,3,4 and their proved congruence transports.
+The first and third calculations use the same associativity/projections and
+the already derived C(b,I)=b; no semantic pointwise argument is substituted.
+
+Row6 and the supplied initial equality give
+ E(C(F,B),C(G,B)).
+Row7 for F, followed by the symmetry of (W) at F, gives
+ E(C(F,T),C(W,D(F))).
+(W) at G, the supplied E(b,b') transported through P(G,-) and ADD, and the
+symmetry of row7 for G give
+ E(C(W,D(G)),C(G,T)).
+These are EXACTLY the three antecedents of retained row19 with a=F,b=G,c=W.
+Three MPs therefore give E(F,G). In particular the third antecedent has the
+opposite orientation from the second. D(f) is P(L,P(f,R)), not P(I,f).
+
+The adjacent finite proof template expands this construction into AX/MP.
+Its only two holes are the specified proofs E(a,a') and E(b,b'); a use of the
+template replaces those holes by actual earlier proofs. It proves neither
+an added implication axiom nor an unrestricted semantic congruence assumption.
+
+5. Uniform normalization for every finite term expression
+
+For any finite expression e in the eight named constants, C,P,SUM and free
+term parameters x0,...,x[k-1], and any tuple rho of arbitrary raw natural codes,
+H_J has a finite proof
+ E(e[d_alpha(rho0),...,d_alpha(rho[k-1])], d_alpha(eval_numerical(e,rho))). (N)
+
+Proof is structural recursion on e. A parameter or named constant uses the
+explicit reflexivity proof. For C, P or SUM, combine the two child proofs by
+the derived congruence from Sections3-4. For P and SUM the right endpoint is
+literally the decoded constructor by Section2. For C it is also literal unless
+both numerical children are0. In that exceptional case both decoded children
+are Z; append the exact row2 proof E(C(Z,Z),Z) by derived transitivity.
+This proves (N) for every raw parameter, including unused atoms and nested
+zero aliases. The induction is on finite syntax in the metatheory, not an
+induction axiom added to H_J.
+
+The operations are fixed finite proof templates. Instantiation changes term
+parameters, not their validity. Fill holes with actual child proofs and share
+earlier rows; every AX row remains an instance of the same retained schema and
+every MP reference points backwards. There is no rewriting inside implication.
+Thus the proof-row overhead is bounded by a fixed constant per expression node
+when child proofs are shared. No enormous encoded numerical proof is needed.
+
+6. Semantic fold and the intended arbitrary-model application
+
+More generally let A be any carrier with designated z and operations c,p,s
+for C,P,SUM, together with a chosen interpretation of the atomic terms. Suppose
+c(z,z)=z. Define q(n) by the same strong recursion, returning z at0. The exact
+constructor analysis in Section2 proves
+ q(Cn(a,b))=c(q(a),q(b)), q(Pn(a,b))=p(q(a),q(b)),
+ q(Sn(a,b))=s(q(a),q(b))
+for ALL a,b; the sole exceptional branch is supplied by c(z,z)=z.
+This is a conditional generic algebra lemma. Its one displayed law must be
+supplied at an application, not treated as a hidden assumption of an endpoint.
+
+For a supplied nonempty EFA-1 model N, retain the SAME elementary expansion
+Nplus from the consistency-comparison construction. Interpret A as the unary functions represented by finite elementary-function
+descriptions in Nplus, z as the zero function, c as composition, p as pointwise
+elementary pairing, and s as the represented bounded-sum operation on decoded
+(index,parameter) input pairs. Do not take arbitrary external functions on a
+nonstandard carrier: they need not have represented nonstandard bounded sums.
+Closure holds for the represented functions. SUM is independent of equivalent
+descriptions because their two represented sums satisfy the same base and
+successor equations; bounded induction in the expanded language of Nplus proves
+their equality. This is a property of the supplied EFA model, not an assumption
+about all external functions. Here c(z,z)=z follows by evaluation at every input. Thus every raw code receives a well-defined interpretation
+which commutes with all numerical term constructors. Named J25 is interpreted
+as the identity function in the accepted H_J presentation. No standardness of
+N is used: recursion is on the externally supplied natural syntax code, not
+on N's potentially nonstandard elements.
+
+For the HISTORICAL seven-constant F20 presentation, omit J from the distinguished
+atom assignment and interpret its code25 according to the selected extra-atom
+policy. The same generic decoder theorem applies. For the accepted nineteen-
+schema presentation J is distinguished. These two assignments must not be
+silently identified when composing the separate J/I proof translation.
+
+Alternatively, take A to be symbolic terms modulo H_J-provable literal equality.
+Sections3-4 make c,p,s well-defined, and row2 supplies c(z,z)=z. This is the
+proof-producing interpretation underlying (N), with no semantic completeness.
+
+7. Formula mode and boundary of this lemma
+
+Historical formulas use E_old=2p+1, I_old=2p; recoded EFA303 formulas use
+E_new=4p+3, I_new=4p. Formula parsing is separate. Equality operands use the term
+decoder; positive implication children use the corresponding formula decoder.
+At formula0, handle the self-alias I(0,0)=0 explicitly. The same child bounds
+prove termination. Under truth interpretation, assign0=True so its implication
+law is sound. This paragraph supplies the decoder interface, not a proof that
+all recoded machine formulas are sound.
+
+In particular the accepted target1, dummy2 and guarded bridge require their
+separate Horn/source argument. Full EFA consistency also still requires
+schema soundness and the two model-comparison directions. The raw decoder
+lemma does not by itself prove the final machine/calculus or EFA endpoint.
+
+8. Bounded evidence and reproducibility
+
+make_raw_decoder_evidence.py constructs one uniform SUM-congruence template
+with two explicit holes and four CLOSED normalization examples. Its closed
+identity proof is built from the retained rows, not imported as an assumption.
+check_raw_decoder_evidence.py imports none of the producer or its proof helpers.
+It independently reconstructs the retained schemas, replays every AX/MP,
+checks the exact holes and endpoints, independently decodes numerical examples
+using a different inverse-pair algorithm, and checks the unchanged Meaning hash.
+
+All five checks pass: 2354 total AX/MP/HYP rows, 90667-byte evidence file.
+The four closed examples exercise C00, nested C00 under SUM, arbitrary unused
+atom29, preserved arithmetic atoms13/17/21 and J25. Six negative controls reject
+changed J coding, the deleted eta row, a forward MP reference, an unrecorded hole,
+a changed decoded number, and a wrong normalized endpoint.
+
+Evidence SHA256 1abb58d6fd8c953824784ffc05e3941a4359943bb65973faaf564106f4bf41f9.
+These checks validate finite source evidence. The general proof is Sections2-6;
+it is not inferred from bounded examples and is not yet a Lean kernel theorem.

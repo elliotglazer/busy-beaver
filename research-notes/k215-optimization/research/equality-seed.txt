@@ -1,0 +1,360 @@
+K215 equality-seed research
+Date: 2026-11-12
+Status: schematic derivation, independently auditable below; not compiled in Lean/Rocq.
+Owner: equality_seed
+
+Claim being investigated
+========================
+Remove the emitted G row
+  E(c,a) -> (E(c,b) -> forall_{M(a,b)} E(a,b)).
+Keep K215's existing rho1-rho6, dominated rho8, MP and closed generalization.
+Add equality vacuity
+  Delta(a,b,c) = E(a,b) -> forall_c E(a,b), c != a,b,
+inside the existing guarded K bundle:
+  not (Delta(a,b,c) -> (Vrel(a,b,c) -> nks(a,b,c))).
+The intended lower-bound proof interprets equality as two-sided membership
+indiscernibility. It does NOT try to recover primitive E symmetry or G itself.
+
+Main finding
+============
+K's request clause alone supplies same-label universal specialization
+  T_b(P): forall_b P -> P.
+Its range clause then supplies reverse membership rewriting. These derivations
+use the ORIGINAL K215 witness orientation, exists_a E(a,b). PA196 instead uses
+exists_a E(b,a), so copying its Reverse.lean verbatim would be incorrect.
+No G, primitive E reflexivity/symmetry/transitivity, or preexisting substitution
+rule occurs in the derivation below.
+
+Notation and retained resources
+===============================
+All formulas are codes in the original Code254 system, with implication,
+negation P->F, conjunction not(P->not Q), and exists_b P = not forall_b not P.
+Write [b]P for forall_b P and <b>P for exists_b P.
+
+Retained rows:
+  rho1(a,b): <a>E(a,b).
+  rho2: [a](P->Q) -> ([a]P->[a]Q).
+  rho3: E(a,b) -> (M(c,a)->M(c,b)).
+  rho4: [a][b]P -> [b][a]P.
+  rho5: E(c,a) -> (M(c,b)->M(a,b)).
+  rho6: <a>[a]P -> P.
+The dominated rho8 is unchanged. Its existing propositional completeness proof
+supplies classical propositional reasoning; it must not be replaced by an
+unrestricted axiom without the existing dominated-rho8 derivation.
+
+The new bundle projects, classically, to Delta, Vrel, and not nks.
+Not nks is equivalent, by normal modal congruence and double negation, to
+  <c>(Clos(a,b,c,P) AND Req(b,c,P)),
+where the actual instance P is the formula whose code is c, and
+  Req(b,c,P) = [b](P -> <b>(P AND M(b,c))).
+This existential-conjunction form is an equivalence, not a literal definition:
+nks = [c](Clos -> not Req).
+
+Elementary derived modal lemmas
+===============================
+These lemmas need only classical propositional reasoning, rho2, rho4, rho6,
+closed generalization, and the specified atomic vacuity instances.
+
+1. Existential monotonicity.
+   From a CLOSED theorem P->Q, contraposition gives not Q->not P.
+   Generalize at b and apply rho2 to obtain [b]not Q->[b]not P.
+   Contraposition gives <b>P -> <b>Q.
+   There is also the internal distribution theorem
+     [b](P->Q) -> (<b>P -> <b>Q),
+   obtained by generalizing the propositional contraposition tautology, using
+   rho2 twice, then contraposing the inner implication. This internal version
+   handles context assumptions below without unrestricted generalization.
+
+2. Negation vacuity.
+   Suppose P->[b]P is a closed theorem. Its contraposition is
+     not[b]P -> not P.
+   Generalization and rho2 yield
+     [b]not[b]P -> [b]not P.
+   Contraposition of rho6(b,P), namely not[b]not[b]P -> P, yields
+     not P -> [b]not[b]P
+   after propositional double-negation simplification. Composition gives
+     not P -> [b]not P.
+
+3. Implication vacuity.
+   If P->[b]P and Q->[b]Q, classical cases on P show
+     (P->Q) -> [b](P->Q).
+   In the Q case lift Q->(P->Q). In the not P case use negation vacuity
+   and lift not P->(P->Q). Conjunction follows by its definition.
+
+4. Universal vacuity.
+   From P->[c]P, generalize at b and apply rho2, obtaining
+     [b]P -> [b][c]P.
+   Then rho4 gives [b]P -> [c][b]P.
+
+Consequently, a formula has vacuity at any label not occurring ANYWHERE in it,
+by structural induction from Delta and Vrel. No claim about arbitrary free-
+variable-only freshness is needed. Fresh labels chosen below satisfy the
+stronger no-occurrence condition.
+
+5. Existential elimination into a vacuous target.
+   Given B->[b]B, [b](A->B), and <b>A, derive B as follows.
+   Under not B, negation vacuity gives [b]not B. Internal contraposition of
+   [b](A->B), followed by rho2, gives [b]not A, contradicting <b>A.
+   Classical reasoning gives B.
+   In particular, from a closed A->B and B vacuous at b, obtain <b>A->B.
+
+6. Closed universal unboxing.
+   INPUT: a CLOSED derivation of [b]H. This is NOT an assumed forall-
+   elimination rule and cannot be used on a context hypothesis at this stage.
+   Put A=[b]H. Propositional weakening of the input theorem gives
+     E(b,b)->A.
+   Existential monotonicity gives <b>E(b,b)-><b>A.
+   rho1(b,b) proves <b>E(b,b), so obtain <b>[b]H.
+   rho6(b,H) now proves H.
+   This uses neither E(b,b) itself nor any symmetry/reflexivity rule.
+
+K proves same-label universal specialization
+===========================================
+First let P have code c with c != b and c>0. In the K bundle take input a=b,
+output b, and matrix/private label c. The guard is exactly c!=b.
+
+Projection of the seed gives <c>(Clos AND Req(b,c,P)). Existential monotonicity
+from (P AND M(b,c))->P gives
+  <b>(P AND M(b,c)) -> <b>P.
+Generalization and rho2, with propositional composition, therefore give
+  Req(b,c,P) -> R,
+  R := [b](P -> <b>P).
+R contains no label c: the numeric decoder's strict child-code bound shows
+that c occurs nowhere in its own positive-code matrix P, and c!=b.
+Thus R has vacuity at c. Existential elimination, applied to the seed, proves R.
+Closed universal unboxing now proves
+  P -> <b>P.                                      (DIAMOND)
+
+Guard/collision repair for an arbitrary formula A:
+Let P2 = not not A and P4 = not not P2, with codes c2 and c4.
+Negation strictly increases the numeric code, so 0<c2<c4. Choose P=P2 unless
+c2=b; in that case choose P=P4. Then its positive code c differs from b and is
+fresh in P. Both P choices are propositionally equivalent to A. Apply DIAMOND
+to P, use A->P and existential monotonicity of P->A, and obtain A-><b>A.
+This is a bounded two-case code construction; there is no fresh-name search.
+
+Apply DIAMOND to not A:
+  not A -> not [b]not not A.
+Contraposition and double-negation simplification give [b]not not A -> A.
+Generalizing A->not not A gives [b]A->[b]not not A by rho2. Composition yields
+  T_b(A): [b]A -> A.
+This is now a CLOSED theorem, usable under arbitrary context assumptions.
+
+Reverse membership rewriting from K
+===================================
+Goal for every a,b,d:
+  E(a,b) -> (M(b,d)->M(a,d)),
+  E(a,b) -> (M(d,b)->M(d,a)).
+Also establish the diagonal form
+  E(a,b) -> (M(b,b)->M(a,a)).
+If a=b, each goal is a propositional identity under an extra premise.
+Below assume a!=b.
+
+Let chi(t) be M(t,d), M(d,t), or M(t,t). For the first two cases initially
+assume d!=b. The retained rho3/rho5 prove, without restrictions,
+  E(b,a) -> (chi(b)->chi(a)).
+For chi(t)=M(t,t), rewrite its two arguments successively.
+Put p=chi(a), q=chi(b), and
+  P = E(b,a) AND not q.
+Let c be P's actual positive code. It exceeds a,b and d when d occurs.
+Let h=c+1. The input label h occurs nowhere in P and differs from b,c.
+Apply K to input h, output b, matrix/private label c.
+
+A. Initial nonempty P.
+   Under not p, direct rewriting gives E(b,a)->not q, hence E(b,a)->P.
+   The assumption not p has vacuity at b: a!=b and, in the non-diagonal cases,
+   d!=b. Generalize this implication under that one assumption using its
+   explicit vacuity, then internal existential monotonicity and rho1(b,a)
+   give <b>P. Equivalently, this constructs the closed implication
+     not p -> <b>P.
+
+B. The request forces M(a,c).
+   The conjunction P AND M(b,c) contains E(b,a). rho5 gives
+     (P AND M(b,c)) -> M(a,c).
+   M(a,c) has vacuity at b since b!=a,c. Existential elimination yields
+     <b>(P AND M(b,c)) -> M(a,c).
+   Lift this closed implication and compose it under Req to obtain
+     Req -> [b](P -> M(a,c)).
+   Together with <b>P and vacuity of M(a,c), existential elimination gives
+   M(a,c). No collapse of nested existential quantifiers is assumed.
+
+C. The closure forces not q at b.
+   Clos is
+     [b](M(b,c) -> <h>(P AND [h](Subset(h,b) -> Req))).
+   This displayed form is modulo the standard existential/conjunction
+   equivalence; it follows directly from the published clos definition.
+   Forget the second conjunct. Since h occurs nowhere in P, P has vacuity at
+   h, and existential elimination gives <h>P->P. Hence
+     Clos -> [b](M(b,c)->P).
+   Use the now-proved T_b to get
+     Clos -> (M(b,c)->P).
+
+D. Contradiction and elimination of c.
+   Under E(a,b), q, not p, and a seed witness Clos AND Req, A/B give M(a,c).
+   rho5 and E(a,b) give M(b,c). C gives P, in particular not q, contradiction.
+   Therefore Clos AND Req implies R := E(a,b)->(q->p).
+   R has vacuity at c: c exceeds every label occurring in p,q,E(a,b).
+   Existential elimination against the seed theorem gives R.
+
+Remaining label collision d=b:
+   First use the diagonal result E(a,b)->(M(b,b)->M(a,a)).
+   From M(a,a), direct rho3 gives M(a,b), and direct rho5 gives M(b,a).
+   These are exactly the two missing reverse conclusions with fixed d=b.
+All label coincidences are therefore covered. The d=a cases already satisfy
+ d!=b and need no special handling.
+
+Consequence for defined equality
+================================
+Combine direct and reverse membership rewriting to get both membership
+biconditionals under E(a,b). Delta at a fresh auxiliary label z permits
+universal generalization under E(a,b). Thus
+  E(a,b) -> N_z(a,b),
+where N_z says that a,b have the same members and belong to the same sets.
+Existential monotonicity maps the ORIGINAL rho1(a,b) directly to
+  exists_a N_z(a,b).
+N has propositional/quantified symmetry and transitivity independently of E.
+Together with the two membership directions this supplies the interfaces
+needed for the equality-as-indiscernibility interpretation.
+
+Proof-status boundary
+=====================
+This note is a mathematical derivation with explicit dependencies, not a
+compiled proof artifact. It establishes a route to remove G while adding
+Delta, but the following remain before claiming a verified optimized machine:
+- Encode these proof recipes as finite derivations for the exact numeric
+  candidate calculus, retaining the checked dominated-rho8 basis.
+- Mechanically check the private-label freshness and formula-padding facts.
+- Adapt the named-formula completeness/equality interpretation. Primitive E
+  symmetry and G itself are not claimed; old derivations translate through N.
+- Reconnect the K seed interpretation to the existing ZFC consistency chain.
+- Verify the new emitter, allocator, and literal machine simulation.
+
+References inspected
+====================
+ProveIt pin c9dc79323429112c698100f3226a6e4d56c8b782:
+  Code254.lean: constructors and rho1-rho6.
+  KCode222.lean: exact G, req, clos, nks, bundle.
+  KSeed222.lean: seed semantic statement, private-label freshness.
+  KEind222.lean: existing equality interpretation and exact use of G-derived
+    primitive symmetry, which must be replaced rather than silently reused.
+PA196 pin 407cdc356f6b586635e71ac92be394255f4bfea4:
+  Basic.lean: mirrored witness orientation.
+  Vacuity.lean: elementary modal proof recipes reproduced above.
+  Reverse.lean: reverse rewriting uses pointed separation and the mirrored
+    witness; that proof is not copied as if its premises already held for K.
+  Neighborhood.lean and Relational/Interface.lean: required quotient interfaces.
+
+Checked component update, 2026-11-12
+===================================
+The following small proof-DAG checks now supplement the handwritten derivation:
+- lanes/equality-seed/check_modal.py: 2,157 closed Hilbert nodes for request ->
+  DIAMOND -> T, with a direct and collision-repair branch. Its separate MatrixVac
+  interface remains explicit at this component level.
+- lanes/equality-seed/check_reverse.py: 15,416 nodes, 712,566 bytes, for both
+  reverse membership directions, diagonal reversal, and both d=b repairs.
+  This larger certificate expands MatrixVac and every atomic vacuity use from
+  the exact new guarded K bundle. Its only interfaces outside the candidate's
+  emitted axioms/rules are K, S, DNE from the unchanged calibrated propositional
+  basis. No G, primitive equality symmetry, or forall-elimination assumption.
+- lanes/equality-seed/check_guards.py: proves all actual bundle guards in each
+  reverse endpoint from a!=b, plus d!=b only in the generic cases. Uses exact
+  native code-constructor inequalities, not testing finitely many assignments.
+All generalizations are checked to have no open assumptions. Both main checks
+reconstruct each axiom independently and replay their compact stored proof DAG.
+An altered final conclusion is rejected. The guard check rejects an identical-
+terms disequality. These are Python-checked schematic Hilbert artifacts, not
+Lean/Rocq kernel certificates or the full K/ZFC endpoint proof.
+Reverse certificate SHA256:
+  76d7ea82b56284dc791394937cc2436c9fa248bfd483b49576ed0c2924a600e6
+
+Combined negative-seed update, 2026-11-12
+=======================================
+The equality argument now also has a checked certificate for the actual safe
+negative K presentation supplied by the k_schema lane:
+  reqSafe(b,k,m) = [b]([b](M(b,k)->m) -> m)
+  sub(a,b,k) = [k](M(k,a)->M(k,b))
+  RSafe = [a](sub(a,b,k)->reqSafe(b,k,m))
+  closSafe(a,b,k,m) = [b](M(b,k)->not[a](RSafe->m))
+  nksSafe(a,b,c) = [c](closSafe(a,b,c,c)->not reqSafe(b,c,c))
+  bundleSafe = not(Delta(a,b,c)->(Vrel(a,b,c)->nksSafe(a,b,c))).
+
+check_safe_conversion.py proves the req/clos conversion by propositional
+contraposition under normal quantifiers. Its 2,988-node certificate uses only
+K/S/DNE and rho2. In its final theorem, raw matrix is not P and the private
+label is code(not P) on BOTH sides. The effective old-style matrix is P.
+No alpha-renaming, T, quantifier idempotence, seed axiom, or equality principle
+is used in that conversion.
+
+check_combined.py parameterizes the reverse proof so its private label is
+code(not P). Every positive seed core is obtained from bundleSafe through the
+conversion. All atomic vacuity is also projected from bundleSafe. Result:
+- 21,691 closed Hilbert nodes, 1,020,987 bytes.
+- Primitive leaves: SafeSeed, rho1-rho6, and K/S/DNE derived interfaces.
+- No old seed leaves, G, assumed MatrixVac, EqVac, or primitive equality facts.
+- Both membership directions, diagonal, and both d=b collision cases included.
+- Independent rule reconstruction, stored-certificate replay, changed-final
+  rejection, and all actual numeric guard checks passed.
+- combined-certificate.json SHA256:
+  3dc6199b3b476ce91ea8b584027de540a90b85efc606fb56d4bb21a39d8df161
+- Run: python lanes/equality-seed/check_combined.py
+       python lanes/equality-seed/check_guards.py combined
+
+The guard proof uses exact universally valid native-code constructor bounds,
+with explicit case hypotheses a!=b and, for the generic fixed-slot cases,
+d!=b. The a=b goals are propositional identities. Quantifier-pair argument
+reversal preserves these particular bounds, but any change to constructor tags
+requires checking the bound rules again.
+
+Remaining substantive proof boundary: these checked recipes give the reverse
+membership interfaces needed for neighborhood equality. The full interpretation
+of the named calculus through neighborhood equality and its reconnection to the
+existing K-to-ZFC chain still need implementation/review. These small Python-
+checked Hilbert components do not claim a Lean/Rocq endpoint or a verified TM.
+
+2026-11-13 exact no-G source checkpoint
+The positive-matrix V-first candidate combined-g-01-0.json now passes an independent symbolic source check and compiler-position replay. See lanes/equality-seed/source-binding.txt, check_source_binding.py, source-binding-result.json, check_nip_contracts.py, nip-contract-result.json. All162 macro occurrence CFGs bind to baseline primitive graphs; all2429 unchanged leaves preserve mapped CFG. G is removed, rho8 becomes row7, GEN row8, AX list8 entries. Cleanup counts are9 and leaf remainder10-j; old counts fail opaque-tail negative controls. This is source and fixed-block evidence, not a physical machine or final formal theorem.
+
+2026-11-13 PA196-backend calibration
+lanes/equality-seed/pa196-calibration.txt gives the exact body-first-Q, transposed-membership constructor map, safe-negative K core, six row adapters and two-instance vacuity adapter. check_pa196_calibration.py passes. Crucial source change: PA head5 must become Ex(d,E(d,h)), matching K's original rho1; old Ex(d,E(h,d)) is not justified after removing pointed separation. Other PA heads are retained, rho2/rho3 use propositional exchange. PA's old HF soundness theorem is not reusable for the K gate. No obstruction found in constructor bounds or private-label freshness; physical pricing remains open.
+
+The V-first/Delta-first bundle order adapter is now an explicit K/S-only stored Hilbert certificate: check_bundle_order.py, bundle-order-certificate.json (83 nodes, 2911 bytes), independently replayed with an altered-goal negative control. SHA256 f8d8d065ebc78497c6f45609f746d95ffd439c91a214780dc5aaabe196f3395c.
+
+2026-11-13 unbounded PA196-safe-K audit
+See lanes/equality-seed/pa196-unbounded-obligations.txt. Independent candidate source check passes4363leaves/150macroCFGs/2949unchangedinstructions. Exact AX parameter map is a=H=h+y,b=D=d+x,c=selector; every guarded triple is selected by discard;AX(c,b,a). All dominated rho8 instances use offset(u);AX(b,a-u,c). PA backend uses Shift(t+h=1), not K215 NIP, and its existing8/9/10 Shift block contracts survive unchanged tags/counts. All114 reverse-certificate guard checks pass with body-first Q and transposed R. A315-node stored Hilbert proof closes the swapped-membership-vacuity bundle adapter. Genuine integration adjustment: semantic seed lemma must permit a private binder distinct from the desired positive matrix code. c=encNEW(not psi) remains fixed; no silent alpha-renaming. Mirrored unflipped head5 remains uncalibrated because reverse membership uses a non-diagonal incoming witness before N symmetry is available.
+
+2026-11-13 generalized safe-seed semantics closed mathematically
+See lanes/equality-seed/generalized-safe-seed.txt. An arbitrary named matrix m independent of private label c satisfies SK(a,b,c,m) iff SeedProp for the complemented matrix, with a,b,c distinct. The fixed private binder is never renamed. check_safe_seed_fol.py gives a317-node/71825-byte classical FOL certificate, independent replay, all eigenvariable/discharge checks, altered-goal rejection; SHA c40144301c5613537b9f40ee0315f69bab1c102c7c53fc9fd4dff5084ce54c1a. check_safe_seed_interface.py checks exact environment updates and encoder identities. Taking m=not psi,c=kappa(m),roles0/1 and projecting only the equality-free negated safe core gives exactly fullSeed_quotient's hseed premise. This avoids the old hardcoded matrix=dec(c) interface entirely; no decoder round trip or alpha shortcut. Proof-assistant transcription, no-G N-completeness and machine proof remain separate.
+
+2026-11-13 checked common-probe neighborhood laws
+Interface items2-4 now have explicit Hilbert certificates: check_neighborhood_common_probe.py and neighborhood-common-probe-certificate.json. Outputs are Ev(v,a,a), Ev(v,a,b)->Ev(v,b,a), and Ev(v,a,b)->(Ev(v,b,c)->Ev(v,a,c)), with exactly the original Bin-then-Bout conjunction order. 1306nodes/53943bytes, SHA10b0e5f5aa78826f12dd9aec471f884b4d80fd04ba7d6f5da7a4e51d966d6569. Resources only K,S,DNE,rho2,rho6, closed GEN and MP. No G, primitive equality, seed or freshness axiom. Independent serialized replay and altered-conclusion control pass. These common-probe laws do not by themselves provide probe-alpha conversion or E-to-Ev transport.
+
+2026-11-13 reassignment checkpoint
+Root/user reassigned this worker to Q+I_Delta0+Omega1 BB independence. K work paused only in this lane; other K agents continue. Latest completed artifacts: generalized-safe-seed.txt with317-node FOL certificate and interface normalization checks; common-probe Ev reflexivity/symmetry/transitivity certificate1306nodes. No further N-transport code was emitted after those results.
+
+Remaining N work plan, not completed:
+- Reuse combined-certificate.json's reverse membership via a checked uniform case family: a=b gives propositional identity; a!=b,d=b uses stored collision outputs; a!=b,d!=b uses generic outputs. Do not assume primitive E symmetry.
+- Bin/Bout specialization: under E(v,d), use direct and reverse membership to transport the biconditional, generalize the closed implication, and eliminate exists_v E(v,d) into a target with explicit vacuity at v. Guards v!=d,a,b.
+- Probe-alpha: specialize v to w, then generalize under the old premise using structural vacuity; split v=w identity versus v!=w. No quantifier idempotence.
+- Preserve aux(a,b)=a+b+1. For actual Eind membership rewrites choose w=aux(a,b)+d+1, strictly above both aux and d, so its conversion never needs an accidental aux=w case. For Euclidean law choose a common w strictly above all three required aux terms.
+- Eind_vac splits c!=aux(a,b) structural vacuity versus c=aux(a,b), where a new probe strictly above aux+c avoids capture.
+All required recipes are already in neighborhood-interface.txt; remaining work is modular proof/checker rendering and final no-G named-calculus interpretation.
+
+Independent review of root neighborhood transport: PASS. Certificate c24bdd5f855a680ffc3f04f752e9885d028466e5810f890f117d412b87d1068d replayed with no generator imports or other-lane writes;14,805 nodes,190 closed GEN nodes,25 distinct SafeSeed nodes/50 guards. Exact Ev order and existential binder match KEind222. Current PA body-first/transposed constructor mapping preserves the proof, subject to existing row/bundle adapters and original K rho1 orientation. Detailed note in lanes/equality-seed/neighborhood-transport-review.txt. Returning to weak-BB task.
+
+Independent specialization/alpha review PASS on frozen gzip6511f0f67eedf97beea9ab78eb65723a2afd36ce2adbeaa00152f94e35c5c685. All14 goals and exact branch assumptions replayed;115,268nodes/1,482closedGEN/178SafeSeed leaves. Specialization scope v!=d,a,b is explicit; collision v=d handled later by fresh probe alpha. See lanes/equality-seed/neighborhood-specialization-review.txt.
+
+2026-11-13 05:03 UTC, focused K214 logical optimization checkpoint
+The frozen K214 source remains unchanged at SHA cb95a219e1f4fd9fbd620fd1667312ef31975c24457adf23a01c45fa86aee8bb. Rho4 guarded fusion was mathematically calibrated but priced worse (206 DAG, 227 states versus accepted 196 DAG, 214 states). Signed-code K/S reduction also remains noncompetitive at the measured emitter level. These are negative results, not smaller machines.
+
+Deleting rho3 outright is now refuted for the proposed synchronized-witness route. Files no-rho3-countervaluation.txt and check_no_rho3_countervaluation.py provide a uniform native-code Boolean valuation satisfying every retained K214 row, its safe K bundle and closed GEN, while falsifying the synchronized witness. The valuation has Q acting identically, E always true, and M(i,j)=not v(j). Thus even modal T does not repair the missing member-right compatibility. Physical_folds independently checked the full native recursion and exact source aliases.
+
+A replacement family does work at the conventional proof-recipe level: replace both rho1 and rho3 by the unrestricted compact row
+  W(y,a,d) = N(Q_y(E(y,a) -> N(M(d,a)->M(d,y)))).
+In native PA container-first notation the membership terms are R(a,d),R(y,d). It projects the old equality witness and gives a synchronized equality-and-membership witness under explicit freshness. The K seed then recovers generic rho3; its d=b collision uses only the previously rho3-free reverse-first proof and retained rho5. The converse follows from old reverse-second compatibility. Full details are in fused-witness-recovery.txt, independently reviewed by physical_folds.
+
+Bounded certificate check_fused_witness.py passes: 6,132 Hilbert nodes, 5,378 shared term nodes, 582,016 certificate bytes, SHA b34ade60682778047658f78c6d8e804216e9696d1c58d0ecff25595e51fff520. Separate stored replay checks six exact closed outputs, 16 structural guards, and closed-only GEN. Changed-goal, open-GEN and missing-freshness controls reject. All new-to-old outputs exclude primitive rho1/rho3/G; the earlier derived T, fresh vacuity, safe-seed conversion and reverse-first interfaces are explicitly recorded rather than hidden as new source axioms. The numeric instance contract uses h=max(a,b,d)+1 and c=code(N(P)); 343 small guard cases also pass. This is a checked schematic core with named prior interfaces, not a Lean/Rocq theorem or full new-machine verification.
+
+Initial fused-row pricing remains worse: best 200 DAG / 4,281 leaves, versus 196 / 4,363 for K214. An authorized bounded row-order search is ongoing in emitter_sharing. No candidate has been allocated or promoted from this result.
+
+2026-11-13, rho6-to-T probe closed
+Literal recovery of rho6 from shorter T fails by the exact native F=true countervaluation in rho6-to-T-boundary.txt. More strongly, rho6 and NN_F(rho6) fail in the F=false two-phase construction in rho6-to-T-two-phase.txt, independently agreed by logical_basis. Worlds are phase/assignment pairs; quantification resets one coordinate and may advance phase; membership is empty initially and ordinary irreflexive K membership terminally. Every K bundle has a terminal witness accessible from the initial phase. An initially false membership atom becomes necessarily true terminally, violating Ex_i Q_i A->A. This construction assumes an ordinary K/ZFC model and rules out the direct schema adapters, not all possible equiconsistency interpretations. A16-world diagnostic checks only the frame/atomic laws, never claiming a finite K model. The bounded avenue is closed; no source change or allocation was made.

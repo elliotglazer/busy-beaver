@@ -1,0 +1,39 @@
+K214 backend-only Lean verification plan
+Prepared 2026-11-13. Planning only; no Lean files or certificates were generated.
+
+Scope and exact inputs
+- Prove that the literal K214 table simulates the exact current low-level source, independently of what theory that source enumerates.
+- Accepted source: lanes/formula-encoding/pa196-backend/pa-round2-0-0-h5swap.json; SHA256 cb95a219e1f4fd9fbd620fd1667312ef31975c24457adf23a01c45fa86aee8bb.
+- Accepted sparse table: lanes/emitter-sharing/unfold1305-214/candidate.native.tm; SHA256 a5bcfb8b3dd9462719840c494665213fcbf4f1393584e3ef3e605bb6c21f01bf.
+- This remains a research candidate. The existing independent Python checks are not a Lean kernel certificate.
+- Source reference: jamesyc/BusyBeaver at 407cdc356f6b586635e71ac92be394255f4bfea4, locally lanes/bb196-lean-build/pa196. Lean 4.35.0.
+
+Small reusable closure
+The physical/source endpoint imports only Std and these 16 M6 modules, totaling 2,149 lines in the pin:
+M6.FastResolve, M6.Native, M6.PositiveInvariant, M6.Reference230, M6.Runtime,
+M6.Source.CyclicDeterminism, M6.Source.CyclicDriver, M6.Source.Determinism,
+M6.Source.FileInvariant, M6.Source.PathTrie, M6.Source.PhysicalRegisters,
+M6.Source.RootFrame, M6.Source.Semantics, M6.Source.Syntax, M6.TreeSite, M6.Zip.
+No Mathlib, Foundation, PA196.Arithmetic, PA196.Logic, PA196.Independence, or BB196 project is needed. M6.Reference230 is backend reference data, not an assumed K230 correctness theorem.
+
+Core port, in dependency order
+1. K214.Table: generate the exact sparse transition function and working-label list from the accepted 428 rows. Reprove working_count=214, terminal_row at254, and native_boxes via M6.Native.boxLemmas. The existing Python audit finds all45 required native-box rows unchanged. The Lean finite row check remains mandatory.
+2. K214.Program: reconstruct the exact tree from the 4,363 ordered path/opcode records. Generate DAG definitions and the same trie/sites/path interface as PA196.Program. Reuse proofs flatten_exact, nthSite_sites, resolve_tree, path_eq; compute sites_count and all_paths_short by kernel reduction. Initial source index25 has path100000. Maximum path length37 fits the existing bound38.
+3. Reuse PA196.Frame verbatim, or make a local unchanged copy: its root84, gap48 and physical-register convention are unchanged and it imports no PA196 machine. Its rootFrame_effect/concrete/zero_extension lemmas are generic in source paths.
+4. Adapt PA196.RuntimeContracts (98 lines), PrimitiveSimulation (103), and CompilerCorrectness (45) to K214.Table. Their substantive engine is the existing M6.Runtime.exec_sound theorem, parameterized by a machine and its native_boxes proof. Keep positive movement, full tape equality, arbitrary natural gaps, and arbitrary valid files. Do not weaken them to bounded concrete test tapes.
+5. Adapt PA196.CheckCoverage (77 lines): replace count3812 by4363, new program/table imports, and preserve exact inc/jump effects, zero decrement effect0 and positive decrement effect1. The existing candidate audit has max symbolic length506 and max extra1; existing fuel1024 should suffice, subject to actual Lean checks.
+6. Generate 273 independent Coverage/Snnn.lean blocks of16 sites (last11), each proving blockCheck base count=true by decide +kernel. This covers 1,743 increments, 1,309 decrements with both outcomes, 1,310 jumps, and one halt: 5,672 symbolic branch obligations. Regenerate the aggregate Coverage.complete proof. No Python receipt is imported as an axiom.
+
+Optional but recommended literal blank-tape endpoint
+7. Generate K214.Literal from a frozen dense relabeling of the same214 working states, plus halt214. Adapt PA196.Conjugacy and ConjugacyReverse: exact_rows, labels_injective, step/run conjugacy and both halting transports. The root's dense index must come from the actual map; do not copy PA196 root75 blindly.
+8. Adapt scripts/pa196/generate_machine.py to the frozen dense table and exact startup58142. Its existing128-step chunks give455 finite trace equalities in38 files, plus Startup/Data and aggregate Startup. Reuse PA196.FastRun.checked unchanged; it is generic in the machine and imports only M6.Zip. Regenerate every intermediate configuration and kernel-check it. The clean full frame and35-cell physical file are unchanged after relabeling.
+9. Adapt PA196.PhysicalEndpoint (98 lines). Its clean_frame computation identifies the actual startup with source index25. Existing source_halt_to_physical is an induction using Coverage; existing source_nonhalt_to_physical uses the positive invariant. Together with startup and conjugacy they prove literal blank halting iff CycleHalts of this exact source and initial file. The pinned final iff uses Classical.byContradiction, so do not promise an empty axiom audit for that version. Report the actual closure; a constructive reflection proof would be separate work.
+
+Amount and first gate
+- The port is chiefly generated finite evidence: 273 coverage blocks and38 startup blocks if the literal endpoint is included. Machine-bound handwritten adaptation is roughly500-700 existing lines, not the arithmetic/semantic development.
+- First bounded compile should contain only the new table/native_boxes, exact Program properties, and one representative inc, both decrement branches, and halt check. Include the changed 1305-to1339 decoder region and one longest506-step obligation. Successful pilot establishes actual kernel reduction costs before emitting the whole coverage batch.
+- Then run coverage blocks with bounded remote workers, reuse compiled M6/Std, and retain only source plus useful checked artifacts. A small core-only Lake project avoids loading the full PA196/BB dependency graph. Do not rebuild BB196 or download Mathlib for this task.
+- End with exact source/table hash comparison, complete coverage and startup/conjugacy exports, axiom audit, and one changed-row negative control that must fail. No routine repeated whole-project rebuild is needed.
+
+Remaining mathematical boundary
+This proves low-level source/TM simulation only. It does not establish that the changed AX emitter has the intended formula code, that its numerical proof search is sound/complete, that the K/equality presentation is equiconsistent with ZFC, or that PA proves the equivalence internally. Those are separate obligations. The high-level source change should therefore remain explicit in theorem naming and documentation.

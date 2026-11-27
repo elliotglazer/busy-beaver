@@ -1,0 +1,42 @@
+Independent PRA occurrence-alignment review
+2026-11-13T08:04:37.353594+00:00
+
+PASS_SOURCE_FIDELITY_NO_KERNEL_CLAIM
+Exact source SHA256: f88f88df66feb7a849d4192adad423461c26f765878859f20fdbc8423eaf1522
+
+No required correction. The construction retains every occurrence and its own expansion, including duplicates.
+
+select: PASS
+Data recursion on the supplied indexed context or list selects the first exactly equal formula. Equal and unequal branches return precisely Expansion L A and ContextExpansion L (xs.erase A). The unequal branch uses membership only to prove the recursive premise. Nil uses False elimination; equality transports are permitted. No data extraction from an arbitrary membership derivation is required.
+
+select semantics: PASS
+For each unchanged AtomValuation L, selecting the head is definitional; selecting below the head rearranges b OR (a OR r) to a OR (b OR r). The source proves both implications. No equality between readings of different occurrences is needed.
+
+duplicates: PASS
+Each selection removes only one occurrence according to lawful exact syntactic equality. Two copies of A with different existential witnesses remain different expansion values; align performs stable first-match extraction and never merges them. Merging occurs only for contraction or the two conjunction side contexts.
+
+align: PASS
+Structural recursion on target ys, generalizing source xs and its context data, decreases to its literal tail. Perm.mem_iff gives membership, Perm.erase and erase_cons_head give the recursive permutation. In the empty target case Perm implies source nil and allows equality transport. No recursion or many-constructor Prop elimination on Perm is required.
+
+list equality API: PASS
+The named Perm.mem_iff, perm_cons_erase, Perm.erase, cons_perm_iff_perm_erase, erase_cons_head and erase_cons_tail are present in the pinned Lean4.35 sources. erase_cons_tail expects not (B==A); the proposed lawful Boolean equality supplies this from the selected DecidableEq disequality. That explicit conversion remains routine implementation work, not an additional mathematical premise.
+
+Traversal API: PASS
+Multiset.Traversal is Type-valued, succ prepends in toList, coe_toList identifies its source multiset, erase uses the explicit list, and remove erases exactly one adjoined occurrence. LK.Derivation.traversal is structurally computed from the given derivation under L.DecidableEq. Its weakening, contraction and conjunction clauses agree with the source descriptions. No noncomputable inhabited Traversal instance is consumed.
+
+quotient equality boundary: PASS_WITH_EXPLICIT_UNIMPLEMENTED_API
+The required cast-list equality to Perm is mathematically the defining Multiset quotient relation. The note correctly does not invent a lemma name or claim the missing Mathlib source was inspected. A proposition-valued Quotient.exact conversion suffices and chooses no representative. The exact library wrapper must still be checked when implemented.
+
+weakening: PASS
+Existing traversal.succ gives exact A::oldList and the supplied E-only evidence licenses the default expansion. Old validity goes to the right disjunct; no alignment or truth of A is required.
+
+contraction: PASS
+The premise multiset has two distinguished added A occurrences, so successive selections are licensed even if the side context also contains A. The remainder has exactly the side multiset; reinsert one merge and align to the actual conclusion traversal. Two applications of select semantics plus merge_dominates prove preservation.
+
+conjunction: PASS
+Select one A and one B, leaving two context lists for the same Gamma. Align both to the concrete first-premise remove traversal, then invoke and_valid using both context expansions. This does not assume the first remove list is definitionally the select remainder and does not discard second-premise witnesses. Coincident A/B or side-context copies cause no exception.
+
+remaining scope: PASS
+The note claims only a conventional construction of the alignment layer. Full cut-free recursion, premise fragment preservation, grounding and the exact future quotient wrapper remain unimplemented. No new Lean theorem or endpoint proof is asserted.
+
+All source/implementation API hashes and the full input-binder audit are in the adjacent JSON. No new module, build, or source edit was made.

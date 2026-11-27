@@ -1,0 +1,207 @@
+Q218 source-halt extraction into the exact native proof predicate
+Conventional PRA proof and explicit primitive recursive certificate construction
+Status: root construction pending independent review
+
+1. Exact interfaces and scope
+
+Source: lanes/q-machine/viable-alternative/q-full218/source.sites.json,
+SHA256 70cfd2c7fb18e49ac47d0e2ce9b578f4d3ef69943a8bad1efd72d167cea5ddfd.
+Use the exact source-command-execution-proof-v1.txt under
+lanes/integration/pra-proof-translation-technique-review/ordinary-q-fixed-suppliers/
+native-to-q-audit/source-command-execution/,
+SHA256 8255dbadd481c8bafc21ccc3682b5d0e5eadea59d21c871422de7c4c2a22d7e2.
+Whole fetch/dispatch and source-to-cycle composition are supplied by section6 of
+lanes/integration/pra-ordinary-q-functional-independent-review/
+native-soundness-metatheory/source-enumerator/site50-persistent-enumerator-v2.txt,
+SHA256 4a2d2c0dcf64b5ee62d71351f4577f0385be7dc5b772e40c6a7754c2a52776f2.
+Only its all-input one-command and startup-body contracts are needed for the
+reverse implication. Its candidate fairness or native-to-source completeness
+is not a premise of this proof.
+
+P218(X,F) is the unchanged twelve-field predicate with the Q218 TEM gate:
+lanes/logical-basis/bb195-metatheory/packed-native-proof-delta0.txt,
+SHA256 efefdfc15af708b96571ddbfdeebd25156898b135125bd2efb17aae2f5180b98,
+with ONLY head8 replaced as specified by
+lanes/k-schema/viable-alternative/packed-native-proof-q218-r00-v1.py,
+SHA256 eb9537dc55b8df6b5cf39dec79e3ffbac6cfd624803dba56b10d2159a61f9248.
+The script's finite diagnostic resource caps are not part of the predicate.
+The primitive rules are AX heads1..9, MP and GEN. No hypothesis, semantic
+truth, arbitrary rewrite, CALL, or substitution row is introduced here.
+
+Let a0 be source control50 and vector [4,0,0,0,0,0,0,0,0], equivalently
+C(50,vs0) for the already fixed66-field physical file and readFile projection.
+Let Hsrc(m) mean (cycleRun Program.sites m a0).control=halted, using the exact
+M6.Source.CyclicDriver and CyclicDeterminism definitions. We construct total PR
+Extract such that
+ PRA proves forall m [Hsrc(m) -> P218(Extract(m),1)].              (E)
+No binary Coverage, blank startup reach, dense relabeling or weak-T totality
+claim follows from (E) alone. This proof also does not assume Con218 or ConQ.
+
+2. Annotated command stores
+
+Use the actual arithmetic command equations in the source-body proof. A store
+is (t,w,d,h); d is an unrestricted numeric cache/label, NOT a formula required
+to be derivable. Maintain one finite list R of valid primitive proof rows,
+with conclusion function F, and references it,ih and a finite list L of row
+references. The annotation invariant is:
+ * R is nonempty and every row satisfies the exact AX/MP/GEN rule at its index;
+ * all references it,ih and those in L are indices less than length(R);
+ * F(it)=t, F(ih)=h, and w=Stack(map F L,0).
+Here Stack is the right fold of Cantor P. All rows are assumption-free.
+Indices remain unchanged when rows are appended. The invariant is a primitive
+recursive finite check, expressible using its characteristic function in PRA.
+It asserts derivation validity, never satisfaction of arbitrary formulas.
+
+The initial list has one row AX/head9 with a=b=c=u=0. Its conclusion is0,
+since I(0,0)=0; its dominance guard is0<=0. Designate its index z=0 forever.
+Before the startup AX use it=ih=z,L=[],d=0. Thus the zero input is annotated.
+
+Trailing zero stack entries are allowed and need not have a unique list
+representation. If L=i::tail, Cantor injectivity gives dec(w)=(F(i),Stack(tail,0)).
+If L=[] then w=0 and dec(w)=(0,0); reference z supplies the implicit zero head.
+These two cases cover an empty numeric stack and any list of zero entries
+without assuming a nonzero stack encoding or an operational credit guard.
+
+3. AX preserves the invariant with literal primitive rows
+
+For AX(A,x,y), put D=d+x,H=h+y, using the INCOMING d,h. Append valid rows for
+the first eight emitted stack formulas, in this precise table:
+ stack position | native head | arguments
+ r1             | 7           | (H,D)
+ r2             | 6           | (D,A,H)
+ r3             | 5           | (D,H)
+ r4             | 4           | (H,D,A)
+ r5             | 3           | (H,D,A)
+ r6             | 2           | (D,A,H)
+ r7             | 1           | (D,H)
+ r8             | 9           | (D,A,H,d).
+The head3 order is (i,d,j), exactly as in the pinned predicate. For r8, the
+required numeric dominance d<=D holds because x is a natural number. The
+resulting expression is I(I(I(H,d),D),I(I(D,H),I(A,H))), not a row with the
+updated H substituted into the saved old d position.
+
+Append r9 as a GEN row with prior ih and label d. Since F(ih)=old h, this
+row concludes Q(d,h), exactly the expression computed before both operand
+reads. The earlier proof has no assumptions, as required by GEN. Do not
+replace r9 by Q(D,H), or assert Q(d,h) is an axiom for arbitrary h.
+
+If A=H or A=D, the returned gate is0 and its proof reference is z. Otherwise
+append AX/head8 with arguments(H,D,A), whose two inequalities now hold. Its
+conclusion is the literal TEM-ordered G218(H,D,A). In either case call its
+reference ig. Replace the stack references by
+ [ir1,...,ir9,it] ++ L,
+and replace it by ig, ih by z, and numeric d by0. This annotates precisely
+(gate218(H,D,A),Stack([r1,...,r9,t],w),0,0).
+All new references point to earlier existing rows where required. Every
+unused field and both reserved fields are zero. At most10 rows were appended.
+The instruction-level body contract supplies exactly this returned store;
+no arithmetic-equality proof rule is being used to alter a native formula.
+
+4. MP and SHIFT preserve or produce the required certificate
+
+For MP(k), put v=d+k. If h=I(t,v), append one MP row with major ih, minor it,
+and conclusion v. The equality test is precisely the primitive MP condition.
+Let its index be iv. Set it=iv, ih=z, d=v, and L=z::L. This matches the
+successful source result(v,P(0,w),v,0). If the test fails, set it=ih=z,
+d=v and leave L unchanged. This matches(0,w,v,0) with no new proof row.
+In particular the result cache d requires no derivation certificate.
+
+SHIFT's exact halt condition is t+h=1. Since t,h are natural numbers, either
+t=1,h=0 or t=0,h=1. In the first case it is an existing proof of1; in the
+second ih is. Return that reference as the extraction result. This uses both
+annotated registers and does not silently strengthen the guard to t=1.
+
+If t+h!=1, the returned top is old h, so new it=old ih. If L=i::tail set
+new ih=i,new L=tail. If L=[] set new ih=z,new L=[]. Keep d unchanged. The
+stack decoding identities in section2 show this gives exactly
+(h,snd(dec(w)),d,fst(dec(w))). No new native row is required.
+
+Thus each returned command has a valid updated annotation and each halting
+command supplies a reference to conclusion1 in the same valid row list.
+These are uniform finite syntactic constructions, independent of whether
+any actual refutation exists. After j commands, length(R)<=1+10j and
+length(L)<=10j. Formula magnitudes may grow; no unjustified small bound on
+them is used. All constructors and the update on finite annotated data are PR.
+
+5. Actual startup and all-input command segmentation
+
+Instantiate section3 at A=x=y=d=h=t=w=0 before any ordinary fetch. The
+startup-body source theorem realizes this AX from a0 and returns
+Fetch(4,0,S3), S3=(0,W3,0,0), with the annotation just constructed. W3 is
+the ten-entry emitted stack from the actual source, not zero. This startup
+segment is positive, finite, and has a live endpoint. No previous candidate
+or source0/all-zero execution is assumed.
+
+At a clean Fetch(N,Lraw,S), the supplier's section6 fetch proof constructs a
+positive source prefix with seed=N when Lraw=0, else seed=Lraw-1; increments
+N only in the fresh case; decodes seed and dispatches to the correct body.
+Its raw operands have exactly the body contracts' P(k,l) or P(y,P(x,l))
+order. The actual command's returned store is precisely sections3-4 above.
+N and Lraw require no logical proof annotation. Unrelated registers retain
+the clean frame. Returned Steps and halted Steps convert to CycleSteps at
+the same endpoints because no intermediate absorbing exited control is
+possible. All segments have positive length and have no malformed endpoint.
+Consequently the annotation updates consume the exact source computation,
+not an assumed abstract scheduler with a different entry or reset behavior.
+
+6. A finite halt witness yields a finite macro extraction
+
+Define a PR procedure on input m. Construct startup and its annotation. Then
+iterate the actual one-command segment constructor, with annotated updates,
+for m+1 macro commands, stopping at the first halting macro. On a halt return
+the valid row list and the reference selected in section4. If there is no
+halt in those m+1 commands, return a flagged default. Every operation is PR:
+parsing, numerical command equations, row append, explicit source-segment
+construction, finite trace concatenation and the fixed m+1 iteration.
+There is no unbounded search for a halt or for a native derivation.
+
+PRA proves the invariant by quantifier-free induction on this PR iteration,
+using the characteristic functions of finite row/trace checks. If no macro
+halts, its actual concatenated source trace from a0 ends at a live Fetch
+with source length at least1+(m+1)>m, because startup and each macro segment
+have positive length. But Hsrc(m) would make every later cycleRun halted:
+halted is absorbing, and cycleRun_add identifies the later endpoint with
+that extension. This contradicts its live at25 control. Therefore Hsrc(m)
+forces the procedure to find a genuine halting macro and valid proof reference.
+This is reflection at arbitrary source time, including a halt inside a
+command segment. We never assume the supplied witness lands at a boundary.
+The exact deterministic prefix argument also rules out skipping a halt in
+the positive startup segment. Source exit or reaching a chosen candidate
+is never counted as a halt. No Con218 premise is used in this reasoning.
+
+7. Pack the actual primitive list and select root0
+
+For the extracted R of n rows and reference r with F(r)=1, let M be the
+maximum of its twelve-field data, n, and r. Choose w=4+n+M, B=2^w and
+W=2^(w*(4+12n)). These PR choices satisfy n<B,w<B and every field<B. Pack
+the four header fields(n,w,r,n), then the twelve fields of each row, in base B.
+The second root n is the absent-root sentinel; the intended root is r=root0,
+not the final row or root1. Call the resulting integer X.
+
+The exact packing/round-trip proof in the pinned format gives
+Valid218(X,n,w,B,W,r,n) and Conclusion(...,r,1). It applies because sections
+2-4 have already established every actual row and backward reference. The
+positive width digit and the last row's positive tag or head give B<=X and
+the last row position p<=X. Hence W=p*B^12<=X^13<(X+1)^13; all other
+existential witnesses likewise meet the literal P218 bound. X>0. Thus
+P218(X,1), with no widening of its existential bounds or extra proof rule.
+
+Set Extract(m)=X on a successfully found macro halt and0 on the flagged
+default. Packing is total PR, and section6 shows the default is impossible
+under Hsrc(m). This proves(E) as a conventional PRA theorem. Exact proof
+codes in PRA have not been serialized; this is not a new kernel theorem.
+
+8. Consequences and limits
+
+Combining(E) with the separately established PRA consistency of the exact
+native calculus gives PRA |- forall m not Hsrc(m), for this source entry.
+That consequence uses the consistency proof, but the extractor itself does
+not. Combining the source-enumerator's forward construction with(E) gives
+PRA |- CycleHalts(source,a0) iff exists X P218(X,1), at the arithmetic coded
+versions of those predicates. Both directions have actual witness constructors.
+Neither is inferred just because a stronger metatheory knows both sides false.
+
+No unconditional literal218-state blank-tape result is established here.
+The1199-site physical coverage gap, binary startup equality, exact dense
+relabeling, trace encoding and weak-base resource envelope remain separate.
+No frozen declaration, accepted source or machine table has been edited.

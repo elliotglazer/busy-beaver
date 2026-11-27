@@ -1,0 +1,235 @@
+Recorded UTC: 2026-11-13T07:27:11.2077758Z
+All-input source-level review of the positive recursive V/T/Alpha core
+Reviewer: /root/q195_machine
+Verdict: PASS for conventional functional correctness and well-founded
+recursion on the stated positive domain. Successful capped runs represent
+valid closed native proofs. Literal unbounded-input Python totality is NOT
+claimed, because this script deliberately retains resource caps.
+
+Exact driver:
+ lanes/k-schema/viable-alternative/build_native_recursive_example.py
+ SHA256 03b85864995b80f6248d2ae93c03b2bc5b3f4ea2aa587be18bf1f2ce9fddb5b3
+Exact merged local library:
+ lanes/k-schema/viable-alternative/native-r-only-local-library.json
+ SHA256 89932d741645a2add40089d7e10039f0d08b498d9441a0e5c617f74a777444f0
+Imported builder function source:
+ lanes/logical-basis/bb195-metatheory/native-atom-alpha.py
+ SHA256 903964497198d751e46b9713f073b5d3e7431f8abd6f274671bd614695302c8f
+Accepted outer-recipe review:
+ lanes/q-machine/viable-alternative/outer-native-recipe-recurrence-independent-review.txt
+ SHA256 2b0f07cf0555bd05779d791c35bd112bf4a3e28edd04d5bc18764f209460e903
+
+Method
+I read every definition of the actual driver, including its decorators and
+builder imports, and compared its branches to the accepted finite recipes.
+The proof below is by structural and lexicographic induction; it does not
+infer general correctness from the concrete example or branch coverage.
+Epsilon owns the separate concrete-certificate replay. This review neither
+reran the example nor generated any large proof.
+
+1. Exact domain and theorem
+Inputs are finite WELL-FORMED immutable tuples:
+ ('F',), ('R',i,j), ('I',A,B), ('Q',i,A),
+where every object label is a strictly positive Python integer. Requested
+labels x,y,z are also strictly positive integers. The domain excludes Top,
+primitive E syntax, zero-label atoms/binders, malformed tuples and noninteger
+labels. The helpers are not claimed to validate arbitrary Python objects.
+
+Write S for the driver's subst and encode for its symbolic numeric enc.
+For all inputs in this domain, under the ideal mathematical evaluation
+with unbounded finite storage and stack:
+- Vac(A,z), if z not in FV(A), terminates and represents a CLOSED proof
+  I(encode(A),Q(z,encode(A))).
+- Transport(A,x,y) terminates and represents two CLOSED proofs with
+  H=E(y,x), B=S(A,x,y): H->(A->B) and H->(B->A), under encoding.
+- Alpha(A,x,y), if y not in FV(A) minus {x}, terminates and represents
+  Q_x A->Q_y S(A,x,y) and its reverse, under encoding.
+CALL represents an independently checked finite native derivation and
+can be eliminated by its actual finite template. No CALL or CLOSED_HOLE
+is being promoted to a new native axiom in this theorem.
+
+2. Syntax helper correctness and freshness
+labs includes both atomic and binder labels. fv removes a binder label
+from the body's free set. ht has leaf height 0, binary height one plus
+maximum, and quantifier height one plus its body. These definitions agree
+with the exact tuple grammar by direct structural induction.
+
+For subst:
+- x=y and F return the same syntax.
+- An R node replaces exactly the arguments equal to x, simultaneously.
+- An implication recursively substitutes both children.
+- Q_z B is unchanged when z=x, or when x is absent from FV(B).
+- If z differs from x,y, the binder is retained and the body substituted.
+- If z=y and x occurs freely in B, w=1+max({x,y} union labs(B)) is
+  positive, distinct from x,y, and absent from every explicit label of B.
+  First substitute w for free y in B, then y for free x in that body,
+  and bind the result at w.
+The two calls in the last case both have the height of the smaller body.
+The first has a fresh target absent from all of B, so it introduces no
+further target-conflict fresh names. The second is still smaller than the
+original quantifier, because substitutions preserve the shape.
+
+Structural induction proves termination of S, positivity preservation,
+constructor-count/height preservation, and
+ FV(S(A,x,y))=(FV(A) minus {x}) union ({y} if x is free in A else empty).
+It also proves S(A,x,y)=A when x is not free in A. The conflict case uses
+w's absence from the whole original label set; nested binders equal to
+the source are left intact by the shadowing branch. No inverse-substitution
+identity is used. enc recurses only over retained syntax and never decodes
+its numeric expression to decide what an occurrence means.
+
+Every fresh choice in Vac and Transport is exactly a local maximum plus
+one. The original syntax is finite, and the extra requested-label set is
+nonempty, so the maximum exists. No proof-only label, fixed false's hidden
+encoding, or computed GATE label is added to this syntax label pool.
+Since requested labels are positive in this actual driver, all descendants
+stay positive. The older broader zero-label bounds are not needed to enlarge
+this driver's current domain.
+
+3. Exact well-founded mutual call measure
+Assign rank (ht(A),0) to Vac/Transport and (ht(A),1) to Alpha, ordered
+lexicographically. Every actual recursive edge decreases it:
+Vac implication uses smaller children; Vac different-binder uses the smaller
+body; Vac same-binder uses Alpha on the smaller body and Vac on its renamed
+smaller body. Transport implication uses smaller children; safe Q uses the
+smaller body; capture Q uses Alpha on the smaller old body and Transport on
+the renamed smaller body. Alpha uses Transport and Vac at the SAME height,
+with phase 0 strictly below its phase 1. Alpha has no same-height Alpha call.
+Both recursive outputs have unchanged shape, as established in section 2.
+The pure syntax helpers have their own structural termination arguments.
+
+The runtime rank check therefore succeeds on every cache miss in the
+stated domain. lru_cache hits bypass the wrapped function and its dynamic
+check, so the documentation must not be read as literally checking every
+cached invocation. This does not affect the induction: a cached result was
+already completed for the same immutable input. The global term/node stores
+are append-only and not reset, so its proof IDs remain valid. Memoization
+is an optimization, not the termination argument.
+
+4. Vac branch correctness and caller conditions
+The proof proceeds jointly with Transport/Alpha by the measure above.
+For F, falsityVacuity directly supplies the required closed root.
+For R(i,j), z not in FV implies z!=i and z!=j. Those are exactly the two
+primitiveMembershipVacuity guards; no i!=j condition is required.
+For implication, z is absent from both children's free sets. Their closed
+Vac proofs are available by induction. Actual GEN_z of the antecedent proof
+and the consequent proof are supplied to the accepted quantified-vacuity
+root, giving the displayed implication output.
+
+For Q_u B with u!=z, z not free in Q_u B implies z not free in B. The
+recursive Vac(B,z) is legal. Actual GEN_u supplies the explicit premise
+of quantifierVacuityQuantifiedInput, whose output is Q_u B->Q_z Q_u B.
+
+For u=z, choose w above z and all labels of B, and C=S(B,z,w).
+Alpha(B,z,w) is legal since w is absent from FV(B). The FV law gives
+z absent from FV(C), so Vac(C,z) is also legal. Both operate on a smaller
+body. The quantifier-vacuity root with GEN_w(Vac(C,z)) gives
+Q_w C->Q_z Q_w C. The retract root combines this with the Alpha forward
+proof and GEN_z of its CLOSED reverse proof, yielding
+Q_z B->Q_z Q_z B. This proves the same-binder case without assuming a
+modal transitivity axiom or requiring the false condition z not free in B.
+
+5. Transport branch correctness and caller conditions
+The driver computes B=S(A,x,y) before branch selection; this computation
+terminates and retains positive syntax by section 2.
+If x=y or x is not free in A, B=A. conditionalIdentity supplies both
+correct directions with H=E(y,x). In particular F always enters this
+branch, so the later absence of an explicit F case is harmless.
+
+At a nonidentity R(i,j), x equals at least one argument. If it equals both,
+choose the diagonal pair. Otherwise choose first or second exactly according
+to the changed slot. The accepted atomic roots allow all other coincidences,
+including the unchanged argument equalling y; no hidden disequality is used.
+For implication, the two child outputs are exactly B's two children by the
+S equations. The forward assembly uses reverse antecedent transport and
+forward consequent transport; the reverse assembly uses the opposite pair.
+This is exactly contravariant/covariant implication congruence.
+
+If a quantifier branch is reached, x is free in Q_z C. Therefore z!=x and
+x is free in C. This is the missing condition that cannot merely be assumed
+from the explicit if z!=y test. In the safe case z!=y too, so qlift's two
+inequalities hold. Its GENs consume the closed child Transport proofs, and
+the exact forall-lift roots give the two target quantified formulas.
+
+In the capture case z=y, the driver's recomputed
+w=1+max({x,y} union labs(C)) is IDENTICAL to the w chosen by subst at that
+outer quantifier. Thus D=S(C,y,w), Ebody=S(D,x,y), and B=Q_w Ebody.
+w is distinct from x,y and absent from all labels of C, so Alpha(C,y,w)
+is legal. Transport(D,x,y) is a smaller-height call, and qlift at w satisfies
+both guards. Precompose combines original Q_y C->Q_w D with the lifted
+forward transport. Postcompose combines the lifted reverse transport with
+Q_w D->Q_y C. The returned targets are exactly the already computed B,
+not just an alpha-equivalent formula chosen by a different fresh policy.
+
+6. Alpha branch correctness and caller conditions
+When x=y, S(A,x,y)=A and the actual imported identity theorem supplies both
+directions on Q_x A. This branch uses step11/peirce plus MP, whereas the
+previous outer-recipe identity used K/K/nativeS. Direct finite-library
+measurement gives 98 primitive nodes for this actual pair, safely below
+its earlier 87,210-node allowance; its local constructor depth is <=10,
+below 52. It is a harmless implementation difference, not exact equality
+of the two recipes.
+
+When x!=y, the premise y not in FV(A) minus {x} implies y not in FV(A).
+The FV law gives x not in FV(B), B=S(A,x,y). Therefore Transport(A,x,y),
+Vac(B,x), and Vac(A,y) all satisfy their preconditions at the lower phase.
+The forward transport is exchanged, then actually generalized at x.
+GEN_x(Vac(B,x)) supplies the separate quantified target-vacuity premise.
+The specialization root yields Q_x A->B. GEN_x(Vac(A,y)) and GEN_y of
+this CLOSED specialization feed alpha-lift and yield Q_x A->Q_y B.
+The reverse transport is actually composed with SYM to reverse its E
+condition, then the same specialization/lift construction uses the swapped
+x,y and A,B. Both directions concern the SAME A,B; the driver never asserts
+S(S(A,x,y),y,x)=A.
+
+7. Native guards, exact output, and proof closure
+Every native row produced by these branches follows from accepted finite
+CALLs, ordinary MP, closed GEN, and the actual SYM axiom. All library
+roots selected by call() have no numerical-order guard; their internal
+rho8 side conditions are discharged by their accepted finite derivations.
+The only caller-level disequalities are the two V-atom conditions and
+the two qlift conditions, proved above from FV or fresh maxima.
+Their actual arguments are NUM integers. Distinctness follows from those
+integer inequalities, never merely from different symbolic term IDs.
+
+The imported call() does not itself check those disequalities. Correctness
+therefore depends on the preceding caller-precondition proof and on the
+independent exported-certificate reader, which checks concrete NUM guards.
+This is an explicit interface obligation, not a new unchecked native rule.
+Every child proof is closed by induction. The driver calls no hyp() helper.
+MP/CALL/SYM preserve closure, and every GEN receives a closed proof. A
+conditional formula H->... is a closed theorem with a formula antecedent,
+not an open derivation under hypothesis H. The imported gen() assertion
+reinforces this property but is not the sole justification.
+The final output assertions follow from the exact accepted schema shapes
+and the S equations checked above, so they are consequences of the branch
+proof, not assumptions used to establish it.
+
+8. Operational limits and remaining arithmetic work
+The imported T() and node() functions assert fewer than 25,000 stored terms
+and nodes. Python recursion and memory limits also remain, and this file's
+top-level export is a hard-coded example with a 1MiB output cap. Thus the
+literal script does NOT return a certificate for every finite valid input.
+The conventional result is correctness/termination of its mathematical core
+with unbounded finite resources, and validity of every successful bounded
+run. The author explicitly confirmed this intended scope during review.
+
+These caps do not invalidate the mathematical construction, but one must
+not silently erase them when reporting actual implementation totality.
+To prove bounded-arithmetic all-input generation, the remaining work must
+construct and verify the retained syntax/FV/substitution data, an explicit
+height/phase driver, closed-hole realization, primitive row emission/reuse,
+its exact bounds, and final native row/endpoint validity. The existing size
+proofs and this conventional call induction are inputs to that work, not
+an internal theorem already produced by this script.
+Top/zero-label input, primitive-E traversal, malformed raw Python inputs,
+unrelated theory translations, and a new native-source adapter remain
+outside the reviewed domain. No large test run or proof expansion was used.
+
+Supplement inspected after the core review
+positive-driver-caller-preconditions.txt in the theory lane, SHA256
+19f640feb475a5a3bc932ae73ce12528c2094efa4a05ce5d0936e35e57ee7658,
+agrees with the caller/FV/freshness and closed-proof induction above.
+Its dynamic-descent wording is subject to the cache-hit qualification in
+section 3: the mathematical induction covers all calls; the runtime wrapper
+checks cache misses. No further source correction is required for scope.

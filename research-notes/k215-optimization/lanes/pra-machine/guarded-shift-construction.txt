@@ -1,0 +1,76 @@
+Literal guarded shift, 2026-11-12
+
+Statement
+
+For a supplied source term context F(u,a1,...,a[m-1]), with m>=1, the uniform
+constructor proves
+ N(z)*F(y+z,a1,...)=N(z)*F(y,a1,...).
+The addition and multiplication are the existing ADD and MUL descriptions from
+pra12_boolean.py. The source judgment has m+1 coordinates ordered z,y,then the
+remaining parameters of F. This is literal E-equality in the unchanged twelve-
+schema target, not equality modulo absdiff or an interpreted quotient.
+
+Executable construction
+
+pra12_guarded_shift.guarded_shift(f,m) validates the supplied context and builds
+an ordinary source proof. Its normalization calls only use fixed small templates
+with variable arguments. The supplied f is traversed solely to propagate a
+proved argument equation by CONG. It is never normalized, evaluated, or replaced
+by a semantic function. The method therefore works by recursion on source syntax.
+The implementation retains the existing finite experiment resource limits.
+
+First construct actual source proofs of
+ N(0)=1, N(Sz)=0, 0*x=0, 1*x=x.
+These reduce by the explicit recursion/composition/projection equations for N,
+MUL and ADD. Multiplication by one reduces through ADD(0,x)=x. No arithmetic
+identity is accepted as a new source axiom.
+
+ADD recurses on its first argument. Its needed right-zero law ADD(y,0)=y is
+proved separately by Goodstein: its base equation is ADD(0,0)=0, its successor
+equation is ADD(Sy,0)=S(ADD(y,0)), and the comparison function y has the same
+successor update. A dummy parameter makes this an allowed source rule; SUBST
+then removes that parameter. No commutativity or change of the addition symbol
+is used.
+
+For z=0, source congruence transports y+0=y through every occurrence of u in F.
+Both guarded sides then reduce, using N(0)=1 and multiplication by one, to F(y).
+For z=Sn, N(Sn)=0 makes both guarded sides zero by the actual multiplication
+base equation, without inspecting F(y+Sn) or F(y).
+
+Goodstein combines these two proved cases. Its update is the entire left-hand
+successor expression, with the previous-value variable ignored. The first step
+premise is reflexivity, and the second step premise is precisely the proved
+successor case. The adapter supplies the actual base and step proof indices and
+emits no PREM row.
+
+Checked nontrivial instance
+
+F(u,a)=u*u+a. The source theorem is
+ N(z)*((y+z)*(y+z)+a)=N(z)*(y*y+a).
+The proof has 68 source rows and compiles to 16,102 AX/MP rows, 18,705 shared
+nodes and 679,066 bytes, with no premises. It also exports the literal zero and
+successor cases for separate endpoint checking.
+
+Artifact: pra12-guarded-shift.json
+SHA256 0e129e885c8ede291acd9961b88abd5328e602cfdd824f3f8215212eda1b6dfe.
+Receipt: pra12-guarded-shift-check.json.
+
+check_pra12_guarded_shift.py does not import the constructor, Booleanizer,
+equation compiler or algebra proof generator. It reconstructs the actual PR
+descriptions, the supplied polynomial context, all five arithmetic template
+endpoints and the three main endpoints, validates the source proof, then replays
+every AX/MP line against the actual emitted schemas. It rejects a changed
+literal endpoint, wrong context arity and injected unproved premise.
+
+Three additional bounded source-only variants use F(u)=u, F(u)=Su and F(u,a)=a.
+They pass source proof checking. They are not counted as additional independent
+AX/MP certificates. No expanded numerical proof sequence is generated.
+
+Reproduce
+ python pra12_guarded_shift.py
+ python check_pra12_guarded_shift.py
+
+This closes the guarded-shift obligation at the source-construction and checked-
+example level. The literal max identity and its arithmetic prerequisites are now separately
+proved in max-identity-construction.txt. The general compiler proof is not yet kernel formalized, and the
+first-order PRA comparison remains incomplete.

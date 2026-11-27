@@ -1,0 +1,112 @@
+Finite derivation of the multiplication-successor recursion law
+Recorded UTC: 2026-11-13T06:12:43.0690449Z
+Status: conventional finite graph construction from the saved definitions. No multiplication recursion axiom is assumed. This is not a kernel certificate or a serialized refutation translator.
+
+Exact goal and definitions
+
+Use D, EqD, Add, Succ and Mul exactly as defined in
+lanes/equality-seed/full-q/concrete-interpretation/arithmetic-formulas.txt,
+SHA256 3eb5c54edeb7bbf70601c9749cb4227bdd510388d40481be2f153fd16746f5bd.
+Every class below is a relation in U; every arithmetic object satisfies D. A function is a graph in U with the explicit range condition and a unique output for each point of its stated domain. Composition is pointwise graph composition. Ordinary equality applies only to underlying AS objects. Equality of arithmetic values is EqD, and equality of function graphs is EqRel.
+
+The exact graph implication is
+
+  Mul(X,Y,A) and Add(A,X,B) and Succ(Y,Y1)
+  imply Mul(X,Y1,B).
+
+Together with functionality of these graphs, it supplies the strict partial-arithmetic rule: if x*y+x exists, then x*S(y)=x*y+x. In particular the proof includes empty X and empty Y. It does not invoke a nonempty first-factor hypothesis.
+
+Previously proved finite dependencies
+
+1. D is closed under subclasses, binary union and singleton formation. The support representation plus IRR supplies an underlying point outside every D-class.
+2. The U relation domain is closed under binary graph union. Gamma9 gives the preimage of a class under a graph, bounded by an existing source class. Gamma6 restricts a graph to an existing source subclass. Both witnesses remain in U by downward closure.
+3. D(W) supplies X0(W): pointwise composites of functions with source W, constant maps from W to any singleton, and the inverse graph of a bijection from W. Identity on W is W's diagonal relation.
+4. Succ is functional modulo EqD. Mul has all-coordinate EqD-congruence. These are expanded in addition-functionality-and-congruence.txt and multiplication-congruence.txt. Neither uses the present recursion law.
+5. A union of function graphs whose source classes are disjoint is a function to any class containing both target classes. This follows directly from range, totality and unique output: each source point belongs to exactly one source part.
+
+Construction of a convenient successor
+
+Choose p outside Y. Let P be its singleton class and V=Y union P. These are D-classes. The identity bijections of Y and P give Add(Y,P,V), since p is outside Y, and One(P) gives Succ(Y,V). From the hypothesis Succ(Y,Y1) and successor functionality obtain EqD(V,Y1). It suffices to construct Mul(X,V,B), after which Mul congruence changes the second argument from V to Y1.
+
+Unpack the two other hypotheses
+
+From Mul(X,Y,A), retain D(X),D(Y),D(A) and projections
+
+  a0:A->X,   a1:A->Y
+
+with the exact product universal property over every D source.
+
+From Add(A,X,B), retain D(B) and disjoint D-classes C,D with B=C union D, together with bijections
+
+  r:A->C,   s:X->D.
+
+The symbol D here names the second summand class; D(-) continues to denote the arithmetic domain formula. To avoid ambiguity in the remaining construction rename that summand E. Thus B=C union E and s:X->E.
+
+The inverse graphs ri:C->A and si:E->X exist by X0(A) and X0(X). The inverse equations hold pointwise by the defining converse-graph clauses. They do not require a separate arithmetic cancellation law.
+
+Construct the two new projections
+
+On C use the composites
+
+  b0C=a0 after ri:C->X,
+  b1C=a1 after ri:C->Y.
+
+They exist by X0(C). View the second as a map into V, since Y is a subclass of V. On E use
+
+  b0E=si:E->X,
+  b1E:E->P, the constant map with value p.
+
+The latter exists by X0(E), including when E is empty. View it also as a map into V. Let
+
+  b0=b0C union b0E,
+  b1=b1C union b1E.
+
+Graph union in U and the disjointness of C,E give Fun(b0,B,X) and Fun(b1,B,V). In particular these graphs have no extra edges outside B, because all four original graphs satisfy the range clause.
+
+Construct a mediator for arbitrary input maps
+
+Fix an arbitrary D-class W and functions f:W->X and g:W->V. Gamma9, bounded by W, gives two D-subclasses
+
+  W0(w) iff W(w) and exists y [Y(y) and g(w,y)],
+  W1(w) iff W(w) and exists y [P(y) and g(w,y)].
+
+The second condition is equivalently W(w) and g(w,p). They belong to D by subclass closure. They are disjoint and cover W: for each w in W, g has a unique value in V=Y union P, and p is outside Y.
+
+Gamma6 restricts f and g to W0, giving f0:W0->X and g0:W0->Y. The target restriction in the second assertion follows from the definition of W0 and functionality of g; any value of g on W0 is its unique Y-valued witness. Likewise restrict f to get f1:W1->X. The restriction of g to W1 has the constant value p.
+
+Apply the old product universal property to W0,f0,g0. It supplies h0:W0->A with
+
+  a0 after h0=f0,   a1 after h0=g0.
+
+Compose to obtain
+
+  m0=r after h0:W0->C,
+  m1=s after f1:W1->E.
+
+X0(W0) and X0(W1) provide these graphs. Let m=m0 union m1. Disjointness of W0,W1 and their union W give Fun(m,W,B).
+
+The equations b0 after m=f and b1 after m=g hold pointwise. If w lies in W0, then m(w)=r(h0(w)), so the C branches of b0,b1 and ri after r=id_A give f0(w),g0(w). If w lies in W1, then m(w)=s(f1(w)), so the E branches give f1(w),p. These are f(w),g(w). Outside W there are no composite edges, by the range conditions of m and the given f,g. Thus these are the full Compose formulas, not just equality of values on W.
+
+Prove uniqueness of the mediator
+
+Suppose n:W->B is another function satisfying b0 after n=f and b1 after n=g.
+
+For w in W0, the unique value n(w) must be in C. Otherwise it is in E, and the E branch of b1 makes g(w)=p. The W0 definition makes g(w) lie in Y, contradicting p outside Y. For w in W1, the value n(w) must be in E. Otherwise it is in C, and the C branch of b1 makes g(w) lie in Y, whereas the W1 definition gives g(w)=p.
+
+Gamma6 therefore yields restrictions n0:W0->C and n1:W1->E. Compose ri after n0:W0->A. Its old projections are f0,g0, because b0,b1 restrict on C to a0 after ri,a1 after ri. The old product uniqueness clause gives
+
+  EqRel(ri after n0,h0).
+
+Composing pointwise with r and using r after ri=id_C gives EqRel(n0,m0). On W1, the b0 equation and b0 restricted to E=si give
+
+  EqRel(si after n1,f1).
+
+Composing pointwise with s and using s after si=id_E gives EqRel(n1,m1). Since W0,W1 partition W, these equalities prove EqRel(n,m). Again the range clauses exclude additional edges outside W.
+
+This proves the precise product universal property for B with projections b0,b1. All three domain premises D(X),D(V),D(B) have been retained, so Mul(X,V,B). Apply Mul congruence using EqD(X,X), EqD(V,Y1), EqD(B,B) to conclude Mul(X,Y1,B).
+
+Resource and empty-case audit
+
+Every new graph arises from U union, Gamma6, X0 composition, a converse supplied by X0, or a constant map supplied by X0. Every new class arises from singleton/union closure or Gamma9 bounded by W. No unbounded graph comprehension or collection of ordered pairs is used. The proof never selects a point in X, A, C, E or W; only p outside Y is selected. If an input class is empty, its unique-output conditions are vacuous and the same finite proof applies. Thus the x=0 case is included directly without any separate totalization of multiplication.
+
+The construction is a finite first-order derivation schema after expansion of the saved abbreviations. It closes P5 at the conventional level for the exact relation interpretation. A serialized arithmetic proof translation, bounds for that translator, and its consumption by a literal machine remain separate obligations.

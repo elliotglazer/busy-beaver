@@ -1,0 +1,72 @@
+Shared literal/source runtime integration: bounded API discovery
+
+Conclusion: reuse the existing generic executor, physical register projection and positive-invariant theorem. Add one small ordinary-source halting-equivalence helper parameterized by the machine and a relation to physical configurations. No existing proved theorem found in the searched pinned M6/PA196 or champion sources has that exact generality. No Lean file was written or built for this discovery.
+
+The apparent existing two-way theorem is not directly reusable. PA196.CompilerCorrectness.source_nonhalt_to_physical (CompilerCorrectness.lean17-42) and PA196.PhysicalEndpoint.source_halt_to_physical (PhysicalEndpoint.lean48-75) quantify over source arrays but their conclusions use PA196.Table.machine, PA196.PrimitiveSimulation.frame and CycleHalts. Progress at PrimitiveSimulation.lean15-25 uses restart(execute code ...), and the frame at13 is PA196's base48 frame. A new candidate table cannot be substituted for that constant. Ordinary root exit also cannot be treated as restart without an independently discharged no-exit fact. The proposed helper below avoids both restrictions.
+
+Existing generic path, in implementation order
+
+1. M6.Native.boxLemmas, Native.lean397-401, consumes AgreeRows M M6.Reference230.tm230 boxRows and IncTail1 M. The box rows and append-one condition are defined at23-34; the table parameter is bound at210-218. It produces Runtime.BoxLemmas M. The four fields at Runtime.lean218-226 cover arbitrary files of length at least10 and retain the entire spare tail. Increment appends [1]. Do not rely on FileInvariant.lean's old comment calling this a zero spare; the actual definitions and theorem statements use [1]. Each candidate's44 row agreements and198/false tail must still be proved for its exact native table.
+
+2. M6.Runtime.exec_sound, Runtime.lean425-447, takes B:BoxLemmas M, Valid br vs, and one exact exec equality. With initial moved=false it returns Reach1 M from the complete concretized input to the complete concretized result. M6.Runtime.sMatches_conc at539-550 identifies a successful symbolic endpoint with the requested complete tape. These already quantify over M, n and the entire vs. The PA196.RuntimeContracts.sound wrapper at28-37 is only a template because it hardwires its machine; there is no need to copy the Runtime library. The same direct pair of generic lemmas proves all three candidates' individual contract wrappers.
+
+3. M6.Source.instructionOutcome_sound, InstructionOutcome.lean24-70, proves the exact ordinary execute result from a checked branch/effect pair. It does not apply restart, despite importing CyclicDriver. It preserves increment's appended spare and handles both decrement branches. Its inputs are an actual instructionOutcome equality and Valid br vs, which must be discharged. Useful supporting APIs are PhysicalRegisters.readFile_increment_with_spare at76-80, readFile_decr at49-55, valid_branch_iff at84-87, and FileInvariant.effectFile_valid_length at23-24. These cover the shared logical permutation [6,2,0,4,3,7,8,5,1].
+
+4. M6.Source.step_of_resolved, Semantics.lean47-49, connects an actual source row to execute. Steps and its constructors are at51-53. M6.Source.Steps.append is Determinism.lean27-31; Steps.eq_run is12-15, and ordinary Source.Halts is41-42. These are the ordinary semantics needed by the source/calculus proofs. The existing cyclic wrappers are unnecessary for this route.
+
+5. M6.Zip.Reach1.reach at Zip.lean195-196, Reach.trans at182-185 and Halts.of_reach at208-211 compose successful machine prefixes. M6.Zip.not_halts_of_positive_invariant at PositiveInvariant.lean12-36 already proves the delicate finite-halting reflection argument. Its invariant need hold only at macro boundaries, and its positive-step hypothesis rules out zero-step stuttering. Reusing it avoids repeating the strong-induction/time-splitting argument three times.
+
+One missing shared helper, proposed interface only
+
+Parameters:
+  M : M6.Zip.TMN;
+  S : Array M6.Source.Site;
+  R : M6.Source.Configuration -> M6.Zip.Conf -> Prop.
+Required local contracts:
+  live: R s c implies s.control is not halted;
+  terminal: R s c and (Source.step S s).control=halted imply Zip.Halts M c;
+  progress: R s c and (Source.step S s).control!=halted imply
+      there exists c' with Zip.Reach1 M c c' and R (Source.step S s) c'.
+Conclusion for every R s c:
+  Zip.Halts M c iff Source.Halts S s.
+
+This is one reusable theorem, not a new configuration type, scheduler or orchestration framework. The contracts are proof inputs to the helper, not assumptions of any final target. They have to be proved from each exact coverage packet.
+
+Source proof of the helper: source-to-physical is induction on the finite Source.Steps witness. A zero-step source halt contradicts live. If the next source control is halted, terminal closes the physical goal. Otherwise progress supplies c' and the related next source configuration; the induction hypothesis and Zip.Halts.of_reach compose the result. For the converse, assume no source halt and apply the existing positive-invariant theorem with Inv(c)=exists s, R s c and not Source.Halts S s. The no-halt property passes to Source.step S s by prepending Steps.cons to any contrary witness. That next control cannot be halted, since one source step would then halt. The progress contract supplies exactly the positive physical continuation and successor invariant. Classical contraposition gives the stated direction. This proof uses ordinary source semantics throughout.
+
+The terminal predicate must be on the NEXT source control. R contains only ordinary frames. For the actual CH row at site10, s.control=at10 and Source.step S s=halted. It would be wrong to demand R relate an already-halted source configuration to a root frame, or to replace CH by a presumed terminal physical frame before its checked runtime run.
+
+Concrete relation and required adapters
+
+For each candidate let
+  R(s,c) iff exists i,n,vs,
+    i<count and length(vs)>=10 and
+    s=(at i,readFile vs) and c=F(i,n,vs).
+This relation keeps the full file and arbitrary dynamic gap. It does not choose canonical spares or silently truncate them. The candidate coverage proof resolves every row and excludes malformed/root-exit destinations. For a non-CH row, use exec_sound with moved=false, the exact fixed target/effect, frame normalization, instructionOutcome_sound and effectFile_valid_length. The successor relation uses n or n+1 and effectFile e vs exactly. For CH, its checked execution reaches native control254, and the actual native table has no row there; this proves terminal at the incoming frame. Live follows from s.control=at i.
+
+Candidate mapping:
+  K214:4363 source sites,5672 branch contracts, maximum path37, base48.
+        F=conc n vs (PA196.Frame.rootFrame path_i).
+        Existing PA196.Frame.rootFrame_effect at34-40 applies because37<=38.
+        Accepted startup is58142 literal steps to site25, gap0,35-cell full file,
+        whose logical projection is [2,0,...,0].
+  EFA303:6513 sites,8278 branches, maximum path38, base64.
+        F=conc(n+16) vs (PA196.Frame.rootFrame path_i).
+        The existing base48 effect theorem can be used after this parameter
+        shift. Its path<=38 premise is met. Actual startup is site50, gap13,
+       66-cell full file with logical projection [4,0,...,0].
+  PRA243:3954 sites,5117 branches, maximum path40, base64.
+        Its source proof defines the complete64 frame directly. The inherited
+        PA196 effect theorem and Q218.PaddedFrame.effect still require<=38;
+        neither can be applied to the deepest PRA paths. Prove the already
+        source-reviewed short tape equality for the concrete64 frame by
+        unfolding flat/segList/boxList and using path<=64. The arithmetic is
+        n+(64+extra-len)=n+extra+(64-len). This is local endpoint normalization,
+        not another all-run framework. Startup has the same site50/gap13/file
+        shape and logical counter4 as EFA, with its own literal trace.
+
+The existing Q218.PaddedFrame header/shift/effect declarations were also inspected. They preserve an explicit<=38 hypothesis, so their base64 name alone does not solve PRA's40-depth case. No supplier hypothesis is silently weakened.
+
+After the shared helper, compose each exact startup prefix and dense/native equivalence. PA196.PhysicalEndpoint.halt_after_reach at15-27 is generic in M and already supplies the forward implication through a successful startup; Halts.of_reach supplies the reverse. Importing that entire PA196 endpoint solely for this small lemma would unnecessarily pull its coverage tree. Its run_add proof can be used when assembling the bounded common helper/module instead. The generic ChampionLean.RootedRelabeling.halts_map_iff is in lanes/k214-lean/RootedRelabeling.lean78 onward and is already consumed by K214.Runtime.blank_halts_iff_native at61-67. Reuse it for EFA/PRA after their own exact row and target-bound proofs; do not copy their finite tables or K's hypotheses.
+
+Scope of discovery: theorem declarations and proof bodies were read, with exact file hashes recorded. This does not establish any new compile, coverage, startup or axiom-audit result. The source-complete runtime packets remain the guides for the candidate-specific Lean obligations. The only proposed shared all-run addition is the relation-based ordinary-source equivalence above.

@@ -1,0 +1,133 @@
+A primitive-recursive ranked finite-map model for the fixed theory U
+
+Status: new conventional PRA proof, submitted for independent review. This
+is a direct arithmetic model used only through its quantifier-free axiom
+identities. It is not the previous AS+EXT interpretation or a kernel model.
+
+1. Coding and total functions
+
+Fix J(a,b)=(a+b)(a+b+1)/2+b, nil=0, cons(a,L)=1+J(a,L).
+Inverse pairing is bounded search and satisfies its equations in PRA.
+Every nonempty list tail is smaller than the list code, so all operations
+below are PR finite loops bounded by the input list code. A record is
+J(key,bit). A raw object is Obj(c,n,L)=1+J(c,J(n,L)). Every positive
+natural has unique fields c,n,L; define all fields of 0 to be 0.
+
+Good(x) requires x>0, c(x)<2, and that L(x) is a finite list of records
+whose bits are <2, whose keys are pairwise distinct, and each of whose
+keys k satisfies rank(k)<rank(x). Here rank is the TOTAL second-field
+projection of raw objects; Good(k) is deliberately not required. Thus
+Good is a nonrecursive finite test. Syntactic list traversals and the
+pairwise distinctness test are bounded loops, not a hidden inductive
+predicate on admissible objects. Empty lists are allowed.
+
+Lookup(L,k) is the bit at k if present, and 0 if absent. Update(L,k,b)
+filters out every record with key k and prepends J(k,b). Filtering is
+ordinary PR recursion on the finite coded list. On duplicate-free lists,
+Lookup(Update(L,k,b),k)=b and, for u!=k,
+Lookup(Update(L,k,b),u)=Lookup(L,u). Update preserves uniqueness. These
+identities follow by quantifier-free induction on the list traversal.
+They are available for all natural inputs after fixing a default output
+on malformed record lists; only the stated Good hypotheses are used.
+
+For Good x,u define the Boolean relation
+ Rg(x,u)=c(x) XOR c(u) XOR Lookup(L(x),u).
+Let Complement(x,y), for Good x,y, be
+ Obj(1-c(x), max(rank(x),rank(y))+1,
+     Update(L(x),y,c(x) XOR c(y))).
+On other inputs define Complement(x,y)=Obj(0,0,0), making it total PR.
+XOR is addition modulo 2. All relation values below are 0 or 1.
+
+2. Closure, irreflexivity, and the exact complement witness
+
+For Good x,y, let z=Complement(x,y) and n=rank(z).
+Both old ranks rank(x),rank(y) are strictly below n. Every surviving key
+of L(x) has rank below rank(x), hence below n; the new key y has rank
+below n. The new color and record bit are bits, and Update has unique
+keys. Therefore Good(z). This proof is a Boolean fold invariant over
+L(x), followed by the displayed maximum inequalities. PRA proves it.
+
+No key of L(x) can equal x: that would require rank(x)<rank(x).
+Therefore Lookup(L(x),x)=0, and Rg(x,x)=0.
+
+For Good x,y,u and z=Complement(x,y), split on literal u=y.
+If u=y then Lookup(L(z),u)=c(x) XOR c(y), so
+ Rg(z,y)=(1-c(x)) XOR c(y) XOR(c(x) XOR c(y))=1.
+If u!=y then lookup is unchanged and
+ Rg(z,u)=1 XOR Rg(x,u).
+Thus, uniformly in all Good arguments,
+ Rg(Complement(x,y),u)=1 iff (Rg(x,u)=0 OR u=y).
+This includes u=z. The rank condition and the bit calculation require
+no separate assumption that the witness differs from u. The formula is
+the intended container-first CADJ, with actual literal equality.
+
+This new direct arithmetic model can delete a finite-map entry because
+its functions are PR. The old interpretation inside weak AS used update
+logs instead. No deletion axiom is being smuggled into AS or native Q218;
+AS is not used anywhere in this proof.
+
+3. Carrier all naturals, with a PR bijection and actual equality
+
+It is insufficient to say that Good is an infinite decidable domain and
+then use unbounded search for its enumeration. Use these explicit bounds.
+Let d(r)=Obj(0,r,0). PRA proves Good(d(r)), and d is injective.
+Let B(k)=max_{r<=k} d(r), a bounded PR maximum.
+There are k+1 distinct Good numbers <=B(k). Define
+ count(t)=sum_{v<t} chi_Good(v),
+ g(k)=the least t<=B(k) with Good(t) and count(t)=k.
+The finite counting lemma proves that such t exists. Its proof is an
+induction on the counting scan, with quantifier-free assertions about
+the already computed count and first occurrence of each value. Thus g
+is a bounded-search PR function and PRA proves Good(g(k)), count(g(k))=k.
+If g(k)=g(j), applying count gives k=j, so g is injective.
+
+For Good t, put k=count(t). If B(k)<t, the k+1 distinct d(0),...,d(k)
+would all be Good and below t, contradicting count(t)=k. Consequently
+t<=B(k), and t is the unique Good number with count(t)=k. The uniqueness
+uses the fact that count strictly increases after each Good number.
+Hence g(count(t))=t. All these finite counting claims have PR Boolean
+checks; their stated invariants are proved by finite-scan induction in
+PRA. They do not assert a choice or unbounded minimization principle.
+
+Now define a first-order structure with carrier the full natural numbers:
+ b^M=0;
+ e^M(i,j) iff i=j;
+ R^M(i,j)=Rg(g(i),g(j));
+ c^M(i,j)=count(Complement(g(i),g(j))).
+All are fixed PR functions or predicates. Because Complement is Good,
+ g(c^M(i,j))=Complement(g(i),g(j)).
+Injectivity gives g(u)=g(y) iff u=y. Section 2 therefore proves in PRA
+ R^M(c^M(x,y),u) iff (not R^M(x,u) OR u=y),
+and not R^M(x,x), for ALL natural arguments. Reflexivity, symmetry,
+transitivity and both R congruences hold for actual equality. The c
+congruence is equality substitution for a fixed PR function.
+
+Thus each of U's eight universal matrices from the decoder note has a
+PRA proof of its PR truth test being 1 at every tuple. The model has no
+quotient, no nonempty-domain condition, no interpretation parameter, and
+no unproved truth predicate for arbitrary quantified formulas. Its only
+use in the consistency argument is evaluation of these fixed matrices
+and their ground instances after pure first-order cut elimination.
+
+4. Primitive recursion and resource majorants
+
+Pair/list decoding can be implemented by loops bounded by the input
+code. Object tests, Lookup and Update have only finitely nested bounded
+loops and are PR. B, count and g use explicit finite loops. Complement
+and c^M use finite composition of these functions. Runtime impracticality
+is irrelevant to PR totality, but is why no large enumeration is run.
+
+For later term evaluation define the fixed monotone majorant
+ H(m)=1+m+max_{i,j<=m} c^M(i,j).
+Then H(m)>m and c^M(i,j)<H(m) for i,j<=m. For a term with at most s
+nodes and input values <=m, postorder evaluation is bounded by the
+s-fold iterate H^s(m+1). This iterate is explicitly PR. The correctness
+invariant records the value of each completed node and this upper bound.
+Only the one fixed function c^M is evaluated; this is not a purported
+PR interpreter for arbitrary PR program codes. Relation evaluation R^M
+and equality are fixed PR predicates after the term values are known.
+
+The small accompanying test checks selected objects, updates, decoder
+identities and corruption cases. It does not prove these uniform claims
+by testing and does not replay native libraries. The proofs above, not
+the test receipt, are the mathematical premises of the companion argument.

@@ -1,0 +1,112 @@
+Remaining closure of the exact J domain
+Recorded UTC: 2026-11-13T06:13:36.6424627Z
+Status: conventional finite derivation. No new domain formula, induction, or kernel theorem.
+
+Meaning and prior results
+
+Use the exact A,B,C,K,I,J and D/EqD/Zero/One/Succ/Add/Mul formulas of arithmetic-formulas.txt, SHA256 3eb5c54edeb7bbf70601c9749cb4227bdd510388d40481be2f153fd16746f5bd. All variables below range over D modulo EqD. Equalities are strict partial-term equalities: they assert existence of all subterms. All substitutions by equal values use the previously expanded graph congruence.
+
+The notes delta-domain-nonempty.txt and delta-domain-successor.txt prove, from the explicit P1-P5 interface:
+
+ - 0 belongs to C,K,I,J, and each of these predicates is successor-closed.
+ - K is predecessor-closed, K is contained in C, and I is contained in K.
+ - I is addition-closed, with sums defined.
+ - J is contained in I.
+ - In particular 1=S0 belongs to I, hence to C,B,A.
+
+P1-P5 now have explicit finite conventional proofs in this lane: the graph functionality/congruence notes, successor cancellation/nonzero notes, arithmetic-unit-laws.txt, and the two recursion notes. None of the following argument assumes the J closure properties that it proves.
+
+We use these definition clauses verbatim:
+
+ A(b) supplies every a+b, cancellation on the right by b, and
+   if c+a exists, then (c+a)+b=c+(a+b).
+ B(b) implies A(b) and, for a in A, supplies u+a*b for every u;
+   if a*c exists, then a*(c+b)=a*c+a*b.
+ C(b) implies B(b) and, for a,c in B,
+   (c*a)*b=c*(a*b).
+ I(b) says 0+b=b and K(a) iff K(a+b) for every a.
+ J(b) says 1*b=b and I(a*b) for every a in I, including product existence.
+
+1. Reflection of I through addition by an I element
+
+Claim: if I(b), then I(a) if and only if I(a+b), with the sum a+b defined for every D-element a.
+
+Existence of a+b follows from I(b)->A(b). The forward implication is the already proved addition closure of I. For the reverse implication assume I(a+b).
+
+Then K(a+b), since I is contained in K. The defining equivalence for I(b), instantiated at a, gives K(a). Hence C(a), B(a), A(a). In particular 0+a and every c+a exist.
+
+Associativity from A(b), applied to the existing 0+a, gives
+
+  (0+a)+b=0+(a+b).
+
+I(a+b) identifies the right side with a+b. Right cancellation by b, supplied by A(b), therefore gives 0+a=a.
+
+Fix arbitrary c. Since c+a exists, A(b) gives
+
+  (c+a)+b=c+(a+b).
+
+Now I(a+b) and I(b) yield, successively,
+
+  K(c) iff K(c+(a+b))
+       iff K((c+a)+b)
+       iff K(c+a).
+
+This is the second conjunct of I(a). Together with 0+a=a it proves I(a). Every sum in this argument has an explicit existence reason; no reverse implication of a partial recursion law was used.
+
+2. J is closed under addition, with sums defined
+
+Assume J(a),J(b). Both are in I. The sum a+b exists and belongs to I by I addition closure.
+
+B(b) and 1 in A apply the distributivity clause to the existing product 1*a:
+
+  1*(a+b)=1*a+1*b=a+b.
+
+This both supplies the product on the left and proves the first J conjunct.
+
+For arbitrary c in I, the defining clauses of J(a),J(b) give I(c*a) and I(c*b), including existence of both products. I addition closure gives I(c*a+c*b). Since c is in A and b is in B, the distributivity clause of B(b), using the existing c*a, gives
+
+  c*(a+b)=c*a+c*b.
+
+Consequently I(c*(a+b)), including product existence. This is the second J conjunct. Hence J(a+b).
+
+3. J is closed under multiplication, with products defined
+
+Assume J(a),J(b). Since I(a), the defining clause of J(b) supplies a*b and I(a*b).
+
+Use C(b), with 1,a in B. Its associativity clause supplies
+
+  (1*a)*b=1*(a*b).
+
+Since J(a) says 1*a=a, the left side is a*b. Thus 1*(a*b)=a*b, proving the first J conjunct.
+
+Fix arbitrary c in I. J(a) supplies I(c*a), and J(b) then supplies I((c*a)*b). In particular all displayed products exist. Since a,c are in B, C(b) gives
+
+  (c*a)*b=c*(a*b).
+
+It follows that I(c*(a*b)), with product existence. This proves the second J conjunct and hence J(a*b).
+
+4. J is predecessor-closed
+
+Assume J(Sa). Since J is contained in I, I(Sa). The arithmetic unit and addition recursion laws give a+1=Sa for every a, and 1 belongs to I. Apply section 1 with b=1. From I(a+1) obtain I(a), hence B(a) and A(a).
+
+The first extra clause of B(a), with left multiplier 1 in A and u=0, supplies 0+1*a and therefore the product 1*a. The unit law gives existence of 1*a+1=S(1*a). P5 then gives
+
+  1*Sa=1*a+1=S(1*a).
+
+J(Sa) identifies the left side with Sa. Successor injectivity yields 1*a=a.
+
+Fix arbitrary c in I. In particular c is in A. B(a)'s first extra clause, with u=0, supplies 0+c*a and therefore c*a. Since c is in A, addition of c on the right is total, so c*a+c exists. P5 gives
+
+  c*Sa=c*a+c.
+
+J(Sa) gives I(c*Sa), hence I(c*a+c). Apply section 1 with b=c and a replaced by the existing value c*a. Since I(c), obtain I(c*a). Thus both exact J conjuncts hold at a, proving J(a).
+
+5. Consequence for the Q interpretation
+
+The domain delta_Q(X)=D(X) and J(X) is nonempty and contains zero by the earlier nonemptiness note. It is closed under successor by the earlier successor note. Sections 2 and 3 make Add and Mul total on it; all-coordinate graph congruence and functionality make them operations modulo EqD. Successor remains injective and never zero by the corresponding D-domain proofs.
+
+For any nonzero value in J, the previously constructed D-predecessor gives a value a with Sa equal to it. Graph congruence and predicate invariance give J(Sa); section 4 gives J(a). Thus the predecessor axiom holds within the restricted domain.
+
+The zero rows and one-way recursion laws P3-P5 restrict to J. Because all operations are now total on J, they are exactly the ordinary recursive addition and multiplication axioms of Robinson Q. This completes the finite conventional domain argument for the seven Q axioms, subject to the already stated supported-relation/P/U construction and the graph proofs cited above.
+
+This is not a proof-size bound, a serialized first-order derivation, a Lean/MM0 certificate, or a weak-base simulation of the contradiction-search machine. Those tasks remain separate.

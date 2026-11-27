@@ -1,0 +1,128 @@
+Native conditional universal transport with explicit capture guards
+==================================================================
+Written: 2026-11-13T06:52:38.301252+00:00
+Status: producer typechecks. Independent replay is pending.
+No complete formula-alpha compiler, kernel result or machine theorem is claimed.
+
+1. The exact smallest quantified composition lemma
+-------------------------------------------------
+For arbitrary natural codes H,A,B and quantified label z, the new root is
+  conditionalForallLift:
+  [H -> Q_z H] ->
+  [Q_z(H -> (A -> B)) ->
+    [H -> (Q_z A -> Q_z B)]].
+It has no numerical-order assumptions or label disequalities. Its first
+premise is an ACTUAL VACUITY FORMULA, not an implicit convention. Its second
+premise is already universally quantified. Neither premise may be erased.
+
+Take hypotheses v:H->Q_z H, d:Q_z(H->(A->B)), h:H and a:Q_z A.
+Then v(h):Q_z H. Native H6 at (z,H,A->B), applied to v(h) and d, gives
+Q_z(A->B). Native H6 at (z,A,B), applied to a and that result, gives Q_z B.
+Discharge a,h,d,v by the existing checked K/S deduction operation.
+
+The exported root contains only closed proof rows. In particular, no GEN
+row is used in this deduction, and none is applied to the open hypotheses.
+H6's exact native argument order Q_z A -> (Q_z(A->B) -> Q_z B) is retained.
+
+2. Exact primitive-E supplier and its two essential guards
+---------------------------------------------------------
+The helper primitiveEqualityVacuity has the exact statement
+  E(y,x) -> Q_z E(y,x),
+under z!=x and z!=y only. It is not an oracle. It projects EqVac from the
+actual guarded Q219 GATE(y,x,z), using the existing finite implication and
+H1-based classical proof. The first two GATE parameters may coincide.
+
+Instantiating the generic root with H=E(y,x) and applying this helper gives
+  primitiveEqualityForallLift:
+  Q_z(E(y,x) -> (A -> B)) ->
+    [E(y,x) -> (Q_z A -> Q_z B)],
+again under exactly z!=x and z!=y, with no ordering guard or x!=y assumption.
+This proves lifting of a CONDITIONAL replacement. It does not prove or use
+arbitrary primitive-E substitution.
+
+The two disequalities are substantial. In ordinary equality semantics,
+let H be E(y,x), A be true, B be H, and make z equal either x or y. Then
+Q_z(H->(A->B)) is true, and H can be initially true, while Q_z B fails in
+any domain with at least two elements. Thus the guardless specialized
+formula would be invalid. This example explains why vacuity must be
+supplied from the real GATE guard rather than assumed from an annotation.
+
+3. Exactly when GEN may be used
+------------------------------
+For a later application, suppose d is an ALREADY CLOSED native derivation
+of E(y,x)->(A->B). The native GEN constructor at z may be applied to d to
+obtain the second root's quantified premise. Apply the checked root and
+MP to obtain a closed derivation of
+  E(y,x)->(Q_z A->Q_z B).
+The same procedure with A,B exchanged gives the reverse direction if the
+closed reverse transport is available.
+
+GEN here generalizes an actual closed theorem. It does not generalize an
+implication merely because that implication appears as an assumed formula
+in a surrounding sequent. If a proposed subformula proof still has open
+assumptions, those must first be discharged, or their z-vacuity must be
+proved by a separate contextual rule. No such contextual shortcut is
+included in this certificate.
+
+4. Capture-safe scope of the composition step
+---------------------------------------------
+In pointwise transport for renaming x to y, this root handles a nested
+quantifier Q_z when z is distinct from both labels. The nested binder z is
+unchanged; A and B are the supplied bodies before and after the already
+checked subformula transport. The guards ensure that the common equality
+condition remains unaffected by quantifying z.
+
+When z=x, the nested binder shadows x. A syntax traversal must recognize
+that branch rather than apply this root. When z=y and y!=x, naive recursion
+can capture a formerly free occurrence. If no relevant free occurrence of
+x exists, a certified vacuous/identity branch may apply. Otherwise a syntax
+traversal must first choose a fresh label and justify the required inner
+alpha change by its own checked recursive proof, or reject the request.
+These shadowing/capture branches are identified here; a complete recursive
+algorithm for them is not yet certified by this local lemma.
+
+No numerical label such as Ecode(a,b), used only to select a bound variable,
+is traversed as if it were an object-language equality formula. The label
+z is passed unchanged to both H6 uses, the exact GATE and every Q constructor.
+All actual formula parameters remain natural codes, with code1 fixed.
+
+This result also does not infer Q_z(A->B) from separate implications
+Q_z A->Q_z A' and Q_z B->Q_z B'. The quantified CONDITIONAL body is an
+explicit premise throughout. That is the distinction needed for a sound
+compositional alpha proof.
+
+5. Finite proof representation and retained source identity
+----------------------------------------------------------
+The file embeds the previous accepted 70-template implication-transport
+certificate unchanged and adds three templates:
+  conditionalForallLift: 103 compact rows, no guards or disequalities;
+  primitiveEqualityVacuity: 68 rows, z!=x and z!=y;
+  primitiveEqualityForallLift: 3 rows, z!=x and z!=y.
+There are 3,884 shared term nodes and 73 templates total. The certificate
+is 251,560 bytes. No expanded proof tree was generated.
+
+New row kinds are CALL, GATE, H1, H6 and MP. There is no HYP, SUBST or GEN
+row in any new template. All native R8 restrictions reached through CALL
+remain checked by explicit instantiated subterm/guard witnesses. The
+specialized root is bound to the exact Q219 GATE inherited by the accepted
+prefix. Another Q presentation must supply its reviewed GATE adapter;
+this file does not silently retarget its source pin.
+
+The generic root itself uses only H6 and the propositional library. The
+EqVac supplier needs GATE and the already retained H1-based classical
+machinery. Neither needs a raw-E substitution or general alpha theorem.
+
+6. Exact artifact pins
+----------------------
+Certificate: native-quantifier-transport-certificate.json
+ SHA256 5f6317e685a775b0dc935c7a979d7634ec7ebc9df7eb14e17fc65c246a0476e7
+Generator: build_native_quantifier_transport.py
+ SHA256 ad53e6369b38abacf5f09a34e989a77774d9f40934805f2441e70af02b881c19
+Producer receipt: native-quantifier-transport-generation.json
+ SHA256 de128724d1e0bc97ca05d890fa6c244cd707b1b75b0f99fbba538ad74127c5eb
+Parent implication certificate:
+ 4d720468e6c6ad621c5d76e4980578a7229db5358d78693479c610da19caa0d5
+Read-only producer-function source:
+ lanes/logical-basis/bb195-metatheory/native-atom-alpha.py
+ SHA256 903964497198d751e46b9713f073b5d3e7431f8abd6f274671bd614695302c8f
+Only its function definitions are loaded; no old top-level generator is run.

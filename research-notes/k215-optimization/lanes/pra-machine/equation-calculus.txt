@@ -1,0 +1,214 @@
+PRA equation-proof calculus and compiler interface, 2026-11-12
+
+Status
+
+pra12_equations.py defines and checks the finite source proof syntax independently
+of the algebra proof generator. pra12_equation_compiler.py compiles all nine
+rule tags, including Goodstein induction, to the unchanged twelve-schema AX/MP
+calculus. Its adapter supplies actual proofs for the three premises before
+splicing the fixed derived-rule certificate. The later classical first-order
+PRA bridge is separate.
+
+Source judgments
+
+A judgment is (k,s,t), written s=t in a context of k>=1 free variables. Function
+descriptions, arities and term syntax are exactly those in compiler-construction.txt.
+The source checker revalidates these without importing the compiler. Source
+proofs are finite ordered lists. References must point to earlier lines. There
+are no assumption lines, arbitrary equation axioms, or theorem-oracle rules.
+
+The eight implemented rule tags are:
+ REFL(k,t): t=t.
+ SYM(i): from s=t infer t=s in the same context.
+ TRANS(i,j): from s=t and t=u infer s=u, with identical middle term and context.
+ CONG(k,f,refs): from si=ti for all inputs infer f(s_i)=f(t_i).
+ SUBST(i,l,sigma): from s=t in context k infer s[sigma]=t[sigma] in context l.
+ DEF(k,f,args): instantiate one zero, projection or composition defining equation.
+ REC0(k,f,args): instantiate the zero equation of a recursion description.
+ RECS(k,f,index,args): instantiate its successor equation.
+
+CONG requires one previous equation per argument, all in context k. For a nullary
+function it yields f()=f() without premises. SUBST requires exactly k terms,
+all well formed in the target context l. Substitution is simultaneous and
+binder-free. A DEF row for successor or a recursion description is rejected.
+The only DEF conclusions are
+ Zero(n)(t0,...,t[n-1]) = Zero(0)(),
+ Proj(n,i)(t0,...,t[n-1]) = ti,
+ Comp(n,g,f_i)(t0,...,t[n-1]) = g(f_i(t0,...,t[n-1])).
+The compiler handles zero-ary composition by its previously proved constant
+representation. The two recursion rules are the usual equations with the
+recursion coordinate first and the step arguments ordered index, previous,
+then parameters. Their proof terms come from the checked iteration certificate.
+
+Compilation theorem for the implemented fragment
+
+Let T_k(s) denote the existing compiled term in context k. Every source equation
+s=t is sent to E(T_k(s),T_k(t)). Compile rows in their source order. Induction on
+the number of rows supplies actual compiled proofs for earlier referenced rows.
+There is no premise saying a source derivation is compilable.
+
+REFL, SYM and TRANS use the derived equality rules. CONG uses componentwise tuple
+congruence and postcomposition by the compiled function. The nullary case uses
+reflexivity. For SUBST put V=pack(T_l(sigma_i)). The term compiler supplies
+ T_l(s[sigma]) = T_k(s)V, and T_l(t[sigma]) = T_k(t)V.
+Postcompose the already compiled premise by V, then compose these two equations
+with it. This uses schema 8 and the checked structural substitution construction.
+
+The zero DEF case uses Zv=Z. Projection DEF uses the tuple projection proof.
+For positive-arity composition, associativity and tuple distribution give
+ (G pack(F_i))A = G pack(F_i A), where A is the tuple of actual arguments.
+The zero-ary case uses the nullary composition defining equation already proved.
+
+For the recursion base with at least one parameter, let A pack the compiled
+actual parameters. The checked recursion theorem is FB=G. Postcompose it by A.
+Distribution, left identity and Zv=Z prove BA=pair(Z,A). Associativity therefore
+gives F pair(Z,A)=GA, exactly the compiled source base instance.
+For a successor instance put N=T_k(index) and V=pair(N,A). The tuple calculations
+ TV=pair(SN,A), D(F)V=pair(N,pair(FV,A))
+transport the checked equation FT=H D(F) to the exact compiled source step.
+The compiler expands both tuple calculations directly, using projection,
+distribution and composition congruence. With no parameters, it instead uses
+the already proved unary forms FZ=G and FS=H pair(I,F), and postcomposes the
+latter with N. None of these definition cases assumes an arithmetic theorem.
+
+Precise Goodstein source rule
+
+Take k>=2. Let f,g be terms in context k and w a term in context k+1. Coordinate
+0 is the induction variable. Coordinates 1,...,k-1 are parameters. The update
+term w uses coordinates index, previous, then those parameters. Define
+ base = (0,x0,...,x[k-2]) into context k-1,
+ step = (Sx0,x1,...,x[k-1]) into context k,
+ into_f = (x0,f,x1,...,x[k-1]) into context k,
+ into_g = (x0,g,x1,...,x[k-1]) into context k.
+A GOODSTEIN row names f,g,w and exactly three previous rows with conclusions
+ (k-1, f[base], g[base]),
+ (k, f[step], w[into_f]),
+ (k, w[into_g], g[step]).
+It concludes (k,f,g). The source checker compares these full terms and contexts
+literally. It does not merely compare arities or accept arbitrary premise labels.
+This is the common-update equation rule of Goodstein. In PRA it is justified by
+quantifier-free induction on f(n,parameters)=g(n,parameters).
+
+The restriction k>=2 avoids a zero-variable context convention. The parameter-
+free rule is admissible with a dummy parameter: weaken unary f,g to context 2,
+and binary w to context 3; the base is a closed equation in the already allowed
+one-variable dummy context. Weaken both step equations by SUBST, apply the
+k=2 rule, then substitute (x0,0) into the conclusion. Each substitution is
+literal and introduces no new arithmetic function or axiom.
+
+Implemented Goodstein target adapter
+
+The compiler routine receives that validated source row and the three
+actual compiled premise proofs. Set F=T_k(f), G=T_k(g), W=T_(k+1)(w). It must
+construct these exact three equations:
+ FB=GB,
+ FT=W D(F),
+ W D(G)=GT.
+The term substitution constructor and tuple equations suffice. Here are the
+required tuple equalities, including all context adjustments:
+ V_base = pack(Z,Q(k-1,0),...,Q(k-1,k-2)) = B,
+ V_step = pack(SQ(k,0),Q(k,1),...,Q(k,k-1)) = T,
+ V_f = pack(Q(k,0),F,Q(k,1),...,Q(k,k-1)) = D(F),
+ V_g = pack(Q(k,0),G,Q(k,1),...,Q(k,k-1)) = D(G).
+The first uses tuple eta for k-1. For the other three, Q(k,0)=L and
+ pack(Q(k,1),...,Q(k,k-1))=R.
+For k=2 the tail identity is reflexivity. For k>2, reverse tuple-composition,
+apply tuple eta for k-1 under composition with R, then use IR=R. These are
+structural proof constructors, not an appeal to semantics or completeness.
+
+For the first premise, the substitution proofs identify the two compiled source
+terms with F V_base and G V_base. Compose the inverse left identification, the
+actual compiled source premise, and the right identification. Transport V_base
+to B by composition congruence. Do the same for the second premise with V_step
+and V_f, and for the third with V_g and V_step. This yields the three equations
+in exactly the order displayed above.
+
+Finally instantiate pra12-goodstein-calibration.json with the three ground terms
+F,G,W. Replace its three PREM rows by those actual premise proof indices; replay
+its AX and MP rows. The resulting equation is F=G. The fixed certificate has
+already been independently checked. The context transports and certificate
+splicing are now implemented. Every supplied premise must be an existing proof
+line with exactly the required formula. The importer emits no PREM row.
+
+Checked example and negative controls
+
+pra12-equation-example.json contains sixteen source rows covering every one of
+the eight implemented tags, including recursion with zero and one parameter.
+All sixteen compiled endpoints have independently checked AX/MP derivations:
+4,866 proof rows, 5,666 shared nodes, 184,579 bytes, no premises. SHA256:
+661eed925068b2688ae2193c8721be1886c88160e30ba93522d266bca051de72.
+
+check_pra12_equations.py does not import either compiler or the proof generator.
+It checks the exact source example, source rule applications, source-to-algebra
+endpoint terms, and every AX/MP row against the actual twelve emitted ASTs.
+Six malformed source proofs are rejected, including a forward reference,
+wrong transitivity middle, out-of-context variable, missing congruence argument,
+wrong substitution length and illegal successor definition. A changed compiled
+endpoint is rejected. A source Goodstein example is accepted and a changed
+update term is rejected; this checks only its source syntax.
+
+The small production-numeric example proves
+ (successor after first projection)(0,x0)=successor(0).
+It starts from the exact composition and projection definitions, uses function
+congruence and equality rules, then substitutes zero and x0. Its certificate
+slice has 31 AX/MP rows, a largest numerical node of 78 bits and a 4,987-bit
+sequence code. Both production check_steps and check_code accept it. A bad
+reference is rejected. Expanded numerical proofs are not saved.
+
+Reproduction, run from this directory
+
+ python pra12_equation_compiler.py
+ python check_pra12_equations.py
+ python check_pra12_equation_numeric.py
+
+Remaining boundaries
+
+All nine rule constructors are now implemented with source-level structural
+correctness arguments and independently checked examples. This is not a kernel
+formalization of the general compiler theorem. First-order classical PRA-to-equation translation,
+numeric-source search calibration, and proof-assistant composition remain
+separate tasks. The existing calculus comparison is not silently assumed here.
+The accepted machines, twelve schemas and designated target remain unchanged.
+
+
+Completed induction examples, subsequent adapter pass
+
+pra12-goodstein-adapter.json derives count(n)=n, where count uses ordinary
+recursion with no parameters. The ten source rows provide its base and step
+proofs, apply Goodstein, and remove a dummy context coordinate. The certificate
+has 5,592 AX/MP rows, 6,511 nodes, 211,347 bytes, no premises, and fourteen
+independently checked endpoints. Four additional endpoints establish the
+base, step and two update tuple conversions at context size four. SHA256
+9c0d19cc59a06eb9ec410c998e8707b20707b2af003f704521b390faf3700f4a.
+
+pra12-goodstein-parameter.json proves count(n,p)=n, with the parameter ignored
+by the defining recursion. This avoids the zero-parameter representation
+overhead. Its twelve source rows compile to 4,669 AX/MP rows, 5,403 nodes and
+176,302 bytes, with no premises. All sixteen endpoints pass independent replay.
+SHA256 7e5fec8a4e272c672ccbab1350fd318c7066d7429a6c7becb471daeff8b6b9d5.
+
+For both examples, the checker rejects a changed update, wrong context, missing
+reference, changed induction endpoint and injected unproved PREM row. Separate
+compiler integration controls reject absent or wrongly typed actual premise
+proofs. Independent replay imports neither compiler nor generator; the two
+integration rejection controls are explicitly identified separately.
+
+Both examples pass the production numerical check_steps checker and its bad-
+reference control. The induction conclusion slices contain actual uses of
+iteration uniqueness. The unary slice has 3,772 rows; the parameterized slice
+has 2,749 rows. A single reference-sequence encoding would require about
+115.6 million and 30.6 million bits respectively. Both exceed the existing
+16-million-bit local sequence cap, so check_code is skipped. No expanded
+sequence is saved, and no claim of passed encoded-sequence checking is made.
+The smaller noninduction example above still passes both numerical checkers.
+
+Additional reproduction commands
+
+ python pra12_goodstein_adapter.py
+ python check_pra12_goodstein_adapter.py
+ python pra12_goodstein_parameter.py
+ python check_pra12_goodstein_parameter.py
+ python check_pra12_goodstein_parameter_numeric.py
+
+The numeric command reports the step-check result and size-limited sequence
+skip separately. It does not increase the local resource bound.

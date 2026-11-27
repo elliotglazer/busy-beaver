@@ -1,0 +1,231 @@
+Q218 runtime frontier after FullTr: source audit and conditional composition
+
+Scope. This is a conventional mathematical source proof and a bounded inventory
+of retained build evidence. It creates no Lean declaration, performs no build,
+replays no Turing-machine trace, and makes no final machine/independence claim.
+Exact input pins and receipt paths are in runtime-frontier-check.json. Every
+referenced path below is relative to this workspace, unless prefixed M6; M6 is
+lanes/bb196-lean-build/pa196/M6/. Q218 Lean sources are in
+lanes/champion-lean-build/project/Q218/. No historical file was modified.
+
+A. What the current retained evidence actually supplies
+
+CheckCoverage64.lean (8e9959c414cbef5aaa210161323e8a883b84a5283bdb923aaedf4ca2a0a9f249)
+uses Index=Fin 4702, full physical files vs with length>=10 and arbitrary
+padding n. Its frame is conc n vs of the EXACT base64 root frame at native
+state84. Source registers are readFile(vs), not a fresh or zeroed register file.
+The physical permutation is [6,2,0,4,3,7,8,5,1]. Increment retains the complete
+file and appends a one-valued spare; decrement does not shorten the file.
+
+For every source site i, Coverage asks for an actual resolved instruction code
+and Implements i code. Halt implements literal Halts. Every other instruction
+must supply k:Index, n', vs', length(vs')>=10, the exact equality
+ restart(execute code (readFile vs)) = <at k,readFile vs'>,
+and a STRICTLY POSITIVE Reach1 from frame(i,n,vs) to frame(k,n',vs'). Both dec
+branches are checked. A genuine normal source exit restarts at0; an invalid
+or out-of-range destination is not a valid transition. These obligations
+quantify over all n and full vs, not a finite set of test register values.
+
+Assembly.lean (1c404b1cb5b82cb5bb60182dce37ef50752c637aaca9378569bff9e862fea982)
+contains precisely two compositional statements: coverage_join consumes left
+and right range hypotheses; coverage_of_full_range consumes a covered hypothesis
+for every0<=i<4702. Batch36 successfully compiled those statements and printed
+their types. Neither theorem supplies its own hypotheses. Treating its .olean
+or its successful axiom audit as unconditional Coverage is an error.
+
+Retained, checked interval receipts:
+ [0,8)        batch29 source/audit, matching local repaired source;
+ [8,14)       batch30 source/audit, matching local source;
+ [14,46)      batch32 COMPLETE file's four full pilot receipts;
+ [46,430)     batch34,64 chunks;
+ [430,942)    batch39,64 chunks;
+ [942,1454)   batch42,64 chunks;
+ [1454,1966)  batch43,64 chunks;
+ [1966,2478)  batch51,64 chunks;
+ [2478,2990)  batch52,64 chunks;
+ [2990,3502)  batch53,64 chunks.
+The union is [0,3502),454 contiguous chunk proofs. Each interval receipt has
+both a source and an audit pass, exact source/audit hashes and no nonstandard
+reported axioms. The failed original batch28 [0,8) build is preserved and is
+not counted. Old preparation manifests saying NOT_COMPILED are not current
+proof statuses; the later matching source/build receipts are the evidence.
+
+Separately Frame64ControlPacket.covered4701 supplies the last site. Its source
+83d3d8140a737a17fe2cf37eed500d38a17f122fcf40cd5360d250ff054ebcb6 matches the
+successful batch26 build. The actual retained audit log prints covered4701
+with only propext, Classical.choice, Quot.sound. The audit source itself is not
+retained locally; its reported hash is09680d175cbca3c7eb818d717d03a525d12c411fdd857cde46ed7db8543bc470.
+The known site set is therefore [0,3502) union {4701}; the missing interval in
+this retained evidence is [3502,4701), exactly1199 sites. The isolated covered
+28,541,542,543 are already inside the contiguous interval and add no coverage.
+
+Evidence strength: batch34 compact records were checked against all64 retained
+full records by canonical JSON SHA256. The other six large queues have compact
+receipts with per-source/per-audit hashes, manifest and full-record hashes,
+pass flags and axiom-count summaries, not locally retained full individual
+sources/oleans/logs. This audit checks those receipts' continuity and recorded
+passes; it does not manufacture absent full artifacts or recheck their kernel
+proofs. The compact index records every supplied chunk's exact pins. Before a
+new actual Lean assembly, consume the corresponding exact compiled exports;
+this inventory itself is not a replacement theorem premise.
+
+Batch65's queue snapshots are older observations: queue53 says CHECK of
+[3478,3486), not completed full coverage. The separate completed batch53 receipt
+is stronger and later evidence for its own interval. No pending queue plan,
+SSM status, finite runtime sample, or absence of later errors is used as a pass.
+
+B. Complete conventional transfer from the literal Coverage contract
+
+Fix S=Program.sites, M=Table.machine. Write C(i,vs)=<at i.val,readFile vs> and
+F(i,n,vs)=CheckCoverage64.frame i n vs. Use exactly the source cycleStep,
+restart and execute of M6/Source/Semantics.lean and CyclicDriver.lean, and
+CycleHalts/cycleRun of CyclicDeterminism.lean. Suppose Coverage. Then for ALL
+i:Index, n:Nat and vs:List Nat with length>=10,
+
+ CycleHalts S C(i,vs)  iff  M6.Zip.Halts M F(i,n,vs).                 (T)
+
+Forward proof, including every instruction case. Strengthen the assertion to
+all i,n,vs and prove it by induction on a witness m whose cycleRun m control
+is halted. At m=0, the initial control is at i, a contradiction. At m+1,
+Coverage gives resolveAt S i=some code and its all-input Implements proof.
+If code=halt, the halt arm of Implements supplies literal Halts immediately.
+Otherwise the applicable non-halt arm supplies k,n',vs', its length invariant,
+its exact restart/execute equality and a positive literal reach. By
+step_of_resolved and the DEFINITIONS cycleStep and restart, this source
+successor is precisely C(k,vs'). Expanding cycleRun m+1 transfers the residual
+halting witness m to it. The induction hypothesis applies to that actual new
+full file and padding. Reach1.reach and Halts.of_reach prepend the literal
+segment and finish. The inc, zero-dec, positive-dec and jump implementation
+proofs all enter through this same paid non-halt contract. No normal return,
+malformed control or hypothetical register reset is silently inserted.
+
+Reverse proof. Suppose not CycleHalts S C(i,vs). Define Inv(c) by existence of
+j,p,ws with length(ws)>=10, c=F(j,p,ws), and not CycleHalts S C(j,ws). At any
+Inv configuration Coverage again supplies the actual code. It cannot be halt:
+step_of_resolved, execute halt and restart give a one-step source halt, in
+contradiction to the source nonhalting assertion. Non-halt Implements supplies
+k,p',ws', exact successor equality and Reach1. C(k,ws') is not source-halting,
+for any residual halting witness would prepend this single cycle step to halt
+C(j,ws). Equivalently use cycle_prefix_halting_iff on CycleSteps.cons(refl),
+whose destination is at k and hence not halted. Thus every Inv configuration
+has a strictly positive finite literal continuation to another Inv configuration.
+M6.Zip.not_halts_of_positive_invariant applies and excludes literal Halts.
+Contraposition proves the reverse implication in(T).
+
+This also shows why nonnegative reach/stuttering is insufficient: a halted
+configuration could satisfy a zero-step invariant. Actual Progress has Reach1,
+and the PositiveInvariant proof decreases a finite putative halt witness at
+each full macro segment, or contradicts an earlier terminal step. Intermediate
+literal configurations need not satisfy Inv. All source and literal operations
+in this argument are the read definitions, not an assumed semantic compiler.
+Coverage itself is still conditional until every missing site is supplied.
+The proof of(T) is now a conventional all-input proof, not an unproved new
+mathematical obligation merely because no new Lean file was created here.
+
+C. Exact startup and deterministic prefix reflection
+
+The saved startup.json hash9df835511917b42e3ca15eadeedf724e4d3ea1557527f9de92759f5fa993b3d6
+reports128704 native transitions from zc74 [] [] to source site50, path
+1010100100000, head-2, marker gap77. The saved source table independently lists
+that same path at site50, instruction CD1. Let
+ vs0=[0,0,0,0,0,0,4,0,0] ++ replicate57(1), n0=13.
+Then readFile(vs0)=[4,0,0,0,0,0,0,0,0], length66, and the exact frame64 right tape
+is path50 ++ zeros(13+64-13) ++ [1] ++ sepsR(vs0), of length271.
+The bounded checker reconstructed every recorded relative one position,
+including the left singleton at-1. Padding0 would put the marker at64, not77.
+Discarding the57 spare fields or replacing the logical first register4 with0
+changes the literal endpoint. The earlier gap21 roots cannot be frame64 with
+natural n. These observations are representation equalities only.
+
+The unpaid startup assertion is the actual finite transition equality
+ run M 128704 (zc74 [] []) = some F(50,13,vs0),                       (B)
+or an exactly equivalent finite Reach witness. No trace was rerun here. The
+saved finite simulator report is evidence toward(B), not a new kernel proof.
+
+For completeness, exact deterministic run prefixes preserve AND reflect Halts.
+If run M N a=some b, then Halts(a) iff Halts(b). The reverse direction is
+Halts.of_reach. For the forward direction choose terminal t and m with
+run M m a=some t and step M t=none. If N<=m, run_add yields a residual run of
+length m-N from b to t. If m<N, write N=m+(N-m). run_add followed by the positive
+run from terminal t gives none, contradicting the known successful prefix.
+Thus reflection needs no resetting and no assumption that the prefix skipped
+a previous halt. Applying this lemma to(B), and then(T), gives
+
+ Coverage AND(B) -> [Halts M (zc74 [] []) iff CycleHalts S C(50,vs0)]. (BT)
+
+This is a full conventional conditional composition. It is NOT an unconditional
+blank-tape result, and source control0/all-zero input is not its right endpoint.
+A theorem about a different source entry must pay the exact intervening source
+prefix/invariant. Native state74/root84/terminal254 are not dense state numbers.
+If the final endpoint uses dense218 or the frozen arithmetic trace predicate,
+its exact relabeling/encoding relation must additionally be consumed.
+
+D. What remains after FullTr, without reopening already paid work
+
+The inspected root-composition-v2.txt concludes PRA proves
+ QRef(p) -> P218(FullTr(p),1). It explicitly has no literal run conclusion.
+Take that separately reviewed logical theorem at its stated interface; receipt
+metadata is not a premise. The older growth audit's claim that all m9 selector
+and proof-to-word construction remained open is superseded by
+q218-uniform-selector-correctness.txt and q218-bounded-command-word-construction.txt.
+The former proves, from the exact nine-entry command equations, that
+HALTWORD(r)=AX(0,0,0);Compile(r);SHIFT halts from EVERY incoming command store
+when r proves1. It pays early halt, arbitrary prior top/stack and caches,
+major/minor MP ordering, H1-H6/SYM/R8/GATE_Q218 guards and the m9 shift counts.
+The latter constructs the actual finite row-word arrays and exact Cantor code
+under its explicit E3((n+w+16)^4) resource guard. M6/Source/Enumeration.lean
+proves the pure residual/word parser equations; it expressly leaves AX/MP
+execution and global credit separate. No need to rediscover these steps.
+
+The remaining interfaces are these, with different directions distinguished:
+ 1. Bind the arithmetic SHIFT/MP/AX transition equations and frame/credit/store
+    invariants to the ACTUAL flattened Q218 source at every command boundary.
+    Source polynomial agreement alone is not arbitrary-store execution.
+ 2. From C(50,vs0), prove the enumerator reaches each required candidate c>=3
+    with sufficient credit and exact pointer interpretation, OR has already
+    genuinely halted. Retain residue from earlier candidates. The universal
+    reset-word result handles arbitrary incoming store; it does not itself
+    prove candidate scheduling or macro termination. Pure parse completeness
+    does not discharge this execution interface.
+ 3. For the reverse source-halt -> native-refutation direction, supply the
+    source-stack proof invariant/extraction. FullTr only maps ordinary-Q
+    refutations FORWARD into native ones. A native-to-Q source argument, if
+    used separately, still needs the actual extracted native packet as input.
+    Our reverse(T) reaches source halting, not automatically P218(r,1).
+ 4. Supply1199 missing site contracts, consume all exact range exports and
+    covered4701 in a genuine full-range proof. The finite Assembly combinators
+    then yield Coverage. The conventional composition(T)/(BT) is paid above.
+ 5. Supply(B), then native/dense and exact agreed trace-code bindings as required
+    by the chosen literal endpoint. Saved simulation and source inventories do
+    not discharge these equalities by themselves.
+ 6. For a PRA proof-producing runtime implication or the weaker theory T's
+    independence argument, give actual resource-bounded execution histories and
+    exact trace witnesses for1,2,4,5. Qualitative existential Coverage gives no
+    PR bound by itself. PRA can use proved PR majorants; T cannot simply assume
+    unguarded exponentiation because an external bound is fixed-height. The
+    earlier explicit nested-cut/resource argument must consume the larger run
+    and trace envelope, not just FullTr or the command-word coding guard.
+
+Items1/2 are the next source-level mathematical bridge after the now specified
+word compiler. Items4/5 are the literal runtime evidence frontier. These are
+precise interfaces, not claims that their conventional proofs are impossible
+or that lack of a kernel build alone is a mathematical gap. No unsupported
+all-input runtime theorem was located in the inspected retained source chain.
+The native-to-Q audit in the neighboring lane is outside this assignment; no
+status or converse conclusion is inferred from its filenames.
+
+E. Reproducibility and limits
+
+Run check_runtime_frontier_v2.py from any cwd with ordinary Python. It hashes
+all listed input files, validates source/build matches where source is retained,
+checks454 contiguous receipts and all64 batch34 full-record digest matches,
+identifies the1199-site gap, and independently reconstructs startup geometry.
+It deliberately does not run Lean, the machine, cloud jobs, or proof searches.
+The source proof in this note was reasoned from the read contracts; the Python
+inventory is not a checker for that conventional proof. Five small corruption
+controls reject a dropped first range, false full-coverage conclusion, register
+reset, padding0 and missing spare fields. Actual positive check took0.138s.
+V1's missing local audit-source failure is preserved in attempt-history.txt.
+All new artifacts are below3MiB. Aggregate local command runtime remained below
+25s; tool approval/dispatch latency was not CPU or proof execution. All old
+sources and evidence remain unchanged. Root and independent review are pending.

@@ -1,0 +1,228 @@
+Independent source review: Q218 native/dense/arithmetic finite-trace binding
+
+Verdict: PASS for the conventional all-finite-run argument at the exact candidate
+pin below. No substantive mathematical defect was found. This is an independent
+source review, not root acceptance, a compiled theorem, a blank nonhalting proof,
+or approval of a new arithmetic declaration.
+
+Candidate
+lanes/integration/pra-ordinary-q-functional-independent-review/native-soundness-metatheory/source-enumerator/native-dense-trace-binding/native-dense-trace-proof-v1.txt
+SHA256 87b615a155ad089427da8dac4b4bef0d7e44bbddd297ca5191af703d85269cd2
+The associated binding is cfc011c2e95161ceb54544fc21bdc780632814859bdaa2aa0252dab91b2a7c25.
+
+Independence and evidence
+
+I read the entire candidate proof, its checker and handoff, then checked the
+mathematical construction against the actual Zip, row-formula, trace-formula,
+NatTape, square-pair, Vec, Fixpoint, PRF, Seq and bit-membership sources. I also
+read the prior inverse-nth argument. Its old Q195 terminal and weak-base claims
+are not imported as Q218 conclusions. The growth note's E4 resource envelope
+is not an inference premise of this review.
+
+My new review_binding.py imports no producer helper. It reads the original two
+text tables, completely parses the actual Lean conditional machine, propagates
+symbolic intervals of natural control labels through each read-bit branch,
+checks each resulting leaf interval, and compares the exact native/dense row
+map. Thus its agreement check covers every natural control label, including the
+unbounded tail; it does not merely sample 218 working states. Candidate metadata
+is compared against this separately reconstructed result, not used as a premise.
+No machine step iterator, concrete machine history, Lean build or remote action
+was performed. Small coding examples are controls, not the universal proof.
+
+I previously authored the separate Q218 command and symbolic Coverage arguments.
+Those arguments are not premises here; the finite table, Zip and arithmetic
+sources are read directly. This review neither rechecks nor upgrades them.
+
+1. Exact state map and domains
+
+Both tables contain 436 rows. The native working set has 218 labels, each with
+both read bits, and excludes 254. The dense source labels are precisely 0..217.
+All native targets lie in the working set union {254}; all dense targets are at
+most 218. Enumerating native labels with 74 first and all others increasingly
+gives the literal bijection, including
+  74 -> 0, 84 -> 75, 254 -> 218.
+The complete Lean conditional function agrees with the native text table.
+
+The theorem correctly restricts native controls to the working set union {254},
+and dense controls to 0..218. Arbitrary other natural labels may be missing rows
+and therefore halt immediately. Their existence does not invalidate the stated
+domain-restricted bijection, and the proof does not silently identify them with
+254. The graph-reachability check is not used to assert tape-realizable paths.
+
+For every allowed control and arbitrary two finite bit lists, the same row has
+identical read bit, write bit and direction and the mapped successor. Relabeling
+changes only control, so it commutes with Zip.zc, trimming and the left transfer.
+Both terminal rows are absent. The inverse finite map has the same property.
+Closure of the allowed control domain supplies the induction invariant.
+
+2. Exact run length and halt convention
+
+The actual M6/Zip definition has run 0 c = some c. Its successor clause performs
+one successful step before the remaining run. A missing row returns none; it
+is not a successful stuttering step. Induction on this definition therefore
+proves the two run equations with the same n in both directions. The domain
+invariant from section 1 is enough to apply the induction hypothesis after each
+successful transition.
+
+Reach and Reach1 consequently preserve their exact lengths; Reach1 is a run of
+k+1 successful transitions. Entering native 254 or dense 218 already includes
+the last write and move. Testing the missing next row contributes no further
+configuration or successful transition. A terminal-start path may have length
+zero; a blank-start halting path cannot, since 0 differs from 218. The engine
+root 84/dense 75 is not substituted for the blank start 74/dense 0. No startup
+length is proved or assumed by this relabeling theorem.
+
+3. Tape quotient and movement
+
+The source bits recursion is least-significant-bit first: bits(b::xs) equals
+2*bits(xs)+b. Consequently headD false is the remainder modulo 2 and list tail
+is quotient by 2. Trimming trailing false bits leaves this value unchanged.
+Repeated division gives a PR canonical bit list B(m), with bits(B(m))=m and
+B(bits(xs))=trim(xs). The inverse claim is only literal for normalized lists,
+which include blank, all zc frames and all successful Zip successors.
+
+The right move produces (q',2*l+w,r/2). The left move produces
+(q',l/2,2*(2*(r/2)+w)+(l mod 2)). In the latter expression the new head is the
+old nearest left bit, followed by the written cell and the old right tail.
+This establishes the order of the two factors of 2. Empty sides contribute
+zero under the actual headD/tail conventions. These calculations apply to
+arbitrary finite lists/stacks, not just a checked execution. On normalized
+configurations they give mutually inverse step and exact-n path maps.
+The absolute-head remark is properly scoped: relative stacks omit absolute
+position, which can be recovered along a path by accumulating its moves.
+
+4. Actual row templates and trace quantifiers
+
+I compared both displayed row templates with PAStepFormula.lean. Right rows
+use r=2*t+b, l'=2*l+w, r'=t. Left rows additionally use e=0 or 1, l=2*u+e,
+l'=u and r'=2*(2*t+w)+e. Their free coordinate order is
+(q,l,r,q',l',r'), with source and successor numeral equalities outside the
+existential row variables. The 436-row disjunction is right-associated, ordered
+by dense source then read bit. The fixed table and these templates uniquely
+specify the proposed source formula without expanding it into a large artifact.
+
+For the forward direction use t=r/2, u=l/2, e=l mod 2. Conversely Euclidean
+division and e,b in {0,1} force the actual read, quotients and successor. Every
+true row has source below 218 and successor at most 218. The auxiliary witnesses
+are bounded by r,l,1, so the local row relation has a bounded characteristic
+function. This is a direct proof for the new row data; the existing PA196
+formula_iff_step is not treated as an already instantiated Q218 theorem.
+
+The proposed HFSHalt218 preserves the actual PAHaltingFormula quantifier order:
+exists n,qs,ls,rs; three initial nthDef clauses; terminal nthDef at n; then
+forall i<n, exists six coordinates, with six local nthDef clauses and Step218.
+The variable order, conjunction order, initial values, and i+1 indices match.
+Only the row data and terminal numeral differ. The original PA196 declaration
+still has terminal 196 and 392 rows, and has not been changed.
+
+5. Square pairing, vectors and literal nthDef
+
+The actual IOpen pair is Sq(a,b)=b*b+a if a<b, and a*a+a+b otherwise. It is not
+Cantor pairing. Vec.adjoin is Sq(a,v)+1 and the empty vector is zero. Right-
+associated adjoining of chronological values makes the first entry the head.
+Both inverse-square coordinates of max(v-1,0) are zero at v=0. Iterated tail
+therefore supplies zero after the actual vector ends.
+
+The actual nthDef is exists p, pair3Def(p,v,i,x) and graphDef(p). Pair3 expands
+as Sq(v,Sq(i,x)); graphDef is Nth.blueprint.fixpointDef, not its alternate
+Delta1 formula. Nth.Phi has exactly the head-zero case and the tail/predecessor
+case used in the candidate. The candidate does not replace this graph with a
+lookup oracle inside the arithmetic sentence. Its standard-Nat use of the
+library graph equations is valid; the generic I-Sigma1 assumptions are not
+silently lowered to a weak base.
+
+6. Explicit graph witnesses and bounded reflection
+
+The source Fixpoint.succDef really defines
+ A_(j+1) = {p <= j : Phi(A_j,p)}, A_0=0.
+Its universal bound is A_(j+1)+(j+1), with the actual forward and reverse halves.
+Bit membership is the actual binary bit predicate, so the proposed finite sums
+of distinct powers of 2 realize precisely these sets. The fixed core is a
+bounded test after square decoding. Bounded sums and iteration give PR functions.
+
+For a correct lookup (v,i,x), write v_j=tail^j(v) and
+p_j=Sq(v_j,Sq(i-j,x)). Since v_j<=v, square-pair polynomial bounds put every p_j
+below B=(v+i+x+3)^4. The zero node p_i is in A_(B+1). Monotonicity of Phi plus
+the growing numeric guard proves A_j subset A_(j+1); it cannot be assumed just
+from monotonicity at a single stage. Each preceding chain node then enters one
+round later. Thus p_0 is in A_(B+i+2), including i=0 and v=0. The extra round
+is harmless, and no fixed-height witness bound is asserted here.
+
+At s=B+i+2 the graph U={Sq(j,A_j):j<=s}, represented as a bitset, is an actual
+functional sequence with domain 0..s. This is different from the nested Vec
+codes of the three configuration lists. Square-pair injectivity supplies
+functionality; membership gives each value A_j<U and each required index below
+the sequence length. Hence the strict witness bounds in PRF.cseqDef (z<U,u<U),
+the i<2*U bound, and the lhDef/domain clauses are satisfied. In particular the
+initial pair Sq(0,0)=0 belongs to U, so U is nonempty even though A_0 is empty.
+The sequence has length s+1, not s. Its value at s is A_s. PRF.resultDef then
+supplies limSeqDef, and membership of p_0 in A_s supplies the actual graphDef
+and nthDef existential witnesses. The candidate's chosen indices match all
+of these clauses.
+
+For reflection, fix the supplied p,s,L,U. Seq(U) yields a unique predecessor
+value at every earlier index in its initial-segment domain. Induct on the stage
+index with the bounded property: every member of its supplied value decodes to
+a correct Lookup triple. Stage zero is empty. The forward half of succDef puts
+a new member into Phi of the preceding value. The zero case gives the head;
+the successor case gives the correct tail lookup by the induction hypothesis.
+Pair coordinates and all supplied stage values are bounded by U, so this is a
+bounded invariant (or its PR characteristic function), not induction on an
+unbounded satisfaction predicate. The argument works for any supplied graph
+witness; it neither constructs a fresh sequence of witnesses nor assumes a
+canonical witness was provided.
+
+The PR construction and reflection support the candidate's conventional PRA
+finite-witness route. This review does not export a Lean PRA theorem, infer
+weak-T totality of the huge witnesses, or approve the separate E4 envelope.
+The standard library's stronger generic assumptions are not used as a shortcut
+for that metatheoretic distinction.
+
+7. Both complete finite-trace directions
+
+An n-step run has n+1 configurations. Encode each of the three coordinate lists
+as a chronological nested Vec. Lookup gives each coordinate, section 4 gives
+the row witnesses, and section 6 gives genuine nthDef graph witnesses. This
+produces the unchanged HFS trace schema with row index i<n; no after-halt row
+is inserted.
+
+Conversely, fix n,qs,ls,rs from the arithmetic sentence. At each i define the
+three coordinates by direct Lookup. Instantiate the local existential witnesses
+for an arbitrary i<n and use graph reflection to identify all six with these
+fixed values. The row theorem gives the actual next step. Discharge those local
+existentials and generalize i; no collection of unbounded nthDef witnesses is
+needed. Induction now gives a genuine path of exactly n successful transitions.
+The terminal coordinate is 218; a source coordinate of any checked row is below
+218, so a supplied earlier terminal cannot be followed by another row. The
+zero-step case is ruled out by the initial and terminal clauses. Extra vector
+suffixes have no effect on this uniquely decoded prefix.
+
+Composing with the canonical bit-list map and finite inverse state map gives
+native blank Halts iff dense blank Halts iff the proposed HFSHalt218 schema over
+finite natural data. These implications compare given finite witnesses; they
+do not assert that a witness exists or that this machine halts.
+
+8. Check results, metadata and limits
+
+The independent finite checker consumed all 436 literal rows, the complete
+219-entry state map, and the full Lean conditional function. Its thirteen
+controls reject wrong blank/root, terminal made working, each changed action
+field, an outgoing terminal row, literal row drift, Cantor adjoin, reversed
+chronology, terminal 196, a nonzero empty-vector default, reversed bit order,
+and the wrong left-move cell order. Runtime was 0.0288628 seconds. The receipt
+pins every candidate input and separately adds Seq.lean. Existing files were
+not edited. All new artifacts are below 3 MiB and 50000 serialized terms.
+The entire bounded review used less than 10 seconds of local process time;
+reading, writing, hashing and the check are included. Tool-dispatch latency
+and mathematical reading time are not counted as process execution.
+
+The producer handoff names gamma0 as independent reviewer. Root reassigned this
+review to gamma8 so gamma0 could finish Coverage/run-expander review. This is
+stale routing metadata only; it does not affect a mathematical premise.
+
+No new Q218 Lean arithmetic declaration was created or approved. The precise
+conventional HFSHalt218 schema is established, but any future declaration must
+be compared with it before importing this conclusion. This review does not
+prove blank startup, source Coverage, source-halt extraction, weak-base history
+bounds, a kernel export, literal blank nonhalting, or a theory-independence
+claim. Those remain separate, exact-interface dependencies.

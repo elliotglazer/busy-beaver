@@ -1,0 +1,90 @@
+Independent review of Q195 partial-command soundness
+2026-11-13 UTC. Reviewer lane: logical-basis.
+
+Verdict: PASS at the conventional mathematical/source-audit level. The
+partial-command argument supplies the formerly missing implication from
+any supplied M6 instruction run to the truth invariant excluding CH. This
+is not an implemented Lean proof, a PA derivation, or a kernel certificate.
+
+Reviewed snapshot:
+  equality-seed/q195-weak-base-closure/partial-command-invariants.txt
+  SHA256 df91082a9ceda3eaa02e95970806e59ab8f50a356d6153941e03e04baa61a797
+  check_partial_source_binding.py
+  SHA256 8263e5b81a679a835aff1fc56b5dd767bb80a774f29d015c14fd94da70110de4
+  partial-command-source-binding.json
+  SHA256 820e13714016566698222f997633d0848c05365b4ee716aaffae249c679ab4e0
+
+The source is the exact packaged Q195 source with SHA256
+9ce76bc3a739a7e655d5bcccf7646085fba8ad7f3049b4c13f5161afb7d67b33.
+It has 2561 sites. The sole CH is site10. The fixed startup reaches site50
+with registers [4,0,0,0,0,0,0,0,0], so the first phase is the initial AX
+phase, not an assumed earlier source boundary.
+
+I separately inspected current source sites0..49 and2443..2560 through the
+resolved exported graph. The MP read, comparison, success/failure returns,
+SHIFT sum computation, sum=1 guard, fetch/reset and dispatch agree with the
+note. I also read the original explicit AXPair and Unpair instruction graphs
+as references for the unchanged local loops. I did not import their Nat or
+I-Sigma-1 totality theorems as T theorems.
+
+The ten-site PAIR invariant is algebraically correct at each program counter.
+In particular the inner transfer's extra x+t term exactly compensates the
+next return to the outer triangular accumulator; the one-unit corrections
+after decrements are necessary and correctly placed. The fourteen-site
+UNPAIR invariant correctly changes from N=w+P(x,y), to N=w+tr(x+y), to
+N=P(x,w+y), and finally to N=P(u,w),x+h=H+u. Every edge is covered, and the
+partial-core exit returns the intended pair projections without requiring
+termination of the loop on arbitrary starting data.
+
+COPY, DRAIN, SCALE1/2 and CLEAR have the stated linear invariants. PAIR takes
+arguments (x,t), which gives exactly P(old_t,old_w) after PUSH's two initial
+drains. Partial UNPAIR followed by PAIR and SCALE2 gives the binary formula
+constructor 2P(left(stack),top), not a reversed implication. SCALE1 plus one
+increment gives dense term B. Three additional increments give equation E.
+This preserves the separate formula/term interpretation and the zero alias.
+
+The MP comparison invariant x+H0=h+T0 proves equality on its success exit
+and strict inequality on either failure exit. The success branch pushes
+zero, then copies d, whereas failure leaves top zero. SHIFT first obtains
+h=old_t+old_h, then compares it with1. Thus its only CH requires one of the
+two previously true formulas to have code1. It is not necessary or valid
+to assert Truth for every intermediate top register during these routines.
+
+The global argument avoids that error by retaining the latest good command
+boundary as bounded ghost data, plus the finite completed macro prefix and
+the current arithmetic-block invariant. It is a finite disjunction of
+Delta-0 predicates. Its induction is on the already supplied instruction
+trace. A partial AX/MP loop can continue indefinitely without harming the
+argument: it has no internal CH, and if it returns its algebraic postcondition
+holds. No whole-command execution existence theorem is assumed.
+
+The bound enlargement is essential and is explicit in the reviewed note.
+A completed expected formula or stack expression may exceed all the values
+observed so far during an unfinished command. Since the emitter has fixed
+depth, all such ghost expressions are bounded by one fixed polynomial in
+the supplied trace bound S. The common Omega-1 witness is chosen after this
+enlargement. All existential evaluation/stack witnesses and all phase ghosts
+then have fixed bounds, so the induction does not hide collection.
+
+I inspected the finite source-binding checker and replayed its assertions
+read-only, removing only its final file-write and print expressions. It
+reconstructed all 2561 source sites in 161 arithmetic blocks, compared both
+CFG resolvers, checked every inter-block edge for entry only at block starts,
+found only CH10, and symbolically reconstructed the complete AX outputs.
+The result exactly equals the saved binding receipt. This is a replay of
+the author's finite checker, supplemented by the independent mathematical
+review above; it is not a second independent parser or a kernel proof.
+
+The symbolic AX result is the exact sequence of seed3, the binary rho8,
+five ground-N theorem rows, and N1 on top. The read order preserves old d
+in rho8 before updating d. The unconditional N1 cleanup clears selector,d,h
+and leaves scratch registers clean because the constructor contracts do.
+All assumptions needed at each block entry are supplied by its predecessor.
+
+This closes the source-level mathematical gap identified in
+formula-encoding/q195-weak-base-review/source-audit.txt. Combining it with
+that reviewed bounded HF truth construction, the separately audited literal
+inverse protocol, and inverse-nth-audit.txt yields a conventional construction
+of a finite T proof of the exact Q195 HFS nonhalting sentence. This review
+does not replace the literal inverse-protocol audit or check its symbolic
+runtime cases. The exact table/source pins must continue to match.

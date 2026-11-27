@@ -1,0 +1,245 @@
+K214 finite residual and fresh-candidate scheduling
+2026-11-19; source implementation and conventional proof, not compiled.
+
+Scope and accepted inputs
+This packet adds four modules under Champion/K214/Source: CommandWords,
+ResidualScheduler, FreshScheduler and FiniteSchedule. An uncompiled audit file
+contains future exact-type applications and axiom probes. Only this new owned
+residual-scheduler directory is written. Earlier helpers, source rows, frozen
+meanings, anchors and root records remain unchanged.
+
+The exact preceding total-command packet is root source-accepted in
+review/champion-source-components-stage3-accepted-20261119.json, SHA256
+78a91a21cafe0bca263f585bff031045d5aa811ceb666162e646b10bed158cb3.
+That record cites the independent PRA review and the preserved stage2 record
+dae0e8297bb5456e81fda84a2d4c6d7c3b4b04e37eadcac62ac2d17c4a60932f.
+Acceptance is explicitly source-level. No compiler receipt is transferred to
+these bytes, and no current cloud status is observed or inferred.
+
+The data boundary is the same actual commandConfig 25 n pointer 0 s, with all
+four Store fields and n,pointer arbitrary naturals. Its physical register file
+is [n,s.t,s.w,0,s.d,s.h,0,0,pointer]. Selector and scratch are clean at this
+boundary; no theorem claims an arbitrary dirty configuration is a boundary.
+All Steps use the unchanged K214.Source.Program.sites. The existing actual
+AX/MP/Shift branch theorems enter through positive_total_command_steps and
+fresh_total_command_steps. No desired source correctness fact is a supplier.
+
+1. Finite command words and exact early halt
+WordResult is either normal(store) or halted(remainingWord,store).
+executeWord [] s is normal s. On c::cs, compute the existing executeCommand c s:
+if normal out, executeWord cs out; if halted out, return halted cs out.
+This is finite structural recursion on the actual Enumeration.Command list.
+No store field is reset between commands. A halt consumes its own command but
+leaves every later command in the returned remainingWord.
+
+executeWord_append proves, by list induction, that executing cs++ds executes
+ds on the final store of a normal cs, while an early halt in cs merely appends
+ds to its already unconsumed tail. In the induction step, a normal first
+command consumes the induction hypothesis on the remaining prefix and its
+actual output store; a halted first command gives identical tails directly.
+
+executeCommand_halted proves that every command halt is Shift with t+h=1 and
+has store (h,w,d,0). It cases on the actual command constructors and guard;
+MP and AX produce normal constructors, so neither can inhabit this premise.
+executeWord_halt_witness then proves: if executeWord cs s=halted rest out,
+there are an actual prefix and a before store such that
+  cs = prefix ++ Shift :: rest,
+  executeWord prefix s = normal before,
+  before.t+before.h=1,
+  out=(before.h,before.w,before.d,0).
+For an empty list the halt equality is impossible. For a normal head, apply
+the induction hypothesis to its actual output and prepend that head to the
+successful prefix. For a halted head, constructor injectivity identifies cs's
+tail and final store with the claimed result; the prefix is empty and the
+command-halt theorem supplies the precise guard and store. These are
+constructor equalities in the new result datatypes, not numerical source-code
+injectivity assumptions. Both t=0,h=1 and t=1,h=0 are included.
+
+2. The actual residual pointer recursion
+ResidualResult is either normal(store), signifying exhaustion at pointer zero,
+or halted(pointer,store), retaining the physical continuation at the halt.
+executeResidual 0 s = normal s. For pointer=raw+1, set p=Enumeration.parse raw
+and execute its actual command. On normal out, recurse on p.next and out; on
+halted out, return halted p.next out.
+
+This definition is total for every raw natural pointer because the existing
+parse_next_le theorem gives p.next<=raw<raw+1. The exact existing
+positive_command_pointer_decreases lemma is the termination proof. No semantic
+validity, syntax restriction, stack invariant or fuel bound is required.
+Pointer zero is residual exhaustion and performs no fresh fetch here.
+
+residualWordResult turns normal out into WordResult.normal out, and turns
+halted pointer out into WordResult.halted (Enumeration.residual pointer) out.
+executeResidual_word proves
+  executeWord (Enumeration.residual pointer) s
+    = residualWordResult (executeResidual pointer s).
+The proof is strong induction on the incoming pointer and uses the actual
+Enumeration.residual equations: residual 0=[] and
+residual(raw+1)=(parse raw).command::residual(parse raw).next.
+The zero case reduces to normal s. At a positive pointer, a normal command
+reduces both sides to the induction hypothesis at p.next with its actual
+output store. A halted command gives the same store and same residual p.next
+tail immediately. Thus executeResidual is connected to the existing source
+word, not merely to a new shadow parser or word definition.
+
+executeResidual_normal_iff projects this equality: executeResidual pointer s
+is normal out exactly when executeWord(residual pointer)s is normal out.
+The two result constructor cases show that no halted word can masquerade as
+normal exhaustion, including a halt with an empty remaining word.
+
+3. Source execution for every residual
+residualResultConfig n maps normal out to commandConfig 25 n 0 0 out, and
+halted tail out to halted with register file [n,out.t,out.w,0,out.d,out.h,0,0,tail].
+The counter n is identical in both cases to the incoming counter.
+
+residual_steps states, with no logical premise, that there is a finite source
+duration m reaching this computed result, and that pointer>0 implies m>0.
+Its strong induction is on the same actual pointer:
+  Zero: m=0, Steps.refl, result port25/pointer0 with the unchanged whole store.
+  raw+1: positive_total_command_steps n raw s supplies a positive finite trace
+         for the actual parsed command, with counter n and continuation p.next.
+         If normal out, the induction hypothesis supplies the residual trace
+         at p.next with exactly out. Their configurations match, so Steps.append
+         gives m+k steps; m>0 proves the required positivity independently of k.
+         If halted out, the command trace already has the exact final halted
+         configuration, and no residual command or extra source step follows.
+The recursive proof does not invoke a fresh fetch when a residual reaches zero.
+
+residual_normal_steps and residual_halted_steps consume this unconditional
+theorem and select its actual computed result by an equality hypothesis. The
+normal endpoint has pointer zero; the halt endpoint retains the exact tail.
+residual_halt_witness combines executeResidual_word with the word halt witness,
+so its remaining list is exactly Enumeration.residual tail. Independently,
+residual_halt_pointer_lt proves tail<incomingPointer by strong induction: a
+direct command halt has tail=p.next<raw+1; a later halt has tail<p.next<raw+1.
+Zero cannot halt. Consequently every halted residual has positive incoming
+pointer and the conditional duration bound gives a positive physical duration.
+
+4. Fresh candidate fetch and finite word coverage
+executeCandidate raw s computes p=parse raw, executes its first command, and
+then executesResidual p.next on a normal output; an immediate halt retains
+p.next and its output store. This differs deliberately from residual zero:
+even fresh raw=0 executes the parsed Shift, so candidate_steps always has a
+strictly positive duration. No candidate is silently omitted at zero.
+
+executeResidual_succ shows executeResidual(raw+1)s=executeCandidate raw s by
+their identical command/residual equations. The existing residual_succ theorem
+therefore yields executeCandidate_word:
+  executeWord (Enumeration.word raw) s
+    = residualWordResult (executeCandidate raw s).
+Normal completion is exactly exhaustion of that actual enumeration word.
+
+candidate_steps first consumes fresh_total_command_steps raw s. That theorem
+executes the first command with next counter raw+1 and continuation p.next.
+For a normal result, append residual_steps (raw+1) p.next out; for a halt,
+retain the first command's exact halt. Thus the final counter is raw+1 in
+both cases, and the entire carried store is the recursively computed result.
+candidate_normal_steps and candidate_halted_steps select these two outcomes;
+candidate_halt_witness exposes the exact successful command prefix, Shift,
+guard, halted store and residual tail inside Enumeration.word raw.
+
+candidate_encoded_word directly consumes Enumeration.word_candidate:
+for every command c, list cs and arbitrary terminal pointer tail,
+  residualWordResult(executeCandidate(encodeWord(c::cs)tail-1)s)
+    = executeWord((c::cs)++Enumeration.residual tail)s.
+It is an exact finite-prefix coding theorem with the terminal residual retained.
+It does not assume that terminal residual is empty, that the prefix is a
+refutation, or that all earlier candidates completed normally. executeWord_append
+describes precisely how a normal or halted prefix interacts with that suffix.
+The nonempty prefix ensures encodeWord is a successor before subtraction; the
+already proved word_candidate equation handles the natural subtraction exactly.
+
+5. Finite fresh-candidate scheduling without a store reset
+ScheduleResult is normal(counter,store) or halted(counter,pointer,store).
+executeSchedule count n s is finite recursion on count. At count zero, return
+normal n s. At count+1, compute executeCandidate n s: if normal out, continue
+executeSchedule count (n+1) out; if halted tail out, return halted(n+1)tail out.
+The recursive call receives exactly out. It never creates a blank store,
+clears a stack, restores an old top/header, or changes the counter in a residual.
+
+scheduleResultConfig maps normal to port25 with pointer0 and halted to the
+corresponding halted control, always using the complete commandRegisters file.
+schedule_steps, without any logical premise, proves a finite source execution
+from commandConfig 25 n 0 0 s to that result. Its duration is positive whenever
+count>0. At zero use Steps.refl. At a successor count, candidate_steps gives
+the first positive trace. For a normal output, apply the induction hypothesis
+at counter n+1 and exactly that store, then append. For a halted output, the
+candidate trace is already the final trace. No correctness hypothesis replaces
+either branch and no command runs after an early halt.
+
+schedule_normal_counter proves by this same finite recursion that a normal
+result has final=n+count. In a normal successor branch, the induction equation
+final=(n+1)+count is arithmetic equality to n+(count+1). A halted branch cannot
+equal a normal constructor. schedule_halted_counter proves n<final<=n+count:
+an immediate halt has final=n+1; a later halt uses the induction bounds with
+start n+1. count zero cannot halt. The two source consumers retain those exact
+counter facts; the halted consumer derives count>0 and hence strictly positive
+physical duration from the bounds.
+
+schedule_halt_witness gives the stronger carried-store statement for an early
+halt. There exist completed<count and before such that
+  final = n+completed+1,
+  executeSchedule completed n s = normal(n+completed)before,
+  executeCandidate(n+completed)before = halted tail out.
+An immediate halt uses completed=0 and before=s. In a normal first candidate,
+apply the induction hypothesis to the remaining schedule and its actual output,
+then prepend that successful candidate, increase completed by one, and reassociate
+the counter sums. Together with candidate_halt_witness this identifies the exact
+candidate, actual incoming carried store, successful intra-candidate word prefix,
+Shift guard, final raw store and unconsumed residual at every scheduled halt.
+
+6. Premises, consumption and scope of new definitions
+All list arguments, counts, counters, pointers and Store values are data. The
+main residual_steps, candidate_steps and schedule_steps have no extra logical
+premise. Equality hypotheses in their normal/halted consumers and witness
+theorems select actual outputs of explicitly defined total finite operations.
+They are not simulation, correctness, nonhalting, calculus validity or compiler
+conclusions. Main execution theorems are established before those consumers.
+The encoded word theorem consumes the actual pre-existing word_candidate proof,
+not a coverage supplier. Strong induction uses only the existing parser bound.
+
+The new executeWord/executeResidual/executeCandidate/executeSchedule functions
+are conventional finite semantics below the frozen anchors, and each relevant
+semantic definition has a proved source-facing or existing-word characterization.
+They do not redefine K214.machine, ZFC consistency, the frozen meaning, the
+source parser or the accepted source program. No new instruction row, AX
+assumption, MP rule, branch target or relocation is introduced. The entire
+4363-row source identity and branch dependency pins remain those of the root-
+accepted total-command packet. Static checking pins those inputs again.
+
+7. Future compilation and precise remaining obligations
+All new Lean files remain uncompiled. The future map stages the unchanged
+accepted dependency closure first, then CommandWords, ResidualScheduler,
+FreshScheduler and FiniteSchedule in order, followed by ResidualSchedulerAudit.
+The audit provides exact-type consumers and type/axiom probes for the main
+definitions, refinements, word identities and halt witnesses. Lean still has
+to check the well-founded recursion equations, dependent case reductions,
+constructor equalities, module visibility and every proof body. Static source
+checks are not a replacement for that work or a kernel axiom audit.
+
+The implemented fresh scheduler is finite and source-facing. It provides the
+actual boundary-to-boundary traces for every requested finite candidate count,
+normal exhaustion or early halt; it does not yet prove an equivalence extracting
+every arbitrary primitive halting trace into some finite schedule result.
+Such a reverse/exhaustive scheduler theorem still needs determinism and a
+suitable progress/duration argument, plus exact treatment of intermediate
+command configurations. No claim of unbounded nonhalting follows merely from
+the finite recursion definitions.
+
+A uniform finite refutation compiler must still supply an actual command word
+that reaches the contradiction-sensitive Shift from every incoming carried
+store. The encoded-word identity here is available to consume that word; it
+does not supply it. A complete search theorem must combine that compiler and
+the candidate schedule, handle any earlier halt, and supply the required
+soundness/extraction direction. Literal binary runtime/startup, the calculus
+and ZFC comparisons, and the two frozen K214 endpoints remain separate and
+unfinished. No reset-store assumption or endpoint-shaped premise substitutes
+for any of those obligations.
+
+No Lean build, source/machine execution, proof/certificate replay, remote action
+or cloud-status query was performed. New diagnostic scripts only inspect source
+bytes, import identities and bounded text forms. No source node is marked proved.
+DRAFT_ANCHORS: eight frozen champion anchors unchanged; two are K214.
+UNREGISTERED_SORRIES: 0 in the new source, textual check only.
+DRAFT_IMPORT_VIOLATIONS: 0 in the checked new/imported Champion closure.
+SEALED_THIS_TURN: 0.

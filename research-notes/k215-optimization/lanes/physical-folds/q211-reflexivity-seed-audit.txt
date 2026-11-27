@@ -1,0 +1,79 @@
+Independent Q211 reflexivity-seed audit
+Reviewer: physical_folds. Source/mathematical audit only; no runtime replay.
+
+Verdict
+PASS at the conventional finite-refutation comparison level. Replacing E(a,a)
+by E(0,0)=3 preserves derivability of the contradiction code1. This does not
+assert pointwise equivalence of derivability on arbitrary numerical formulas.
+The codec A(x,y)=2*Cantor(x,y)+2 must remain unchanged.
+
+Inputs reviewed
+seed-reflexivity-n-calibration.txt, seed_reflexivity_n.py, guarded_n.py,
+guarded-n-calibration.txt, adjunction_price.py, pa196-base-and-adjunction.txt,
+and pinned M6/Logic/RestrictedImplication.lean at BusyBeaver commit407cdc35.
+
+Term and formula homomorphisms
+Every positive even term code uniquely decodes as A(x,y), with both children
+strictly smaller. Odd term codes are free constants. Set T(0)=0, send every
+odd term constant to0, and recurse through A. Then T is total, its values lie
+in the 0/A-generated subalgebra S, and it fixes S. In particular A(0,0)=2
+remains2; the old aliased A(0,0)=0 codec would invalidate this argument.
+From the seed and a proof E(x,x), left congruence with any y derives
+E(A(x,y),A(x,y)). Induction on the left subtree therefore proves reflexivity
+for every member of S. No premise asserting arbitrary reflexivity is used.
+The supplied proof generator's indices select the previous conclusion and the
+new congruence axiom, so its emitted finite proofs have this exact structure.
+
+Tau maps equality arguments by T, recurses through implication, and fixes other
+formula atoms. The term and formula roles of code1 are distinct: T(1)=0 but
+tau(1)=1. Formula2 remains the dummy true atom, and F=E(A(0,0),0)=15 is fixed.
+The special definition tau(0)=0 respects the sole implication alias I(0,0)=0.
+Moreover tau(f)=0 iff f=0, by structural induction and residue separation.
+Consequently tau(I(p,q))=I(tau(p),tau(q)) also at the alias, and every MP step
+translates literally. No equality/implication tag collision is introduced.
+
+Axiom and propositional transport
+The N2 forward/left/right clauses, common-origin equality, both congruences,
+and N1 P(t)->1 transport to the same schemas at T-translated term parameters.
+The old reflexivity row transports to the proved S-reflexivity conclusion.
+Every new seed is an old universal reflexivity instance, giving the reverse
+refutation transformation directly.
+There is no need to preserve the numerical condition u<=a on old rho8 leaves.
+The pinned generic RestrictedImplication.rho8All constructs unrestricted rho8
+from dominated rows, using only order reflexivity and the two implication
+bounds. These bounds hold for the unchanged I(x,y)=4*Cantor(x,y).
+Instantiate rho8All directly at tau(a),tau(b),tau(c),tau(u). This is a fixed
+proof constructor and is stronger evidence than assuming the guard survives.
+The proposal's alternative K/S/Peirce route is also mathematically valid.
+
+Source guard and command availability
+Seven unguarded positions and the guarded final N1 remain, with m=9. Seed3
+occupies the old reflexivity position. It has equality tag3, is never code1,
+and does not alter the command count. The existing unguarded selector obtains
+it without a freshness obligation. For N1 at any desired t, reset caches and
+use AX(t+1,t,0); t+1 differs from t and0. Then the existing POP^10 selection
+works. The source guard must be regenerated this way, not numerically mapped
+from an old command. This preserves availability of every translated axiom.
+No operational step-by-step tau simulation or preservation of sums is claimed.
+The new source still requires its own composition/runtime checks by its owner.
+
+Model converse
+A target-false valuation yields reflexivity only on S, which is sufficient.
+Common-origin gives symmetry/transitivity on S; congruence descends A to the
+quotient. N1 and its t=0 instance give both empty-object separation and F=false.
+The three N2 clauses then give the exact adjunction biconditional on the
+quotient. Every quotient element has an S representative. No condition is
+needed on unrelated odd term constants. Conversely every N model validates
+the seeded ground system by interpreting all extra constants as0, equality
+literally, code1 false and dummy2 true. This retains the existing conventional
+N/Q consistency calibration with no new consistency premise.
+
+Small checker-hardening observation
+check_proof currently tests i<len(proved),j<len(proved), but not i,j>=0.
+Its own producer emits nonnegative references, so this does not affect the
+argument. Add nonnegative checks if it is presented as an adversarial proof
+checker. This was sent to ground_presentation.
+
+The reviewed proposal is mathematically sound. This verdict does not certify
+its new binary table, supply a kernel proof, or strengthen the project's
+separate weak-base independence claims.

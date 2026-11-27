@@ -1,0 +1,79 @@
+Quantified-Q compiler resource contract, version QH1/stream1
+Frozen 2026-11-12. The companion JSON pins exact source/checker bytes.
+
+Scope
+
+This contract fixes the quantified proof-checker input grammar and the first actual low-level parser component. It does not claim that the complete checker has been compiled or that B proves the final machine theorem. Q316 is unchanged and remains the separate externally calibrated ground baseline.
+
+1. Exact proof syntax
+
+quantified_q.py fixes the15-record Hilbert checker, including explicit falsity elimination. Term/formula prefix tags, Elias-gamma integer arguments, substitution and named generalization are those in quantified-q-design.txt. No numerical source-code aliases, ground-only simplifications, bounded quantifier semantics or finite proof-depth cutoff are introduced.
+
+The numerical stream convention is now fixed:
+  Code(empty)=1.
+  Code(bit::tail)=2*Code(tail)+bit.
+Zero is malformed. Thus the first input bit is the low binary digit, while the highest1 is a terminator. Every nonzero natural uniquely codes a finite bitstring. This changes only the enumeration order compared with an MSB-first binary counter. The checker still reads the same textual prefix syntax. certificate_code and bits_from_code implement the convention and their example roundtrip passes.
+
+The length-N stream code p lies in[2^N,2^(N+1)). Bit reversal between the old and new numeric conventions preserves bit length. Search over p=1,2,... therefore remains fair and accepts exactly the same finite Hilbert certificates.
+
+2. Source language and ABI
+
+The target arithmetic language is the existing M6 binary source tree with primitive CI(r), CD(r), CB(k), CC(k), and CH. The new components are closed source trees, so they can be sequenced without changing external control depths. Both independent source CFG resolvers agree on every emitted instruction.
+
+Binary pop uses input r0, quotient temporary r1 and bit r2. Preconditions:r1=r2=0. For arbitrary p=r0 it returns
+  r0=floor(p/2), r1=0, r2=p mod2,
+and preserves r3..r8. It does not silently treat the terminator as a valid input bit. A caller recognizes end/malformed input when the returned r0 is0. Normal parsing succeeds only while the unread tail remains nonzero; a complete certificate ends with unread code1.
+
+The gamma checker uses r0 as unread input; r1..r6 must initially be0. It preserves unrestricted caller registers r7/r8. It returns:
+  r0=unread tail on success, or0 on incomplete/malformed input;
+  r4=number of popped digits, including an attempted terminator read on failure;
+  r5=1 exactly when one complete Elias-gamma token was consumed;
+  r1=r2=r3=r6=0.
+It checks token shape and consumes it, without materializing the token's numeric value. The later formula parser can therefore skip a variable identifier using this core even before a numeric-index accumulator is added.
+
+3. General correctness and exact pop cost
+
+The pop loop consumes input in pairs. At the beginning of each outer iteration,
+  original_input = remaining_input +2*quotient +bit,
+with bit0 until the possible last unmatched input unit. A successful pair increments the quotient; a final unmatched unit sets bit1. The input strictly decreases at every outer iteration. At exit input0, so the quotient and bit are exactly division/remainder by2. The final transfer restores the quotient to r0 and clears r1.
+
+If p=2q, the pairing loop takes5q+1 source steps and the transfer3q+1. If p=2q+1, the pairing loop takes5q+5 and the transfer3q+1. Both cases total exactly4p+2 source steps. These counts include all CD, CI, CB and CC steps, but not a surrounding CH. No tested-value bound is used in the argument.
+
+Gamma parsing first counts zero digits until the mandatory1, then consumes exactly that many payload digits. The prefix flag is reset at each iteration and restored only on a zero prefix digit; an attempted terminator clears validity and does not restore the flag. The payload counter decreases or is cleared after an error. Thus malformed input cannot create an infinite loop.
+
+Let L be the number of pop calls and let n_i be the input before call i. Then n_(i+1)=floor(n_i/2) for every continued call, so
+  sum_i n_i <=2p,
+  L<=floor(log2 p)+1 for p>=1,
+and L=1 when p=0. In all cases L<=p+1. The sum of pop costs is at most8p+2L. Every successful prefix/payload iteration has a fixed bounded number of additional source steps. Error paths clear only the prefix/payload counters, whose values are at most L. Counting these loops generously gives total cost at most8p+32L+32, hence at most100(p+1).
+
+This100(p+1) bound is the frozen uniform numerical source-runtime bound for the gamma checker, including malformed codes. It is intentionally loose. The largest tested ratio was14.4, but that observation is not the proof of the bound.
+
+During the core, r0<=p, r1<=p/2, r2<=1, r3,r4<=p+1, and r5,r6<=1. No hidden exponential-sized syntax or proof object is constructed. These inequalities, the division invariant and the bounded loops are suitable for direct bounded-induction formalization in B. No such formalization is claimed complete yet.
+
+4. Whole-checker resource envelope
+
+Independent review by equality_seed obtained the following source-level bounds for an N-bit certificate in the existing high-level checker:
+  every literal AST has at most N nodes;
+  every derived formula has at most21(N+1)^2 nodes;
+  variable indices are below2^(N+2);
+  every derived formula has at most147(N+1)^3 serialized bits;
+  all stored formulas together have at most147(N+1)^4 bits.
+Instantiation is the only rule that duplicates supplied syntax. MP returns a subformula, and at most N generalizations add at most N binders. The stated bit bound includes variable-index growth. These are mathematical implementation bounds, not machine-state counts.
+
+The complete low-level compiler must separately account for its own parsing stacks, pointers, temporary copies and input storage. Do not infer a polynomial numerical runtime from the polynomial bit-space envelope alone: encoding N^k workspace bits in unary-backed registers can produce values2^(N^k). The gamma core avoids this problem locally, but the full checker is not yet cleared of it.
+
+No polynomial padding has been frozen into the accepted format. Padding is an available repair only after an actual whole-compiler workspace bound is established. If used, framing and padding length must be validated before materializing derived formulas. The guarded-cut route being studied by equality_seed may avoid padding entirely.
+
+5. Physical runtime and cut obligations
+
+The gamma bound counts M6 source primitives. A literal binary compiler must additionally bind every source path to correct primitive interfaces and prove a numerical cost bound for its register-file excursions. For this fixed core the source paths have depth at most17 and zero-run at most5. Initial file length, preserved caller-register sizes, accumulated spare cells and header growth must be included in the physical bound. This lifting is not yet claimed complete.
+
+The separate arithmetic proof predicate may package a raw certificate and a bounded efficient-verifier trace as Quad(r,t,b,c), using the Delta0 beta remainder relation. The literal machine need not enumerate beta packages. The eventual log-cut bridge requires a bound on the actual complete search runtime and the existence of its encoded trace, not just a feasible proof checker. The equality/BB lane owns that argument and its exact package contract.
+
+6. Checked artifacts
+
+binary-pop.sites.json:9 primitive leaves,15 source DAG nodes,depth6,zero-run3.
+gamma-skip.sites.json:55 primitive leaves,57 source DAG nodes,depth17,zero-run5.
+257 pop tests check exact effects and exact4p+2 steps.
+513 gamma tests compare all outputs against an independent numerical reference on codes0..512, including malformed/incomplete inputs. All pass.
+The parenthesized source trees and both CFGs are checked. No new binary TM state count, kernel certificate or B-consistency theorem is asserted for these parser cores.

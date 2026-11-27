@@ -1,0 +1,167 @@
+A decidable model of the full native REFL/F-CADJ proposal
+======================================================
+Written: 2026-11-13T06:29:37.643606+00:00
+Status: explicit conventional construction. Submitted for independent review.
+No Lean/Rocq/MM0 kernel theorem or weak-arithmetic consistency proof is claimed.
+
+Result
+------
+Replacing SYM by REFL and using F(x,y)=E(x,y) AND E(y,x) in CADJ does not
+supply the intended full-Q-strength native theory by an ordinary effective
+interpretation. The full proposed native calculus has the decidable model
+below. It validates every permitted fresh-label F-CADJ instance, not merely
+the logical fragment. It also validates E -> neighborhood equality.
+Therefore repairing that implication alone cannot repair this proposal.
+
+The key difference from an ordinary FOL model is that each variable label
+has its own fixed quantification sort. The retained native rules permit
+this. They do not require raw E to identify or permit substitution between
+these sorts. No hypothesis about arbitrary raw-E alpha conversion or
+specialization is being inserted.
+
+1. Domain and fixed sorts
+-------------------------
+Let the ambient domain be the disjoint union
+  D = union over i in N of D_i,    D_i = {i} x {0,1} x Z.
+An assignment g must satisfy g(i) in D_i. Write bit(v) and time(v) for the
+last two coordinates and sort(v) for its first coordinate. Define global
+relations on D by
+  R(v,w) iff bit(v) != bit(w),
+  E(v,w) iff bit(v)=bit(w) AND
+       [sort(v)=sort(w) OR time(v)<time(w)].
+Thus E is reflexive. E across two different sorts is directed by strict
+integer order. For variables with different labels i,j, their sorts always
+differ, under every assignment and every permitted quantifier change.
+
+Interpret Q_i A by ordinary universal quantification over D_i, changing
+only assignment coordinate i. Its existential dual quantifies over D_i.
+Interpret implication classically. Interpret native code0 as true and the
+fixed false formula code1=R(0,0) as false. Indeed every R(v,v) is false.
+The interpretation applies recursively to every native formula code.
+
+2. All retained logical heads and rules
+--------------------------------------
+The six heads are valid under ordinary quantification in fixed nonempty
+sorts:
+- Ex_i Q_i A -> A. If an assignment to i makes Q_i A true, that universal
+  quantifier includes the original assigned value of i.
+- Q_i Q_j A -> Q_j Q_i A. Distinct sorts/coordinates commute; equal labels
+  give the same formula.
+- R(a,b) -> (E(a,c) -> R(c,b)). E preserves bit, and R depends only on bit.
+- E(a,b) -> (R(c,a) -> R(c,b)). The same reasoning applies in the other
+  argument of R. In fact both directions of both transports hold.
+- Ex_j E(i,j). If i=j, every value witnesses reflexivity. If i!=j, keep the
+  bit of g(i) and choose time(g(i))+1 in D_j. This is a valid witness.
+- Q_i A -> (Q_i(A->B) -> Q_i B). This is universal distribution.
+
+REFL E(i,i) is true. IRR N(R(i,i)) is true. EqVac and MemVac hold whenever
+the quantified label is different from their atomic argument labels,
+which is exactly the source freshness guard. GEN preserves truth at all
+assignments; MP does also. The retained propositional/rho8 rules are valid
+because implication and the designated truth/false codes have their usual
+Boolean meanings. All label coincidences allowed in the six heads have
+been covered; no distinctness assumption was added to their statements.
+
+3. Why every fresh-label F-CADJ instance holds
+---------------------------------------------
+For i!=j,
+  F(i,j) = E(i,j) AND E(j,i)
+requires both time(g(i))<time(g(j)) and the reverse strict inequality, so
+it is false under EVERY assignment. For i=j, F(i,i) is true.
+
+Every proposed source instance uses bound witness label z and inner label
+u fresh from its free labels x,y, with z!=u. In particular u!=y. The source
+matrix is therefore always
+  R(z,u) iff NOT R(x,u).
+Choose bit(g(z)) = 1-bit(g(x)), with any integer time, in the required sort
+D_z. Since there are exactly two bits,
+  (bit(g(z)) != bit(g(u))) iff NOT(bit(g(x)) != bit(g(u)))
+for every value assigned to u. The existential witness is thus independent
+of u and proves the full Ex_z Q_u matrix. Updating z does not update x
+because those labels are distinct. All outer universal closures and all
+allowed instances satisfy the same argument. No finite-model approximation
+or bound on integer times is used.
+
+The freshness condition is essential: this is a model of the exact native
+fresh-label schema, not an ordinary one-sorted equality theory allowing
+its syntactic binders to range over all of D indiscriminately.
+
+4. Neighborhood equality is already available and still insufficient
+--------------------------------------------------------------------
+For a probe label q fresh from a,b, the usual two-way R-neighborhood
+formula N(a,b;q) holds exactly when bit(g(a))=bit(g(b)). Every Q_q range
+contains both bits, so different bits are distinguished. E implies N.
+The h5 witness supplies an N witness in every required sort as well.
+
+But a fresh-label F witness never exists: Ex_u F(u,y) is false for u!=y.
+The R/N quotient has only two elements, with irreflexive membership given
+by inequality of bits. Genuine N-point CADJ fails. For x of bit0 and y of
+bit1, NOT R(x,u) OR N(u,y) is true at both bit0 and bit1; neither possible
+row R(z,-) is true at both. Thus the point required to recover adjunction
+has genuinely disappeared despite the full neighborhood-equality interface.
+
+5. Explicit decidability argument
+---------------------------------
+Given a finite native formula, retain the original numerical label on
+each variable while translating it. R(i,j) becomes inequality of two bit
+variables. E(i,i) becomes true. E(i,j) for distinct original labels becomes
+  bit_i=bit_j AND time_i<time_j.
+Q_i becomes universal quantification over bit_i in {0,1} and time_i in Z.
+Bound variables can be renamed in the translated ordinary syntax while
+their original sort labels remain metadata for translating E atoms.
+
+Expand every bit quantifier into a conjunction/disjunction of its two
+values. What remains is first-order integer order, decidable by the
+following elementary elimination algorithm. Maintain Boolean combinations
+of difference constraints t_i-t_j<=c with integer c, also allowing an
+auxiliary fixed zero for constants. Push negations inward, replacing the
+negation of t_i-t_j<=c by t_j-t_i<=-c-1. Put an existential matrix in DNF.
+Within each conjunction, constraints involving the variable t impose
+finitely many lower bounds L<=t and upper bounds t<=U. Eliminate t by all
+pairwise constraints L<=U. With bounds on only one side, an integer always
+exists; bounds t-t<=c are evaluated directly. Constraints not involving t
+remain. Existential quantification distributes over the finite DNF;
+universal quantifiers are eliminated through negation. This terminates,
+leaving evaluable ground constraints for a sentence. Validity at all
+assignments follows by adding universal quantifiers for its finitely many
+free coordinates. Complexity is not claimed small, only effective.
+
+Hence the model supplies a consistent decidable complete truth theory for
+native sentences, closed under the proof rules and containing the entire
+proposed source axiom scheme.
+
+6. Precise noninterpretability conclusion
+-----------------------------------------
+A Boolean-respecting effective ordinary interpretation of Q, with a
+provably nonempty definable domain, would pull this decidable truth theory
+back to a consistent decidable complete extension of Q. This contradicts
+Q's standard essential-undecidability theorem, used here as an external
+metamathematical input. The same obstruction covers finite-dimensional
+interpretations, definable quotients, and finitely many admissible
+parameters: the translated formulas and parameter existence conditions
+are still decidable, and one may fix an admissible assignment.
+
+This rules out the intended ordinary effective Q-interpretation rescue for
+this exact REFL/F-CADJ proposal. It does not prove that every conceivable
+arithmetized consistency reduction is impossible, and it does not by
+itself prove the source machine nonhalting in I-Delta0+Omega1. Such an
+internal soundness/decidability proof is a separate obligation. In
+particular, decidability must not be reported as a completed weak-base
+nonhalting theorem.
+
+7. Effect on the earlier possible bypass
+----------------------------------------
+The preceding single-domain symmetric-accessibility argument suggested
+E->N might be forced by complements and h5. This model validates E->N
+already. Its failure of full N-CADJ shows that proving E->N is insufficient:
+the raw F-CADJ point can remain unreachable even after the R/N fragment has
+ordinary quantifier rules. A repair must strengthen the point-witness
+supplier or alter the logic/theory beyond the exact proposal reviewed here.
+
+Reference construction being strengthened
+-----------------------------------------
+lanes/equality-seed/full-q-n-calculus/f-cadj-reflexivity-full-countermodel.txt
+SHA256: fae07c0097fec442c31bbbcb97a3e968d168dad7725e8ad885b0eef7290ca79e
+That earlier construction established only failure of the F-witness lemma.
+The present sorted construction has a two-element R/N quotient and decidable
+truth theory, so it establishes a stronger obstruction.

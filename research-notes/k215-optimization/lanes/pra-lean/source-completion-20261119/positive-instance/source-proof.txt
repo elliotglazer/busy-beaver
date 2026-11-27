@@ -1,0 +1,162 @@
+PRA243 positive-instance compiler: packed tuples and actual equation-rule consumers
+
+Status: SOURCE_IMPLEMENTATION_COMPLETE_FOR_THIS_COMPONENT; NOT_COMPILED.
+No graph node or frozen endpoint is promoted. New files live only beneath
+lanes/pra-lean/source-completion-20261119/positive-instance/.
+
+1. Why this component is next
+The positive-instance pipeline must eventually construct the actual Horn proof
+E(Z,C(S,Z)) consumed by ConstantOneConversion. The source graph records the
+term-compiler and equation-compiler nodes separately from Herbrand extraction
+and Boolean axiom producers. A search of existing PRA Lean modules found no
+tuple or equation compiler implementation. The current Python compiler has
+concrete proof-building routines, but their existence is not a uniform Lean
+implementation.
+
+This packet implements the complete four-law tuple component of
+compiler-construction.txt:41-62 and consumes it in the nonrecursive equation
+rules described in equation-calculus.txt:21-36,43-60. These structural laws
+have no dependency on the large recursion certificate. They are necessary
+infrastructure beneath the term-compiler graph node, whose full source theorem
+also requires recursion. Completing this component does not close that node.
+
+2. Exact literal definitions and public carriers
+pack n a represents the ordered finite list [a0,...,a(n-1)] by a typed Fin n
+function. Its empty case is Z. A singleton is its sole coordinate. A longer
+list is P(head,pack(tail)); there is no terminal zero after a nonempty tuple.
+This is exactly pra12_compiler.py:39-42, without a new off-source default.
+
+projection has an empty carrier at arity0, discharged by Fin.elim0. At arity1
+it is I=P(L,R); at arity2 its two codes are literally L and R. For larger
+arities, coordinate0 is L and each subsequent projection is C(Q_tail,R).
+It does NOT replace the literal R at arity2 by the merely derivably equal
+C(I,R). This matches pra12_compiler.py:43-48 and the source equation order.
+
+applyCode is the actual source application convention at
+pra12_compiler.py:70-76 and compiler-construction.txt:115-119. A nullary
+application is the bare compiled function code. A positive-arity application
+is C(f,pack(args)). This definition says nothing about the semantic value of
+an arbitrary raw f. The structural constancy of actual nullary function
+DESCRIPTIONS is a separate unimplemented theorem, required for substitution.
+
+All components, function codes and arguments range over raw Nat codes in the
+UNCHANGED frozen Horn calculus. Fixed symbols remain Z=0,S=5,L=1,R=9.
+The source arrays supply exactly the finite source coordinates and preserve
+order and duplicates. There are no model/consistency/semantic truth inputs.
+
+3. Horn proof constructors, with no implicit equality rules
+HornEquality.lean imports only frozen Meaning. Its proof objects use left,
+right, assoc, commonOrigin, composeFirst, composeSecond, pairExt and mp.
+It neither invokes a new axiom nor assumes that equality of codes reflects
+arithmetic equality.
+
+Reflexivity projects C(L,P(a,Z)) to a and supplies that same proof twice to
+commonOrigin. Symmetry and transitivity consume their actual earlier proofs
+and the constructed reflexivity proof. Pair congruence uses left/right
+projection to transport the supplied component proofs to pairExt's exact
+premises, then consumes both premises by MP. Pair eta uses the two projection
+axioms directly at pairExt.
+
+For pairComposition(a,b,v), associativity in reverse changes the left
+projection of C(P(a,b),v) into C(C(L,P(a,b)),v). composeFirst on the literal
+left projection proof gives C(a,v). Reverse the left projection of the
+proposed pair P(C(a,v),C(b,v)). Repeat with R and use pairExt. This is the
+actual source construction in pra12_calibration.py:83-100.
+
+leftIdentity(a) composes pairComposition(L,R,a) and pairEta(a). It requires
+neither the removed right-identity schema nor a pending helper result.
+
+4. Uniform tuple laws and their consumers
+packCongruence recursively consumes each supplied coordinate proof, including
+repeated coordinates independently. The empty result is a constructed Z=Z;
+a singleton returns its actual sole proof; longer tuples use pairCongruence.
+Its premise is exactly the source CONG rule's earlier proof family, not the
+packed equality that the function constructs.
+
+packComposition is unconditional for every arity and raw argument. The empty
+case is zero v, the singleton case is reflexivity, and the larger case uses
+pairComposition and the actual recursively constructed tail proof.
+
+projectionEquation is unconditional for every valid coordinate. Arity1 uses
+the proved left identity; arity2 uses the two literal projection schemas.
+For a later tail coordinate, assoc exposes R(pack a), its right-projection
+proof gives pack(tail), composeSecond applies the tail projection code, and
+the recursively constructed tail proof yields the exact original a_i. The
+zero-arity branch has no inhabitant; it does not return an arbitrary value.
+This is already the exact proof-producing projection DEF consumer.
+
+packEta constructs all positive arities. The arity1 and arity2 equalities are
+literal identity reflexivity. For a longer tuple, its tail is the packed list
+of C(Q_tail_i,R). Reverse packComposition, compose the actual recursive
+packEta proof with R, and use leftIdentity(R). Pair congruence retains the
+leading L. Thus all four source tuple laws are implemented uniformly.
+
+applicationCongruence consumes packCongruence through composeSecond to supply
+the positive-arity CONG result. Its nullary case produces reflexivity with no
+premises, exactly as required by the source rule. zeroDefinition constructs
+every zero DEF instance, including arity0. compositionDefinition constructs
+the positive-result-arity composition DEF equation from assoc and the actual
+packComposition result for its component functions and actual packed input.
+No caller supplies the defining equation as a premise.
+
+The composition consumer is intentionally the positive-result-arity branch.
+The source compiler's arity-zero Comp representation has an additional final
+composition with Z. Its constancy/composition proof is still open and is not
+silently replaced by this consumer.
+
+5. Binder and collision audit
+Typing/data inputs: arity n/m, finite raw-code arrays, valid coordinate i,
+raw argument v, raw function code g and the actual raw component functions fs.
+Source proof inputs: equality premises for the derived symmetry/transitivity/
+composition/pair rules, packCongruence and applicationCongruence. Each is
+consumed in a shown Horn MP derivation; no desired output is an input.
+There are no bundled gates, derivation existence assumptions, semantic models,
+truth assignments, custom axioms or final-refutation hypotheses.
+
+The only branch inspections are on finite arity/index structure. No code is
+decoded, classified by a residue, or tested for inequality. Numeric compose,
+pairing, iterate, equal and imp remain locally irreducible during proof
+construction. In particular C(0,0)=0 and the shared It/E and C/Imp tags are
+preserved. The proof works even if different symbolic expressions have the
+same raw code. No injectivity or disjointness of those encodings is assumed.
+
+6. What this has and has not supplied
+Supplied: actual Lean source constructing the complete tuple component,
+projection DEF, zero DEF, positive-arity composition DEF and all-arity CONG
+in the exact frozen numeric Horn.Derivation datatype.
+
+Not supplied: a compiledFunction map on frozen PR descriptions; the uniform
+nullary constancy theorem; full term compilation and its simultaneous
+substitution proof; recursion and Goodstein constructors; finite source
+proof induction; Boolean arithmetic/equality/witness producers; a proof of
+E(Z,C(S,Z)); or a closed Horn refutation. The existing ConstantOneConversion
+input remains unsupplied. Original occurrence provenance and all pending
+extraction receipts are unaffected.
+
+The next implementation step can consume these exact tuple constructors in
+the compiled function/term syntax and structural substitution proof. Its
+function compiler must retain the source zero-arity Comp suffix and the
+no-parameter recursion adapter. Later the equation proof interpreter must
+thread actual earlier source proofs into CONG, SUBST and Goodstein.
+
+7. Checks and pending review
+The local checker only reads source, verifies hashes/frozen bytes, checks
+imports/placeholder hygiene and counts the small artifacts. It performs no
+Lean build, source proof replay, Python producer execution, numeric proof
+expansion, remote observation or submission. The code contains only 19 new
+definitions, and no certificate is generated or replayed.
+
+The audit module is for a later separately authorized build. It checks exact
+exports and applications and requests axiom reports. Independent source
+review must check the new definition bodies, the tuple proof recursion and
+all consumer orientations. Lean elaboration must still check dependent
+Fin.cases, structural recursion, exposed definitions and numeric opacity.
+No kernel axiom closure is claimed for these new exports.
+
+All eight champion anchors and all three Meaning files are read-only and
+must retain their manifest hashes. Source status for batches69/70 remains
+unobserved; packet72 remains staged and unsubmitted.
+DRAFT_ANCHORS: 8 unchanged, including 3 PRA243.
+UNREGISTERED_SORRIES: 0 in new source, textual check only.
+DRAFT_IMPORT_VIOLATIONS: 0 in new source closure.
+SEALED_THIS_TURN: 0.

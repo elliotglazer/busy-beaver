@@ -1,0 +1,330 @@
+The EFA numerical quotient: exact delta guards and Boolean truth transport
+
+Status: COMPLETE_CONVENTIONAL_LOCAL_CONSTRUCTION_PENDING_REVIEW.
+No new Lean module or kernel theorem. The approved Meaning and endpoints are
+unchanged. This closes the numerical equality/congruence interface and its
+quantifier-free consumer, not the bounded truth theorem or an EFA model.
+
+1. Fixed current calculus and the one Boolean filter
+
+Every displayed equality p==q means an actual finite current
+HornErasure.Bare(eqCode p q) derivation. It never means equality at a standard
+input, numerical equality of term codes, or membership in a filter.
+Use unrestricted raw Nat codes, with the frozen C, P, SUM and constants:
+ Z=0, S=1, L=5, R=9, ADD=13, SUB=17, EXP=21; I=P(L,R), one=C(S,Z).
+Write
+ n(a)=C(N,a), where N=C(SUB,P(one,I));
+ a+b=C(ADD,P(a,b)); a-b=C(SUB,P(a,b));
+ a*b=C(SUM(Z,R),P(a,b)); e(a)=C(EXP,a); s(a)=C(S,a);
+ and(p,q)=p-n(q); or(p,q)=n(and(n(p),n(q)));
+ D(a,b)=(a-b)+(b-a); delta(a,b)=n(D(a,b)).
+The source's local identifier delta in some Python files denotes D, not the
+Boolean delta used here. Their relation/eqfn is our delta. The distinction
+is reflected in the explicit endpoint list below.
+
+Retain the exact Boolean parameter quotient B and its one constructed proper
+ultrafilter U from the two pinned suppliers. Its parameter class [a]_B has
+literal image n(a). For a raw Boolean p use beta(p)=[n(p)]_B, never [p]_B.
+Bool(p) is an actual proof n(n(p))==p. The triple-N equality, composed with q
+using compLeft and compAssoc, proves Bool(n(q)) for EVERY raw q. In particular
+all delta terms and all zero-test expressions below have supplied stability
+witnesses. It also supplies Bool(n(p)) when using the complement of p, without
+having to assume Bool(p) at that intermediate step.
+
+Use the proved supplier contracts:
+ beta(0)=bottom, beta(one)=top;
+ beta(n(p))=compl(beta(p));
+ beta(and(p,q))=meet(beta(p),beta(q)) for supplied Bool(p),Bool(q);
+ literal equality p==q implies beta(p)=beta(q);
+ p-q==0 plus Bool(p),Bool(q) implies beta(p)<=beta(q).
+Consequently U(beta(p)) and an actual Boolean implication proof p-q==0 give
+U(beta(q)). All later occurrences of U are THIS SAME subset of THIS SAME B.
+The local no-target1-refutation hypothesis was used to construct this proper
+U; it is not a new hypothesis appended to an endpoint.
+
+2. Existing delta proofs and their exact current-Bare consumption
+
+The following five fixed certificate families have prior independent replay
+receipts, including exact endpoint reconstruction, no extra axioms and two
+negative controls each. This task checks their retained hashes, not a new
+large replay. The companion JSON pins certificates, receipts and verifier.
+The verifier reconstructs the formulas independently at
+verify_sum_fragments.py:160-216. Uniform specialization is described below.
+
+ QREF: delta(a,a)==one.
+ QSYM: delta(a,b)==delta(b,a).
+ QTRANS: and(delta(a,b),and(delta(b,c),n(delta(a,c))))==0.
+ QSUC: delta(s(a),s(b))==delta(a,b).
+ QADD1: delta(a+c,b+c)==delta(a,b).
+ QADD2: and(delta(a,b),and(delta(c,d),n(delta(a+c,b+d))))==0.
+ QMUL1: delta(a,b)-delta(a*c,b*c)==0.
+ MCOMM: a*b==b*a.
+ QSUB1: delta(a,b)-delta(a-c,b-c)==0.
+ QSUB2: delta(a,b)-delta(c-a,c-b)==0.
+ QEXP: delta(a,b)-delta(e(a),e(b))==0.
+ QN: delta(a,b)-delta(n(a),n(b))==0.
+
+QTRANS is equality_transitivity in sum-equality-transitivity.json.gz;
+QREF/QSYM/QSUC/QADD1/QADD2/QMUL1/MCOMM are the named endpoints in
+sum-quotient-arithmetic.json.gz. QSUB1/QSUB2 are subtraction_first_argument
+and subtraction_second_argument in sum-quotient-subtraction.json.gz.
+QEXP is exponent_guard in sum-quotient-exponent.json.gz. QN is
+zero_test_congruence in sum-zero-congruence.json. No use of the specialized
+zero_diagonal_*_transport endpoints is needed here.
+
+Their proof producers are explicit retained-schema constructions:
+- sum_equivalence.py:66-83 builds the three-coordinate transitivity failure,
+  its zero faces and joint-successor identity, then uses the derived diagonal
+  rule. It freezes the nested-and endpoint literally.
+- sum_quotient.py:15-50 uses subtraction shift for QADD1 and SUM's actual step
+  plus that shift for QMUL1. Lines52-97 give MCOMM and QADD2. Lines145-159
+  give the exact reflexivity, symmetry and successor endpoints.
+- sum_subtraction_quotient.py:7-31 proves the sum of the two failure guards
+  zero by the diagonal rule, then extracts each zero by additive cancellation.
+- sum_exponent_quotient.py:30-65 first proves the doubling relation and then
+  QEXP from EXP's actual zero/doubling equations and the two-coordinate rule.
+- sum_zero_congruence.py:7-34 supplies QN by two nested zero/successor splits.
+These are existing actual AX/MP certificates, not assumptions of arithmetic
+facts in the quotient being constructed.
+
+There is an explicit finite interpretation from each certificate to current
+Bare proof objects. Interpret symbolic term syntax by frozen numeric C/P/SUM
+and named constants, leaving any supplied symbolic parameter a raw Nat.
+Interpret a symbolic formula E(t,u) by the TYPE Bare(eqCode code(t) code(u)),
+and Imp(A,B) by the function type Interpret(A)->Interpret(B).
+For each AX node provide the exact retained proof or proof operation:
+ row5 uses Cartesian.pairEta; the six identity-affected rows use
+ IdentityAdapters.row1/row6/row8/row10/row11/row19; unchanged rows use their
+ literal current axioms and the equality operations. In particular row19
+ is the actual operation on THREE equality proofs, not an invented current
+ implication axiom. MP applies the already interpreted function to its
+ already interpreted argument. Iterate over the certificate's finite rows.
+Thus partial Horn applications are handled without confusing an operation
+with a provable implication. No Prop-to-Type choice or truth oracle is used
+in this source construction. The certificate endpoint is an actual Bare
+proof, with no unused premises supplied from a model.
+
+For coordinate endpoints, compose the resulting equality proof with the
+explicit tuple of arbitrary raw arguments. Two-coordinate tuples use P(a,b),
+three-coordinate tuples P(a,P(b,c)), and four-coordinate tuples
+P(a,P(b,P(c,d))). These match the exact L, L-after-R, R-after-R coordinate
+layouts reconstructed by the verifier. Normalize each endpoint using
+compAssoc, compPair, projections, leftIdentity, zeroComp and oneComp. QREF's
+identity coordinate is specialized by composition with a. This gives every
+formula in the list for arbitrary raw a,b,c,d, including code0, code25 and
+C(0,0)=0. No raw code is destructively decoded or replaced by a symbolic atom;
+no injectivity of the numerical term encoding is needed for specialization.
+The operation-level interpretation may be large; its source correctness is
+separate from a future bounded Lean implementation or efficient replay.
+
+3. New finite Boolean guard-composition constructor
+
+The old relation_from_guard in sum_quotient.py:105-114 consumes an ACTUAL
+proof P==one. U(beta(P)) does not supply that proof, so that helper cannot be
+used for general U-membership or well-definedness. The following construction
+closes this interface without strengthening a hypothesis.
+
+First extend the supplier's finite-Boolean identity procedure to arbitrary
+stabilized raw inputs p_i with given Bool(p_i). Instantiate its Boolean
+variable n(a_i) at a_i=n(p_i). The result initially uses n(n(p_i)); replace
+each by p_i with its supplied proof, lifting through every node by literal
+composition/pair congruence. Every fixed Boolean truth-table identity now
+has an actual Bare proof for those p_i. Constants and all Boolean expressions
+built from them are stable by the same procedure. For a Boolean difference,
+ p-q == and(p,n(q))
+follows by composing Bool(q) inside SUB. It is thus also stable.
+
+More generally suppose actual proofs h_i:c_i==0 are supplied, where each c_i
+is a finite Boolean expression in a fixed finite list of stabilized p_j.
+Suppose a finite truth table verifies that all c_i=0 implies c=0. The same
+truth table says the Boolean identity
+ and(c, and(n(c_0), and(n(c_1), ... and(n(c_(r-1)),one)...))) == 0.
+The supplier procedure produces its actual proof. Rewrite every c_i to0
+using h_i and literal congruence, rewrite n(0) toone, and simplify the finite
+meet of ones. The left side becomes c, giving an ACTUAL proof c==0.
+At r=0 the identity is and(c,one)==0 and the same unit reduction applies.
+Termination is the supplier's finite truth-table recursion plus finite
+expression recursion. The supplied h_i are all consumed as proof objects.
+This is a finite proof-splicing algorithm, not an extra inference schema.
+
+Literal identities among Boolean inputs can be consumed directly by rewriting;
+alternatively p==q gives p-q==0 by SUB congruence and subtractionDiagonal(q).
+QTRANS and QADD2 can be changed to the standard guard shapes
+ and(delta(a,b),delta(b,c))-delta(a,c)==0,
+ and(delta(a,b),delta(c,d))-delta(a+c,b+d)==0,
+by Boolean associativity and the stability of the consequent. In particular,
+normalizing the source's nested and does not assume any U input is one.
+The mask construction composes these guards with others whenever their finite
+propositional implication is valid. All applications below use this actual
+constructor or direct literal substitution.
+
+4. New Boolean reflection interface
+
+For stabilized p,q define
+ iffB(p,q)=or(and(p,q),and(n(p),n(q))).
+There is an actual proof
+ delta(p,q) == iffB(p,q).                                      [BR]
+To construct it, apply zeroTestAddition to p-q and q-p, obtaining
+ delta(p,q) == and(n(p-q),n(q-p)).
+Use Bool(p),Bool(q) to replace each subtraction by its Boolean-and form.
+The result is a finite Boolean expression. Its four-row table is exactly
+iffB(p,q), so section3 supplies the remaining literal equality. This invokes
+zeroTestAddition at arbitrary terms, not a standard evaluation of p or q.
+
+After applying beta, [BR] and the ultrafilter's Boolean laws give
+ U(beta(delta(p,q))) iff (U(beta(p)) iff U(beta(q))).             [BR-U]
+Explicitly the right side is true precisely when both p,q belong or both
+complements belong; properness forbids a term and its complement together.
+The raw delta is stable by triple N. The complement of q used here is also
+stable by that same triple-N proof at q. No equality reflection from U back
+to Bare is asserted. A proved delta(p,q)==one is a special case, but is not
+required for [BR-U].
+
+5. The numerical equivalence, with the retained U
+
+Define R_U(a,b) iff U(beta(delta(a,b))). By QREF and beta(one)=top it is
+reflexive. QSYM and beta respect for literal proofs give symmetry. For
+transitivity, meet closure puts beta(and(delta(a,b),delta(b,c))) in U.
+The normalized QTRANS guard and the supplier implication contract then put
+beta(delta(a,c)) in U. Stability witnesses for every input and output were
+constructed above. Thus R_U is a setoid on ALL raw Nat codes.
+
+Let M be Nat/R_U, and q:Nat->M its quotient map. Quotient soundness/exactness
+for this constructed setoid give
+ q(a)=q(b) iff U(beta(delta(a,b))).                              [EQ-M]
+This is the actual equality relation of M. M is not the Boolean carrier B
+and is not LiteralQuotient.Carrier. No model has been assumed to exist.
+Literal equality a==b implies R_U(a,b): congruence changes delta(a,b) to
+delta(b,b), then QREF makes it one. This is only one direction; R_U never
+licenses replacement of a,b in an arbitrary raw function or Bare proof.
+
+The constants remain distinct. Actual subtractZero, zeroSubtract and
+zeroTestAddition reduce delta(0,one) to
+ and(n(0),n(one)) == and(one,0) == 0.
+Hence R_U(0,one) would put bottom in U, impossible. Similarly the retained
+subtraction equations, addZero and zeroTestAfterSuccessor give
+ delta(s(a),0)==0 for arbitrary a. QSUC and [EQ-M] make successor injective
+on M and exclude zero from its image. These are actual consequences of the
+construction, not an independent standard model used to justify it.
+
+6. Closed guards for all intended numerical operations
+
+Write G=and(delta(a,b),delta(c,d)). The following are ACTUAL Bare guards:
+ G-delta(a+c,b+d)==0; G-delta(a*c,b*d)==0;
+ G-delta(a-c,b-d)==0.
+The addition guard is normalized QADD2. For multiplication use QMUL1(a,b,c)
+to get delta(a,b)->delta(a*c,b*c). Use QMUL1(c,d,b) and MCOMM, lifted inside
+delta, to get delta(c,d)->delta(b*c,b*d). QTRANS at a*c,b*c,b*d then composes
+them. The finite mask procedure, whose propositional pattern is
+ (p->x) AND (q->y) AND ((x AND y)->r) implies ((p AND q)->r),
+produces the displayed guard. No new antecedent equality-to-one is supplied.
+For subtraction use QSUB1(a,b,c), QSUB2(c,d,b) and QTRANS at a-c,b-c,b-d,
+then the identical mask construction. QEXP and QN already give the unary
+guards. QSUC supplies the successor guard by literal rewriting and Boolean
+p-p==0. Constants require only reflexivity, not a fresh guard axiom.
+
+Consequently quotient lifting defines on this SAME M:
+ zeroM=q(0), succM(q(a))=q(s(a)),
+ addM(q(a),q(b))=q(a+b), mulM(q(a),q(b))=q(a*b),
+ subM(q(a),q(b))=q(a-b), expM(q(a))=q(e(a)), nM(q(a))=q(n(a)).
+For a binary operation, two R_U premises give U(beta(G)) by meet closure;
+the relevant actual guard then gives R_U of the outputs. Unary operations
+use their one-input guard. This proves every listed lift's representative
+independence. Pairing, projections, SUM on arbitrary functions and arbitrary
+composition C(f,.) are NOT added as operations on M.
+
+7. New equality/output and order representative guards
+
+The arithmetic guard alone does not yet state that the Boolean output of an
+atomic predicate is representative-independent. Here is the explicit missing
+construction. Put p=delta(a,c), q0=delta(b,d), r=delta(a,b), t=delta(c,d), and
+G=and(r,t). QSYM and QTRANS give the following actual guarded chains:
+ r AND p -> delta(b,c), then delta(b,c) AND t -> q0;
+ r AND q0 -> delta(a,d), then delta(a,d) AND t -> p.
+The first chain uses delta(b,a)=r; the second terminal step uses delta(d,c)=t,
+with these rewrites supplied by QSYM. The mask constructor gives
+ G -> (p iff q0).
+Use [BR] to replace the finite iffB expression by delta(p,q0), obtaining
+ G-delta(delta(a,c),delta(b,d))==0.                              [DEQ]
+This is an actual Boolean-output congruence guard for the equality atom.
+Its finite Boolean implication is valid independently of any arithmetic
+interpretation of p,q0,r,t.
+
+For auxiliary non-strict order set LE(a,c)=n(a-c). Its argument guard first
+uses the binary subtraction guard to get G->delta(a-c,b-d), then QN to get
+ G-delta(LE(a,c),LE(b,d))==0.                                    [DLE]
+Both LE outputs are stable by triple N. [BR-U] and the actual guard prove
+U(beta(LE(a,c))) iff U(beta(LE(b,d))) under R_U(a,b),R_U(c,d).
+
+The frozen EFA1 relation is STRICT less-than, not non-strict order. Define
+ LT(a,c)=n(n(c-a))=n(LE(c,a)).
+This has a triple-N stability proof at n(c-a). Reverse the two argument
+positions in [DLE] and apply QN once more. Mask composition yields
+ G-delta(LT(a,c),LT(b,d))==0.                                    [DLT]
+Thus ltM(q(a),q(c)) iff U(beta(LT(a,c))) is well-defined, as is the auxiliary
+leM using LE. This definition alone does NOT establish the frozen axiom
+x<y iff exists z, x+S(z)=y; that arithmetic theorem remains a later producer.
+[EQ-M] and this definition are the exact atomic truth interfaces.
+
+8. Actual quantifier-free guard recursion and truth consumption
+
+For a finite list of variables use the already specified raw nested-pair
+environment. This section concerns unary-EA terms with zero, successor,
+addition, multiplication and unary EXP (optionally the proved auxiliaries
+subtraction and n). It does not compile the frozen binary-power symbol as
+if it were this unary EXP. The accepted bounded binary-power expansion is
+consumed only after proving the unary-EA model axioms.
+
+For two representative assignments a_i,b_i let H be the finite and of
+all delta(a_i,b_i), with empty conjunction one. H is stable by section3.
+A structural recursion on terms produces an actual proof
+ H-delta(t(a),t(b))==0.
+For a variable this is finite-conjunction projection. Zero uses QREF and
+the Boolean identity H-one==0. For unary operations combine the child
+guard and the supplied unary guard by the mask constructor. For a binary
+operation combine its two child guards with its section6 binary guard.
+Every child is a previously constructed proof. Cartesian identities justify
+selection of a tuple's coordinates; they assert no quotient operation P.
+
+For a quantifier-free formula compile falsity as0, equality as delta of its
+term codes, strict order as LT of its term codes, and implication p->q as
+n(p-q). All outputs have supplied Bool witnesses. The analogous recursion
+returns H-delta(P(a),P(b))==0. Falsity uses reflexivity; equality uses [DEQ],
+strict order [DLT], and an implication uses [BR] plus its finite four-input
+Boolean truth table. In that last case the table says equality of the two
+antecedent Boolean values and of the two consequent values implies equality
+of their implication values. The mask method consumes the two child guards;
+[BR] converts the finite iff formulas back to the exact delta output. There
+is no arbitrary predicate-congruence premise and no evaluation oracle.
+
+Now define term interpretation in M by its well-defined operations. Structural
+induction gives its value q(t(a)). For formulas the atomic cases are [EQ-M]
+and the definition of ltM, falsity is exclusion of beta(0), and implication
+is the ultrafilter Boolean law for n(p-q). Thus for every raw assignment
+ U(beta(P_phi(a))) iff phi is true in the constructed prestructure M.
+This is a complete quantifier-free truth/guard construction. It uses induction
+on finite external syntax, not induction inside M. All assignments in M
+have representatives by ordinary quotient induction; no numerical input of
+the raw term algebra or global representative-choice function is required.
+
+9. Exact accomplishment and remaining gap
+
+The local argument supplies a concrete nontrivial numerical prestructure M,
+its equality, successor/arithmetic/EXP/subtraction lifts, strict-order relation,
+and a proof-producing quantifier-free congruence/truth interface, all using
+one B and one U and actual current Bare derivations. The five existing delta
+certificate families were consumed, not reproved or renamed as Lean theorems.
+The newly closed steps are the current-Bare certificate interpretation,
+U-safe guard composition, Boolean reflection, binary-operation assembly,
+Boolean-output equality/strict-order guards and their finite-syntax consumer.
+
+The next substantive gap is the BOUNDED binder. It must consume the existing
+quantifier_context and quantifier_bound proof constructors with the recursive
+body's real guards, and then use arbitrary-index and explicit counterexample
+certificates for both truth directions. That is not a consequence of the
+quantifier-free truth statement alone. The remaining arithmetic/order axioms,
+full bounded induction/downstep consumption, and same-carrier binary-power
+expansion still have to be assembled into the exact frozen EFA1 model and
+consistency comparison. Kernel formalization of these conventional suppliers
+also remains open. No final model, EFA consistency endpoint, or machine
+runtime theorem is claimed here; no extra final premise was introduced.

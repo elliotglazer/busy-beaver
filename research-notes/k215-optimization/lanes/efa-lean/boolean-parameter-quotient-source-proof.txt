@@ -1,0 +1,205 @@
+Boolean parameter quotient from the exact current Bare calculus
+
+Status: COMPLETE_CONVENTIONAL_CONSTRUCTION_PENDING_INDEPENDENT_REVIEW.
+Source proof only. No new Lean module, kernel result, ultrafilter choice or
+numerical model is claimed. All frozen Meaning/targets are unchanged.
+This construction uses raw Nat codes directly, including every alias.
+
+1. Fixed notation and checked inputs
+
+Write a == b for an ACTUAL Bare(eqCode a b) proof object. Its constructors
+are precisely the19 retained schemes and MP from checked HornErasure.
+The already checked operations refl,symm,trans,compLeft,compRight,pairCong
+compose such proofs, and Cartesian.compAssoc/compPair/leftIdentity give
+substitution into explicit Cartesian environments. Their arguments are
+unrestricted raw Nat codes.
+
+I=pairCode5 9; one=comp1 0; N=ArithmeticBase.zeroTest.
+For raw a,b put
+ n(a)=comp N a,
+ add(a,b)=comp13(pairCode a b),
+ sub(a,b)=comp17(pairCode a b),
+ and(a,b)=sub(a,n(b)),
+ or(a,b)=n(and(n(a),n(b))).
+
+The following actual proofs are already available:
+ n(0)==one                    ArithmeticBase.zeroTestZero
+ n(one)==0                    BooleanCases.zeroTestOne
+ comp N 1==0                  ArithmeticBase.zeroTestSuccessor
+ n(comp1 a)==0                ZeroTestAddition.zeroTestAfterSuccessor a
+ n(n(n(a)))==n(a)             BooleanCases.zeroTestTriple, composed with a
+ add(a,0)==a                  ArithmeticBase.addZero a
+ sub(a,0)==a                  ArithmeticBase.subtractZero a
+ sub(0,a)==0                  ArithmeticBase.zeroSubtract a
+ sub(a,a)==0                  SubtractionDiagonal.subtractionDiagonal a
+ n(add(a,b))==and(n(a),n(b))   ZeroTestAddition.zeroTestAddition a b.
+
+The n-cubed specialization uses compLeft with a and explicit compAssoc
+steps. It is not a pointwise Boolean-value assumption. Distribution of a
+common composition through sub/add is ArithmeticBase.binarySubstitution.
+Composing one or zero uses oneComp and zeroComp. Thus every substitution
+normalization used below has a direct proof recipe from checked APIs.
+
+2. Setoid, faithful embedding and canonical operations
+
+Define a~B b iff Nonempty(Bare(eqCode(n(a),n(b)))). Reflexivity, symmetry
+and transitivity follow by placing the corresponding checked actual proof
+operations inside Nonempty. Let B be the quotient Nat/~B, with class [a].
+Its meaning is the Boolean expression n(a), NOT the raw expression a.
+
+Define J:B -> LiteralQuotient.Carrier by J([a])=ofCode(n(a)). This is
+well-defined by LiteralQuotient.ofCode_eq_iff. It is injective: an equality
+of the two images gives exactly Nonempty(Bare(eqCode(n(a),n(b)))), hence
+[a]=[b]. Quotient induction supplies the arbitrary-class statement. No
+numerical arithmetic quotient, satisfaction relation or model is used.
+
+Set
+ bottom=[one], top=[0], compl([a])=[n(a)], meet([a],[b])=[add(a,b)],
+ join(x,y)=compl(meet(compl(x),compl(y))).
+
+Complement respects ~B: from da:n(a)==n(a') use compRight N da, obtaining
+n(n(a))==n(n(a')). For meet take da:n(a)==n(a') and db:n(b)==n(b').
+The EXACT equality witness between its chosen representatives is
+ trans (zeroTestAddition a b)
+   (trans (compRight17 (pairCong da (compRight N db)))
+          (symm (zeroTestAddition a' b'))).
+Its endpoints are n(add(a,b)) and n(add(a',b')). The middle term is
+sub(n(a),n(n(b))) on each side, exactly and(n(a),n(b)). Thus quotient
+meet is well-defined without assuming a==a' or b==b'. Join descends as a
+composition of the preceding operations.
+
+The images satisfy these actual literal-quotient equalities:
+ J(bottom)=ofCode0; J(top)=ofCode(one);
+ J(compl([a]))=ofCode(n(n(a)));
+ J(meet([a],[b]))=ofCode(and(n(a),n(b)));
+ J(join([a],[b]))=ofCode(or(n(a),n(b))).
+They follow from section1, the construction, and literal congruence. This
+is the bridge used to transfer literal Boolean identities to B below.
+
+3. Proof-producing finite Boolean identity lemma
+
+We need a finite syntactic identity lemma, not an assumption that every
+n(a) has a particular standard value. Let expressions be built from a
+fixed finite list of Boolean variables by0,1,not,and,or. Interpret them as
+the raw terms0,one,n,and,or above. Initially variable j is n(pi_j), where
+ pi_0=L=5, pi_(j+1)=comp pi_j R, R=9.
+
+Claim: whenever two such finite expressions have identical truth tables,
+there is a finite Bare proof that their coordinate interpretations are
+literally equal. There is a concrete recursive proof procedure:
+
+For k=0 variables, recursively normalize the expression to0 or one.
+The entire reduction table is derived from the checked facts in section1:
+ n(0)=one, n(one)=0;
+ and(0,0)=0, and(0,one)=0, and(one,0)=0, and(one,one)=one.
+For example and(one,0)=sub(one,one)=0 consumes subtractionDiagonal(one);
+and(one,one)=sub(one,0)=one consumes subtractZero(one). The other two
+entries use zeroSubtract/subtractZero and the zero-test equalities.
+For or expand its displayed definition and use the same table.
+At each expression node, compRight/pairCong lift child equalities before
+one table equality is composed. If the two truth-table outputs agree,
+both sides reduce to the SAME raw constant, and trans/symm gives equality.
+A false identity has unequal constants and supplies no such leaf proof.
+
+For k>0 let F,G be the two coordinate interpretations and set
+ B0=pairCode0 I,
+ B1=pairCode(one) I,
+ T=pairCode(comp1 L) R.
+Normalize F composed with B0, and similarly G, by structural recursion on
+the expression. The first Boolean variable becomes n(0)=one; pi_(j+1)
+composed with B0 becomes pi_j. This produces the k-1 variable true-face
+interpretations, with actual equality proofs. Recursively obtain their
+identity and compose those normalizations to get
+ base : comp F B0 == comp G B0.
+
+Do the same with B1. The first variable becomes n(one)=0 and the others
+become pi_j, giving an ACTUAL false-face proof
+ positive : comp F B1 == comp G B1.
+There are structural normalization proofs
+ comp F T == comp(comp F B1) R,
+ comp G T == comp(comp G B1) R.
+For the first variable these use n(comp1 L)==0, zeroComp R and n(one)==0.
+For every later variable both sides are n(comp pi_j R), by projection
+and associativity. Constants use zeroComp/oneComp; each Boolean connective
+uses compAssoc, binarySubstitution and literal congruence on its children.
+This accounts for the whole normalization algorithm, not an oracle.
+Compose the first normalization, compLeft positive R, and the inverse
+second normalization. The result is
+ step : comp F T == comp G T.
+Finally BooleanCases.caseSplit F G base step gives F==G. This is the
+checked row19-derived operation, with two ACTUAL equality proofs. It
+introduces no induction axiom, semantic case rule, or assumed hypothesis.
+The procedure terminates because the recursive truth-table branches reduce
+k by1 and each normalization recurses over a strict expression subtree.
+
+To specialize to arbitrary raw a_0,...,a_(k-1), compose this resulting proof
+with the explicit right-nested tuple P(a_0,P(a_1,...P(a_(k-1),0)...)).
+Projections, compAssoc/compPair and the structural connective substitutions
+identify each variable with n(a_j). This proves uniformity for EVERY raw
+code, including0, arbitrary atomic codes and composite self-aliases.
+No standard input evaluation of those codes has entered the argument.
+
+This procedure is the exact source mechanism in sum_boolean.py:17-43,
+now spelled out using the checked current-calculus caseSplit. It does not
+import old proof schemes as fresh axioms or depend on an unproved Python
+normalizer. The explicit nodewise proof instructions above replace that
+normalizer for the conventional argument.
+
+4. Actual Boolean algebra, not an intended interpretation
+
+Apply section3 to the following finite identities, then use the equations
+for J and its injectivity. Here p,q,r range over arbitrary B classes:
+ meet and join are each commutative, associative and idempotent;
+ meet(p,top)=p; meet(p,bottom)=bottom;
+ join(p,bottom)=p; join(p,top)=top;
+ meet(p,join(p,q))=p; join(p,meet(p,q))=p;
+ meet(p,join(q,r))=join(meet(p,q),meet(p,r));
+ join(p,meet(q,r))=meet(join(p,q),join(p,r));
+ meet(p,compl(p))=bottom; join(p,compl(p))=top;
+ compl(compl(p))=p.
+
+These are17 explicit identity schemas on at most3 Boolean variables.
+Their finite tables check the premises of the proof-producing lemma; the
+lemma then supplies actual literal proofs for arbitrary representatives.
+Define x<=y iff meet(x,y)=x. Reflexivity is idempotence. Antisymmetry uses
+commutativity. For transitivity, if meet(x,y)=x and meet(y,z)=y, then
+ meet(x,z)=meet(meet(x,y),z)=meet(x,meet(y,z))=meet(x,y)=x.
+Absorption and associativity/commutativity prove meet/join have the required
+greatest-lower-bound/least-upper-bound properties. Units give bottom/top;
+distributivity and the two complement laws give a Boolean algebra.
+All these order properties are derived from the just-proved identities.
+There is no new assumed BooleanAlgebra structure or pointwise semantics.
+
+5. Exact collapse/refutation equivalence
+
+The embedding equations identify J(bottom) with literal0 and J(top) with
+literal one. Therefore
+ bottom=top iff ofCode0=ofCode(one)
+            iff Nonempty(Calculus.Derivation1).
+The first equivalence uses injectivity in the reverse direction. The
+second is the checked LiteralQuotient.zero_eq_one_iff_refutation, not a
+semantic consistency theorem. Equivalently, a direct current-Bare witness
+0==one is chained between n(one)==0 and the inverse n(0)==one to produce
+one~B0. This covers both directions at the actual canonical representatives.
+Consequently the locally assumed absence of a target1 proof makes B
+nontrivial. That assumption will be discharged in the model/refutation
+comparison; it is not added to any frozen target.
+
+6. Precise ultrafilter consumer, ready for a subsequent construction
+
+For any proper ultrafilter U on THIS B, membership respects every proved
+Boolean implication p-q==0. To see the exact connection, write p=n(a),
+q=n(b). Section1's n-cubed proof gives n(n(q))==q. Thus
+ and(p,n(q))=sub(p,n(n(q)))==sub(p,q)==0.
+Under J this is [p] meet compl([q])=bottom, where [p] and [q] denote their
+Boolean classes via parameters a,b. If U contains [p] but not [q], the
+ultrafilter contains compl([q]), hence their meet bottom, a contradiction.
+This proves the membership implication without p or q being literally0/1.
+It is a lemma about an actual supplied ultrafilter, not an existence axiom.
+
+Next construction: apply a classical Boolean-ultrafilter existence theorem
+to the established nontrivial B and retain that same U. Then prove the
+numerical delta equivalence/congruences and form Nat/~U. None of that
+numerical quotient, bounded truth theorem, or unary-EA model follows merely
+by renaming this Boolean carrier. The source packet closes only this
+Boolean-parameter quotient and its proof-producing laws.

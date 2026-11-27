@@ -1,0 +1,242 @@
+Conventional consistency calibration for the frozen20 EFA search
+Draft for independent audit, 2026-11-13T04:20Z
+
+Claim under review
+
+The numerical AX/MP calculus in efa_sum.py has a proof of E(Z,C(S,Z))
+if and only if EFA-1 has a finite classical refutation. EFA-1 remains the
+full first-order, binary-power theory frozen in theory-efa1.json. No schema,
+machine source, or target is changed here. This is a conventional mathematical
+comparison, supported by independently replayed local derivations. It is not
+a kernel formalization or an implemented global proof extractor.
+
+Write F20 |- f == g for literal function equality in the Horn calculus.
+Distinguish this from the numerical equality predicate
+  delta(f,g)=N((f-g)+(g-f)), N(f)=1-f,
+where subtraction is truncated. Meet of Boolean terms is p AND q=p-N(q).
+Every Boolean term is represented in the form N(f); for example the meet of
+N(f),N(g) equals N(f+g) by an already derived literal identity.
+
+1. The common-input algebra and its Boolean quotient
+
+Let F be the closed term algebra of the seven named functions and any extra
+atomic numerical codes, with C, P and SUM. A term denotes a unary function,
+but we do not assume a set of numerical inputs or evaluate it at an input.
+All terms at this stage share one abstract input. Composition, pairing and
+the projections express finite parameter environments within that one input.
+
+The numerical coding is C(a,b)=4*pair(a,b), SUM(a,b)=4*pair(a,b)+2,
+P(a,b)=4*pair(a,b)+3. Code0 is Z; C(0,0)=0 is the only self-decoding case
+and agrees with the derived zero-composition equation. Other codes1 mod4
+are atomic constants. They are not identified with zero in the reverse
+comparison. A symbolic proof specializes to a numerical proof because each
+constructor and AX/MP step commutes with numerical coding. Thus numerical
+consistency implies consistency of the closed symbolic calculus used below.
+
+Quotient the Boolean terms by F20-provable literal equality. The derived
+finite-Boolean-case constructor proves all Boolean-algebra identities,
+uniformly after replacing each raw term metavariable. Literal equality is
+an equivalence and respects composition and pairing by rows15-18; it also
+respects SUM by the proved sum_congruence constructor. Therefore this is
+a Boolean algebra B, not just a list of intended truth values. Its zero and
+one are the classes of Z and C(S,Z). Under the assumed absence of an F20
+refutation these classes differ. Choose an ultrafilter U on B.
+
+For a Boolean p, write U(p) for membership of its class in U. Every proved
+literal Boolean implication p-q=0 implies U(p) -> U(q). To see this, use the
+proved Boolean identity p-q=p AND N(q) and the ultrafilter laws. This step
+does not require a Boolean value to be literally equal to0 or1 in F20.
+
+2. Numerical quotient and genuine equality
+
+On F set f~g precisely when U(delta(f,g)). The independently checked
+reflexivity, symmetry and transitivity identities make this an equivalence.
+Let M=F/~. Interpret0,S,+,*,exp on representatives using Z,C(S,f),
+C(ADD,P(f,g)), C(SUM(Z,R),P(f,g)), and C(EXP,f). Their checked guarded
+delta-congruence identities make all these operations well-defined on M.
+The auxiliary subtraction operation is well-defined for the same reason.
+Define f<=g by U(N(f-g)); guarded subtraction and zero-test congruence make
+this independent of representatives. delta is now actual equality on M
+by definition of ~; literal F20 equality is never substituted for it.
+
+Pairing P and projections L,R are environment machinery. They are NOT
+asserted to descend to arithmetic operations on M. An arithmetic variable
+can be represented by any member of F, including a term containing P or SUM.
+Every congruence theorem just used is uniform in such representatives.
+
+3. Structural bounded-formula construction, including all parameters
+
+Fix a finite list of free first-order variables. Encode its environment by
+a right-nested P tuple; the corresponding compositions of L,R select its
+coordinates. Compile arithmetic terms using the well-defined operations
+above. Compile atomic equality to delta and atomic<= to N(subtraction).
+Compile falsity, negation and implication by their Boolean operations.
+For a bounded binder i<t compile
+  ALL(P,t,x)=N(SUM(Z,N(P)) applied to P(t,x)),
+  EXISTS(P,t,x)=NN(SUM(Z,P) applied to P(t,x)).
+P(i,x) is itself in the literal form N(raw(i,x)). All other free variables
+are retained in x. Renaming/moving the bound variable to the first coordinate
+uses only explicit Cartesian composition; the source bound excludes that
+variable. For <= bounds use i<S(t), as justified in paragraph4 below.
+
+Inductively retain a derived guard for each term/formula saying that changing
+the free coordinates to delta-equal representatives changes its output to
+a delta-equal output. For atoms this follows from arithmetic congruence and
+delta transitivity. For connectives it is finite Boolean reasoning. For a
+quantifier, first hold the bound fixed and use quantifier_context: its guard
+is the conjunction of the parameter equalities and is independent of the
+new first coordinate. The child guard supplies the actual summand premise.
+Then change the bound with quantifier_bound: the child guard with all other
+coordinates fixed supplies its required index-congruence premise. Compose
+these two conclusions by delta transitivity. Both constructors check their
+premise endpoints and emit ordinary F20 proofs. General finite conjunctions
+and coordinate reindexing use finite Boolean reasoning and composition.
+
+This is a structural proof recipe on the finite syntax tree, not an assumption
+that an arbitrary raw function respects ~. In particular we do not apply
+quotient substitution to an arbitrary raw term. The proof constructors and
+their checked nontrivial consumers are in sum_quantifiers.py,
+sum_quantifier_transport.py and sum_arbitrary_index.py. A single recursive
+front end implementing this whole induction is not yet written; the above
+recipe specifies how the existing constructors compose without a new premise.
+
+The arbitrary-index rules, consuming the derived bound guard, prove
+  ALL(P,t,x) AND LT(s,t) -> P(s,x),
+  LT(s,t) AND P(s,x) -> EXISTS(P,t,x),
+where LT(s,t)=NN(t-s). The new sum_quantifier_witness.py proves, for arbitrary
+raw and without a quotient-congruence assumption about raw,
+  NOT ALL(P,t,x) -> LT(w,t) AND NOT P(w,x),
+  EXISTS(P,t,x) -> LT(v,t) AND P(v,x).
+The witnesses are explicit nested-SUM terms. For the first, put Q=ALL(P),
+R=ALL(Q), and w=pred(SUM(Z,R after successor)). Apply the already proved
+downstep theorem to Q, noting Q(0)=1 and Q(i+1)=Q(i) AND P(i).
+Its downstep has Q(w)=1,Q(w+1)=0, so P(w)=0. The second clause uses this
+construction with NOT P and the proved bounded-quantifier duality.
+
+It now follows by structural induction that a compiled Boolean belongs to U
+iff its first-order bounded formula is true in M. Universal truth follows
+from arbitrary-index elimination; failure follows from the explicit witness.
+Existential truth and failure are dual. This also shows that the semantics
+does not depend on chosen representatives. There is no satisfaction or
+pointwise-correctness axiom hidden in this induction.
+
+4. The exact unary-EA arithmetic axioms and induction
+
+Use Beklemishev's EA presentation with unary exp=2^x and <=. Its P1-P8 are
+successor nonzero/injective, the two addition equations, the two multiplication
+equations, and exp(0)=1, exp(Sx)=exp(x)+exp(x). Successor injectivity is the
+checked identity delta(Sa,Sb)=delta(a,b). Successor nonzero is checked in
+sum-ea-order.json.gz. Addition and exp are frozen rows8,9,13,14. The SUM
+base/step equations and checked multiplication commutativity give the exact
+second-argument multiplication equations.
+
+P9 is a<=0 iff a=0. The checked literal equation N(a-0)=delta(a,0) gives it.
+P10 is a<=Sb iff (a<=b or a=Sb). Both Boolean implications are independently
+checked in sum-ea-order.json.gz. The same certificate checks both directions
+of LT(a,Sb) iff a<=b. Their proofs use the existing two-coordinate diagonal
+constructor: the zero faces follow by zero/successor cases, and shifting a,b
+together by successor leaves each implication's failure term unchanged by
+frozen joint-successor subtraction. No ordinary-subtraction recursion axiom
+or total-order assumption is added.
+
+For bounded induction, fix any compiled P(i,x), parameter representatives x,
+and assume its base and all successor implications hold in M. If P(n,x)
+fails for a representative n, the checked full downstep clause gives a
+representative w with LT(w,n), P(w,x), and NOT P(Sw,x). This contradicts the
+assumed successor implication at [w]. Thus induction holds for every bounded
+formula with all parameters. The Boolean-to-first-order equivalence above
+has already been established, so this is genuine first-order induction,
+not an external induction rule or an argument about standard numerals only.
+
+Consequently M is a model of the stated first-order unary-EA presentation.
+
+5. Full binary power and the unchanged EFA-1 target
+
+Beklemishev, Reflection principles and provability algebras in formal
+arithmetic, 2005, section1.1, pp.6-7, states that unary EA is a conservative
+definitional extension of I-Delta-0+Exp. He also gives conservative definitions
+for all elementary functions, closure under bounded products/recursion, and
+bounded induction in the extended language. Binary power is the elementary
+bounded product product(i<n,a); this includes a^0=1 and a^(n+1)=a^n*a.
+Thus M expands to the binary-power presentation; the extended bounded
+induction is part of the cited theorem. We are not changing EFA-1 to unary
+EA, nor assuming correctness of either proposed explicit Pow term.
+
+Use the usual strict order a<b iff exists z, a+Sz=b. In EA this relation is
+equivalent to its bounded version with z<=b. Here is the bounded-induction
+argument, so no unrestricted-induction theorem is being silently imported.
+
+First derive0<=b, b<=b, and transitivity of <= from P9/P10 by quantifier-free
+induction. For transitivity induct on the last bound c in
+(a<=b AND b<=c)->a<=c; the P10 split b<=Sc is b<=c or b=Sc.
+Quantifier-free induction on b gives Sa<=Sb iff a<=b. Its base reduces by
+P9/P10 and successor nonzero/injectivity; its successor step applies P10
+to both sides. Addition-left-zero, successor in the first argument and
+commutativity follow by quantifier-free induction from P3/P4. Quantifier-free
+induction on z now gives a<=a+z, and commutativity gives z<=a+z.
+
+Bounded induction on b proves
+  a<=b iff exists z<=b, a+z=b.
+At b=0 use P9 and z=0. At Sb, P10 splits a<=Sb into a<=b or a=Sb.
+The first case uses the previous witness z and new witness Sz, whose bound
+is Sa<=Sb with a=z; the second uses witness0. Conversely a witness always
+gives a<=a+z=b by the already proved domination law. Every induction formula
+here is bounded in the original <= language, with a as a retained parameter.
+
+Any witness a+Sz=b satisfies z<=Sz<=a+Sz=b and a<=a+Sz=b. Consequently
+  (exists z, a+Sz=b) iff (exists z<=b, a+Sz=b),
+and a<b implies a<=b. A quantifier bounded by this new strict order can
+therefore be rewritten with the old <= bound and its bounded defining
+formula. This proves preservation of the bounded-formula class and bounded
+induction, including after adding the elementary binary-power function.
+The resulting reduct satisfies the nine exact EFA-1 arithmetic families and
+its full bounded-induction schema, including formulas containing binary power.
+
+Primary-source links, inspected directly:
+  https://doi.org/10.1070/RM2005v060n02ABEH000823
+  https://www.researchgate.net/publication/27709465_Reflection_principles_and_provability_algebras_in_formal_arithmetic
+The second is the author's uploaded full paper, section1.1 pp.6-7.
+The EFA-1 presentation is Avigad, Number theory and elementary arithmetic,
+printed p260: https://www.andrew.cmu.edu/user/avigad/Papers/elementary.pdf
+
+6. The other consistency direction
+
+In any EFA-1 model expand by conservative definitions for the elementary
+functions. Interpret a closed F20 function code recursively as an elementary
+unary function. Use elementary Cantor pairing with its elementary inverse
+projections, composition, the represented bounded sum, and unary2^x.
+Extra atomic codes may be interpreted by the zero function in this direction.
+The only numeric constructor collision, C(0,0)=0, is sound for composition.
+Each ground equation row0-14 is then valid. Rows15-18 preserve equality.
+For row19, the three universally quantified function-equality premises imply
+f(n,x)=g(n,x) by bounded induction on n; all parameters remain in x and all
+represented functions are elementary. Thus its Horn implication is valid.
+Every AX/MP proof is sound. The target E(Z,C(S,Z)) would imply0=1 at any
+input. Hence consistency of EFA-1 implies absence of the F20 refutation.
+
+Together with paragraphs1-5 this yields the conventional consistency
+equivalence, pending independent audit of this complete argument.
+
+7. Evidence and scope
+
+New bounded witness certificates have242195 and249948 AX/MP rows, stored in
+2.46MB and2.54MB. The exact20-schema verifier checks each endpoint and rejects
+both a changed endpoint and schema20. Their two-parameter substitution at
+P(n,(a,b))=N((n-a)+(b-n)) also independently replays. No duplicate specialized
+certificate is stored. sum-ea-order has136010 rows,1.38MB compressed, with
+the same two negative controls.
+
+The consistency argument uses classical ultrafilter existence externally.
+It does not assert a PA proof of that existence or a PA formalization of this
+comparison. No standardness of M is assumed. The semantic proof avoids a
+global Herbrand implementation; an effective proof transformation can be
+obtained externally by enumerating F20 refutations once an EFA-1 refutation
+is given and using the proved equivalence for termination. No elementary
+complexity or internal termination bound is claimed.
+
+The literal427-state candidate and its simulation evidence remain separate.
+This note does not replace a proof of source search fairness, parser fidelity,
+the unbounded physical simulation theorem, or a final kernel audit. Existing
+receipt fields full_EFA_reverse_proof=false describe their local check scope
+and have not been retroactively rewritten. The43-node geometric binary-power
+candidate and its direct recurrence proof remain optional, unfinished work.

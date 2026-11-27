@@ -1,0 +1,91 @@
+"""Independent source-rule, endpoint and twelve-schema replay for the example.
+Does not import the proof generator or either compiler.
+"""
+from pathlib import Path
+import json,hashlib,copy
+from check_pra12_calibration import Check
+import pra12_equations as src
+
+def freeze(x):return tuple(freeze(t)for t in x)if isinstance(x,list)else x
+
+def expected_rows():
+    v=lambda i:('var',i);a=src.app;s=('succ',);z=('zero',0)
+    h=('comp',2,s,(('proj',2,1),));count=('rec',z,h);x=v(0);f=a(count,x);args=(x,f)
+    return[('REC0',1,count,()),('RECS',2,count,x,()),('DEF',2,h,args),
+      ('DEF',2,('proj',2,1),args),('CONG',2,s,(3,)),('TRANS',2,4),
+      ('TRANS',1,5),('REFL',2,a(s,x)),('GOODSTEIN',2,f,x,a(s,v(1)),0,6,7),
+      ('SUBST',8,1,(x,a(z)))]
+
+class EquationCheck(Check):
+    def endpoints(self,kind=None):
+        Z,S,L,R=(self.put(x)for x in('Z','S','L','R'));C,P,E,It=self.C,self.P,self.E,self.It;I=P(L,R)
+        def pack(xs):return Z if not xs else xs[0]if len(xs)==1 else P(xs[0],pack(xs[1:]))
+        def projection(n,i):
+            if n==1:return I
+            if i==0:return L
+            if n==2:return R
+            return C(projection(n-1,i-1),R)
+        def rec(g,h):return C(C(L,R),It(P(Z,P(g,I)),P(C(S,L),P(h,C(R,R)))))
+        memo={}
+        def function(f):
+            if f in memo:return memo[f]
+            n=src.arity(f);tag=f[0]
+            if tag=='zero':out=Z
+            elif tag=='succ':out=S
+            elif tag=='proj':out=projection(n,f[2])
+            elif tag=='comp':
+                out=C(function(f[2]),pack([function(t)for t in f[3]]))
+                if n==0:out=C(out,Z)
+            else:
+                g,h=function(f[1]),function(f[2])
+                out=C(rec(g,C(h,P(L,C(L,R)))),P(I,Z))if n==1 else rec(g,h)
+            memo[f]=out;return out
+        def term(t,k):
+            if t[0]=='var':return projection(k,t[1])
+            f,args=t[1:]
+            return function(f)if not args else C(function(f),pack([term(x,k)for x in args]))
+        rows=expected_rows();equations=src.check(rows)
+        d=self.cert['definitions'];assert [freeze(x)for x in d['source_rows']]==rows
+        assert [freeze(x)for x in d['source_equations']]==equations
+        assert d['induction_source_line']==8 and d['unary_source_line']==9 and self.cert['premises']==[]
+        expected={f'source_line_{i}':E(term(a,k),term(b,k))for i,(k,a,b)in enumerate(equations)}
+        F,G=self.put('parameter','F_context'),self.put('parameter','G_context')
+        q=[projection(4,i)for i in range(4)];tail=q[1:]
+        expected.update(context4_base=E(pack([Z]+[projection(3,i)for i in range(3)]),P(Z,I)),
+          context4_step=E(pack([C(S,q[0])]+tail),P(C(S,L),R)),
+          context4_update_F=E(pack([q[0],F]+tail),P(L,P(F,R))),
+          context4_update_G=E(pack([q[0],G]+tail),P(L,P(G,R))))
+        return expected,[]
+
+def main():
+    root=Path(__file__).parent;path=root/'pra12-goodstein-adapter.json';cert=json.loads(path.read_text());result=EquationCheck(cert).verify(None)
+    bad=copy.deepcopy(cert);bad['conclusions']['source_line_8']['formula']=bad['conclusions']['source_line_0']['formula']
+    try:EquationCheck(bad).verify(None)
+    except (AssertionError,IndexError):pass
+    else:raise AssertionError('wrong induction endpoint accepted')
+    negatives=0;valid=expected_rows()
+    changes=[('GOODSTEIN',2,valid[8][2],valid[8][3],src.zero(),0,6,7),
+             ('GOODSTEIN',3,*valid[8][2:]),
+             (*valid[8][:-1],99)]
+    for changed in changes:
+        bad=valid[:8]+[changed]
+        try:src.check(bad)
+        except (AssertionError,IndexError):negatives+=1
+        else:raise AssertionError('malformed induction source accepted')
+    bad=copy.deepcopy(cert);bad['proof'][0]=['PREM',0]
+    try:EquationCheck(bad).verify(None)
+    except (AssertionError,IndexError):pass
+    else:raise AssertionError('unproved premise accepted')
+    # These are integration negative controls, separate from independent replay.
+    from pra12_equation_compiler import EquationCompiler
+    p=EquationCompiler();_,k,f,g,w,*_=valid[8]
+    try:p.goodstein(k,f,g,w,[])
+    except AssertionError:pass
+    else:raise AssertionError('missing actual premise proofs accepted')
+    ref=p.refl(p.Z)
+    try:p.goodstein(k,f,g,w,[ref,ref,ref])
+    except AssertionError:pass
+    else:raise AssertionError('wrong actual premise proofs accepted')
+    result.update(status='PASS_INDEPENDENT_GOODSTEIN_ADAPTER',certificate_sha256=hashlib.sha256(path.read_bytes()).hexdigest(),source_lines=10,source_induction_line=8,source_negative_controls=negatives,wrong_induction_endpoint_rejected=True,unproved_premise_row_rejected=True,missing_actual_premises_rejected=True,wrong_actual_premises_rejected=True,scope='Exact source induction and all compiled equations checked independently; four context-4 tuple equations also checked. First-order bridge and kernel formalization remain separate.')
+    (root/'pra12-goodstein-adapter-check.json').write_text(json.dumps(result,indent=2)+'\n');print(json.dumps(result,indent=2))
+if __name__=='__main__':main()

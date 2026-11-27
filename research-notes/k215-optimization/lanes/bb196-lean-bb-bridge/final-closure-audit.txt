@@ -1,0 +1,81 @@
+Independent final BB196 closure audit
+Reviewer: physical_folds
+Verdict: PASS for the three exact sealed declarations, under standard classical Lean axioms.
+
+Frozen targets and checked receipt
+The manifest-approved exports are WeakArithmeticBB196.no_upper_bound,
+WeakArithmeticBB196.no_value, and WeakArithmeticBB196.true_value_independent.
+The compiled source hashes are respectively 4d5f3abd..., 95fe0877..., and
+9dabb4fe..., recorded in full in final-closure-audit.json. All match the current
+sealed files and the independent sealed-source-identity-audit.json.
+The actual remote receipt reports completion at 2026-11-13T04:26:36Z.
+Raw receipt SHA256:
+f98c8a1f544660b85c34969168c0a3bfaab33c6847ac565e23f3a102ca3ab206.
+I parsed the downloaded receipt directly. No Lean check was rerun for this audit.
+
+Binder table
+Declaration | Binder | Scope | Class | Author-approved source
+no_upper_bound | k : Nat | explicit input, universal | SOURCE | FullDeclarationReview.txt, FILE targets/NoUpperBound.lean
+no_value | k : Nat | explicit input, universal | SOURCE | FullDeclarationReview.txt, FILE targets/NoValue.lean
+true_value_independent | k : Nat | existential conclusion witness | SOURCE | FullDeclarationReview.txt, FILE targets/TrueValueIndependent.lean
+
+Input-binder counts: SOURCE 2; STANDING 0; TYPING 0; RULED 0; EXCESS 0.
+Conclusion-bound witness count: SOURCE 1. There are no other implicit, instance,
+section-variable, or premise binders. In particular no consistency, truth,
+PA-containment, totality, correctness, or bridge assumption is added to an export.
+The existential theorem's truth assertion belongs to its conclusion.
+
+Literal-definition verdict
+BODY_MATCH: OK
+PUBLIC_CARRIER: OK
+WELL_DEFINEDNESS: N/A_LITERAL
+CHARACTERIZATION: OK
+CHOICE_INDEPENDENCE: N/A
+DEFINITION_VERDICT: PASS
+
+The two meaning inputs retain the exact author-approved hashes, 45b84f90... for
+_OmegaProbe and 2622a3b8... for DefinitionsProposal. The fixed theory is Q plus
+all bounded induction instances plus the displayed logarithm/exponential Omega1
+sentence. BB bounds quantify over the canonical complete list of all total
+196-state binary tables. Exact-n trace and tape semantics count the transition
+into halt. StandardMeaning.upperBoundSentence_iff proves the ordinary all-table
+runtime meaning, and exists_true_value consumes it with the finite least-bound
+lemma. The successor value formula is upperBound(k+1) and not upperBound(k);
+its zero case is upperBound(0). No fallback, arbitrary selected definition,
+restricted valid locus, or artificial PA196 conjunct is present.
+
+Actual proof consumption
+The first target directly applies Provider.no_upper_bound k. That provider
+uses the proved theory inclusion and the internal PA implication from the
+literal all-machine upper bound to the published PA196 nonhalting sentence,
+then the pinned nonhalting_unprovable theorem.
+The second directly applies Provider.no_value k. The provider first uses the
+internal PA value-to-upper-bound proof and then the same contradiction.
+The third directly applies Provider.true_value_independent. It consumes the
+proved existence of a true value, no_value, and standard-model soundness via
+the proved PA inclusion to exclude a proof of the true value's negation.
+The internal literal binding works in arbitrary PA models; no inference here
+replaces internal provability by standard truth alone.
+
+Sealing, exact-type check and trust boundary
+Removing only the registered EndpointProvider import and replacing each sole
+exact Provider application with sorry reconstructs each original approved
+full-file SHA256. All statement hashes match approval. The provider's source
+SHA256 remains d8c8f01563a85fd5b09f58e0e1d345901fc95a89fd35941b3c1cd5fa8dd183da.
+Its new-module dependency graph is acyclic and imports no draft anchor.
+The compiled _SealedExportAudit uses each actual final export at its exact
+approved type. Each final export reports precisely
+[propext, Classical.choice, Quot.sound]. No sorryAx or custom axiom occurs.
+The separately compiled negative control changes the first target's requested
+polarity from not-proves to proves. It fails with the exact expected type
+mismatch on no_upper_bound k, not an import, parser, or resource failure.
+
+Final status
+DECLARATION_FIDELITY: PASS
+COMPILED_CONSUMPTION: PASS
+AXIOM_CLOSURE: PASS_STANDARD_CLASSICAL_LEAN
+NEGATIVE_CONTROL: PASS
+PROOF_STATUS: PROVED
+This verdict concerns the three BB196 weak-arithmetic exports only. It is not
+an empty-axiom result, a numerical computation of BB(196), or a new certificate
+for the independent K/PRA/EFA machine projects.

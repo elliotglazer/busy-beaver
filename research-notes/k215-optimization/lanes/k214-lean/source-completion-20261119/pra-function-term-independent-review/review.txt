@@ -1,0 +1,192 @@
+Independent review of PRA243 actual function and term compiler
+Reviewer: k214_source_completion; 2026-11-19; source only.
+Verdict: SOURCE_REVIEW_PASS_PENDING_LEAN. No correction required for the pinned
+component. This is not node acceptance, kernel acceptance or endpoint closure.
+
+Exact reviewed inputs
+Producer directory:
+lanes/pra-lean/source-completion-20261119/positive-instance/function-term/
+  Champion/PRA243/Proof/EquationCompiler/FunctionCodes.lean
+    d4662d6ca70afc1c5f20930ccca90cd21c8c5a67d3775a057798f81d13d55eae
+  Champion/PRA243/Proof/EquationCompiler/TermCompilation.lean
+    915541a7eacf04b60a8366814def255ff909eb0e9810b66dfbf7c7a7b476cea8
+  source-proof.txt
+    21312d6b90b7d7d20b8d8a1db1d856d321d60a2dfcad1799db2bb288c1db72dd
+  FunctionTermAudit.lean
+    2cd528c33394f346a960a2421ea962205a5c99630f60e868404836d73c5aa56d
+Full contents of both modules, the audit module and conventional proof were
+read. The frozen Meaning, tuple/equality helpers, compiler-construction.txt,
+equation-calculus.txt and relevant complete source routines in pra12_compiler.py,
+pra12_equation_compiler.py and independent pra12_equations.py were compared.
+Exact dependency pins and all eight frozen anchor hashes are in source-check.json.
+
+Frozen syntax and definition bodies
+Meaning.lean defines Function.zero(n), unary succ, proj(i:Fin n),
+comp(g:Function(m+1),fs:Fin(m+1)->Function n), and
+primRec(g:Function n,h:Function(n+2)):Function(n+1). There is no nullary outer
+function in comp, and a primitive-recursive result is never nullary. Term(n)
+has precisely variable(i:Fin n) and app(f:Function k,args:Fin k->Term n).
+Term.rename and Term.subst recurse literally through those arguments.
+
+FunctionCodes.functionCode at line 26 retains that exact indexed carrier and
+every constructor. Zero is Horn.zero; successor is Horn.succ; projection uses
+the existing exact projection n i. For comp it uses C(G,pack(F_i)) at positive
+input arity and C(C(G,pack(F_i)),Z) at input arity zero. The final zero is
+actually present in the definition. No empty outer tuple is accepted, no
+evaluation replaces a closed function, and no replacement datatype is used.
+
+rawRecCode at line 20 is exactly
+ C(C(L,R),It(P(Z,P(G,I)),P(C(S,L),P(H,C(R,R))))).
+The source's rawrec routine has precisely those children in that order.
+Positive parameter arity uses this unmodified code. With parameter arity zero,
+functionCode uses W=C(H,P(L,C(L,R))) and E=P(I,Z), then C(rawRecCode(G,W),E).
+E embeds the single recursion coordinate with a zero dummy; P(L,LR) retains
+index and previous value from the three-coordinate update state, discarding
+the dummy. This matches source lines 49..68 and the first-coordinate recursion
+convention in frozen DefiningEquation.recZero/recSucc. It is a syntactic match,
+not a proof of the base or step recursion equations.
+
+The tuple component is unchanged: pack([])=Z, pack([a])=a, and larger tuples
+are right-nested pairs without a terminal zero. The singleton recursion input
+therefore needs the explicit E adapter; no implicit terminal zero supplies it.
+Projection has no inhabitant at arity zero, identity at arity one, and the
+literal right code at the second coordinate of arity two.
+
+Nullary constancy and nullary composition
+nullaryConstancy at line 48 constructs E(C(F_f,v),F_f) for every actual
+Function 0 and every raw natural v. Only zero, an impossible Fin 0 projection,
+and nullary comp are possible constructors. The zero proof is retained schema
+Derivation.zero; the impossible projection is Fin.elim0. For comp, F_f=C(raw,Z):
+  C(C(raw,Z),v) = C(raw,C(Z,v)) = C(raw,Z).
+The first direction is exactly Derivation.assoc raw zero v; the second is
+composeSecondEq applied to Derivation.zero v. No component constancy is assumed.
+The zero suffix makes this proof possible for every nested description.
+
+nullaryComposition at line 60 constructs the actual defining equation
+  C(C(G,pack(F_i)),Z) = C(G,pack(F_i)).
+Its successive endpoints are C(G,C(pack(F_i),Z)), then
+C(G,pack(C(F_i,Z))), then C(G,pack(F_i)). The code uses assoc in its forward
+direction, packComposition forward under composeSecondEq, and packCongruence
+with an internally constructed nullaryConstancy proof for each actual fs i.
+Thus every component is consumed, with no missing premise and no evaluation.
+At outer arity one the tuple is its single entry, so the same proof still has
+the exact endpoints. The frozen outer-arity restriction m+1 is preserved.
+
+Terms, contexts and closed syntax
+TermCompilation.termCode at line 20 uses projection(k+1,i) for a variable and
+applyCode at the exact function arity for an application. applyCode is the
+bare function code at arity zero, and C(functionCode f,pack(arguments)) at
+positive arity. The compiler recursively translates the actual frozen term
+arguments. Both source and target contexts in termSubstitution are nonempty;
+this is the precise source equation-calculus convention, not a hidden totality
+claim over an empty variable context.
+
+closedTermCode at line 25 renames an actual Term 0 through the unique empty
+coordinate map into Term 1 and invokes termCode. This explicitly supplies the
+source's unused dummy context. It neither assumes a closed term's value nor
+claims formula encoding, dummy-context independence, or a closed PRA axiom
+translation. Those stronger properties are not consumers in this packet.
+
+Structural substitution and exact directions
+For source context k+1 and target context l+1, let
+V=pack(k+1, i -> termCode(sigma i)). The constructed endpoint is
+  E(termCode(t.subst sigma), C(termCode t,V)).
+The simultaneous substitution sigma is an actual finite family of frozen
+terms, not a value assignment or semantic substitution hypothesis.
+
+Variable case: projectionEquation gives C(Q_i,V)=termCode(sigma i), and its
+symmetry is exactly the required direction.
+Nullary application: substitution leaves the bare function description/code
+unchanged, so reversing nullaryConstancy gives F=C(F,V). No empty argument
+needs an invented default, and no proof about a nonexistent component appears.
+Positive application: the recursive proofs identify every translated
+substituted argument with C(originalArgumentCode,V). packCongruence combines
+them and composeSecondEq acts under the original function code. Reverse
+packComposition next yields C(F,C(pack(originalArguments),V)); reverse assoc
+finally yields C(C(F,pack(originalArguments)),V). This is precisely the
+displayed conclusion. The three chained endpoints match without arithmetic
+evaluation or constructor injectivity. Structural recursion is on argument
+subterms of the frozen Term datatype, including functions described by deeply
+nested Comp and PrimRec; no recursion equation is needed for this syntax fact.
+
+Actual CONG, SUBST and DEF consumers
+The source pra12_equations.py requires CONG to consume one earlier equation
+per argument in the same context. termCongruence at line 55 receives those
+actual Horn proof objects with their exact compiled coordinate endpoints and
+passes all of them to applicationCongruence. Its nullary case has no coordinate
+inputs and proves reflexivity of the bare compiled function. This matches the
+source CONG case; it is not yet a compiler of the frozen logical Hilbert axiom
+functionCongr or of its quantified allEqual antecedent.
+
+substituteEquation at line 63 receives the earlier E(T_s,T_t). It constructs
+the two substitution proofs itself and composes
+  T_(s[sigma]) = C(T_s,V) = C(T_t,V) = T_(t[sigma]).
+composeFirstEq consumes the earlier proof in the middle, and the right
+termSubstitution is reversed. Source/target context sizes and substitution
+length are enforced by the Fin indices. No term-substitution conclusion is
+supplied as a premise.
+
+zeroInstance at line 72 matches actual zero DEF for every arity, including
+zero: the nullary case is E(Z,Z); positive arity uses C(Z,A)=Z. The right-hand
+term is the frozen Term.zero, which compiles as the nullary zero function.
+projectionInstance at line 78 matches the actual projection DEF, using
+projectionEquation for positive arity and eliminating the impossible Fin 0.
+compositionInstance at line 88 matches the actual source composition DEF with
+the exact frozen Function.comp and Term.app endpoints. At zero input arity it
+uses nullaryComposition, closing the former tuple-only gap. At positive arity
+it invokes compositionDefinition with G, every F_i and the actual packed
+argument A, producing C(C(G,pack(F_i)),A)=C(G,pack(C(F_i,A))).
+Successor and recursion have no DEF constructors in the source checker; this
+packet supplies neither and does not misclassify them. REC0/RECS stay separate.
+
+Premise and arithmetic-code audit
+All Nat indices, function descriptions, terms, argument arrays and sigma are
+syntactic data. v in nullaryConstancy is an unrestricted raw numeric Horn code.
+The only earlier-proof arguments are the CONG family and the SUBST equation;
+they are source rule premises with different endpoints from their consumers'
+conclusions, and are actually consumed. No model, consistency, semantics,
+recursion theorem, universal compiler, nullary constancy or substitution
+conclusion is added as an assumption.
+
+All proof results inhabit the exact frozen Horn.Derivation. Its eleven retained
+schemas and MP are unchanged. Equality operations in HornEquality are derived
+from those constructors, including commonOrigin and pairExt, not ambient
+numeric equality rules. No right-identity axiom is imported by this component.
+The proof never reasons from numeric constructor injectivity/disjointness or
+decodes an arbitrary raw number. The collisions C(0,0)=0, compose=imp as numeric
+functions, and iterate=equal as numeric functions remain admissible. The
+review did not expand or evaluate any numeric proof code.
+
+Open obligations and precise status
+The raw recursion equations still needed are actual proof constructors for
+  E(C(rawRecCode G H,base),G), and
+  E(C(rawRecCode G H,advance),C(H,P(L,P(rawRecCode G H,R)))).
+They are only stated as open obligations in the prose, not smuggled into a
+Lean theorem binder. The parameter-free transports must then prove FZ=G and
+FS=H P(I,F) for the actual W/E adapter using those facts and the established
+nullary constancy of g. REC0, RECS and Goodstein remain separate; the finite
+equation-proof interpreter is not implemented by this component.
+
+The first-order PRA-to-equation/Boolean translation, actual closed positive
+refutation input E(Z,C(S,Z)), runtime/calibration chain and frozen machine
+endpoints are still open. The new source says so. Neither an abstract compiler
+supplier nor an unobserved historical certificate replaces those obligations.
+
+The independent static checker matched 23 file pins, all eight frozen anchors,
+all three frozen meanings, exact direct imports, twelve new definitions and
+the critical literal adapter/consumer forms. It ran in 0.0081918 seconds.
+Static matching supports identity and hygiene only; the mathematical review
+above is separate. No Python producer, certificate replay, numeric evaluator,
+Lean process, remote job or cloud-status query was run. No producer or frozen
+file was edited. Review artifacts remain confined to this owned directory.
+
+Lean must still check dependent pattern coverage, structural recursion,
+definitional reductions, module visibility and all proof terms. The audit
+module contains future type/axiom probes; it is not a receipt. The imported
+tuple component is source-reviewed and uncompiled. There is no kernel or node
+acceptance for this packet, and no status was inferred for cloud batches.
+
+DRAFT_ANCHORS: eight unchanged; three are PRA243.
+UNREGISTERED_SORRIES: 0 in the checked component/Champion closure, textual only.
+DRAFT_IMPORT_VIOLATIONS: 0 in the checked component/Champion closure.
+SEALED_THIS_TURN: 0.

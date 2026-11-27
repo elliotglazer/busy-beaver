@@ -1,0 +1,76 @@
+PRA12 one-sided composition congruence: obstruction, not an optimization
+2026-11-13
+
+Rows are numbered0 through11 as in pra-iter12-axioms.json. Row8 is
+ E(a,b) -> E(C(a,c),C(b,c));
+row9 is
+ E(a,b) -> E(C(c,a),C(c,b)).
+Avoid ambiguous left/right names: row8 replaces the first operand of C,
+and row9 replaces its second operand.
+
+Explicit model after deleting row8
+Take as carrier all unary elementary functions on the natural numbers.
+These are actual functions, so this is an ordinary countable structure.
+Let E(f,g) mean f(0)=g(0), a relation distinct from ambient function equality.
+C(f,g) is ordinary composition f o g. Z and S are zero and successor.
+L and R are Cantor-unpairing projections, with pair(0,0)=0,pair(1,0)=1.
+Define P(f,g) as the constant function with value pair(f(0),g(0)). Define
+ It(f,g)(0)=f(0), It(f,g)(1)=g(f(0)), It(f,g)(n)=0 for n>=2.
+All these operations preserve unary elementary functions. In this model
+ I=P(L,R)=Z, B=P(Z,I)=Z, and T=P(C(S,L),R)=constant1.
+
+Universal verification of each retained row
+0. Composition is associative as actual functions.
+1. C(f,I)(0)=f(0), since I(0)=0.
+2. C(Z,f)=Z as actual functions.
+3,4. L(P(f,g)(0))=f(0) and R(P(f,g)(0))=g(0).
+5. It(f,g)(B(0))=It(f,g)(0)=f(0).
+6. It(f,g)(T(0))=It(f,g)(1)=g(f(0))=C(g,It(f,g))(0).
+7. Equality of values at0 has the required Euclidean rule.
+9. If f(0)=g(0), then h(f(0))=h(g(0)).
+10. If the L and R coordinates of f(0),g(0) agree, Cantor pairing
+    injectivity gives f(0)=g(0).
+11. Its base premise already says a(B(0))=b(0), hence a(0)=b(0).
+    The conclusion follows because It(b,c)(0)=b(0); the step premise
+    is unnecessary in this model.
+The model separates Z and S:0 !=1.
+
+Row8 is false using actual named ground terms a=Z,b=L,c=S.
+Z(0)=L(0)=0, but C(Z,S)(0)=0 and C(L,S)(0)=L(1)=1.
+Thus row8 is not derivable from the other eleven rows, even with full
+classical first-order reasoning. This does not, by itself, rule out some
+other consistency-strength interpretation of the weakened theory.
+
+Why two natural repairs fail
+Quotienting this model by E identifies L=R=Z but keeps S distinct. Any
+quotient operation C that is congruent and preserves the original
+projection and zero-left laws would then give
+ a = C(L,P(a,b)) = C(Z,P(a,b)) = Z
+for every a, contradicting S!=Z. Thus this E-quotient cannot recover the
+original PRA algebra while preserving its designated constants and laws.
+
+The observational refinement E*(a,b) iff forall c E(C(a,c),C(b,c))
+restores first-operand congruence but loses an original axiom. With a=S,
+original right-identity C(S,I) E S holds. After postcomposition by S,
+C(C(S,I),S)(0)=1, while C(S,S)(0)=2. Therefore right-identity does not lift
+to E*. This is a concrete failure of that action/observational repair.
+
+Opposite deletion: precise unresolved canonical-representative step
+If instead row9 is deleted and row8 retained, the Q-style operation
+ [a] * [b] = [C(a,r([b]))]
+is well-defined after choosing an E-class representative r. Associativity
+would compare
+ [C(a,C(r([b]),r([c])))]
+with
+ [C(a,r([C(b,r([c]))]))].
+The two inner right arguments are E-related using row8 and representative
+choice. Transporting that equality under the fixed left argument a is
+exactly the missing row9. The projection laws likewise require replacing
+a chosen representative of P(a,b) under the fixed L or R. No derivation
+closing these steps, and no sound alternative action interpretation,
+was obtained in this bounded pass. They must not be silently assumed.
+
+The accompanying small script checks12000 instances against the exact
+stored twelve templates and exhibits the ground counterexamples above.
+Its finite tests supplement the universal model calculation; they do not
+replace it. No source pricing, schema deletion, or machine change is made.

@@ -1,0 +1,50 @@
+Recorded UTC: 2026-11-13T06:55:45.7960292Z
+Independent review of main-loop numeric value preservation
+Status: PASS as a conventional bounded-arithmetic local preservation proof.
+Reviewer: q195_epsilon
+
+Reviewed note
+lanes/logical-basis/bb195-metatheory/freshening-main-value-preservation.txt
+SHA256 f46d296bd2ede309f1bafea6b531ed680fce0f04fbc20d552b0168fecd555b30
+Read-only algorithm
+bounded-native-freshening.py
+SHA256 687c1da46f82bfad56e728e5ece77ba80863ee5eed8e469e6a6637fcdd6ce04c
+Structural dependency, separately reviewed by q195_machine
+freshening-main-control-and-rank.txt
+SHA256 fcf610a38dd0acae1c0994d65e77ff1ccac2dbec66a74108d067011d52ad1fcc
+
+1. Exact code arithmetic and the degree witness
+The source uses 4*P(x,y)+t, where P is Cantor pairing. Expanding gives precisely C_t(x,y)=2*(x+y)^2+2*x+6*y+t. The Q constructor is body-first, C_2(body,binder). The note uses the correct order in every return case.
+
+For nonnegative x,y and scale s>=1, monotonicity and s<=s^2 prove the displayed scaling inequality. Its constant term is nonnegative for all four tags. If a child of degree k>0 has Exp(k-1,z) and z<=u, then C_t(x,y)>=2*u^2>=2*z^2. The latter value has exponent 2*k-1, exactly the required lower exponent for new degree 2*k. This lower bound does not depend on a coded polynomial or its total evaluation.
+
+For the implication case the same s with exponent m*max(d1,d2) bounds both child scales. For Q, k=max(d,1) ensures q<=s, so the new binder v<=b<q<=u*s because the old binder u>=1. If k=1, binder u supplies the lower witness Exp(0,1); if k>1, the body supplies it. At an atom, both replacement labels are positive and below q, and both original labels are positive, so scale q suffices. The degree is exactly 2, and the original valid atom code is at least 2, as needed. The false leaf has value1 and degree0.
+
+The provisional output degree is at most 2*m. Its lower witness forces it down to m: if d'>m, then d'-1>=m, so Exp comparison gives z>=q>c>=o, contradicting z<=o. The upper witness then has exponent m*d'<=m^2. Since o<=c<q, the new value is strictly below q*2^(m^2)<=2^(2*m^2)=B. All comparison powers used here have exponents bounded by the supplied W exponent. The temporary squared scale has exponent at most 2*m^2. The lower witness has exponent at most 2*m-1 and value at most o. Thus the explicit witness bounds by W are respected throughout.
+
+2. Code0 and code1 boundary
+The local theorem fixes initial c>=1 and maintains original codes in [1,c]. It does not claim to process initial code0 successfully. The source handles code1 as the false leaf before decoding its tag or arguments. Every other phase0 code is decoded; a zero argument sends execution to the explicit error state. Thus no successful constructor return in this proof uses an original argument0, and no minimum-code argument silently applies to the false leaf.
+
+This is an error-reporting algorithm for arbitrary positive input codes, rather than a theorem that every positive input parses successfully. It is also not yet an implementation for a decorated syntax containing Top0 or a separate Mem(0,0) node whose numerical encoding collides with false1. A later bridge must account for that difference explicitly.
+
+3. Actual fresh-label bound
+The invariant records H plus the number of phase3 frames strictly below the stored frame. At Q entry the current top is phase0, so counting the existing active frames counts exactly the ancestors. Installing the new phase3 frame gives the stated value, while no retained old phase3 frame changes its preceding ancestors. Pops and the error case preserve the invariant as described.
+
+The separate structural bound makes each frame's depth strictly less than L(c). Hence every stored label is at least H>=1 and strictly below H+L(c)<=b. Atoms use these stored labels when a nearest match exists; an unmatched original label has passed the source guard 1<=label<H. Both alternatives therefore satisfy the constructor assumptions. The argument uses b>=H+L(c), not the stronger and unavailable b>=H+m.
+
+The saved scan reads all frames, but an atom or Q entry has an inactive phase0 top. Its all-frame active count and nearest active match are therefore exactly the source's ancestor-only count and lookup. For other phases the query may be computed and unused, which does not affect the transition.
+
+4. Returned-child invariant
+The note correctly separates stale numeric global fields from meaningful returned values. A phase0 top requires only bounds on the old global result and degree. At top phase1, phase2 or phase3, Value applies to the exact completed left child, right child or body respectively. Phase1 saves its left Value witness before pushing the right child. A phase2/3 pop constructs Value for its own original and the structural parent-child equality transfers that witness to the exposed parent. If the stack becomes empty, the popped bottom original is c. This checks the success case without a prior reachability or syntax-tree assumption.
+
+A failure produces exactly empty stack, return0, degree0 and error1. It does not require Value(c,0,0). Empty success and empty error are separately permitted fixed points. Nonempty states have error0, so the source's retained error field is correct. The initial state has phase0 and global0,0, so it needs no false Value witness for zero.
+
+5. Actual next-state code
+Every original, phase, saved result, degree, stored fresh label and reserved field fits below B. The same holds for the global prefix fields. For a canonically encoded ell-frame configuration, C<B^4*Pell, with Exp(12*m^2*ell,Pell). Its exponent is at most 8*m^2+12*m^3<=16*m^3 for m>=2. Thus every next configuration is strictly below A0 with Exp(16*m^3,A0).
+
+The local update uses a bounded quotient/remainder split at the supplied top place t. The lower stack prefix is less than t and the old top frame is less than R=B^6. Popping, replacing the top, or replacing and adding one child are the stated fixed polynomial updates. The already proved structural bound applies after the update. This gives the new strict A0 bound without postulating a pre-existing trace. All required positions are extracted from W, and local scans have the exact FrameOK hypotheses from the structural frame conditions. Their functionality makes the next code independent of the chosen scan certificate.
+
+The canonical-code premise matters: the theorem does not allow arbitrary unused high radix digits. The note states this premise in its local conclusion. The comparison m*(3*m+2)<B for count/rank fields follows from the displayed stronger bounded comparison and needs no new exponential-totality assumption.
+
+6. Scope
+The result is local totality and preservation for the actual step operation on a canonically encoded state satisfying the explicit structural and data invariants. Its Value predicate is a numeric bound, not semantic correctness of freshening. The global execution-array construction, final lexical/alpha correctness, template compiler, and literal-machine bridge remain separate. I found no defect in this local result. I did not rerun old diagnostics or generate expanded proofs.

@@ -1,0 +1,171 @@
+Recorded UTC: 2026-11-13T07:22:00.9947855Z
+Independent review of exact outer native recipes and their size bounds
+Reviewer: /root/q195_machine
+Verdict: PASS for the 14 finite closed-proof-hole recipes and the stated
+positive-derived, Top-free R-only conditional recurrence.
+This is not an implemented all-input native proof generator.
+
+Reviewed inputs in lanes/logical-basis/bb195-metatheory/:
+ outer-native-recipe-recurrence.txt
+ SHA256 49089df73471267559e0ebd81b561ab6596fe6ba8cbe0a43806c58477f53d555
+ measure-outer-native-recipes.py
+ SHA256 167aa111fb41223897f8b190cc65d92bca24c640a6c48434d0ee3fc1132167c0
+ outer-native-recipes-measurement.json
+ SHA256 b678a1d8bf5d020cb5424b77745d4d113dc2a63168b069423729bcee4b58cdb1
+Independent reader in lanes/q-machine/viable-alternative/:
+ review_outer_native_recipes.py
+ SHA256 7377c9aad939520444d27a3c3491823352a201763b62cad4d5d211071c623502
+It uses the accepted finite-library size analyzer read-only and independently
+replays each saved outer row, endpoint, cost vector and numeric profile.
+No proof tree is expanded. Run with Python -B from the workspace.
+
+Library boundaries
+The two exact sources are accepted 79-template alpha assembly
+4b782d298be1a0f7c31545a155bb08e2341a0582b693fe04b959c20ed4d20c30 and
+88-template recursive glue
+509e09105eb4d4c7a7b5e36ce1482efcdd1643f34056199ab52868addf199891.
+The independent reader checks their shared 76 templates and first 4847
+terms are identical, and all subsequent template names are disjoint.
+It keeps term pools separate and instantiates the explicitly selected
+branch. Divergent numeric term IDs cannot be silently mixed.
+
+1. Finite recipe replay and closure
+All 14 recipes passed independent replay. Each CALL uses the exact accepted
+output after structural substitution, checks its public guard requirements,
+and charges its accepted primitive endpoint-tree count. MP compares the
+major antecedent to the minor output and uses earlier rows. GEN wraps the
+exact earlier output. SYM has its actual E orientation. A CLOSED_HOLE is
+compared to the declared interface and costs one occurrence of that hole.
+It is an assumption of this meta-level recipe contract, never a native AX.
+Consequently GEN is legitimate only after the caller supplies an actual
+closed proof for that hole. The finite contract itself does not construct
+those proofs or discharge the future driver's syntax conditions.
+
+Endpoint checks were specified separately from the saved outputs. They
+cover V_Bot, V_Mem, V_Imp, V_Q_different, V_Q_same, T_identity, the first,
+second and diagonal atom pairs, T_Imp, T_Q_safe, T_Q_capture, and the
+identity/general Alpha pairs. Five deliberate corruptions were rejected:
+changing a hole cost, changing a GEN label, reversing an MP, replacing a
+CALL argument, and swapping the Alpha root directions.
+
+The delicate compositions agree with the recursive algorithm:
+- V_Q_same first obtains R0->Q_z R0 from closed V_C, then applies the
+  retract theorem with Alpha_forward and GEN_z(Alpha_reverse). It does
+  not assume modal transitivity.
+- T_Imp feeds the reversed antecedent transport and forward consequent
+  transport to the forward theorem, and the opposite pair to the reverse.
+- T_Q_safe and T_Q_capture retain the exact two binder inequalities.
+  Capture lifting occurs at fresh w; pre/postcomposition use the original
+  Alpha pair and the SAME safe-transport pair, in the correct directions.
+- Alpha_general uses the explicit quantified-input specialization and lift
+  roots. Its reverse direction actually composes SYM with the reverse
+  transport and swaps the same A,C pair. No inverse substitution is assumed.
+- Alpha_identity uses K/K/nativeS. It does not require identifying symbolic
+  I(NUM0,NUM0) with NUM0. Top is absent; Bot uses its separate valid root.
+
+2. Exact cost vectors and no hidden child multiplication
+Independent replay confirmed these constant costs:
+ V_Bot 87,235; V_Mem 610,413;
+ V_Imp 5,197,197; V_Q_different 261,573; V_Q_same 1,351,228;
+ T_identity pair 154; T_atom_First pair 392,406;
+ T_atom_Second pair 479,562; T_atom_Diagonal pair 871,814;
+ T_Imp pair 3,399,630; T_Q_safe pair 2,877,046;
+ T_Q_capture pair 4,664,146;
+ Alpha_identity pair 87,210; Alpha_general pair 11,056,178.
+Each V_Imp child occurs once. V_Q_same uses each Alpha direction once
+and V_C once. T_Imp uses each direction of each child pair once. T_Q_safe
+uses its child pair once. T_Q_capture uses its Alpha and T pairs once.
+Alpha_general uses each T direction once and each of its two V proofs
+twice. Identical identity roots are counted twice in the pair size.
+
+The distinction from the earlier coarse estimate is valid: a finite CALL
+body is a closed implication theorem. Its large internal tree does not
+copy a child proof that is subsequently supplied once by an MP. Actual
+copy counts come from the outer tree's hole coefficients. The reader
+recomputes these vectors rather than trusting their recorded totals.
+Thus C0=5,197,197 and CA=11,056,178 cover the relevant constant terms.
+
+These are sizes of primitive proofs rooted at the chosen endpoints. A
+future list emitter can share reachable nodes and be no larger than the
+trees. It must prune unused nodes or separately charge them: appending
+arbitrary unused template lists would not inherit this row-count bound.
+The current artifact makes no claim that such an emitter already exists.
+
+3. Height recurrence and the cubic node bound
+For U_h=max(single V size, whole T pair size) and A_h=Alpha pair size,
+the actual branch list gives
+ U_h<=C0+max(2U_(h-1), A_(h-1)+U_(h-1)),
+ A_h<=CA+5U_h, with U_0<=C0.
+All recursion dependencies have the claimed heights: same-binder V and
+capture T call Alpha on a smaller body, while Alpha calls V/T only at
+the current body height. Substitution preserves that height.
+Let B0=C0+CA=16,253,375. Substitution yields
+ U_h<=B0+6U_(h-1). Induction gives U_h<=B0*8^h;
+A_h<=6B0*8^h follows because CA<=B0*8^h. This also covers identity
+and lower-height branches. There is no omitted pair factor.
+
+For an initial positive raw R-only formula, the existing exact inequality
+2^h<=bitlength(code)<=b applies. Subsequent decorated aliases retain
+that height; it is not re-inferred from their possibly aliased numerals.
+Thus 8^h=(2^h)^3<=b^3 and the output bound is
+ 6B0*b^3 = 97,520,250*b^3 primitive proof-tree nodes.
+Within arithmetic, the displayed use of 8^h can be replaced by three
+multiplications of an available bounded witness for 2^h. It does not
+assume total exponentiation or variable-base powers.
+
+4. Why numeric depth need not compound down the recursion
+The independent reader recomputed every outer CALL profile, including
+actual-argument substitution and fixed literal paths, and obtained the
+reported maximum depth 52. It includes all new local outputs and labels,
+not only endpoints. Every variable input in those expressions is a
+principal syntax code or requested label. Although a hole's conclusion
+has Q/I/E wrappers, their exact fixed shape is written in the interface.
+No recipe treats a whole child proof code, or an arbitrary child-internal
+formula numeral, as one of those principal inputs.
+
+The earlier pathwise label bound therefore applies unchanged: at most
+2(h+1) recursive calls and at most 2(N+1) label growth per call give
+principal labels<=16M^2. Their bit lengths are <=2b+4. All traversed
+syntax formulas have <=P(b)=4b^2+14b+7 bits, from retained height/shape.
+With the local profile bound, every NEW line has at most
+2^52(P+3)-3 <= 28*2^52*(b+1)^2 bits.
+Each copied child line already satisfies this SAME root-input bound by
+induction and is left numerically unchanged. Taking the union preserves
+the bound. Multiplying by another 2^52 at every level would be safe but
+unnecessary for these exact fixed-shape interfaces.
+This improvement would fail for a driver that rewrites child-internal
+proof lines or feeds proof-only auxiliaries back into principal syntax.
+Preserving those restrictions is part of the outstanding driver proof.
+
+5. Packing arithmetic and fixed Omega1 availability
+The numeric constants were independently recomputed:
+ K_n=97,520,250;
+ K_g=28*2^52=126,100,789,566,373,888;
+ K_p=(12K_n+4)(K_g+16)=147,568,566,788,925,254,804,167,616.
+J(b)=30+3b bounds the bits of n+1 when n<=K_n*b^3 and b>=2.
+The proposed width w=G+J+12 covers the numeral fields, indices, tags and
+its own stored value. Since 3b+42<=16(b+1)^2 for b>=2,
+w<=(K_g+16)(b+1)^2. Multiplication by 12n+4 then proves the degree-five
+packet bound K_p(b+1)^5, with headers included.
+
+The chosen a=2^88 satisfies a>=2K_p. Starting with q=2^b, exactly 88
+fixed squarings produce q^a=2^(ab). Three applications of the exact
+floor-log-square Omega1 produce exponent (ab)^8. It dominates
+K_p(b+1)^5 because b+1<=2b, a>=2K_p, and b>=2. Downward extraction
+therefore supplies the asserted packet/radix powers. This is a valid
+bound-availability argument using three fixed Omega1 instances after
+fixed padding. It does not itself produce the proof rows or show that
+the all-input recursive compiler terminates within this packet bound.
+
+6. Remaining boundary
+The accepted Parse_H certificate plus the bounded exclusion of E-tag 2
+provides the intended initial positive R-only domain. Descendant syntax
+must remain decorated if zero labels are introduced; the positive-only
+freshener is not silently reused as a complete S/FV implementation.
+The finite recipes are valid conditional interfaces, not the still-missing
+arithmetic driver that selects branches and constructs their actual holes.
+The pending work remains retained S/FV/fresh-label data, height/phase
+control, real hole realization, primitive row emission/reuse, source-row
+validity and root identity. Top0 intake, unrelated theory translations,
+and a different native-source adapter require their own size accounting.
+No repair is required to the pinned finite bounds under these restrictions.

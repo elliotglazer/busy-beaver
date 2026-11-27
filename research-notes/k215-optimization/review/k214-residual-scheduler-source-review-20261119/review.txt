@@ -1,0 +1,85 @@
+Independent root review: K214 finite residual and candidate scheduler
+
+SOURCE_REVIEW_PASS_PENDING_LEAN. Root did not author these four modules.
+I read all four source files and the full producer proof, the actual retained
+M6.Source.Enumeration and Determinism files, and the accepted total-command
+interface. Earlier branch proofs are reused at their exact accepted pins.
+This is source review, not a new kernel theorem or a complete search proof.
+
+The data boundary is clean port25 with registers
+[n,s.t,s.w,0,s.d,s.h,0,0,pointer], for arbitrary naturals and four-field stores.
+No claim covers arbitrary dirty configurations. Every trace uses Program.sites.
+The actual parser's selector0/1/>=2 dispatch and AX y-before-x order are retained.
+Its proven next<=raw bound makes the residual pointer strictly decrease.
+
+executeWord recurses on its finite command list, carrying the actual full store.
+A halt consumes its Shift and retains its suffix. Append handles normal and halted
+prefixes differently and correctly. The only halted executeCommand case is Shift
+with t+h=1 and exact store(h,w,d,0). Constructor injectivity applies only to the
+new result datatypes. The witness theorem constructs the successful prefix and
+pre-Shift store, including immediate halt and both natural solutions of t+h=1.
+
+executeResidual follows exactly the original residual equations: zero is empty;
+raw+1 executes parse(raw) then recurses at its actual next pointer. Strong pointer
+induction supplies the exact existing-word characterization. A halt with an empty
+remaining word stays halted, not normal. The source trace proof consumes the
+actual positive command theorem, appends only after a normal command, keeps its
+counter unchanged, and preserves all output registers. Zero residual takes zero
+steps; positive residual takes positive steps. The final halted pointer is smaller
+than the incoming pointer by direct decrease or transitivity. Result-selection
+consumers rewrite this unconditional theorem rather than assume correctness.
+
+executeCandidate always executes its first parsed command, including raw zero.
+Its identity with residual(raw+1) consumes the actual residual_succ theorem.
+The fresh source theorem increments the counter exactly once; the appended
+residual keeps that incremented counter and the actual first output store.
+The actual Enumeration.word_candidate proof supplies the nonempty encoded-prefix
+identity. The arbitrary terminal residual is retained, not silently discarded;
+no refutation property or success of earlier candidates is assumed.
+
+executeSchedule recurses on count and passes the complete actual candidate output
+to the next candidate. It never resets a store. A halted candidate stops it.
+The finite trace theorem consumes candidate_steps at each successor, so its
+normal endpoint is port25/pointer0 and its halted endpoint retains the exact
+registers. Normal exhaustion has final=n+count; early halt has n<final<=n+count.
+The first-halt witness constructs completed<count and the successful prefix
+schedule ending with the precise incoming store of candidate n+completed.
+Its final counter is n+completed+1. The witness composes with the candidate/word
+witness to locate the actual Shift and untouched residual suffix.
+
+The independently extracted binder table covers all34 declarations:117 top-level
+inputs and11 result-constructor fields. All128 are SOURCE, consisting of114 finite
+data inputs/fields and14 exact computed-result equalities. There are no implicit,
+instance or standing section assumptions. Every equality is consumed by case
+analysis/induction or by rewriting an already produced execution result. The three
+main trace theorems have no logical premises. Existential durations, successful
+prefixes and incoming stores are outputs, not correctness suppliers. The three
+result types have only data fields. Finite semantics use structural recursion or
+the proved pointer decrease, with real characterization and trace consumers.
+No choice, off-carrier fallback, numeric-code injectivity or frozen redefinition
+is introduced.
+
+The source check recomputed74 supplied pins, separately checked all15 frozen
+identities, and independently traversed the actual48-module Champion import DAG.
+It found no missing mappings, cycles, holes, custom axioms or quarantined imports
+in that closure. M6/PA196 external imports are a recorded source frontier, not a
+recursively certified kernel closure. The documentary check is not the proof of
+any theorem. No producer script, proof, machine, Lean build or remote job ran.
+An initial unstripped textual scan flagged the words 'axiom IR' inside a block
+comment in unchanged TarskiFalsity. Full inspection found no axiom declaration.
+The corrected scan strips nested comments and strings and has controls for a
+real axiom and comment-only mention. No source edits were needed.
+
+All new Lean remains uncompiled. Well-founded equation unfolding, aliases,
+constructor reductions, exposure and elaborated types/axioms are unobserved.
+The current positive-count duration theorem is weaker than count<=duration.
+Reverse extraction of an arbitrary primitive halting trace needs that additional
+progress argument and actual deterministic absorbing-halt semantics; a separate
+source task now handles it. The universal incoming-store refutation compiler,
+full soundness/completeness, literal binary/startup and ZFC endpoints remain open.
+No graph node or frozen endpoint is promoted.
+
+DRAFT_ANCHORS:8 unchanged FROZEN_UNPROVED, including2 K214.
+UNREGISTERED_SORRIES:0 in this checked48-module Champion source closure only.
+DRAFT_IMPORT_VIOLATIONS:0 in that closure.
+SEALED_THIS_TURN:0.

@@ -1,0 +1,146 @@
+PRA315 mathematical calibration audit, 2026-11-12
+
+Scope and exact target
+
+The active R-tag denotes unary iteration It, not the older parameterized Rec
+operator in the historical sections of research/pra-machine.txt. The machine
+searches for the equation Z=S in the twelve-template ground AX/MP calculus.
+The finite algebraic theory alone has a one-element model; it is therefore
+incorrect to call Z=S an ordinary logical contradiction in that theory without
+specifying the separation target. The corresponding consistency presentation is
+the algebraic Horn theory together with Z!=S. Ground term quotient construction
+identifies inconsistency of this presentation with derivability of the target.
+
+Constants are Z,S,L,R; operations are C,P,It. Write I=P(L,R), B=P(Z,I),
+T=P(C(S,L),R), D(f)=P(L,P(f,R)). The seven identities are associativity of C,
+right identity, C(Z,a)=Z, the two pair projections, It(a,b)B=a, and
+It(a,b)T=b It(a,b). The five rules are common-origin equality, both composition
+congruences, equality from both pair projections, and iteration uniqueness.
+Equality in the searched language is represented by the numeric E constructor.
+There is no unlisted pairing-eta, induction, arithmetic truth, or classical
+propositional axiom in the production checker.
+
+First reverse-comparison gap closed
+
+The previous argument stated that iteration carries its index and parameters,
+but supplied no checked derivation of these invariants. The following construction
+is now certified uniformly for arbitrary schematic ground terms g,h:
+
+ init=P(Z,P(g,I))
+ advance=P(C(S,L),P(h,C(R,R)))
+ state=It(init,advance)
+ result=C(C(L,R),state).
+
+The1429-row certificate proves, with no premises:
+ C(L,state)=L
+ C(C(R,R),state)=R
+ state=D(result)
+ C(result,B)=g
+ C(result,T)=C(h,D(result)).
+
+For the index, both C(L,state) and L solve iteration with baseZ and updateS.
+For the parameter, both C(C(R,R),state) and R solve iteration with baseI and
+updateI. Two applications of uniqueness in each case establish equality.
+Derived pairing reconstruction gives state=D(result), and projecting the two
+iteration equations gives the ordinary primitive recursion equations. Pairing
+eta, distribution, left identity, symmetry and transitivity are themselves
+expanded into exact-template AX/MP derivations.
+
+The2077-row second certificate establishes the ordinary Goodstein inference:
+ F B=G B, F T=W D(F), W D(G)=G T imply F=G.
+These are exactly three declared premises, not additional production axioms.
+Lift F,G to D(F),D(G); both satisfy iteration with common base
+P(Z,P(G B,I)) and updateP(S L,P(W,R R)). Iteration uniqueness equates the lifts,
+and their middle projection equates F,G. To use the rule in a ground proof,
+substitute closed terms for the three schematic parameters and splice the three
+actual premise proofs in place of the three PREM rows.
+
+Evidence and boundaries
+
+pra12_calibration.py produces the two DAG certificates, together124960bytes.
+check_pra12_calibration.py independently checks their sorts, topological nodes,
+AX instantiations against the actual twelve emitted formula ASTs, MP references,
+exact endpoints and declared premises. It does not import the generator.
+Negative controls reject an extra thirteenth schema and a forward proof reference.
+
+pra12-recursion-calibration.json:1429 rows,1670 nodes, zero premises.
+SHA2560fafbdbcdf35924628d2e4a257014aa25241e1749a3c8a5acc073c740cb69507.
+pra12-goodstein-calibration.json:2077 rows,2415 nodes, exactly three premises.
+SHA256c5195b59a0fee5e29dc516f3c0937dcdf5ee73550fe9161eb21650bebf59df1b.
+
+The recursion certificate instantiated at g=Z,h=S also passes the production
+numeric check_steps and check_code functions, with1429 proof rows and a
+3,321,635-bit reference sequence code. It was checked in memory; the expanded
+numeric proof was not saved. This concrete test supplements the uniform
+symbolic derivation and does not replace the general coding argument.
+
+Numeric coding audit
+
+Term codes use C=4q, It=4q+2, P=4q+3 and Z,S,L,R=0,1,5,9. Every natural decodes
+by decreasing children. Unused atomic residue1 codes can denote Z. The only
+constructor exception is C(0,0)=0; its interpretation commutes up to the proved
+identity C(Z,Z)=Z. All other constructors commute literally with decoding.
+Thus an induction on algebra terms, using the derived congruences including It,
+proves the general constructor/decoder interpretation lemma. Numeric axiom
+instances consequently interpret as exact Horn axiom instances modulo proved
+identities. No claim of syntactic injectivity is needed or made.
+
+Formula codes use E=2q+1 and Imp=2q. Code0 is the sole recursive alias Imp(0,0).
+The C0 source initializes with0, whereas the reference AX/MP checker does not
+include an initial0 rule. This difference is harmless for this exact basis:
+all emitted formulas are positive equational Horn formulas. Every antecedent
+is a positive odd equality code; every consequent is another positive Horn
+formula. MP with major0 can only yield0. MP with a positive major never needs
+minor0. Induction on a derivation erases every0 line from a derivation of target5.
+check_pra12_zero_neutrality.py checks the required shape on all12 emitted ASTs.
+The erasure argument is a precise source proof, not a new kernel certificate.
+
+Ordinary PRA comparison
+
+Upper direction: interpret each closed expression as a unary primitive recursive
+function, with a fixed PRA-provable PR pairing bijection and its projections.
+Each instance of iteration uniqueness is proved by quantifier-free induction.
+Therefore an AX/MP proof of Z=S translates to a PRA proof of0=1. The numerical
+zero aliases do not introduce additional arithmetic axioms.
+
+Lower direction: use the ordinary Curry/Goodstein equation calculus, pack a
+finite variable list into nested pairs, and compile primitive recursive function
+symbols structurally. The certified recursion and Goodstein fragments handle
+primitive definitions and the substantive induction rule. The substitution lemma
+uses associativity, pair distribution and identity equations. For zero-arity
+symbols use an ignored dummy parameter, for exampleC(F,Z), whose independence
+of its input is derivable. Do not evaluate arbitrary closed primitive-recursive
+program descriptions to numerals as part of a purported uniformly primitive
+recursive proof compiler. That shortcut was optional in the old prose and is
+unnecessary.
+
+Shamkanov, arXiv2606.07166v1, section Primitive recursive arithmetic, explicitly
+states the ordinary three-premise equation rule. Proposition2 and Lemmas1-2
+state the return from logic-bearing arithmetic to equations, citing earlier
+proofs rather than reproving them. Ferreira, A simple proof of Parsons' theorem,
+page2, states first-order PRA conservativity over the free-variable formulation.
+Those standard results support the intended mathematical comparison, but their
+proofs are not included in the new certificates.
+https://arxiv.org/html/2606.07166
+https://webpages.ciencias.ulisboa.pt/~fjferreira/yet.pdf
+https://doi.org/10.7146/math.scand.a-10412
+
+Current conventional and formal status
+
+The arithmetic guard, generic original-formula witness, substitution, logical
+rule adapters and all relevant axiom wrappers now have explicit source
+constructions and independently checked low-level examples. The full ordinary
+mathematical FOPRA/H12 comparison, including universalization and Herbrand's
+theorem, is given in conventional-pra-calibration.txt. The target remains full
+classical first-order PRA, not an equational fragment substituted by definition.
+
+Separately unfinished implementation/formalization work:
+1. A general quantified first-order proof-extraction program.
+2. A kernel theorem establishing the general correctness of all structural
+   source constructors, numerical coding and zero erasure.
+3. Proof-assistant composition with fair proof enumeration, exact runtime and
+   blank initialization. Current Python replay is not a kernel proof.
+
+The conventional theory-strength comparison is therefore distinct from a
+fully formalized machine verification. No stronger arithmetic theory has been
+substituted, and no accepted machine table or twelve-schema source pin changed.

@@ -1,0 +1,242 @@
+Unbounded literal K214 runtime/source comparison after exact startup
+
+Status: complete conventional proof, pending independent review. This is not
+an implemented Lean theorem. The finite symbolic coverage packet is externally
+checked evidence. No frozen statement, table, source or dependency is changed.
+
+0. Exact statement and initial configuration
+Let K be K214.Runtime.nativeMachine, with literal table SHA256
+a5bcfb8b3dd9462719840c494665213fcbf4f1393584e3ef3e605bb6c21f01bf.
+Let S be the exact 4363-site array at SHA256
+cb95a219e1f4fd9fbd620fd1667312ef31975c24457adf23a01c45fa86aee8bb,
+using M6.Source.Syntax.resolveAt and M6.Source.Semantics.execute literally.
+For site i let p_i be its complete source path. Put
+ F(i,n,vs) = zc 84 [true]
+   (p_i ++ replicate (n+48-length(p_i)) false ++ [true] ++ sepsR(vs)).
+All p_i have length at most 37, so this is the concrete PA196.Frame.rootFrame
+with n as its natural gap parameter. It is NOT the 38-cell M6.Source.rootFrame.
+
+Write r(vs)=M6.Source.readFile(vs), using physicalRegister
+ [6,2,0,4,3,7,8,5,1]. The theorem proved below is, for every i<4363,
+natural n and full file vs with length(vs)>=10,
+ Halts K F(i,n,vs) iff CycleHalts S (at i,r(vs)).              [FRAME-IFF]
+Every property of this particular S and K needed below is discharged; coverage,
+box soundness and correct dispatch are not extra premises of [FRAME-IFF].
+
+In particular let
+ V0=[0,0,0,0,0,0,2,0,0] ++ replicate 26 1.
+Then F(25,0,V0) is exactly the full state reached at step 58142 of blank K214:
+control84, absolute head -2, left [true], and right
+ [true] ++ replicate 47 false ++ [true] ++ sepsR(V0).
+The source path is 100000, its next opcode is CD8, and r(V0)=[2,0,...,0].
+Thus the source initial state is exactly B(2,0,zeroStore) used by the reviewed
+source/native-calculus equivalence, including zero A,X,Y scratch registers.
+The 26 spare cells remain part of the full assertion. Future increment steps
+append further one-valued spares, so the future file is not fixed at length35.
+
+1. Exact all-natural register macros and their complete durations
+M6.Native.boxLemmas is generic in the table K. Its hypotheses are agreement
+with Reference230.tm230 on Native.boxRows and the separate append-one tail
+K(198,false)=some(true,false,40). The new check compares every one of the44
+box rows with the actual Reference230 literal list, and checks that tail.
+All match the accepted K table. Thus boxLemmas applies to THIS table without
+transporting PA196.Table.machine or assuming an unchanged dispatcher.
+
+Here is the exact-duration strengthening obtained from the actual proofs.
+For vs=pre ++ [v] ++ rest, length(pre)=r<9, put
+ P=sum_{j<r}(vs[j]+2), L=sum_{j<length(vs)}(vs[j]+2).
+With arbitrary left tape l, the four successful complete macros are:
+ mark: zc(sk(r),l,sepsR(vs)) to zl(markExit(r),l,sepsM(r,vs)),
+       in 2P+3 steps;
+ inc:  zc(64,l,sepsM(r,vs)) to zl(40,l,sepsR(incr(r,vs)++[1])),
+       in 2L+7 steps;
+ dec0: zc(0,l,sepsM(r,vs)) to zl(97,l,sepsR(vs)),
+       in 2P+7 steps, when vs[r]=0;
+ decp: zc(0,l,sepsM(r,vs)) to zl(40,[true]++l,sepsR(decr(r,vs))),
+       in 2P+4 steps, when vs[r]>0.
+The complete file, including the spare tail, appears in every endpoint.
+
+These are proved by strengthening the witnesses in Native.lean, not by
+extrapolating sampled values. Zip.scanR/scanL use exactly the run length.
+Native.fwd, ret/ret_file, skip, carry_fwd and rollback each use exactly the
+sum of block lengths traversed. The mark proof at 244-261 traverses pre
+forward, takes its three literal transitions, then traverses pre backward.
+The positive decrement at 306-322 uses carry pre, four literal transitions,
+then returns across pre. The zero decrement at 324-346 uses carry pre,
+seven literal transitions and rollback pre; rest is nonempty since r<9
+and length(vs)>=10. The increment at 348-379 uses
+ P + 2 + v + length(sepsR(rest)) + 3 + 1 + 2 + (L+1) = 2L+7.
+The last return crosses the incremented original file; the appended spare
+is retained on the right. Every proof is induction on a finite list or run.
+The split_at witness is unique as a list prefix; no choice of an infinite run
+or assumption that a carry eventually ends is used.
+
+As a secondary arithmetic check, the four formulas were independently replayed
+on 81 concrete macros covering all nine registers and zero/positive values.
+Those examples do not replace the preceding all-list induction argument.
+
+2. Symbolic steps imply exact finite literal runs
+Use exactly M6.Runtime.Seg, BoxSt, conc, sstep and exec. A run segment has
+length a*n+c, with natural a,c. A bit step has duration1. A scan over a
+self-loop has duration a*n+c. A view change or a peel has duration0.
+An oracle step consumes precisely one of the four complete macros in Section1.
+The fallback box step uses its actual read-zero row and duration1. The file
+starts with zero whenever length(vs)>=10, so that fallback is justified.
+Branches use Valid(some(r,true),vs) iff vs[r]=0 and the false branch iff
+vs[r]!=0. The zero/positive split is on the actual logical register through
+the fixed physicalRegister map, not an independent Boolean flag.
+
+These cases prove Runtime.sstep_sound, and finite induction on exec proves
+Runtime.exec_sound at this K. The moved flag becomes true only at an actual
+one-step transition. Therefore a completed contract started with moved=false
+has a strictly positive complete physical run. Symbolic scans/oracle steps
+may be marked false even when positive; no positivity is incorrectly inferred
+from such a flag. Exact macro durations also sum to an explicit natural bound.
+
+Norm merges adjacent equal-bit affine runs, removes empty runs, and discards
+only a final all-blank left suffix. Runtime.sMatches_conc proves the resulting
+full concrete frames equal. It never discards the register file or a nonblank
+cell. In particular zero extension of a control path is exact tape equality;
+we do not assume a new dispatcher state on the strength of a prefix match.
+
+3. Complete K-specific dispatch and instruction coverage
+Runtime/check_runtime_contracts.py produces runtime-contracts.json, 306860 bytes.
+It starts EVERY case at the complete F(i,n,vs) symbolic frame with root84.
+It executes every decoder transition and any later revisits. It never calls
+the inherited decode_prefix/run shortcuts and never substitutes a preferred
+leaf-entry transition. Thus unfolded states1305/1355 and redirect1356-to213
+are checked as they occur in the accepted literal table.
+
+All 4363 source instructions resolve under the literal Lean path rules. The
+checker independently implements successor, selected-bit cut, findSite and
+locate, retaining the distinction between malformed cuts and normal exit.
+All results agree with BOTH inherited arithmetic and interval CFG resolvers.
+Every successor is an actual index below4363. No normal-root exit occurs in
+this source, so restart changes none of these one-step results. This is a
+checked property of S, not a convention replacing malformed instructions.
+
+The 5672 contracts cover:
+ 1743 CI cases; 1309 CD-zero and 1309 CD-positive cases;
+ 1221 CC and89 CB cases; the single CH at ordinal10/path001.
+The checks use exact source opcodes, actual physical register numbers and
+full successor paths. Every nonhalting contract has the precise effect below:
+ CI r: file incr(physicalRegister(r),vs)++[1], gap n;
+ CD r at zero: unchanged file, zero successor, gap n;
+ CD r at positive: file decr(physicalRegister(r),vs), positive successor,
+                   gap n+1;
+ CC/CB: unchanged full file and gap, exact resolved target.
+CH reaches native254 in exactly3 physical steps for every n,vs.
+The table has no row at254 for either read bit, so this is literal halting.
+
+The coverage replay takes at most506 symbolic steps per case. Every individual
+step and moved flag was compared with the earlier independent runtime port;
+all agree. The new port also accumulates exact physical durations. Each record
+contains its site, branch, resolved target, gap extra, symbolic step count,
+Lean exec fuel and a thirteen-coefficient duration vector representing
+ A*n+B+C*length(vs)+D*sum(vs)+sum_{j<9}(E_j*vs[j]).
+The vector follows from the exact durations in Sections1-2. Every record has
+B>0, hence strictly positive duration even at n=0. Fuel is symbolic_steps+1,
+including the final target test, rather than a concrete machine-time bound.
+All finite cases passed in16.425 seconds under the script's24-second bound.
+The packet is finite computation evidence, not a claimed Lean evaluation.
+
+For example the actual first source site25 has these complete contracts:
+ zero branch -> site27, same gap/file, time8*n+462+4*vs[0];
+ positive branch -> site26, gap n+1/decrement physical1,
+                    time8*n+460+4*vs[0].
+The initial V0 takes the zero branch because physical1=0.
+
+4. Full frame invariant and one-source-step refinement
+PA196.Frame.rootFrame_effect applies: all target paths have length<=37<=38,
+and n+(48+e-|p|)=(n+e)+(48-|p|). Thus a symbolic effect endpoint is exactly
+F(j,n+e,effectFile(effect,vs)). No use of the generic38-cell root frame occurs.
+The effectFile definitions in PA196.Frame and M6.Source agree literally:
+none retains vs; inc changes one cell and appends1; dec changes one cell.
+The file-length lemmas retain length>=10. More strongly, from V0, all original
+indices>=9 remain1, every appended spare is1, and length is35 plus the number
+of primitive increments. Decrements never shorten the file.
+
+PhysicalRegisters.readFile_increment_with_spare and readFile_decr give the
+exact logical register update. Injectivity of the nine-entry permutation
+proves every other logical register is unchanged. No scratch-zero premise is
+used for the primitive runtime. It works for arbitrary values of all nine
+registers and the entire spare suffix; the higher source proofs supply and
+restore their own scratch invariants independently.
+
+Combining Sections1-3 with these equalities proves the following local theorem
+for every non-CH site i and arbitrary n,vs of valid length:
+ there exist j,n',vs' and d>0 with j<4363, length(vs')>=10,
+ cycleStep S(at i,r(vs))=(at j,r(vs')),
+ run K d F(i,n,vs)=some F(j,n',vs').                         [ONE]
+The witnesses j,n',vs' and exact duration d are the actual packet entries and
+file effects, not existential simulation assumptions. For the CH site the
+same finite coverage gives a positive run to a configuration with no row.
+This discharges the full candidate-specific Implements/Coverage obligations.
+We reuse the generic proof of Runtime.exec_sound; the PA196-specific Coverage
+and PA196.Table.machine results do not establish K214 coverage and are not used.
+
+5. Forward finite halting simulation
+Given a finite source halting run from (at i,r(vs)), induct on its length.
+Length0 cannot already be halted. At CH, the physical CH contract gives a
+finite halt. At another site, [ONE] produces the exact next source state and
+its full physical frame. Apply the induction hypothesis to the remaining
+source run and compose its physical witness with run_add. Every new source
+index and full file remains valid by Section4. This proves the source-to-literal
+direction of [FRAME-IFF] without constructing an infinite execution.
+
+6. Reverse reflection using the supplied finite physical time
+Suppose run K T F(i,n,vs)=some z and step K z=none. Strongly induct on T,
+generalizing i,n,vs. At CH the source halts in one source step. Otherwise use
+[ONE] with its actual duration d>0 and next frame c'. If T<d, split the known
+successful d-step run after T using run_add. It would continue for d-T>0
+steps from z, which has no transition, a contradiction. Thus d<=T, and
+splitting the supplied terminal trace after d gives
+ run K (T-d) c'=some z.
+Since d>0, T-d<T. Apply the induction hypothesis and prepend the exact one
+source step. The case T=d would make the next root84 frame terminal; both84
+rows are present, so it cannot occur, though the same contradiction is also
+handled by the induction base. This argument rules out an early physical halt
+inside any complete contract. No unproved global confinement claim is needed.
+
+The already checked FiniteHaltingReflection.halts_reflects can express this
+same argument if its source halted predicate is chosen as 'the current
+resolved instruction is CH'. Its relation consists of the valid full frames,
+and [ONE] discharges progress away from CH. The returned finite source reach
+to CH is followed by ONE explicit source step to Control.halted. Using instead
+Control.halted directly with a relation containing only nonterminal frames
+would leave the CH progress case missing; that shortcut is not taken here.
+Physical Zip.run returns none past a missing transition, while source halted
+controls are absorbing. The direct argument uses each convention explicitly.
+
+7. Startup, dense relabeling and consumed source/calculus boundary
+Sections5-6 prove [FRAME-IFF], hence its specialization at F(25,0,V0).
+The independently replayed58142-step startup gives Reach K nativeBlank F0.
+Halts F0 implies Halts nativeBlank by finite prefix composition. Conversely,
+a native blank halt earlier than58142 would contradict the successful startup;
+a later halt splits after58142 to give Halts F0. Thus blank-native halting is
+equivalent to the same exact source B(2,0,zeroStore) halting.
+
+The already kernel-checked RootedRelabeling packet proves dense blank halting
+iff native blank halting. It maps dense0 to native74, dense75 to native84 and
+dense214 to native254, with all430 read cases and bounded successors checked.
+No maximum native label is substituted for the214 working-state count.
+Therefore the conventional result is
+ Halts K214.Literal.machine K214.Literal.blank
+   iff CycleHalts S B(2,0,zeroStore).
+The previously independently reviewed source-native-equivalence consumes that
+right side and gives nativeC(1), with its original command compiler, scheduler,
+AX, MP and Shift obligations. The independently reviewed native/ZFC comparison
+then gives the exact frozen StandardZFC finite refutation. These are concrete
+source-proof compositions; no consistency assumption has been inserted.
+
+8. Formalization boundary
+No new unbounded mathematical macro is missing at source level. Generic box
+and symbolic soundness lemmas already exist, and the finite K-specific checks
+above discharge their hypotheses conventionally. Lean still needs the exact
+K-specific native_boxes instance, source array/resolution facts and5672 bounded
+symbolic exec checks, the candidate-parameterized refinement/glue, startup
+segment checks and composition with the semantic proof modules. The exact
+duration strengthening is a proved conventional refinement of Native.lean;
+its separate Lean implementation is optional because the existing Reach1
+witnesses suffice for finite reflection. None of these uncompiled K-specific
+checks is counted as a completed frozen Lean endpoint.

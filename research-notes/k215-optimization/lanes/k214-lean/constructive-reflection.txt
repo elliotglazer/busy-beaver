@@ -1,0 +1,65 @@
+Updated 2026-11-13T06:10:48.178109+00:00
+Planning evidence only: not an approved or proved Lean endpoint.
+
+The existing PA196 physical implications
+
+PA196.PhysicalEndpoint.blank_nonhalting_of_source is logically constructive:
+it transports a supposed finite physical halt through startup/relabeling and
+contradicts source nonhalting with CompilerCorrectness.source_nonhalt_to_physical.
+The latter applies a strictly-positive physical progress invariant.
+
+source_halt_to_physical is also constructive: induction on a supplied finite
+source halting run uses the checked positive physical implementation for each
+nonterminal instruction and the checked physical halt for a source HALT.
+
+blank_halting_iff_source currently obtains the reverse implication by
+Classical.byContradiction. That is avoidable; a physical halting trace contains
+the finite bound needed for direct recursion. This does not by itself remove
+function extensionality or propositional extensionality from reused lemmas.
+The shared runtime axiom audit must decide that separate question.
+
+Direct reverse argument
+
+Generalize over a source control index i, gap n and complete physical file vs,
+with i<count and length(vs)>=10. Suppose a concrete physical run of length t
+reaches terminal z, and step(z)=none. Strongly induct on t.
+
+Resolve the current source instruction with Coverage. If it is HALT, one source
+step establishes CycleHalts. Otherwise Implements supplies the exact next
+source configuration j,vs', next gap n', and a physical Reach1 witness of length
+k+1 reaching its corresponding full frame.
+
+The supplied terminal trace cannot finish before that positive run: if t<=k,
+run_add followed by step(z)=none contradicts the successful run of k+1 steps.
+Thus k<t. Split the terminal trace after k+1 physical steps using run_add.
+The remainder has length t-(k+1)<t, so the induction hypothesis gives a finite
+source halting run from the next source configuration. Prepend the one resolved
+source instruction to obtain CycleHalts from i.
+
+No excluded-middle step is needed: comparisons of natural numbers and the
+source instruction are decidable; all physical and source witnesses are taken
+from existing existentials. No infinite execution, dependent choice or
+extraction of a witness from double negation occurs. This can also yield the
+useful bound that the number of source steps is at most physical_steps+1.
+
+Register equality issue
+
+M6.Source.PhysicalRegisters.readFile_incr, readFile_decr and readFile_append
+currently prove equality of Fin9->Nat functions with funext. An empty axiom
+audit cannot assume these inherited proofs qualify. If the runtime below them
+is empty, one targeted solution is a pointwise file relation or a concrete
+9-entry register record, proving each finite component rather than function
+equality; a transport theorem then connects the literal source definition.
+This is a possible design, not permission to silently change approved meanings.
+
+Rooted relabeling
+
+Reuse the argument of PA196.Conjugacy and ConjugacyReverse generically. Given
+D,N:TMN and f:Nat->Nat, check N(f(q),b)=map(f on destination)(D(q,b)) for every
+q<limit, and that every D successor stays below limit. Mapping only the control
+state in Conf commutes with step and all finite runs. A physical halting witness
+maps forward; a native finite halt reflects by inspecting the mapped D run.
+No injectivity is needed for this equivalence. Independently check the finite
+label list is distinct to document the literal state count and renumbering.
+For K214, limit=215, f(0)=74 and f(214)=254; root84 is the image of dense75.
+Only dense state0 on the all-zero tape belongs in the public final endpoint.

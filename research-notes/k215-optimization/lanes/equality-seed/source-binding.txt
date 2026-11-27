@@ -1,0 +1,78 @@
+Exact no-G source binding, 2026-11-13 UTC
+
+Candidate: lanes/emitter-sharing/combined-g-01-0.json
+SHA256 5892303a765afc25b032f30b07f5ea618eca95e396a7251b2009a44f0df03d12
+Pinned baseline: reference/k215/upstream/sites215.json
+SHA256 17af207195179b2508bf91154cd00739374f8862207ca21b9a3cb9098aa6f5ba
+
+Reproduce:
+  python lanes/equality-seed/check_source_binding.py
+  python lanes/equality-seed/check_nip_contracts.py
+Both are small local symbolic checks. They do not calculate nested Cantor formula codes.
+
+What is checked independently
+
+check_source_binding.py imports no optimizer or other agent checker. It validates the full binary source tree and resolves source control flow by walking ancestor intervals. It recognizes literal primitive words for copying a/b/c, implication, falsity, relation, quantification and equality. Every one of 162 recognized candidate macro occurrences has the same induced control-flow graph as the corresponding macro in the pinned baseline. There are no macro exits except the following instruction. All 2,429 unchanged instructions also have exactly the baseline control-flow graph under the deletion/replacement index map. Thus the check does not assume that reassociating source trees preserves control flow.
+
+The candidate has 4,615 leaves, versus 4,751 in the baseline. It removes baseline G[479,888) and replaces the original bundle[2643,4556). The candidate bundle is [2234,4420). Prefix field decoding, guard code and the other command branches are unchanged under the checked graph map.
+
+Notation and primitive contracts
+
+P is the existing Cantor pairing, I(p,q)=4*P(p,q), R(p,q)=I(p,q)+1, Q(i,p)=I(i,p)+2, E(i,j)=I(i,j)+3, F=1, N(p)=I(p,F), Ex(i,p)=N(Q(i,N(p))). In a macro window, R1 is tw, R2 is ws, R3 is c, R4 is a, R5 is b; R6/R7 are scratch. The primitive words are literal data in the checker.
+
+Z changes (tw,ws) to (0,P(tw,ws)). Copy a/b/c performs Z then copies the source register to tw without changing that source register. F performs Z then increments tw once. I changes (tw,P(head,tail)) to (4*P(head,tw),tail). R/Q/E perform I then respectively one/two/three increments. Arithmetic correctness of these inherited macros remains the pinned baseline theorem dependency. This check binds each new occurrence to that exact primitive word and graph.
+
+The unchanged decoder gives U=d+x, A=U+u, B=h+y and C=c. In particular U<=A. At GEN[26,107), physical registers a,b contain U,h. At source index214 they contain A,B and tw=I(C,U). Those arithmetic decoder facts are inherited baseline interfaces; they are not proved afresh by this checker.
+
+Exact emitted terms and order
+
+V(A,B,C) = I(R(A,B),Q(C,R(A,B))).
+Delta(A,B,C) = I(E(A,B),Q(C,E(A,B))).
+Req(b,k,m) = Q(b,I(m,N(Q(b,I(m,N(R(b,k))))))).
+Sub(a,b,k) = Q(k,I(R(k,a),R(k,b))).
+Clos(a,b,k,m) = Q(b,I(R(b,k),N(Q(a,I(m,N(Q(a,I(Sub(a,b,k),Req(b,k,m))))))))).
+Nks(A,B,C) = Q(C,I(Clos(A,B,C,C),N(Req(B,C,C)))).
+
+The positive original K matrix is used. This is NOT the complemented/safe-negative variant.
+The literal bundle is
+  Bundle(A,B,C) = N(I(V(A,B,C),I(Delta(A,B,C),Nks(A,B,C)))).
+Hence V comes first, Delta second. Both are under the same C!=A and C!=B guard.
+
+In chronological construction order after GEN:
+  rho8 [214,479): I(I(I(C,U),A),I(I(A,C),I(B,C)))
+  rho6 [479,762): I(Ex(A,Q(A,C)),C)
+  rho5 [762,1058): I(E(C,A),I(R(C,B),R(A,B)))
+  rho4 [1058,1357): I(Q(A,Q(B,C)),Q(B,Q(A,C)))
+  rho3 [1357,1653): I(E(A,B),I(R(C,A),R(C,B)))
+  rho2 [1653,2003): I(Q(A,I(B,C)),I(Q(A,B),Q(A,C)))
+  rho1 [2003,2234): Ex(A,E(A,B))
+  Bundle [2234,4420), as above.
+
+Thus after AX, tw is 0 if C=A or C=B, and Bundle otherwise. The stack is, top first:
+  rho1, rho2, rho3, rho4, rho5, rho6, rho8, Q(U,h), old tw, old ws.
+The first eight are axList; old tw is a ninth pushed item. There is no G row.
+The dominated rho8 guard U<=A is unchanged. Unrestricted rho8 remains derivable through the existing G-independent DomImp argument.
+
+Compiler updates checked symbolically
+
+check_nip_contracts.py interprets fixed finite command recipes over arbitrary term parameters and an opaque original stack tail. It respects the crucial fact that NIP tests old h=1 BEFORE popping. It checks:
+  discard: MP 1; AX(1,0,0,0); NIP^9
+  leaf row j, 1<=j<=7: discard; AX(C,U,B,A-U); NIP^j; DROP; NIP^(10-j)
+  bundle: discard; AX(C,A,B,0); NIP^9
+  generalization: p; DROP; NIP; AX(i,i,0,0); NIP^8; DROP; NIP; NIP
+  modus ponens: same existing recipe, with its post-AX NIP^10 replaced by NIP^9.
+Rows1..6 keep their indices. rho8 changes from row8 to row7. GEN changes from row9 to row8. In all successful cases the original stack tail is untouched, d=h=0, and tw is the required result. Generalizing the falsity code also succeeds. MP with premise or conclusion equal to falsity takes the permitted halting branch.
+
+Old counts 10 for discard, 9 for GEN selection, and 10 for MP cleanup are negative controls. Each is rejected by attempting to pop the opaque original stack. This makes the off-by-one obligation concrete.
+
+These changed counts belong to the proof-to-command completeness compiler. The literal source has no fixed axiom-list length field. AX constructs nested pairs and NIP removes a pair.
+
+Connection to the existing equality derivation
+
+reverse-certificate.json uses the Delta-first positive bundle N(I(Delta,I(V,Nks))). The candidate source is V-first. The required adapter is the purely propositional theorem
+  N(I(V,I(Delta,Nks))) -> N(I(Delta,I(V,Nks))).
+It is an instance of exchanging two antecedents, under negation. It uses only the retained classical propositional basis, no G, no quantifier rule and no freshness assumption. Alternatively, adapt bundle projections directly to V-first. combined-certificate.json is instead for the safe-negative candidate and should NOT be cited as this candidate's exact literal bundle certificate.
+
+What remains
+
+These artifacts establish the exact source-to-formula and stack-position connection, relative to existing arithmetic contracts. They do not establish physical allocation, arbitrary runtime simulation, or a Lean/Rocq theorem. The neighborhood-equality and K-lower-bound derivations are documented separately. They still need formal implementation and integration after choosing the final literal machine. No statement here counts a physical state saving before that machine is built and checked.

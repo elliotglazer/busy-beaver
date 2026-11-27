@@ -1,0 +1,234 @@
+Q218 fixed-height slow search and the exact Omega-square cut
+Recorded UTC: 2026-11-13T08:06:21.9289816Z
+Status: conventional metatheorem with a proved cut construction and an explicitly
+conditional machine application. This is not a kernel proof, a completed Q218
+runtime proof, or a BB195 result. No source or target has been changed.
+
+1. Exact arithmetic and the decisive contract
+
+T is Q + I-Delta0 + the frozen sentence
+  forall x exists l,y [Log(l,x) and Exp(l*l,y)].
+Exp(e,v) is the pinned bounded graph v=2^e. Log(l,x) is floor binary log for
+positive x, with the pinned zero convention. Put bit(0)=0 and, for x>0,
+bit(x)=Log(x)+1. All uses of bit below abbreviate its bounded, total graph.
+
+For a fixed STANDARD integer h>=1 and fixed polynomial P with nonnegative
+standard coefficients and P(p)>=p+2, let Tower_h(P(p),B) mean the finite
+conjunction of h Exp equations, with its h-1 intermediate values bounded by B.
+No total tower function or variable-height tower is introduced.
+
+The sufficient machine contract is the following actual first-order theorem:
+
+ (G) T proves forall p,B [Prf_Q(p,false) and Tower_h(P(p),B)
+                         implies Halt_Q218].
+
+Here Halt_Q218 must be the chosen EXACT literal-machine halting formula.
+Every command code, register/stack history, physical run and auxiliary witness
+needed to establish that formula is included in the bound B, or in a displayed
+fixed term bound absorbed by increasing h/P once. Ideally the proof constructs
+these witnesses explicitly under the resource premise. A complexity estimate
+in the standard natural numbers does not establish (G).
+
+Prf_Q is ordinary first-order Hilbert refutation of Robinson Q, not ground Q195
+refutation. Its chosen arithmetization must satisfy the coding agreement in
+section 5. This agreement is part of the contract, not inferred from notation.
+
+THE CONDITIONAL THEOREM. For any fixed h,P, if (G) and the coding agreement
+hold, then T does not prove not Halt_Q218. The proof uses ordinary external
+metatheory, including the consistency of S^1_2+Con(Q), as in the cited
+noninterpretability theorem. Sections 2-5 supply the proof. The statement
+alone does not assert that Q218 actually does not halt.
+
+2. An inherited T-subcut of every I-Delta0 model, for this exact Omega
+
+Work in A satisfying I-Delta0. The following I-Delta0 facts are used:
+Exp uniqueness; successor, multiplication/addition and downward-extraction
+laws; bounded totality of floor log on positive inputs; and bit(2^e)=e+1
+whenever Exp(e,2^e) exists. In particular 2^bit(y) always exists, bounded by
+2*(y+1). These are conditional exponent laws, not total exponentiation.
+
+The exact underlying Exp and Log lemmas, source hashes and bounded induction
+proofs for downward extraction/log existence are recorded in
+bounded-scan-existence-from-omega1.txt, section 1-2. That source and its
+independent review remain unchanged.
+
+Define
+  C(x) := forall y exists w Exp(bit(y)*bit(x),w).
+
+C contains zero and is downward closed by monotonicity of bit and downward
+extraction. For successor use bit(x+1)<=bit(x)+1. Multiply the supplied
+2^(bit(y)*bit(x)) by the always-existing 2^bit(y), and extract the required
+smaller exponent. This proves C(x)->C(x+1). No induction on the unbounded
+formula C is being used.
+
+Fix x in C and l=bit(x). Taking y=x gives z with Exp(l*l,z).
+We now prove C(z), not merely existence of z in A. For arbitrary y put b=bit(y).
+C(x) supplies v=2^(b*l). Hence bit(v)=b*l+1. A second use of C(x), now at v,
+supplies w=2^((b*l+1)*l). Multiply w by 2^b. The resulting exponent is
+  b*l*l+l+b >= b*(l*l+1) = b*bit(z).
+Downward extraction proves that 2^(b*bit(z)) exists. Thus C(z).
+This includes l=0: then z=1, and 2^b is the required final witness.
+
+For positive x, floorLog(x)<=l. The required Omega-square value
+2^(floorLog(x)^2) exists below z, hence belongs to C by initiality.
+The x=0 instance is the fixed zero-log instance. Therefore C satisfies the
+EXACT frozen Omega-square axiom with its output in C.
+
+If x,y belong to C, set m=max(x,y,4), which belongs to C. The preceding
+construction puts z=2^(bit(m)^2) in C. Since bit(m)>=3, this z dominates
+m*m and 2*m, and therefore x*y and x+y. Initiality proves closure under
+inherited addition and multiplication. Constants and successor are inherited.
+
+Every bounded arithmetic formula with parameters in C is absolute between C
+and A. To prove an induction instance on C, fix a in C and apply the ambient
+bounded induction only through a; every number <=a is in C. This uses induction
+on the original bounded formula with parameter a, never induction on C.
+It proves that C with inherited arithmetic is a model of I-Delta0 and thus T.
+
+This is a direct adaptation of Ferreira-Ferreira Proposition 3 to the frozen
+square-log axiom. Their C1 domain is the same; the two Exp applications above
+avoid importing their x^|x| convention or total variable exponentiation.
+
+3. One logarithmic step and finite iteration
+
+Suppose J is an inherited initial T-submodel. All the following quantifiers
+are interpreted inside J. Define
+  L_J(x) := exists y in J Exp(x,y).
+This is an initial cut closed under successor and addition by the Exp laws.
+For multiplication, take x,y in L_J, z=max(x,y), and q=2^z in J.
+The exact frozen Omega at q yields 2^(z*z) in J, because floorLog(q)=z.
+As x*y<=z*z, downward extraction gives 2^(x*y) in J. Thus L_J is closed
+under multiplication and, by bounded absoluteness, is an inherited I-Delta0
+model. Apply section 2 INSIDE L_J to obtain its C-subcut, called J_next.
+It is an inherited T-subcut, and every a in J_next has 2^a in J.
+
+Start with J_0=A and repeat this construction h times, for a fixed standard h.
+Every J_i has an explicit finite first-order domain formula, formed by
+relativizing the formulas for L and C. For a in J_h, exponentiating once gives
+a value in J_(h-1), twice gives a value in J_(h-2), and h times gives a value
+in A. For a polynomial P as above, p in J_h implies P(p) in J_h by arithmetic
+closure. Therefore the conventional arithmetic derivation proves
+
+ (R_h) T proves forall p [J_h(p) -> exists B Tower_h(P(p),B)].
+
+The h intermediate witnesses form only a fixed finite tuple. No collection
+axiom, induction on a nonstandard h, or encoded variable-length tower is used.
+The theorem is NOT that every iterated raw logarithmic cut is a T-model.
+The C-subcut step is necessary.
+
+4. Why these cuts interpret the theory used by the obstruction
+
+Each J_h models T. T admits the usual definitional interpretation of S^1_2.
+For the only non-polynomial basic numerical operation, let m=max(bit(x),bit(y)).
+The number q=2^m exists boundedly. Omega-square at q gives 2^(m*m), and downward
+extraction gives the smash value 2^(bit(x)*bit(y)). It is unique by Exp.
+The other standard bounded-arithmetic functions have their bounded definitions.
+For any FIXED formula using these functions, bound its finitely many terms
+on arguments <=a by the corresponding finite monotone terms evaluated at
+a and the parameters. Their values exist. Replacing the functions by their
+bounded graphs then lets I-Delta0 prove the required bounded induction instance;
+PIND follows from bounded complete induction. This is the definitional-extension
+argument used in Ferreira-Ferreira Proposition 4, with smash totality supplied
+here directly from the frozen Omega-square convention.
+
+Also T is interpretable in Q. Ferreira-Ferreira Theorem 3 gives an interpretation
+of I-Delta0 in Q; section 2 interprets this exact T in I-Delta0. Compose them.
+We do not assume that the interpretation of T inside Q itself uses inherited
+arithmetic. The inherited-arithmetic property is required only for J_h inside T.
+
+5. Coding agreement, contradiction and exact logical strength
+
+Fix the standard Hilbert consistency predicate appearing in the cited
+noninterpretability result. If a different Prf_Q is used in (G), require a
+proved S^1_2 equivalence of its consistency sentence with that standard one.
+A semantic statement that the two notions have the same standard proofs is
+not sufficient for this step.
+
+Additionally require the cut restriction to be correct:
+  T proves, for p in J_h, Prf_Q^J_h(p,false) <-> Prf_Q(p,false).
+For a pure-arithmetic Delta0 proof predicate this follows at once from
+bounded absoluteness: every bounded variable and polynomial term on cut
+parameters remains in the cut. If the verifier uses smash, the smash graphs
+are absolute and their values remain in J_h by its T-closure. If verification
+uses extra computation certificates, they must be bundled into p with bounded
+projections, or their cut-local existence/comparison must be proved separately.
+No unbounded verifier search is granted by the word 'proof'.
+
+Now suppose T proved not Halt_Q218. By (G) and (R_h), it would prove
+  forall p [J_h(p) -> not Prf_Q(p,false)].
+By coding agreement, its interpretation on J_h would satisfy Con(Q), as well
+as S^1_2 by section 4. Thus S^1_2+Con(Q) would be interpretable in T and, since
+T is interpretable in Q, in Q. Ferreira-Ferreira Lemma 2 rules this out.
+This proves the conditional theorem.
+
+The argument requires no T-proof of the full-universe equivalence
+  not Halt_Q218 <-> Con(Q).
+It does not even prove that this equivalence holds in all models of T.
+External equiconsistency of the candidate's theory with Q, by itself, does
+not imply (G). Conversely (G) plus the cut theorem is enough for nonhalting
+unprovability even when full-universe proof-to-run totality is unavailable.
+
+A useful consequence concerns deliberately slow consistency:
+  SlowCon_(h,P)(Q) := forall p,B
+    [Tower_h(P(p),B) -> not Prf_Q(p,false)].
+The same cut argument shows T cannot prove this sentence under the same
+coding agreement. Therefore any fixed elementary slowdown with the guarded
+correctness property cannot evade the obstruction merely because T lacks
+global Exp. For VARIABLE-height or faster slowdowns, section 3 provides no
+adequate single cut. This note makes no decision claim in that situation.
+
+6. Applying the theorem to the present Q218 evidence
+
+Machine lane q218-packed-proof-to-search-growth.txt, SHA256
+1590169030a1617f10b1f5bce5d14df805f305c7cc6e422f49132a008cc58146,
+separates proof-list rows, unfolded occurrences, command length, command
+NUMERICAL code c, persistent source execution and exact HFS trace witnesses.
+Its conservative helper-only height is E9(poly(b)); retaining the actual
+polynomial recipe tree reduces that to E8(poly(b)). These are not final
+full-Q compiler bounds. A later bounded remeasurement gives Q218's actual
+helper occurrence bound 108,444,216*b^3; that arithmetic does not itself
+supply the missing runtime correctness theorem.
+
+The exact positive R-only compiler and uniform primitive emitter have
+substantial reviewed bounded constructions. The Q218 GATE rebase changes
+14 old GATE leaves through the checked pure implication adapter; the other
+native heads retain their meaning. This supports transfer of the logical
+helper library. It does not automatically prove the source/literal bridge.
+
+The remaining assumptions needed for (G), stated separately, are:
+  (a) a complete ordinary-Q proof translation with the correct equality
+      interpretation, actual source-calculus proof predicate and bounded
+      correctness, not only the positive R-only logical helpers;
+  (b) the actual Q218 native-AX/GEN/MP-to-command construction, including
+      inherited guards, parameter order, closed GEN, and correct reset;
+  (c) a bounded source execution theorem through the successful enumeration
+      index, including the persistent store left by earlier candidates;
+  (d) uniform simulation by the pinned literal 218-state table and construction
+      of EVERY auxiliary witness in the chosen exact halting definition;
+  (e) source proof-coding agreement in section 5 and a single finite resource
+      bound for all of (a)-(d).
+
+All stages may use a generously padded FIXED height. Their proof may use
+bounded induction under that supplied resource bound. No global totality
+claim is licensed merely by their external elementary complexity.
+
+Once (a)-(e) are proved conventionally, sections 2-5 immediately yield
+T-unprovable exact Q218 nonhalting. Actual nonhalting still needs the separate
+soundness/consistency direction. The usual numerical BB upper-bound consequence
+also needs numeralwise adequacy of the bounded run predicate and that Q218
+belongs to the quantified machine family. It applies at n>=218, not at195.
+Ground Q195's already T-provable nonhalting is unaffected.
+
+7. Primary reference and scope of citation
+
+Fernando Ferreira and Gilda Ferreira, Interpretability in Robinson's Q:
+https://webpages.ciencias.ulisboa.pt/~fjferreira/RobinsonQ.pdf
+Read directly in this turn. Relevant numbered results are Proposition 3
+(the C1 cut), Proposition 4 (definitional S^1_2 interpretation), Theorem 3
+(interpretability in Q), and Lemma 2 (the noninterpretability obstruction).
+The exact square-log closure proof and its fixed-height machine application
+above are spelled out here; no unproved machine claim is attributed to them.
+The paper's superlogarithmic-cut discussion also explains why replacing
+fixed h by a variable-height tower is a genuinely different assertion.
+
+No large file, proof-tree expansion or local compilation was generated.

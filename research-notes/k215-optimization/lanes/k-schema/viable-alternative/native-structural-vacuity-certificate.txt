@@ -1,0 +1,90 @@
+Compact native negation and implication vacuity
+==============================================
+Written: 2026-11-13T07:01:43.476448+00:00
+Status: producer typechecks; independent reader acceptance pending.
+This batch is 292869 bytes, below the1MiB cap. No proof tree is expanded.
+
+Exact native roots and explicit input boundaries
+------------------------------------------------
+For arbitrary natural formula code A and label x:
+  negationVacuityQuantifiedInput:
+    Q_x(A -> Q_x A) -> [N(A) -> Q_x N(A)].
+
+For arbitrary A,B and x:
+  implicationVacuityQuantifiedAntecedent:
+    Q_x(A -> Q_x A) ->
+      [(B -> Q_x B) -> [(A -> B) -> Q_x(A -> B)]].
+
+Every root order-guard and disequality list is empty. These are ordinary
+closed native theorem schemas. There is NO new rule importing an unproved
+input theorem as an axiom, and no proof-parameter extension to the checker.
+
+To realize the familiar meta-level operations from supplied proofs:
+- Given a CLOSED proof ha of A->Q_x A, construct GEN_x(ha), then apply the
+  first root by MP to obtain N(A)->Q_x N(A).
+- Given CLOSED proofs ha:A->Q_x A and hb:B->Q_x B, construct GEN_x(ha),
+  apply the second root, then apply hb, obtaining (A->B)->Q_x(A->B).
+
+This deliberately keeps the generalized input visible. GEN must not be
+applied to an assumed formula A->Q_x A still open in a proof context. Any
+object-label guards required to construct ha or hb remain obligations of
+those suppliers. The new root does not magically discharge them.
+
+Negation proof
+--------------
+Let D=Q_x(A->Q_x A), and suppose D and N(A).
+The CLOSED contraposition theorem
+  (A->Q_x A) -> [N(Q_x A)->N(A)]
+may be generalized at x. H6 with D gives
+  Q_x[N(Q_x A)->N(A)].
+On the other hand, H1 at (x,A), followed by contraposition and the already
+finite H1-based double-negation elimination, gives the CLOSED theorem
+  N(A) -> Q_x N(Q_x A).
+Apply it to the assumed N(A), then H6 once more to obtain Q_x N(A).
+Discharge N(A) and D by the existing K/S deduction construction.
+Every GEN above is on a closed propositional theorem, not on D.
+
+Implication proof
+-----------------
+Suppose D=Q_x(A->Q_x A), hb=(B->Q_x B), and f=(A->B).
+Classically split on A using the existing finite implication/H1 machinery.
+If A, apply f to get B, then hb to get Q_x B. Generalize the CLOSED K
+theorem B->(A->B), and use H6 to obtain Q_x(A->B).
+If N(A), the first root with D gives Q_x N(A). The CLOSED explosion theorem
+N(A)->(A->B) follows by discharging temporary assumptions N(A),A before
+GEN. Generalize that closed theorem and apply H6 again.
+The finite case split then yields Q_x(A->B). Discharge f,hb,D.
+No conditional proof with an open ordinary assumption is generalized.
+
+Rules, source and compact representation
+----------------------------------------
+The75-template certificate extends the exact accepted73-template quantifier
+transport prefix unchanged. Its two new templates have168 and395 rows.
+New row kinds are CALL, GEN, H1, H6 and MP. No HYP, SUBST, proof-input
+axiom, arbitrary-tautology rule or changed GATE definition is introduced.
+Each new GEN references an earlier closed row. Each instantiated CALL must
+still recheck any internal restricted-rho8 dominance witnesses.
+
+The underlying finite recipes were read from the pinned PA196
+Logic/Vacuity.lean and Logic/Deduction.lean files. They have been translated
+into this exact native certificate vocabulary, not imported as unproved
+Lean or host-language claims. The inherited source identity remains Q219;
+these new roots do not require a new theory axiom or equality substitution.
+
+This pair is the requested first bounded batch. The explicit existsElim
+schema will be serialized only after independent acceptance of these two
+roots. No final all-formula compiler or internal arithmetic theorem is
+claimed by the present file.
+
+Pins
+----
+Certificate native-structural-vacuity-certificate.json
+ SHA256 2dce84e291e0de10d8d72ac75fa7b7bc4bd9fa18d13539deb6d9c3c497484b47
+Generator build_native_vacuity.py
+ SHA256 8f9e273a0ae5081841eaaad53bb1672a910f81ecff56e6ec3772c11a99f53d05
+Producer receipt native-structural-vacuity-generation.json
+ SHA256 b0f8bae997860f635ed56dd64cc5fad4dc434084cc49bcec9907826512050317
+Parent native-quantifier-transport-certificate.json
+ SHA256 5f6317e685a775b0dc935c7a979d7634ec7ebc9df7eb14e17fc65c246a0476e7
+Read-only builder function source native-atom-alpha.py
+ SHA256 903964497198d751e46b9713f073b5d3e7431f8abd6f274671bd614695302c8f

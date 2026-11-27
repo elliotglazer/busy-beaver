@@ -1,0 +1,47 @@
+Exact16-field source-DAG transfer from the old92 to the new95 library
+Recorded UTC: 2026-11-13T07:55:19.1277322Z
+This supplements q218-native-library-transfer.txt without changing its pin.
+
+q218-source-kind-map.json, SHA256
+b066b5542b29cda6f0e2d904d9f50ca0b8c11adc6d4178b8eced6c11a6f84cce,
+contains all92 pairs old_id -> new_id and stable template names/arity.
+IDs are zero-based positions in the exact pinned libraries. The new ID of
+oldGateFromQ218 is59, and the largest mapped ID is94. All other template
+interfaces, output formulas and guards are preserved as checked by the
+full Q218-library replay.
+
+Use the16-field source row convention of uniform-native-emitter-delta0.txt.
+For every source row make the following fixed-field changes:
+  * If tag=CALL(0), replace kind by the table's new_id.
+  * If tag=AX(3) and kind=8 (the OLD GATE), replace tag by CALL(0) and kind
+    by59. Keep arity3 and all three arguments; all other fields stay equal.
+  * Otherwise leave the entire row unchanged.
+The second branch is unnecessary for the present outer driver, whose only
+direct AX is SYM. It makes the transfer valid for general old-source DAGs
+as well and prevents accidentally treating the old GATE as a new GATE AX.
+
+Assume field radix A>=128, as the intended v=2^58*(b+1)^2 guarantees. Then
+all changed IDs still fit the SAME radix. If a general smaller input radix
+is allowed, widen it explicitly before applying this theorem; no such
+width change is hidden here. The source row count, conclusion field,
+premise indices, labels, actual arguments, root indices and all padding
+are unchanged. Thus source dependency edges/reachability are unchanged.
+
+The fixed map is a quantifier-free92-case disjunction. Per-row validity
+follows directly: mapped CALLs have the same arity/guard/output; an old
+GATE row becomes an instance of oldGateFromQ218 with exactly the same
+freshness guard/output; all remaining native heads and MP/GEN are unchanged.
+No proof assumption or new source row is added.
+
+To construct the new packed source S', use the existing fixed-bound digit
+prefix induction on its16n fields. The new field is uniquely determined
+by its old row's tag/kind and the displayed finite map. Every other field
+is copied. Exp(16*v*n,W_source), available from the common envelope, bounds
+all prefixes. At completion all per-row validity statements hold by the
+local argument, so Valid16_old(S) implies Valid16_Q218(S') with identical
+n,v,A and roots. In particular ns<=168*b^2 is preserved exactly.
+
+Composing this with the new95-library uniform emitter uses
+C*=6,303,316<2^23 and numeric depth52. Its generic exponent envelope is
+unchanged. This is a conventional finite-map/prefix proof, not a kernel
+formalization or a relabeling of old primitive GATE packets.

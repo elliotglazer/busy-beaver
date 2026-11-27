@@ -1,0 +1,366 @@
+Ordinary Q Hilbert input and the exact native realization obligations
+Recorded UTC: 2026-11-13T08:24:38.646810+00:00
+Status: selected source interface and explicit proof recipe inventory.
+This document does not assert a completed Q-to-native compiler, a kernel
+proof, or a BB195 result. It preserves the accepted Q218 table and all
+frozen Lean declarations. The metatheory worker agreed to this interface
+and has implemented the matching bounded source verifier independently.
+
+1. Source syntax and finite proof records
+----------------------------------------
+The source is ordinary functional Robinson arithmetic, not a relational
+surrogate or the ground calculus searched by Q195. Terms are
+  Var(i) | Zero | Succ(t) | Add(t,u) | Mul(t,u), i in N.
+Formulas are
+  False | Eq(t,u) | Imp(A,B) | All(i,A).
+All labels, including0, are legal. Equality here is logical equality of
+arithmetic values. Terms have no binders. All is the only formula binder.
+N(A):=Imp(A,False); Ex(i,A):=N(All(i,N(A))). Implication associates right.
+
+A source proof is a finite ordered list of annotated formulas. The source
+verifier checks literal syntax, not equivalence modulo alpha conversion.
+The field stream and its G/F storage formats are exactly those in
+ordinary-q-proof-code-alignment.txt, not Foundation's internal HFS Proof.
+Record=[rule_id,formula_token_length,formula_tokens,
+        annotation_length,annotations]. Counts are checked before loops.
+Term tags: Var0, Zero1, Succ2, Add3, Mul4. Var includes its natural label.
+Formula tags: False0, Eq1, Imp2, All3. All includes its natural label.
+These disjoint parsing contexts distinguish equal numeric term/formula tags.
+
+The source substitution A[t/x] replaces free occurrences of Var(x) by t.
+At All(x,B) it stops. At All(y,B), y!=x, it descends only when x is free in B;
+in that case free-for requires y notin FV(t). If x is absent from FV(B), it
+leaves B unchanged. Thus an admitted UI instance needs no binder rename.
+This is a particular, exact result of capture-safe substitution. A source
+UI row that requires renaming is rejected, rather than silently compared
+modulo alpha equivalence. The compiler may use its own capture-safe S and
+then an actual native alpha proof to reach the literal requested formula.
+FV(t) and FV(A) are finite syntactic sets, not quantified arithmetic domains.
+
+2. Exact row inventory and annotations
+--------------------------------------
+0 K:      A -> B -> A.                                      []
+1 S:      (A -> B -> C) -> (A -> B) -> A -> C.                []
+2 Peirce: ((A -> B) -> A) -> A.                              []
+3 EF:     False -> A.                                       []
+4 UI:     All(x,A) -> A[t/x], with the free-for check above.  [len(tt),tt...]
+5 QK:     All(x,A -> B) -> All(x,A) -> All(x,B).              []
+6 V:      A -> All(x,A), x notin FV(A).                      []
+7 EQ:     exactly finite equality axiom EQ_k below.         [k]
+8 Q:      exactly finite arithmetic axiom Q_k below.        [k]
+9 MP:     from earlier A -> B and A, conclude B.             [major,minor]
+10 GEN:   from earlier A, conclude All(x,A).                 [premise,x]
+Here tt is the prefix token list of t. UI reads x,A from its displayed
+antecedent, so x is not a second annotation. Every referenced row index is
+strictly smaller than the current index. There are no hypothesis rows.
+GEN therefore applies to an already closed derivation of a possibly open
+formula, never to a theorem proved under undischarged assumptions.
+A refutation is a valid nonempty list whose last formula is literally False.
+
+3. The six finite equality formulas
+-----------------------------------
+Write x_i=Var(i). UC_{i0,...,in}(A) means
+All(i0,All(i1,...All(in,A)...)); listed labels are increasing and OUTERMOST
+first. No alpha variant or arbitrary term instance is an EQ row itself.
+Term instances are obtained by UI and MP.
+
+EQ0 = UC_0 Eq(x_0,x_0).
+EQ1 = UC_0,1 [Eq(x_0,x_1) -> Eq(x_1,x_0)].
+EQ2 = UC_0,1,2 [Eq(x_0,x_1) -> Eq(x_1,x_2) -> Eq(x_0,x_2)].
+EQ3 = UC_0,1 [Eq(x_0,x_1) -> Eq(Succ(x_0),Succ(x_1))].
+EQ4 = UC_0,1,2,3 [Eq(x_0,x_2) -> Eq(x_1,x_3) ->
+                  Eq(Add(x_0,x_1),Add(x_2,x_3))].
+EQ5 = UC_0,1,2,3 [Eq(x_0,x_2) -> Eq(x_1,x_3) ->
+                  Eq(Mul(x_0,x_1),Mul(x_2,x_3))].
+
+There are no source relation symbols other than Eq. These formulas give
+the usual equality rules: term congruence is proved by induction on the
+term; replacement in an Eq atom then follows from symmetry/transitivity;
+replacement in general formulas uses propositional composition and
+capture-safe quantifier lifting. General equality substitution is not an
+extra primitive rule or an unverified supplier assumption.
+
+4. The seven finite arithmetic formulas
+---------------------------------------
+These follow Ferreira-Ferreira Definition1 in its stated order. Indices
+here are zero-based. The paper numbers these1 through7.
+
+Q0 = UC_0 N(Eq(Succ(x_0),Zero)).
+Q1 = UC_0,1 [Eq(Succ(x_0),Succ(x_1)) -> Eq(x_0,x_1)].
+Q2 = UC_0 Eq(Add(x_0,Zero),x_0).
+Q3 = UC_0,1 Eq(Add(x_0,Succ(x_1)),Succ(Add(x_0,x_1))).
+Q4 = UC_0 Eq(Mul(x_0,Zero),Zero).
+Q5 = UC_0,1 Eq(Mul(x_0,Succ(x_1)),Add(Mul(x_0,x_1),x_0)).
+Q6 = UC_0 [N(Eq(x_0,Zero)) -> Ex(1,Eq(Succ(x_1),x_0))].
+
+In Q6, label1 is bound only by the existential abbreviation. There is no
+outer universal over1. In Q5 the rightmost added argument is x_0, and the
+recursion occurs in the second multiplication argument. These orientations
+must be preserved in both the verifier and the arithmetic suppliers.
+Primary source checked directly:
+https://webpages.ciencias.ulisboa.pt/~fjferreira/RobinsonQ.pdf
+Definition1, PDF page0. No definition of < or constant1 is part of this
+source language. Foundation's alternative language is not substituted.
+
+5. Translation layers and the two different equalities
+------------------------------------------------------
+The existing native recipes have positive R-only endpoints. They do not
+yet implement terms0,S,+,*. The intended finite interpretation proceeds:
+  ordinary functional Q
+  -> its graph interpretation in the explicit delta_Q domain
+  -> AS+IRR via supported relation coordinates
+  -> ordinary CADJ+IRR via the parameter domain D_a
+  -> positive R-only native formulas via neighborhood equality N_q.
+Each arrow is a syntax transformation with proof obligations below.
+No assertion that these theories have the same external consistency is
+used as an inference rule.
+
+The fixed arithmetic definitions are in arithmetic-formulas.txt. An
+arithmetic object is a supported relation, represented by TWO AS coordinates.
+The final domain is delta_Q=D and J; equality is EqD, existence of a
+bijection. Zero, Succ, Add, Mul are the saved graphs restricted to delta_Q.
+Supported relations use Well(r,c) and
+ App((r,c),x,y):=Ex p [M(p,r) and Pair(x,y,p)].
+The explicit Pair/Well formulas and all relation-domain restrictions are
+those in supported-relations.txt. They are not new function symbols.
+
+Crucial distinction: arithmetic Eq(t,u) is interpreted using EqD of their
+values. It is NOT translated directly to N_q of their coordinate tuples.
+Only the underlying ordinary logical equality between AS/CADJ objects is
+replaced by N_q. The accepted N equivalence and R congruence certificates
+supply that base equality. Arithmetic EQ0--EQ5 still require the fixed
+bijection and graph-functionality/congruence proofs.
+
+The AS-to-CADJ step uses arbitrary parameter a and
+ D_a(v):=All(w,R(a,w)->R(v,w)), with w fresh,
+restricting every AS object quantifier to D_a. For the element-first
+membership M(u,v) of supported-relations.txt, use container-first R(v,u).
+Interpreted empty is a, not a new raw empty object. CADJ+IRR does not prove
+that a raw empty object exists. This step's equality is ordinary equality.
+
+Finally use F_q on ordinary positive relational formulas:
+ F_q(False)=F, F_q(R(u,v))=R(u,v),
+ F_q(u=v)=N_q(u,v), commuting with Imp and All.
+N_q is exactly the two-sided neighborhood formula in the accepted
+certificates. Native primitive E can occur inside helper proofs; no
+N_q->E principle is used. That principle has a countermodel.
+
+6. Concrete term and formula interpretation interface
+-----------------------------------------------------
+Let delta(z), eq(z,w), zero(z), succ(z,w), add(z,w,v), mul(z,w,v)
+denote the six already specified arithmetic formulas after the fixed
+supported-relation/AS/CADJ expansions. z,w,v are TWO-coordinate tuples.
+All tuple quantifiers below mean two ordinary quantifiers in component
+order. Write t^v(z) for the following recursively DEFINED value formula:
+
+ Var(i)^v(z) = delta(z) and eq(z,X_i).
+ Zero^v(z)   = zero(z).
+ Succ(t)^v(z)= Ex u [t^v(u) and succ(u,z)].
+ Add(t,u)^v(z)=Ex r,s [t^v(r) and u^v(s) and add(r,s,z)].
+ Mul(t,u)^v(z)=Ex r,s [t^v(r) and u^v(s) and mul(r,s,z)].
+
+Fresh value tuples and local macro binders are chosen by a deterministic
+max-label scan, avoiding all free parameters and binders of the inserted
+formulas. This is an ordinary finite syntax operation. An executable
+expander and its exact fresh-name history are still to be supplied; no
+opaque relation called 'compiler' is postulated.
+
+Define tau on source formulas, before final F_q:
+ tau(False)=False.
+ tau(Eq(t,u))=Ex r,s [t^v(r) and u^v(s) and eq(r,s)].
+ tau(Imp(A,B))=Imp(tau(A),tau(B)).
+ tau(All(i,A))=All X_i [delta(X_i)->tau(A)].
+The last binder is the fixed pair for source label i. Local value/macro
+binders must avoid EVERY source coordinate in the entire proof, even if
+unused in that particular formula. This makes implication translation
+literal, and prevents a source binder from capturing a local macro label.
+Repeated applications to the same formula use the same deterministic
+expansion with the same proof-global reserved coordinate set.
+
+One admissible initial naming is a=1 and X_i=(2i+3,2i+4). Source label0 is
+therefore legitimate and becomes positive coordinates3,4. The arithmetic
+constant Zero is a value formula and is never confused with label0, native
+truth code0, or native protected falsity code1. All local positive labels
+are allocated above the finite source-coordinate set and existing reserved
+labels. After the entire ordinary relational proof has been constructed,
+choose q above every label in it, including its substitution output and
+fresh/eigenvariable annotations. F_q then produces positive R-only syntax.
+Its own internal alpha-helper names may exceed q without changing the
+fixed q in the target statements.
+
+7. A uniform proof invariant that makes MP and GEN explicit
+----------------------------------------------------------
+Let V be the finite set of ALL source variable labels anywhere in a proof,
+including bound labels and annotations. Order it increasingly and define
+ G_V := AND_{i in V} delta(X_i), using a fixed right-associated conjunction.
+Use True=(False->False) for an empty conjunction. The intermediate proof
+compiler maintains a CLOSED derivation of
+                 G_V -> tau(A_k)
+for each source row A_k. 'Closed' refers to derivation assumptions; a and
+source coordinates can still be free in the displayed theorem.
+
+Using a proof-global guard avoids a hidden premise-dropping step at MP.
+MP is the fixed propositional composition
+ (G->(A->B))->(G->A)->(G->B).
+It does not require an interpretation of source terms.
+
+For GEN on x, split G_V propositionally as G_rest and delta(X_x).
+From G_V->tau(A), curry to
+ G_rest -> (delta(X_x)->tau(A)).
+GEN both components of X_x on this CLOSED theorem. G_rest contains neither
+component freely. Its vacuity proof, followed by two quantifier-distribution
+steps, gives
+ G_rest -> All X_x(delta(X_x)->tau(A)).
+Weaken its antecedent back to G_V. The result is exactly the invariant for
+All(x,A). If x only first appears in this GEN annotation, it is nevertheless
+already in V by the initial whole-proof scan. No GEN on an open assumption
+is needed, and no unsupported equality substitution is involved.
+
+For a final False row, eliminate G_V using fixed domain nonemptiness.
+For each pair X_i, apply existential elimination to Ex X_i delta(X_i), with
+the other guard factors and False independent of that pair. Repeating for
+the finite V yields False. A single domain witness can be reused with fresh
+binder names; no choice or simultaneous infinite selection is used. The
+necessary domain nonemptiness is a particular fixed interpreted theorem
+that must be proved, not an extra assumption on a refutation.
+
+8. Native realization and actual gap for EACH source rule
+---------------------------------------------------------
+K/S/Peirce: tau and F_q preserve implication literally. The existing
+unrestricted implicational basis supplies these fixed classical tautologies;
+weaken by G_V. If numeric rho8's leaf has an ordering side condition, rebuild
+through the proved unrestricted rho8All template. Do not assume arbitrary
+recoding preserves its inequality. New source-facing three-root packaging
+is routine but has not been claimed complete here.
+
+EF: tau(False)=F and F_q preserves F. Use the existing closed native
+explosion proof, then antecedent weakening. Protected F is not decoded as
+an ordinary variable atom, even though its numeric value is1.
+
+QK: curry the G_V guard as needed and use ordinary distribution for the two
+restricted component quantifiers. At one component, native H6 has the
+opposite two-premise order; a fixed propositional exchange gives the source
+order. The domain antecedent delta is moved by a fixed tautology. Repeating
+twice gives the tuple case. This is an explicit fixed logical recipe, whose
+restricted-domain template still must be serialized or included in the
+final source compiler. It is not just the direct H6 formula.
+
+V: source x notin FV(A) implies X_x notin FV(tau(A)), because expansion
+introduces no other free coordinates and all local binders are hygienic.
+Use structural native Vac twice on F_q(tau(A)), then insert each domain
+antecedent and weaken by G_V. The exact support-preservation induction of
+the graph expander is still a needed component. The existing positive
+Vac recursion is already constructed and independently reviewed.
+
+UI: arbitrary functional t is the significant missing logical supplier.
+First prove by induction on t, under G_V, existence of a t-value in delta,
+uniqueness modulo eq, and invariance under equal variable values. These
+consume the explicit fixed zero/operation totality, functionality and
+congruence theorems. Then prove by induction on A the value-substitution
+comparison between tau(A[t/x]) and existentially choosing a t-value z and
+using tau(A) with X_x replaced by z. The source free-for condition supplies
+the quantifier freshness cases. Existence and uniqueness modulo eq are
+needed in the implication/negation step; existence alone is insufficient.
+Specialize All X_x(delta->tau(A)) to the chosen value and eliminate that
+value witness. This gives the interpreted UI axiom under G_V.
+
+The final F_q binding step is already proved locally in
+source-substitution-neighborhood-binding-proof.txt. It applies to the
+positive relational, VARIABLE-for-variable substitutions in the preceding
+recipe. It compares F_q(S_source(B,x,y)) with S_native(F_q(B),x,y) by actual
+native alpha proofs through a common normal form. Apply it successively to
+the two fresh value coordinates. It does NOT directly cover functional t
+or supply its value-substitution induction. Its source and OUTPUT probe
+freshness conditions both remain mandatory. This distinction prevents the
+existing UI certificate from standing for the desired full compiler.
+
+EQ0--EQ2: translate to the equality laws of EqD on delta, using totality of
+values and EqD equivalence, not raw N equivalence alone. EQ3--EQ5 additionally
+use succ/add/mul congruence and uniqueness modulo EqD. Fixed conventional
+proofs of these graph facts are recorded, but their expanded native proof
+suppliers are still required. All six universally closed formulas have
+specific endpoints fixed in section3; none is a generic 'EqSound' premise.
+
+Q0--Q6: insert the corresponding finite interpreted arithmetic proof and
+weaken by G_V. The seven supplier endpoints are tau of the EXACT formulas
+in section4, followed by F_q. Q0 uses successor nonzero; Q1 successor
+injectivity; Q2/Q4 the unit laws; Q3/Q5 the two recursion laws with their
+saved orientations; Q6 predecessor closure of delta with a successor
+witness in delta. Their conventional finite proofs are recorded. They
+are not yet seven serialized native derivations bound to these endpoints.
+
+MP and GEN are the explicit recipes of section7, plus F_q's homomorphism
+and its positive quantifier/Vac helpers. No source-hypothesis rule occurs.
+The final False discharge requires the fixed domain nonemptiness supplier.
+
+9. Fixed theory obligations and honest completion boundary
+----------------------------------------------------------
+Before arbitrary source proofs can be translated, the fixed expansion must
+bind the following actual formulas to finite derivations:
+- CADJ+IRR interpreted in the exact native Q218 calculus using N equality.
+  The conventional adapter in complement-adjunction-interpretation.txt
+  transforms E-containing matrices under Q and uses E witnesses. It never
+  specializes a raw quantified E formula or invokes N->E.
+- The three AS+IRR axioms under D_a, followed by the supported relation
+  axioms and the fixed eleven Gamma instances used by the arithmetic graphs.
+- Nonempty delta; EqD equivalence and delta invariance; zero existence and
+  uniqueness; operation totality on delta, functionality modulo EqD and
+  congruence; the exact seven Q sentences above.
+
+These are concrete finite proof tasks, not assumptions to be added to a
+final theorem. Existing conventional notes include supported-relations.txt,
+finite-comprehension-list.txt, arithmetic-formulas.txt, and the metatheory
+notes successor-nonzero-finite-derivation, successor-injectivity-finite-
+derivation, arithmetic-unit-laws, addition/multiplication functionality,
+congruence and successor-recursion, delta-domain-nonempty,
+delta-domain-successor and delta-domain-final-closure. They identify the
+mathematics; the endpoint-bound native finite proof package remains open.
+
+The uniform remaining tasks are also explicit:
+(a) deterministic graph/macro expansion with positive support and binding
+    invariants, then the term-value and functional substitution inductions;
+(b) assembly of every source row by the invariant in section7 and proof of
+    its exact conclusion, including domain nonemptiness at final False;
+(c) combined relational alpha-normalizer/source-row history with numerical
+    bounds; the reviewed local binding proof is not this history theorem;
+(d) identity-preserving merge of new N/UI roots and Q218 source rebase,
+    with updated actual constants and packed-proof emission;
+(e) fixed-height elementary proof-to-command/run construction and its
+    cut-local use, owned separately by machine/metatheory.
+
+The largest accepted new unrebased N root has primitive tree count30552369
+and numeric depth52. Thus a valid uniform upper bound for that finite
+extension can be chosen BELOW2^25; the old92-only C<2^23 is not valid for
+the enlarged roots. This is an upper-bound statement, correcting the
+ambiguous phrase 'at least C<2^25' in the earlier binding note. The final
+merged/rebased library needs its own measurement.
+
+Source proof verification, native proof validity, and proof-to-literal-run
+existence are separate obligations. No fixed-height elementary function is
+assumed globally total in T. Nothing in this document changes the sealed
+BB196 result or establishes a new BB bound.
+
+10. Selected input pins
+-----------------------
+lanes/logical-basis/bb195-metatheory/ordinary-q-proof-code-alignment.txt
+ SHA256 d347c335ddf7415b463d695f9684639f3c6cb8ebf32e462f61287fed97aef788
+lanes/logical-basis/bb195-metatheory/ordinary-q-flat-verifier.py
+ SHA256 25ad17631deb177a4f53f0c2a6850d8843b66bafb217e2dbfe5d6535b7fb3284
+lanes/k-schema/viable-alternative/source-substitution-neighborhood-binding-proof.txt
+ SHA256 42903c7300f6ab5f530f078d4d520233d92d3fdd9b96f219e55bc4af2e5fa9ff
+lanes/equality-seed/full-q-n-calculus/source-neighborhood-binding-independent-review.txt
+ SHA256 5fef348d5ae238c8e3171945042da31fa356b959eb10a9bdae1481ca3da7b756
+lanes/equality-seed/full-q/concrete-interpretation/arithmetic-formulas.txt
+ SHA256 3eb5c54edeb7bbf70601c9749cb4227bdd510388d40481be2f153fd16746f5bd
+lanes/equality-seed/full-q/concrete-interpretation/supported-relations.txt
+ SHA256 cbf348431188c84554d5f0173ca67d45a7a75dc19e11e9bd219273c6609064f6
+lanes/equality-seed/full-q/concrete-interpretation/finite-comprehension-list.txt
+ SHA256 3782eb6fa0d7e0ec0e5dd0228e0bba1a9cb1cc980dd52c7c78ba743f4161f528
+lanes/k-schema/viable-alternative/adjunction-irr-interpretation.txt
+ SHA256 985c77567df57b4079c866964f30b2afe39b2f0c651ea3b320face6c1e2879ab
+lanes/k-schema/viable-alternative/complement-adjunction-interpretation.txt
+ SHA256 e890ab6dc422afbc0820e54e6888f44dc51e84f32888c2539f90acb6ca65a931
+lanes/equality-seed/full-q-n-calculus/native-neighborhood-independent-review.txt
+ SHA256 2f8ad6391fd497de5482ca238aec7ee46c0bc15d5e5a34989c2d22f0bb0124bf
+lanes/equality-seed/full-q-n-calculus/native-universal-instance-independent-review.txt
+ SHA256 a19f59d301a832bbff4d6a5005e8af04823630338ad80c3ad07db452a1fb0b64

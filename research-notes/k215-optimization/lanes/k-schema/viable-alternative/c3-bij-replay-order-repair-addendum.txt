@@ -1,0 +1,20 @@
+C3 Bij native61 replay-order failure: exact repair addendum
+
+No proof certificate changed. The candidate remains267b024306e47db5502135372bd1c806657e519992e1294f20a7846477f993d5. All four finite child libraries, conjunction adapter, sources, strict native reader and guard meanings remain unchanged.
+
+Failure
+The retrieved native61 log in Downloads/champion-logs57-61.json shows a failure at the initial saved-packet comparison, before the thirteen link rows were checked. The full parent replay loop had already run, but the failed aggregate was correctly not counted as a successful Bij check. The issue is not an absolute/relative path mismatch: parent_pins, parent_paths, exports, definitions, both source hashes, all proof rows and output compare literally equal.
+
+The only differing field is terms. The original preparation starts with1,062 terms. Three negative tests intentionally reverse conjunction inputs; constructing their malformed CALL conclusions interns18 extra terms before rejecting the cases. The saved candidate therefore has1,080 terms. Those18 suffix terms are unreachable from every positive proof row, CALL actual, output and definition. Original --full compared the saved1,080-term table against the1,062-term live table before repeating the deterministic negative controls, causing the exact equality assertion to fail.
+
+Versioned narrow correction
+Original entrypoint build_native_c3_canonical_bij_input_linked.py SHAcd11a44415779c088ce3853a6cee5a08b5eadbe7db401c112a3b871f3eac255a is preserved.
+New entrypoint build_native_c3_canonical_bij_input_linked_v2.py SHA270e8f992884d53c28f88343e1428e578e098296e667654d53dc74395c52439f moves only the final saved-candidate check(C) after the identical deterministic negative controls. It retains exact equality of the ENTIRE terms table; it does not ignore or drop the unused suffix. It additionally asserts that the regenerated complete JSON bytes have the pinned candidate SHA. The ASTs of load, callout, check and mp are identical between versions, as is the unchanged native-parent replay operation. Every false guard, row-reference, source and pin check stays fail-closed.
+
+Bounded local diagnosis
+The independent diagnostic entry diagnose_c3_bij_replay_order_v2.py SHA24500fa95638173326dc38ba92ca658681f8d4ac5af042efe087072286515f06 executes the actual preparation/source/adapter stages without replaying the four child libraries together locally. It confirms all initial field equalities except terms, literal1,062-term prefix identity, exact1,080-term identity after all18 controls, unreachable suffix and exact saved-byte equality. It independently compares unchanged function ASTs and manifest inputs. Runtime0.785 seconds. Receipt c3-bij-replay-order-repair-diagnostic.json records the result. This is a repair diagnostic, not full Bij acceptance.
+
+Remote rerun
+New manifest native-c3-bij-remote-input-manifest-v2.json SHA1c101ed02458fd009930aff1f313762fa6ea6f364d7e55971261e2fec6f246ad still has13 exact inputs. Only the entrypoint path/hash differs from the old manifest. Arguments remain:
+ --full 267b024306e47db5502135372bd1c806657e519992e1294f20a7846477f993d5
+The120-second external4GiB cloud envelope is unchanged. Full mode must still replay all four actual finite child libraries plus the native conjunction adapter, check the exact thirteen-row link and controls, and emit its full receipt. No further local aggregate replay was run. Full acceptance remains pending that remote result.

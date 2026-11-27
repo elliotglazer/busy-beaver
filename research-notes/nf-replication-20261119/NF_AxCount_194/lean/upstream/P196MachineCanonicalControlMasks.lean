@@ -1,0 +1,32 @@
+module
+public import P196MachineControlComplete
+public import P196MachineFrame
+public import P196MachineWordEncoding
+
+@[expose] public section
+
+namespace P196.CanonicalControl
+
+open NF210 NF210.TM P196.Control P196.Frame
+
+set_option maxHeartbeats 0
+set_option maxRecDepth 100000
+
+def windowWord (pc : Nat) : List Bool :=
+  List.replicate 8 false ++ (true :: addressBits pc) ++
+    List.replicate (45-(addressBits pc).length) false
+
+def maskCheck (pc : Nat) : Bool :=
+  let s := Source.siteAt pc
+  decide ((addressBits pc).length ≤ 44 ∧
+    BitsWord.encode (windowWord pc) = pathMask s.address ∧
+    (isControl s = true → Source.destination (targetAddress s) < 3443))
+
+def checkRange (lo size : Nat) := (List.range size).all fun j => maskCheck (lo+j)
+
+theorem checked_in_range {lo size i : Nat} (ok : checkRange lo size = true)
+    (lower : lo ≤ i) (upper : i < lo+size) : maskCheck i = true := by
+  have h := List.all_eq_true.mp ok (i-lo) (List.mem_range.mpr (by omega))
+  simpa only [show lo+(i-lo) = i by omega] using h
+
+end P196.CanonicalControl

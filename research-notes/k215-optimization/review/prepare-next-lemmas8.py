@@ -1,0 +1,27 @@
+from pathlib import Path
+import ast,base64,hashlib,json,zlib,datetime,difflib
+R=Path(r'C:/Users/glaze/Documents/Codex/2026-11-12/k215-optimization');B=R/'lanes/champion-lean-build';sha=lambda b:hashlib.sha256(b).hexdigest();data={};hashes={}
+blob=Path(r'C:/Users/glaze/Downloads/champion-lemmas6-7-evidence.json').read_bytes();bundle=json.loads(blob);(B/'lemmas6-7-evidence.json').write_bytes(blob)
+for name,inv in bundle.items():
+ key=name.replace('champion-','').replace('-invocation.json','');rows=[json.loads(x[13:]) for x in inv['StandardOutputContent'].splitlines() if x.startswith('CHECK_RESULT=')];(B/(key+'-invocation.json')).write_text(json.dumps(inv,indent=2)+'\n');(B/(key+'-results.json')).write_text(json.dumps(rows,indent=2)+'\n')
+ (B/(key+'-handle.json')).write_text(json.dumps({'command_id':inv['CommandId'],'instance_id':inv['InstanceId'],'state':inv['Status'],'results':key+'-results.json'},indent=2)+'\n')
+m=json.loads((R/'lanes/k214-lean/Semantic/TarskiLeibniz-port.json').read_text());src=(B/'semantic-reference'/m['source']).read_text();raw=(R/m['port_path']).read_bytes();assert sha(raw)==m['port_sha256'];assert sha((B/'semantic-reference'/m['source']).read_bytes())==m['source_sha256'];assert raw.decode()==m['added_wrapper']+''.join(x for i,x in enumerate(src.splitlines(keepends=True),1) if i not in m['replaced_import_lines'])
+name=m['intended_module'].replace('.','/')+'.lean';dst=B/'project'/name;dst.parent.mkdir(parents=True,exist_ok=True);dst.write_bytes(raw);data[name]=base64.b64encode(raw).decode();hashes[name]=sha(raw)
+audit='module\npublic import '+m['intended_module']+'\n'+''.join('#check @'+n+'\n#print axioms '+n+'\n' for n in m['suggested_axiom_probes']);data['TarskiLeibnizAudit.lean']=base64.b64encode(audit.encode()).decode();hashes['TarskiLeibnizAudit.lean']=sha(audit.encode())
+name='Champion/PRA243/Proof/DefaultExpansion.lean';old=(B/'project'/name).read_text();raw=(R/'lanes/pra-lean/Proof/DefaultExpansion.lean').read_bytes();assert sha(raw)=='be9786b472c3f1c43133341a4e393ec2f0bbdfd1cfb00e936d16ecc648f8e06b'
+new=raw.decode().replace('\r\n','\n');reverse=new.replace('termination_by A.complexity\ndecreasing_by\n  all_goals\n    first\n    | exact Nat.lt_succ_of_le (Nat.le_max_left _ _)\n    | exact Nat.lt_succ_of_le (Nat.le_max_right _ _)','termination_by structural A').replace('= QfFormula.falsum := by\n  simp only [defaultExpansion, reading]','= QfFormula.falsum := rfl');assert reverse==old
+(B/'project'/name).write_bytes(raw);data[name]=base64.b64encode(raw).decode();hashes[name]=sha(raw)
+for n in ast.parse((B/'remote_next_lemmas7.py').read_text()).body:
+ if isinstance(n,ast.Assign) and getattr(n.targets[0],'id',None)=='DATA':prev=ast.literal_eval(n.value)
+data['DefaultExpansionAudit.lean']=prev['DefaultExpansionAudit.lean'];hashes['DefaultExpansionAudit.lean']=sha(base64.b64decode(data['DefaultExpansionAudit.lean']))
+s=(B/'remote_next_lemmas6.py').read_text();lines=s.splitlines(keepends=True)
+for n in sorted(ast.parse(s).body,key=lambda n:n.lineno,reverse=True):
+ if isinstance(n,ast.Assign) and getattr(n.targets[0],'id',None) in ('DATA','HASHES'):
+  key=n.targets[0].id;lines[n.lineno-1:n.end_lineno]=[key+'='+repr(data if key=='DATA' else hashes)+'\n']
+s=''.join(lines).replace("OUT=Path('C:/K215Proof/Champions20261113/next-lemmas6')","OUT=Path('C:/K215Proof/Champions20261113/next-lemmas8')")
+s=s.replace('cache_sources=[',"cache_sources=[\n ('Champion/K214/Semantic/BusyBeaver/ZFC/TarskiDerived',Path('C:/K215Proof/Champions20261113/next-lemmas6'),'23985d8eda7e29f7b4edc019f27a057ff03f8136862151316453d84728bff59d'),\n ('Champion/PRA243/Proof/ContextExpansion',Path('C:/K215Proof/Champions20261113/next-lemmas5'),'baeb40bc2d3dbb2235df66a64210f838917a589443ae5e6b5b520cd2d0ef3193'),")
+(B/'remote_next_lemmas8.py').write_text(s);payload=zlib.compress(s.encode(),9);remote='C:/K215Proof/Champions20261113/next-lemmas8';launch=f'from pathlib import Path; import zlib; exec(zlib.decompress(Path("{remote}/payload.zlib").read_bytes()))'
+commands=["$ErrorActionPreference = 'Stop'",f"New-Item -ItemType Directory -Force -Path '{remote}' | Out-Null",f"[IO.File]::WriteAllBytes('{remote}/payload.zlib', [Convert]::FromBase64String('{base64.b64encode(payload).decode()}'))",f"if ((Get-FileHash -LiteralPath '{remote}/payload.zlib' -Algorithm SHA256).Hash.ToLowerInvariant() -ne '{sha(payload)}') {{ throw 'Payload hash mismatch' }}",f"[IO.File]::WriteAllText('{remote}/launcher.py', '{launch}')",f"& 'C:/K215Proof/tools/python314/python.exe' '{remote}/launcher.py'","if ($LASTEXITCODE -ne 0) { throw 'Lean checks failed; evidence retained' }"]
+x={'InstanceIds':['i-0d554310f02f6be10'],'DocumentName':'AWS-RunPowerShellScript','Comment':'K214 substitution rules and PRA default termination repair with audits','Parameters':{'commands':commands,'executionTimeout':['900']}}
+(B/'next-lemmas8-ssm.json').write_text(json.dumps(x));(B/'next-lemmas8-inputs.json').write_text(json.dumps(hashes,indent=2)+'\n');(R/'review/k214-tarski-leibniz-port-review.json').write_text(json.dumps({'utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'status':'PASS_EXACT_SOURCE_DIFF','source':m['source'],'source_sha256':m['source_sha256'],'port_sha256':m['port_sha256'],'only_imports_replaced':m['replaced_import_lines'],'freshness_bound_occurs_and_hC_preserved':True},indent=2)+'\n')
+print(json.dumps({'inputs':hashes,'request_bytes':(B/'next-lemmas8-ssm.json').stat().st_size,'previous_evidence_saved':True}))

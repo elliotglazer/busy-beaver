@@ -1,0 +1,100 @@
+{
+  "utc": "2026-11-13T07:20:43.980507+00:00",
+  "reviewer": "/root/efa_optimizer",
+  "verdict": "PASS_SOURCE_FIDELITY",
+  "requested_sha256": "619d18e757561177d49f403866eb954e6509294a5d0184f0ab732e26647ca118",
+  "reviewed_current_sha256": "e8b9912edb4b158a78b6490553c2b7d1ab8f5201c7c375324c395c95b843826d",
+  "change_during_review": "Only redundant generalizing right removed. Bytewise reversal, preserving the existing single CRLF, reconstructs the requested hash exactly.",
+  "source_sha256": "af96e0c1e165e4b8d8dd6d4003474e3dcd34b128a0e05489e8b7b7bfaf401014",
+  "source_scope": "Section3 typed expansions and merge dominance only",
+  "checks": [
+    {
+      "item": "Formula indices",
+      "verdict": "PASS",
+      "detail": "Foundation Semiproposition L n is Semiformula L Nat n; SyntacticTerm L is Semiterm L Nat 0. Expansions are indexed by Proposition L, so witnesses have no unbound de Bruijn slots but may retain free Nat labels as the source permits before grounding."
+    },
+    {
+      "item": "Existential witness typing",
+      "verdict": "PASS",
+      "detail": "instantiate substitutes a bound-arity1 body by an arity0 term. exsCons head is indexed by exactly this instance, and its tail by the identical existential body. No unrelated formula or witness index is substituted."
+    },
+    {
+      "item": "Empty lists and fragment guard",
+      "verdict": "PASS",
+      "detail": "exsNil reads falsum and retains ExistentialOnly evidence for the body. Finite cons chains end in such a nil, so an unvisited branch cannot hide a universal quantifier. existential_only derives the fragment property from the actual expansion."
+    },
+    {
+      "item": "Readings and valuations",
+      "verdict": "PASS",
+      "detail": "Atoms preserve relation symbols and term tuples. Positive and negative occurrences consult the same atom valuation with complementary true/false values. Existential lists read as finite disjunctions; no independence of distinct or repeated atoms is assumed."
+    },
+    {
+      "item": "Merge definition",
+      "verdict": "PASS",
+      "detail": "Both inputs have exactly the same source formula index. Atoms remain unchanged; and/or merge both children; exs concatenation preserves each witness and its typed instance unchanged. Recursion is structural on the left expansion."
+    },
+    {
+      "item": "Merge dominance",
+      "verdict": "PASS",
+      "detail": "For every valuation, either input reading implies the merged reading. The and branch obtains both child conclusions from the same true input conjunction. It proves only the source-required dominance, not a stronger and generally false equivalence with disjunction."
+    },
+    {
+      "item": "No hidden extraction assumption",
+      "verdict": "PASS",
+      "detail": "No LK derivation, cut-free validity, multiset enumeration, extraction oracle or existence theorem is an input. Default expansions, substitution preservation, grounding and extraction remain separate work explicitly not claimed by this module."
+    }
+  ],
+  "binder_audit": [
+    {
+      "binder": "L : Language (implicit)",
+      "bin": "TYPING",
+      "source": "Section3 fixed first-order language"
+    },
+    {
+      "binder": "A : Proposition L (implicit)",
+      "bin": "TYPING",
+      "source": "Section3 common source formula"
+    },
+    {
+      "binder": "left : Expansion L A",
+      "bin": "SOURCE",
+      "source": "Section3 first expansion"
+    },
+    {
+      "binder": "right : Expansion L A",
+      "bin": "SOURCE",
+      "source": "Section3 second expansion of same formula"
+    },
+    {
+      "binder": "v : AtomValuation L",
+      "bin": "SOURCE",
+      "source": "Section3 every valuation"
+    },
+    {
+      "binder": "left.holds v OR right.holds v",
+      "bin": "SOURCE",
+      "source": "Section3 antecedent of merge dominance"
+    }
+  ],
+  "binder_counts": {
+    "SOURCE": 4,
+    "TYPING": 2,
+    "STANDING": 0,
+    "RULED": 0,
+    "EXCESS": 0
+  },
+  "definition_verdict": {
+    "BODY_MATCH": "OK",
+    "PUBLIC_CARRIER": "OK",
+    "WELL_DEFINEDNESS": "N/A_LITERAL",
+    "CHARACTERIZATION": "N/A_LITERAL",
+    "CHOICE_INDEPENDENCE": "N/A",
+    "DEFINITION_VERDICT": "PASS"
+  },
+  "limitations": [
+    "Source-fidelity audit only; root owns compilation and axiom checks.",
+    "No final Herbrand extraction or PRA endpoint is certified."
+  ],
+  "source_edits": false,
+  "local_builds": false
+}

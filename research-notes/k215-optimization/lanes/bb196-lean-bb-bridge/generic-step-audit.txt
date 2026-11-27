@@ -1,0 +1,28 @@
+Independent source audit of GenericStep.lean, 2026-11-12
+Source SHA256: D5FF455FB82D5C8ADEA60BDB369CB40BA64382371271B1E30B8F2C21E7641FF1
+Reviewer: physical_folds; no edits to root source.
+
+Result: mathematical parameterization matches the pinned standard-model row
+and two-stack step semantics. No actual proof gap found; compilation pending.
+
+Every table lookup is m src read or m q (right.testBit0). There is no surviving
+literal PA196 row lookup. The reused advance, controlCode, controlCode_injective,
+push_head, push_div, nat_split, and list of control/read pairs are independent
+of the particular transition table. Halting is control none, encoded196; none
+has no outgoing step. The low bit of the right stack is read before writing.
+Both move branches exactly match the pinned row formulas and advance.
+
+Generic rowRelation_step and step_rowRelation are direct parameterizations of
+the pinned proofs. All uses of the chosen next control, write bit, and direction
+refer to m. formula_correct enumerates every working state and both input bits;
+this enumeration does not encode a literal table. The final equivalence is
+therefore about each arbitrary m, not just the PA196 member.
+
+Elaboration hygiene: three theorem signatures use NatTape.Configuration while
+other signatures explicitly use PA.NatTape.Configuration. Since the new namespace
+is outside the old PA namespace, use the explicit form consistently. Likewise,
+qualify BusyBeaver196.rowFormula in its correctness lemma if the opened native
+PA.StepFormula name shadows it. Arity mismatch would fail compilation rather
+than silently prove the wrong statement. These are not mathematical gaps.
+
+This is a source audit only, not a kernel check or an endpoint closure claim.

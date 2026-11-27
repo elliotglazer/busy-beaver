@@ -1,0 +1,154 @@
+Recorded UTC: 2026-11-13T06:30:44.085377+00:00
+FULL REFL/F-CADJ COUNTERMODEL TO E-TO-NEIGHBORHOOD
+Status: conventional all-instance countermodel, with bounded diagnostics.
+No kernel proof, TM consequence, or source-state saving is claimed.
+
+1. What was reviewed
+The proposed source drops SYM, adds REFL E(a,a), and replaces the CADJ point
+by F(u,y):=E(u,y) AND E(y,u). It retains the six native logical heads,
+EqVac/MemVac, GEN, rho8/MP, and IRR. CADJ's bound u,z are fresh from its free
+x,y; in particular u and y are DIFFERENT variable labels.
+
+The theory agent's new common-domain argument is correct under its stated
+semantics: all labels take values in one common D, and Q_x changes x along
+one symmetric serial accessibility relation S on D. On such structures,
+full REFL/F-CADJ indeed forces two-sided R-neighborhood agreement under E.
+Its local lemma uses a,c in S(d), compares complements on that SAME domain,
+and uses F-CADJ at a itself. Given E(a,b), it chooses d in S(a), then uses
+h5 to find c in S(d) with E(b,c). Symmetry puts a in S(d), so the local lemma
+returns F(c,a); the E-cycle gives equality of rows and columns. Every step
+checks in that common-domain class.
+
+That semantic class is not complete for the native rules. The following
+model validates every proposed axiom/rule but refutes the intended result.
+It strengthens q195_theory's two-bit sorted countermodel by allowing strict
+row inclusion at a fixed column profile.
+
+2. Fixed sorts and values
+Put P={0,1,2}. For each native variable label i, introduce its own DISJOINT
+sort D_i. Its values are triples (S,p,n), tagged with their sort i, where
+ empty != S is a proper subset of P, p is in P minus S, and n is an integer.
+There are nine possible finite profiles (S,p) in every sort.
+
+An assignment sends label i to D_i. Q_i quantifies over all of D_i, changing
+only coordinate i. Its existential dual quantifies over that same sort.
+This is ordinary independent product / many-sorted assignment semantics,
+used as a countermodel to a proof calculus whose E is a primitive predicate.
+It does NOT identify primitive E with logical equality.
+
+For v=(i,S,p,n), w=(j,T,q,m), define
+ R(v,w) iff q is in S;
+ E(v,w) iff p=q AND S is a subset of T AND (v=w OR n<m).
+Here v=w in the defining metatheory includes equality of the sort tags.
+
+Then F(v,w) iff v=w. Indeed, if v!=w both E directions would require n<m
+and m<n. In particular F between values of DISTINCT variable sorts is always
+false. This fact does not conflict with REFL, which concerns one value.
+
+3. All proposed native heads and rules hold
+REFL: E(v,v) holds by the identity disjunct. IRR: R(v,v) is false because
+p is excluded from S.
+
+First R coordinate: E(v,w) implies S subset T, so R(v,r)->R(w,r).
+Second R coordinate: E(v,w) implies p=q, so R(r,v) iff R(r,w).
+Thus both original one-way membership heads hold, with even two-sided
+transport in the second coordinate.
+
+h5, Ex_i E(j,i): when i!=j and value(j)=(j,S,p,n), choose
+value(i)=(i,S,p,n+1). This is in D_i and satisfies E(j,i). When i=j the bound
+atom is E(i,i), true throughout the nonempty D_i. No common untyped domain
+or cross-sort logical equality is needed.
+
+h1, Ex_i Q_i A -> A, holds for EVERY formula: if Q_i A holds at some value
+of i, its full D_i range includes the original value of i. h2 holds because
+quantification over independent coordinates commutes; repeated labels give
+identical formulas. h6 is ordinary universal distribution. EqVac and
+MemVac hold when their stated label-freshness guards hold, because then the
+atom is independent of the changed coordinate. GEN preserves validity at
+all assignments; MP and rho8 are classically sound, regardless of their
+extra numeric instance guards. The designated R(0,0) false alias remains
+false; any separately used true-code alias can retain its true meaning.
+
+4. Every guarded F-CADJ instance holds
+For fresh bound labels z,u and free x,y, fix the values of x and y and put
+S_x=S. Choose in D_z a value with
+ S_z=P minus S;  p_z=any member of S;  n_z=0.
+This is an admissible profile: S is nonempty and proper, so its complement
+is also nonempty and proper, and p_z is outside S_z.
+
+For every value of u in D_u, F(u,y) is false because u!=y as labels and their
+sorts are disjoint. Consequently
+ R(z,u) iff p_u in (P minus S)
+        iff not R(x,u)
+        iff (R(x,u) -> F(u,y)).
+This proves Ex_z Q_u[R(z,u)<->(R(x,u)->F(u,y))] at every assignment. Any
+outer quantifier closure is therefore valid. The construction also handles
+coincident free labels x=y. It uses exactly the specified fresh bound-label
+conditions, not an enlarged axiom family that silently identifies u with y.
+
+5. Concrete failure of the desired native theorem
+Choose pairwise different labels a,b,q and values
+ a: (S={0},   p=2, n=0),
+ b: (S={0,1}, p=2, n=1),
+ q: (S={0},   p=1, n=0).
+Then E(a,b) and R(b,q) hold, whereas R(a,q) does not.
+So reverse first-coordinate transport
+ E(a,b) -> (R(b,q)->R(a,q))
+is false. The quantified row-equivalence conjunct of N(a,b;q) is false too,
+since Q_q ranges over a value with p_q=1. Therefore E(a,b)->N(a,b;q) is NOT
+derivable in the complete proposed native calculus. All three labels can
+be chosen fresh/positive as required by the proposed theorem's guards.
+
+The source of the gap in the common-domain argument is precise: its step
+'a is also in the target quantifier domain S(d)' cannot be reproduced for
+different variable sorts. The native axioms supply one-way E witnesses in
+every target sort, but do not supply a cross-sort identity/F witness or a
+rule placing the old value of one variable into another variable's domain.
+That cross-variable instantiation was exactly what the proposed adapter
+needed to establish. There cannot be a finite native derivation of the
+claimed E-to-N conclusion from these axioms because this model refutes it.
+
+6. Decidability and interpretability boundary
+A finite native formula uses finitely many sort labels. Expand each Q_i as
+a conjunction over the nine finite profiles followed by integer universal
+quantification over n_i (and analogously for existentials). R becomes a
+finite profile test. E becomes a finite profile test conjoined with either
+n_i<n_j or, for the same sort and equal profile, integer equality. Thus
+sentence truth reduces effectively to first-order (Z,<), a decidable reduct
+of Presburger arithmetic. Fixed finite parameter expansions are decidable
+by the same translation.
+
+It follows that this structure admits no ordinary effective finite-dimensional
+interpretation of Robinson Q, including definable quotient interpretations
+with fixed finite parameters: otherwise its decidable complete theory would
+induce a decidable consistent complete extension of Q. More generally this
+obstructs Boolean-respecting effective sentence interpretations into this
+model. It does not by itself prove the original calculus decidable, prove
+its consistency in T=Q+I-Delta0+Omega1, exclude every abstract consistency
+comparison, or establish a literal machine consequence.
+
+Primary references for the two background metatheorems:
+- Presburger decision/quantifier elimination: Haase, Krishna, Madnani,
+  Mishra, Zetzsche,
+  An Efficient Quantifier Elimination Procedure for Presburger Arithmetic,
+  ICALP 2024, https://doi.org/10.4230/LIPIcs.ICALP.2024.142
+- Q essential undecidability and interpretation consequence: Visser, On Q,
+  https://doi.org/10.1007/s00500-016-2341-5
+The concrete model and the counterexample above are independent deductions;
+those references supply only the stated general background results.
+
+7. Bounded diagnostics and provenance
+f_cadj_sorted_profile_check.py checks 54 sample values (all nine profiles,
+three sort labels, and two integer indices), 10,206 transport probes,
+5,832 CADJ point evaluations, explicit h5 witnesses at n+1, F identity, and
+the strict-row counterexample. Results: f-cadj-sorted-profile-check.json.
+The proof for all integers and all instances is the algebra above; finite
+diagnostics are supplementary. No expensive build or search was run.
+
+q195_theory independently checked the nine profiles, fifteen monotone
+profile pairs against every probe, all 81 complement evaluations, and the
+same strict-row counterexample. Their own-lane diagnostic is
+lanes/k-schema/viable-alternative/f-cadj-three-point-profile-audit.json.
+Their earlier two-bit model was the key simplification leading to this
+strengthening. The common-S argument remains a correct restricted-semantic
+lemma, not a proof of native derivability.

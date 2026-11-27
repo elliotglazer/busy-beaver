@@ -1,0 +1,55 @@
+{
+  "utc": "2026-11-13T11:20:32.678724+00:00",
+  "reviewer": "/root/k214_optimizer",
+  "status": "PASS_SOURCE_STATEMENT_AND_CONSUMPTION_REVIEW",
+  "pins": [
+    {
+      "path": "lanes/pra-lean/Proof/ClosedSourceIndices.lean",
+      "sha256": "97e0cae0c75beed7de50ea64291a1917fd5a3286ca1779053d9c8c11a72e393e"
+    },
+    {
+      "path": "lanes/pra-lean/closed-source-indices-source.txt",
+      "sha256": "29cba30d50d4822636056a2dc22305eabfda837cae4d4ac32236e79e8b27fe7e"
+    },
+    {
+      "path": "lanes/pra-lean/next-pra-provenance-slice.txt",
+      "sha256": "50e43457224a7c23187f4165ee91f8ad9eb4c871a349fddf4f1f9df74de5f6e3"
+    },
+    {
+      "path": "lanes/pra-lean/Proof/ClosedGrounding.lean",
+      "sha256": "504d2ef43f88292c89fdb35b2bab0553e33d299760e626e2a0a51973151ec0b3"
+    },
+    {
+      "path": "lanes/pra-lean/Proof/ExpansionSubstitution.lean",
+      "sha256": "c552e9dc705c72bcb362d1e0b585bde620fca10271072d7def2706941123dda2"
+    },
+    {
+      "path": "lanes/pra-lean/Proof/CutFreeExtraction.lean",
+      "sha256": "4a9cc46a359c7f5aeea2cee1e73c0b10a542aa9cdc9a614470a140406f2b9faa"
+    },
+    {
+      "path": "lanes/pra-lean/Proof/SequentExpansion.lean",
+      "sha256": "1f9bb66e664f4e544c6283aa504c99581e0564f602f57e1445812db58908b41e"
+    },
+    {
+      "path": "lanes/bb196-lean-build/pa196/vendor/Foundation/Foundation/FirstOrder/Syntax/Classical/Rew.lean",
+      "sha256": "293ace9949601b5da9819313735b02993eefe0c93c929946446a5240de2c4e05"
+    },
+    {
+      "path": "lanes/bb196-lean-build/pa196/vendor/Foundation/Foundation/FirstOrder/Syntax/Classical/Formula.lean",
+      "sha256": "9284f06eee5afaebb646b1fb55880abafbc4492348c4331de23e38814cac1991"
+    }
+  ],
+  "findings": [
+    "closed_formula_fixed (20-35) proves equality of exact source syntax, not alpha- or semantic equivalence. The pinned rew_eq_self_of (412-418) applies: bound-variable condition is vacuous at Fin0 and free-variable condition follows from the literal empty freeVariables Finset. Arbitrary sigma is allowed.",
+    "Expansion.groundClosed (40-43) transports the already constructed substFree expansion along rewritten A = A, in the correct direction. Existing cast_reading and ground_cast preserve all recorded witnesses, atom terms and their reading. No new expansion witness is postulated.",
+    "ContextExpansion.groundClosed (64-72) reconstructs cons by cons at the SAME xs index, preserving order, multiplicities and source occurrence positions. This implements the original-list objective directly; no separate List.map equality theorem is needed. Closedness of each head and tail comes from actual List.mem_cons proofs.",
+    "Groundness and validity (75-102) use that same reconstructed context. Every occurrence uses one common atom-valuation pullback. No injectivity assumption is added and repeated source formulas are not identified or discarded.",
+    "groundExtractedOriginal (111-126) consumes extract d hcut hfrag itself. original.traversal.coe_toList identifies the traversal multiset with the exact Gamma; Multiset.mem_coe converts actual list membership before hclosed is used. The returned subtype index is exactly (extract d hcut hfrag).traversal.toList, and both evidence fields concern its concrete grounded context.",
+    "Local assumptions are L, [L.DecidableEq] for extraction, a supplied ClosedTerm, the actual LK derivation and explicit cut-free/E-only witnesses, plus syntactic closedness of every formula in Gamma. The latter is a legitimate local source condition and remains to be discharged for the intended closed negated universal axioms and falsum. It is not silently discharged here or added to a frozen endpoint.",
+    "This closes original source-index retention, not axiom provenance. Traversing actual existential witness branches, preserving original root/axiom indices and proving sequential-to-simultaneous tuple substitution remain separate. Documentation and module status preserve that distinction."
+  ],
+  "substantive_mismatches": [],
+  "compiler_status": "Submitted/pending at assignment; no local compile or repeated receipt audit performed",
+  "changed_files": "Only this reviewer-owned report in lanes/k214-lean; reviewed source, frozen and shared files unchanged"
+}

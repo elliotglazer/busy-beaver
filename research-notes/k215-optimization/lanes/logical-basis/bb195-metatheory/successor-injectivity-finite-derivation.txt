@@ -1,0 +1,86 @@
+Finite derivation of successor injectivity
+UTC: 2026-11-13T06:35:00Z
+Status: new conventional finite graph proof from the saved definitions. No successor-injectivity or arithmetic-cancellation premise. No kernel certificate.
+
+Meaning and dependencies
+
+Use the exact D, EqD, One, Add and Succ definitions pinned in arithmetic-formulas.txt, SHA256 3eb5c54edeb7bbf70601c9749cb4227bdd510388d40481be2f153fd16746f5bd. All graphs and classes belong to the saved U relation domain. Point equality below is ordinary AS object equality; equality of cardinal objects is EqD.
+
+The allowed graph constructions are:
+ - restriction of a graph to a source class, from gamma6;
+ - deletion of one specified edge, from gamma5;
+ - insertion of one edge, using a finite-edge U relation and binary union.
+The U-domain preservation of gamma5/gamma6 is part of the existing Gamma11 result. Finite-edge existence is expanded in delta-domain-successor.txt. U union closure and the composition/inversion of bijections from D/X0 are expanded in addition-functionality-and-congruence.txt. No unbounded graph replacement or set difference is assumed.
+
+Exact claim
+
+For D-objects X,Y,Z,W,
+
+  Succ(X,Z) and Succ(Y,W) and EqD(Z,W) imply EqD(X,Y).
+
+This is injectivity modulo the intended arithmetic equality, with no identification of representatives.
+
+1. A class bijective to a singleton is a singleton
+
+Suppose One(I) and Bij(f,I,V). Choose a with I(t) iff t=a. Reflexivity gives I(a). Totality gives d with f(a,d), and Range gives V(d).
+
+For every v in V, surjectivity supplies t in I with f(t,v). Then t=a. Functionality of f gives v=d. Conversely v=d implies V(v), since V(d). Thus V(v) iff v=d. This proof supplies an actual point d and does not infer literal equality of two class representatives from equal members.
+
+2. Cancel one fresh point on each side of a bijection
+
+Assume classes P,Q,Z,W, points a,b, and a bijection h:Z->W with
+
+  Z(x) iff P(x) or x=a,       not P(a),
+  W(y) iff Q(y) or y=b,       not Q(b).
+
+We construct a U-graph k which is a bijection P->Q.
+
+Case A: h(a,b).
+
+Let k be h restricted to source P, using gamma6 with bound h. An edge k(x,y) has P(x) and h(x,y). Range(h) gives W(y). If y=b, injectivity of h applied to h(x,b),h(a,b) gives x=a, contradicting P(x) and not P(a). Hence Q(y).
+
+For x in P, Total(h) gives y with h(x,y); the same argument gives Q(y), and the edge is retained in k. Functionality and injectivity are inherited from h.
+
+For y in Q, surjectivity of h gives x in Z with h(x,y). If x=a, functionality with h(a,b) yields y=b, contradicting Q(y) and not Q(b). Therefore P(x), and k retains this edge. Thus k is onto Q and is a bijection P->Q.
+
+Case B: not h(a,b).
+
+Totality at a gives d with h(a,d). Then d is in W. The case assumption gives d!=b, so Q(d). Surjectivity at b gives c in Z with h(c,b). Again c!=a by the case assumption, so P(c).
+
+Delete the edges (a,d) and (c,b), one at a time by gamma5, and insert (c,d). The resulting U-graph k has the exact pointwise definition
+
+ k(x,y) iff
+   [h(x,y) and not(x=a and y=d) and not(x=c and y=b)]
+   or [x=c and y=d].
+
+We verify the five required properties.
+
+Range. If an old retained edge had x=a, functionality of h with h(a,d) would force y=d, so it would have been deleted. Thus every retained source is in P. If a retained edge had y=b, injectivity with h(c,b) would force x=c, so it too would have been deleted. Thus every retained target is in Q. The inserted edge has source c in P and target d in Q.
+
+Totality. For x in P, if x=c the inserted edge supplies an image. Otherwise choose y with h(x,y). Since x!=a, the first deletion does not apply; since x!=c, the second deletion does not apply. Hence the old edge remains.
+
+Functionality. Two retained old images agree by functionality of h. If one edge is the inserted (c,d), any retained old edge with source c would have target b by h(c,b) and functionality, so it would have been deleted. Two inserted edges trivially have the same target. These exhaust the cases.
+
+Injectivity. Two retained old preimages agree by injectivity of h. If one edge is (c,d), any retained old edge with target d would have source a by h(a,d) and injectivity, so it would have been deleted. Two inserted edges have the same source.
+
+Surjectivity. For y in Q, if y=d the inserted edge supplies c. Otherwise choose x with h(x,y). We cannot have x=a, because h(a,d) would imply y=d. We cannot have x=c, because h(c,b) would imply y=b, contrary to Q(y) and not Q(b). Hence P(x), and both deletions leave the edge unchanged.
+
+Therefore k is a bijection P->Q in Case B as well. Classical case splitting completes the cancellation lemma. Only two edge deletions and one insertion are required in the second case.
+
+3. Apply cancellation to the exact Succ graph
+
+Assume Succ(X,Z), Succ(Y,W), and EqD(Z,W). The first successor witness supplies a One class I and Add(X,I,Z). Unpack Add into D-classes P,V, bijections f:X->P and g:I->V, and the disjoint-union equations for Z.
+
+By section 1, V is a singleton {a}. Its disjointness from P implies not P(a). Thus Z(x) iff P(x) or x=a.
+
+Likewise the second successor witness supplies a One class I', D-classes Q,V', bijections f':Y->Q and g':I'->V', and a point b with V'={b}, not Q(b), and W(y) iff Q(y) or y=b.
+
+Choose a bijection h:Z->W from EqD(Z,W). Section 2 constructs a U-bijection k:P->Q. Invert f' using X0(Y), obtaining f'_inv:Q->Y. Compose f:X->P with k:P->Q using X0(X), and then compose with f'_inv:Q->Y, again using X0(X). The finite composition argument in addition-functionality-and-congruence.txt proves that the result is a bijection X->Y. Hence EqD(X,Y).
+
+All existentially chosen points, graphs, classes and their domain predicates disappear by ordinary existential elimination. The conclusion contains none of them free. This proves the exact claim.
+
+4. Consequence for the saved arithmetic interface
+
+Together with the already expanded successor functionality/congruence, this proves the injective-successor part of P2 used in delta-domain-successor.txt. It does not prove the multiplication or recursion parts of that interface, and it does not serialize the present derivation into a kernel-checked proof object.
+
+Restriction from D to delta_Q is immediate: the stronger domain guards do not alter Succ or EqD on the chosen representatives. Thus no extra J-invariance or J-closure assumption is required for injectivity itself.

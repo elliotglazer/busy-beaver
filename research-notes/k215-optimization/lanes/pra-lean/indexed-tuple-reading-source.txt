@@ -1,0 +1,50 @@
+Reading correctness of the actual finite tuple list
+
+Conventional source: indexed-tuple-extraction-source.txt, SHA256
+467c7c99ddd85339a69b00a939678aa2f8b760177615f8556de34bfca4bc57d6,
+Section 6, lines 215-239. The construction consumed is the exact accepted
+IndexedTupleLeaves module; no alternate list is defined.
+
+TupleLeaf.listHolds is the literal recursive disjunction of the actual
+leaf readings, with [] false. It uses ONE unchanged AtomValuation L for
+all occurrences and branches. No new atoms, semantic model, independence
+assumption, or injective-valuation premise is introduced.
+
+Proof:
+- listHolds_append proves finite disjunction over actual list append by
+  list induction and the explicit two directions of disjunction
+  reassociation.
+- listHolds_snoc proves that mapping the checked SNOC leaf operation leaves
+  the reading disjunction unchanged. Each stored reading is definitionally
+  copied, even though its tuple and original-matrix provenance are lifted.
+- collectOuterWitnesses_holds checks the actual exsNil/exsCons constructors.
+  The empty case is false on both sides. In the cons case the proof consumes
+  exactly the collector's stored witness, toEmpty term, actual head, actual
+  Ground fields, and actual lower-arity list. The checked
+  closedWitnessHead_reading connects the transported head with its original
+  reading. The tail theorem applies to the ACTUAL tail and its Ground field;
+  outerLength drops by one. List append/SNOC combine these two exact
+  equivalences into the original head-or-tail reading.
+- The collector lemma's lower-correctness hypothesis is a local induction
+  hypothesis, not an input to the final theorem. tupleLeaves_holds discharges
+  it by Nat induction against the ACTUAL tupleLeaves function. Its zero
+  case keeps the singleton actual reading (also when falsity); its successor
+  consumes tupleLeaves_succ and outerClosure_reading.
+
+Final export:
+For every original occurrence j, original closed matrix B, its literal QF
+proof, actual grounded expansion e and every original atom valuation v,
+  TupleLeaf.listHolds v (tupleLeaves k j B hB e he) <-> e.holds v.
+The final declaration has no lower function, correctness promise,
+completeness assertion or new model premise.
+
+The exact source occurrence and original-matrix instance provenance remain
+stored in every actual TupleLeaf from the checked construction. This module
+does not replace that data or erase duplicates. Actual traversal-family
+assembly is still required to feed the original occurrence positions and
+matrices from the full extracted context; that is not silently assumed or
+claimed completed by this pointwise theorem.
+
+Validation: one bounded module, five exact declaration/axiom probes, ready
+for the first AWS check. No local Lean build, no custom axiom, frozen/shared
+edit, synthetic occurrence, alternate matrix or unverified dependent module.

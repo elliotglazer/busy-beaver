@@ -1,0 +1,43 @@
+Independent source review: PRA Hilbert-to-LK occurrence adapter
+2026-11-13T12:18:07.877979+00:00
+
+Verdict: PASS, no required correction. Source-level argument only.
+
+Reviewed source SHA256 2661906126251733ac55d14dfcd63a170c470e6942140a6980f202c30d2eaadc
+Companion SHA256 d2590b295d7a0cf70096f47b94290683f42131f10922c7c1c3ebf78a877eeb2b
+All 18 manifest pins match their current bytes. The additional frozen/theory/API pins are recorded in the companion review JSON.
+
+THEORY_BOUNDARY -- PASS
+Sources: Frozen Meaning:18-149; presentation bridge:1-233; interface:72-141
+The exact PR-description syntax, defining equations, full QF induction with parameters, classical Hilbert schemas and rule set are retained. Equality is moved to the same universal list as ER/ES/ET/EC_f, with no LK equality rule. Frozen functionCongr uses a conjunction premise (including true at arity0), while named EC_f is curried: the existing finite propositional presentation bridge remains necessary and is not declared definitionally trivial.
+
+STACK_IDENTITIES -- PASS
+Sources: Adapter section3; Classical/Rew:42-54; Predicate/Rew:634-635
+First-match bound-name lookup handles shadowing. SPEC substitutes into the extra outer x slot with the actual free-for condition; under binders .q protects the newly bound slot and shifts older slots. FRESH follows because only free x could use the added slot. ABS rewrites free NNF labels, not named binders: even a label m used as a named binder cannot capture it. Its m is computed from finite support; it is not a target hypothesis.
+
+CLOSURE_AND_OCCURRENCES -- PASS
+Sources: Adapter sections2-4,9; Predicate/Quantifier:130-174; indexed-tuple-extraction-source sections1-4
+For an outer-to-inner closure list beta, the matrix bound stack is reverse(beta). The actual inner-first allClosure/exsClosure recursion therefore gives precisely the original closure and its negation, matching the extractor outer-witness SNOC convention. Every premise line carries its original j. Eta plus pre/post-list weakening handles that exact occurrence; duplicate formulas are neither deduplicated nor assigned a newly chosen arithmetic origin.
+
+ALLSPEC -- PASS
+Sources: Adapter section5; LK/Basic:60-69,159-184; Classical/Rew:52-54
+B=F/[t] and negB=(negF)/[t]. Eta B, exs with principal negF and witness the identical t, permutation and or derive exs(negF) OR B. This is the exact NNF of the source axiom. All source PR symbols survive syntactic translation.
+
+ALLDIST -- PASS
+Sources: Adapter section6; LK/Basic:285-306
+D=bShift(a) AND negF. Both and premises use Delta0={nega,Fm}, so the rule genuinely applies. Substitution after bShift is identity at bound arity0, with .q under inner binders. Exs introduces D. For generalizeByNewVar the complete side context is {nega,exsD}; its support lies in support(a) union support(F), omitting computed m. Both hp and hDelta are supplied. Two or introductions then yield exsD OR (nega OR allF), with no direct misuse of the shifted all constructor.
+
+GEN -- PASS
+Sources: Adapter section7; LK/Basic:205-237,300-306; Predicate/Rew:1124-1132
+The entire predecessor is rewritten by rho, which is legitimate for arbitrary free-term substitution. Every original Gamma entry is a closed embedding; rew_emb_eq_emb fixes it exactly, not only semantically. ABS identifies the new principal with F/[&m]. The helper uses actual F freshness plus the closedness of each Gamma occurrence to return Gamma+allF. No consistency assumption, free-variable premise on the result, or capture-prone named renaming is inserted.
+
+MP_AND_PROPOSITIONAL -- PASS
+Sources: Adapter section8; Logic/Calculus:48-62,128-137
+Actual modusPonens duplicates Gamma; casting to {b}+Gamma+Gamma followed by contractMany along the original traversal retains one copy of every original occurrence. Finite propositional construction has correct polarity: assignment-false context contains P(Q), assignment-true contains negP(Q), so cut takes false first. Structural signed-formula induction has identical contexts for and. Each elimination contracts both remaining context and repeated target. Noninjective translation of opaque source atoms does not invalidate eta/cut.
+
+EXTRACTION_AND_TRUST -- PASS_LOCAL_BOUNDARY_ONLY
+Sources: Adapter section9; LK/Hauptsatz:443-454
+The input is an actual Type-valued derivation of Gamma+bot, not a Prop existence assertion or semantic inconsistency oracle. Hauptsatz preserves this exact end sequent, so existing finite/context expansion and indexed extraction receive the stated roots. The conventional downstream Horn producers remain source dependencies. Their Python caps or sample certificates are not mistaken for uniform implementations. Standard propext/choice/Quot trust is stated; no empty-axiom or compiled endpoint claim is made.
+
+Scope limits
+The named/de Bruijn presentation bridge, induction replacement, uniform ground/Boolean/Horn consumers and runtime comparison remain their own proof obligations. This local adapter does not bypass them. The source review neither compiles nor audits a new Lean declaration and does not advance any frozen endpoint. The eventual bounded implementation should begin with the source stack translation and structural SPEC/FRESH/ABS lemmas. No producer, frozen definition, dependency file or existing proof was modified.

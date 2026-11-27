@@ -1,0 +1,187 @@
+Independent audit: concrete AS+IRR interpretation of Q
+======================================================
+Reviewer: k_schema. Date: 2026-11-12.
+Verdict: PASS as a conventional first-order mathematical construction with
+Gamma fixed to the eleven formulas below. This is not a kernel check, a
+compiled native-calculus derivation, or a proof-search runtime verification.
+
+Reviewed inputs, all in lanes/equality-seed/full-q/concrete-interpretation:
+ supported-relations.txt
+ CBF348431188C84554D5F0173CA67D45A7A75DC19E11E9BD219273C6609064F6
+ arithmetic-formulas.txt
+ B4A5DA5A453C587A84C7E408B94FFDC48C3DDEA9EC5084BC6EEA07A7E77AACB5
+ finite-comprehension-list.txt
+ BBA3CDBF1AF43B80F2AB73210360D1EB361488DBB7D75B540A44016D6E281273
+The arithmetic input still labels Gamma unresolved; this audit resolves that
+mathematical choice, not its future expansion into one frozen formula.
+
+Primary sources checked: Visser, Cardinal Arithmetic in the Style of Baron
+von Munchhausen, sections 4.1-4.9 of the 2009 author paper,
+https://doi.org/10.1017/S1755020309090261 ; indexed author text at
+https://citeseerx.ist.psu.edu/document?doi=cf899e5e66607eb8d3f5ffd337f77599de5558bf&repid=rep1&type=pdf
+and https://www.academia.edu/48566747/Cardinal_Arithmetic_in_the_Style_of_Baron_Von_M%C3%BCnchhausen .
+Svejdar, An Interpretation of Robinson Arithmetic in its Grzegorczyk's
+Weaker Variant, 2007 author manuscript, printed pages 3-8,
+https://www1.cuni.cz/~svejdar/papers/sv_grz.pdf .
+Source text was read through the available indexed text and the Svejdar PDF.
+The explicit Gamma list and the detailed constructions below are the local
+completion being audited; they are not asserted to be a list printed by Visser.
+
+1. Supported relations and extensionality
+----------------------------------------
+AS here has empty and adjunction in ordinary equality logic, with IRR added.
+It does not have set extensionality. The pair predicate uses a singleton s of
+x, a doubleton t of x,y, and a doubleton p of s,t. Four adjunctions suffice
+starting with an empty object: s, t, {s}, p. Different codes for the same pair
+are allowed. What is needed is that one code cannot decode different pairs.
+
+The displayed finite case proof establishes precisely that: membership of s
+in the second description of p gives s=s' or s=t'. In the first case the
+singleton clauses give x=x'; membership of t then determines the second
+coordinate. In the second case both x',y' equal x, and either possible value
+of t forces y=x as well. No step concludes equality of arbitrary objects from
+equality of their members. Consequently this argument is valid without Ext.
+
+Well(r,c) controls EVERY pair decoding of EVERY member of r. App uses that
+member and pair decoding, not a test that can be activated by later enlarging
+c. Adding a pair code and adjoining its two endpoints to c therefore preserves
+Well and adds exactly the desired edge. Empty is immediate. EqRel is pointwise
+App equivalence; formulas of the interpreted relation language respect it.
+The support c itself is a valid object witness to no-universe, since App(R,c,c)
+would imply c belongs to c. Restricting relations later cannot invalidate this
+witness. The construction is scoped to AS+IRR, not bare AS.
+
+2. Exact Gamma and survival of both relation restrictions
+---------------------------------------------------------
+Every formula below is intersected with an existing bounding relation H.
+Variables x,y are the edge endpoints; all displayed capital letters are
+relation parameters. Bound quantifiers are over objects only.
+
+ G0: R(x,y)
+ G1: not R(x,y)
+ G2: R(x,y) or S(x,y)
+ G3: R(x,y) and S(x,y)
+ G4: x=y
+ G5: not (x=u and y=v)
+ G6: R(x,x)
+ G7: R(y,y)
+ G8: x=y and exists z (R(z,z) and S(z,y))
+ G9: x=y and exists z (R(z,z) and S(x,z))
+ G10: x=y and exists z (F(x,z) and G(x,z)).
+
+All eleven are retained. No minimality or redundancy claim is needed.
+For P0, each new edge is either retained or excluded by each G_i; classical
+case splitting and one adjunction construct the new filter. G0 supplies the
+intersection needed to show sub(P0) is adjunction-closed. Every filter is a
+subset of its bound, so downward closure places its witness in P=sub(P0).
+These arguments quantify over actual initial relations, not arbitrary subsets
+from the metatheory.
+
+For U(R), require R in P and that R union S exists in P for every S in P.
+Empty and edge singletons satisfy this; associative graph union gives closure
+under union. If Y is a P-relation below X in U, then for every Z in P first
+form X union Z and filter it by G2(Y,Z). This constructs Y union Z in P.
+Thus U is downward-closed. A Gamma witness below a U-bound is consequently in
+U. Truth of each G_i is unchanged when relation quantifiers are restricted:
+there are no such bound quantifiers inside G_i, and object domain and App stay
+fixed. This checks the P-then-U relativization without a new comprehension
+instance. EqRel invariance is also preserved throughout.
+
+3. Category constructions consume only the listed operations
+-------------------------------------------------------------
+In the U-domain, G6/G7 restrict a graph's domain/range. G8 produces the image
+of a subclass under f:X->Y, bounded by the ALREADY EXISTING class Y. G9 gives
+a preimage bounded by X. G10 gives an equalizer bounded by X. G0/G1 provide
+intersection and relative difference; G5 removes a specified edge.
+In particular, the argument does not construct an unbounded range of an
+arbitrary relation or a set of all ordered pairs.
+
+X0 explicitly promises composition out of X, constants on X, and inverses
+of bijections out of X. Its union proof splits maps into domain restrictions,
+uses those promises, and unions the resulting graphs. For inverse branches,
+the codomain is the existing image subclass (G8), not a newly assumed range.
+The hereditary domain D=sub(X0) is subset-closed; its union proof splits a
+subclass by G0 and applies X0 union closure. Identities are diagonal classes.
+Empty/singleton X0 witnesses use only finite graphs and adjunction. This
+establishes the category on D with the stated functions as morphisms.
+
+Important convention: Fun includes both total unique value on its domain and
+range containment. Without the latter the empty-product argument below would
+be invalid. No general claim that D is closed under arbitrary isomorphic
+copies is required. Every image used here is a subclass of an existing D
+object, hence belongs to D by downward closure.
+
+Coproducts coincide with disjoint unions of isomorphic copies. Injectivity
+uses retractions obtained from constants, and disjointness uses two distinct
+objects. Such objects exist: form an edge-singleton diagonal class at any
+object and apply no-universe to it. Joint surjectivity uses G5 and one edge
+adjunction to change a mediator at a point missed by both injections; this
+contradicts uniqueness. The image subclasses use G8. Conversely, transport
+along the two copy bijections, then union the two maps. These operations are
+all available above.
+
+Successor cancellation also has a finite graph proof. For a bijection
+f:X+{a}->Y+{b}, if f(a)=b restrict to X,Y. Otherwise write f(a)=y0 in Y and
+choose x0 in X with f(x0)=b. Delete (a,y0),(x0,b), and add (x0,y0). The result
+is a bijection X->Y. Exactly two G5 filters and one adjunction suffice. Empty
+has no successor predecessor; any nonempty class loses a chosen point by G5
+and is the successor of that subclass. No finiteness assumption on X or Y is
+used in the cancellation proof.
+
+4. Direct partial-recursion check, including zero
+-------------------------------------------------
+To avoid an unnecessary claim about undefined nested products, the required
+multiplication recursion can be constructed directly. Suppose W is X times Y
+and Z is W plus X. Choose disjoint copies W',X' in Z and a successor Y+{b},
+where b is outside Y. Define two projections on Z piecewise: on W' transport
+the old projections (and embed Y into Y+{b}); on X' use the identity to X and
+the constant b. Composition and graph union provide these maps.
+
+For f:V->X and g:V->Y+{b}, split V into V0=g^-1(Y) and V1=g^-1({b}) using G9.
+Both are D-subclasses of V. Restrict f,g by G6/G7. The product W supplies the
+mediator on V0; f supplies the map to the X copy on V1. Compose with the copy
+injections and union. Uniqueness follows separately on the two disjoint parts.
+Thus Z is X times the successor of Y. This construction needs no additional
+Gamma formula. It proves exactly the one-way Q-minus recursion needed here.
+
+The degenerate X=empty case is also direct: empty graphs make empty a product
+of empty and every Y. A range-respecting map V->empty forces V empty, so the
+unique mediator is empty. Any other product is isomorphic to this one.
+Furthermore Add(empty,empty,Z) forces both disjoint copies, hence Z, empty by
+surjectivity of their bijections. This closes the mismatch between Visser's
+displayed nonzero-factor multiplication clause and Svejdar's unrestricted G7.
+No extra comprehension, representative choice, or extensionality is involved.
+
+Addition recursion follows by adjoining an outside point to the second copy
+in a disjoint-copy sum; all maps are old graphs with one new edge. Empty is
+an additive unit. The multiplication right-zero unit is the symmetric empty
+product. Product and sum uniqueness follow from their universal properties.
+
+5. Equality and final cut
+-------------------------
+EqD is an equivalence on D: identity, inverse, and composition give its three
+laws. The arithmetic graphs respect it: transport copy bijections for sums,
+and transport projections/universal mediators for products. Output images in
+sum transport use G8 within an existing D-bound. Zero and One are unique modulo
+EqD; successor is total modulo EqD by no-universe, and cancellation proves its
+injectivity. These facts establish the exact relational Q-minus interface.
+
+The six displayed refinements A,B,C,K,I,J match Svejdar's definitions with
+partial-term equality meaning definedness of every subterm AND equality.
+In particular K quantifies u over the full previous arithmetic domain, and
+I tests existence of y+x before membership in K. The construction uses only
+the stated Q-minus axioms; no global product-associativity premise is needed.
+Replacing arithmetic equality by EqD and expanding partial terms by their
+functional graphs makes every refinement invariant by structural induction.
+There is no external selection of one relation representative per cardinal.
+
+6. Remaining implementation boundary
+-------------------------------------
+I found no omitted Gamma formula in the constructions actually needed for
+Q-minus and the subsequent cut. Gamma11 can now be pinned in the conventional
+construction. A future syntactic implementation must still expand the formula
+DAG, carry the quotient/graph equality proofs, and produce finite derivations
+of the translated Q axioms and domain nonemptiness. It must then connect those
+derivations to the chosen full first-order calculus and the literal search
+machine. This audit closes the finite-comprehension and mathematical-interface
+questions; it does not claim those separate compiler or kernel deliverables.

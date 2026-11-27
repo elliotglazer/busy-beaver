@@ -1,0 +1,197 @@
+K214 command-calculus equivalence from exact native heads
+
+Status: CONVENTIONAL_SOURCE_PROOF_PENDING_INDEPENDENT_REVIEW.
+No Lean module, kernel closure or literal source-refinement claim is made.
+All frozen targets and numerical meanings stay unchanged. This supplies the
+command proof and compiler arguments identified as open in scheduler-coverage.
+
+1. Exact calculus and command interpreter
+
+Use the SAME raw Nat encodings and native proof trees of
+native-canonical-calculus-adapter.txt, Section1. I is wim, U is wal, F=1.
+The six head leaves are precisely the native heads H1 through H6 there.
+In particular H5(D,H)=Ex(H,E(H,D)); it is NOT PA196's old head5(D,H).
+The additional leaves are rho8(a,b,c,u) with u<=a and the actual guarded
+native gateCode(a,b,c) when c!=a,c!=b. Rules are MP and closed GEN.
+Let C(n) mean existence of a finite proof tree of that exact n.
+Zero has a finite proof directly: rho8(0,0,0,0)=0 and0<=0.
+Failed gate branches therefore require no new axiom.
+
+Stores are four unrestricted naturals (t,w,d,h). Shift and MP are the exact
+arithmetic operations in PA196.Commands.Store. AX is the changed operation:
+ D=d+x, H=h+y,
+ AX(c,x,y)(t,w,d,h) =
+  (gateValue(H,D,c), foldr pair w (nativeHeads(D,H,c,d,h) ++ [t]),0,0).
+Here nativeHeads and gateValue are the actual NumericEmitter definitions.
+The run of a word is the finite Option fold. None means only a genuine
+Shift halt; MP and AX always return a store. These definitions do not use
+any proposition about the machine or consistency of a theory.
+
+The equality with the accepted primitive source remains a separate proof
+obligation. The reviewed producer/dispatcher supplies AX and Shift cases;
+the source MP branch is being established separately. This note proves the
+specified exact arithmetic command interpreter, not an unproved replacement
+of the source forest by that interpreter.
+
+2. Direct soundness produces a refutation, without assuming consistency
+
+Define SoundStack inductively by SoundStack(0), and by
+ C(a) AND SoundStack(w) -> SoundStack(pair(a,w)).
+Its pop property is C(fst(decode w)) AND SoundStack(snd(decode w)).
+For the zero constructor, decode0=(0,0) and C(0) supplies the head proof.
+For a push constructor, decode_pair gives the result. The alias pair(0,0)=0
+is harmless: each constructor case proves the SAME stated consequence.
+A finite list of C-proved heads may be prepended by list induction.
+SoundStore(t,w,d,h) means C(t), C(h), and SoundStack(w). No condition on d.
+The all-zero store satisfies it.
+
+For every command c and sound input s, prove this disjunction:
+ (step(c,s)=none AND C(1)) OR
+ (exists out, step(c,s)=some(out) AND SoundStore(out)).             [STEP]
+This is the unconditional statement needed for the target. It is NOT the
+old PA196 command_safe theorem, which invokes not_refutable.
+
+Shift: decide t+h=1. In the true case arithmetic gives t=1 OR h=1; the
+corresponding stored finite proof is already a proof of1. In the false case
+output is (h,snd(decode w),d,fst(decode w)); SoundStack.pop proves soundness.
+MP(x): put y=d+x. If I(t,y)=h, the proofs of t and h yield C(y) by the
+actual MP constructor. Output(y,pair(0,w),y,0) is sound. If the equality
+fails, output(0,w,y,0) is sound using C(0). There is no partial subtraction.
+AX: every leaf among the first six native heads has its actual head proof.
+The seventh is rho8(D,c,H,d), with d<=D=d+x. The last is U(d,h), derived
+by GEN(d) from the input proof of h. The saved t is proved by the input
+invariant. Guarded gateValue is a native gate leaf or0. Prepending the
+nine proved stack entries and resetting h to0 proves output soundness.
+
+Induction on the actual finite word consumes STEP. For any sound input,
+run(cs,s)=none yields an actual finite derivation of1. If a normal run
+returns out, out is sound. In the cons case either the first command halts
+and already gives the proof, or recurse on its sound output. Thus
+ exists cs, run(cs,zeroStore)=none -> C(1).                         [SOUND]
+No model, PA soundness, K consistency or semantic nonhalting is assumed.
+The old PA196 no_command_word_halts theorem is not imported as this result.
+
+3. Generic command words remain valid for the changed AX output
+
+The word constructors pop,push,discard,offset,generalize,mpSuffix,pops,select,
+selectRho8,selectGate are the exact finite lists in PA196.Commands.Words
+and Selectors, interpreted by the K command step above. The proof is a new
+calculation with nativeHeads, not application of PA theorems to changed code.
+Only their displayed lists and elementary Cantor/tag identities are reused.
+
+All eight native heads and gateValue are even. The last head U(d,h)>=2.
+An AX starts with h=0 and the saved arbitrary top is the ninth stack item.
+Therefore the first nine successive Shift guards never test that arbitrary
+top against a small head: before the ninth guard both tested values are
+even, and the saved top first enters h AFTER that guard. Exact rotations give
+ AX(c,x,y);Shift^8: (t,w,d,h) ->
+   (rho8(d+x,c,h+y,d),pair(t,w),0,U(d,h));                          [AX8]
+ AX(c,x,y);Shift^9: (t,w,d,h) -> (U(d,h),w,0,t).                   [AX9]
+The tenth guard is also safe because U(d,h)+t>=2. Its output is
+ (t,snd(decode w),0,fst(decode w)).                               [AX10]
+These formulas include raw Cantor-stack underflow and arbitrary t,d,h.
+
+Consequently pop=AX(0,0,0);Shift^10 sends
+ (t,pair(a,w),d,h) to(t,w,0,a), for arbitrary inputs.
+Push=AX(0,0,0);Shift^8;MP(0) sends(t,w,d,h) to(0,pair(t,w),0,0).
+For push, after AX8 the MP comparison is I(rho8(d,0,h,d),0)=U(d,h).
+The sides have distinct residues0 and2 modulo4, so MP takes its failed
+branch and does NOT push an extra zero. No consistency premise is needed.
+
+DiscardWith(c), for c>0, is MP(c);AX(c,0,0);Shift^9;MP(0).
+From(t,w,0,0), the first comparison I(t,c)=0 fails because c>0, giving
+(0,w,c,0). AX9 gives(U(c,0),w,0,0), and the last comparison I(U(c,0),0)=0
+fails because U(c,0)>=2. Output is(0,w,0,0). Discard uses c=1.
+Offset(u) is empty for u=0, otherwise MP(u); from(0,w,0,0) it gives
+(0,w,u,0), since I(0,u)!=0 in the nonzero case.
+
+Generalize(i)=push;offset(i);Shift;AX(i,0,0);Shift^9.
+Its intermediate stores are(0,pair(a,w),0,0), then(0,pair(a,w),i,0),
+then(0,w,i,a), and finally(U(i,a),w,0,0). The intervening Shift tests0+0.
+This proves the exact universal-head compiler interface for every i,a,w.
+
+The MP suffix is Shift;Shift;MP(b);AX(b,0,0);Shift^10, starting from
+(0,pair(a,pair(I(a,b),w)),0,0). Its first Shift tests0+0 and exposes h=a.
+The second halts exactly if a=1. Otherwise it gives(t,h)=(a,I(a,b)); the
+MP comparison succeeds and gives(b,pair(0,w),b,0). AX10 then returns
+(b,w,0,0). Thus the suffix either halts on the already-derived antecedent1
+or returns b with the original stack and clear caches.
+
+4. Exact selectors, including the changed fifth head
+
+Let r0,...,r7 be nativeHeads(D,H,A,0,0). For j=1,...,6, select(j,D,H,A)
+is discard;AX(A,D,H);Shift^(j+1);pops(8-j).
+After discard the saved top is0. The shifts give top r(j-1), cache h=rj,
+and remaining stack[r(j+1),...,r7,0] over w. The suffix pops exactly8-j
+entries, retains the selected top, and ends with h=d=0 and original stack w.
+Each pop is total by AX10; all earlier shifts are safe by evenness.
+Consequently the selector conclusions, in order, are
+ j=1: H6(D,A,H); j=2: nativeH5(D,H); j=3: H4(H,D,A);
+ j=4: H3(H,D,A); j=5: H2(D,A,H); j=6: H1(D,H).
+The H3/H4 argument order matches NumericEmitter. NativeH5 is the changed
+accepted head Ex(H,E(H,D)); no old PA head5 equality is asserted.
+
+SelectRho8(a,b,c,u), for u<=a, is
+ discard;offset(u);AX(b,a-u,c);Shift^8;pop.
+The original d=u and D=u+(a-u)=a. AX8 therefore exposes rho8(a,b,c,u),
+with stack pair(0,w) and h=U(u,0). Pop consumes that one0 and restores w.
+
+SelectGate(a,b,c) is discard;AX(c,b,a);pops9. AX gives gateValue(a,b,c)
+and nine stack entries ending in saved0. Pops9 preserves that top and
+restores w with clear caches. When c!=a,c!=b it selects the exact guarded
+native gateCode; collisions select the already-proved0.
+
+5. Finite proof compiler and universal halting word
+
+Define compile by structural recursion on the native finite proof tree:
+ MP(p:a,q:I(a,b)) -> compile(q);push;compile(p);push;mpSuffix(b);
+ GEN(i,p) -> compile(p);generalize(i);
+ H1(d,h) -> select(6,d,h,0);
+ H2(d,a,h) -> select(5,d,h,a);
+ H3(h,d,a) -> select(4,d,h,a);
+ H4(h,d,a) -> select(3,d,h,a);
+ H5(d,h) -> select(2,d,h,0);
+ H6(d,a,h) -> select(1,d,h,a);
+ R8(a,b,c,u) -> selectRho8(a,b,c,u);
+ Gate(a,b,c) -> selectGate(a,b,c).
+This compiles the native H5 constructor, not the old PA one. For the
+canonical r1(a,b)=Ex(a,E(a,b)), the existing adapter first uses nativeH5(b,a).
+A proof representation with an explicit failed gateValue leaf can compile
+it by selectGate as well; the guarded-leaf representation needs no such leaf.
+
+Induction proves for every proof p of a and EVERY t,w:
+ run(compile(p),(t,w,0,0))=none OR
+ run(compile(p),(t,w,0,0))=some(a,w,0,0).                          [COMPILE]
+Leaf cases use the exact selectors. GEN uses generalize after its recursive
+normal case. MP first compiles q and pushes its result onto w, then compiles
+p with that arbitrary enlarged stack and pushes a. The suffix's input is
+exactly(0,pair(a,pair(I(a,b),w)),0,0). The suffix proves the two outcomes.
+Any earlier recursive halt remains a halt under appended commands by the
+Option-fold append equation. This establishes COMPILE with actual recursion,
+not a theorem-shaped assumption on a prospective compiler.
+
+For p proving1 let HaltWord(p)=AX(0,0,0);compile(p);Shift.
+For EVERY incoming store s, the initial AX normally returns some
+(t',w',0,0). COMPILE covers these arbitrary t',w'. An early halt succeeds;
+otherwise the last Shift tests1+0 and halts. Thus HaltWord is nonempty and
+universally halting, including when an earlier candidate left arbitrary state.
+Together with SOUND, this proves command-word refutability iff C(1).
+
+6. Scheduler and literal-machine boundaries
+
+The universal HaltWord is exactly the missing supplier consumed by the
+finite-candidate scheduler argument, not just a zero-store halting word.
+Its first selector is AX(0,0,0), so the parser candidate N=encodeWord(HaltWord,0)-1
+is at least pair(2,0)=3 and is not skipped by startup candidate2.
+For arbitrary previous stores, the candidate therefore halts once enumerated.
+Normal residual pointers strictly decrease; earlier candidates either halt
+or finish in finite command time with a carried store. This is the reviewed
+finite coverage argument, requiring no reset of t or w.
+
+The reverse direction uses actual source-to-command refinement to extract a
+finite halting command prefix, then SOUND supplies C(1). That refinement,
+including MP and finite-halting reflection, still needs its independent proof
+and Lean implementation. Command equivalence established here alone does not
+prove K214 literal halting. The native/canonical comparison and full K/ZFC
+semantic chain remain separate. No PA consistency theorem has entered this
+command proof, and no new final endpoint premise has been added.

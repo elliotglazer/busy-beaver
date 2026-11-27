@@ -1,0 +1,112 @@
+Independent source review of EFA303 HornRules
+
+Verdict: PASS for the exact bare_iff_equation equivalence and its supporting
+classification and inverse construction. No missing case, excess premise,
+altered retained schema or changed raw-code convention was found. This is a
+source review, not a compiler or axiom-audit result.
+
+Pins and scope
+
+Reviewed module SHA256:
+565855d46bd865784d9bafbf5cf9d3508e57b15f490e4e4fa42f03f92bb1a3e1.
+Its only import is the already reviewed exact HornErasure module. Its Bare
+therefore has exactly the frozen nineteen axiom instances and numerical MP,
+with no zero, dummy2 or terminal bridge constructor. All three source pins in
+HornRules-build-request.json were hash-checked: identity25-calibration.txt,
+the frozen EFA Meaning, and identity25-adapters.json. The frozen Meaning hash
+is the author-approved 7c8d1171...; no alternate calculus was substituted.
+
+identity25-calibration.txt:41-53 requires a finite rule-firing translation,
+not a proof that every implication expressing an adapter is itself derivable.
+The present module implements precisely the intermediate bare-calculus to
+finite equality-rule conversion needed by that argument. It does not yet
+translate old/new identity presentations or claim the full EFA comparison.
+
+Exact nineteen rules
+
+Equation has exactly nineteen constructors. I independently parsed the
+parenthesized Equation applications in each constructor, re-curried its
+premises into Horn form, and compared the resulting complete syntax tree
+against the imported frozen axioms list and the build request's formula_AST.
+All nineteen comparisons passed. The retained original-row order is
+10,0,1,2,3,4,6,7,8,9,11,12,13,14,15,16,17,18,19.
+The first fourteen have zero premises. The final five have 2,1,1,2,3 premises.
+No reflexivity, symmetry, transitivity, substitution or induction constructor
+has been added independently of these original rows.
+
+In particular row19 retains all three premises in the exact orientation:
+ C(a,P(0,25))=C(b,P(0,25));
+ C(a,P(C(1,5),9))=C(c,P(5,P(a,9)));
+ C(c,P(5,P(b,9)))=C(b,P(C(1,5),9));
+ with conclusion a=b. The syntax parser checked these full nested operands,
+not just their top-level connective or their bounded numerical evaluation.
+All live a,b,c arguments remain arbitrary natural numbers. Unused arguments
+are omitted in constructors and set to 0 only when selecting the original
+axiom. Independent substitution checking confirmed that each such0 changes
+no occurrence in that row's formula.
+
+Partial implications and the forward direction
+
+Holds R interprets an equality spine as R(a,b), and an arrow as the operation
+R(a,b) -> Holds R(tail). Realizes R f retains an actual finite Spine, exact
+encode equality with f, and that curried operation. This includes every
+partially consumed Horn clause. It never requires the residual operation to
+be provable as an extra implication in Bare.
+
+realizes_equal excludes arrow shape by the different formula residues,
+then uses injectivity of 4*CantorPair+3 to identify both raw operands. The
+private eqCode_injective lemma derives Cantor-pair equality arithmetically
+and uses the pinned pair_injective theorem. No term-language decoding or
+assumption of distinct term denotations is used.
+
+realizes_mp inverts the major's recorded Spine. Equality shape is impossible
+because numerical implications are divisible by 4 while equality codes are 3
+modulo 4. For arrow shape, imp_injective forces the minor code to be precisely
+the first equality premise and the conclusion code to be precisely the tail.
+The rewrite of the minor uses hi.1.symm, in the correct direction, before
+realizes_equal. Applying the stored curried operation to that R premise
+produces exactly the tail realization. The minor's alleged shape is not
+silently assumed, and no number outside the inductively realized formulas
+is treated as a permitted formula.
+
+axiom_realizes constructs the literal appropriate Spine for each of the
+nineteen frozen clauses and implements its curried operation with the
+corresponding Equation constructor. For the five conditional rows it
+unpacks exactly 2,1,1,2,3 Nonempty witnesses and passes them in source order.
+For all rows the encode equality is rfl; no weakened equality or interpreted
+semantic equivalence is substituted. bare_realizes then covers both actual
+Bare constructors by induction, and thus all partial MP applications.
+
+Inverse construction and endpoint
+
+Equation.toBare is direct structural recursion on the actual Equation proof.
+For each row it selects the original axiom at the correct list position.
+Independent source checking counted exactly that position's number of
+List.Mem.tail constructors and one List.Mem.head. Each conditional row has
+exactly its premise count of Bare.mp applications. The nested applications
+consume h0, then h1, then h2 when present; their outside-in source order is
+h2,h1,h0. Each input equality proof is recursively converted with the exact
+operands it originally had. No new implication axiom is generated.
+
+The endpoint is precisely
+ forall a b : Nat,
+   Nonempty(Bare(eqCode a b)) iff Nonempty(Equation a b).
+Its only quantified arguments are the source raw a,b. The forward direction
+instantiates R to Nonempty Equation, obtains its realization by induction,
+and specializes realizes_equal. The reverse direction applies the actual
+Equation.toBare function. Generic R is an internal helper parameter; no
+soundness or closure theorem about R remains as an endpoint premise.
+
+Limits
+
+The endpoint is an equivalence of Nonempty derivation types. The reverse
+function is public and computable; the forward direction is expressed as a
+proof of Nonempty, not as a claimed exported executable decoder. The theorem
+does not state a proof-size bound, literal-machine correctness, fairness,
+raw-term normalization, or equivalence with standard EFA. Those remain the
+separate obligations described by the original source plan.
+
+There is no added custom axiom, sorry, admit, semantic model premise,
+consistency premise, restricted raw-parameter premise, or extra inference
+rule in the reviewed source. Its pending compiler result and transitive
+axiom audit must be reported separately; this review did not run a build.

@@ -1,0 +1,130 @@
+Merged substitution-only design, 2026-11-13
+Supersedes the separate V/S rule count in equality-free-calculus.txt.
+Status: exact abstract rules checked; proposed clean numeric binding audited
+mathematically; no source emission, allocation or Lean implementation.
+
+1. Eliminating the V judgement
+For distinct labels x!=y, a capture-free substitution of y for x leaves A
+literally unchanged iff x is not free in A. This is a structural fact about
+exact syntax, not an object-level equality axiom. Therefore derive VAC from
+S(x,y,A,A), with the essential guard x!=y.
+
+Removing the five V constructors and the old V-to-S identity rule requires
+new explicit S bases for F and absent-variable atoms. It also requires
+proper binder identity handling. The straightforward replacement has11
+families, not9. The following merged binder rule reduces this to10.
+
+ SB: S(x,z,A,A) => S(x,y,Q_z A,Q_z A), for arbitrary x,y,z,A.
+
+If x=z, Q_z binds every relevant x, so the conclusion is identity regardless
+of A. If x!=z, the premise's no-op substitution proves x absent from FV(A),
+so the conclusion is again identity. No test of free variables is performed
+by the checker, and no separate x=y identity axiom is needed.
+
+2. Exact ten families
+ SF: S(x,y,F,F).
+ SR0, x!=a,b: S(x,y,R(a,b),R(a,b)).
+ SR2: S(x,y,R(x,x),R(y,y)).
+ SRL, x!=b: S(x,y,R(x,b),R(y,b)).
+ SRR, x!=a: S(x,y,R(a,x),R(a,y)).
+ SI: S(x,y,A,A'),S(x,y,B,B') => S(x,y,I(A,B),I(A',B')).
+ SQ, z!=x,y: S(x,y,A,B) => S(x,y,Q_z A,Q_z B).
+ SB: S(x,z,A,A) => S(x,y,Q_z A,Q_z A).
+ US: S(x,y,A,B) => [Q_x A -> B].
+ UV, x!=y: S(x,y,A,A) => [A -> Q_x A].
+
+All nonlogical judgements use one S tag. The apparent six parameters in SI
+are packed as p=pair(x,y), r=pair(A,A'), s=pair(B,B'), so only three arbitrary
+numbers need be supplied. SB uses p=pair(x,y),z,A and forms the premise with
+pair(x,z) after fixed-depth unpairing of p. All guards compare only indices.
+
+3. Completeness and the x=y case
+Build S by structural recursion outside the literal machine. Atomic cases
+are the four exhaustive cases SR0,SR2,SRL,SRR. Implication uses SI. For Q_z A:
+- z!=x,y: recurse and use SQ.
+- z=x: first build S(x,x,A,A), then use SB.
+- z=y!=x: free-for substitution requires x absent from FV(A); recurse to
+  S(x,z,A,A), then use SB. Reject the nonvacuous captured case.
+The auxiliary S(x,x,A,A) proof is itself built structurally. At a binder
+z=x, SB consumes the smaller-body S(x,x,B,B); at any other binder SQ applies.
+There is no circular proof and no additional identity axiom.
+
+For VAC, choose y=x+1. If x is absent from FV(A), the producer gives
+S(x,y,A,A), then UV applies. y need not be fresh in A. Proper capture handling
+already ensures the substitution does nothing when its source is absent.
+The certificate grows linearly in formula nodes, with ordinary DAG sharing.
+
+4. Clean numeric separation proposed by root
+Use I(a,b)=4pair(a,b), Q_i(A)=4pair(A,i)+2,
+R(a,b)=4pair(a,b)+5, F=1, and MetaS(p,r)=4pair(p,r)+3.
+Treat0 as a separate true formula. Then I(0,0)=0 agrees with its semantics.
+
+Define proper object formula codes inductively from F,R,I,Q only. All are
+positive and contain neither0 nor MetaS at any subformula position. In
+particular use I(F,F), not0, for a translated true formula. Constructor
+ranges are disjoint: F1, R residue1 starting5, Q residue2, nonzero I residue0;
+MetaS occupies residue3. Decode R at (n-5)/4, never at (n-1)/4.
+
+Every S base has proper object inputs and outputs. SI,SQ,SB preserve that
+property when their premises hold. Thus local certificates also witness
+well-formedness; no recursive WFF parser or additional typing judgement is
+needed in the literal search program. A false or ill-typed premise simply
+makes its emitted Horn implication true under the intended interpretation.
+
+Give every raw numerical code an extended formula semantics:0 is true,
+1 false; R is membership; I and Q have their usual meanings; MetaS(p,r) is
+an assignment-independent zero-ary assertion that p=(x,y),r=(A,B), A,B are
+proper object formulas, and B is the indicated exact capture-free substitution.
+Set MetaS false if its payload is malformed or not proper object syntax.
+All recursive formula children have smaller codes, except I(0,0), handled by
+the explicit0 case. This supplies a total interpretation of arbitrary codes.
+
+Under this semantics all local Horn rules are sound. Raw rho8, MP, GEN and
+normal quantifier rules remain sound even when their formulas contain MetaS.
+GEN does not rename the numeric payload of MetaS, just as it does not rename
+an indexed zero-ary predicate symbol. No S constructor descends into MetaS,
+and the parser must not reinterpret residue3 as an object membership or
+object equality atom. Object proof completeness is all that is required;
+there is no claim that the calculus is complete for arbitrary new sentences
+about the metasyntactic predicates.
+
+This removes the previous F=R(0,0) collision. IRR is no longer needed to make
+falsity coherent. Plain equality-free AS/reset with the Good/Ec interpretation
+therefore has the previously established Q consistency comparison, without
+the separate AS+EXT+IRR upper obligation.
+
+5. One further logical-consumer merger
+UV plus the independent QK/h6 head can be replaced by the single sound rule
+ UB, x!=y:
+ S(x,y,A,A) => [Q_x(I(A,B)) -> I(A,Q_x B)].
+
+The quantifier on I(A,B) is essential. Omitting it would be unsound. This
+is the Bernays quantifier axiom guarded by the locally certified vacuity of A.
+UV is recovered by setting B=A and using GEN on A->A.
+
+US plus UB form a complete Hilbert quantifier interface. To see that QK is
+also available constructively, set P=Q_x(A->B), T=Q_x A. Ordinary UI and
+propositional deductions give P->(T->B). Use UB with vacuous P to obtain
+P->Q_x(T->B), then UB with vacuous T to obtain P->(T->Q_x B). The required
+no-op certificates for P and T are generated using SB. Thus ordinary QK
+instances are compiled by a fixed proof construction plus the structural
+S certificates, without a semantic completeness oracle.
+
+Keep a single EFQ head F->C, or retain native h1 which derives it. Together
+with rho8, MP and GEN, the ten S families with UB in place of UV plus EFQ
+make11 families. h2,h3,h4,h5,h6,EqVac,MemVac and outgoing equality are no
+longer independent heads. This comparison excludes the common propositional
+head and the nonlogical AS axiom. The old seven native heads plus two
+atomic-vacuity families total9. Eleven simpler rows may or may not cost less
+than nine richer ones: fixed-depth unpacking and extra pair constructors
+still need actual source pricing. No state estimate follows from row count.
+
+6. Executed evidence
+merged_substitution.py independently checks the exact ten families with UV.
+Its29-row example includes a nontrivial quantified UI, VAC, blocked-variable
+shadowing, a target-name binder with vacuous source, and x=y identity.
+It passes210 no-op-iff-absence instances and rejects30 genuine captures.
+Five negative controls reject a captured substitution, UV at x=y, altered
+UI output, an SB premise with the wrong target label, and an invalid SR0 guard.
+The clean numeric encoding and UB merger are audited designs only; they
+have not been emitted or allocated. Earlier13-rule files remain preserved.

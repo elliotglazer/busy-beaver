@@ -1,0 +1,39 @@
+K215 physical-state fold search, 2026-11-12
+
+Result: no smaller machine certified in this lane. The results are bounded negative search evidence, not an optimality proof.
+
+Exact source table: audit/zfc/Computability/BusyBeaver/Research/ZFC/candidate-k215/k215.tm
+SHA-256: fdbcef0825886035c3091c8537a69535bc96f9e265f0ae45863543d40ae70090
+215 working states, 430 rows, dense names 0..214. Original table unchanged.
+
+Known K215 reductions inspected in the pinned ordinary proof:
+- Marker folds at native 69 and 164 distinguish zero endpoints using the preceding written bit.
+- The native 81 zero branch can route via 111 instead of 92 with an exact three-step, two-word identity. This frees 92/1.
+- Native 108 is a valid contextual alias at eight decoder occurrences with known 101 suffix.
+These already use the central C0 technique. The C0 direct-198 proof shows a further two-row repair: deleting a transient decoder node and changing a shared helper, with separate old-boundary word identities for the helper's original callers. New intermediate configurations need not satisfy the old entry invariant.
+
+Implemented search classes:
+1. Redirect every incoming edge of a removed state v to one retained state t, leaving all other actions unchanged. Verify a finite positive matching block on every allowed local word. The immediate incoming edge fixes the bit behind the head. Tested all 45,796 ordered non-start pairs with nine-cell words and 20 steps per side. None passed.
+2. Derive stronger incoming contexts from all consistent backward paths of lengths 2..8. Each path is symbolically executed: contradictory read-after-write paths are rejected, and the final written-cell constraints are translated to the final head position. States graph-reachable from start within the history depth are excluded, so every actual visit has the required preceding path. Search depths 2..4 use nine-cell words, and depths 5..8 use eleven-cell words. Each side is bounded to 30 steps. No candidate passed.
+3. Test a C0-style second-row repair for the 18 most promising depth-4 pairs. The repair location is among the first six transitions of the first failing rerouted word. Replacement actions range over all distinct existing table actions. In addition to the deleted-state block, every original entry to the repaired row is checked. Tested 31,842 patches. None passed. Three patches survived probes but failed exhaustive allowed-word checking.
+4. Retest those three near misses with depth-8 contexts, thirteen-cell words and 48 steps per side. None passed:
+   a) remove 149 -> 163, replace 163/1 by 1 R 12. First non-joining old 163 boundary word: 0101001100100, head index 6.
+   b) remove 163 -> 149, replace 149/1 by 1 R 97. First non-joining old 149 boundary word: 0011101100100, head index 6.
+   c) remove 173 -> 102, replace 102/0 by 0 R 185. First non-joining old 173/new 102 word: 0100011010000, head index 6.
+These words obstruct the bounded local proof, not the unrestricted semantic equivalence. A longer run or stronger reachable-context invariant could still succeed.
+
+Why a positive result would be meaningful:
+- The exterior of each finite word is arbitrary, because a path stops before any exterior cell is read.
+- Matching endpoints require identical retained state, head and all local tape cells.
+- Deleted-state blocks have positive old duration; the preceding redirected edge gives positive total duration on the new side even if the new local block is empty.
+- A repaired-row block requires positive duration on both sides.
+- Every possible allowed word is checked after cheap probes. Probe success alone never counts.
+- Entry conditions belong to the old run. New intermediate visits are permitted to violate them, as in the C0 argument.
+- Actual old/new machine halting equivalence would follow by induction on these matching boundaries, with finite positive segments and no unmatched halt.
+
+Files in lanes/physical-folds/:
+search_context_redirect.py; search_history_redirect.py; search_deep_redirect.py;
+search_two_row.py; check_near_misses.py; corresponding compact JSON results.
+These use Python standard library only. Runs took seconds, with no proof compilation, bulk output or edits to original sources.
+
+Recommendation: prioritize changed logical source and improved decoder allocation over wider blind search of the already-folded K215 table. Reuse this checker on a new allocation to catch contextual folds cheaply. The next additional physical search class, if justified, should synthesize a pair of contextual helper changes or use exact source-prefix reachability; it should not claim optimality from this negative result.

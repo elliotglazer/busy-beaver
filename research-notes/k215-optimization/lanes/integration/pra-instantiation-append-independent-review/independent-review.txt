@@ -1,0 +1,135 @@
+Independent review of fixed-library instantiation and append
+
+Verdict: PASS AS AN EXPLICITLY CONDITIONAL CONVENTIONAL SYNTACTIC LEMMA.
+No substantive gap was found in the pinned lemma. The premise Check218(L) and
+numeric Good_s(eta) remain hypotheses; this review does not establish them by
+replaying the complete library, and does not formalize the lemma in PRA.
+
+Reviewed lemma SHA256:
+493e289904945ec4a99e45cdc6b18d8a8c3ee3496d8efa8d66374983ac65a36d
+Primary source pins and the finite checks are in audit-receipt.json. The source
+reviewer is independent of check_instantiation_append_sources.py: no producer
+checker or saved producer receipt was imported. The existing gate parser was
+read and rerun without --write against actual Q218 source instructions. The
+native row checker's primitive branch and the actual Q218 numeric validator's
+formula bodies were compared with separately written formulas.
+
+1. Exact primitive calculus and instantiation
+All nine primitive formulas match both checker bodies: H1, H2, H3, H4, H5,
+H6, SYM, GATE_Q218 and R8. H3 stores x,z,y in that order. Numeric Q(x,A)
+encodes I(A,x)+2 even though the symbolic constructor stores binder first.
+The source's Q218 gate is precisely N(I(C,I(Ev,N(Mv)))); the Q219 permutation
+is a different AST and is not accepted as this primitive. The inspected
+adapter changes this gate and its name only. R8 requires u<=a, not u<a.
+The gate requires c!=a and c!=b. MP uses a major implication at its first
+reference and its antecedent at its second, both strictly earlier. GEN
+places Q(v,A) around an earlier theorem; there is no assumption row and no
+additional numeric freshness guard. Free object labels do not turn the
+closed theorem history into an open-assumption derivation.
+
+Homomorphic instantiation acts on callee VAR parameters only, leaves NUM
+constants fixed, and processes both Q slots. Scoped terms are independent
+of arbitrary values assigned to off-scope VAR rows. Structural induction
+therefore proves Eval_eta(Inst_actual(t)) = Eval_theta(t), including nested
+constructor arguments and the exported formula. No inverse numeric decoding
+or injectivity of Eval is used. This is essential: NUM1 and R(NUM0,NUM0)
+are distinct syntax and equal numeric codes.
+
+2. All numeric guards transfer
+I(a,b)=2(a+b)(a+b+1)+4b dominates each argument for all natural a,b, including
+zero. Each checked I-child path therefore gives a weak inequality; the empty
+path gives equality. For a guard witness (l<=r), the two paths give
+Eval(u)<=Eval(l)<=Eval(r)<=Eval(a). This is exactly the direction of the
+checker's descend(left,path)=u and descend(a,path)=right conditions.
+Declared caller inequalities are required numerically by Good_s. Every
+callee disequality is instantiated as an exact unordered pair occurring in
+the caller's declarations. Good_s, rather than different syntax IDs, then
+implies its numeric inequality. The same argument supplies the gate's two
+guards. Parameter values may be zero or coincide when no required guard
+forbids it. Arbitrary injective relabeling is neither assumed nor needed.
+
+3. Selected endpoints and arbitrary prefixes
+The checker validates all stored rows and checks the selected endpoint's
+formula against the export. A selected endpoint need not be the final stored
+row. Emitting only rows 0 through e_s is sound because all MP/GEN references
+are strictly backward and CALLs target earlier templates. Every child emits
+its selected prefix and ends in the exported formula.
+
+The schema induction and local-row induction establish the stated stronger
+append invariant: before row j the entire current primitive prefix is valid,
+has length m+o(s,j), and every earlier local row i is represented at
+m+r(s,i). A primitive axiom adds one checked row; MP/GEN use these exact
+absolute indices. A CALL uses the induction hypothesis with the actual
+current prefix, length m+o(s,j), after transferring Good and the evaluation
+equation. It appends actual primitive rows, not an unproved CALL theorem.
+The last appended row is the selected exported formula. This holds for
+any valid initial prefix, including an empty prefix and a nonempty prefix
+unrelated to the called theorem. No unchanged-root or final-row assumption
+is made about the initial prefix. Prefix rows are preserved literally.
+
+4. Primitive-recursive construction and explicit size bounds
+The finite checked ordering makes schema expansion well founded. The
+selected-prefix cost recurrence uses cost=1 for AX/MP/GEN and the child's
+selected-prefix length for CALL, with no duplication of MP dependencies.
+Induction gives 1<=L_s<=499^(s+1), hence uniform Cstar=499^97. The actual
+metadata-only recurrence has maximum 150131506; no such rows were emitted.
+This is different from expanded proof-tree size.
+
+For arguments <=v, every numeric constructor is <=8(v+1)^2. With initial
+M=max(4096,parameters), at most 7694 constructor levels per frame and at
+most 97 acyclic frames are covered by B_(98*7694)(M). This also bounds
+callee actuals and all emitted formulas. All recurrences, finite-array
+operations, bounded index maps, exponentiation and bounded validation are
+primitive recursive in the ordinary metatheoretic sense. Invalid data can
+be assigned a fixed failure value. Neither a polynomial bound nor total
+exponentiation in a weaker base is claimed. The capped testing programs
+are not presented as implementations of the unrestricted total emitter.
+
+5. Packed predicate, header and witnesses
+The old packed predicate and Q218 transfer were read, as was the actual
+Q218 validator. The twelve fields, tags, arities, zero padding, MP and GEN
+positions match. Only head 8 changes from Q219 to Q218. With n=m+L_s and
+K=max(9,largest existing prefix field,m+Cstar,V), w=K+4 and B=2^w, all row
+fields, n, roots and w are below B. Header [n,w,n-1,n] selects the new final
+row and uses n as the absent second-root sentinel. The packed integer X is
+below W=2^(w*(4+12*n)), and its decoded rows satisfy Valid218.
+
+The header's positive width digit gives B<=X. In every valid final row the
+tag is positive (MP/GEN), or its head is positive (AX); hence the final row
+start place p is <=X. Therefore W=p*B^12<=X^13, and n,w,B and both roots
+are also <=(X+1)^13. This supplies the actual existential witness bound in
+PackedNativeProof218, not merely a conceptual list encoding. Repacking
+preserves decoded prefix rows, not the old packed integer or old width.
+No unique-width decoding theorem is needed. The history corollary explicitly
+maps each source row to its last emitted row, including a selected source
+endpoint that is not last and an optional second root.
+
+6. Finite evidence and limitations
+review_sources.py checks exact pinned bytes, the 95-template prefix, the
+97-template dimensions, earlier-template length recurrence, all nine
+native primitive ASTs, all nine Q218 packed-validator ASTs, and the actual
+Q218 source parse. A five-row numeric AX/GEN/MP example checks absolute
+references, a nonfinal selected root and a second root. Eleven negative
+controls reject bad guards, forward references, wrong conclusions, unknown
+tags, bad reserved fields, a width mismatch, a high tail and the Q219 gate
+as an exact Q218 formula. These controls supplement the mathematical
+argument; they are not proofs of its universal assertion.
+
+The source/rule run took 0.9821636 seconds. No complete native-library proof
+replay, proof expansion, heavy build or machine simulation was performed.
+Two earlier tiny read-only metadata attempts were aborted before dispatch;
+no duplicate underlying processes were left running. Subsequent scoped
+escalated reads and this audit completed. Routine source reads and hashing
+are small; all artifacts are below 3 MiB and contain no bulk proof output.
+
+This result does not establish Check218(L) anew, correctness or PR growth
+of the general Vac/Transport/Alpha algorithms, the interpreted Q axioms,
+the G_V-to-tau(A) step, a complete Q proof translator, internal PRA
+formalization, or literal Turing-machine simulation. The conditional
+refutation-translation consequence has the direction Con(N218)->Con(Q).
+Those remaining bridges must be proved and consumed separately.
+
+Authorship disclosure: this reviewer previously authored native Alpha-based
+Gamma0 stages and other Q components using the native library. This review
+is independent of the present lemma's author and source-audit checker; it
+is not an independent re-establishment of the shared native library.

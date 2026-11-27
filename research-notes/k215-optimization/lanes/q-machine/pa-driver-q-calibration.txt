@@ -1,0 +1,125 @@
+Q in the unmodified PA196 command driver
+2026-11-12
+
+This is a conventional mathematical calibration and a source design. It does
+not add a kernel theorem or a formalized internal PA interpretation.
+
+Language and translation
+
+Keep all Q280 term codes: App(x,y)=2*Cantor(x,y), with predecessor/zero0,
+successor head1, addition head2=App(1,0), and multiplication head3. Change
+formula implication to I(x,y)=4*Cantor(x,y) and equality to
+E(x,y)=4*Cantor(x,y)+3. F_eq=E(App(1,0),0) now has code15.
+
+The old nine nonlogical Q280 schemas are retained literally under the new
+formula constructors. In particular, the predecessor schema still contains
+F_eq, not the new goal atom1. Add the fixed bridge I(F_eq,1), code548.
+This choice makes the forward proof translation structural and avoids
+silently assuming explosion from an arbitrary propositional atom.
+
+For each old formula code, translate an equality atom E_old(t,u) to E(t,u)
+without translating the term codes t,u. Translate old implication recursively
+to I. Define tau(0)=0: the truth alias I_old(0,0)=0 maps consistently to
+I(0,0)=0. The positive old implication arguments decrease, so this is a total
+primitive-recursive syntax translation. It preserves every MP step and maps
+all nine nonlogical schemas exactly. The old goal7 maps to15; one final MP
+with bridge548 yields the new goal1.
+
+The restricted rho8 guard u<=a is not assumed to survive tau. Each translated
+logical leaf must instead use the inherited uniform K/S/Peirce calibration
+of dominated rho8. The needed inequality I(a,b)>=a,b holds for 4*Cantor just
+as for the old2*Cantor. This logical calibration remains an explicit external
+dependency, not a new kernel-checked proof supplied by this experiment.
+
+Reverse consistency and the harmless retained U output
+
+The unchanged PA prefix emits U(d,h)=4*Cantor(h,d)+2 before its dominated
+rho8 formula. There is no separate GEN dispatch command. Interpret every
+tag2 formula as true. Interpret1 as false; other unused tag1 atoms may have
+any values. Equality atoms have tag3, so there is no collision. Positive
+tag0 formulas receive their ordinary implicational valuation, with0 true.
+
+Every countable Q model has the total application expansion already proved
+conventionally for Q280. It makes all nine translated schemas true and
+F_eq false, hence bridge548 true. It also makes the dummy U output and rho8
+true. Conversely, a valuation satisfying these rows with1 false has F_eq
+false by the bridge. The same extensional quotient as Q280 is then a Q
+model. No equality quotient is performed by the machine.
+
+Thus the new calculus is externally equiconsistent with Q. The ground-model
+weak-base caveat remains: this is not a claim of independence over
+Q+I-Delta0+Omega1. The BB196 independence project is separate.
+
+Exact source and command completeness
+
+The source replaces only the closed original PA emission interval503..3658.
+Every source path and control edge outside AX prefix10101001 is unchanged.
+The original AX prefix50..503 still reads the same two fields and emits U
+and rho8. The original guard/cleanup3658..3693 is unchanged.
+
+Let Q1,...,Q9 be the nine schemas in emission order. After AX, the top is
+the fixed bridge548 unless c equals D or H, in which case it is0. The
+top-to-bottom stack is
+  [Q9,...,Q1,rho8(D,c,H,d),U(d,h),old_top] ++ old_stack.
+Here D=d+x and H=h+y. Both cache registers and the selector are cleared.
+All ten nonlogical formulas are different from1: equality atoms have tag3,
+and implication rows have tag0. The bridge is an implication. The guard
+can only replace it by the true code0. The guarded bridge is available by
+choosing, for example, c=1 and D=H=0.
+
+The published command-word proof uses the number of stack heads, rather
+than their particular meanings. Here that number is m=11 instead of8.
+There is a one-step cache lag: immediately after AX, h=0. Shift1 therefore
+puts0 on top and Q9 in h; Shift2 puts Q9 on top. Shift10 has Q1 on top and
+rho8 in h; Shift11 has rho8 on top and U in h; Shift12 has U on top and
+old_top in h; Shift13 finally restores old_top. The saved symbolic trace
+in q-pa-command-words.json checks this indexing explicitly.
+The exact generalized words are
+  pop     = AX(0,0,0); Shift^(m+2);
+  push    = AX(0,0,0); Shift^m; MP(0);
+  discard = MP(1); AX(1,0,0); Shift^(m+1); MP(0).
+They have the same contracts as PA196.Commands.Words. The first m Shifts
+leave rho8 on top and U in cache; the next Shift leaves U on top and the
+saved top in cache; one more restores the saved top. All intermediate
+Shift sums differ from1 because generated heads never equal1 and U>=2.
+The final MP in push fails by the disjoint tags of I and U; the final MP
+in discard fails because I(U,0)>0 while its cache is0.
+
+For a head at position j, numbered1 through9, use discard, AX with its
+parameters, Shift^(j+1), then pop repeated m-j times. This returns that
+head while preserving the incoming stack and clearing both caches. Use
+the same formula with j=m-1 for rho8, preceded by the old offset(u) word;
+the additive field a-u requires precisely the original u<=a premise.
+For the fixed bridge, discard, AX(1,0,0), then pop^(m+1) selects548.
+
+The ordinary recursive MP compiler from PA196.Commands.Compiler then
+applies with the m-adjusted words. It either halts early on1 or returns
+the desired formula with the old stack and zero caches. Once a proof of1
+has been compiled, append Shift. From an arbitrary incoming store, first
+AX(0,0,0) clears the caches, so a finite refutation yields a finite word
+halting from every incoming store. The unchanged numeric command
+enumerator eventually encounters that word even when its counter starts
+at4. This uses the published complete command enumeration argument; no
+finite testing is substituted for it.
+
+Source soundness is the converse invariant: top, cache and every stack
+entry denote true formulas, initial zero entries included. AX emits only
+true formulas and clears caches; failed MP resets to truth0; successful
+MP preserves truth. Shift can halt only when top+cache=1, which would
+place the false atom1 in one of those true positions.
+
+Blank admission and runtime boundary
+
+The original PA blank computation reaches its familiar clean frame after
+58,154 steps with gap48. The unchanged driver then executes130 source
+steps, including29 positive decrements, before its first AX entry50.
+The exact original blank prefix ends after128,704 physical steps at
+gap77 with logical registers[4,0,0,0,0,0,0,0,0]. No AX instruction has
+executed before that point. The complete physical file, including its
+spare tail, is retained in pa-q-first-ax-bootstrap.json.
+
+Consequently a candidate can use a uniform gap64 runtime contract from
+that first AX entry onward. It need not preserve a gap48 contract for
+the newly emitted deep source sites. All source effects increase or
+preserve the gap. The finite startup must still be replayed on the exact
+allocated candidate; the protected-row set is only a construction aid.

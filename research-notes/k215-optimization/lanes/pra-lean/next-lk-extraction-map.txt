@@ -1,0 +1,152 @@
+Next exact obligations for PRA cut-free LK extraction
+2026-11-13. Source/API map only; no new unchecked Lean module.
+
+Current checked building blocks
+
+FiniteExpansion supplies indexed Expansion and merge_dominates.
+ContextExpansion supplies indexed contexts, pointwise merge and and_valid.
+DefaultExpansion supplies exact defaults and validity-preserving weakening.
+OccurrenceAlignment supplies first-occurrence select, permutation align,
+and bidirectional reading/validity preservation.
+LocalExpansionRules supplies contraction, disjunction, and exact-witness
+existential introduction, with the corresponding validity theorems.
+FragmentSubstitution is currently submitted, NOT assumed checked. Its task
+is to derive the existential premise's fragment evidence from the conclusion.
+The root controls its actual compile and axiom result.
+
+A. Smallest remaining representation obligation
+
+For two EXPLICIT lists xs,ys representing the same multiset, derive
+List.Perm xs ys. This is the defining relation of Multiset's list quotient.
+The exact exported Mathlib coe-equality theorem must be checked in the shared
+build context before use. No arbitrary representative selection is required.
+Foundation's inspected Traversal API already supplies all list data:
+  Traversal.toList and coe_toList, Vorspiel/Multiset.lean:97-110;
+  Traversal.atom, succ, cast and remove, same file:88-90,172-177.
+
+The minimal wrapper is, in mathematical signature notation:
+  alignToTraversal(t : Traversal Gamma,
+                   xs : List Formula,
+                   h : (xs : Multiset Formula) = Gamma,
+                   e : ContextExpansion L xs)
+    : ContextExpansion L t.toList.
+Build its permutation proof from h and t.coe_toList, then call the EXISTING
+align. Existing align_holds proves exact reading equivalence; align_valid
+proves validity preservation. Its h is only the list's exact index equality,
+not an assumption asserting existence or correctness of an extraction.
+
+Derived uses need only the multiset identities for cons and finite addition:
+  exposeHead: reorder an input for Gamma+{A} to A::tGamma.toList;
+  exposeTwo: reorder an input for Gamma+{A,B} to A::B::tGamma.toList.
+The addition order is corrected by proved commutativity, never by discarding
+occurrences. Duplicate formulas remain distinct values in ContextExpansion.
+The wrapper may use the already computed list and its equality; no direct
+recursive manipulation of Multiset itself is needed.
+
+A small remote name/type probe has been requested for Multiset's coe-equality,
+cons, membership and erase API. This is the only uninspected library naming
+boundary in this representation step. The mathematical quotient conversion
+was independently reviewed in occurrence-alignment-source-proof.txt.
+
+B. Actual extraction recursion, once A and substitution are checked
+
+A suitable OUTPUT data package for a sequent Gamma is
+  a traversal t : Traversal Gamma,
+  an expansion context e : ContextExpansion L t.toList,
+  and its proved property e.valid.
+This output packages constructed data and its proof; it is not an input
+hypothesis standing in for extraction. It avoids tying recursive output
+types to a recomputed d.traversal expression. The result still denotes the
+exact input sequent, with every formula occurrence and witness retained.
+
+Define extraction by recursion on the actual data d : LK.Derivation Gamma,
+generalizing the sequent index Gamma. Inputs are IsCutFree d and
+  forall F in Gamma, ExistentialOnly L F.
+These are precisely the reviewed source lemma's hypotheses. The final
+Herbrand use discharges the former by the existing Hauptsatz and the latter
+by the universal-premise root shape. Neither becomes an endpoint premise.
+
+For each constructor in LK/Basic.lean:60-69:
+
+identity r ts:
+  Choose the explicit two-atom traversal matching {rel r ts,nrel r ts}.
+  Build the two corresponding atomic expansions. For every Bool value of
+  the ONE same atom, either it equals true or equals false; this proves the
+  context reading. Case analysis is on Bool, not a classical truth oracle.
+verum:
+  Use Traversal.atom verum, Expansion.verum and the True proof.
+weakening d at A:
+  Recurse on d after restricting the conclusion fragment membership.
+  Append A by traversal.succ and checked default weakening. The output list
+  has exactly A at its head, by Traversal.toList's defining equation.
+contraction d at A:
+  Remove two A occurrences from the premise traversal to get tGamma. Reorder
+  its context to A::A::tGamma.toList using A. Apply checked contractHead and
+  its validity theorem, returning tGamma.succ A. There is exactly one fewer
+  A occurrence; any additional copies in Gamma remain untouched.
+or d at A,B:
+  Remove A and B from the premise traversal, exposing the corresponding two
+  head positions with A. Derive premise fragment evidence by the checked
+  fragment projections. Apply orHead_valid and return the traversal with
+  the single A-or-B formula adjoined.
+and dA dB:
+  Recurse on both premises. Obtain tGamma by removing A from the first
+  returned traversal. Use A to expose A over that list in the first result,
+  and B over that SAME list in the second result. Apply and_valid to their
+  two contexts, preserving witnesses from both. Adjoin the conjunction to
+  tGamma. No equality between the two original expansion choices is needed.
+exs d at body A and actual term t:
+  Derive the premise fragment condition using FragmentSubstitution, with
+  the exact Foundation instantiate A t. Remove that instance from the
+  returned premise traversal and expose it at the head using A. Apply
+  existsHead_valid with the ACTUAL term t and the body's fragment evidence.
+  Adjoin exs A to the remainder traversal. No fresh witness is invented.
+all d:
+  The conclusion contains all A. Its supplied fragment membership and the
+  checked all_false lemma give False, from which the output is eliminated.
+cut d1 d2:
+  IsCutFree has no constructor for this derivation shape; its inversion
+  gives False. No recursive extraction is needed for this impossible case.
+
+Recursion is on the Type-valued derivation, not on IsCutFree's Prop-valued
+inductive proof. Every possible recursive call is on an actual strict
+subderivation. Inversions of IsCutFree supply only proposition-valued facts;
+the impossible cases eliminate False. Therefore no many-constructor Prop
+is used to choose returned witness data.
+
+Required new logical work beyond checked local rules is small but real:
+identity validity, fragment-membership restriction/projections for each
+premise, IsCutFree inversions, and the complete dependent recursion with
+its index transports. A passing local helper does not mean this recursion
+has been completed. A result tied to an arbitrary requested traversal can
+be derived AFTERWARD with alignToTraversal and validity preservation.
+
+C. Grounding and original-instance provenance are separate obligations
+
+The result of B is finite expansions with witness terms that can still have
+free Nat labels. It is not yet the requested ground-instance refutation.
+The next stage must substitute the fixed closed zero term for every free
+label in all witness terms and readings. Prove expansion typing survives
+that substitution, including its composition with bound substitution at
+each exsCons node. Term maps can collapse distinct atoms. Validity is
+preserved by pulling any target Boolean atomic valuation back along the
+map; injectivity is neither assumed nor required.
+
+At roots consisting of existential prefixes with quantifier-free matrices,
+traverse each finite witness list, accumulate its ground tuple, and retain
+its original universal-axiom index. Prove each leaf reading is exactly the
+negated original matrix with that tuple substituted, and prove its finite
+disjunction equals the root expansion reading. Empty existential lists
+contribute no instances; quantifier-free roots contribute their empty tuple.
+This gives the ground matrix list and its propositional inconsistency.
+A final allowed tautology chain plus the actual instance proofs supplies
+the finite propositional refutation. None of these grounding/provenance
+claims is discharged by A or B, or hidden in their hypotheses.
+
+Recommended immediate bounded module
+
+Implement only A: exact list-quotient permutation plus traversal reindexing,
+with a pointwise reading theorem. It directly enables B's shared-context
+cases and is smaller than one full dependent extraction module. Once that
+passes, implement B against the already checked local rule APIs. Grounding
+C should follow B, with its own statement/source audit and compile feedback.

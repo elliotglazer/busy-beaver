@@ -1,0 +1,191 @@
+Generalized safe-negative seed semantics, with a fixed private binder
+2026-11-13 UTC
+
+Reference definitions pinned for this comparison
+
+KSeed222.lean SHA256
+82543d6dfc7c60db79916d7a24ca9df956e8979758de8795ec8d0a1deb0575df
+  SeedProp(mem,Q,A) is:
+    exists C,
+      (forall y, Q(A,y) -> exists z, Q(A,z) and mem(z,C)) and
+      (forall y, mem(y,C) -> exists x, Q(x,y) and
+        forall x', (forall w, mem(w,x') -> mem(w,y)) ->
+          forall y', Q(x',y') -> exists z, Q(x',z) and mem(z,C)).
+
+KSeedModel222.lean SHA256
+38f98021f028287b9232fca0339dff2d095b2df50e20a674b742b1e68e822e55
+  The existing seed_of_bundle hardcodes matrix=dec(c).
+  This note instead proves a direct safe-core lemma with arbitrary matrix m.
+
+KIndisc222.lean SHA256
+c3f95b4c789175c259bdf3b0b94a6cf85966227e7fe6ca34e1d809a29df80120
+  fullSeed_quotient requires exactly the EqFree-seed family stated below.
+
+These are the local read-only copies of the pinned ProveIt K-family sources.
+No reference file was edited.
+
+1. Generalized statement
+
+Let mem be any binary relation on a domain V. Let m be a named formula, e a
+valuation, and a,b,c pairwise distinct variable labels. Assume m's truth is
+independent of label c: whenever valuations agree away from c, they agree on m.
+No equality or membership axiom, irreflexivity assumption, or choice axiom is
+needed for this semantic lemma itself. Classical logic is used.
+
+Use member-first named syntax R(i,j), implication, falsity and forall. Define:
+
+  Sub(a,b,c) = forall c (R(c,a) -> R(c,b))
+  SR(b,c,m) = forall b ((forall b (R(b,c) -> m)) -> m)
+  RR(a,b,c,m) = forall a (Sub(a,b,c) -> SR(b,c,m))
+  SC(a,b,c,m) = forall b (R(b,c) ->
+                         not forall a (RR(a,b,c,m) -> m))
+  SK(a,b,c,m) = not forall c (SC(a,b,c,m) -> not SR(b,c,m)).
+
+The repeated a/b binders in these definitions are intentional. Sub's c binder
+shadows the container label only INSIDE Sub. It does not bind c in SR.
+
+Put B(x,y) = Sat(mem,e[a:=x][b:=y],m) and Q(x,y) = not B(x,y).
+Then the exact generalized lemma is
+
+  Sat(mem,e,SK(a,b,c,m)) iff SeedProp(mem,Q,e(a)).
+
+The matrix m is arbitrary and is NOT required to have code c. This is the
+needed distinction from the old seed_of_bundle theorem. The private label c
+is unchanged throughout the argument.
+
+2. Environment normalization
+
+For a fixed container C, let eC=e[c:=C]. Independence of m from c and a!=b give:
+
+  Sat(eC[b:=y],m) = B(e(a),y)
+  Sat(eC[b:=y][a:=x],m) = B(x,y)
+  Sat(eC[b:=y][a:=x][a:=u][b:=z],m) = B(u,z).
+
+The last equality is independent of the older x and y values because the
+inner binders overwrite those coordinates. In Sub, evaluating at c:=w gives
+R(c,a)->R(c,b) exactly as mem(w,u)->mem(w,y). Outside Sub, the container value
+at c is still C. No bound-variable renaming is used.
+
+check_safe_seed_interface.py verifies these identities by the exhaustive label
+classes a,b,c,other, with values left symbolic and arbitrary. It also checks the
+named-code identities in section5. Incorrectly dropping the outer a-update is
+rejected as a negative control.
+
+3. Request and closure calculations
+
+At a fixed input x and container C, write
+  A_x = forall z (mem(z,C) -> B(x,z)).
+SR is exactly forall y (A_x -> B(x,y)). Classical logic gives
+
+  SR iff forall y (not B(x,y) -> exists z, not B(x,z) and mem(z,C)).
+
+Forwards: if not B(x,y), SR forces not A_x; a counterexample to A_x supplies z.
+Backwards: an assumed A_x and not B(x,y) would produce z in C with both B(x,z)
+and not B(x,z). Hence B(x,y) by double-negation elimination. This is precisely
+the positive request for Q=not B.
+
+Let Subset(u,y) mean forall w (mem(w,u)->mem(w,y)). At a fixed output y, put
+  DS_y = forall u (Subset(u,y) -> SR(u,C)),
+  DP_y = forall u (Subset(u,y) -> RequestQ(u,C)).
+The request equivalence gives DS_y iff DP_y.
+By environment normalization, SC is exactly
+  forall y (mem(y,C) -> not forall x (DS_y -> B(x,y))).
+DS_y is independent of x. Thus classical logic gives
+  SC iff forall y (mem(y,C) -> exists x, not B(x,y) and DP_y).
+This is precisely the positive closure clause in SeedProp.
+
+Finally SK is not forall C (SC(C)->not SR(e(a),C)). Classical logic gives a
+container C with both clauses. Applying the two equivalences gives SeedProp.
+Conversely, the same witness C from SeedProp contradicts any asserted universal
+SC->not SR. These directions use no choice and preserve the actual witness C.
+
+4. Explicit logical certificate
+
+check_safe_seed_fol.py constructs and independently replays a317-node classical
+first-order natural-deduction proof of both request directions, both closure
+directions, and both full-seed directions. B,mem,Subset are arbitrary predicates.
+The stored certificate is71825bytes, SHA256
+c40144301c5613537b9f40ee0315f69bab1c102c7c53fc9fd4dff5084ce54c1a.
+
+The checker verifies assumption discharge, all universal-introduction side
+conditions, existential-elimination eigenvariables, capture avoidance, and
+closed final outputs. It compares bound syntax modulo ordinary bound-name
+alpha equivalence. This does not rename the PRIVATE SOURCE LABEL c; c appears
+only in the separate source-to-semantics normalization above. Its logical rules
+are implication, conjunction, falsity elimination, forall, exists and DNE.
+There is no equality rule, choice, set axiom, semantic oracle or new K axiom.
+An altered final conclusion is rejected.
+
+This is a small independent proof certificate, not a Lean/Rocq kernel build.
+The result is stronger than checking finite models or truth tables because
+quantifiers and predicates remain arbitrary in the checked derivation.
+
+5. Exact connection to the current PA-based source
+
+Use the new named-formula encoder kappa:
+  kappa(R(i,j)) = PA.wel(j,i)
+  kappa(E(i,j)) = PA.weq(i,j)
+  kappa(bot) = 1
+  kappa(p->q) = PA.wim(kappa(p),kappa(q))
+  kappa(forall i p) = PA.wal(i,kappa(p)).
+PA.wal is numerically body first; PA.wel is container first.
+
+For ANY named matrix m and arbitrary label c, direct expansion proves that
+kappa(SK(a,b,c,m)) is the negated safe core with matrix-code kappa(m) and
+private binder c. In particular, when c=kappa(m), it is exactly
+  N(KS(a,b,c))
+for the source candidate pa-k-safe-negative.json SHA5e9c1ec4777bf80caff1ba000e9b68529f58c78fcfd7bdbdafcd066c50a74f7d.
+check_safe_seed_interface.py checks both the arbitrary-matrix-code identity and
+this literal specialization against the PA core constructors.
+
+The raw source bundle is N(I(Delta,I(Vpa,KS))). Two applications of the
+propositional negated-implication right projection yield N(KS). This projection
+does not require Delta or Vpa to be true or interpreted; it discards them. In
+particular it avoids applying the equality-free interpretation to the whole
+bundle, which would be incorrect because Delta contains primitive equality.
+
+6. Exact EqFree-seed family required by fullSeed_quotient
+
+Let Dnew be derivability in the modified numeric calculus and define
+  DerivableNew(f) := Dnew(kappa(th(f))),
+with the same neighborhood-equality interpretation th as KIndisc222.
+Assume a model (V,mem) is irreflexive and satisfies
+  forall f, DerivableNew(f) -> forall e, Sat(mem,e,f).
+
+For an arbitrary equality-free named psi, take
+  m = not psi,
+  c = kappa(m),
+  a=0, b=1.
+All named codes are positive and negation strictly increases their code, so
+c>1. Every label occurring in m is <kappa(m), by the new constructor-bound
+induction. Hence the source guards c!=0,1 hold and m is independent of c.
+
+SK(0,1,c,m) is equality-free because m is. Therefore th(SK)=SK. The source
+bundle projection and exact encoding identity yield DerivableNew(SK). The
+model hypothesis gives Sat(e,SK). Apply the generalized lemma to obtain
+  SeedProp(mem, (x,y) |-> not Sat(e[0:=x][1:=y],not psi), e(0)).
+Double-negation elimination gives pointwise equivalence of that relation with
+  (x,y) |-> Sat(e[0:=x][1:=y],psi).
+SeedProp transports along a pointwise equivalence: use the identical container,
+translate each request hypothesis, and translate each returned matrix witness;
+the membership and subset clauses remain identical.
+
+We have proved exactly:
+  forall psi, EqFree(psi) -> forall e,
+    SeedProp(mem, (x,y) |-> Sat(mem,e[0:=x][1:=y],psi), e(0)).
+
+This is the precise hseed argument to the pinned
+KIndisc222.fullSeed_quotient(mem,hirr,hseed). Its conclusion is
+  FullSeed(qmem(mem)).
+There is no equality-interpretation mismatch, decoder/encoder round trip,
+renaming c to kappa(psi), or assumption that m and psi have the same code.
+
+7. Remaining boundary
+
+The semantic gap identified in the earlier obligation map is now closed as a
+mathematical proof with a checked logical certificate and checked source-code
+and environment identities. It still needs transcription/integration in the
+chosen proof assistant. Existence of the model of DerivableNew still depends on
+the separately documented no-G neighborhood-equality completeness interface.
+The unbounded source simulation and literal TM certificate are not proved by
+this semantic lemma.

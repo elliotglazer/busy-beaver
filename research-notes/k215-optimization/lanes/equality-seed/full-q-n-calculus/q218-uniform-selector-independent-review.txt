@@ -1,0 +1,72 @@
+Independent Q218 universal selector correctness review
+Recorded UTC: 2026-11-13T08:18:04.384233+00:00
+Verdict: conventional PASS for the stated arithmetic command equations,
+all primitive selector contracts, external structural proof compilation,
+and reset-to-halt property. No literal binary simulation or unguarded
+T-total variable-length compilation is inferred.
+
+Reviewed input
+q-machine/viable-alternative/q218-uniform-selector-correctness.txt
+ SHA256 aaa053775d4a70572b18a69b510d1be14eaee1d2e0ab4344fee73bd6f8753c6f
+Exact q-full218/source.sites.json SHA256
+ 70cfd2c7fb18e49ac47d0e2ce9b578f4d3ef69943a8bad1efd72d167cea5ddfd
+The source hash was recomputed. This review consumes the existing source
+formula/stack binding; it does not reproduce all macro-to-binary semantics.
+The original check_as_words.py and arithmetic step definitions in
+check_q_pa_words.py were inspected read-only for command orientation.
+No large numeral, word expansion or simulation was performed.
+
+Universal stack invariant
+After AX, the pushed stack is r1,...,r9,saved_t,old_tail and both caches
+are zero. Decoding one pair gives S1, and ordinary list induction gives
+S_k as stated. Each r1..r7 is a positive multiple of4: H2/H6 contain Q,
+H3/H4/SYM contain positive R/E, and H1/H5 contain Ex with final argument1.
+r8 may be0; r9=Q(old_d,old_h) is at least2. The initial gate is a multiple
+of4 even when its guard fails and it is0. These facts exclude every halt
+guard through S10, and r9+saved_t excludes the next one. The last of the
+ten shifts tests r8+r9, not r9+saved_t. No condition on saved_t was used.
+
+Derived words
+POP therefore works for arbitrary old caches and old_t, including1.
+PUSH's final MP must fail because its tested implication has residue0
+while the quantifier cache has residue2. DISCARD really needs initial
+zero caches; its first I(t,1)>0 test and final I(Q(1,0),0)>0 test clear the
+registers. OFFSET works from the specified zero top/cache state. Repeated
+POP consumes the supplied list length, with arbitrary incoming caches at
+each iteration; zero-pair aliases do not require list-length uniqueness.
+
+For SELECT(j), the post-S_(j+1) stack has exactly9-j remaining entries,
+ending in saved0. POP^(9-j) returns rj and the old tail with zero caches.
+The displayed H1..H6/SYM parameter maps agree with the packet orientation,
+including H3 stored(i,d,j), which selects D=d,H=i,A=j. GATESELECT preserves
+the explicit c!=a,b guards; failure yields0 rather than the requested axiom.
+RHOSELECT uses u<=a exactly to identify u+(a-u)=a. Its offset is not an
+unstated negative parameter or unrestricted subtraction.
+
+GEN/MP and reset
+GENERALIZE's intermediate shift sees zero top/cache, then the AX block
+extracts Q(i,a) from the old d=i,h=a. It accepts arbitrary initial caches
+because PUSH clears them. For MPSUFFIX, the stack must contain minor a
+then major I(a,b). The second shift halts exactly at a=1. Otherwise the
+MP equality holds and the final universal POP clears the actual cache d=b.
+The structural compiler has the correct major-first evaluation followed
+by pushes in the reverse stack order. Early HALT propagates by list append;
+otherwise every induction case returns its conclusion over the same tail
+with zero caches. A leading AX supplies those zero caches from any store,
+and a returned falsity1 triggers the final shift. Hence the reset word
+halts from every incoming arithmetic store, conditional on the supplied
+finite primitive refutation tree. This is an external finite induction.
+
+Counts and arithmetic scope
+The counts POP12,PUSH11,DISCARD13,SELECT123-11j,GATE134,RHO<=36,
+GEN<=24,MPsuffix15 follow from the displayed definitions. They imply
+Compile length<=134t and reset length<=134t+2 by tree induction.
+Every single primitive selector has at most134 steps with fixed polynomial
+constructor bounds and bounded pair projections. Composition a fixed
+number of times gives one fixed-degree polynomial bound, however large
+its constant degree; a fixed-length trace can be nested-pair encoded with
+another fixed polynomial. Thus this limited existence argument does not
+need exponentiation totality. It does not apply to variable tree size.
+Variable command encoding, enumeration, and the arithmetic-to-literal
+source/table trace theorem remain expressly open. This review therefore
+does not turn the existing finite runtime cases into all-input simulation.

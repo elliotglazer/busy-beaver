@@ -1,0 +1,85 @@
+Compact native alpha assembly with explicit quantified premises
+==============================================================
+Recorded UTC: 2026-11-13T07:08:48.393181+00:00
+Status: producer typechecks; independent replay requested. No kernel claim.
+
+This extends the accepted 76-template existsElim certificate unchanged.
+The exact source remains Q219; Q218 uses its reviewed bundle adapter.
+All three new roots have no numerical-order or disequality guards. Their
+stronger formula premises are essential and must be supplied by real proofs.
+
+1. Native specialization
+------------------------
+For H=E(y,x), arbitrary formula codes A,B and labels x,y:
+ Q_x(A -> (H -> B)) ->
+ [Q_x(B -> Q_x B) -> [Q_x A -> B]].
+
+Under these three premises, H6 gives Q_x(H->B). The previous existsElim
+root takes the explicit Q_x(B->Q_xB), this implication, and the exact H5
+instance Ex_x E(y,x), to yield B. No raw-E specialization is used. The
+condition H is eliminated by a genuine quantified witness.
+
+For the recursive application, take a CLOSED transport proof
+ H->(A->B), exchange its two antecedents by the existing finite theorem,
+and perform actual closed GEN_x to supply the first premise. Take a CLOSED
+vacuity proof B->Q_xB and perform actual closed GEN_x for the second.
+Then MP produces the CLOSED specialization Q_xA->B.
+Neither incoming proof is generalized while it remains an assumption.
+
+2. Quantifier-vacuity step
+-------------------------
+ Q_x(A -> Q_y A) -> [Q_x A -> Q_y Q_x A].
+H6 gives Q_x Q_y A and the exact H2 instance commutes its quantifiers.
+No x!=y guard is required. If x=y, the stronger quantified-vacuity premise
+must still be proved; this root does not assume modal transitivity.
+For different-binder structural vacuity, GEN_x of the CLOSED V(A,y)
+supplies its first premise. The same-binder recursive route still requires
+the smaller-body alpha construction from the main recursion note.
+
+3. Alpha lift
+-------------
+ Q_x(A -> Q_y A) ->
+ [Q_y(Q_x A -> B) -> [Q_x A -> Q_y B]].
+Apply root2 to its first input, then H6 at y to the second input.
+The recursive application supplies its first premise by GEN_x of the
+CLOSED V(A,y), and its second by GEN_y of the CLOSED specialization from
+root1. Thus a true proof of Q_xA->Q_yB is assembled without generalizing
+any open transport/vacuity assumption.
+
+For the reverse alpha direction use the SAME pair A,B. Compose the closed
+reverse transport E(y,x)->(B->A) with SYM to obtain
+ E(x,y)->(B->A), and swap x,y and A,B in root1/root3. Required vacuities are
+V(A,y) and V(B,x). There is no inverse-substitution identity assumption.
+When B is the capture-safe substitution S(A,x,y), the recursion separately
+proves the required free-variable facts. These roots do not assert them.
+
+Proof representation and remaining scope
+----------------------------------------
+The new roots contain85,35,71 compact rows. The complete certificate has
+79 templates and5076 shared term nodes, totaling327670 bytes. New rule
+kinds are CALL,H2,H5,H6,MP. There is NO new GEN row; all GEN boundary work
+is explicitly described in the closed-proof consumer above. Every CALL
+retains the original native-rho8 numerical-guard checks/reconstruction.
+
+The roots serialize the central finite Alpha assembly and the ordinary
+quantifier-vacuity step. They do not serialize the all-input V/T/Alpha
+recursion or its same-binder/capture branch driver. Remaining local glue
+includes the unconditional pointwise R-transport cases, Top/Bot vacuity,
+and explicit composition/conditionalization around fresh-body alpha.
+Their inherited finite ingredients exist, but their complete interfaces
+must still be bound to the eventual recursive implementation.
+No primitive E substitutivity, unrestricted substitution, open GEN,
+semantic completeness, expanded proof tree or Lean theorem is claimed.
+
+Pins
+----
+native-alpha-assembly-certificate.json
+ SHA256 4b782d298be1a0f7c31545a155bb08e2341a0582b693fe04b959c20ed4d20c30
+build_native_alpha_assembly.py
+ SHA256 07b65d8ccfa79875b21e4b9300289d488f26d41b85bd01619c3b7e84ad0200c1
+native-alpha-assembly-generation.json
+ SHA256 ff81baa34c799ac029ed310eeff009efa14cbf0ee5c121c5026176a7571b26e4
+native-exists-elim-certificate.json
+ SHA256 fa7a109b1575b77937553d2f3a84a6f1dcf6ead49aa3792b1da075d6afe04468
+r-only-recursive-alpha-construction.txt
+ SHA256 4f5ad190bc2b83225bbbea03d505bd34e6d69613b50bffc74b545387b4a40e27

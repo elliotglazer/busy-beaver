@@ -1,0 +1,216 @@
+EFA303 FORMULA SYNTAX SOURCE PACKET -- 2026-11-19
+
+Status: SOURCE_PREPARED_PENDING_INDEPENDENT_REVIEW_AND_LEAN.
+This packet contains total syntax operations and source proofs, not a sealed
+declaration, a compiled theorem, a completed formula reflection bridge, or a
+new final target. No machine/proof replay, build, cloud action, or upstream edit
+was performed. All files owned by this task are in formula-syntax/.
+
+1. Exact objective and source boundary
+
+The unchanged manifest targets are EFA303.halts_iff_calculus,
+EFA303.halts_iff_efa_refutation and EFA303.nonhalting_iff_efa_consistency.
+Their approved EFA1 meanings are literal: five Formula constructors (falsum,
+eq, lt, imp, all), six Term constructors, the partial capture-rejecting subst?,
+and the listed finite Derivation constructors. Exponentiation remains the
+binary pow symbol. There is no replacement theory or consistency definition.
+
+The conventional chain is accepted in review/efa303-conventional-chain-accepted.json.
+That record is not a kernel proof. The latest discovered model-existence gap
+requires reflecting arbitrary Foundation finite proofs into this exact EFA1
+calculus; reflection only for the encoded image would not suffice. The packet
+therefore quantifies over every Semiformula of the exact language, with Nat
+free names and every finite bound arity. It does not change the source graph.
+
+Input-pins.json and source-check.json identify exact files. Manifest identity,
+all three Meaning files and all eight frozen draft files are checked read-only.
+Prior term helpers remain byte-for-byte unchanged. The earlier FoundationTerms
+packet71 remains source-only on the local evidence; no cloud result is inferred.
+The prior two bound-term helpers have independent PRA SOURCE_REVIEW_PASS_PENDING_LEAN
+reports. No new assertion about their elaboration or axiom closure is made.
+
+2. Full literal syntax and finite naming
+
+FoundationFormulas.lean:
+* FFormula n is exactly Foundation Semiformula language Nat n.
+* encodeFormula handles every frozen Formula constructor. Atoms use the exact
+  encodeTerm. Implication is Foundation or (neg a) b, with its actual recursive
+  NNF negation. Universal quantification prepends its named binder to the
+  nearest-first lookup stack; repeated names preserve shadowing.
+* readAtom handles both and only the two binary relation symbols, in argument
+  order firstIndex 1 then secondIndex.
+* binderName is succ(max(Matrix.toList names ++ body.fvarList)), using the
+  existing freshName implementation. The two freshness proofs consume actual
+  vector membership and Foundation's fvarList/FVar? characterization.
+* readFormula handles all eight Foundation constructors. verum is bottom→bottom;
+  negative atoms are frozen neg atoms; and is frozen conj; or is neg a→b;
+  all and exs use the selected fresh label and exact frozen all/existsFormula.
+  No out-of-image branch, fallback formula, choice, default term or injectivity
+  assumption occurs.
+* readBinderNames traverses the same selected labels, retaining multiplicity.
+  boundNames_readFormula identifies it with the actual binders of the output.
+  Sibling subtrees can select the same label: this is not a globally-distinct
+  normal form. Within a branch each new label avoids active ambient labels.
+* read_encodeFormula_eq/lt consume the existing arbitrary-stack term roundtrip.
+  No full syntactic formula roundtrip is claimed. For example reading an
+  encoded implication can introduce double negation; quantifier labels are
+  deliberately freshened. Those require finite logical equivalence proofs.
+
+Definition audit:
+BODY_MATCH: OK against the literal adapter recipes above and actual pinned
+Foundation/frozen constructor bodies.
+PUBLIC_CARRIER: OK, arbitrary exact-language formulas and arbitrary name vectors.
+WELL_DEFINEDNESS: N/A_LITERAL (structural recursion and existing total normalizer).
+CHARACTERIZATION: N/A_LITERAL for adapter definitions; exact bound-name and free
+support properties are separately proved. Semantic/logical inverse translation
+is OPEN and is not claimed from the definition type.
+CHOICE_INDEPENDENCE: N/A (no classical or arbitrary witness selection).
+DEFINITION_VERDICT: SOURCE_BODY_REVIEW_ONLY_PENDING_LEAN; not final-meaning approval.
+
+3. Proof of arbitrary support
+
+readTerm_support proves BOTH:
+  named occurrence implies (some ambient label is the name OR actual FVar?);
+  actual FVar? implies named occurrence.
+All Semiterm constructors are covered. Each arity is resolved explicitly over
+Fin 0, Fin 1 and Fin 2, so arbitrary function argument vectors are included.
+
+readAtom_support combines both actual arguments. readFormula_support is by
+the actual indexed Semiformula.rec', with generalization over the name vector.
+The public statement has no induction-hypothesis or support-certificate binder.
+For and/or, literal frozen freeVars reduces to union membership. For all/exs,
+the body IH permits the newly prepended label; the frozen filter removes that
+label. Conversely any actual body FVar? survives that filter because the chosen
+label was proved absent from the body's actual free support.
+The private support_bind lemma takes exactly this structural IH; both consumers
+supply it from the strictly smaller body's recursor result. It is not a
+substitution, alpha, or reflection oracle. The private support_join is ordinary
+propositional elimination and is instantiated with the recursively produced
+proofs. Their logical premises are expanded in binder-audit.json.
+
+At n=0, Fin.elim0 removes the ambient alternative, giving the exact iff
+  z in freeVars(readFormula Fin.elim0 φ) iff φ.FVar? z
+for every Foundation proposition, including ones outside encodeFormula's image.
+It does not claim list equality or multiplicity preservation.
+
+4. Actual q/free/shift and frozen rule consumers
+
+readAtom_rewrite_subst consumes readTerm_rewrite_subst for every actual argument.
+Its only freshness condition says no ambient bound label equals the substituted
+free name. It does not require input-term freshness or a fresh replacement.
+
+readAtom_subst_last consumes readTerm_subst_last. The removed last-index label
+must differ from every retained bound label and from every actual free name of
+the input atom. The latter premise is expanded to each term using Foundation's
+fvar?_rel. The replacement is unrestricted.
+
+readAtom_q_subst_last consumes readTerm_q_subst_last. It additionally requires
+the newly retained inner label to differ from the removed last-index label.
+This is an atom theorem, not capture avoidance beneath a named quantifier.
+There is intentionally no false assertion that the inner label avoids the
+replacement; the later named preparation supplies all binder freshness.
+
+readAtom_free consumes readTerm_free at both actual positions.
+formula_subst_last_all/exs consume q_subst_last at actual formula quantifiers.
+They preserve the new zero index and substitute the lifted replacement for the
+old LAST index. formula_free_all/exs and formula_shift_all/exs consume the pinned
+q_free and q_shift identities. readFormula_rew_all/exs display the exact freshly
+recomputed binder of the rewritten body, rather than identifying it without proof
+with the old binder. These are complete constructor equations, not a full
+readback/rewrite commutation theorem.
+
+shift_formula_not_free_zero uses Foundation's actual fvar?_rew theorem:
+a shifted bound-variable image has no free variables, and a shifted free-variable
+image is successor, never zero. No encoded-image argument is involved.
+readFormula_shift_eigenfresh transfers this to exact named freeVars at n=0.
+exportShiftedReadback then passes that proven condition to the unchanged
+Derivation.exportImp constructor. This is an actual proof-producing consumer.
+The full shifted LK side-sequent and universal-rule reflection are still open.
+
+5. Paid alpha/capture preparation and use
+
+readbackForbidden is literally
+  x :: (termVars u ++ (φ.fvarList ++ Matrix.toList names)).
+prepareReadFormula applies the EXISTING normalize to the concrete readFormula
+and that exact finite list. Its returned Normalized record is an OUTPUT, not
+an assumption. Expand the record: actual result syntax; every bound label avoids
+the forbidden list; Nodup boundNames; finite Derivation(read→result); finite
+Derivation(result→read). The existing normalize computes all five fields.
+
+The four freshness lemmas project and consume the actual output, proving
+avoidance of replacement variables, target x, ambient labels and actual φ free
+names. mem_freeVars_prepareReadFormula_iff consumes the existing proven exact
+normalizer free-variable theorem.
+
+preparedSubstitution applies substResultOfBoundFresh to the actual prepared
+formula, using the already proved replacement freshness. The existing producer
+inspects subst?; it does not accept a result or success proof from the caller.
+Its subtype output has exactly the literal frozen successful-substitution equation.
+
+instantiatePreparedReadback has one proof input: an ordinary finite Derivation
+of THIS input readFormula. This is the local theorem-instantiation rule's source
+premise, not a proof of arbitrary LK reflection, inconsistency or an endpoint.
+It applies MP with the computed alpha-forward proof, then generalize, then the
+literal instantiate constructor with the actual successful subst?, then MP.
+There is no hard result in its binder.
+
+prepared_shift_eigenfresh uses normalizer free-variable preservation and the
+actual shifted-readback theorem. exportPreparedShiftedReadback consumes it with
+the frozen exportImp constructor. Both use every arbitrary Foundation proposition.
+
+6. Premises and consumption audit
+
+binder-audit.json contains a row for every named top-level input, including
+implicit arities and anonymous dependent function arguments, plus expanded
+logical bundles and inner universally quantified freshness indices. SOURCE
+denotes the exact local source lemma/recipe described here; TYPING is arity or
+proposition formation. STANDING/RULED/EXCESS are zero. Private propositional/step
+lemmas expose their logical premises and are not advertised as unconditional
+final results. There are no typeclass assumptions, hidden injectivity assumptions,
+new structures, Prop definitions, axioms, sorries, admits, native_decide,
+unsafe declarations, or imported draft/provider modules in the new source.
+
+Actual project import closure is recorded by source-check.json, with a virtual
+mapping from each proposed Champion module path to its new owned source file.
+This mapping documents intended later integration only; no production file was
+installed or modified. Transitive Champion files are scanned for explicit
+prohibited terms and imports. External Foundation/Mathlib source is trusted only
+at exact input pins; this is not a #print axioms report and does not inspect .olean
+dependencies. Static absence of textual holes cannot certify elaboration.
+
+7. Next exact obligations
+
+A. Independently review these four exact modules and expanded binder/definition/
+   consumption audit; then, only when separately authorized, elaborate the pinned
+   FoundationTerms, unchanged earlier helpers and this packet, check all exports
+   and actual axiom closure. No such action has occurred in this task.
+B. Prove the full capture-aware formula substitution/readback comparison. The
+   computed preparedSubstitution result must be connected by actual finite named
+   proofs to readFormula after Foundation subst/rewrite. Alpha changes to selected
+   binders, the q lift, term replacement bound support, and named short-circuit
+   branches must all be consumed. No result of B is assumed here.
+C. Prove NNF readback negation/connective/quantifier equivalences and the necessary
+   encode/read logical comparisons; full formula syntax equality is false.
+   Negative atoms, arbitrary and/or/exs formulas and repeated source binders must
+   remain covered. Do not narrow to an encoded fragment.
+D. Reflect the actual finite LK rules and arbitrary finite side sequents into
+   finite frozen EFA1 derivations, consuming B/C and the explicit eigenfresh
+   results. Include the all/free and exs/subst branches, not just atoms.
+E. Supply actual pinned EFA theory-axiom and bounded-induction instances and close
+   the model-existence/calibration dependency. Only then can its accepted
+   conventional chain be assembled with the separate numeric-calculus and exact
+   literal-machine obligations at the unchanged endpoints.
+
+8. Validation and status
+
+check_source.py only hashes/reads/parses source and writes bounded local metadata.
+It performs no Lean elaboration, module build, evaluator proof/machine replay,
+external query or generated term enumeration. It checks exact frozen/input pins,
+the local import closure, source constructor coverage markers, dependency-consumer
+markers and absence of textual draft imports/holes. These checks are identity/
+structure evidence; the mathematical argument above is separate.
+
+DRAFT_ANCHORS: 3 EFA303 / 8 total manifest, all unchanged and FROZEN_UNPROVED.
+UNREGISTERED_SORRIES: 0 found in new modules and scanned Champion source closure.
+DRAFT_IMPORT_VIOLATIONS: 0 found in that same declared source closure.
+SEALED_THIS_TURN: 0.

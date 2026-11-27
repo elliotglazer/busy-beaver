@@ -1,0 +1,42 @@
+First actual LK extraction constructor component
+
+This module implements four exact constructors of the pinned LK derivation:
+identity (Basic.lean:61), weakening (:64), verum (:65), and exs (:69).
+It introduces SequentExpansion L Gamma as the OUTPUT of the later recursion:
+an explicit Traversal Gamma, one Expansion at every occurrence of its toList,
+and a proof that their reading holds for every Boolean atomic valuation.
+No function accepting an LK derivation and merely assuming such an output is
+introduced. Each constructor constructs its conclusion package from actual
+premise data. The recursion will supply the premise package by a strict
+subderivation call; it is not an additional premise of a frozen endpoint.
+
+Identity retains the SAME relation symbol and term vector in the positive
+and negative occurrences. Cases on their common Bool value proves validity.
+Verum supplies the singleton true expansion. Weakening uses the already
+checked default expansion, retaining the complete premise context.
+
+The native exs constructor uses A/[t], not our instantiate spelling. The
+pinned notation macro in Syntax/Predicate/Rew.lean:945-952 expands it to
+substitution by ![t]. instantiate uses the constant Fin 1 function. The new
+instantiate_eq_lk proves equality by congrArg, function extensionality, and
+Fin.cases (the successor branch has an inhabitant of Fin 0 and is impossible).
+This is an explicit adapter, not a presumed definitional equality.
+
+For existential introduction, remove the instance occurrence from the
+supplied premise traversal to obtain a traversal of Gamma. Use that traversal
+with the SAME instance adjoined as the target for checked alignToTraversal.
+The list index is now exactly instantiate A t :: side.toList. Apply checked
+existsHead, which inserts t and the existing instance expansion into the
+finite existential list and retains every side expansion. existsHead_valid
+and alignToTraversal_valid prove the new package valid. The argument hA is
+the exact existential body's fragment property; in the full recursion it is
+obtained by exs_body from the conclusion's fragment-membership property.
+
+Contraction, or, and, and the full recursion remain unimplemented by this
+module. They will consume the same output package. In particular the and
+case must align BOTH premise side contexts to a common explicit traversal,
+then apply the checked pointwise context merge; it cannot discard either
+premise's witnesses. The full recursion remains on Type-valued Derivation,
+with IsCutFree inversions only in Prop and impossible cut/all cases eliminated
+through False. Grounding and original-axiom instance provenance remain later
+obligations. No Hilbert-to-LK, PRA interpretation, or machine result is claimed.

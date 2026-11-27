@@ -1,0 +1,16 @@
+{
+  "DocumentName": "AWS-RunPowerShellScript",
+  "InstanceIds": [
+    "i-0d554310f02f6be10"
+  ],
+  "Comment": "BB196 pinned Lean build readiness only",
+  "Parameters": {
+    "commands": [
+      "$ErrorActionPreference='Stop'; Get-CimInstance Win32_OperatingSystem | Select-Object Caption,FreePhysicalMemory,TotalVisibleMemorySize; Get-PSDrive C | Select-Object Name,Used,Free; Get-Command git,python,lean,lake -ErrorAction SilentlyContinue | Select-Object Name,Source; Get-ChildItem C:\\Users -Directory | ForEach-Object { Get-ChildItem (Join-Path $_.FullName '.elan\\toolchains') -Directory -ErrorAction SilentlyContinue | Select-Object FullName }; Get-ChildItem C:\\K215Proof -Directory -ErrorAction SilentlyContinue | Select-Object Name; Get-Process lean,lake -ErrorAction SilentlyContinue | Select-Object Id,CPU,WorkingSet64"
+    ],
+    "executionTimeout": [
+      "120"
+    ]
+  },
+  "TimeoutSeconds": 180
+}

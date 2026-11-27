@@ -1,0 +1,193 @@
+Assembling all scans of a bounded freshening run
+Recorded UTC: 2026-11-13T06:48:29.9276113Z
+Status: one conventional bounded-arithmetic composition theorem. The input
+configuration/query lists are supplied, not asserted to be a verified
+execution. No kernel proof or whole-compiler completion is claimed.
+
+Purpose
+
+The preceding scan theorem proves that each admissible configuration has
+a correct scan witness. This theorem constructs a SINGLE number containing
+all witnesses for n<=4*m+1 configurations. It pays explicitly for iteration,
+selection of bounded witnesses, and their aggregate encoding. It uses a
+Delta0 prefix induction, not an unstated collection principle.
+
+No old file, algorithm, target, source pin, or accepted trace is changed.
+The input configuration radix below is exactly the 32*m^3-bit main-trace
+block size used in the earlier bounded freshening note. Scans and lookup
+labels are placed in separate arrays at the same radix.
+
+1. Inputs and numerical bounds
+
+Use the pinned Delta0 Exp graph and the exact floor-log-square Omega1 from
+bounded-scan-existence-from-omega1.txt, SHA256
+23b439c95be1ce06e9a3d0fe41af0e67d40e13758c8e6705901f3ce504165c79.
+Its induction-guard addendum has SHA256
+d099377f9ec3cf73dd8d2830139348a341039f60d16bc64454f43fd97309c66a.
+The local Scan, Dgt and Place formulas are unchanged.
+
+Fix parameters m>=2, n<=4*m+1 and numbers W,B,A,E satisfying
+ Exp(65536*m^4,W),
+ Exp(2*m^2,B),
+ Exp(32*m^3,A),
+ Exp(32*m^3*n,E).
+Put e=12*m^2, R=B^6, h=32*m^3. All are fixed multiplication terms.
+The preceding two-Omega1 construction and bounded predecessor extraction
+supply these four numbers for the same m; no new Omega1 application is
+needed. In particular P2(A), A>=4, E<W and h*n<=144*m^4.
+
+Let X,U,V<E be supplied arrays, with one radix-A digit per configuration.
+At a Place(A,q) position q<E, their respective digits are
+ C = the original packed main configuration,
+ a = the first original label to look up,
+ d = the second original label to look up.
+Dgt is functional and total by elementary division with remainder.
+The input range bounds ensure that no part beyond the n records matters.
+
+For clarity define the following one-record Delta0 predicates. Every
+variable displayed after 'exists' has the indicated bound.
+
+ Input(q,C,a,d) := Dgt(X,q,A,C) AND Dgt(U,q,A,a) AND Dgt(V,q,A,d).
+
+ Good(q) := exists C,a,d<A exists ell<=m exists P<=W
+   [Input(q,C,a,d) AND HeadLen(C,B,ell) AND Exp(e*ell,P)
+    AND FrameOK(C,B,P)].
+
+ Proven(q,Z) := exists C,a,d,S<A exists ell<=m exists P<=W
+   [Input(q,C,a,d) AND Dgt(Z,q,A,S) AND HeadLen(C,B,ell)
+    AND Exp(e*ell,P) AND Scan(C,S,B,P,ell,a,d,m)].
+
+HeadLen and FrameOK are exactly those of the one-scan existence theorem.
+Their quotient variables and all variables inside Exp are bounded there.
+Thus Input, Good and Proven expand to literal Delta0 formulas in the
+arithmetic language. Good asserts admissibility of the supplied frame
+section. It does not assert the existence of a scan or a proof.
+
+2. Closed assembly theorem
+
+I-Delta0 proves, uniformly in all the parameters of section1:
+
+ [forall q<E (Place(A,q)->Good(q))]
+   -> exists Z<E [forall q<E (Place(A,q)->Proven(q,Z))].             (B)
+
+The assumptions Exp(65536*m^4,W), Exp(2*m^2,B), Exp(h,A), Exp(h*n,E)
+and X,U,V<E are those explicitly fixed in section1. The result, after
+existentially supplying W,B,A,E by the two-Omega1 theorem, is a theorem
+of the exact T=Q+I-Delta0+Omega1. It introduces no extra axiom.
+
+In fact the combined input-and-witness package
+ Pack=X+E*U+E^2*V+E^3*Z
+is less than E^4 and hence less than W. Four fixed arrays therefore fit
+under the same W. This is an aggregate bound, not merely a bound on each
+individual witness.
+
+3. Why every local scan fits in a radix-A record
+
+At any q with Good(q), the one-scan theorem applies to the displayed C,
+ell and P. It supplies S<R*P with Scan(C,S,B,P,ell,a,d,m). This theorem
+works directly with the supplied P and B, so no fresh unbounded choice of
+an exponential value is needed at each iteration.
+
+Exp.add_mul gives Exp(e*(ell+1),R*P). Since ell<=m and m>=2,
+ e*(ell+1)<=12*m^2*(m+1)<=18*m^3<32*m^3=h.
+Exp monotonicity against Exp(h,A) gives R*P<A. Thus S<A, uniformly.
+The lookup labels a,d need not be fresh or distinct for this arithmetic
+scan theorem. Their values are merely compared to original binder codes.
+
+This is the only local witness-producing step used in the assembly proof.
+The accepted one-scan theorem's antecedents are all literally present in
+Good(q), rather than hidden in a general assertion about valid states.
+
+4. Exact Delta0 induction and append proof
+
+For i<=n use the formula
+
+ Psi(i) := exists p<=E exists Z<E
+   [Exp(h*i,p) AND Place(A,p) AND Z<p AND
+    forall q<p (Place(A,q)->Proven(q,Z))].                          (I)
+
+The actual unrestricted I-Delta0 induction instance is i>n OR Psi(i).
+All other quantities, including X,U,V and the global Good hypothesis,
+are fixed parameters. Existential variables in Proven are bounded by
+A,m,W, and the internal Exp witnesses have their inherited fixed polynomial
+bounds. Consequently (I) is Delta0; it is not a Sigma1 induction disguised
+as bounded iteration.
+
+Base i=0: p=1, Z=0. Exp(0,1), Place(A,1), and Z<p hold. There is no
+positive Place below1, so the universal verification clause is empty.
+
+Step i<n: let p,Z satisfy (I). Comparing Exp(h*i,p) with Exp(h*n,E)
+gives p<E, because h>0. Hence Good(p). By section3 choose the bounded
+local witness S<A, together with its displayed C,a,d,ell,P. Define
+ p'=A*p,
+ Z'=Z+S*p.
+Then Exp(h*(i+1),p') by Exp.add_mul, Place(A,p') by Place closure,
+and p'<=E by Exp monotonicity. Since Z<p and S<A, Z'<A*p=p'<=E.
+
+At the new record position p, division by p gives quotient S and
+remainder Z, because Z<p. Hence Dgt(Z',p,A,S). This and the local scan
+proof establish Proven(p,Z').
+
+At an old Place q<p, the Place predecessor/gap facts give A*q dividing p.
+One derivation is: q divides p; the quotient is a Place greater than1,
+so its predecessor decomposition supplies a factor A. Therefore the
+added S*p is divisible by the full modulus A*q of the digit at q.
+The elementary digit-invariance lemma gives, for every t<A,
+ Dgt(Z,q,A,t) iff Dgt(Z',q,A,t).
+Input(q,...) and the local scan formula have not changed. Thus every
+Proven(q,Z) remains Proven(q,Z').
+
+There is no Place strictly between p and A*p. The old positions together
+with p are exactly those below p'. Hence the entire universal clause in
+(I) holds for p',Z', proving Psi(i+1). At i=n the induction guard becomes
+true at the next value, so the unrestricted induction premise is closed.
+
+Finally Exp(h*n,p) and Exp(h*n,E) imply p=E by uniqueness. The final
+universal clause is precisely (B). The theorem also proves Place(A,E)
+as an output of the induction, rather than importing an external power
+interpretation of the Place predicate.
+
+5. Aggregate size, including every record and input array
+
+There are n scan records, one for each supplied configuration. Each uses
+one radix-A digit, so the witness-array bound is
+ Z<E, with Exp(h*n,E) and h*n<=144*m^4.
+The inequality follows from
+ 32*m^3*(4*m+1)=128*m^4+32*m^3<=144*m^4,
+since m>=2. The same E bounds each of X,U,V by hypothesis. Therefore
+
+ Pack=X+E*U+E^2*V+E^3*Z < E^4.
+
+Exp.add_mul, applied a fixed number of times, gives Exp(4*h*n,E^4).
+Since 4*h*n<=576*m^4<65536*m^4, monotonicity gives E^4<W. No term
+of variable exponent is used in this packaging. When n=0, E=1 and all
+four arrays are0, so the statement and bound remain valid.
+
+Relative to the original main configuration bound of16*m^3 bits, using
+32*m^3-bit array digits leaves room for both the original configurations
+and each <=18*m^3-bit scan as separate records. We do not pretend that
+the scan work is a constant-time transition or that all its witnesses fit
+inside one original configuration. The exact extra arrays and their
+combined bound are displayed above.
+
+6. What this closes and what it leaves open
+
+This proves bounded uniform assembly of the scan witnesses, including
+all nonstandard i<=n, without B-Sigma1 collection, unbounded dependent
+choice, total exponentiation, or an implicit sequence-coding theorem.
+Combined with the reviewed local invariant, every assembled record has
+the correct active count and nearest matching binder indices.
+
+The supplied configuration array X is not assumed here to be an execution
+trace, and the theorem does not prove that it is one. The two query arrays
+are also supplied explicitly; extracting them from each current formula
+code is a separate bounded arithmetic step. Constructing the main trace,
+proving its phase/potential/degree invariants, and consuming the scan
+results to identify the final freshened formula remain unfinished.
+No conditional premise about those unfinished facts has been counted as
+closed. This theorem isolates and resolves only the repeated-witness
+assembly step needed by that later construction.
+
+No previous scan tests were rerun, no new flat proof was generated, and
+no inference is drawn from test counts. The proof above is a bounded
+induction using the exact accepted local arithmetic interfaces.

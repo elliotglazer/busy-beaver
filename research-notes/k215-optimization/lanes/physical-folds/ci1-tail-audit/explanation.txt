@@ -1,0 +1,17 @@
+CI1 placement failure and sufficient delimiter guard
+
+The accepted214 table is unchanged. The source site1988 executes CI1 at path101010011001100000 in the accepted source, but at10101001101000000 in beam195 source0. Both terminal entries are(0,R,61). The accepted path has five trailing zeroes; the rejected one has six.
+
+CI1's canonical entry is(b,R,61), preserving the terminal code bit b. After the first preparation pass, the second entry encounters a unary gap. Row61/1 writes0 and moves right to25. State25 reaches the register file and marks register2, which is the correct physical register for CI1. The return scan then moves left in states2,3,5,9,15,23,34. Each1 resets the scanner to2; seven consecutive0s enter75. State75 scans right to1 and then enters decoder84. This is the program-root delimiter mechanism.
+
+The register-marking pass has temporarily appended one0 to the code. Consequently a source path with six trailing0s now has seven, and the scanner mistakenly recognizes a delimiter inside the code. In the rejected full trace it reaches84 at tick140 with the wrong frame, then follows the initial000000 decoder path for CD5. It arrives at the generic decrement state0 while register2 is still marked, and fails. The first divergence is therefore the false delimiter, not register selection or the final decrement assertion.
+
+Under the existing assumption that the original code path contains no seven consecutive zeroes, the extra sufficient CI1 placement condition is that the leaf path does not end in six zeroes. The more general local condition for a separately justified terminal-write variant w is that path[:-1]+str(w)+'0' contains no seven-zero substring. This condition only protects the delimiter-return phase. It does not replace decoder correctness, contextual-entry normalization, the valid-file/gap contract, or full symbolic runtime checks. No claim is made here about other instructions.
+
+The reusable function is ci1_return_scan_admissible(path,terminal_write=None) in ../ci1_tail_guard.py. None denotes the canonical terminal-preserving entry. ci1_bad_sites(rows) reports canonical CI1 violations. Importing the module has no filesystem or runtime-check side effects.
+
+The finite scanner proof checks all words1 followed by k zeroes for k=0..7. Starting in2 at the rightmost bit, k<=6 gives state2 immediately left of the word after k+1 transitions, preserving every bit and reading no exterior cell. For k=7, eight transitions yield84 at the first zero of the same word, also without any exterior read. These are exact all-exterior finite-block identities. They justify the scanner argument by concatenating the blocks between consecutive1s.
+
+Every one of4,158 CI1 placements in accepted214 and the five beam sources was checked. Accepted214 and beams1/2 have no violations. Beams0/3/4 each have exactly the same single violating source site1988. Independent full symbolic checks of all five allocated tables match this prediction exactly: beams1/2 pass5672/5672 cases, while beams0/3/4 each pass5671 and fail only1988. All five reach the exact canonical startup frame. The accepted full trace passes in308 symbolic transitions; the failing trace stops after152 recorded states.
+
+Evidence: guard-audit.json, accepted-full-trace.json, failing-full-trace.json, beam-runtime-comparison.json, and beam-{0..4}-full-runtime.json. These are research-checker results and finite transition identities, not a new Lean/Rocq/MM0 kernel certificate.

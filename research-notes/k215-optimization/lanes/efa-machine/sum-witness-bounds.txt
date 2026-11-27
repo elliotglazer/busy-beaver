@@ -1,0 +1,77 @@
+Witness count bounds, 2026-11-13T04:05:06Z
+
+With the unchanged definitions P=N(raw), A(n,x)=N(sum_{j<n}N(P(j,x))),
+C(n,x)=sum_{i<n}A(i+1,x), define D(n,x)=sum_{i<n}N(A(i+1,x)).
+Write W=pred(C), Pos=NN(C), and LT(s,t)=NN(t monus s).
+
+Three exact equations now have independent frozen20 AX/MP replays:
+  C(n,x)+D(n,x)=n,
+  And(P(0,x),N(P(n,x))) monus Pos(n,x)=0,
+  Pos(n,x) monus LT(W(n,x),n)=0.
+No quotient congruence for raw, induction axiom, or reflection assumption
+is used. The first equation is literal equality of represented functions.
+
+Constructions
+
+Boolean complementarity gives b+N(b)=1 for b=N(t), by actual cases.
+The proved SUM linearity identity and literal SUM congruence reduce C+D
+to SUM(0,1). Its zero and successor equations agree with the first input
+projection n, so schema19 proves SUM(0,1)=n.
+
+For positivity, zero/successor cases on c prove that P(0,x) and not P(c,x)
+force NN(c). Instantiate c=C and consume the checked identity
+P(C,x)=A(n+1,x)=And(A(n,x),P(n,x)). A four-Boolean derivation transfers
+the failure mask And(P0,N(Pn)) to that zero/successor fact. Thus positivity
+is a proved implication, not an extra case assumption about C.
+
+For the bound, first prove NN(c) monus LT(pred(c),c+d)=0 by cases on c.
+The positive case uses the actual additive identities and cancellation
+to derive (S(c)+d) monus c=S(d). Substitute c=C,d=D and rewrite C+D=n
+using the first literal equation. This avoids deriving unrestricted
+numerical equality reflection or interpreting quotient classes as numbers.
+
+Uniformity
+
+raw remains a schematic term, and every proof is closed under structural
+term substitution. Parameters are packed in x and retained by all input
+pairs. The independent substitution checker replayed all three results
+at P(n,(a,b))=N((n monus a)+(b monus n)), and rejected a changed endpoint
+for each. It wrote only a small receipt, not duplicate certificate files.
+
+Files and commands
+
+Producer sum_witness_bounds.py:
+  python sum_witness_bounds.py
+  python sum_witness_bounds.py --positive
+  python sum_witness_bounds.py --predecessor-bound
+Independent checker:
+  python verify_sum_fragments.py --witness-decomposition
+  python verify_sum_fragments.py --witness-positive
+  python verify_sum_fragments.py --witness-predecessor-bound
+Two-parameter consumer:
+  python check_witness_substitution.py decomposition positive predecessor-bound
+
+sum-witness-decomposition.json.gz
+  17627 rows,20673 nodes,713542 raw bytes,174432 stored bytes.
+  Raw SHA256 36cbc4cb982f9f90a416319a577331c3cd881804c32f22754018073a7ded843e
+  Stored SHA256 909eba2eaae422f71cbbbd7d01bad3acef0f33de6da02e1051ef009208f9990f
+sum-witness-positive.json.gz
+  146563 rows,170540 nodes,6482058 raw bytes,1487324 stored bytes.
+  Raw SHA256 a71b912bc5409f02a07e0740a11fbff976574568afbd43ac74399a602dc62ec1
+  Stored SHA256 97978c587f5958181035af862a3fc46394f1d99bf11ea5b10922e9b3cde4e6fe
+sum-witness-predecessor-bound.json.gz
+  26936 rows,31535 nodes,1111324 raw bytes,267484 stored bytes.
+  Raw SHA256 7bd1ccefbde2b9941c2e60656305d7e48e0fe5d1451de6a479c06c114b6fecaa
+  Stored SHA256 af9164b9968962f9fc57a36426064fd1aad3ef5a1dee94915b5d0513ce5ee4f4
+
+Each independent replay checks the exact endpoint and rejects both a
+changed endpoint and forbidden schema20. All generation/replay operations
+take only a few seconds. Original caps and all20 schemas are unchanged.
+
+Remaining downstep obligation
+
+Transport the checked true-prefix and false-at-C results through pred:
+under the failure mask, prove P(pred C)=1 and P(S(pred C))=0, then combine
+with the two bound implications. Positive-input zero/successor case
+identities should suffice; quotient congruence for arbitrary raw must
+still not be assumed. Binary power and full first-order EFA remain open.

@@ -1,0 +1,45 @@
+Independent theory review, 2026-11-12
+
+Reviewed research/equality-seed.txt and research/k-schema.txt without editing them.
+
+Equality replacement:
+- No circular use of G was found in the explicit route to same-label specialization and reverse membership rewriting.
+- Original witness orientation exists_b E(b,a) is used correctly. The diagonal case and d=b repairs check out.
+- Closed unboxing uses a closed theorem, rho1(b,b), existential monotonicity and rho6. It is not applied as an unrestricted assumed specialization rule.
+- Negation vacuity follows from contraposition of rho6 and generalized contraposition of the input vacuity; it does not assume F is syntactically free of the binder.
+- Freshness arguments work because c is positive and exceeds all labels in the chosen decoded matrix. A code-structural proof must handle the special truth code 0 explicitly, using closed truth/generalization, rather than recursing through 0=Imp(0,0).
+- Universal neighborhood symmetry/transitivity can be lifted under quantifiers by rho2 from propositional tautologies. They do not require generalization under hypotheses containing the same bound variable.
+- The full named-formula interpretation and numeric derivation translation remain genuine obligations. This review does not convert the schematic argument into a compiled theorem.
+
+Negative matrix:
+- The proposed reqMinus and closure are equivalent in ordinary first-order semantics to the old schema on the complementary matrix. The output-range deletion countermodel is valid.
+- Integration hazard: moving the outer binder from the entire request to its consequent is not just propositional simplification under boxes. The equality argument derives quantifier specialization from the old request, so using unrestricted first-order binder manipulations to transfer that request can be circular.
+- A concrete modal counterexample demonstrates the distinction. Use two worlds with accessibility swapping them, P false/true respectively, and M true in both. At world 1, old Req(not P) is false and the pulled formula (Box(M->P)->Box P) is true. This frame is serial and symmetric, hence validates normal modal rules and rho6. This is a counterexample to a local rewrite, not to the full K theory with all equality/membership axioms.
+
+Preferred equal-size repair:
+  reqSafe(b,k,m) = Q_b I(Q_b I(M(b,k),m),m).
+  sub(a,b,k) = Q_k I(M(k,a),M(k,b)).
+  R(a,b,k,m) = Q_a I(sub(a,b,k),reqSafe(b,k,m)).
+  closSafe(a,b,k,m) = Q_b I(M(b,k),N Q_a I(R(a,b,k,m),m)).
+  nksSafe(a,b,c) = Q_c I(closSafe(a,b,c,c),N reqSafe(b,c,c)).
+It has the same constructor counts as the pulled candidate.
+
+Direct derivation of the request identity:
+  old Req(not P)
+  = Box(not P -> not Box(not P -> not M))
+  <-> Box(Box(not P -> not M) -> P)
+  <-> Box(Box(M -> P) -> P).
+Each equivalence is classical contraposition beneath unchanged binders; normal modal congruence from rho2 suffices. Exhaustive two-world arbitrary-frame sanity checking found agreement on all 512 world cases. This finite check is supplemental to the displayed derivation.
+
+Closure identity:
+After replacing its nested request, old Clos(not P) has the internal term
+  not Box_a(not P -> not R).
+Contraposition under the unchanged Box_a changes this to
+  not Box_a(R -> P),
+which is exactly closSafe. No quantifier permutation, same-variable idempotence, substitution, or specialization occurs.
+
+Numeric combination with the equality argument:
+To obtain the effective positive matrix Q, submit raw matrix code m=code(not Q). Its actual code c becomes the private label. By double negation and the preceding congruences, the candidate seed yields the old-form seed for Q at that same c; c is fresh in Q. Do not compare it to an old seed whose private binder was code(Q).
+For the DIAMOND lemma, choose raw not A or not-not-not A so the actual private code differs from b. For reverse rewriting choose Q=E(b,a) AND not q, set c=code(not Q), h=c+1. All original freshness arguments then hold. This avoids a preliminary alpha-renaming theorem in these lemmas.
+
+Communicated reqSafe and the exact AST to root, equality_seed, k_schema, formula_encoding, and emitter_sharing. Formula_encoding reports it is represented as req_pulled in its experiment code.

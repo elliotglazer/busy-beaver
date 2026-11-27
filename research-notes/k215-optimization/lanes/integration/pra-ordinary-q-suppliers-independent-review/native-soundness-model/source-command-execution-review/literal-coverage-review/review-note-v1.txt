@@ -1,0 +1,74 @@
+Independent literal Q218 source-protocol coverage review
+
+Verdict: PASS for conventional all-input CheckCoverage64.Coverage, using the exact pinned sources and all 6,109 symbolic branch equations. This is a source-level mathematical review with independent finite symbolic checking. It is not a compiled Lean export, a blank-startup result, an arithmetic trace theorem, or a final literal-machine consistency equivalence.
+
+1. Inputs and exact statement
+
+The receipt pins every input by actual bytes. Main inputs:
+source.sites.json 70cfd2c7fb18e49ac47d0e2ce9b578f4d3ef69943a8bad1efd72d167cea5ddfd;
+machine.native.tm c9f62f6f88158b5c64a40d0b699f9313e19ea14a9c81e6a85f74502088970b8f;
+Q218.Program 1157bf1604ef8d07ce2ae3156a2afe7617b4af84e235444c79bcbe2a34b0a58b;
+Q218.Table a00853be8cac15f4cabeec614c90794a22e0b0519ea0537d1f68604baa421824;
+Q218.CheckCoverage64 8e9959c414cbef5aaa210161323e8a883b84a5283bdb923aaedf4ca2a0a9f249;
+M6.Runtime bc4e5ca5e89c0144a9da084ddc2eab2ddc6485319014f58804a528ad7545a70f;
+M6.Native 2fbb5571c45dabec1f4d2218cc0ab0f90491ac14ec01f1804a8df34a35450f8c;
+producer symbolic-contracts a8219269d6d0c4ef9a0199a9d245f98c0ad7d85e195f98267ed01e11547f3b97;
+producer checker 4b350ac96fcddaf4f533e756b2d07e8ce1c05ecf576c30215645e40912aaaa58.
+
+Coverage means: for each i in Fin 4702 there is an actual code with resolveAt Program.sites i = some code and Implements i code. Implements quantifies over every natural gap n and every finite physical register file vs with length at least ten. For halt it requires literal Halts. Otherwise Progress includes an actual resolved next site, a new full file of length at least ten, exact restart(execute code (readFile vs)) equality, and strictly positive Reach1 between full physical frames. It is not an implication restricted to a sample or to registers reachable from a chosen input.
+
+The full frame is conc n vs of state 84, head on the right, left [true], and right path_i followed by n + 64 - length(path_i) zero cells, one true marker, and sepsR vs. The notation means n+(64-length(path_i)), without truncating n. Every path has length at most 37, so all required <=38 source lemmas apply and at least 27 constant zero cells remain.
+
+2. Exact source and table binding
+
+The independent checker parses all 176 Lean shared node declarations with a token grammar, follows the actual trie root node175, and flattens 9,403 prefix occurrences to the exact 4,702 JSON leaves. Repeated subtrees are not mistaken for a single execution site. Full original path resolution is independently implemented from Syntax: cut, successor/after, and locate with its zero-extension convention. Every nonhalt target resolves to a valid site; there are no normal exits and no malformed destinations in this source. Therefore the default-root-exit issue does not occur in these contracts. The general CheckCoverage64 theorem still handles genuine source-root exits through restart, not malformed resolution.
+
+The actual 436 native transition rows are compared to the literal Lean machine. All 44 engine rows used by Native.boxLemmas agree with Reference230; native row 198/0 is the separately paid append-one tail (1,L,40). Both rows of native terminal label 254 are absent. The dense terminal number 218 is not substituted for 254. It is also an absent native number, which is why merely checking missing rows at 218 would be insufficient: the actual CH contract must reach 254.
+
+Program.resolve_tree is read through FastResolve.resolveTree_eq and exact flattening. The symbolic endpoints therefore bind to resolved source instructions rather than just to an ordinal list or the allocation producer's control graph.
+
+3. Generic protocol proof and independent computation
+
+The relevant M6.Zip, M6.Native and M6.Runtime source proofs were read. Mark, increment, zero-decrement and positive-decrement proofs use the exact protected rows and arbitrary list decompositions pre ++ v :: rest. Length >=10 and register index <9 supply a real nonempty following cell where the zero-decrement rollback requires it. The proofs retain arbitrary prefix and suffix register values. Increment follows the actual append-one tail; it does not silently reuse an append-zero engine.
+
+The Runtime semantics has three kinds of steps that must not be confused. View changes, run peeling and blank normalization are tape equalities. Whole-run scans and register oracles supply Reach. A concrete bit transition or permitted leftward transition from the first false box cell supplies one real machine step and sets moved=true. Runtime.exec accepts a target only after moved, and the checks start with moved=false. Its induction composes Reach and Reach1 and therefore proves strictly positive progress for every n, including n=0. No positivity is inferred merely because a symbolic loop performed a normalization or because a variable-length scan was encountered.
+
+The producer checker imports a pinned generic symbolic function. I read that function against sstep and oracle, including blocked unknown-length peeling, box placement, branch register matching, the positive-decrement extra bit, and actual table lookup. I then authored a separate transition implementation and a separate source parser/resolver. The review imports no producer code and does not use its status field as a proof premise. It independently derives all endpoints and compares their exact tick counts/fuels only afterward.
+
+All 6,109 branches passed: one per non-CD leaf and both zero and positive cases for every CD. The 1,199 sites formerly lacking retained compiled coverage account for 1,559 of these checked branches. The maximum symbolic path is 506 steps, with 2,085,702 symbolic rule steps in total. These are finite symbolic steps over unevaluated n and full vs, not concrete tape transitions and not test executions at chosen register values. A complete symbolic branch with k steps supplies the finite equation exec(...,k+1,...,false)=some endpoint. Combined with the source proof of exec_sound, this establishes its all-natural contract.
+
+Normalization is also source-audited. Adjacent same-bit affine runs merge by adding coefficients; zero runs disappear. The independent checker uses a left fold, while Runtime uses fold-right push. Both yield the same maximal same-bit blocks because addition is associative and zero blocks are identities. Removing a final false run from the left side is justified by zipper trailing-blank equality. It never removes or shortens the right-hand full register box. State and head orientation are compared as well as both normalized sides.
+
+4. Full files, branches and padding
+
+PhysicalRegister is exactly [6,2,0,4,3,7,8,5,1]. It is injective on Fin9 and each index is below nine. readFile is only a projection used to compare source register updates; the machine endpoint retains vs itself.
+
+CI r: the actual endpoint has n unchanged and full file incr(physicalRegister r,vs) ++ [1]. The readFile_increment_with_spare proof establishes the exact source write while preserving the physical spare tail.
+
+CD r, zero: branch validity is precisely readFile vs r=0, with full file and n unchanged.
+
+CD r, positive: validity is precisely readFile vs r!=0. The endpoint has full decr(physicalRegister r,vs) and dynamic gap n+1. No premise forces any other register or spare to zero.
+
+CB/CC: file and n unchanged, at the exact resolved destination.
+
+All file updates preserve length >=10. Padding is monotone by branch construction: extra is zero or one; no branch spends or assumes a credit register. PaddedFrame.effect and rootFrame_effect are equalities of complete tapes that absorb extra into n and the actual effect into vs. They are not runs that insert padding or authorization to reset a gap. Since n is arbitrary, each resulting frame satisfies the premise of the next source-step contract.
+
+CH: the sole source halt site is 10. Its actual symbolic execution reaches native state 254 after positive progress. Table.terminal_row proves both symbols have no transition there. Halts then follows from the reached configuration and that terminal fact. This does not assume the dense halt label is a native state.
+
+5. Conventional conclusion and limits
+
+For each source site, use its actual resolved instruction and the corresponding finite symbolic equation. Runtime.exec_sound under Table.native_boxes supplies the all-input literal segment. Runtime.sMatches_conc identifies the exact endpoint; full-file projection/update lemmas supply source execute/restart equality; FileInvariant gives the next length premise; padding absorbs extra exactly. The halt case uses the genuine 254 terminal rows. This is precisely the CheckCoverage64 coverage-of-checks construction, with all finite equations now independently evaluated conventionally. No partial receipt interval or previously reported build status is used to fill a missing site.
+
+This review does not claim that all those equations or the assembled Coverage theorem have been exported by the Lean kernel. In particular, the old compiled frontier remains distinct. It also does not prove the physical 128,704-step blank startup, the startup's exact 66-cell file, native/dense renaming, the arithmetic trace sentence, a frozen final endpoint, or weak-base internalization of the combined literal result. Those require their separate source arguments. Duration coefficients in the producer report are not used or certified here; a later finite-trace compiler must justify its own bounds from the actual loop proofs.
+
+6. Controls, failure disclosure and independence
+
+Thirteen controls cover altered fixed padding, omitted increment/spare effect, wrong zero or positive decrement gap, omitted decrement, zero-step acceptance, wrong reached terminal label, omitted branch, incorrect fuel, append-zero tail, and a changed source instruction in the old uncovered interval. These supplement the mathematical review; they are not its replacement.
+
+The first independent run completed all branch comparisons but then failed my own terminal negative control: I incorrectly asserted native label 218 was working. Native 218 is absent. The failure is preserved in review_v1.py and failed-attempt-v1.json. V2 changes only that control to require the actual reached CH state to equal 254 and differ from 218, plus the output receipt filename. It repeats all contracts successfully in 2.6277485 seconds. Both attempts and every read/write in this bounded task remain below 25 seconds aggregate local process time; at note creation the total is below 13 seconds. No source, producer or frozen artifact was edited.
+
+Reviewer review_v2.py SHA256 36fb8f3319a07caa920b831c77aed42b7e60aabdce1eaace1992e144661de864.
+Receipt receipt-v2.json SHA256 06c397bc62f1544faa64771f2e1ca768bb6d6953b6f9aec1040f6468a424e945.
+Failure record SHA256 381766519b8ad8eeadeea64d173d8558c85593bf6a2ab12a9a0867e11bee7f50.
+
+A stale comment in M6.Source.FileInvariant says increment appends a fresh zero. The actual effectFile, Runtime, Native and PhysicalRegisters sources append [1], and both independent endpoints and all-input reasoning use [1]. This is a comment defect only; the frozen source was not altered.

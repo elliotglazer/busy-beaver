@@ -1,0 +1,198 @@
+PA196 base audit and a Q-equivalent adjunction presentation
+=========================================================
+
+Scope: bounded mathematical/source comparison. Q229 and all prior candidates
+remain unchanged. No new literal TM, kernel theorem, or weak-base independence
+result is claimed here.
+
+1. PA196 has no arithmetic induction head to delete
+
+Read the pinned local PA196/Logic/Basic.lean, PA196/Source/AXProgram.lean,
+paper/pa196.tex, PA196/Logic/FiniteModel.lean, and its relational calibration.
+Write I for implication, M for container-first membership, E for equality,
+U for universal quantification and ex(v,A)=not U(v,not A). The six emitted
+heads, with D=d+x, H=h+y and selector c, are:
+
+  ex(D,U(D,H)) -> H
+  U(D,U(c,H)) -> U(c,U(D,H))
+  M(H,D) -> (E(H,c) -> M(c,D))
+  E(H,D) -> (M(c,H) -> M(c,D))
+  ex(D,E(H,D))
+  U(D,c) -> (U(D,I(c,H)) -> U(D,H)).
+
+They are logical quantifier/equality/membership rules. In addition AX emits
+the dominated rho8 propositional axiom, a retained generalized formula, and
+one guarded bundle. The bundle contains equality vacuity, membership vacuity,
+and a pointed-separation schema. Pointed separation says that for a property
+p, old container a and distinguished point b there is a container s such that
+all members of s satisfy p, all members of a satisfying p belong to s, and
+p(b) implies b belongs to s. Thus p=true supplies weak adjunction; p=false
+supplies an empty object. Separation then filters weak adjunction to exact
+adjunction. Full separation is also used in the arithmetic interpretation to
+obtain least-counterexample/induction arguments on the selected ordinal domain.
+
+This is not a presentation with seven Q axioms followed by one induction row.
+Removing the whole bundle deletes set existence and parts of logical
+completeness. In particular PA196 removed PA209's seventh equality head;
+its proof of reverse atomic rewriting now uses pointed separation. Replacing
+the bundle by mere adjunction while keeping the six heads therefore requires
+a new equality/substitution completeness proof, or restoration of a suitable
+equality head. It cannot simply inherit PA196's calibration.
+
+Useful exact local references (relative to lanes/bb196-lean-build/pa196):
+  PA196/Logic/Basic.lean
+  PA196/Logic/FiniteModel.lean
+  PA196/Logic/Relational/SourceEquality.lean
+  PA196/Logic/Relational/SourceSeparation.lean
+  PA196/Logic/Relational/SourceWeakAdjunction.lean
+  M6PA/Calibration/RelationalSourceAdjunctionExistence.lean
+  M6PA/Calibration/RelationalOrdinalInductionContradiction.lean
+
+2. The external PA library also has a different induction-free base from Q
+
+M6PA/Theory.lean defines the target as Foundation Peano. In
+vendor/Foundation/Foundation/FirstOrder/Arithmetic/Schemata.lean:100,
+Peano is PeanoMinus union the full induction scheme. The exact PeanoMinus
+definition in Arithmetic/PeanoMinus/Basic.lean has equality and 17 ordered
+semiring axioms: additive zero/associativity/commutativity; positive-difference
+existence; nonnegativity; 0<1; minimality of positive1; additive order
+compatibility; multiplicative zero/one/associativity/commutativity; positive
+multiplicative order compatibility; distributivity; and linear-order laws.
+M6PA/Calibration/PAPresentationAxiomWitness.lean lists those exact 17 tags.
+
+Deleting the induction branch in that external theory yields this PA-minus,
+not ordinary seven-axiom Q in its given symbols. Its reduct Sx=x+1 satisfies Q,
+but Q does not imply its commutativity axioms. This is a distinction of direct
+axioms/models, not a claim of different relative-interpretability degree:
+the cited literature also explains Q's interpretation of bounded arithmetic.
+
+Explicit separator: take the disjoint domain N and {z_i:i in Z}. Successor is
+ordinary successor on each component. For m,n in N and i,j in Z set
+
+  m+n = the usual sum; z_i+n = z_(i+n);
+  m+z_j = z_j;        z_i+z_j = z_(i+j).
+  m*n = the usual product;
+  z_i*0 = 0; z_i*n = z_(i*n) for n>0;
+  m*z_j = z_(m*j); z_i*z_j = z_(i*j).
+
+Successor is injective, has no zero in its image, and every nonzero element
+has a predecessor. The two addition and two multiplication recursions hold:
+split the right argument between N and the Z component; multiplication at
+right argument0 is its separately stated case. For example when x=z_i,
+y=z_j, x*S(y)=z_(i*(j+1))=(x*y)+x. All seven Q axioms hold. But
+1+z_0=z_0 while z_0+1=z_1. Hence there is no expansion of these same operations
+to the cited PA-minus. check_adjunction_source.py validates 289 sampled pairs;
+the displayed case formulas are the argument for arbitrary elements.
+
+3. A precise finite replacement with Q strength
+
+Primary source: Zlatan Damnjanovic, Mutual Interpretability of Robinson
+Arithmetic and Adjunctive Set Theory with Extensionality,
+https://arxiv.org/pdf/1707.03531 (2017), sections6,13,14.
+Section6 defines AST by empty-set existence and exact adjunction, with ordinary
+logical equality. Section13 proves mutual relative interpretability of
+Q, QT+, AST and AST+EXT. Section14 proves the same degree for the following
+functional theories. These are relative interpretations, not bi-interpretation
+or an identification of all models.
+
+PS0 has constant0 and a binary operation f, with universal closures of:
+
+  PS1: f(0,x) != 0.
+  PS2: f(f(x,y),y) = f(x,y).
+  PS3: f(f(x,y),z) = f(f(x,z),y).
+  PS4: f(f(x,y),z) = f(x,y) iff [f(x,z)=x or z=y].
+
+The paper's Minimal Predicative Set Theory N keeps only PS1 and PS4. Its
+second mutual-interpretability theorem includes both N and PS0. No foundation
+or extensionality axiom is added to either source constructed here.
+
+The relational AST route needs quantifier machinery, and code1=M(0,0) is not
+automatically false in arbitrary AST models. We avoid both problems by using
+the published functional PS0/N theories with a separate designated forbidden
+equality. This does not presume that AS plus arbitrary foundation principles
+has the same strength.
+
+4. Complete ground-calculus adaptation
+
+Use total numerical term syntax
+  A(x,y)=2*Cantor(x,y)+2,
+with term0 for zero and odd numbers as additional free constants. Every
+positive even code has unique smaller components. In particular A(0,0)=2;
+the old Q alias App(0,0)=0 would make PS1 immediately contradictory and is
+NOT retained. Extra free constants are conservative (interpret them by0).
+
+Formula codes remain I(x,y)=4*Cantor(x,y), E(x,y)=4*Cantor(x,y)+3.
+The truth alias I(0,0)=0 is retained. Put F=E(A(0,0),0)=15, and emit the
+fixed bridge I(F,1)=548. Interpret code1 as false, and dummy2 as true.
+The term and formula decoders have different roles: term code1 is an extra
+free individual constant, while formula code1 is falsity. Likewise term
+code2 denotes f(0,0), while formula code2 is the dummy true atom. No axiom
+identifies these semantic roles; all term constants in the emitted schemas
+are0, and arbitrary term codes enter through the three parameter loads.
+
+Emit these four equality schemas in either variant:
+  E(a,a)
+  E(c,a) -> (E(c,b) -> E(a,b))
+  E(a,b) -> E(A(a,c),A(b,c))
+  E(a,b) -> E(A(c,a),A(c,b)).
+Explicit reflexivity is essential: PS2 alone yields reflexivity only of its
+compound right-hand side, unlike Q's predecessor equation, which yields it
+for an arbitrary term. Do not quote the earlier tentative seven-family count.
+
+PS1 is E(A(0,a),0)->F. PS2 and PS3 are literal equality schemas. For PS4 write
+  L=E(A(A(a,b),c),A(a,b)), B=E(A(a,c),a), C=E(c,b).
+Its forward half is L -> ((B->F)->C). The reverse half follows from PS2/PS3
+and congruence: if B, commute the last two adjunctions then replace A(a,c)
+by a; if C, replace c by b and apply PS2. Thus the PS0 variant needs only
+the four displayed theory clauses. The N variant instead emits PS1 and all
+three clauses L->((B->F)->C), B->L, C->L.
+
+Both variants have8 theory/equality families plus the bridge (9 outputs),
+versus Q229's9 theory/equality families plus bridge (10 outputs).
+
+Conventional calibration: a model of PS0/N expands to all free constants,
+evaluates the total term syntax, validates every ground clause and has F false.
+Conversely a propositional valuation satisfying all ground clauses with F
+false gives an equivalence relation from the four equality schemas; quotient
+all ground terms by it. Congruence makes A a total well-defined operation.
+The quotient satisfies exactly PS0, respectively N, since each element has
+a ground representative. Therefore ground derivability of F is equivalent
+to inconsistency of PS0/N. Classical propositional completeness supplies the
+contraposition; the existing dominated-rho8 adapter supplies its K/S/Peirce
+proofs. The bridge then gives target1. Compose with the published relative
+interpretations to obtain Con(Q) equivalence. This is not an assertion of an
+efficient Herbrand expansion, nor a new PA/Rocq/Lean certificate.
+
+The driver, rho8 code and final guard are unchanged. Dummy2 is retained.
+The eight emitted heads, rho8 and dummy2 give m=10, so the existing generic
+words use POP=AX0;Shift^12, PUSH=AX0;Shift^10;MP0, and
+DISCARD=MP1;AX(1,0,0);Shift^11;MP0. The guard can always supply the bridge by
+AX(1,0,0), exactly as before. 17 symbolic command identities pass, including
+all eight selectors, both rho8 cases and all three MP antecedent cases.
+
+5. Bounded measurement, not a new TM claim
+
+                         families  shared DAG  leaves  depth  max zero run
+  Q229                     10         209       3351     45       6
+  PS0 ground                9         197       3184     43       6
+  N ground                  9         194       3402     48       6
+
+One bounded width1 reassociation was run for each. Source files:
+  adjunction-ps0.sites.json
+    SHA256 f34aaa827c7039db49ce31f7da255c331db867b8536020eeca8660f887e80d1e
+  adjunction-minimal_predicative.sites.json
+    SHA256 2c27550131cee66ee9066e129a48065d9f9241ec550f136caa947130480d8b53
+
+All outside-AX source paths and effects are unchanged. Each full source's
+control graph was resolved two ways and agreed; reassociation preserves its
+whole graph. Each variant has512 bounded HF-interpretation checks. The new
+A macro has49 direct M6 checks, with maximum1371 source steps. Results are in
+adjunction-source-price.json and adjunction-source-check.json.
+
+Remaining before any smaller-machine claim: independent mathematical review
+of the exact clauses and cited interpretation match; full symbolic AX-stack
+composition; candidate allocation; all variable-depth runtime cases; complete
+blank startup; table/source identity. N's greater depth may affect allocation
+and frame requirements. Node counts are not state counts. Q229 remains the
+accepted local literal candidate. No B=Q+I-Delta0+Omega1 independence claim is
+made for these new ground encodings; that would need its own feasibility audit.

@@ -1,0 +1,109 @@
+Updated 2026-11-13T04:05:51.638678+00:00
+
+Independent BB196 endpoint source review
+
+Status: SOURCE REVIEW PASS; elaboration, axiom closure and sealed-export
+consumption remain pending. This is not a completed frozen-theorem audit.
+All three target files remain DRAFT_SORRY / FROZEN_UNPROVED. Their exact hashes,
+the author-review hash and both approved meaning-input hashes match the
+manifest. No approved definition drift was found. The reference checkout is
+407cdc356f6b586635e71ac92be394255f4bfea4, with no diff under M6/PA196/Foundation.
+
+Exact endpoint binder audit
+Source is the approved FullDeclarationReview.txt, sections for the three
+one-theorem anchors. Unqualified theory resolves to WeakArithmeticBB196.theory.
+
+Anchor                  Binder       Classification  Source
+no_upper_bound          k : Nat      SOURCE          approved NoUpperBound statement
+no_value                k : Nat      SOURCE          approved NoValue statement
+true_value_independent  none         none            approved existential conclusion
+
+Counts: no_upper_bound SOURCE1/STANDING0/TYPING0/RULED0/EXCESS0;
+no_value SOURCE1/STANDING0/TYPING0/RULED0/EXCESS0;
+true_value_independent all counts0. Its existential k is a conclusion witness,
+not a premise. There are no hidden model, consistency, truth, PA-containment,
+or compiler-correctness instance binders in these target signatures.
+DECLARATION_FIDELITY: PASS for all three.
+DRAFT_ALLOWLIST: PASS, one exact allowed sorry each.
+PROOF_STATUS: FROZEN_UNPROVED for all three.
+
+Meaning definitions
+The weak theory is exactly RobinsonQ plus every Sigma0 bounded-induction
+instance plus the approved floor-log-square Omega1 sentence. The two references
+to PA, M6.PA.theory and Exact.PA.theory, both expand to Foundation Peano.
+The approved definition body is preserved, not replaced by a convenient
+assumption package.
+
+Machine is every total table Fin196 -> Bool -> Action, with two write choices,
+two movement choices, and next control Option(Fin196). AllActions/allRows/
+allAssignments deterministically enumerate every table; mem_allMachines proves
+coverage. Unreachable working states are allowed, as in the usual fixed-state
+Busy Beaver convention. Start is state0 on the bi-infinite blank tape.
+The generic right/left row formulas implement the actual write-move transition;
+all196*2 entries are included. None is the halt control. A halting transition
+counts as one step, and there is no successor after halt.
+
+The arithmetic trace uses internal HFS sequence codes and an internal bounded
+index, not an external Lean execution witness. GenericStep/GenericTrace prove
+its exact-length meaning in Nat; GenericTape transfers that meaning to the
+bi-infinite tape without changing the length. upperBoundSentence is the finite
+conjunction of H_m -> exists n<=k.Trace_m(n) for ALL tables. valueSentence0 is
+upperBound0; valueSentence(k+1) is upperBound(k+1) and not upperBound(k).
+These are genuine BB assertions. The huge finite conjunction is a literal
+syntax definition; proofs avoid evaluating its enormous list.
+
+Definition source checks: BODY_MATCH OK; PUBLIC_CARRIER OK;
+WELL_DEFINEDNESS N/A_LITERAL; CHARACTERIZATION N/A_LITERAL;
+CHOICE_INDEPENDENCE N/A for frozen definitions. All definition axiom-closure
+claims still require the pending compiler audit. Classical choice occurs only
+in proof helpers such as finite-bound existence, not as an arbitrary selected
+public definition.
+
+The internal PA bridge has the correct direction
+1. LiteralBinding proves publishedHalting <-> genericLiteralHalting in EVERY
+   PA model, including nonstandard trace lengths and sequence codes. Its
+   object-level consequence used later is PA |- publishedHalting -> H_literal.
+   It does not substitute Nat truth for internal PA provability.
+2. For external standard k, LiteralBound proves PA |- not Within_literal(k).
+   In an arbitrary PA model, n<standard(k+1) forces n to be a standard numeral.
+   LiteralStandardStep proves a row from a standard configuration has a
+   standard successor: the division witnesses are bounded by standard tape
+   values. LiteralFiniteTrace then uses external finite induction, even if
+   the sequence codes are nonstandard. This would give an actual finite
+   literal run, contradicting the published standard nonhalting theorem.
+   There is no unjustified jump to a uniform internal forall-k assertion.
+3. The list-conjunction projection gives PA |- U_k -> (H_literal -> Within_k).
+   Combining with not Within_k gives U_k -> not H_literal. Contraposing step1
+   gives not H_literal -> not publishedHalting. LiteralBound's C_trans/C_swap
+   term composes precisely those directions, obtaining PA |- U_k -> N_published.
+
+Provider consumption and published facts
+EndpointProvider.peano_no_upper_bound applies this actual PA implication by
+MP to a hypothetical PA proof of U_k, then invokes the pinned
+PA196.Arithmetic.nonhalting_unprovable. That upstream theorem supplies its PA
+consistency instance from the standard Nat model; it does not leave a new
+consistency premise on the endpoint. WeakTheoryTransfer then transports a
+hypothetical B proof through the proved B<=PA inclusion.
+
+no_value separately applies the PA proof value_k -> U_k before that same
+contradiction. true_value_independent obtains k and standard truth from
+StandardMeaning.exists_true_value, uses no_value k for positive unprovability,
+and uses Nat soundness after B<=PA for negative unprovability. Every apparent
+helper premise is supplied in the displayed term. Finite.exists_least_bound
+proves, rather than assumes, a bound for the finite all-table family; it does
+not compute or smuggle a particular BB numeral.
+
+Quarantine and remaining checks
+No reviewed helper/provider imports a draft target or contains a proof hole
+or project axiom. The provider itself is still registered as quarantined.
+_EndpointProviderAudit.lean is a diagnostic consumer only and must stay outside
+production until the quarantine/sealing workflow permits it. The frozen
+anchors currently do NOT consume the providers; this is why theorem closure
+is explicitly unclaimed. After compilation, seal each by the authorized short
+provider application, verify exact target-type consumption, and run the full
+axiom audit. This review found no substantive mathematical or statement blocker
+to that next stage. Stale draft/provisional prose in ordinary helper comments
+is cosmetic and does not confer proof status.
+
+Exact snapshot hashes and inspected imports are in
+bb196-endpoint-source-review.json. No source or target file was modified.

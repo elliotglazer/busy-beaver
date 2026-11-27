@@ -1,0 +1,180 @@
+Equality-free instantiation calculus: bounded feasibility study
+2026-11-13, logical-basis lane
+
+Conclusion
+There is a concrete complete equality-free replacement for the equality
+rows. It requires a formula-tree substitution traversal, free-variable and
+capture checks, and careful treatment of F=R(0,0). The existing M6 helpers
+can implement its arithmetic, but no substitution traversal or competitive
+source is currently measured. The three deleted rows share most of their
+source nodes. Their823 expanded instructions yield only nine DAG nodes in
+one exact virtual deletion, so counting deleted formulas is misleading.
+
+1. A precise complete logical calculus
+
+Use ordinary named formulas with distinct constructors for bottom, top,
+R(i,j), implication and forall i. There is no logical equality. Use
+  classical implication rho8;
+  bottom->A;
+  forall x(A->B) -> (forall x A -> forall x B);
+  forall x A -> A[y/x], when y is free for x in A;
+  A -> forall x A, when x is not free in A;
+and MP plus GEN on closed theorems. Substitution changes only free x.
+This is the usual complete Hilbert presentation of classical equality-free
+first-order logic over nonempty domains. The alternative to the bottom->A
+family is to retain current rho6. K gives F->Ex_x forall x A directly, and
+rho6 then gives F->A. Thus the existing rho8/rho2/rho6 families can remain
+while replacing rho1/rho3/rho5 with instantiation and general vacuity.
+The current rho4 can remain initially, although it becomes derivable.
+
+Add the equality-free K seed scheme. The previous K interpretation requires
+only equality-free seed matrices, followed by an extensional quotient in
+the interpretation proof. Thus this logical calculus supplies its complete
+named first-order interface without treating primitive E as equality.
+The standard freshness/alpha-renaming proof is mathematical; the machine
+does not need a proof-search heuristic or unification algorithm.
+
+2. Actual substitution algorithm and rejection convention
+
+For an atom, compare each variable index with x and replace matches by y.
+For implication, recurse into both children. At forall k.B:
+  if k=x, leave the whole body unchanged;
+  otherwise substitute in B, but reject if k=y and x is free in B.
+Bottom/top are unchanged. A bottom-up Boolean flag records whether free x
+occurred. The same flag gives the general-vacuity guard. Rejection emits
+the known true default0; it never emits an unchecked candidate instance.
+
+This algorithm is exact, including the important distinction between a
+bound occurrence of x and a free one. For example substituting y=1 for x=0
+in forall1 R(0,1) must be rejected. Names may be arbitrarily large; no finite
+domain restriction or bounded quantifier interpretation is involved.
+
+3. Retaining current F=1 and all code constructors
+
+The current PA-backed constructors are
+  I(A,B)=4P(A,B), R(i,j)=4P(j,i)+1, Q(i,A)=4P(A,i)+2, F=1.
+Code0 is truth. The unused equality tag can denote truth in an equality-free
+decoder. F and R(0,0) share1, so an unannotated deterministic substitution
+walk has an ambiguity not solved by semantic decoder/encoder equivalence.
+
+Here is the exact example. The named formula A=R(0,0)->bottom encodes as16.
+The ordinary propositional identity theorem has that same numeric code16.
+GEN gives Q(0,16). Instantiation should yield R(j,j)->1, which establishes
+global irreflexivity for the eventual named-model completeness argument.
+To obtain this output the left1 must be treated as the relation atom and
+the right1 as bottom. Uniformly freezing both1 leaves gives1->1; uniformly
+renaming both givesR(j,j)->R(j,j). Neither is the required exact instance.
+
+A sufficient repair keeps all current formula codes and target1. Give the
+instantiation/vacuity family a third input p=P(A,mask). A is the existing
+raw formula code. Traverse its tree in a fixed order; each code1 leaf
+consumes one bit, selecting bottom or R(0,0). Other constructors are
+unambiguous. Every ordinary typed named formula has such an encoding.
+Top-only trees that collapse to0 have no variables and cause no issue.
+An arbitrary raw equality tag may decode as top, so all inputs remain total.
+
+The emitter computes the chosen typed substitution, then emits
+  I(Q(x,A),encode(substituted formula)).
+It can keep original A in the bottom continuation frame instead of a
+register. The three parameter registers hold x,y,mask. The work stack,
+current formula and two existing scratch registers suffice as storage in
+principle; exact scheduling remains an implementation obligation.
+
+The mask must be consumed correctly under a binder x even though its body
+is not substituted. Either walk that subtree in an inactive mode, recording
+the mode in continuation tags, or use a structured annotation tree whose
+subtree can be skipped. A naive early return without consuming its mask
+bits would misalign later occurrences and is invalid. This is a real extra
+cost of retaining the alias, not a free arithmetic convention.
+
+Soundness follows in every irreflexive ordinary model: either reading of
+code1 is false. Substitution and vacuity are ordinary typed logical axioms.
+Completeness follows by encoding a named proof with its occurrence masks.
+The example above derives irreflexivity without adding a new emitted row.
+The K/private-code argument uses canonical encodings of named equality-free
+matrices and the existing large-code freshness padding. This is a complete
+proof route, not a claim that arbitrary old numeric proofs translate.
+
+The small specification equality_free_substitution.py implements typed
+substitution, FV, the exact low-bit-first occurrence mask, and PA-backed
+encoding. Its checks include the selective16/mask1 example, capture rejection,
+semantic substitution and vacuity in small irreflexive structures. It is
+not register code and does not measure a complete machine.
+
+4. Two simpler alternatives and their actual extra obligations
+
+A. Separate falsity. Reuse old equality tag3 for bottom, keep I/R/Q otherwise,
+and take F=3. Then plain unannotated raw substitution is sufficient. Emit one
+explicit irreflexivity sentence forall0(R(0,0)->F). The physical halt target
+can STILL remain1: the sentence givesR(0,0)->F by instantiation, and EFQ gives
+F->R(0,0), so proof of3 and proof of1 are equivalent. A fresh bridge row is
+unnecessary. The K emitter's literal F constants change from1 to3.
+
+B. Reserve label0 as an individual constant. Quantifier0 is identity, all
+genuine variables have positive names, and substitution fixes0. Then1=R(0,0)
+is closed and the bottom ambiguity disappears. Positive names suffice for
+all ordinary formulas. However the previous global-irreflexivity argument
+is lost: GEN0 on identity no longer quantifies the diagonal. Declaring the
+constant to be empty in intended upper models does not establish that
+property in every model of the generated theory. A safe repair emits
+forall1(R(1,1)->F). Constant0 can then be arbitrary in the lower model and
+chosen empty in the upper set-theoretic model. Avoiding that extra axiom
+requires a new K lower interpretation from only one non-self-member constant.
+No such theorem has been established in this study.
+
+For optionB, require the two active K role names to be positive, or prove
+the constant-role instances sound separately. Private c=0 is harmless for
+the actual safe-negative core: raw0 is true; SR and SC become true, and KS
+becomes false under Q0=identity, so its negative bundle is true. Positive c
+uses the usual own-label freshness property. All these changes affect the
+decoder and source guards and must be priced as actual operations.
+
+5. Existing primitive interface and measured deletion credit
+
+Read-only source examined:
+  formula-encoding/pa196-backend/baseline.py;
+  formula-encoding/pa196-backend/pa-round2-0-0-h5swap.json;
+  emitter-sharing/signed_generic.py.
+The current source has196 DAG nodes,4363 expanded instructions, depth37,
+maximum zero run6. The six logical head spans are
+  rho6/head1:503..786,283 instructions;
+  rho4/head2:786..1085,299;
+  rho3/head3:1085..1381,296;
+  rho5/head4:1381..1677,296;
+  rho1/head5:1677..1908,231;
+  rho2/head6:1908..2258,350.
+The current K bundle occupies2258..4209.
+
+Removing exactly1085..1908 in memory, with no replacement, gives187 DAG
+nodes,3540 instructions, depth35 and zero run6. Only six old closed nodes
+are exclusive to that interval; the extra decrease comes from changed joins.
+Deleting head1 through5 gives179 DAG nodes. Deleting allsix gives173 nodes
+but worsens the zero run to8. These are virtual deletion credits, not valid
+new calculi, lower bounds, optimal reassemblies or physical state counts.
+
+Available native helpers are
+  node17: pop/unpair core,11 primitive leaves;
+  node42: move scratch6 to top,3 leaves;
+  node49: stack push with top reset0,19 leaves;
+  node65: full binary4*Cantor constructor,27 leaves;
+  a/b/c parameter pushes:26 leaves each, with additive-copy submacros.
+The existing MP block supplies destructive natural-number comparison, and
+the command decoder supplies small-tag dispatch. These are reusable pieces,
+not an existing formula-tree substitution interpreter.
+
+The new work must implement tree-tag dispatch, saved sibling/binder frames,
+return/reconstruction, comparisons with x/y, capture/FV flags, and rejection.
+The alias-preserving option also needs annotation extraction/consumption and
+inactive-subtree handling. A binary formula constructor that is actually
+rebuilt needs both decomposition and later reconstruction; the stock helpers
+already executes11+27 primitive instructions before its continuation-stack
+overhead. This is a work cost per visit, NOT a source-node or state lower
+bound, since one loop can share those helpers for every node.
+
+No justified physical state floor is currently available. A competitive
+implementation would have to fit all genuinely new traversal/control nodes
+within roughly the nine-node credit for the three-row replacement, or also
+exploit removal of redundant rows and simplification of the K bundle. That
+is a concrete pricing threshold, not evidence that it is impossible.
+The synchronized-witness proposal in the equality-seed lane is a much more
+local change and should be priced before building this new interpreter.

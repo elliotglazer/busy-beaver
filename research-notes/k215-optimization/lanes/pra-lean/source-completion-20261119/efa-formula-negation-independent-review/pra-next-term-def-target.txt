@@ -1,0 +1,69 @@
+Precise next PRA Term DEF source implementation target
+
+Prerequisites remain source-only. Recursion packet handoff is
+f2505f094a1e47e3b9de7824c2f43f9d2345e5cf13c171b7a65f9521eb81bd83,
+with RecursionEquations f74d082ac2425c5725b1b68016582b3fee4b64fc71ce3faae16eb6a52495e035
+and ParameterFreeRecursion a0ed1177a36b043fd8990070f387898d44474587e9f97f94e2e8491cf362b2fe.
+Independent review is queued; no compiled or kernel acceptance is assumed.
+TermCompilation remains915541a7eacf04b60a8366814def255ff909eb0e9810b66dfbf7c7a7b476cea8.
+
+Next bounded component: a new module importing unchanged TermCompilation and
+ParameterFreeRecursion, implementing these two actual data-driven constructors.
+Below D means Horn.Derivation and E means Horn.equal; app/primRec/zero/succ/finCase
+are the existing frozen StandardPRA constructors/definitions.
+
+recursionZeroInstance:
+ {k n : Nat} -> (g : Function n) -> (h : Function (n+2)) ->
+ (args : Fin n -> Term (k+1)) ->
+ D (E (termCode (app (primRec g h) (finCase zero args)))
+      (termCode (app g args))).
+
+recursionSuccInstance:
+ {k n : Nat} -> (g : Function n) -> (h : Function (n+2)) ->
+ (index : Term (k+1)) -> (args : Fin n -> Term (k+1)) ->
+ D (E (termCode (app (primRec g h) (finCase (succ index) args)))
+      (termCode (app h (finCase index
+        (finCase (app (primRec g h) (finCase index args)) args))))).
+
+All actual terms, g/h and arities are data. Neither constructor should take a
+recursion equation, tuple correctness certificate, constancy law, interpretation
+or earlier proof of the desired equation as a premise. Cases on n are essential:
+the no-parameter representation uses a singleton input, not a pair with a dummy.
+
+For n=0:
+The base consumes functionRecursionBaseZero directly, retaining the bare code
+of the actual nullary g. The step postcomposes functionRecursionStepZero with
+v=termCode index, reassociates, distributes P(I,F) through v, and consumes
+leftIdentity v to get H P(v,Fv). This is the actual unary term equation.
+For n=m+1:
+Let A=pack(n, i -> termCode(args i)), v=termCode index and V=P(v,A).
+Postcompose the actual base equation FB=G with A. Derive BA=P(Z,A) using pair
+composition, zero and left identity, then transport to F P(Z,A)=G A.
+Postcompose FT=H P(L,P(F,R)) with V. Derive TV=P(Sv,A) by distribution and
+L/R projections; derive P(L,P(F,R)) V=P(v,P(FV,A)) using distribution twice
+and the same projections. Reassociate under F/H. Literal pack for each positive
+arity and finCase reduce to the existing singleton/no-terminal-zero convention.
+Consume these constructed tuple equalities in the new term constructors.
+
+Then assemble the five frozen DefiningEquation cases using existing zeroInstance,
+projectionInstance, compositionInstance and the two new recursion constructors.
+A useful exact arbitrary-instance statement is:
+ for {n k}, s t : Term n, d : DefiningEquation s t,
+ sigma : Fin n -> Term(k+1),
+ Nonempty (D (E (termCode(s.subst sigma)) (termCode(t.subst sigma)))).
+This includes n=0 without pretending termCode accepts an empty context; sigma
+is then the actual empty map into a nonempty dummy context.
+
+Important carrier constraint: frozen DefiningEquation lives in Prop, while
+Horn.Derivation lives in Type. A generic direct computational definition obtained
+by case-eliminating arbitrary d into Derivation is not automatically legal Lean
+elimination. Keep the individual instance constructors data-driven. The generic
+aggregator can be a theorem returning Nonempty(Derivation ...), allowing Prop
+elimination, without introducing choice or changing the frozen source datatype.
+If a later consumer requires a computable Type-valued certificate instead, its
+actual source data representation must be supplied and audited explicitly.
+
+This component closes the Term DEF cases only. It does not supply Goodstein,
+the full finite equation interpreter, the positive-instance refutation producer,
+or the final closed E(Z,C(S,Z)) input. It does not require observing any historical
+batch result and must not claim the queued recursion source has compiled.

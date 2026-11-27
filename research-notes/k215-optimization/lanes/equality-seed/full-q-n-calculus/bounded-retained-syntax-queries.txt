@@ -1,0 +1,197 @@
+Bounded retained-syntax queries and subtree extraction
+Recorded UTC: 2026-11-13T07:33:20.974111+00:00
+Author: q195_epsilon
+Status: conventional bounded-arithmetic construction. No kernel theorem.
+This supplies syntax queries to the separate capture-S and V/T/Alpha histories.
+
+Pinned intake
+Use positive-parse-retained-ast-interface.txt in this lane, SHA256
+0bb8bedccf7e5ad65db0e86a440d6eb7fda2c0f4c4bba009fd375e43caa348db,
+and its Parse source pin97315d49da640e8151dc0fc66ceda664ccdf468bd0ef631176cb07bad0df46fe.
+The occurrence table satisfies Parse_H^R(c,T). It has s<=L(c) nodes.
+All explicit labels are positive, below H, and at most c. Its record format
+and tag-sensitive used child indices are unchanged.
+
+Fix a requested subtree root i<s and a queried positive label v. Requested
+x,y,z may be included too. Choose b>=max(2,c,H+L(c),v,x,y,z), m=L(b),
+B=2^(2m^2), W=2^(65536m^4), using the exact previously reviewed Omega1
+construction. Thus s<=m, all input/query labels<B, and all powers used below
+have bounded Exp witnesses extracted downward from W. No new Omega1 use is
+needed for a query once this common budget exists. A later transformed tree
+must itself fit the chosen common c/label budget; the original input bound
+is not silently applied to arbitrarily enlarged output formulas.
+
+1. Ancestors are constructed, not assumed semantic relations
+
+Use the already constructed strict ancestor matrix Anc(j,k) from the pinned
+positive semantic certificate. Its construction is the following bounded
+row recurrence, so it applies to each retained occurrence table supplied:
+process j from s-1 down to0; for root j=s-1 set every cell false; otherwise
+with p=parent(j)>j set Anc(j,k) iff k=p or Anc(p,k). The parent row is already
+available. There are s^2 boolean B-fields. A bounded append induction over
+the cells supplies the actual matrix. Each cell is0 or1 before it is encoded.
+
+The same descending bounded induction proves Anc(j,k) exactly records the
+strict parent chain, implies j<k, and respects the child's declared parent.
+Define Desc_i(j) iff j=i or Anc(j,i). This tests membership in the subtree
+rooted at i, independently of any binders outside that subtree.
+
+2. Actual support and nearest-binder scan witnesses
+
+For an R node j, define Candidate_i,v(j) by Desc_i(j) and
+(u_j=v or v_j=v). Here v_j denotes the second label field, while the queried
+variable is v. There is no candidate at F. Primitive E is absent by intake.
+For each j<s define the bounded condition
+ Match_i,v(j,k) iff Anc(j,k) and Desc_i(k) and tag_k=Q and u_k=v.
+A matching binder may equal the subtree root i; it must be a STRICT ancestor
+of j. This correctly protects the root's binding while excluding external
+ancestors. Every matching k is a natural below s.
+
+Construct a scan for every j, over k=0,...,s. Initially near=s. On examining
+k<s, replace near by k exactly when near=s and Match(j,k); otherwise keep
+it. A six-field row (j,k,near,0,0,0) records each prefix. The invariant is
+ near=s iff there is no matching h<k;
+ near<s implies near<k, Match(j,near), and no matching h<near.
+All quantifiers are bounded by s. The next near is explicitly supplied by
+the displayed finite case distinction. The scan is constructed by the
+fixed-bound append induction, not merely specified by this invariant.
+Since parent-chain indices increase outwards, the least matching index is
+the nearest matching binder. This is an actual bounded nearest witness.
+
+An atom occurrence j is free for this query exactly when Candidate(j) and
+its final near=s. Scan j=0,...,s to accumulate a boolean and the least free
+occurrence plus slot. Use slot0 if u_j=v, else slot1; if both match choose0.
+The no-witness sentinel is occurrence s, slot0. The invariant says that the
+stored pair is the lexicographically least free occurrence/slot in the
+processed prefix, or the sentinel iff none exists. Rows
+(j,found,occurrence,slot,0,0) again give an explicit six-field prefix trace.
+The final bit therefore equals v in FV(subtree_i), with a concrete least
+witness when true and a bounded universal no-witness statement when false.
+
+A Labs query omits the binder scan. Its candidate includes an R operand or
+a Q binder at any Desc_i node. The same outer scan returns the least label
+occurrence/slot. For Q use slot2. This recognizes all explicit labels, not
+just free ones. In particular a variable may be absent from FV while still
+present in Labs, which matters to the fresh-name rule.
+
+3. Maximum label and height also have constructed bounded graphs
+
+For the subtree maximum, scan all j<s. If Desc_i(j), form its local candidate
+ max(u_j,v_j) for R, u_j for Q, or0 otherwise.
+Start with current maximum0 and occurrence sentinel s. Replace maximum and
+its witness only when the candidate is strictly larger; choose slot0 for
+a tied R pair. A six-field row stores the scan position, maximum, occurrence,
+slot and two zero fields. The invariant gives the maximum over the prefix
+and its least occurrence/slot witness. Since every candidate<=c and<H,
+every state has maximum<=c and fits a B-field before append. If no explicit
+label exists, the result0 with sentinel is exact. No search through all
+values below H or c is performed. The maximum is obtained from s records.
+
+A postorder height table is also available: F/R have height0; I has
+1+max(height_left,height_right); Q has1+height_left. Already processed child
+indices are smaller, so height_i<=i<s follows by bounded induction before
+each append. The stronger height bound from positive code doubling can be
+consumed separately by the history scheduler. No unbounded recursion is
+used to construct this finite table.
+
+4. Subtree extraction constructs a genuine new occurrence certificate
+
+The compiler may instead retain the original table with a selected root.
+If a standalone Parse certificate is needed, construct it as follows.
+Scan j=0,...,s, recording bit d_j=Desc_i(j) and prefix rank
+ r_0=0, r_(j+1)=r_j+d_j. Each rank<=j<=s. Put r=r_s.
+For selected j, its new index is r_j. This is strictly increasing on selected
+nodes. Every selected nonroot has a selected parent. All selected children
+are selected and still precede their parent. The root i is the greatest
+selected index, so its new index is r-1.
+
+Process selected nodes in their old increasing order. Copy tag,code,u,v.
+Map USED child k to r_k, even if that mapped index is0. Map a nonroot parent
+p to r_p; map root i's parent to the sentinel r. Leave all unused fields0.
+Append the resulting eight-field records, then the leading length field
+in the original packing convention. This is a finite table transformation
+with already available selector/rank witnesses, not a raw numeric decoder.
+All records are supplied by explicit field equations.
+
+The remaining Parse bounds follow inside the same bounded theory.
+Positive constructors make each child code smaller than its parent. The
+parent-chain induction therefore gives code_j<=code_i for Desc_i(j).
+To show r<=L(code_i), construct counts n_j of Desc_j by a bounded scan over
+k<s. Every partial count<=s. Unique-parent and child-slot clauses partition
+an I subtree into its root and two disjoint child subtrees, and a Q subtree
+into its root and body. Hence n_F=n_R=1, n_I=1+n_left+n_right,
+n_Q=1+n_body. The established positive-code inequalities give
+ L(I(a,b))>=L(a)+L(b)+2 and L(Q(u,a))>=L(a)+1.
+Bounded induction on j proves n_j<=L(code_j). In particular r=n_i<=L(code_i).
+The same construction preserves positive labels below H and at most code_i,
+since each used binder/atom label is bounded by its own node code and that
+code is bounded by code_i. Thus the extracted table satisfies exact
+Parse_H^R(code_i,T_i). It is not merely a graph with the original larger c.
+Use the common admissible B budget, which already dominates code_i and
+H+L(code_i). If a consumer requires a smaller canonical radix instead,
+repacking its same fields is a separate bounded digit-copy operation.
+
+5. Fixed table bounds and literal induction form
+
+All field values above are below B. For a single subtree/variable query,
+the ancestor matrix, descendant/count scans, nearest-binder scans, free/Labs
+and max scans, selector/rank table, height table, and extracted table use
+fewer than128m^2 B-fields in total, even with fixed six-field scan rows and
+headers. For example each all-j six-field inner scan has at most
+6s(s+1)<=9m^2 fields for m>=2. Original/extracted parse tables each use
+at most8m+1 fields. This leaves ample space within the explicit total bound.
+Take U=2^(256m^4), extracted from W. All tables and their concatenated padded
+bundle are below U. This is a fixed-height bound and is independent of c
+except through m. Queries are reconstructed on demand for each later call;
+a simultaneous collection over all calls is the separate scheduler's work.
+
+For each N-field construction, N<=128m^2, use the literal guarded induction
+ t>N OR exists p<=U exists X<U [Exp(2m^2*t,p) and X<p
+   and every already appended field obeys its stated bounded invariant].
+At t=0 choose p=1,X=0. At t<N the preceding local equation supplies the next
+field a<B. Set p'=B*p and X'=X+a*p. Then X'<p'<=U. All earlier digits stay
+unchanged. The required p' exists by the already available downward Exp
+witnesses. Field access, Anc, Desc, Match and the scan invariants have only
+bounded quantifiers, with auxiliary witnesses bounded by U,W or fixed
+polynomial products. At t=N the induction guard handles all later indices.
+A reversed-order ancestor scan or a nested scan is flattened by its explicit
+bounded pair of loop indices; all read dependencies precede the appended
+cell. No least-element or collection principle beyond these bounded scans
+is assumed.
+
+6. Result supplied to the other lanes
+
+For every actual retained Parse_H^R input and query within the common bound,
+T=Q+I-Delta0+Omega1 conventionally proves the existence of the explicit
+support/FV/maximum/height/subtree query certificates described above, with
+exact field meanings and the fixed bounds. The proof is a bounded induction
+construction and still requires formal implementation for a kernel theorem.
+It supplies the exact queries used by fresh-name choice and caller guards.
+It does not construct capture-safe S, its output certificate, the V/T/Alpha
+call history, or the final native proof-number stream. Those are separate
+assigned components. In particular no equality between lexical L_H and
+capture-safe S is used anywhere in this construction.
+
+7. Uniform queries on current labels over the same fixed shape
+
+The capture-S history can reuse the same topology while changing labels.
+Let a separate current-label array supply every used R operand and Q binder,
+with all supplied labels positive and at most L*<B. It leaves tags, edges,
+parents and protected F fixed. Query v must also be<B. The query construction
+above remains valid verbatim when u_j,v_j are read from this CURRENT array.
+Its proofs of Anc/Desc do not use labels. Support, nearest-binder and FV
+invariants use only finite equality tests on current labels. Maximum and
+its witness now have bound L* rather than the original c or H. The same
+prefix inductions construct their actual scan witnesses. A further3s
+B-fields suffice to retain the current binder/two-operand array, within
+the128m^2 field budget.
+
+This corollary is about exact syntax queries on a positive decorated tree.
+It does not claim that the original code fields still encode that tree
+once its labels have changed. The old height/count/topology remain valid.
+A compacted subtree copies the CURRENT labels and preserves their binding
+incidence. Its numerical Parse statement must wait for separately bounded
+bottom-up re-encoding of those current labels. In particular it would be
+wrong to retain code_i and claim Parse_H^R(code_i,T_i) for that mutable case.
+Section4's exact numerical Parse conclusion applies to the unchanged input
+labels; this corollary deliberately has a different output contract.

@@ -1,0 +1,354 @@
+Guarded Q218 source-instruction history envelope
+
+Conventional source proof in T=Q+I-Delta0+Omega1, not a new Lean theorem.
+This note extends the paid macro-history construction to the actual nine-register
+source instructions. It does NOT bound binary-machine runtime, physical tape
+histories, the approved HFS trace predicate, or the entire ordinary-Q FullTr
+construction. No large number or instruction trace is expanded here.
+
+1. Fixed sources and the precise new interface
+
+All paths are workspace relative. Read mathematical dependencies, not their
+acceptance records, are:
+ lanes/q-machine/viable-alternative/q218-bounded-persistent-enumeration.txt
+  9a84d27d985f30ba030b8b57de47a54c810103c4d941f74e5b770036b0e31af3;
+ lanes/q-machine/viable-alternative/q218-bounded-command-word-construction.txt
+  531c03138095545e2e02564af7d0d2d236b6edf211c446a3b25ac967521df990;
+ lanes/integration/pra-ordinary-q-functional-independent-review/
+ native-soundness-metatheory/source-enumerator/site50-persistent-enumerator-v2.txt
+  4a2d2c0dcf64b5ee62d71351f4577f0385be7dc5b772e40c6a7754c2a52776f2;
+ lanes/integration/pra-proof-translation-technique-review/
+ ordinary-q-fixed-suppliers/native-to-q-audit/source-command-execution/
+ source-command-execution-proof-v1.txt
+  8255dbadd481c8bafc21ccc3682b5d0e5eadea59d21c871422de7c4c2a22d7e2.
+
+The source table is source.sites.json, SHA256
+70cfd2c7fb18e49ac47d0e2ce9b578f4d3ef69943a8bad1efd72d167cea5ddfd,
+under lanes/q-machine/viable-alternative/q-full218/. Its exact semantics are
+M6/Source/Semantics.lean in the pinned PA196 checkout, SHA256
+8a3b455bd44831ce4f593dd32345dd53b17b8471bac13631b259e637faa88ce2.
+Actual source registers are N,T,W,A,D,H,X,Y,L. The source boundary is site50
+with vector [4,0,0,0,0,0,0,0,0], never source0 with zero registers.
+
+Use the literal Delta0 Exp graph from pinned Foundation Exp.lean. Its retained
+LF-normalized SHA256 is
+16b0e560464126d33d6a140fa2853c27834e281885e4b5bb97db1f42528a6082.
+The current local file has CRLF lines and raw SHA256
+15be91e6592911e9225c3b28086a99475881b57638da51506d651df32bce4263.
+The checker binds both exact raw bytes and the stated normalization; there is
+no other source difference and no dependency file is edited.
+Its ISigma0 uniqueness, successor, add_mul, monotonicity and bounded downward
+extraction are the precise tools; ISigma1 totality/range_exists is not used.
+The bounded extraction proof is bounded-scan-existence-from-omega1.txt,
+23b439c95be1ce06e9a3d0fe41af0e67d40e13758c8e6705901f3ce504165c79.
+Digit access and packing are the same Dgt construction of
+lanes/logical-basis/bb195-metatheory/packed-native-proof-delta0.txt.
+
+The body proof supplies fixed arithmetic loop invariants and the bound
+ f(B)=100(B+1)^3, bodyCost(B)<=4702*f^[4702](B), B=2+sum(entry vector),
+and intermediate register sums <=f^[4702](B). The enumerator proof pays
+fetch/dispatch with cost <=100(N+L+2)^3. Those PRA history constructors are
+NOT assumed to be T-total. Sections5-6 reify their actual decreasing-loop
+proofs with bounded history witnesses available from the new guard.
+
+2. Resource parameters and exact convention for powers
+
+Let c>=33 be the compiled reset-word candidate and let v>=v3, where
+ v3=2^130+1
+is the fixed standard width paid in the site50 proof. Put
+ p=c+v+256, K=(c+1)^2.
+The local resource hypothesis is THREE successive exact witnesses:
+ Exp(p^4,U), Exp(U,W), Exp(W,Z).                              (G3)
+Write this as E3(p^4) only as an abbreviation for that bounded graph chain.
+No E_i is a new total function of T. Ordinary fixed numeral powers such as
+p^4 and V^3 are multiplication terms. A fixed constant such as 2^18816 below
+means one particular standard natural (or a fixed sequence of doublings),
+not an application of a total exponentiation function to a variable.
+
+Downward extraction and the conditional exponent laws give
+ Exp(p^3,V), Exp(V,R), Exp(V^2,H), Exp(V^3,D).
+All these witnesses are <=W. In familiar notation,
+ V=2^(p^3), R=2^V, H=2^(V^2), D=2^(V^3).
+They exist because p>=256 and V^3=2^(3p^3)<U=2^(p^4).
+Let s=V^3. D will be the exact source-history radix and s its field width.
+The existing macro history uses radix R, seven fields per record and at most
+K active command transitions. It has all four stores <R, N<=c+1<R, L<=c<R,
+and actual decoded operands <=c. Its terminal flag1 denotes a genuine SHIFT
+halt; Done padding alone does not count as a halt.
+
+We first prove a LOCAL flattening lemma from this valid macro history, starting
+with S3, and flag1 at its end. The native-packet corollary in section8 supplies
+that history using the already paid E5 construction. This separation avoids
+pretending arbitrary unused native rows or compiler tables are bounded by c.
+(G3) bounds all NEW source-history data; prior input objects may be bounded
+by the larger common native-packet guard in section8.
+
+3. A uniform source-step/value bound without computing giant polynomials
+
+For B>=2,
+ f(B)<=800B^3<=B^16.
+Consequently, by the fixed4702-fold composition,
+ f^[4702](B)<=B^(16^4702)=B^(2^18808).
+This is a fixed polynomial estimate, not an input-height power tower. The
+estimate may equally be written with finitely many conditional Exp witnesses;
+no expanded monomial or its enormous coefficient is stored by this note.
+
+At a live clean fetch boundary, each store field is <R and N,L<R. During
+fetch and dispatch the scratch and selector components are <=the seed<=c;
+N is at most c+1. Thus 2+sum at every body entry is <=16R. Fetch intermediate
+registers also satisfy that bound. The startup body has entry sum4 and is
+covered by the same estimate. With R>=2, 16R<=R^5 and 4702<R^13. Therefore
+ bodyCost(16R) <= R^(5*2^18808+13),
+ and every body intermediate register is below the same bound.
+The fetch cost is <=100(2R+2)^3<=2700R^3<=R^15.
+Adding fetch and body costs costs at most one further factor R, since R>=2.
+Fix the standard coefficient C=2^18816. The elementary comparison
+ 5*2^18808+14 < C
+therefore gives a uniform bound R^C for each WHOLE command's source steps
+and all its intermediate register values. It also bounds the initial startup
+AX body. Each inequality about R^C abbreviates its conditional Exp(C*V,-)
+value; this exists from the next comparison, rather than by unguarded powers.
+
+Since p>=256, p^3>=18817. Hence V>=2C>=C+1. Also K+1<R. The startup body
+plus at most K source commands therefore have total source length
+ m <= (K+1)*R^C <= R^(C+1) <= 2^(V^2)=H.                 (L)
+All their register values are <=H. Their control codes are <=4704<H.
+Every command starts with the actual macro-history store bounded by R again;
+this is an endpoint equality, NOT a reset of its values. We do not iterate the
+coarse f bound4702*K times and silently assume the same fixed exponent.
+Within one command use the fixed phase profile b_j=f^[j](16R), j<=4702.
+At its end the exact returned store is the already bounded next macro record.
+This is the point at which persistence and the sharper macro store invariant
+are consumed in the source-length estimate.
+
+4. Exact auxiliary arithmetic source-history code
+
+This is a new explicitly specified auxiliary source code, not a replacement
+for a frozen machine trace or its HFS coding. Encode source control by
+ halted=0, exited=1, malformed=2, at(i)=i+3.
+The mapping is injective on ALL source controls, including at(i) for i>=4702.
+For a vector r=(r0,...,r8), define Next218(a,r;a',r') by the literal finite
+instruction table obtained by resolving the pinned source paths exactly as in
+M6/Source/Syntax.lean. The expansion rule is fully specified:
+ - a=0,1,2: a'=a and r'=r;
+ - a=i+3, i<4702: use that site's resolved inc, dec, jump or halt;
+   inc rj sends rj to rj+1; dec uses its zero or positive successor and
+   subtracts one only in the positive case; all other components stay equal;
+   jump preserves every register; CH sets a'=0 and preserves the vector;
+   destination some k has code k+3; genuine destination none has code1;
+ - a>=4705: a'=2 and r'=r, matching failed lookup at an out-of-range at(i).
+If an in-range resolve fails, its branch also has a'=2,r'=r. The actual pinned
+source has all sites resolved. Expanding the finite4702-way case distinction
+uses only fixed numerals, equality, order and addition, so it is Delta0.
+A path or receipt label is not an extra axiom. The accompanying check records
+the exact resolved-table fingerprint from the actual source; this paragraph
+specifies how each of those literals becomes an arithmetic formula.
+
+Use Dgt(A,b,D,x) exactly as follows, for b>0:
+ x<D AND exists q,t,u<=A [A=b*q+u AND u<b AND q=D*t+x].
+For a witness Exp(s,D), fixed-width decoding is functional, including zero
+fields. No uniqueness across different possible width witnesses is claimed.
+
+A source trace packet has TWO little-endian header fields followed by m+1
+TEN-field records:
+ header: m, s;
+ record j: control_j, N_j,T_j,W_j,A_j,D_j,H_j,X_j,Y_j,L_j.
+In that record, the name D_j denotes logical register D, not the radix.
+The digit position of record j is the exact value b with
+ Exp(s*(2+10*j),b).
+Its ten fields are Dgt at b,b*D,...,b*D^9. Each field is quantified <D.
+
+Define SrcHalt218(P,s,D,E,m) by the bounded formula:
+ Exp(s,D), m<D, s<D, Exp(s*(2+10*(m+1)),E), P<E;
+ Dgt(P,1,D,m), Dgt(P,D,D,s);
+ row0=(53,4,0,0,0,0,0,0,0,0);
+ rowm has control0;
+ for each j<m, rowj's control is in[3,4704] and rowj,row(j+1) satisfy Next218.
+Rows are bounded existentials with positions <=E and fields <D. Thus the last
+line also asserts this is the first halt, with no exited or malformed prefix.
+The row0 control53 is at50 under the stated coding, NOT native machine state53.
+The list relation is exactly ordinary source Steps. Since no prefix control
+is exited, it is also the same cyclic-source history; no artificial restart
+is added. This definition is independent of any literal tape representation.
+
+5. Position and history witnesses fit the guard
+
+Let e*=12*s*(H+1). Then
+ s*(2+10*(m+1))<=e* whenever m<=H.
+We prove e*<W BEFORE any source-history induction. Since H>=1,
+ e*<=24*s*H<32*s*H=2^(V^2+3p^3+5).
+For p>=256, p^4>=2p^3+1, so U>=2V^2. Also
+ V^2=2^(2p^3)>3p^3+5.
+The latter follows from the elementary conditional exponent induction
+2^(2z)>3z+5 for z>=3: the base is64>14 and multiplying by4 preserves the
+inequality at z+1. Therefore V^2+3p^3+5<U and e*<2^U=W.
+
+From Exp(W,Z), downward extraction now supplies Exp(e*,E*) with E*<Z.
+All source row positions, the radix, fixed powers D^j and source packet bounds
+needed below are downward extractions or fixed products of exact position
+powers <=E*. Further, m<=H<D and s<D, so BOTH header fields really fit D.
+No array length or width is placed in a radix too small to contain it.
+Every source register and every valid control also fits D strictly.
+
+The headerless payload of m+1 rows has at most10(H+1) fields. If Y is that
+payload, set P=m+D*s+D^2*Y. The displayed inequalities give
+P<D^(2+10*(m+1))=E<=E*<Z, and the digit equations give the exact header and
+unchanged source records. This multiplication is a fixed operation, not a
+recursion that assumes a pre-existing packed trace.
+
+6. Guarded bounded construction in T, not a transfer of PRA totality
+
+Use the fixed-bound packing lemma from packed-native-proof-delta0.txt. If a
+partial field sequence has value Y<pos and pos=2^(s*t), the next field x<D
+is appended by Y'=Y+x*pos, pos'=D*pos. Then Y'<pos', old digit moduli divide
+pos, and every old digit is unchanged. Exact pos' exists below E* before
+append. This proof is I-Delta0 using multiplication, bounded division and
+conditional Exp laws. Apply it to rows by ten successive field appends.
+The existence of E* supplies EVERY needed position witness, not a separate
+unbounded collection principle for all row powers.
+
+Here is how the actual local source proofs lift to bounded existential trace
+proofs. Hold D,E*,H fixed, and use bounded formulas whose witnesses are
+(length<=H, payload<E*, position<=E*) plus bounded current register tuples.
+The formula asserts the exact entry, all earlier Next218 edges, the prescribed
+loop/phase invariant and its current endpoint. All its universal indices are
+bounded by the current length or a fixed phase count. All its digit/Exp
+witnesses are bounded by E*. It is therefore Delta0, even though it asserts
+existence of an entire already-built partial trace.
+
+For the named elementary loops, use exactly the decreasing parameters from
+source-command-execution sections3-6 and enumerator section6:
+ - transfer/COPY: induction on units already moved, preserving sums and the
+   full unrelated register frame; counts3u+1 and7u+2;
+ - PAIR: the triangular invariant and induction on its original s=X+T;
+   q(0)=1, q(s+1)=7s+5+q(s), bounded by4s^2+5s+1;
+ - UNPAIR: induction on units consumed from original J, with
+   J+P(X,Y)=Jold and X+Y<=Jold. Inner drains are transfers bounded by Jold+1.
+   Each round costs at most3Jold+8, so the whole decoder costs at most
+   3Jold^2+14Jold+3. Bounded Cantor inversion is the unique pair(a,b)<=Jold
+   with P(a,b)=Jold; bounded search/induction proves its existence and uniqueness;
+ - CONS, PUSH, READH/READD and TIMES: finite concatenations of the preceding
+   traces, the sixfold drain invariant T+4Y constant, and unchanged frames;
+ - CMP/MP comparison and the SHIFT guard: induction on min of the compared
+   counters followed by the stated drains; the zero/equal/unequal exits are
+   the actual source edges. The last successful SHIFT executes CH10, rather
+   than treating entry10 or a failed comparison as an arithmetic halt;
+ - fetch: its two proved2-step or7N+4-step branches, the exact14-row decoder
+   and the one/two dispatch steps.
+
+These are bounded inductions on scalar counters, with finite straight-line
+step append at each iteration. Nested drains use their already constructed
+bounded trace lemma; they do not call an arbitrary total recursive evaluator.
+The q and U recurrences in the PRA presentation need NOT be installed as new
+T-total function symbols: use the displayed polynomial bounds and existential
+length/payload witnesses instead. The state invariants, branch identities and
+polynomial inequalities are those read in the actual source proof. The exact
+macro intervals and operand/cache order are its finite pinned binding, so this
+construction does not assume correctness of an unnamed compiler.
+
+For one command, use the fixed phase profile b_j=f^[j](16R), j<=4702, rather
+than infer f(H)<=H. At phase j its input sum is <=b_j; the next bounded local
+trace has time and output bound b_(j+1). Each b_j is a fixed polynomial term
+because j ranges over a FIXED STANDARD finite list. A finite composition of
+these bounded I-Delta0 proofs supplies the whole body, with the positive length,
+correct port and boundR^C from section3. Prefix composition uses the paid
+fetch proof. The startup AX body uses the same construction at its literal
+zero operands. It returns (N=4,S3,L=0) and does not halt. The existing fixed
+bound W3+16<=2^(2^130), with v>=v3, gives S3 fields<2^v<R. W3 is retained as
+its exact fixed Stack expression, never evaluated as an expanded numeral.
+
+Now perform I-Delta0 on j<=K over the EXISTING macro-history records. The
+bounded induction assertion has a source clock m<=(j+1)R^C<=H, a headerless
+source payload Y<E*, its exact current position, and these cases:
+ - if the macro prefix has not halted and is not Done, the last source row
+   is EXACTLY its current clean Fetch(N,L,S) and all earlier rows are valid;
+ - if the macro prefix has halted, its last source row is the genuine halted
+   vector; retain this finite history unchanged on subsequent macro padding;
+ - if Done was reached without halt, retain its actual finite source prefix
+   ending at that clean Fetch; do not call Done a halt or append fictitious steps.
+The base is the newly constructed StartupBody trace, not a reset to a fetch
+state. At a live step, bounded digit access reads the actual next macro record.
+The fetch/body construction just paid appends the matching source segment,
+without duplicating its entry row. For a returned command its endpoint equals
+that next macro record in EVERY register; for a halting command stop at its
+actual halted vector. Its post-halt source registers need not equal the macro
+history's pre-HALT padding store. The latter is only an arithmetic certificate
+field, not a source configuration used for a further step.
+
+Bounds(L) guarantee capacity before each append. Partial source traces and any
+local helper traces use the same global D,E* and at mostH+1 records; concatenation
+is the bounded digit-copy construction, not an unbounded array-collection step.
+At j=K the supplied macro flag is1, so the Done-only case is excluded. We have
+an actual source trace ending at its first halt. Finally add the two header
+fields as in section5. This proves SrcHalt218(P,s,D,E,m) with P<E<=E*<Z.
+Every new checking/history/accessor witness is bounded by Z before its induction.
+This is the new guarded T argument; bare PRA definability was not a premise.
+
+7. Exact local theorem and limits of its conclusion
+
+T proves the following explicit guarded statement. Suppose c>=33, v>=v3,
+(G3), and a valid seven-field macro history at radixR of at mostK steps with
+initial Fetch(4,0,S3), the exact schedule/command equations, their retained
+store bounds, and final flag1. Then there are m<=H, s=V^3, D,E,P<Z with
+ Exp(s,D), Exp(s*(2+10*(m+1)),E), P<E,
+ SrcHalt218(P,s,D,E,m).
+The initial source row is literally site50 [4,0,0,0,0,0,0,0,0]. All intermediate
+nonterminal source rows are actual valid sites. This conditional theorem has
+no arbitrary semantic leaf, successful-run premise or unproved source-loop
+termination assumption: the macro history is a specific already-constructed
+input object, and section8 pays it from the native proof.
+
+It is an exact arithmetic source trace, not an HFS physical-machine trace.
+The64-padding frame,66-entry physical file, native start74 and the128704-step
+blank prefix are not fields of this nine-register source code. The separate
+source/physical comparison must consume those actual objects. In particular
+one cannot infer physical runtime or its arithmetic trace code from(L).
+
+8. Native-packet corollary: a sufficient E6 guard
+
+Let the input be the unchanged valid12-field native218 packet, with n>=1 rows,
+width w>=4, its exact packet-power witness and selected root conclusion1.
+Fix v=v3 (or any v>=v3), and put q=n+w+v+256. Supply SIX exact successive
+exponential witnesses starting at q^8; call them T1,...,T6. This is the explicit
+E6(q^8) resource guard, not six Omega1 applications.
+
+The first five witnesses provide the previously proved E5 macro construction,
+including its native word table, exact reset/compiled/SHIFT word, candidate c,
+parser tails, persistent macro history and final flag1. Use the already paid
+N0=4 adaptation. Its candidate satisfies c>=33. The word construction gives
+c<E3(q^4), with all original compiler objects bounded by the common T5.
+Writing A=E3(q^4), v+256<=q<A gives
+ (c+v+256)^4 <16*A^4 <=E3(q^5)<=E3(q^8)=T3.
+This is precisely the old guard-composition inequality, with ample slack.
+
+Downward extraction from Exp(T3,T4), then Exp(T4,T5), then Exp(T5,T6) supplies
+Exp(p^4,U), Exp(U,W), Exp(W,Z), with Z<=T6, for p=c+v+256. It also supplies
+the original R=2^(2^(p^3)) and the exact macro-history witnesses. Use the same
+macro history and its stored actual values; no rerun from a zero store occurs.
+The guarded construction above now yields SrcHalt218(P,s,D,E,m) with all new
+witnesses <=T6. Old compiler/packet objects remain within the common T6 as well.
+This proves the new source-history implication from an exact native refutation
+under E6((n+w+v3+256)^8). It adds ONE level to the paid native-to-macro E5 guard.
+No minimality of that height or coefficient is claimed.
+
+9. Nested-cut consequence and the remaining end-to-end boundary
+
+The existing finite-family-and-cut-obstructions.txt sections5-6 construct, for
+fixed standard H, nested initial T-submodels J_H: take a logarithmic cut inside
+the preceding T-model and then its C1 T-subcut. Their proved contract supplies
+E_H(P(a)) in the ambient model for a in J_H and any fixed polynomial P. It does
+not say a raw iterated logarithmic cut itself models T.
+
+Consequently that already-stated cut mechanism can supply the SIX-level native
+resource guard when the native packet dimensions lie in the appropriate J6.
+The fixed constant v3 and q^8 are covered by arithmetic closure. This gives the
+cut-local SOURCE-history implication just proved, and nothing about the literal
+binary machine until its own step/trace construction is supplied.
+
+Moreover FullTr's conventional PRA totality does not by itself show that its
+native row count/width lies in J6 for an ordinary-Q proof in a specified cut,
+or that a fixed-height bound in that ORIGINAL proof code has been proved. A
+separate quantitative frontend or cut-preservation argument is needed before
+advertising an ordinary-Q-to-machine fixed-height consequence. Neither missing
+physical coverage nor this quantitative frontend interface is concealed here.
+No new independence theorem, frozen target, or machine table is claimed.

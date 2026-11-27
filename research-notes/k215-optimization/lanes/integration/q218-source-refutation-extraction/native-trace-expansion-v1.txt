@@ -1,0 +1,144 @@
+Q218: primitive-recursive expansion of symbolic contracts into native runs
+Root construction, pending independent review. 2026-11-19.
+
+1. Scope and exact inputs
+
+Use the actual M6.Zip.step/run/zc/zl/trim, M6.Runtime.sstep/exec/conc,
+M6.Native register routines and Q218.CheckCoverage64 contracts. Assume the
+finite table of successful checkAt600 computations for all4702 source sites,
+including both decrement branches, tied to the actual Q218 table. This finite
+premise is being supplied by the independently reviewed symbolic-coverage
+package. It is stronger constructive data than an abstract existential Coverage
+hypothesis. No concrete tape trace, startup equality, compiled export or
+weak-T totality theorem is assumed or produced by this note.
+
+For a full register file vs define F(vs)=sum(v+2 for v in vs), exactly the length
+of sepsR(vs). The clean input frame has n+66 explicit non-file cells: path length
+plus64-path.length padding, the marker and the one left cell. All relevant
+paths have length<=38. This uses the base64 frame, not the old base38 frame.
+
+2. Expand each symbolic step constructively
+
+A symbolic step carries the fixed original full file vs and natural n. Its
+bit, run and box syntax determines an actual finite run as follows.
+* Orientation/empty-left changes and peeling are equalities of normalized Zip
+  configurations. They contribute zero transitions and no invented stutter.
+* A literal bit transition contributes exactly its actual table row.
+* A successful self-loop over run(b,a,c) contributes a*n+c repeated transitions.
+  The scanR/scanL inductions prove the resulting trimmed endpoints exactly.
+* A file oracle uses the actual Native.box_mark, box_inc, box_dec0 or box_decp
+  construction, retaining its branch guard. Split vs at the bounded index r<9.
+  Follow the source proof's skip/scan, carry, rollback and return routines,
+  appending each actual table transition. Lists and counters are finite codes.
+  No oracle is treated as one physical transition.
+
+Here are conservative costs obtained by counting those source proofs. Writing
+Fp=F(pre) for the prefix before the selected register:
+ mark: skip costs Fp, at most3 fixed steps, return costs at most Fp+2;
+ positive decrement: carry costs Fp, at most4 fixed steps, return at most Fp+2;
+ zero decrement: carry costs Fp, at most7 fixed steps, rollback costs Fp;
+ increment: the forward prefix, selected-register scan and rest carry together
+ cost at most F(vs)+2, the blank/tail steps at most8, and return at most F(vs)+3.
+Thus each oracle costs at most20*(F(vs)+1). The estimate deliberately exceeds
+the exact recurrences. fwd/skip/carry cost one per encoded file cell; ret and
+rollback satisfy the same linear recurrence plus the stated bounded endpoint
+steps. Equalities and trimming do not add transitions. Increment includes the
+actual append-one tail, whose new file length is F(vs)+4, not F(vs)+1.
+
+All these run constructors use primitive recursion on a numeric scan length
+or a finite file prefix. They have explicit bounds and use no unbounded search
+or general proof evaluator. On invalid guarded inputs a fixed default makes
+the constructor total. Quantifier-free induction on the characteristic finite
+trace checks proves in PRA that valid inputs never take that default, that
+adjacent configurations satisfy the actual step equation, and that endpoints
+are the concrete conc configurations in sstep_sound.
+
+3. Uniform single-instruction bounds
+
+Throughout a symbolic execution, the total length of explicit non-box segments
+increases by at most one per step. A bit transition or self-loop moves cells;
+peeling divides a run without changing length; an empty-left view adds at most
+one blank; the positive-decrement oracle adds its one explicit boundary bit.
+These are all constructors in sstep. The sole variable run starts with
+coefficient1. Segment normalization preserves total denoted length. Starting
+at a clean base64 frame, any run crossed in fewer than600 symbolic steps has
+length at most n+666. The box expansion bound depends on the original vs of
+that symbolic contract; its marked/effected view is covered by the four exact
+oracle cases. A completed command's file effect is handled only on passing to
+the next source instruction.
+
+Consequently a successful check with fuel600 expands to at most
+  600*(n+666+20*(F(vs)+1))
+actual transitions. This is bounded by
+  G(n,F)=65536*(n+F+1024).
+The successful check begins with moved=false and ends with moved=true.
+The actual bit step setting moved=true supplies positive duration even when
+some other symbolic scans have length0. The output target normalization is
+an equality of Zip configurations. It neither inserts physical steps nor
+changes the full file.
+
+For a normal source instruction the exact contracts return padding n+extra,
+where extra=1 only for positive decrement and is0 otherwise. They return
+vs unchanged, decr r vs, or incr r vs followed by[1], as applicable. Therefore
+padding increases by at most1, file length increases by at most1, and F
+increases by at most4 per source instruction. The physical-to-logical register
+permutation and all spare cells are kept. For source halt, the terminal
+contract reaches actual native control254 with no outgoing transition; its
+last ordinary step is counted, the failed next lookup is not.
+
+4. Flatten a finite source history
+
+Starting at frame(i,n0,vs0), use the actual finite source resolver and choose
+the appropriate branch from the current full file. Its guards agree with
+readFile and the proved physicalRegister permutation. Expand the selected
+fixed symbolic contract using sections2-3; update the actual full file and
+padding by its exact effect; append the resulting history. When source halt
+is encountered stop. Do not append absorbing source-halt padding as binary
+execution. Given a source history whose final control is halted, select its
+first halted prefix by bounded search if necessary.
+
+After j normal source instructions, n<=n0+j and F<=F(vs0)+4j. Hence for a
+first-halt source prefix of length k, a genuine native terminal history has
+length at most
+  k*65536*(n0+F(vs0)+5*k+1024).                         (B)
+Its construction is primitive recursive in the finite source history. PRA
+checks adjacency and endpoints by induction on the flattened construction.
+Finite histories can initially be coded by any fixed standard PR list coding;
+claiming a particular agreed arithmetic trace formula requires the separate
+exact codec/relabeling proof. Bound(B) counts actual transitions, not symbolic
+steps. A normalized tape side has length at most the initial total support
+span plus this transition count, so explicit configuration-list construction
+also has a PR code bound. No unguarded exponentiation in weak T is inferred.
+
+5. Constructive reflection at an arbitrary native halt time
+
+The reverse frame implication can also be internalized in PRA. Given a native
+history from frame(i,n0,vs0) reaching a terminal configuration after N ordinary
+transitions, follow at most N+1 actual source instructions, expanding each by
+the fixed contracts. Stop if a source halt occurs. If no source halt occurs,
+all N+1 positive native segments concatenate to a successful run of length
+at least N+1, ending at another live source frame. This contradicts the given
+terminal history: determinism and run_add prohibit a successful extension
+past its terminal configuration. Thus bounded source simulation finds a
+source halt. Its step function and the flattening constructor are PR; PRA
+proves the contradiction using their finite characteristic predicates.
+
+For exact source entry site50, combine this reflection with the separately
+reviewed Extract source-refutation constructor to obtain an actual native
+refutation from a hypothetical native terminal history at that frame. Combine
+the forward expander with SearchTime to map a native refutation to a literal
+run from the same frame. Neither transformation uses Con218. The separately
+proved PRA Con218 then proves nonhalting at that frame, once the finite symbolic
+binding premise is paid. No claim about blank input is made without its exact
+startup proof. No new final Lean declaration or changed consistency meaning
+is introduced.
+
+6. Verification boundary
+
+This is a source-level proof with a concrete primitive-recursive construction
+and conservative polynomial time bound in source-instruction count. It is not
+a generated giant run, compiled Lean proof, or encoded PRA derivation. It
+consumes the actual Native loops and actual Runtime cases, rather than
+assuming that an existential Reach theorem supplies a computable uniform
+bound. The symbolic coverage package supplies finite protocol success;
+independent review must check both that package and this expansion argument.

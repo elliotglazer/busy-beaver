@@ -1,0 +1,33 @@
+Next PRA provenance slice after ClosedGrounding feedback
+
+First preserve the original CLOSED source indices. Typed substitution maps
+the context list, but provenance must still identify each original negated
+universal axiom, not silently replace it by a merely related formula.
+Pinned FirstOrder/Syntax/Classical/Rew.lean:412-418 gives rew_eq_self_of.
+For a zero-bound formula with freeVariables empty, its bound-variable premise
+is vacuous (Fin0), and its free-variable premise is vacuous by emptiness.
+Prove the exact rewAux equality using the already identified app/rewAux
+adapter; then transport the actual grounded Expansion back to the original
+formula index. cast_reading and ground_cast must preserve both properties.
+For a whole context prove List.map equality from per-occurrence closedness,
+retaining all original occurrence positions and the validity proof.
+
+Next bounded tuple helper: from Expansion(exs A), enumerate the finite list
+of ACTUAL pairs (t, Expansion(instantiate A t)). exsNil returns no branches;
+exsCons contributes its stored t/head and recurses on the stored tail. Prove
+that its reading is exactly the disjunction of those head readings, and
+that Ground gives a closed t and ground head in every listed pair. Because
+Expansion has a dependent formula index, use a general-index recursion or
+an explicitly justified finite size measure, not an unsupported structural
+recursion on a fixed .exs index.
+
+Then iterate that helper down the ORIGINAL finite existential prefix of a
+negated universal axiom. Retain the original root-occurrence/axiom index,
+append the stored witnesses in the pinned binder order, and prove each
+matrix equals simultaneous substitution by the resulting tuple. A separate
+exact substitution-composition lemma is required; sequential substitution
+must not be silently identified with a Fin-k tuple. Empty branches produce
+no instances; a quantifier-free root produces its empty tuple. This yields
+actual original-axiom provenance without an added extraction premise.
+
+No new Lean module is authored while ClosedGrounding compilation is pending.

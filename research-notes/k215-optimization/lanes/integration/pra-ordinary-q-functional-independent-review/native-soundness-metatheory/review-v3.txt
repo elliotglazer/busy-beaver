@@ -1,0 +1,98 @@
+Independent metatheoretic review of direct native Q218 consistency, v3
+
+VERDICT: PASS for the delivered conventional PRA metatheoretic argument at the exact v3 pin below. The selected pure first-order cut transformation is primitive recursive with PRA-verifiable syntactic correctness, and the fixed ground/universal-prefix evaluator suffices for the contradiction. No full satisfaction predicate, arithmetical soundness premise, or arbitrary successful-run assumption is required. The scope of my verdict is this metatheoretic component. The native-number decoder and the ranked-map model receive separate independent reviews; this report reads their interfaces and proofs to check applicability, but does not replace those reviews or root acceptance of the combined Con218 result.
+
+Exact inputs
+
+All source filenames in this paragraph are under lanes/integration/pra-proof-translation-technique-review/ordinary-q-fixed-suppliers/native-to-q-audit/:
+ pra-cut-elimination-consistency-v3.txt, 15241 bytes
+  a8bd69419bbeccc23d0da6210da3c10f9425bc07b03ff3bfa92a7e4a7df80eb8
+ native-decoder-and-rule-proof-v1.txt, 9367 bytes
+  3542bb38a64ca1fc238664d8f9c779f3adfe4fce814186190da4e275964666b9
+ ranked-map-model-v1.txt, 7006 bytes
+  ce4bda7852b4bd3bca926a2ad4e1ae8d19c37a3922fc786cebd75126a8c4ef76
+ metatheory-v1-to-v3.diff, 3543 bytes
+  49fac751f61db6a3d86640dc8a16bf2d94c94f09bf1d7acacb5ad90ba0f67037
+ Preserved initial metatheory v1:
+  186622b93404a1169026ec7b230fb1fb3080403089ec1a29f54f9df8c4981db4
+
+I read all of these source arguments in full, including authoritative v3 after the corrections, and independently recomputed the complete v1-to-v3 diff. There were no producer-code imports or executions. The source-pin receipt is source-pin-check-v3.json in this review directory. It verifies identity only, not mathematical correctness.
+
+1. Exact applicability of pure first-order proof theory
+
+The relevant theory U has precisely eight universal closures of quantifier-free matrices in one fixed finite signature: binary predicates e and R, binary function c and constant b. Its equality is an ordinary predicate with explicit equivalence/congruence axioms. It does not require the free-cut theorem for built-in equality, arithmetic induction or nonlogical initial sequents. In the supplied NativeLK contract the result is a PURE LK proof of U=>F, with U retained as closed antecedents. This distinction matters: replacing nonlogical initial leaves by logical identities would not be a valid use of pure cut elimination.
+
+The decoder's required interface is the PRA theorem P218(p,1)->PureLKProof(NativeLK(p),U=>F), with root0 selected from the actual packet. My metatheory review does not infer this interface from an external consistency claim. The separate decoder review must discharge its literal alias, primitive-head and packet obligations. The model's required interface consists of specified total PR interpretations and eight fixed PRA proofs of the quantifier-free matrix identities on every numeric tuple. I am not assuming that every formula of U or of arithmetic has an available general truth definition.
+
+The full-natural-number carrier in the delivered model is useful here: b evaluates to 0, c is a single fixed total PR function and R is a fixed PR predicate. Thus grounding requires no search for a valid carrier element and no extra domain hypothesis. The model law and its PR proofs remain concrete source dependencies, not receipt premises.
+
+2. Primary proof-theoretic references and selected algorithm
+
+Samuel R. Buss, An Introduction to Proof Theory, Handbook of Proof Theory, chapter I, sections1.2.5 and2.4.2, printed pp13,37-41:
+https://mathweb.ucsd.edu/~sbuss/ResearchWeb/handbookI/ChapterI.pdf
+I inspected the actual constructive cases. Lemma2.4.2.1 transforms a final maximum-depth cut using finite ancestor operations; Lemma2.4.2.2 lowers the maximum depth, followed by finite iteration. The size notation counts strong inferences, not all symbols or label values. V3 therefore correctly provides its own code bound. No semantic completeness proof is substituted for the algorithm. The generalized Herbrand theorem2.5.3 is not used; its printed-proof erratum is irrelevant to this restricted route.
+
+As independent corroboration of the PRA boundary, Harvey Friedman, Adventures in Goedel Incompleteness (2023), printed p9, explicitly invokes Herbrand's theorem in PRA together with iteration of the fixed PR functions of a fixed universal sentence:
+https://bpb-us-w2.wpmucdn.com/u.osu.edu/dist/1/1952/files/2023/09/IncompChinese091823.pdf
+This corroboration is not a substitute for the following source audit.
+
+The initial preflight also inspected Schwichtenberg's first-order reduction construction, sections2.3-2.9, before the author selected Buss's routine. No transfinite argument or arithmetic normalization theorem from that chapter is needed here:
+https://epub.ub.uni-muenchen.de/4274/1/4274.pdf
+
+3. Why OneCut and Rank are genuinely primitive recursive
+
+OneCut performs a fixed finite case distinction on the cut formula's outer constructor. Its operations are finite scans of the supplied trees, marked ancestor tracking, projection, copying, substitution, deletion and grafting. It does not call Rank or invoke cut elimination on a newly generated proof. Each copy is requested by a finite list of already identified occurrences or witness introductions. Substitution is a finite syntax traversal with explicit capture avoidance. These are fixed PR functions after total defaults on malformed syntax are specified.
+
+This avoids a possible hidden nested-recursion mistake: arbitrary recursive calls on successively larger transformed proofs would not be justified merely by saying that their cut rank decreases. Here OneCut is defined first, without that recursion. Rank is then a postorder fold over its original finite input tree. It stores transformed results for original subtrees and calls the already defined OneCut at a node of the chosen depth. The previously processed children already have smaller cut depth, exactly the prerequisite needed by OneCut. Lower-depth cuts at other nodes can be copied; no maximum-depth cut survives. At depth0 the condition means no cuts at all.
+
+Finally CE iterates this ONE Rank procedure from the initial maximum cut depth down through0. This is primitive recursion on an explicit natural-number iteration count, not a claim that an arbitrary cut-reduction strategy terminates. Each outer call can inspect its actual current finite proof. There is no need for strong normalization of all strategies, ordinal induction, or a uniform interpreter for arbitrary recursive programs.
+
+4. Three adaptations corrected during this independent review
+
+The first delivered note was missing three details in its chosen concrete adaptation. The mathematical route was not rejected, but I requested that these be made explicit before the final pin.
+
+First, regularizing only at the start of an outer rank pass does not maintain global eigenlabel distinctness after transformed child proofs are copied. V3 has OneCut jointly regularize its CURRENT inputs, preserve their endsequents and free parameters, choose internal labels above the union of both label sets, freshen generated copies, and regularize the result. Marked occurrences and their renaming maps travel with those traversals. This supplies the free-variable normal form needed for the witness/eigenvariable substitutions, at the time it is actually used. A copied proof is not silently treated as still globally fresh.
+
+Second, the source retains logical F with its usual F-left initial rule, whereas the ordinary atomic leaf replacement routine uses matching identity leaves. V3 now treats an F cut explicitly. Its depth is0 and its upper proofs are cut free. Delete the marked F occurrences from the left proof's succedents, remove their weakenings/contractions and repair structural arrangements. No right introduction rule has F as principal formula. A matching F=>F leaf becomes F=>, which is a legitimate falsity initial sequent; other F-left leaves remain legitimate. This yields the required endsequent without the F cut. It is a syntactic construction, not a rule importing the semantic assertion that F is false. Other atomic cuts use the ordinary matching-leaf operation; unmarked F-left leaves are still valid.
+
+Third, the original C bound composed Rank bounds without explicitly paying for a preprocessing step that can increase the input proof code and, with identity expansion, its node count. V3 uses D(s)=B(M(M(s))) before outer iteration. This pays for the new input size; a fixed increase to a per-node constant alone would not have established that. The exact diff contains these three changes and no change to the target or model assumptions.
+
+5. Code bounds and PRA correctness, not just computability
+
+The local-operation list is finite, fixed and acyclic. Including OneCut is legitimate only because its definition has already been given independently of Rank and CE. Taking the bounded maximum of this fixed collection of PR operations over arguments <=s yields the PR monotone function M(s). This is not maximization over successful executions of the compiler or over all PR programs.
+
+For Rank on an input code bounded by s, the finite traversal has at most s+1 original-node iterations under the stipulated subterm coding. Each iteration uses a fixed number k0 of listed whole operations and state appends. Their internal runtimes need not be one primitive machine step: the argument concerns PR function composition and output-code bounds. Their independently established totality justifies treating them as local operations. The bound B(s)=iterate(M,(s+1)k0,s+1) covers the table, copied terms, labels and output proof code. k0 is fixed by the finite case program; it does not depend on the rank or proof.
+
+The extra preprocessing is bounded before applying B, by D(s)=B(M(M(s))). Initial cut depth is <=s and identity expansion adds no cuts. Thus C(s)=iterate(D,s+3,s+1) safely covers initialization and all rank passes, including enlarged inputs. This also bounds finite state components used to express the syntactic invariants. The fixed-signature computation is allowed to be impractically large; nothing here establishes an elementary resource bound or a bound available in the weaker theory T.
+
+Each local proof-preservation invariant is a PR test of finite codes: valid inference, correct occurrence tracking, literal endsequent, capture-free substitution and reduced cut depth. Boolean conjunction over bounded lists gives a PR characteristic function for the finite-table invariant. Quantifier-free induction in PRA proves it, followed by quantifier-free induction for the original-tree loop and finite outer iteration. This establishes PureLKProof(P,S)->PureLKCutFreeProof(CE(P),S) in PRA conventionally. The availability of a total PR function alone would not prove its correctness; the recorded local syntactic induction is necessary and is supplied by the chosen constructive case analysis.
+
+6. The restricted post-cut-elimination syntax is sufficient
+
+For the endsequent U=>F, every quantified subformula with its polarity comes from a universal antecedent prefix of one of the eight fixed axioms. The matrices are quantifier free. Tracking occurrences through the cut-free rules therefore shows that any quantified occurrence is on the left and is an instantiated remaining universal prefix, with an axiom number, prefix position, term tuple and bound-renaming record. This is a finite provenance invariant. It is more precise than just saying that all formulas are subformulas without retaining their side or instantiation.
+
+There are no right universal formulas or left existential formulas, hence no eigenvariable quantifier rules in the resulting proof. All remaining free variables can be replaced by b uniformly. Capture is absent because b is a closed term. Universal-left instances remain valid, with their witness terms grounded; U and the final F stay literal because they are closed. This is a finite PR substitution, not a model-theoretic assignment to infinitely many variables.
+
+The resulting formulas are either ground quantifier-free formulas or annotated universal prefixes from this finite family. No generalized Herbrand theorem, Skolemization of arbitrary arithmetic formulas, or full soundness theorem is needed after this point.
+
+7. Ground evaluation and the fixed-prefix identities
+
+Ground terms use only b and c. The model supplies b^M=0 and one specified total PR c^M. A postorder table, or course-of-values recursion on a code with smaller subterm codes, therefore defines a total PR evaluator. H(m)=1+m+max_{i,j<=m}c^M(i,j) is a fixed monotone PR function. For a term with s nodes, H iterated s times from1 bounds its value. This follows by induction through the node table: constants are within the initial bound, and each c application takes two earlier bounded values. No evaluator for arbitrary PR program descriptions is claimed; that stronger claim would be false in general.
+
+After term values are obtained, the interpretations of e, R and Boolean connectives give a PR truth test for ground quantifier-free formulas. Its connective and substitution equations are proved by finite structural induction in PRA. Those facts use the particular model operations and their separate proofs; they do not express truth for unbounded quantified arithmetic formulas.
+
+Only the exact annotated prefixes of the eight axioms are assigned the extra bit1. This is justified by eight fixed universal matrix identities already proved in PRA, not by a syntactic test that a formula happens to start with forall. Instantiating one remaining variable by a ground term either produces another prefix from the same annotated family or completes its matrix; the latter evaluates to1 by the corresponding fixed law. The term values may be arbitrarily large, but the identities hold for every numeric tuple. A different universal sentence has no assigned value in this restricted evaluator.
+
+The sequent test is the Boolean implication from the conjunction of left bits to the disjunction of right bits. Identity and F-left initial sequents have bit1. Structural and propositional rules preserve that bit by explicit Boolean equations. Universal-left preserves it because both the matched prefix and its matched instance have bit1. This argument needs no evaluation clause for an arbitrary universal quantifier. Quantifier-free induction over the finite grounded proof yields root bit1. At U=>F, all eight left bits are1 and the only right bit is0, so the root bit is0: contradiction in PRA.
+
+8. Exact conclusion and limits of this review
+
+Given the separately reviewed literal NativeLK correctness and the actual fixed model-law proofs at the listed pins, the audited metatheoretic composition proves in PRA that no p satisfies PackedNativeProof218(p,1). It does not take ConQ as a premise. Consequently the conditional ConQ->Con218 follows by ordinary logic. Combining this with a genuine independently proved FullTr yields ConQ as well; no reverse refutation program with informative computational behavior is asserted here.
+
+The reason this does not assume or prove arbitrary arithmetical soundness is specific: a fixed finite universal theory, a fixed finite PR interpretation, eight already proved matrix identities, pure logical cut elimination, and a restricted ground/prefix checker. It is not a uniform truth predicate for all PRA functions/axioms and does not establish Con(PRA).
+
+My PASS is limited to this metatheoretic step and its application to the exact supplied interfaces. Root must combine the decoder and model audits before accepting the full Con218 result. This is a conventional source theorem, not a serialized or kernel-checked PRA derivation. It gives no literal Turing-machine simulation result, weak-base T result, or Busy Beaver numeral consequence by itself.
+
+Evidence and preservation
+
+The actual authoritative source and full diff were read. Exact hashes/diff were checked in approximately0.001812 seconds, saved in source-pin-check-v3.json. These identity checks do not prove the metatheory by sampling. No producer implementation or diagnostic test was run. No proof packets, numerical macro expansions, builds, remote work or new Lean targets were produced. All old source versions and the earlier independent preflight remain unchanged. Every artifact is below3 MiB, and each bounded local computation stayed far below25 seconds. Root owns final acceptance.

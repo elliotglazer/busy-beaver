@@ -1,0 +1,87 @@
+Full shallow P0 intake and outer P assembly audit
+
+Source audit PASS. The isolated Gamma10 freshening certificate also passes
+native producer replay and awaits independent review. No full P proof is
+claimed.
+
+One common P0, not separately chosen clause inputs
+Old P7415 is
+ Q17(Dold17 -> Q20(Dold20 -> (Wellold(17,20) ->
+                    (Subsetold(17,22) -> oldP0_7385)))).
+Its exact D/Well/Subset fields are7413,7408,7398,7403. Literal P11490 has
+outer binders24/25 and exact fields34,375,9788,10738, with P0_11484.
+The free output relation in both complete P formulas is22.
+
+Let C be the pinned capture-safe S(oldP0_7385,17,24). I computed C once,
+then split its right-associated eleven-clause conjunction. Each independently
+accepted Gamma0-7 implication has EXACTLY the corresponding C conjunct as
+its input, and EXACTLY the corresponding literal P0_11484 conjunct as output.
+No further alpha conversion or relabeling is required to combine these eight
+proofs into that common conjunction. This is a source-interface comparison;
+the already reviewed native proofs were not unnecessarily replayed again.
+S distributes through the encoded conjunction, so taking the eleven clauses
+of C agrees with applying the same capture-safe S to all eleven old clauses.
+
+The sole capture conflict
+Across the entire old P0, S17->24 encounters precisely one active binder24:
+Gamma10 root7355, whose body is7354. The pinned local-max rule chooses101,
+since the body already contains probe100. Thus the common Gamma10 input is
+ Q101 S(S(oldBody7354,24,101),17,24).
+There are no such capture conflicts in Gamma0-9. A naive free-occurrence
+replacement that does not freshen root24 loses the tested relation entirely:
+its free-label set becomes{1}, whereas the correct input has FV={1,24}.
+The audit explicitly rejects that captured formula.
+
+The complete support20->25 substitution leaves C unchanged, because20 is
+not free in P0. Any bound25 within Gamma10 is therefore untouched by that
+request. There is no second P0 freshening caused by the support change.
+These observations concern exact substitution syntax, not an unproved rule
+allowing arbitrary substitutions into saved native proofs.
+
+Concrete paid minimal freshening
+native-shallow-gamma10-prefreshening-certificate.json
+SHA256 4c4712dd260b15a78a61e1eddcb468a1510a15d1120370389eddd3dd6b4acb55.
+Export oldGamma10FreshenBinder24To101 proves exactly
+ oldGamma10_7355 -> Q101 S(oldBody7354,24,101),
+with unchanged free labels{1,17}. It is a closed proof with the accepted97
+native parent unchanged. All98 templates replay; the new root has2575 rows
+and33 true literal guards. Five corruptions fail. The artifact is694826bytes,
+with11660 terms/2724 authoring nodes. The bounded run took0.602 seconds.
+Only this forward isolated freshening is exported. It does NOT itself move
+free17 to24, prove the common Gamma10-to-canonical clause, or supply the outer
+P alpha. The direct recursive outer Alpha can instead pay this same inner
+freshening while translating its whole body; either route must emit its
+actual native derivation.
+
+Exact residual proof obligations
+1. Supply the exact C[8],C[9],C[10] -> literal Gamma8/9/10 implications.
+   Gamma8 currently has a separate producer result; acceptance/consumption
+   remains with its own review. Gamma10 must use fresh101 as above.
+2. Consume all eleven closed clause implications with the finite conjunction
+   mapper in the existing right-associated order. This needs ten conjunction
+   applications. No semantic completeness or new substitution rule is needed.
+3. Pay oldP's outer17->24 Alpha, whose actual body substitution includes
+   Gamma10's fresh101. Then pay support20->25 Alpha under the same outer24
+   and its domain implication. Both freshness preconditions are source-checked,
+   but neither complete outer native proof is supplied by this audit.
+4. Convert the aligned old body to the literal body with the existing exact
+   contravariant guard maps and the P0 implication, then lift under Q25/Q24.
+   All four required guard endpoints already match structurally:
+   - domain24_toFixed and domain25_toFixed, certificate c4fbb57f...;
+   - actual9788ToOldWell24Support25, certificate516eda75...;
+   - actualC2PSubsetToOldAlignedSubset, certificate7469577d....
+   The last subset map consumes literal10738 and reaches exactly
+   S(oldSubset7403,17,24). No new Well/Subset normalization is needed here.
+
+Evidence
+Source audit audit_shallow_p0_common_intake.py
+SHA256 c846ade3b906d072aa2c8c0eda95c403f0f5545a1d354fcd21973201694aefd9.
+Receipt shallow-p0-common-intake-and-capture-check.json
+SHA256 5eccff6b2e346de7a070934e501277b89a404eefcefd97d03de554f1c704b17e.
+Native producer build_native_shallow_gamma10_prefreshening.py
+SHA256 f95e0e60a791dcbb4ea04069800ca7a8fac6c4f37932be7bb9ea83fc1b454318.
+Receipt native-shallow-gamma10-prefreshening-check.json
+SHA256 961ceed982fd7291ecca4148183db5efcd6d5a961acf7bd1a08752f98ea5d8b8.
+Both runs stayed under25 seconds and3MiB/artifact, with no tree expansion,
+new general framework or local Lean build. The source check is not a kernel
+proof, and the small native certificate remains pending independent review.

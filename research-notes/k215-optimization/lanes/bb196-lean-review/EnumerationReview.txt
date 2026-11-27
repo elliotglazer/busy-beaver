@@ -1,0 +1,93 @@
+PREAPPROVAL PROPOSAL — NOT FROZEN, NOT ELABORATED
+
+Purpose: replace Finset.univ/toList with a deterministic, constructive listing of
+all 196-state total binary transition tables. This is an exact proposed source
+body plus generic coverage proofs; no giant list should be evaluated.
+
+Place after the existing Machine abbreviation in namespace BusyBeaver196.
+Remove actionEquiv/actionFintype and the Mathlib.Data.Fintype.Pi import once no
+other declarations need them. This proposal uses the existing native Action,
+Control, WorkingState, Machine, haltsSentence, and haltsWithinSentence.
+
+namespace BusyBeaver196
+open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
+open PA196.Arithmetic.Machine.Exact
+
+def allControls : List Control :=
+  none :: (List.finRange 196).map some
+
+def allActions : List Action :=
+  [false, true].flatMap fun w =>
+    [false, true].flatMap fun d =>
+      allControls.map fun q => ⟨w, d, q⟩
+
+def allRows : List (Bool → Action) :=
+  allActions.flatMap fun zeroAction =>
+    allActions.map fun oneAction =>
+      fun b => if b then oneAction else zeroAction
+
+def allAssignments : (n : Nat) → List (Fin n → Bool → Action)
+  | 0 => [fun i => Fin.elim0 i]
+  | n+1 =>
+    allRows.flatMap fun firstRow =>
+      (allAssignments n).map fun tail => Fin.cases firstRow tail
+
+def allMachines : List Machine := allAssignments 196
+
+theorem mem_allControls (q : Control) : q ∈ allControls := by
+  cases q with
+  | none => simp [allControls]
+  | some q => simp [allControls]
+
+theorem mem_allActions (a : Action) : a ∈ allActions := by
+  rcases a with ⟨w, d, q⟩
+  apply List.mem_flatMap.mpr
+  refine ⟨w, ?_, ?_⟩
+  · cases w <;> simp
+  apply List.mem_flatMap.mpr
+  refine ⟨d, ?_, ?_⟩
+  · cases d <;> simp
+  exact List.mem_map.mpr ⟨q, mem_allControls q, rfl⟩
+
+theorem mem_allRows (r : Bool → Action) : r ∈ allRows := by
+  apply List.mem_flatMap.mpr
+  refine ⟨r false, mem_allActions _, ?_⟩
+  apply List.mem_map.mpr
+  refine ⟨r true, mem_allActions _, ?_⟩
+  funext b
+  cases b <;> rfl
+
+theorem mem_allAssignments (n : Nat) (m : Fin n → Bool → Action) :
+    m ∈ allAssignments n := by
+  induction n generalizing m with
+  | zero =>
+    simp only [allAssignments, List.mem_singleton]
+    funext i
+    exact Fin.elim0 i
+  | succ n ih =>
+    apply List.mem_flatMap.mpr
+    refine ⟨m 0, mem_allRows _, ?_⟩
+    apply List.mem_map.mpr
+    refine ⟨fun i => m i.succ, ih _, ?_⟩
+    funext i
+    exact Fin.cases rfl (fun _ => rfl) i
+
+theorem mem_allMachines (m : Machine) : m ∈ allMachines :=
+  mem_allAssignments 196 m
+
+def upperBoundSentence (k : Nat) : ArithmeticSentence :=
+  List.conj' (fun m => haltsSentence m 🡒 haltsWithinSentence m k) allMachines
+
+end BusyBeaver196
+
+Order: halt control first, then controls 0..195; write false before true;
+move false before true; read-zero action before read-one action; state 0
+before recursively listed successor states. Each table occurs exactly once
+mathematically, though coverage alone suffices for the intended conjunction.
+
+Proof/elaboration status: source-reviewed only. Lean elaboration is pending.
+The generic proof is intended to avoid unfolding allAssignments 196. No
+classical choice, Fintype enumeration, or native_decide appears in this code.
+Do not #eval allMachines, decide membership by reduction, or expand the final
+conjunction: its 788^392 conjuncts are unavoidable for this chosen literal
+finite-conjunction representation (a 1136-digit count).

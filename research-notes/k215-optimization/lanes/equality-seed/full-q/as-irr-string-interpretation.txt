@@ -1,0 +1,79 @@
+Irreflexivity in Damnjanovic's string interpretation
+2026-11-13. Source-level mathematical proof, not a kernel certificate.
+
+Claim. QT+ proves forall x, not (x epsilon x), for the literal epsilon
+predicate defined in arXiv:1707.03531, section 8, printed pp29-30.
+Consequently the paper's interpretations of AS and AS+EXT in QT+ validate
+IRR as well. Composing with QT+ <=I Q gives AS+IRR <=I Q and
+AS+EXT+IRR <=I Q. Combined with Q <=I AS, these are genuine mutual
+interpretability results, not just external consistency observations.
+
+Relevant exact definitions from the paper, in ASCII notation:
+
+  p B q := exists r, p*r=q.
+  p E q := exists r, r*p=q.
+  p Sub q := p=q or p B q or p E q
+             or exists r,s, q=r*(p*s).
+  MaxPlus(t,u) := MaxTb(t,u) and not (t Sub u).
+  Pref(u,t) := Tallyb(t) and exists y Sub u,
+               a*y*a=u and MaxPlus(t,u).
+
+All strings are nonempty. Products associate by QT1. No empty word is used.
+Every frame contains Pref(u,t1), and has one of the following forms:
+  First-equal:   t1=t2 and t1*u*t2=x.
+  First-prefix:  t1<t2 and (t1*u*t2*a) B x.
+  Last-equal:    t1=t2 and t1*u*t2=x.
+  Last-tail:     t1=t2 and exists w,
+                  w*a*t1*u*t2=x and MaxPlus(t1,w).
+  Intermediate: t1<t2 and exists w,w1,
+                  w*a*t1*u*t2*a*w1=x and MaxPlus(t1,w).
+The other conjuncts are irrelevant here.
+
+The membership definition is
+  y epsilon x := exists t Sub x,
+    Env(t,x) and exists u Sub x exists t1,t2,
+      Fr(x,t1,u,t2) and u=a*y*a.
+
+Proof. Suppose x epsilon x and select the displayed frame. Set t=t1.
+Pref(u,t) supplies not(t Sub u), while u=a*x*a. Each frame branch explicitly
+supplies a factorization of x with t exposed. This gives the following
+witnesses to u=L*(t*R), the final disjunct in t Sub u:
+
+  Branch          Form of x                  L       R
+  First-equal     t*u*t2                     a       u*t2*a
+  First-prefix    t*u*t2*a*r                 a       u*t2*a*r*a
+  Last-equal      t*u*t2                     a       u*t2*a
+  Last-tail       w*a*t*u*t2                 a*w*a   u*t2*a
+  Intermediate    w*a*t*u*t2*a*w1            a*w*a   u*t2*a*w1*a
+
+Here r is the existential suffix from the B relation. All L,R are nonempty
+terms. Substituting each form of x into u=a*x*a and reassociating verifies
+the required equation. Hence t Sub u, a contradiction.
+
+Dependencies: ordinary first-order equality reasoning, conjunction/existential
+elimination, QT1 associativity, and literal displayed definitions. No induction,
+choice, cancellation, tractability, finite-string assumption, or unproved
+absence of cyclic/nonstandard strings is used. In particular this argument
+also handles nonstandard QT+ models in which some strings are self-prefixes.
+
+Interpretation consequence. The paper's section 9 uses domain Set+ and atomic
+membership Set+(x) and x epsilon y; its translated IRR follows immediately.
+Section 11 uses domain V** and atomic membership x epsilon y; its translated
+IRR also follows. Changing interpreted equality to the paper's coextensional
+formula does not change the syntactic translation of forall x not(x in x).
+All original AS/EXT interpretation obligations still come from the paper;
+this note adds exactly the missing IRR obligation.
+
+Therefore the equality-free RESETc proposal's upper comparison can be completed:
+RESETc+IRR <=I AS+EXT+IRR <=I QT+ <=I Q. The independent Good/Ec lower
+interpretation gives Q <=I AS <=I RESETc+IRR. These interpretation claims concern
+full first-order theories. The finite native calculus adapter and internal
+proof-code bounds remain separate implementation obligations.
+
+Source locations, https://arxiv.org/pdf/1707.03531:
+- printed p9: B, E, and Sub definitions; p8: QT1.
+- printed p29: MaxPlus, Pref, Firstf, Lastf, Intf, Fr.
+- printed p30: epsilon.
+- printed pp33-34: Set+ interpretation of AS.
+- printed pp45-47: V** interpretation of AS+EXT.
+- printed pp49-50: QT+ <=I Q and Q <=I AS.

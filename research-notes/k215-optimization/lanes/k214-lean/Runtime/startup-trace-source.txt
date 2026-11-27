@@ -1,0 +1,80 @@
+K214 exact finite blank startup evidence
+
+Status: independently replayed external finite trace. NOT a Lean kernel theorem.
+The accepted native table and frozen meanings are unchanged.
+
+Prior evidence checked
+
+unfold1305-214-independent-runtime.json records 58142 steps, head -2 and
+startup_frame_matches=true, with row coverage but no reusable checkpoints.
+The same K214 integration manifest records only the startup summary.
+pa196-h5-startup-runtime-phases.json is also a summary and concerns an older
+215-state table. The pinned PA196.Startup.Data contains a full checkpoint
+trace, but for PA196's different table and 58154 steps. It is not reused as
+a proof of K214. Only its explicitly pinned physicalFile constant is reused.
+No previous exact K214 segment trace was found in the relevant runtime lanes.
+
+New compact trace
+
+startup-checkpoints.json contains 456 normalized zipper configurations,
+including blank and final, forming 455 segments. The first 454 segments
+have 128 transitions each; the last has 30. Total: 58142 transitions.
+Each checkpoint records the exact native control, dense control, absolute
+head coordinate and complete trimmed left/right bit strings. There are no
+per-step full-tape dumps. Every omitted cell is blank.
+
+The producer runs a literal integer-indexed sparse-tape interpreter. The
+checker does not import it or the symbolic runtime. It independently uses
+the two trimmed lists and the two explicit M6.Zip.step cases. All 455
+segment endpoints agree, with no missing transition. It also compares every
+native transition with the already checked NativeTable.lean data and every
+dense/native row through the accepted rooted label map.
+
+Exact result usable by later bounded Lean checking
+
+ M6.Zip.run K214.Runtime.nativeMachine 58142 K214.Runtime.nativeBlank
+   = some (M6.Zip.zc 84 [true]
+       ([true] ++ List.replicate 47 false ++ [true] ++
+         M6.Runtime.sepsR physicalFile))
+
+where physicalFile is the ENTIRE list
+ [0,0,0,0,0,0,2,0,0] ++ List.replicate 26 1.
+It has 35 registers, not just the nine observed source registers.
+The final absolute head is -2; the relative zipper has left length1,
+right length147 and 66 one bits total. Native control84 corresponds to
+dense control75. The native blank starts at74; the dense blank starts at0.
+
+The accepted source's ordinal25 is exactly ['100000','CD',8]. The complete
+right header equals path100000 ++ 42 blank bits ++ [true], followed by
+the full encoded file. Thus it is the generic rootFrame with path25,
+parameter n=0, extra=0, effect none and header span48. The first path bit
+is true and its remaining five bits are false; this explains the alternate
+notation [true] ++ 47 blanks. Source ordinal25 is not TM control25.
+
+The exact physical-register permutation is [6,2,0,4,3,7,8,5,1]. Reading
+the full file gives source R0..R8 = [2,0,0,0,0,0,0,0,0]. Therefore the
+source boundary is control(.at25), counter2, stream0, scratch A=X=Y=0
+and store(t,w,d,h)=(0,0,0,0). All 26 spare registers remain present and
+have value1. File length35 meets the runtime length>=10 requirement.
+
+The producer additionally checks that this exact complete target is first
+reached at58142. An earlier visit to dispatcher84 does not qualify.
+
+Reproduction
+
+Use the shared Python interpreter with -B -X utf8 on, in order,
+ lanes/k214-lean/Runtime/generate_startup_trace.py
+ lanes/k214-lean/Runtime/check_startup_trace.py.
+Both scripts enforce a 24-second computation bound and outputs below3MiB.
+Measured calculation times were about0.044s and0.028s respectively.
+The producer writes only startup-checkpoints.json; the checker writes only
+startup-trace-replay.json. No dependency file is edited and no Lean runs.
+
+For later kernel integration, decode each bit string to a literal List Bool
+and prove run nativeMachine segment_length checkpoint_i = some checkpoint_j.
+Every length is <=128. Compose with M6.Zip.run_add and close the final
+frame equality by computation. This uses the already checked native data
+module, not an assumed theorem imported from this JSON. The same exact
+rooted relabeling can then transport the run to the frozen dense table.
+That kernel replay and the source-frame equality are still implementation
+work; this packet closes the missing external finite-trace evidence only.

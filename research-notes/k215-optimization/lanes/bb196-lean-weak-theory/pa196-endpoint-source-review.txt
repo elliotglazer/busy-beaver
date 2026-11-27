@@ -1,0 +1,111 @@
+Review time UTC: 2026-11-13T03:00:44.887220+00:00
+
+PA196 ENDPOINT AND BB TRACE SOURCE REVIEW
+Status: independent source review, not a new compiled theorem or frozen anchor.
+Pinned repository: jamesyc/BusyBeaver 407cdc356f6b586635e71ac92be394255f4bfea4.
+
+1. Exact endpoint and literal trace
+
+PA196/Arithmetic/Truth.lean:13-14 aliases haltingSentence to
+Machine.Exact.PA.HaltingFormula.traceSentence, and nonhaltingSentence to
+Machine.Exact.PA.HaltingFormula.nonhaltingSentence.
+PA196/Arithmetic/Machine/Exact/PAHaltingFormula.lean:16-25 defines the positive
+sentence by four existentials n,qs,ls,rs and defines the negative as its syntactic
+negation. It uses initial q,l,r=0, final q=196 at n, and a six-place transition
+for every i<n. The three trace values use nthDef(output,sequence,index).
+
+The proposed BusyBeaver196.traceFormula literalMachine has precisely the same
+body after substituting the literal table and binding n. No trace length,
+state code, input convention, sequence code, or transition orientation differs.
+Its positive haltsSentence factors the outer existential n into a separate
+one-variable formula. That factoring invokes the formula substitution API, so
+sentence definitional equality has NOT been asserted without elaboration.
+
+The exact safe comparison route is:
+- rowFormula literalMachine src read equals the pinned StepFormula.rowFormula
+  by unfolding literalMachine and the two row definitions. Their quoted bodies
+  are identical, including both left/right branches.
+- disjoin literalMachine rs equals pinned StepFormula.disjoin rs by induction
+  on rs. This avoids evaluating the 392-row list.
+- Consequently stepFormula literalMachine equals pinned StepFormula.formula.
+- In EVERY PA model, evaluate the two positive sentences using eval_substs and
+  existential evaluation. Both yield the identical existential trace condition.
+- Apply Arithmetic.complete to get the internal PA implication from published
+  haltingSentence to generic haltsSentence literalMachine. The converse, or
+  an equivalence, follows identically, but only the forward implication is
+  needed by the upper-bound-to-published-nonhalting proof.
+
+Consumed direction: published H implies generic H; upperBound k supplies
+generic H implies generic H-within-k; finite-prefix rejection rules out the
+latter. Thus PA proves upperBound k implies the EXACT published negation of H.
+Standard-model truth alone must not replace this internal comparison.
+
+The literal binding and standard meaning are already pinned in
+PA196/Arithmetic/Machine/Exact/SentenceCorrectness.lean:12-15 and 22-28.
+The former checks the 392 literal rows with decide +kernel; the latter connects
+the arithmetic negative sentence to blank nonhalting of PA196.Literal.machine.
+
+2. Remaining published theorem chain and assumptions
+
+PA196/Independence.lean:12-20 composes:
+(a) PA196/Arithmetic/RefutationHalting.lean:14, the PA implication from exact
+    nonhalting to noRefutationSentence. This is obtained by arithmetic
+    completeness in arbitrary PA models, not by standard-model simulation.
+(b) PA196/Arithmetic/Transport/InternalConsistency.lean:14, the PA implication
+    from noRefutationSentence to M6.PA.consistencySentence. Its arbitrary model
+    proof transforms an internal proof code of falsity to an accepted checker
+    code, contradicting noRefutationSentence.
+(c) M6PA/Calibration/Foundation.lean:11-20, Goedel II for the pinned standard
+    PA provability predicate. consistencySentence is theory.standardProvability.con.
+
+The external consistency input in (c) is discharged, not left as an endpoint
+premise. Foundation/FirstOrder/Arithmetic/Schemata.lean:839-847 proves each
+induction instance in the ordinary Nat structure; 867-871 builds its PA model;
+881 derives external PA consistency from soundness. The published negative
+endpoint itself has no extra hypothesis.
+
+No omega-consistency or Sigma1-soundness premise is assumed for the negative
+endpoint. The positive halting-unprovability and negative irrefutability
+endpoints in Truth.lean:20-35 instead use the standard Nat model and the proved
+external literal nonhalting result. Classical Lean metatheory and its ordinary
+kernel foundations remain the metatheoretic trust boundary.
+
+The nonstandard-proof transport is not conditional on a standard proof code:
+- FoundationNativeRefutationTransport.lean:11-21 assumes an arbitrary PA model
+  and a model-valued proof of falsity. Its ISigma1 model instance follows from PA.
+- M6PA/Calibration/FoundationPAeqCodeOriginalProofTransport.lean:15-30 constructs
+  the induction supplier and the ordinary-PAeq proof translation; it does not
+  accept the supplier as an undischarged endpoint hypothesis.
+- NumericPAeqRefutationTransport.lean:18-33 constructs the repeated environment
+  and proof budget from the arbitrary proof code, then proves verifyValue=2.
+- RefutationMachine.lean:18-35 maps that arbitrary accepted code to a literal
+  trace in the same model. Its finite universe Type is exactly the universe
+  used by Arithmetic.complete.{0}; it is not a standardness restriction.
+
+3. Source closure admission scan
+
+The exact PA196.Independence project/Foundation closure in the build owner's
+readiness.json has 2,060 source modules: 1,916 project modules and 144 Foundation
+modules, totaling 8,953,190 bytes. All paths exist. A nested-comment/string-aware
+scan found zero active sorry/admit/custom-axiom declarations, native_decide,
+compiler-trust reductions, implemented_by overrides, or skipKernelTC markers.
+No Challenge, admitted, or placeholder module occurs in this import closure.
+The apparent sorry examples in BinderNotation are entirely block-commented.
+
+This is a source scan, NOT a kernel audit. It does not independently reprove
+all 1,916 project modules or inspect all transitive pinned Mathlib implementation
+files. The exact compiled endpoint and newly assembled BB/B endpoints must still
+pass Lean and #print axioms. No source scan is counted as proof completion.
+
+4. Residual checks
+
+- Compile the pinned published endpoint at the exact source/toolchain pin.
+- Compile structural row/disjunction specialization, then either syntax equality
+  or the all-model positive-sentence comparison, and consume it explicitly.
+- Compile the finite-prefix rejection and upperBound-to-exact-nonhalting proof.
+- Compile the separate Omega1/B-to-PA proof and final proof transport.
+- Review/freeze exact declarations only after the author sees complete bodies.
+- Run the actual declaration axiom audit and source/statement identity checks.
+
+The source review found no new mathematical obstruction or hidden hypothesis.
+No existing source, final declaration, or anchor was changed by this review.

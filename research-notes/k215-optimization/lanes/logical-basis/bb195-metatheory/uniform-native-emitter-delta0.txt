@@ -1,0 +1,383 @@
+Uniform closed-template emission into primitive native proof rows
+Recorded UTC: 2026-11-13T07:47:30.9684956Z
+Status: conventional uniform arithmetic construction under explicit bounded
+input and power hypotheses. No kernel proof or uncapped production emitter.
+
+This closes the mathematical emitter contract. It does not construct the
+recursive source proof DAG from a formula; that is the separate call-history
+construction. It does not identify a coded native proof with the literal
+machine's accepted proof search, which remains a separate bridge.
+
+Pinned inputs
+-------------
+The fixed92-template library is
+ lanes/k-schema/viable-alternative/native-r-only-local-library.json
+ SHA256 89932d741645a2add40089d7e10039f0d08b498d9441a0e5c617f74a777444f0.
+It has at most6 parameters,499 compact rows/template,1 numerical order guard
+and3 label disequalities. Its accepted template graph is closed and acyclic.
+Its maximum primitive endpoint-tree count is C*=5,197,194 (<2^23), and its
+maximum substituted numeric expression depth is52. The same bounded size
+analyzer as the accepted76/79 measurement reproduces these maxima on92.
+No compact HYP or SUBST row exists. Constant numerical aliases in the Top
+leaf are evaluated by the actual polynomial constructors, not by a new rule.
+
+The primitive12-field format and native rule relation are exactly
+ packed-native-proof-delta0.txt
+ SHA256 efefdfc15af708b96571ddbfdeebd25156898b135125bd2efb17aae2f5180b98,
+independently reviewed at
+ q-machine/viable-alternative/packed-native-proof-delta0-independent-review.txt
+ SHA256 2a7b2c102e7fdaa455fa53537d9cb44ffe34663e4c9ec82dd7b2078a0ae54461.
+The outer recipe bound is
+ outer-native-recipe-recurrence.txt
+ SHA256 49089df73471267559e0ebd81b561ab6596fe6ba8cbe0a43806c58477f53d555,
+with review2b0f07cf0555bd05779d791c35bd112bf4a3e28edd04d5bc18764f209460e903.
+
+1. Exact16-field numeric source DAG
+
+Fix source length n>=1, source field width v>=4, A with Exp(v,A), and
+S<A^(16n). Variable powers in this note always abbreviate bounded Exp
+witnesses, not a total exponentiation function. The source has no header;
+n,v,A,S and one/two root indices are explicit parameters.
+Source row i consists of
+ (tag,kind,F,p,q,g,a0,a1,a2,a3,a4,a5,arity,z0,z1,z2).
+Each field is the digit at position16i+j in radix A. The digit relation is
+the pinned Dgt with a position t satisfying Exp(v*(16i+j),t), t<=W.
+All sixteen fields are quantified below A. The three final fields are0.
+
+The four source tags have these exact meanings:
+
+ CALL, tag0: kind is a fixed library template ID in0..91; p=q=g=0;
+ arity is its exact parameter count; unused a-slots are0. Its actual tuple
+ a satisfies all fixed numerical guards G_kind(a), including disequalities,
+ and F=O_kind(a), the exact numeric template output polynomial.
+
+ MP, tag1: kind=g=arity=0, all six a-slots0; p<i and q<i;
+ source conclusion at p equals I(source conclusion at q,F).
+ p is the major premise, q is the antecedent.
+
+ GEN, tag2: kind=q=arity=0, all six a-slots0; p<i;
+ F=Q(g,source conclusion at p).
+
+ AX, tag3: kind is head1..9 from the primitive format; p=q=g=0;
+ arity is that head's argument count; unused a-slots are0, a4=a5=0;
+ F is exactly that head's formula, with its actual guard. In the intended
+ outer driver only SYM/head7 is used directly, with arity2, but this
+ source specification safely permits all nine supported heads.
+
+The source Valid16 relation is the conjunction of these branches for every
+i<n, the field/power bounds, and valid root0<n with optional root1<=n.
+root1=n means absent. Source row access is unique. Valid16 is Delta0:
+kind ranges over a fixed finite library, O_kind and G_kind are fixed
+polynomial constructor expressions and comparisons, and every row/power
+witness has the displayed bound. No source semantic truth predicate occurs.
+All source rows are proofs without assumptions because there is no source
+assumption constructor. A GEN row never discharges or hides an assumption.
+
+2. A fixed primitive expansion relation for each accepted template
+
+This section defines an exact arithmetic relation for a fixed CALL block.
+It does not ask for millions of explicit rows to be written to disk.
+For each fixed template s and its compact row j define its primitive tree
+size L(s,j) and a virtual primitive postorder list E(s,j;a). The free tuple
+a contains the template's at most6 numerical parameters. Definitions are
+by the finite well-founded order: earlier template first, then earlier row.
+
+ AX: L=1 and E is its single primitive12-field row, with each numeric term
+ evaluated at a and unused fields zero.
+
+ GEN from row d: E starts with E(s,d;a), then the GEN row whose premise is
+ L(s,d)-1, with the exact numeric label and conclusion. L=L(s,d)+1.
+
+ MP from major p and minor q: E concatenates E(s,p;a), E(s,q;a) with all
+ premise indices in the second block shifted by L(s,p), then an MP row
+ with premise indices L(s,p)-1 and L(s,p)+L(s,q)-1. Its conclusion is the
+ declared numeric result. L=L(s,p)+L(s,q)+1.
+
+ CALL to earlier t with actual term tuple b(a):
+ E(s,j;a)=E(t,endpoint_t;b(a)) and L(s,j)=L(t,endpoint_t).
+
+Let L_s=L(s,endpoint_s), O_s its final numeric conclusion. L_s<=C*.
+Define ER_s(k,a; twelve fields) by these equations, using the corresponding
+fixed index intervals for the concatenations. The MP second-block shift
+adds its fixed offset only to fields used as premise indices. Every branch
+is either a fixed polynomial equality or a fixed comparison/shift. Full
+unfolding gives a FINITE quantifier-free arithmetic relation, uniformly in
+a and k; the finite library is fixed, not an input-sized recursion oracle.
+It is acceptable to retain these equations as finite definitions while
+proving their properties. A future kernel artifact must implement them
+or an equivalent compact evaluator, not assume an uninterpreted ER axiom.
+
+Finite expansion lemma, proved simultaneously in the same fixed order:
+ G_s(a) implies that ER_s defines exactly one canonical row for every
+ k<L_s; all premise indices are below k; every row satisfies the actual
+ native AX/MP/GEN rule against earlier ER_s rows; and the final conclusion
+ is O_s(a). The CALL case uses the accepted caller's instantiated guards
+ to establish G_t(b(a)), then the earlier-template lemma. An I-child
+ witness preserves <= because I(x,y)>=x,y for all natural x,y. Declared
+ inequality and actual literal-disequality witnesses are preserved exactly.
+No arbitrary substitution into a guarded rho8 leaf is used.
+MP and GEN follow from their exact declared polynomial output identities.
+The finite accepted constant-alias checks are ordinary arithmetic identities.
+Thus this is a concrete finite inductive proof from the pinned library,
+not an assumption that all substituted formulas are semantically valid.
+
+The same fixed-order induction gives a numerical bound. If a_i<2^v, every
+formula, axiom argument and proof-only label in ER_s has at most
+                 2^52*(v+3)-3 bits.                              (1)
+Local premise indices are<C*. The bound applies to all natural parameters,
+including0 and numeric syntax aliases; no positive-code height assumption
+is used in this finite expansion lemma.
+
+3. Common output bound and explicit array conventions
+
+Choose primitive width w with
+ w>=4, w>=2^52*(v+3), and 2^w>N+1, where N=C* n.
+Let B satisfy Exp(w,B). Choose a common exponent envelope E0 at least
+ 32*w*(N+n+C*+1)+16*v*n,
+and assume Exp(E0,W). Downward extraction supplies every smaller power
+used below. Its I-Delta0 proof was independently reviewed in the scan work.
+The widths and N ensure that all numeric values and shifted indices fit B.
+
+All auxiliary arrays below use radix B. Define
+ At(Y,j,z) := exists t<=W [Exp(w*j,t) AND Dgt(Y,t,B,z)].
+Define Sized(Y,l) := exists t<=W [Exp(w*l,t) AND Y<t].
+A raw primitive array P of m rows is Sized(P,12m), with row j's fields
+At(P,12j+k,field_k). It has no header during construction.
+Let Good(P,m) require the exact primitive RuleOK for every row j<m.
+Let FAt(P,m,j,F) be its bounded conclusion-field accessor. These predicates
+are all Delta0 with displayed row fields<B and position witnesses<=W.
+
+Prefix(P,m,P0,m0), where m0<=m, means
+ exists t<=W exists d<=P [Exp(12*w*m0,t) AND P=P0+t*d AND P0<t].
+It says that P0 is exactly the first m0 raw rows of P. It is functional.
+Every extension of this form leaves previous rows and their RuleOK checks
+unchanged. Arrays for counters and source/local maps are likewise Sized.
+Their entries are either bounded row counts or row index+1. Zero is the
+unmapped sentinel; a genuine primitive row index0 is encoded as1.
+
+4. One primitive Emit operation, with optional exact-conclusion reuse
+
+Suppose Good(P,m) and a desired canonical primitive row r has numerical
+conclusion F<B. If r is MP/GEN its supplied global premise indices are<m
+and satisfy the actual native rule against P. If r is AX its actual axiom
+head/parameters/guard satisfy that rule. This premise is called Ready(P,m,r).
+It is an explicit Delta0 specialization of RuleOK, not semantic provability.
+
+Emit(P,m,r;P',m',u) is the following Delta0 disjunction:
+
+ REUSE: P'=P, m'=m, u<m, and FAt(P,m,u,F).
+
+ APPEND: m'=m+1, u=m, and
+  exists t<=W [Exp(12*w*m,t) AND
+    P'=P+t*(r0+B*r1+...+B^11*r11)].
+All row fields<B; require Ready(P,m,r) in the append branch.
+For convenient totality, require Ready also as the outer premise when using
+this operation. The always-append choice proves existence for m+1<=N.
+A least-index reuse choice, if wanted, uses bounded search over u<m.
+
+Emit preserves Good and preserves every earlier row. Its returned u names
+a closed proof with exactly F. Reuse is valid because every earlier row
+is itself assumption-free; it does not introduce a substitution/equality
+rule. If a capped implementation reuses a prior result before reconstructing
+the requested Ready row, the correctness conclusion still follows directly
+from Good and exact F equality. This does not weaken the existence proof,
+which may choose append throughout.
+
+5. A CALL block with only small maps, not full proof snapshots
+
+Given G_s(a), Good(P,m) and m+L_s<=N, construct a result P',m',u by processing
+ER_s in its primitive postorder. Local row k's references p,q<k are replaced
+by the already stored global indices U[p]-1 and U[q]-1. Its numeric formula,
+label, head and axiom arguments remain unchanged.
+
+Define Block_s(a,P,m;P',m',u) using two bounded arrays:
+  counts C with L_s+1 entries; C[0]=m, C[L_s]=m';
+  results U with L_s entries; 0<U[k]<=C[k+1].
+Require Sized(C,L_s+1), Sized(U,L_s), Good(P',m'), Prefix(P',m',P,m),
+u=U[L_s-1]-1, and, for every k<L_s:
+  C[k]<=C[k+1]<=C[k]+1;
+  local ER_s row k remapped by earlier U entries is a Ready row against
+    the prefix of P' with C[k] rows;
+  Emit relates that prefix and the prefix with C[k+1] rows, with result
+    U[k]-1, and with the remapped row.
+The two prefix arrays in this clause are bounded existential remainders of
+P'. No array of entire successive proofs is stored. All ER field and map
+variables are bounded by B, all arrays by W. Hence Block_s is Delta0.
+
+Proof of existence is fixed-bound I-Delta0 induction on k<=L_s. The precise
+prefix formula says: k>L_s OR there exist Pk<W,mk<=m+k,C<W,U<W such that
+ Good(Pk,mk), Prefix(Pk,mk,P,m), Sized(C,k+1), Sized(U,k), C[0]=m,C[k]=mk,
+ and every l<k satisfies the above remapped ER/Ready/Emit clauses relative
+to Pk and has conclusion equal to ER_s row l's conclusion.
+At0 take Pk=P,mk=m,C encoding its one count entry and U=0.
+At the successor, the finite expansion lemma gives ER_s's native rule;
+the result-map invariant supplies every earlier premise's exact conclusion.
+Thus Ready holds. Choose APPEND, append its count and result index to C,U,
+and use power extraction plus digit-preservation for the three appends.
+No collection over a family of proof arrays is needed. Older clauses depend
+only on their count-sized prefixes and remain true after extension.
+At L_s, the returned row's conclusion is O_s(a), m'<=m+L_s, and Good holds.
+All exponents fit E0. This is uniform in a,m,P under the stated bounds,
+although L_s and the template equations themselves are fixed constants.
+
+Optional reuse satisfies the same invariant and can only reduce m'.
+The proof does not require a hash table or assume its correctness.
+A mathematical cache, if used, must contain only contexts whose G_s has
+already been verified. This is the explicit invariant tightened by the
+separately reviewed guarded-cache implementation fix.
+
+6. Constructing exact source-root reachability
+
+Take source roots r0<n and either r1<n or r1=n absent. A source row depends
+on p,q only for MP, and on p only for GEN. CALL and AX have no source-row
+premises. Define Dep(j,i) by those exact source-tag alternatives.
+Since Valid16 has p,q<j, every dependency points to a smaller source index.
+
+Construct Boolean entries R[i] in descending i with the exact equation
+ R[i]=1 iff i=r0 OR (r1<n AND i=r1) OR
+                 exists j<n [i<j AND R[j]=1 AND Dep(j,i)].          (2)
+All other entries are0. This is a Delta0 relation on the final n-entry
+radix-B array. A direct bounded construction stores the already computed
+suffix in reverse index order: at stage k compute i with i+k+1=n from
+only j>i entries, append its unique bit, and preserve prior bits. After
+n steps, reverse the n fixed-position digits by another bounded prefix
+construction. Both arrays have n entries and powers below W.
+The induction formulas have the form k>n OR exists suffix<W satisfying
+Sized(suffix,k) and (2) for its k represented indices. The fixed-bound
+digit append proof is the same as the accepted array-packing lemma.
+
+The final R includes the roots, includes every premise of a reached row,
+and includes no source node without a dependency path from a root. The
+last claim follows by descending induction: each nonroot1-bit has a
+larger already-reached witness in (2). More importantly for arithmetic
+checking, the displayed local closure and recursive equation suffice;
+no unbounded transitive-closure operator is part of the predicate.
+
+7. Uniform source-prefix emission and its Delta0 invariant
+
+Process source rows in increasing order i. Keep:
+ P, the final-so-far raw primitive array of m rows;
+ C, source-prefix counts with i+1 entries;
+ M, source result indices+1 with i entries, zero at unreached source rows.
+Let C[0]=0,C[i]=m. For each j<i require the following SourceStep relative
+to the prefixes of the current P at C[j] and C[j+1]:
+
+ If R[j]=0, counts are equal and M[j]=0.
+ If R[j]=1 and source tag is CALL, use Block_kind at its actual tuple,
+   with result M[j]-1 and the two prefixes/counts.
+ If R[j]=1 and tag is AX, translate its fields to the canonical12-field
+   AX row and use Emit with that row.
+ If R[j]=1 and tag is MP, map source p,q to M[p]-1,M[q]-1, leave its
+   numeric conclusion unchanged, form the primitive MP row and use Emit.
+ If R[j]=1 and tag is GEN, use M[p]-1 and its unchanged label/conclusion
+   to form the primitive GEN row and use Emit.
+Also require M[j]>0 on reached rows and
+ FAt(P,m,M[j]-1,source_conclusion(j)).
+All earlier source references of reached MP/GEN rows have R=1 by (2),
+so their M entries exist and are not0. The SourceStep predicate is Delta0;
+CALL's local C,U witnesses occur under bounded existential quantifiers
+inside each step. They need not be aggregated into another stored array.
+
+Use the uniform induction formula
+ i>n OR exists P<W exists m<=C* i exists C<W exists M<W
+  [Good(P,m) AND Sized(P,12m) AND Sized(C,i+1) AND Sized(M,i)
+   AND C[0]=0 AND C[i]=m AND
+   forall j<i SourceStep(S,R,P,C,M,j)
+   AND every reached j<i has the displayed exact conclusion invariant].
+At0 every array is empty except the zero counter and the clauses are empty.
+At i<n, an unreached row leaves P,m unchanged and appends a zero map entry.
+A reached CALL uses section5. A reached AX uses its exact Valid16 branch.
+A reached MP/GEN uses Valid16 and the earlier exact-conclusion map invariant
+to prove Ready. Append C,M entries and preserve previous clauses because
+all access to P is through fixed earlier prefixes. Every step uses at most
+C* new rows, so m<=C* i is preserved and m<=N at the end.
+At i=n the roots have mapped results and exact source-root conclusions.
+
+Add the primitive four-field header using the mapped root indices and
+choose n_out=m. At least one source root is reached; its emitted/reused
+proof requires m>=1. The header is (m,w,M[r0]-1,M[r1]-1), with second
+root replaced by m if absent. The final packet is header+B^4*P.
+It satisfies the exact Valid/PackedNativeProof relation from the pinned
+format note. The header and packet positions lie below E0.
+
+This establishes a uniform I-Delta0 construction from Valid16 plus the
+explicit power bounds to a valid primitive packet with the same root(s).
+The proof works in nonstandard arithmetic models as a statement about
+coded rows and local checks; it does not infer external semantic soundness
+of a nonstandard-length proof. No completeness theorem is used.
+
+8. Correct size statements, including root reachability and reuse
+
+The generic output count is at most
+ sum over reached source rows of (L_kind for CALL,1 for MP/GEN/AX)
+ <= C* n.                                                       (3)
+Every positive summand belongs to at least one root dependency tree, so
+(3) is also bounded by the combined fully expanded primitive root-tree
+size. This is a finite combinatorial induction on the source DAG and can
+be expressed with bounded weight annotations if the sharper bound is needed.
+It is NOT inferred merely from the number of distinct source rows.
+
+For the reviewed actual outer recipes and their realized child proofs,
+the accepted root-tree recurrence yields97,520,250*b^3. Thus root-reachable
+emission satisfies that sharper bound. Source construction must instantiate
+those recipes and their outputs correctly; arbitrary valid source DAGs
+only receive the generic C* n bound. Exact-conclusion reuse can remove
+more rows. A final primitive reachability/pruning pass cannot increase size
+and preserves validity after remapping earlier indices. It is optional for
+the generic theorem; it is useful when the implementation first emits
+extra dependencies that subsequently become obsolete through reuse.
+
+A separate numerical distinction is essential. Source fields<2^v do not
+imply every inlined template numeral also has v bits. The generic theorem
+uses the actual depth52 bound (1) and w>=2^52(v+3). The sharper quadratic
+coefficient in the earlier recipe note applies only to its combined
+principal-slot analysis; it must not be asserted of arbitrary source fields.
+
+9. A fully explicit weak-base envelope for the intended source history
+
+For b>=2 the source-history worker provides n<=168*b^2 and can use
+ v=2^58*(b+1)^2. Choose
+ w=2^111*(b+1)^2, N=C* n.
+Since C*<2^23 and168<2^8, N<2^31*b^2. The chosen w dominates (1), all row
+indices, its own header value, and fixed tags. The common array exponent
+32*w*(N+n+C*+1)+16*v*n is below2^160*(b+1)^8.
+For example N+n+C*+1<2^33*(b+1)^2 gives its first summand below
+2^149*(b+1)^4; the source summand is smaller. Their sum is below the stated
+envelope for every b>=2. This includes local CALL result/count arrays,
+source count/result/reachability arrays and the complete primitive packet.
+Full successive-P snapshots are not stored and are not charged as free.
+
+The existing three fixed Omega1 applications after padding a=2^88 yield
+ W with Exp((a*b)^8,W). Since
+ 2^160*(b+1)^8 <=2^168*b^8 <2^704*b^8=(2^88*b)^8,
+bounded downward extraction supplies every power above. Thus the generic
+source-width route fits the already authorized arithmetic envelope; it does
+not require total exponentiation or a fourth Omega1 application.
+This is a bound-availability theorem with explicit fixed constants.
+The source DAG's validity and generation remain the input to section7.
+
+10. Implementation relationship and remaining work
+
+The mathematical construction always can append the finite validated row;
+optional bounded-search reuse is correct by Good. It has no arbitrary local
+resource caps. The capped Python test emitter is different: it may report a
+limit before completing a valid mathematical construction. This is expected
+and does not negate the uniform arithmetic existence result above.
+
+The guarded implementation version is emit-bounded-native-rows-guarded.py,
+SHA256 de2757298faf560429a0f4bed1c788d72e03f65412f25c9740f4a2a84b23a479.
+A context enters its cache only after its guards pass, and failed context
+IDs are never reused. The bounded retry regression preserves all prior
+successful packet pins. The mathematical cache invariant, when caching is
+used, is explicitly: every stored context has G_s(a), and every result index
+names an earlier Good row with exactly its recorded numeric conclusion.
+
+This note supplies the uniform emitter theorem and the exact bounded row
+relations needed by the source-history proof. Remaining work before a
+complete internal compiler theorem is to finish and consume that history's
+actual Valid16 source generation, source input/output syntax identities,
+and the arithmetic implementation of finite template evaluation. A kernel
+formalization must prove these finite definitions and inductions rather than
+importing the present conventional argument as an axiom. The literal search-
+machine correspondence and full Q consistency interpretation are beyond
+this emission component. No new BB independence result is claimed here.

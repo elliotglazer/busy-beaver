@@ -1,0 +1,313 @@
+Classical first-order PRA comparison, 2026-11-12
+
+Status notice: the fixed FOPRA definition in this file remains current, but
+its earlier progress/status paragraphs are historical intermediate snapshots.
+Claims below that an arithmetic, witness or axiom-wrapper interface is not yet
+implemented are superseded by conventional-pra-calibration.txt and
+axiom-wrappers-checkpoint.txt. The general quantified extractor and kernel
+metatheorem remain unfinished; the conventional mathematical comparison is
+recorded in the former current document.
+
+What is fixed, and what is proved here
+
+The first-order target below is standard PRA, not the equation calculus renamed
+as PRA. Its quantifiers are unrestricted, and it has classical first-order logic,
+logical equality and the full quantifier-free induction schema with parameters.
+This note specifies the reduction stages and their outstanding proof interfaces.
+The general first-order proof transformer is not implemented. A nontrivial
+Boolean-formula instance is compiled and independently checked below.
+
+Primary references inspected
+
+Avigad, Weak theories of nonstandard arithmetic and analysis, section 2, printed
+pages 2-4, describes the PR-function language, quantifier-free induction, its
+universal axiomatization and reduction by Herbrand's theorem. It also lists
+successor separation and injectivity in the associated first-order setting.
+https://www.andrew.cmu.edu/user/avigad/Papers/nonstandard2.pdf
+
+Ferreira, A simple proof of Parsons' theorem, printed page 2, fixes a first-order
+universal PRA and states its conservativity over the free-variable presentation.
+Its section 2 discusses the corresponding Herbrand reduction. This reference is
+not being counted as an implemented transformation in this project.
+https://webpages.ciencias.ulisboa.pt/~fjferreira/yet.pdf
+
+Shamkanov, Cyclic proofs in the equational version of Primitive recursive
+arithmetic, arXiv:2606.07166v1, gives the three-premise common-update rule in the
+section Primitive recursive arithmetic. Its equation contexts and substitution
+rules translate to our congruence, symmetry, transitivity and simultaneous
+substitution rules. Its recursion coordinate is last; ours is first, so a fixed
+coordinate permutation is necessary. Its final section gives a zero-valued
+formula translation and explicitly leaves the supporting lemmas to references.
+Those omitted proofs are not claimed as part of our certificates. We use the
+conventional composition rule with a positive number of arguments, including
+one; no mathematical consequence is drawn from the displayed m>1 restriction.
+https://arxiv.org/html/2606.07166
+
+Goodstein, Logic-free formalisations of recursive arithmetic, 1954, printed
+pages 251-254, contains the max identity and guarded-substitution argument used
+in the arithmetic interface below. The actual page images were inspected.
+https://journals.msp.org/mscand/article/download/2910/2909/2941
+
+Exact first-order target FOPRA
+
+There is one function symbol for each finite PR description from the already
+fixed source language: zeros of each arity, successor, projections, composition
+and primitive recursion. Duplicate descriptions of the same numerical function
+remain distinct symbols with their respective defining equations. There is one
+logical equality symbol. Formulas use falsity, implication and universal
+quantification; the other classical connectives and existential quantification
+are standard abbreviations. Variables are a countable indexed set with ordinary
+capture-avoiding substitution.
+
+Use a classical Hilbert calculus with propositional tautologies, the two usual
+universal-quantifier schemas, modus ponens and generalization. The quantifier
+schemas are forall x A -> A[t/x] when substitution is free, and
+ forall x(A -> B) -> (A -> forall x B) when x is not free in A.
+Equality axioms are reflexivity, symmetry, transitivity and congruence for each
+function symbol, universally closed. This is an explicit standard basis for
+first-order logic with equality; no arithmetic truth rule is present.
+
+The nonlogical axioms are the universal closures of all defining equations,
+ successor(x)!=0,
+ successor(x)=successor(y) -> x=y,
+and, for every quantifier-free formula phi(n,parameters), the universal closure
+of
+ (phi(0,parameters) and forall n(phi(n,parameters)->phi(Sn,parameters)))
+       -> forall n phi(n,parameters).
+The quantified variable n does not occur in the parameter list. Induction
+formulas may contain every PR function symbol, arbitrary Boolean combinations
+of equations, and arbitrary parameters. Restricting this to equations alone
+would change the stated target and is not done here.
+
+Explicit PR functions for Booleanization
+
+The implementation pra12_boolean.py supplies finite PR descriptions, not new
+axiom schemas. Truth is 1 and falsehood is 0. Write N(0)=1, N(Sn)=0, and
+ C(0,a,b)=a, C(Sn,a,b)=b. Both are ordinary PR descriptions. Define
+ And(p,q)=C(p,0,q), Or(p,q)=C(p,q,1), Imp(p,q)=C(p,1,q), Not(p)=N(p).
+These have the expected truth tables when their inputs are Boolean. They are
+not claimed to be the same truth functions on unrestricted natural inputs.
+
+Pred, addition, multiplication and truncated subtraction have their ordinary
+primitive-recursion descriptions. The code SUB(n,y) denotes y minus n, truncated
+at zero; the reversal is explicit. Put
+ absdiff(a,b)=(a minus b)+(b minus a), Eq(a,b)=N(absdiff(a,b)).
+Recursively define b_false=0, b_true=1, b_(s=t)=Eq(s,t), and use the displayed
+Boolean operations for connectives. The implementation has an explicit atomic
+specialization b_(s=0)=N(s), b_(0=t)=N(t). This optimization is part of its exact
+syntax, not an unmentioned semantic simplification. A general substitution
+lemma must prove Eq(s,0)=N(s), since substituting zero can change the selected
+branch. Both literal EQ-zero identities and structural substitution commutation
+are now proved; see boolean-substitution-transport.txt.
+
+Every Booleanized quantifier-free formula is built from atoms of the form N(r)
+and Boolean operations. A uniform finite-case procedure can prove the Boolean
+identities it needs: prove each zero/successor case of the raw atom arguments,
+then combine cases using Goodstein with an update that ignores its previous
+value. This is an equational proof, not a truth-table oracle. The example below
+implements one such proof. The bounded general finite-case enumerator and
+compound-Boolean instantiation are now implemented in pra12_boolean_cases.py
+and pra12_boolean_instantiation.py; their conclusions receive actual source
+proofs, rather than using the truth table as an inference oracle.
+
+Propositional proofs and assumptions
+
+For a quantifier-free sequent Gamma |- A, use the single equation
+ Imp(And(b_gamma for gamma in Gamma), b_A)=1,
+with the empty conjunction equal to 1. No premise row is introduced into the
+production checker. A hypothesis occurring in Gamma translates to a Boolean
+tautology. Weakening, exchange, contraction, implication introduction and
+classical propositional axioms are truth-table identities. Modus ponens under
+a common context follows from the Boolean identity expressing
+ (Gamma->A) and (Gamma->(A->B)) implies (Gamma->B).
+Once its identity is proved by finite cases, substitute the two existing
+equational premise proofs and reduce constants. This gives an explicit way to
+handle discharged assumptions without assuming a deduction theorem for our
+algebra. The same procedure handles a finite Herbrand propositional derivation.
+
+Equality arithmetic interface
+
+The needed uniform literal lemma is
+ Eq(a,b)*F(a)=Eq(a,b)*F(b)
+for any term context F with parameters. It implies guarded function congruence.
+Goodstein proves the literal identity a+(b minus a)=b+(a minus b), then uses
+ N(z)*F(y+z)=N(z)*F(y).
+The latter follows by zero/successor cases. Multiplying its two instances by
+N(absdiff(a,b)) and using the max identity gives the guarded lemma. These are
+literal equations; a quotient-only or zero-difference substitute is insufficient
+for this particular compiler. Goodstein's max proof uses a PR accumulator to
+compare the two expressions after simultaneously subtracting the same index.
+The guarded-shift identity now has a uniform source constructor and a
+checked polynomial instance; see guarded-shift-construction.txt. The literal
+max identity is also now compiled; see max-identity-construction.txt. The
+multiplication and absorption identities needed for the literal guarded
+substitution equation are now checked in equality-guard-construction.txt.
+The Booleanized equality prerequisites, symmetry, transitivity and arbitrary
+one-coordinate context congruence are now checked. Simultaneous n-argument
+congruence packaging and the remaining axiom wrappers are still separate.
+
+To finish the logical equality interface, prove Eq(t,t)=1 and the Boolean
+identity
+ Eq(b*x,b*y)=Imp(b,Eq(x,y)) for Boolean b.
+The guarded literal equation, congruence and these identities give the
+Booleanized equality-congruence axiom. Multiple inputs are handled one at a
+time. Symmetry follows from absdiff symmetry; transitivity follows by guarded
+substitution into Eq(-,c) and Boolean reasoning. Successor injectivity then
+follows by applying congruence to Pred and its successor defining equation.
+Successor separation uses N(Sx)=0. Definition axioms translate by applying Eq
+congruence to their actual compiled defining equations and then Eq(t,t)=1.
+The literal guarded-substitution prerequisite now has a uniform source
+constructor and an independently checked polynomial instance. The displayed reflexivity, guarded-product, symmetry and transitivity
+identities now have actual proofs; see induction-equality-checkpoint.txt. The
+full n-argument packaging and successor/definition wrappers remain to be
+implemented, not assumed as extra axioms.
+
+Universal induction without a circular bounded-quantifier appeal
+
+A useful universalization is an explicit witness to a downward truth change.
+For a fixed quantifier-free phi, put p(n,a)=b_phi(n,a). Define the Boolean
+ d(n,a)=And(p(n,a),Not(p(Sn,a)))
+and the PR last-change function
+ w(0,a)=0,
+ w(Sn,a)=C(d(n,a),w(n,a),n).
+The associated universal quantifier-free axiom U_phi is
+ phi(0,a) and not phi(n,a)
+       -> phi(w(n,a),a) and not phi(S(w(n,a)),a).
+Notice that U_phi is written with the original formula phi, not by silently
+redefining first-order truth as a Boolean equation.
+
+In ordinary FOPRA, the characterization phi iff p=1 and quantifier-free
+induction prove U_phi. Conversely, U_phi and pure first-order logic derive the
+ordinary induction axiom for phi: assuming phi(0) and all successor steps, any
+counterexample n supplies an explicit step violation at w(n). Thus replacing
+induction by all U_phi is not a restriction to a weaker form of induction.
+The PR descriptions of w are constructed syntactically from phi, with no search
+for a witness and no evaluation of an arbitrary closed PR program.
+
+There is now a direct equational source producer for the literal Boolean
+witness endpoint, with an independently checked instance. Its final conversion
+to the exact Booleanization of U_phi uses the now-proved substitution lemma;
+the splice is now implemented in pra12_induction_witness.py and independently
+checked for phi(n,a)=(n=a). The witness proof is not assumed. Put D(n)=d(w(n)) and
+ r(n)=And(p(0),And(Not(p(n)),Not(D(n)))).
+The defining equations and selector commutation give
+ D(Sn)=Or(D(n),d(n)).
+Selector commutation F(C(b,u,v))=C(b,F(u),F(v)) has a raw zero/successor case
+proof for every term context F; it does not require conditional equality
+substitution. Finite Boolean reasoning now yields
+ r(0)=0, r(Sn)=And(r(n),Not(p(Sn))).
+The zero function satisfies the same update. The already implemented Goodstein
+adapter, supplied with these actual base and step derivations, yields r(n)=0.
+A final Boolean identity changes this to
+ Imp(And(p(0),Not(p(n))),D(n))=1,
+which becomes the Booleanized witness axiom after the proved structural
+substitution equations are spliced into its endpoint.
+This is an explicit induction-discharge construction. Its uniform source-proof
+producer still needs to be implemented; the defect recurrence is not being
+installed as an axiom.
+
+First-order quantifier rules and contradiction extraction
+
+An unbounded quantifier has no general PR Boolean value. The proposed proof
+transformer therefore does not recursively Booleanize arbitrary first-order
+formulas. It first replaces the finitely many induction axioms in the input
+proof by derivations from their universal U_phi instances and the required
+finite arithmetic lemmas. For consistency, the goal is falsity. All remaining
+nonlogical axioms are universal with quantifier-free matrices.
+
+Apply a syntactic Herbrand extraction to that finite first-order derivation.
+One implementation route is a standard sequent translation followed by logical
+cut elimination and the midsequent construction. Universal instantiations are
+recorded as concrete term substitutions; eigenvariables are renamed apart;
+generalization contributes eigenvariable side conditions, not a Boolean rule.
+Equality can be treated as its explicit universal function-congruence axioms.
+The output is a finite propositional derivation from term instances of the
+universal arithmetic/equality axioms to falsity. No model-theoretic completeness
+or assumption of the desired PRA comparison is used in this route. This
+normalization/extraction implementation is still outstanding.
+
+Booleanize that finite propositional derivation using the assumption and
+equality interfaces above. For each universal axiom instance, splice its actual
+equational proof. At the empty-context conclusion, b_false=1 is 0=1. The term
+compiler gives Z=C(S,Z); the existing checked target-conversion certificate
+then yields the searched target Z=S. The relevant existing file is
+pra-iter12-target-equivalence.json, with 112 forward steps and two reverse
+steps, conditional only on the target being converted.
+
+In the other direction, ordinary FOPRA proves every defining equation and every
+Goodstein rule instance by quantifier-free induction on equality of the two
+solutions. The fixed tuple, iteration and coding translations still require
+formal assembly; no new first-order arithmetic axiom is needed.
+
+Checked Boolean-formula example
+
+The exact example is phi=(x=0) or not(x=0). Its Booleanized term is
+ Or(N(x),N(N(x))).
+The source proof reduces the x=0 case to 1=1 and the x=Sn case to 1=1 using
+only actual function-definition equations. Goodstein combines these cases with
+an update independent of its previous value. A final substitution removes the
+dummy parameter. The example does not assume excluded middle as an algebra
+axiom, nor assume the general formula-translation theorem.
+
+pra12-boolean-example.json contains 53 source proof rows compiled to 8,631
+AX/MP rows, 10,052 shared nodes and 349,963 bytes, with no premises. SHA256:
+ff8e854287dae5e2caeea525ae31ea6e6d0a9067148db9138e675cb3c51e248a.
+check_pra12_boolean.py independently checks the source equations, exact displayed
+formula, exact compiled endpoints and every twelve-schema proof line. It does
+not import the Booleanizer, equation compiler or proof generator. A changed
+formula, an injected premise and a wrong induction update are rejected.
+
+Reproduce with
+ python pra12_boolean.py
+ python check_pra12_boolean.py
+No expanded numerical proof was generated for this larger Boolean example.
+
+What remains before claiming the full comparison
+
+1. Compile the literal arithmetic and guarded equality lemmas, including the
+   atomic-specialization substitution compatibility.
+2. Implement the generic Boolean finite-case producer and last-change induction
+   witness proof producer, with their actual premise derivations.
+3. Implement or formally import a precise syntactic first-order universal-theory
+   proof extraction, including quantifier eigenvariable conditions.
+4. Compose those stages and formalize their uniform correctness. Current source
+   proofs and Python-checked certificates are not a Lean/Rocq/MM0 kernel result.
+
+The first-order theory is fixed at full standard PRA strength. The plan does
+not weaken its induction convention or add assumptions to the twelve-schema
+machine. All accepted machine artifacts remain unchanged.
+
+
+Current logical-rule implementation
+
+Both literal EQ-zero equations and Booleanization/substitution commutation
+are now implemented, including changed atomic branches and retained parameters.
+Two actual logical adapters are also implemented: instantiation of universally
+closed quantifier-free lemmas and theorem-level modus ponens. They accept exact
+earlier source derivations, not hypotheses asserting that such derivations exist.
+The combined example has a closed independently replayed 60,206-row certificate.
+See boolean-substitution-transport.txt for statements, hashes and remaining gaps.
+General quantified proof extraction and the Booleanized equality-axiom interface
+remain unfinished; this is not yet a full first-order PRA comparison.
+
+
+Current exact witness and equality checkpoint
+
+The exact original-formula U_phi Booleanization is now compiled from the actual
+last-downstep proof and all three required substitution conversions. The checked
+instance has 186,810 AX/MP rows and no premises. Reflexivity, symmetry,
+transitivity and one-coordinate arbitrary-context congruence also have closed
+independent replay. Detailed statements, hashes and the remaining full
+first-order transformation boundary are in induction-equality-checkpoint.txt.
+
+
+Axiom-wrapper closure and conventional calibration
+
+The finite-arity congruence packaging, actual successor axioms and exact PR
+DEF/REC0/RECS wrappers are now implemented and independently exemplified.
+See axiom-wrappers-checkpoint.txt. The general mathematical first-order
+reduction is laid out in conventional-pra-calibration.txt, using the primary
+Herbrand/universalization references and the actual constructed arithmetic
+interfaces. The general quantified extractor is not implemented or kernel-
+verified; it is not required to read that conventional argument as a comparison
+with full standard first-order PRA.

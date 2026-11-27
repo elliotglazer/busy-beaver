@@ -1,0 +1,98 @@
+Exact positive-grammar height and renamed-formula size bounds
+=============================================================
+Written: 2026-11-13T06:58:37.238821+00:00
+Status: elementary external bounds for the positive grammar. No completed
+Omega1 formalization or proof-serialization bound is claimed.
+
+Scope
+-----
+This note starts AFTER the frontend has produced positive syntax:
+  F=1; R(i,j) with i,j>=1; I(A,B) with positive child codes;
+  Q(i,A) with i>=1 and a positive body code.
+Primitive E atoms may be added with the same estimates. There is no Top0
+node, zero label or ambiguous R00 node in this grammar. Its canonical codec
+is injective. The preceding decorated frontend has its own syntax-size
+parameter and is not granted these bounds merely from its encoded number.
+
+Let B(n)=floor(log2 n)+1 for n>=1, and define formula height with atoms/F
+at0. Let N be constructor count and L maximum explicit label.
+
+1. Exact growth along every formula-child edge
+------------------------------------------------
+For a positive child m of an implication, its other child is at least1.
+Cantor pairing gives
+  I(m,k)=4P(m,k)>=4P(m,0)=2m(m+1)>=2m^2,
+and likewise when m occupies the second input. For a universal body m,
+  Q(i,m)=4P(m,i)+2>=2m(m+1)+2>=2m^2.
+The positive assumptions exclude the I(0,0)=0 exception and make bit length
+well-defined. If B(m)=b, then m>=2^(b-1), so the parent n satisfies
+  n>=2^(2b-1), hence B(n)>=2b.
+Thus every formula edge at least doubles binary length. Along a longest
+path, B(n)>=2^h, giving
+  h<=floor(log2 B(n)).
+A tree of arity at most2 and height h has at most2^(h+1)-1 nodes. Hence
+  N<=2B(n)-1.
+These are exact integer inequalities, not asymptotic estimates.
+Also L<n at an atomic or binder occurrence and therefore L<=n globally,
+by the strict growth of R/Q and monotonic propagation through ancestors.
+
+2. Bound for one deterministic capture-avoiding substitution
+-----------------------------------------------------------
+Consider S(A,x,y) from the decorated recursion, now on positive syntax,
+with x,y positive and bounded by n. Take its fresh labels from successive
+local maxima. It changes no constructor counts or formula height.
+At most one new label is needed for each conflicting binder. Its first
+freshening call S(B,y,w), with w new to all of B, cannot itself encounter
+a target-name conflict; later conflicts belong to strictly smaller inner
+binders. Hence at most N fresh labels are introduced in the entire syntax
+result, and its largest label is bounded by
+  M<=max(L,x,y)+N+1<=n+2B(n)<=3n<=4n.
+The loose4n bound allows an extra unit without changing what follows.
+Thus B(M)<=B(n)+2. This statement assumes requested x,y<=n; otherwise
+replace the initial maximum n by max(n,x,y) throughout.
+
+For any constructor I/R/Q/E whose numeric inputs are below2^b,
+  code <= 8(2^b-1)^2+8(2^b-1)+3 < 2^(2b+3).
+So its output bit length is at most2b+3. An atom with labels<=M has at
+most2B(M)+3 bits, and F has1 bit. Propagating through formula height h
+therefore gives
+  B(enc(S(A,x,y))) <= 2^h*(2B(M)+6)-3
+                     <= B(n)*(2B(n)+10)-3.
+The weaker convenient bound2B(n)^2+10B(n) follows. This bounds the renamed
+FORMULA numeral, not the encoding of the entire proof or every intermediate
+formula that a particular proof serializer chooses to duplicate.
+
+3. Consequence for the conventional proof-node recurrence
+---------------------------------------------------------
+The recursive-alpha note has a fixed local-recipe constant D and
+expanded native proof-node bound (2D)^(h+1). Put k=ceil(log2(2D)). Then
+  (2D)^(h+1) <= (2D)*B(n)^k.
+So on positive syntax the bound is a fixed polynomial in input bit length.
+D, hence k, is independent of the particular formula but has not yet been
+extracted numerically from all local assembly templates. A compact proof
+DAG is preferable even when this coarse expanded-node bound is available.
+
+This does not by itself bound the bit size of every proof numeral. Such a
+bound additionally needs (a) the label-growth invariant through the mutual
+proof recursion, (b) maximal intermediate formula depth in each finite
+assembly template, and (c) a specified proof/sequence encoding. Those must
+be proved before translating this external estimate into an Omega1 bound.
+The quadratic renamed-formula estimate is compatible with the usual
+Omega1 growth scale. Compatibility is not an internal soundness proof.
+
+4. Why the decorated qualification is essential
+------------------------------------------------
+The decorated formulas Top, Imp(Top,Top), and arbitrarily deep repetitions
+of Imp(_,_) with both branches encoding0 all encode0. Likewise code1 can
+represent Bot or explicit Mem00. Hence there is no height/node-count bound
+in terms of the encoded value alone for unrestricted decorated syntax.
+For the frontend one must retain its original syntax size, or establish
+an explicitly bounded positive normalization first. This note never
+transfers the positive bound backward across those noninjective aliases.
+
+Input pins
+----------
+r-only-recursive-alpha-construction.txt
+ SHA256 4f5ad190bc2b83225bbbea03d505bd34e6d69613b50bffc74b545387b4a40e27
+r-only-positive-frontend-normalization.txt
+ SHA256 ddd5b12867614d2ef76f60f043af2722831fec5768f4dfcb7a12718b659921f8

@@ -1,0 +1,69 @@
+Uniform prefix-count invariant, 2026-11-13T03:54:04Z
+
+The frozen20 schemas and literal EFA-1 target are unchanged. In this note,
+minus means proper subtraction, N(x)=1 minus x, And(a,b)=a minus N(b),
+and E(a,b)=N((a minus b)+(b minus a)). Equality signs below denote literal
+equations of represented functions, except where the quotient relation E
+is written explicitly.
+
+For an arbitrary schematic function raw(n,x), put
+  P(n,x)=N(raw(n,x)),
+  A(n,x)=N(SUM_{j<n} N(P(j,x))),
+  C(n,x)=SUM_{i<n} A(i+1,x).
+The following literal equation has a checked frozen20 AX/MP derivation:
+  A(n,x) minus E(C(n,x),n) = 0.
+It is uniform in raw. No predicate correctness, bound congruence, induction
+instance, or numerical equality reflection is assumed as a premise.
+
+Proof construction
+
+First derive, for Boolean b=N(r), arbitrary c,n,
+  b minus E(c+b,S(n)) = b minus E(c,n).
+The cases r=0 and r=S(t) reduce to the existing addition/subtraction
+identities. Schema19 derives the unrestricted equation from these cases.
+The separate prerequisite certificate is consumed by the invariant builder.
+
+Let F(n,x)=A(n,x) minus E(C(n,x),n). The existing bounded-all recursion gives
+  A(0,x)=1 and A(n+1,x)=And(A(n,x),P(n,x)),
+and the literal SUM axioms give C(0,x)=0 and C(n+1,x)=C(n,x)+A(n+1,x).
+The prerequisite and the checked three-Boolean identity
+  And(a,b) minus q = And(a minus q,b)
+therefore give the precise literal recurrence
+  F(0,x)=0 and F(n+1,x)=And(F(n,x),P(n,x)).
+Schema19, with the zero function as the comparison and an elementary
+And(previous_value,P(current_index,parameter)) witness, proves F=0.
+
+Files and independent verification
+
+Producer: sum_witness_invariant.py
+Independent checker: verify_sum_fragments.py
+Commands:
+  python sum_witness_invariant.py
+  python verify_sum_fragments.py --witness-prerequisite
+  python sum_witness_invariant.py --invariant
+  python verify_sum_fragments.py --witness-invariant
+
+The verifier reconstructs every one of the20 schemas and both final
+endpoints independently. It imports no generator or arithmetic normalizer.
+Changed-endpoint and extra-schema20 controls are rejected for each file.
+
+sum-witness-prerequisite.json.gz
+  7753 AX/MP rows,9125 symbolic nodes,295638 raw bytes,76201 stored bytes.
+  Raw SHA256 d7ada1e412029350032ada6c19f7419dfd16f42b3202cfc2d6762865951e91b1
+  Stored SHA256 bb57eeaf8c38484b1c996a803ccfec5115ed777c55501653c41ae3a4f40455cc
+sum-witness-invariant.json.gz
+  35269 AX/MP rows,41203 symbolic nodes,1466792 raw bytes,351421 stored bytes.
+  Raw SHA256 c8e6168a08d1503c0a2b8eaf65d992481b6919db02ac47bea532da1b99016754
+  Stored SHA256 26a2f73b5355142567e2e22ded5686fe74ae0f964ca7b48bd274d3263c4cb233
+
+Scope and remaining work
+
+This is an actual uniform derivation, not a bounded truth test. It is one
+component of the intended elementary downstep witness w=pred(C(n)). It
+does not yet prove that w is below n, that P(w)=1, or that P(w+1)=0 under
+P(0)=1 and P(n)=0. Useful next invariants concern A(C(n)) and the first
+failure at C(n)+1; transporting A along quotient-equal indices will need
+the proved bounded quantifier congruence interface and appropriate source
+predicate congruence. The present invariant itself requires no such extra
+premise. Binary power reconstruction and the full classical first-order
+EFA-1 comparison remain open. The literal runtime candidate is separate.

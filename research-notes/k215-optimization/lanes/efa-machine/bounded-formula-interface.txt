@@ -1,0 +1,143 @@
+Bounded formula Booleanization and quantified transport, frozen20
+================================================================
+
+All truth values are Boolean terms of the form N(raw), with N(x)=1 monus x.
+Equality of numerical representatives is E(a,b)=N((a monus b)+(b monus a)).
+Nothing below assumes arbitrary zero difference implies literal equality.
+
+Exact bounded-quantifier translation
+
+For a Boolean predicate P(j,x)=N(r(j,x)), define
+  A_P(n,x)=N(sum_{j<n} N(P(j,x))),
+  X_P(n,x)=N(N(sum_{j<n} P(j,x))).
+Both sums are the frozen SUM(0,body), with no additional primitive.
+Thus forall j<t(x),P(j,x) is A_P(t(x),x), and exists j<t(x),P(j,x)
+is X_P(t(x),x). The checked duality proof identifies the latter with
+not(forall j<t(x),not P(j,x)), matching the original EFA1 syntax.
+
+Capture-free source implementation
+
+sum_translation.py already constructs the term translations. It is a
+constructor with bounded standard-model regression tests, not a completed
+proof compiler. For a binder i, its update map J_i(j,env) replaces exactly
+coordinate i by j; all other coordinates are read from env. The bound t is
+evaluated in env before this update. The source bounded-formula recognizer
+requires i not in FV(t). Free-for substitution remains the explicit partial
+operation in efa_search.py, including its capture check.
+
+Atomic/connective translations are
+  false -> N(1),
+  a=b -> E(a,b),
+  a<b -> N(N(b monus a)),
+  P implies Q -> N(P monus Q).
+Derived not/and/or preserve the Boolean shape using proved finite Boolean
+identities. S,+,*,proper-minus and unary EXP have checked quotient interfaces.
+The separate binary-power reconstruction still lacks its defining-equation
+proof; no binary primitive is silently added.
+
+Checked recursive quantifier rules
+
+sum_quantifiers.py generates and independently replay-checks
+  A_P(0,x)=1;
+  A_P(Sn,x)=And(A_P(n,x),P(n,x));
+  X_P(0,x)=0;
+  X_P(Sn,x)=Or(X_P(n,x),P(n,x)).
+It also proves the corresponding zero guards for
+  A_P(Sn,x) -> A_P(n,x),
+  A_P(Sn,x) -> P(n,x),
+  X_P(n,x) -> X_P(Sn,x),
+  P(n,x) -> X_P(Sn,x).
+The recursion equations give the complementary conjunction-introduction and
+disjunction-case split interfaces by finite Boolean proof rules.
+
+forall_intro consumes an actual closed proof P=1 and constructs A_P=1.
+exists_last consumes an actual proof P(n,x)=1 after an explicit assignment
+map and constructs X_P(Sn,x)=1 at that same assignment. These constructors
+introduce no unproved pointwise premises.
+
+Checked nested example
+
+  forall j<n, exists i<S(j), i=j.
+
+The inner witness is i=j, using checked quotient reflexivity. Its existential
+proof is the last-index introduction rule. The outer universal proof consumes
+that actual inner proof. The exact raw endpoint is reconstructed independently
+from SUM, N, E, successor and pairing; no external formula-truth axiom is used.
+
+Representative transport constructors
+
+Quantifiers.quantifier_bound consumes a proof
+  E(a,b)-E(P(a,x),P(b,x))=0
+and produces the corresponding E-guard for A_P(a,x),A_P(b,x), or for X_P.
+For the universal case it transports the negated summand through the checked
+zero-test guard, uses the checked SUM bound constructor, then transports the
+outer zero test. The existential case uses the SUM of P and two zero tests.
+
+Quantifiers.quantifier_context consumes a Boolean parameter guard e=N(raw)
+and an actual proof e(parameter)-E(P,Q)=0, then constructs
+  e(parameter)-E(A_P,A_Q)=0 or e(parameter)-E(X_P,X_Q)=0.
+It consumes guarded SUM context transport. Guard chaining is proved by finite
+Boolean cases; no universal congruence oracle is assumed.
+
+Independent representative consumers are
+  E(a,b) implies E(forall i<a, i+x=0, forall i<b, i+x=0),
+  E(a,b) implies E(exists i<n, i+a=0, exists i<n, i+b=0).
+Here i+x=0 is represented by N(i+x); this equals E(i+x,0) by the defining
+subtraction and addition equations. The consumers obtain the summand guard
+from actual common-addend, commutativity and zero-test certificates.
+
+Generic structural assembly recipe
+
+For each syntax node, retain its Boolean term and closed AX/MP proofs of the
+required representative guards. Arithmetic nodes consume their exact checked
+congruence interfaces. Connectives consume finite Boolean congruence proofs.
+For a quantifier, first use parameter-context transport at a shared bound;
+then use bound transport and the translated bound term's guard. Compose the
+result with the checked E-transitivity rule. Each child guard must be a proof
+object. In particular, an arbitrary summand is not accepted as index-extensional
+without a supplied proof. A full syntax-recursive proof compiler implementing
+this assembly remains work; this document does not identify it with the
+already implemented term-only compiler.
+
+Arbitrary-index interface update
+
+The next pass has now supplied arbitrary instantiation/witness constructors:
+  And(A_P(t,x), LT(s,t)) -> P(s,x),
+  And(LT(s,t), P(s,x)) -> X_P(t,x).
+The arithmetic guard
+  LT(s,t)-E(t, s+S(pred(t monus s)))=0,
+is now independently checked, using the two-coordinate diagonal construction.
+The extra-offset constructors extend the boundary rules to s+S(d) by a proved
+nonnegative-gap recurrence. ArbitraryIndex.arbitrary_rule consumes an actual
+closed proof that the quantifier respects E-related bounds, then uses that
+arithmetic guard to transport from s+S(pred(t-s)) to t under LT(s,t). This
+premise is checked exactly and is not introduced as a pointwise axiom.
+
+Independent consumers cover P(i,x)=N(i+x) for both arbitrary rules. The
+existential certificate contains an actual proof of exists i<3, i+0=0, using
+witness0. This witness is not the last index2. A malformed bound-congruence
+proof is rejected by the constructor, and the independent checker exhibits
+standard counterexamples to both formulas with the LT guard dropped.
+
+This completes the requested arbitrary-index interface pass. The full
+first-order eigenvariable/proof/Herbrand comparison, automatic structural
+guard synthesis for all source formulas, and binary-power reconstruction
+remain open.
+
+Reproduction
+
+  python sum_quantifiers.py
+  python verify_sum_fragments.py --bounded-quantifiers
+  python sum_quantifier_transport.py
+  python verify_sum_fragments.py --bounded-quantifier-transport
+  python sum_arbitrary_index.py
+  python verify_sum_fragments.py --quantifier-offset
+  python sum_arbitrary_transport.py
+  python verify_sum_fragments.py --arbitrary-forall
+  python sum_arbitrary_transport.py --exists
+  python verify_sum_fragments.py --arbitrary-exists
+
+The Python constructors emit ordinary frozen20 AX/MP derivations. The stored
+instances have independent exact endpoint checks and negative controls. No
+general correctness theorem about the generator itself, final EFA calibration,
+or literal-TM consistency theorem is claimed by this pass.

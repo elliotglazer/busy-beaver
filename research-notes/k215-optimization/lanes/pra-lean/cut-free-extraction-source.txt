@@ -1,0 +1,48 @@
+Actual cut-free LK extraction recursion
+
+The exact module consumes LK.Derivation Gamma from the pinned Foundation
+LK/Basic.lean:60-69. Its source conditions are IsCutFree d and
+forall F in Gamma, ExistentialOnly L F. Its constructed result contains an
+explicit traversal of Gamma, a finite typed expansion for every occurrence,
+and validity at every Boolean valuation of the original syntactic atoms.
+These are the reviewed Herbrand-route Section 3 hypotheses and conclusion.
+No existence/validity of an extracted context appears among its inputs.
+
+All nine constructors are covered by a structural match on d (a Type-valued
+proof object). identity and verum construct their previously checked base
+packages. Weakening recursively extracts its premise after restricting the
+fragment property to the side context, then adds the exact formula using
+its checked default expansion.
+
+Contraction duplicates the principal formula's fragment proof and preserves
+the side property, recursively extracts the premise, and uses contractRule.
+Or splits the principal fragment proof with or_left/or_right, recursively
+extracts, and uses orRule. And similarly splits with and_left/and_right and
+recurses on BOTH strict subderivations; andRule merges both witness contexts.
+Each recursive call receives the exact premise cut-free proof through the
+corresponding pinned isCutFree_*_iff theorem (CutFree.lean:36-94).
+
+For exs at the ACTUAL term t, the principal proof's exs_body supplies the
+body's fragment membership. The checked exs_instance derives membership
+for instantiate A t; the already checked instantiate_eq_lk rewrites this
+to the exact native premise A/[t]. After the recursive call, existsRule
+records the same t. No eigenvariable, closedness or injectivity premise is
+added, and substitution under nested binders was already checked.
+
+The all constructor is impossible because its exact principal formula is
+in Gamma. principal hfrag gives ExistentialOnly L (.all A), and the checked
+all_false produces False. The cut constructor is impossible by the pinned
+IsCutFree.not_cut at CutFree.lean:99-105. Neither branch assumes an absent
+rule is harmless; each explicitly derives and eliminates False. No
+Type-valued recursion on the Prop-valued IsCutFree evidence is used.
+
+The small fragment helper proofs are entirely membership decomposition by
+Multiset.mem_add and mem_atom_iff; side formulas and duplicate occurrences
+are never omitted. They prove the exact premise properties, rather than
+assuming a globally propagated fragment theorem.
+
+This closes only the cut-free existential-fragment expansion step if the
+module passes its kernel check. It does not yet ground free variables,
+recover original universal-axiom tuples, translate the named Hilbert proof
+into LK, interpret standard PRA, or verify a machine. All those remain
+separate obligations; no frozen champion target is edited or closed here.

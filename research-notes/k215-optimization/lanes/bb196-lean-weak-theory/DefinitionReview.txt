@@ -1,0 +1,134 @@
+EXACT WEAK-THEORY DECLARATIONS FOR AUTHOR REVIEW
+Unapproved source text; not a frozen theorem or production Lean module.
+Repository pin: jamesyc/BusyBeaver 407cdc356f6b586635e71ac92be394255f4bfea4.
+
+module
+public import Foundation.FirstOrder.Arithmetic.Q.Basic
+public import Foundation.FirstOrder.Arithmetic.Exponential.Log
+public import M6PA.Theory
+@[expose] public section
+
+namespace WeakArithmeticBB196
+open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic FFL.Entailment
+open scoped FFL.FirstOrder.Arithmetic FFL.FirstOrder.Bounding
+
+/-- Totality of 2^(floor(log2 x)^2), with log2(0)=0. The two graph
+    formulas are the pinned ordinary Delta0 arithmetic formulas. -/
+def omegaOneSentence : ArithmeticSentence :=
+  “∀ x, ∃ l, ∃ y, !logDef l x ∧ !exponentialDef (l * l) y”
+
+/-- Robinson Q, all parameter-closed bounded induction instances, and Omega1.
+    This uses Q itself, not an unexplained replacement of the base theory. -/
+def theory : ArithmeticTheory :=
+  (RobinsonQ ∪
+    InductionScheme ℒₒᵣ (ℬ[<, ℒₒᵣ].PrenexHierarchy 𝚺 0)) ∪
+    {omegaOneSentence}
+
+end WeakArithmeticBB196
+
+The intended source-facing theorem targets for this lane, with NO added hypotheses:
+
+  theorem WeakArithmeticBB196.peano_proves_omega_one :
+      M6.PA.theory ⊢ WeakArithmeticBB196.omegaOneSentence
+
+  theorem WeakArithmeticBB196.weaker_than_peano :
+      WeakArithmeticBB196.theory ⪯ M6.PA.theory
+
+After importing PA196.Independence:
+
+  theorem WeakArithmeticBB196.nonhalting_unprovable :
+      WeakArithmeticBB196.theory ⊬ PA196.Arithmetic.nonhaltingSentence
+
+  theorem WeakArithmeticBB196.halting_unprovable :
+      WeakArithmeticBB196.theory ⊬ PA196.Arithmetic.haltingSentence
+
+The final no-numeral-BB-bound theorem is owned jointly with the BB-bridge lane.
+Its type must use that lane's exact arithmetic upper-bound sentence, not a
+metatheoretic semantic predicate. Root owns approval, freezing and assembly.
+
+MEANING-CARRYING IMPORTS (all source-pinned in reference-pins.json)
+
+1. ArithmeticTheory is first-order arithmetic sentences in the language
+   0,1,+,*,=,<. Provability is Foundation's classical first-order calculus.
+2. RobinsonQ, Q/Basic.lean lines15-24, consists of equality axioms plus:
+   successor nonzero/injective/predecessor; addition/multiplication zero and
+   successor recursions; a<b iff exists c, a+(c+1)=b. Successor is a+1.
+3. InductionScheme, Schemata.lean lines34-35 and50-51, universally closes
+   phi(0) -> (forall x,phi(x)->phi(x+1)) -> forall x,phi(x), including all
+   free parameters. The argument predicate is the literal bounded (level0)
+   arithmetic formula class. It does not include Sigma1 induction.
+4. logDef, Exponential/Log.lean lines80-83, has arguments (output,input).
+   Its full body is
+   “x y. (y=0 -> x=0) and
+     (0<y -> x<y and exists y'<=y, exponentialDef(x,y') and y<2*y')”.
+   log_graph and log_defined prove its meaning in IΣ0 models; log0=0.
+5. exponentialDef, Exponential/Exp.lean lines131-140, has arguments
+   (exponent,output) and defines y=2^x by a bounded sequence coding. It is
+   NOT a primitive total exponentiation function. Its exact code and all
+   helper definitions remain pinned upstream. Exponential.defined binds it
+   to the mathematical recurrence; range_exists proves totality in IΣ1.
+6. M6.PA.theory is exactly Foundation.Peano, the ordered-semiring base plus
+   all parameter-closed induction instances (M6PA/Theory.lean).
+
+The x=0 Omega1 instance requests l=0 and y=1. The displayed definition uses
+floor log directly, avoiding any unproved floor-log/binary-length convention
+change. There is no theorem premise asserting that PA proves Omega1, and no
+full exponentiation axiom is added to B.
+
+PROOF DEPENDENCY PLAN
+
+A. Reuse the existing RobinsonQ -> PeanoMinus -> Peano theory containment.
+   PeanoMinus/Basic.lean lines377-414 already provides the exact Q model and
+   WeakerThan instances. No new arithmetic derivation is needed here, and no
+   Q+Delta0 -> larger PA-minus presentation equivalence is assumed.
+B. The bounded induction scheme is literally included in Peano's unrestricted
+   InductionScheme; Schemata.lean already has InductionScheme_subset.
+C. For every PA model V, take l=log x and y with Exponential(l*l,y), using
+   Exponential.range_exists under the existing IΣ1 instance. The graph
+   correctness instances show the exact omegaOneSentence is valid.
+   Apply Arithmetic.complete.{0} to obtain its actual PA derivability.
+D. Combine A-C to prove theory weaker than PA, using the standard WeakerThan
+   proof/semantic interface. This is provable containment, not literal axiom
+   subset, because Omega1 is a PA theorem rather than a PA axiom instance.
+E. Apply PA196.Arithmetic.nonhalting_unprovable and halting_unprovable through
+   the proved containment. No Rocq port of PA196 or Gödel II is needed.
+F. BB-bridge lane supplies each fixed numerical upper bound -> PA196
+   nonhalting as a PA implication. It needs the exact arithmetic trace sentence
+   or a PA-provable equivalence to a conventional one; standard truth alone
+   is not enough. Each standard k has a finite nonhalting prefix proof.
+
+STATUS
+The exact declaration text above is prepared for review, not elaborated or
+approved. No unapproved Lean source file or sorry is in the production tree.
+The earlier generic Rocq transfer and Q/Delta0 inclusion modules were compiled
+and preserved; they are not being counted as completed Lean proofs.
+
+EXACT CONTAINMENT API IDENTIFIED
+
+Foundation.Logic.Entailment.lean lines379-380:
+  WeakerThan.ofAxm! (B : S2 ⊢* AdjunctiveSet.set S1) : S1 ⪯ S2
+constructs containment by strong cut from target-theory proofs of every source
+axiom. Axiomatized.by_axm introduces an actual theory member. WeakerThan.wk
+transports a proof through the established containment.
+
+Thus the final containment proof needs only three cases on axiom membership:
+Q axiom: apply the existing Q -> PA containment to Axiomatized.by_axm;
+bounded induction: use the same exact induction instance in PA's full scheme;
+Omega1: apply the proved peano_proves_omega_one, not a parameter.
+
+For the Omega1 semantic step, in an arbitrary PA model V choose l=log x and
+use Exponential.range_exists (l*l). The exact graph argument orders are
+logDef(output,input), exponentialDef(exponent,output), so this does not
+accidentally request x=log l or exponentiation of the output witness.
+
+BOUNDED-FORMULA AUDIT CLOSED
+
+Pinned BoundingHierarchy.lean lines800-804 proves, with no arithmetic-model
+hypothesis, for every polarity Gamma and every formula arity/free-variable type:
+  Bounding.PrenexHierarchy.zero_iff_bounded :
+    B.PrenexHierarchy Gamma 0 phi <-> B.Closure phi.
+Its forward proof extracts the bounded matrix; its reverse packages that same
+formula as a zero-quantifier prenex formula. Therefore the exact Sigma0 predicate
+in theory is ALL bounded formulas. It is neither open-only induction nor Sigma1
+induction. No change to the proposed definition body is necessary.
+The new source pin is recorded in reference-pins.json.

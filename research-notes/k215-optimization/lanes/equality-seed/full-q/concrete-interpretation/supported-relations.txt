@@ -1,0 +1,96 @@
+Concrete Q interpretation: supported relations in AS + IRR
+==========================================================
+Status: complete conventional first-order interpretation of ar + nu below.
+This is a new explicit shortcut for the exact AS + IRR source, not a claim
+that bare AS proves IRR. No proof checker or native proof compiler is supplied.
+
+Base language: ordinary equality and membership M(x,a). Axioms are empty,
+adjunction, and IRR: forall a not M(a,a). No Extensionality is assumed.
+All displayed tuple variables are interpretation coordinates, not assumed
+set-theoretic ordered-pair objects.
+
+1. Pair codes without Extensionality
+
+Sing(x,s) := forall u [M(u,s) iff u=x].
+Dbl(x,y,t) := forall u [M(u,t) iff (u=x or u=y)].
+Pair(x,y,p) := exists s,t [Sing(x,s) and Dbl(x,y,t) and Dbl(s,t,p)].
+AS proves forall x,y exists p Pair(x,y,p), by four finite adjunctions from an empty object: s={x}, t=s+{y}, u={s}, p=u+{t}.
+There can be many p for fixed x,y; functionality in that direction is NOT used.
+The required direction is injective decoding:
+  Pair(x,y,p) and Pair(x',y',p) imply x=x' and y=y'.
+
+Detailed finite case proof. Let s,t and s',t' be the inner witnesses.
+Since s belongs to p, either s=s' or s=t'.
+- If s=s', their singleton membership formulas give x=x'.
+- If s=t', then Dbl(x',y',s) and Sing(x,s) give x'=y'=x.
+  If t=s', then Dbl(x,y,t) and Sing(x',t) give y=x'=x.
+  If t=t', then Dbl(x,y,t) and Sing(x,t') give y=x.
+  Thus both pairs in this branch have x=y=x'=y'.
+In the remaining branch s=s', hence x=x':
+- If t=t', equality of the two member sets {x,y} and {x,y'} gives y=y'.
+  In detail y=x or y=y'; if y=x then y' is x or y, hence y'=x=y.
+- If t=s', then y=x. Also t' belongs to p, so t'=s or t'=t;
+  either makes t' a singleton of x, hence y'=x=y.
+This uses only equality substitution and the displayed membership formulas.
+No equality of sets is inferred merely from equal members.
+
+2. Relation domain and application
+
+A relation is a pair of AS coordinates r,c satisfying
+  Well(r,c) := forall p,u,v [
+    (M(p,r) and Pair(u,v,p)) -> (M(u,c) and M(v,c)) ].
+Define
+  App((r,c),x,y) := exists p [M(p,r) and Pair(x,y,p)].
+Well entails endpoint membership in c. Equivalently App can include the two
+endpoint conditions explicitly. Do not drop Well while keeping those guards:
+enlarging c could otherwise activate previously hidden edges.
+
+Equality on relation coordinates is
+  EqRel(R,S) := forall x,y [App(R,x,y) iff App(S,x,y)].
+Object-domain equality is unchanged. Object domain is the whole AS domain.
+All relation quantifiers are relativized to Well.
+
+3. ar axioms
+
+Empty: choose empty r and any c, for example an empty object. Well is vacuous.
+Adjunction: given Well(r,c), x,y, choose p with Pair(x,y,p), let r'=r+{p},
+and let c'=c+{x}+{y}. Then Well(r',c') holds: old members are supported by c;
+if a new member p decodes u,v, injective decoding gives u=x and v=y.
+For every u,v, App((r',c'),u,v) iff App((r,c),u,v) or (u=x and v=y).
+The right-to-left direction uses the chosen p. The left-to-right direction
+splits membership in r' and again uses injective decoding for the new member.
+Relation extensionality is true by the definition of EqRel. EqRel is an
+equivalence relation and App respects it by definition. Every formula built
+from App, object equality and relativized relation quantifiers is invariant
+under replacing a relation coordinate by an EqRel-equivalent Well coordinate.
+Thus this is a legitimate two-dimensional quotient interpretation.
+
+4. No universal class
+
+Diag(R) := forall x,y [App(R,x,y) -> x=y].
+For such a relation, class membership is x in R := App(R,x,x).
+For every Well(r,c), App((r,c),c,c) implies M(c,c), contradicting IRR.
+Consequently c itself witnesses a point outside this class. This uses the fact
+that the interpreted object domain is ALL AS objects, so the support object c
+is a legitimate object. It does not assume that every AS object is an
+interpreted class or that a support includes every interpreted relation.
+The proof is stronger than needed: every supported relation omits (c,c).
+No-universe is invariant under EqRel because its statement uses only App.
+
+5. Connection to the primary construction
+
+Visser, Cardinal Arithmetic in the Style of Baron von Munchhausen (2009),
+preprint pp.7-12, defines ar and shows ar+nu interprets Q through a finite
+restriction of relations and classes, cardinal operations, and Svejdar's
+partial-arithmetic interpretation. This explicit supported-relation map can
+replace Visser's InS/Dedekind-finiteness step for AS+IRR only.
+Primary source DOI: https://doi.org/10.1017/S1755020309090261
+Indexed author manuscript:
+https://citeseerx.ist.psu.edu/document?doi=cf899e5e66607eb8d3f5ffd337f77599de5558bf&repid=rep1&type=pdf
+Accessible author-paper text:
+https://www.academia.edu/48566747/Cardinal_Arithmetic_in_the_Style_of_Baron_Von_M%C3%BCnchhausen
+
+Remaining work is NOT in this initial interpretation. The separate arithmetic
+note identifies the finite comprehension-instance list that must be fixed to
+make the entire composed arithmetic domain a single frozen formula.
+

@@ -1,0 +1,236 @@
+Recorded UTC: 2026-11-13T07:03:29.1632885Z
+A bounded raw-code parser which constructs the positive occurrence certificate
+Status: proposed conventional bounded-arithmetic construction for independent review.
+No new machine, optimization result, or kernel theorem is claimed.
+Author: /root/q195_machine
+
+Target certificate and fixed dependencies
+The target is Parse_H(c,T) in
+lanes/logical-basis/bb195-metatheory/positive-freshening-semantic-certificate.txt
+ SHA256 97315d49da640e8151dc0fc66ceda664ccdf468bd0ef631176cb07bad0df46fe.
+Use the same c>=1, H>=1, Lc=bitlength(c), b=max(2,c,H+Lc),
+m=bitlength(b), B=2^(2m^2), and W=2^(65536m^4).
+The existing main-trace budget is pinned by
+lanes/logical-basis/bb195-metatheory/freshening-main-trace-existence.txt
+ SHA256 efec6759148146938065963b706c19acdfbeda3d233d997478877bd43e6c3b01.
+The fixed-bound append/digit argument is
+lanes/logical-basis/bb195-metatheory/bounded-scan-existence-from-omega1.txt
+ SHA256 23b439c95be1ce06e9a3d0fe41af0e67d40e13758c8e6705901f3ce504165c79,
+with literal guards from bounded-scan-induction-guards.txt
+ SHA256 d099377f9ec3cf73dd8d2830139348a341039f60d16bc64454f43fd97309c66a.
+The needed code/length inequalities are in the independently reviewed
+freshening-main-control-and-rank.txt
+ SHA256 fcf610a38dd0acae1c0994d65e77ff1ccac2dbec66a74108d067011d52ad1fcc.
+All these dependencies are relative to the same bb195-metatheory directory.
+
+1. What is and is not assumed
+The algorithm below accepts an arbitrary positive NATURAL NUMBER c and H.
+It is not given a syntax tree, a parse certificate, a successful execution,
+or a promise that every positive number encodes a formula. It either
+rejects after a finite local decoding error or constructs Parse_H(c,T).
+In particular, positive raw codes 2 and 3 are rejected; code 1 is F.
+A positive numeric input is not synonymous with positive grammar membership.
+
+Within the fixed budget parameters, both this algorithm's acceptance and
+existence of Parse_H(c,T) have bounded arithmetic definitions. The argument
+below proves their equivalence. Externally they characterize precisely the
+finite positive grammar in the target note. This supplies an explicit
+arithmetic domain predicate instead of presupposing an inductive tree.
+
+2. FIFO occurrence parser with exact rows
+Use a flat table of rows, each eight B-fields:
+ (tag,code,u,v,left,right,parent,0).
+Tags 0..4 mean F,R,E,I,Q, exactly as in Parse. Temporary tag 5 means pending.
+No two occurrences are shared, even if their code numbers agree.
+The state is (i,s,error,table), with rows 0,...,s-1 and next index i.
+Initialize i=0, s=1, error=0, row0=(5,c,0,0,0,0,0,0).
+The temporary root parent 0 is a marker, not an edge.
+
+Terminal states are error=1, or error=0 and i=s. Leave them unchanged.
+Otherwise read row i, whose tag is pending, original code n>=1 and parent p.
+The following are all cases, applied in the stated order.
+
+- n=1: replace row i by (0,1,0,0,0,0,p,0).
+- n>1: decode P(a,b)=floor(n/4), t=n mod 4. If a=0 or b=0,
+  set error=1 and stop; do not manufacture child rows.
+- t=0: put the final I row (3,n,0,0,s,s+1,p,0) at i. Append
+  (5,a,0,0,0,0,i,0) and (5,b,0,0,0,0,i,0); replace s by s+2.
+- t=2: if b>=H reject. Otherwise put (4,n,b,0,s,0,p,0) at i,
+  append (5,a,0,0,0,0,i,0), and replace s by s+1.
+- t=1 or 3: if a>=H or b>=H reject. Otherwise put
+  (1,n,a,b,0,0,p,0) or (2,n,a,b,0,0,p,0), respectively.
+After a nonrejecting case increase i by 1. A rejection freezes the old i
+and table except for error=1. Process at most m steps and then read status.
+This is an exact finite arithmetic case distinction, not tree recursion.
+The special test n=1 occurs before decoding; this is essential.
+
+3. Structural invariant and bit-length resource
+For every nonrejected state:
+- 0<=i<=s; rows <i are final and rows >=i are pending.
+- All original code fields are in [1,c]. Every nonroot row j has
+  parent<j and occurs in precisely one used child slot of that parent.
+- Every used child slot points forward to an existing row and has the
+  constructor's exact original code; the parent row is already final.
+- All unused fields are zero. Every declared binder/atom label is in [1,H)
+  and <=c. The root is the only row without a parent edge.
+
+Let P be the sum of bitlength(code_j) for i<=j<s. The key invariant is
+  i + P <= Lc.                                                   (*)
+It holds initially with equality. An I expansion removes L(n) from P
+and adds L(a)+L(b). Since L(n)>=L(a)+L(b)+2, P falls by at least 2
+while i rises by 1. A Q expansion removes L(n) and adds L(a), so P
+falls by at least 1 and (*) persists. F/atom completion removes positive
+L(n) and adds no code, again preserving (*). The invariance follows
+before encoding the next state, rather than being inferred afterwards.
+The exact child code inequalities also preserve positivity and code<=c.
+
+Because each pending length is >=1,
+  s = i + (number of pending rows) <= i+P <= Lc <= m.              (**)
+Thus every partial parse, including the moment immediately after either
+append, already has at most Lc rows. This does not assume a final tree.
+Every working nonrejecting transition strictly reduces P. After at most
+Lc such transitions there are no pending rows; rejection is terminal.
+Padding to m steps therefore always suffices for a verdict.
+
+For a direct clock in a prefix construction use
+ Terminal(state) OR (step_index + P <= Lc).
+Before a terminal state, i equals the number of nonrejecting steps already
+performed. The drop of P proves the clock update; at m a nonterminal
+state would require m+P<=Lc<=m with P>=1, a contradiction.
+
+4. Strong size and depth information
+The sharp relevant scale is bitlength(c), not c and not an assumed tree
+height. Equation (**) bounds the number of occurrence records by Lc.
+This is stronger than the generic binary-tree estimate 2Lc-1.
+For every final parent-child edge, positivity also gives
+  L(parent code) >= 2 L(child code).
+For I this follows from C_0(a,b)>=2a^2 and >=2b^2; for Q from
+C_2(a,b)>=2a^2. Hence a root-to-node path of h edges has
+  2^h <= Lc, so h<=floor(log2 Lc).
+These facts apply to the partial occurrence structure as soon as its
+edges are created, and therefore to the final tree. The parser's FIFO
+queue can still need up to Lc rows, which is the storage bound used here.
+No claim of optimal constants for all positive codes is needed.
+
+5. Literal arithmetic table updates and fixed bounds
+Put R=B^8. Store the current rows as the base-R number U with row 0 at
+place 1. All eight fields are <B: original codes<=c<2^m<B, labels<=c,
+indices<=m<B, and tags<=5<B. Thus every row is <R.
+The full state is C=i+B*s+B^2*error+B^3*U. By s<=m,
+  C < B^(8m+3),
+whose bit budget is 16m^3+6m^2 <=19m^3 for m>=2.
+Choose the already available A=2^(32m^3); every parser state is <A.
+A final certificate T with its leading length field will use only
+8s+1 B-fields, hence has <2^(16m^3+2m^2)<A.
+
+A row replacement is explicit: if q=R^i and
+ U=low+q*(oldrow+R*high), 0<=low<q, 0<=oldrow<R,
+put U'=low+q*(newrow+R*high). Appending at current length s adds
+newrow*R^s; two appends use R^s and R^(s+1). Bounds (**) are established
+before using these polynomials. They give the fixed state bound above.
+All powers needed here have exponent <=16m^3 and are extracted from W.
+Cantor decoding uses the existing bounded PairInv graph, not an oracle.
+
+The finite sum P has its own bounded prefix certificate, not a new
+unbounded function symbol. Scan the at most m pending entries, use their
+bounded Log witnesses, and accumulate their lengths. Even without (*)
+the sum is <=m^2<B. Six-field rows (index,sum,0,0,0,0) and the existing
+append lemma construct it below B^(6(m+1))<=2^(18m^3)<A. Uniqueness and
+prefix cancellation establish the local updates in section 3.
+All structural clauses, field accesses and P witnesses are therefore
+Delta0 with fixed bounds A,W and their polynomial products.
+
+6. Actual parser execution exists within the same Omega1 budget
+Let h=32m^3 and extract E=2^(h*(m+1)) from W. For m>=2,
+  h*(m+1)<=48m^4<65536m^4.
+Define NextParse by section 2, using the explicit update arithmetic in
+section 5. Each invariant state has one next state <A; terminals are
+fixed. The next-state and invariant formulas are Delta0 with bounded
+auxiliary witnesses. This is established by the listed local cases.
+
+Use the literal guarded prefix induction
+ t>m OR exists p<=E exists X<E [Exp(h*t,p) AND X<A*p
+   AND first radix-A state is the initial state
+   AND every indexed state j<=t satisfies the parser invariant and clock
+   AND every adjacent pair j<t satisfies NextParse].
+State positions are bounded witnesses for Exp(h*j,place). All remaining
+quantifiers are bounded by A,E,W or fixed polynomial products of them.
+At step t<m, local totality supplies D<A. Append it by
+ p'=A*p, X'=X+D*p'. Since X<p', X'<A*p'<=E. Old state digits are
+unchanged because their full moduli divide p'. This is the pinned
+main-prefix/append argument with smaller states and a shorter clock.
+The base contains only the explicit initial state. At and beyond m the
+disjunctive guard closes the unrestricted induction step.
+Thus this constructs the entire parser trace from c,H. At m it is
+terminal by section 3. No tree or successful trace was an input.
+
+7. Produce precisely the target child-before-parent certificate
+On success i=s, every row is final. Reverse its occurrence numbering:
+  old index j becomes new index k=s-1-j.
+For each row, retain tag,code,u,v and reserved 0. Transform only USED
+child slots by x -> s-1-x. Transform a nonroot parent p by s-1-p;
+the old root's parent becomes the required sentinel s. Leave unused
+child slots zero. This tag-sensitive rule is essential because index 0
+can be an actual child in the final numbering.
+
+Every old child index exceeds its parent; every new child index is below
+its parent. I's two distinct appended children remain distinct. Every
+nonroot row has exactly one parent slot because it was created exactly
+once by that slot. Codes and labels satisfy their constructor equations.
+The root is index s-1, code c, parent s, as required. All of Parse_H's
+explicit clauses now hold, including s<=Lc and code bounds.
+
+This reverse-FIFO order need not be contiguous left-to-right DFS order.
+The target note's author confirmed during coordination that 'postorder'
+there means any children-before-parent order satisfying its exact clauses.
+Its ancestor/output induction uses only parent>child and child<parent;
+there is no additional DFS-contiguity condition to establish.
+
+Construct the reversed table by bounded induction on k=0,...,s-1, reading
+old row s-1-k, applying the finite field transformations, and appending
+one row. At most s<=m rows occur, and all fields are <B. The final leading
+length field gives T=s+B*Ufinal<A. Its construction uses the same bounded
+append lemma and fits below W without another Omega1 application.
+
+8. Acceptance iff a target certificate exists
+Forward: the unconditional parser trace is already constructed. If it
+accepts, section 7 explicitly constructs T<A with Parse_H(c,T).
+
+Reverse: assume some T<A satisfies Parse_H(c,T). This assumption is used
+ONLY for this direction, not for parser totality. Maintain a bounded
+annotation mapping each created FIFO occurrence to a certificate index.
+Initially map root to s_cert-1. Its tag and constructor arguments are
+uniquely determined by its positive code (including the special F case).
+When a mapped row is processed, Parse's exact constructor equation and
+positive labels discharge every guard. For I/Q map newly created children
+to that node's displayed certificate child indices. Other rows add none.
+The map is encoded in at most m B-fields and is extended by bounded append.
+Each nonroot certificate occurrence has its unique declared parent;
+therefore this annotation does not identify distinct occurrence slots.
+The parser never rejects under this invariant. Its unconditional terminal
+bound then forces acceptance. Thus, within the supplied budget,
+  RawAccept_H(c) iff exists T<A Parse_H(c,T).
+Here RawAccept is a literal bounded trace predicate for the explicit
+algorithm, not an unexplained recursive syntax predicate.
+
+Externally, ordinary finite grammar trees enumerate exactly these local
+constructors. Structural induction on such a supplied external tree shows
+that this parser accepts its code, and the successful certificate describes
+such a tree. Internally, the equivalence above gives the bounded arithmetic
+meaning directly; no induction over externally supplied trees is used in
+the raw-input totality theorem.
+
+9. Consequence and remaining boundary
+The semantic freshening theorem can now be instantiated from RawAccept
+without assuming a parse tree: construct T, then consume its Parse clauses.
+If one prefers the grammar predicate to be defined by bounded certificates,
+section 8 proves that this choice agrees with the explicit bounded parser.
+Bare positivity c>=1 alone only yields a parser verdict, not acceptance.
+
+This construction is not yet implemented or kernel-checked. It does not
+claim that an unmentioned preexisting acceptance predicate equals RawAccept,
+nor that a successful freshener execution alone has already been proved
+to imply RawAccept. Such an identification must cite the precise predicate
+and receive its own argument. In particular, decorated Top/code0 and
+free-zero atoms remain outside this grammar and need the separate frontend.
+No claim about native logical proof-numeral size follows from this parser.

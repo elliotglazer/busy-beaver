@@ -1,0 +1,250 @@
+Bounded construction of the variable Q218 command word
+Recorded UTC: 2026-11-13T08:23:08.9891182Z
+Status: conventional bounded-arithmetic construction for independent review.
+This constructs actual command arrays and their source Cantor code. It does
+not claim that exhaustive execution or literal trace coding fits the same
+resource bound, or that the source code has global totality in T.
+
+1. Exact input and previously proved interfaces
+
+T is Q + I-Delta0 + Omega1. All powers below denote the pinned Exp graph,
+not a total function symbol. Fix a valid Q218 primitive proof packet with
+n>=1 rows, width w>=4, radix B with Exp(w,B), and root r<n. Use the exact
+Valid218 predicate from positive-native-compiler-q218-transfer.txt. Each
+row's formula and all actual AX/GEN parameters are <B, and all MP/GEN
+references point to earlier rows. A is B-1, so A>=2. Its exact packet power
+is supplied by Valid218; arbitrary old-radix extraction is not assumed.
+
+The uniform selector proof is q218-uniform-selector-correctness.txt,
+SHA256 aaa053775d4a70572b18a69b510d1be14eaee1d2e0ab4344fee73bd6f8753c6f,
+with independent review in equality-seed/full-q-n-calculus/
+q218-uniform-selector-independent-review.txt,
+SHA256 9c019ac1e63d063975fa342e5de0c70d0f58ba60c414fcc5f6a4fce73e4a69b5.
+It fixes all nine selector words, GEN, MP, early halting, and reset behavior.
+
+The exact source word coding is M6/Source/Enumeration.lean in the pinned
+PA196 checkout, SHA256
+ad4c8114db396437df2dce651efe76621b8ed37320abdfd14faf87609f9b41f8.
+Its parser and Cantor encodings are unchanged by Q218's source splice.
+Credit accounting and literal source execution are NOT inferred from this
+unchanged pure parser. They are separate next obligations.
+
+2. One explicit resource guard
+
+Put p=n+w+16, so p>=21. Require witnesses
+ Exp(p^4,U1), Exp(U1,U2), Exp(U2,W).                      (R)
+This is the fixed-height resource E3(p^4). It is an input guard for the
+following T theorem. The construction does not assert T proves(R) for all
+n,w. Nested cuts can later supply it on a restricted input domain.
+
+Downward extraction supplies
+ Exp(p^2,V1), Exp(V1,V2), Exp(V2,V3),
+ Exp(p,D), Exp(n,N2).
+Thus V1=E1(p^2), V2=E2(p^2), V3=E3(p^2), and D=2^p.
+Let L0=134*(N2-1) and L=L0+2. Both are <2^(n+8)<D.
+N2-1 is defined by its unique natural predecessor, not truncated notation.
+All constants are fixed standard naturals. The inequalities in this note
+follow by elementary polynomial arithmetic and the conditional Exp laws.
+
+For clarity, useful bounds are
+ p*n*(1+4L)<V1,
+ 5L+w+4<V1,
+ V1+n+9<U1,
+ V2*(L+1)<U2.                                         (B)
+For the first, n<=p, L<2^p, and p<=2^p give the upper bound2^(3p+3),
+which is below2^(p^2) for p>=21. The second follows from
+L<2^(n+8), w<=p and p>=n+20. For the third, p^4>=p^2+1 and
+n+9<V1 give V1+n+9<2*V1<=U1, with strict slack. The fourth follows
+by Exp addition from V2=2^V1 and L+1<2^(n+9).
+These inequalities supply every smaller exact position power used below.
+
+3. Commands and fixed-width compiled-word table
+
+A command has four D-fields(tag,a,b,c): SHIFT=(0,0,0,0), MP(x)=(1,x,0,0),
+AX(a,x,y)=(2,a,x,y). All actual command parameters are <=A: selector
+arguments copy source fields, use0 or1, or use a-u under the actual rho8
+guard u<=a. The MP suffix uses the consequent formula already stored in
+its row. Op tags are <=2. Thus every command field is <B<D.
+
+Use one fixed row block of K=1+4L D-fields for every proof row i<n.
+Its first field is length li, followed by L four-field command slots.
+Slots at indices k>=li are all zero. This deliberate padding gives easy
+bounded extraction and copying; it is not a claim of economical file size.
+No padded table is generated on disk by this note.
+
+The exact row equations are:
+ AX row: word_i is its fixed selector, selected by head and actual guards;
+ GEN(i0,g): word_i = word_i0 ++ GENERALIZE(g);
+ MP(major,minor,F):
+   word_i = word_major ++ PUSH ++ word_minor ++ PUSH ++ MPSUFFIX(F).
+The MP order is MAJOR first, so the two PUSHes leave the MINOR on top.
+GENERALIZE's optional offset contributes1 command exactly when g!=0.
+The rho8 selector similarly includes its offset exactly when u!=0.
+All fixed word relations are finite case disjunctions of numeric equalities.
+No procedure searches for a proof or assumes a preconstructed proof tree.
+
+Induction on source row index gives
+ li<=134*(2^(i+1)-1)<=L0.                               (L)
+For an AX row, length<=134. A GEN row has a predecessor index<i and adds
+at most24; an MP row has two predecessor indices<i and adds37. Using
+Ti=2^i, MP's bound is
+ 2*134*(Ti-1)+37 <=134*(2Ti-1).
+GEN's analogous inequality is smaller. The powers for every i<=n are
+extracted from N2. Therefore capacity is proved before storing a new row.
+This accounts for all copying of repeated premises, including both
+references equal to the same previous row.
+
+4. Actual bounded prefix construction of that table
+
+Let Q=n*K be total field count and choose exact table bound Et with
+Exp(p*Q,Et). By(B), Et<V2. A partial table is a natural Y<D^t for t<=Q.
+Each field at t is read at the exact position z with Exp(p*t,z), and all
+such z are <=Et. A source or completed-word field uses the same bounded
+Dgt equations as the accepted proof-packet construction.
+
+Define Expected(i,j,f,Y), for j<K, as follows. If j=0, read the source row
+and the lengths of its earlier referenced rows; f is the corresponding
+length sum from section3. If j=1+4k+s, s<4, first read the already written
+length field li. For k>=li put f=0. For k<li, use the finitely many
+concatenation interval tests in section3: copy field s of the appropriate
+earlier word at its translated index, or supply field s of the relevant
+fixed selector/PUSH/GENERALIZE/MPSUFFIX command. Each needed earlier-word
+index is <i. No future target field is read. The fixed commands' parameters
+come from the source row; their guards follow from Valid218.
+
+Every such f is uniquely determined and <D. Length fields are <D by(L);
+other fields are <B. All interval boundaries are sums of already known
+lengths and fixed constants, with total li<=L0. Hence Expected is a concrete
+Delta0 relation with bounded source/table digit accesses and finite cases.
+
+Use I-Delta0 on the guarded prefix formula
+ t>Q OR exists z<=Et exists Y<Et
+ [Exp(p*t,z) AND Y<z AND all fields h<t satisfy Expected
+  at their block/slot index, and every begun row has its length bound(L)].
+At0 use z=1,Y=0. For t<Q, bounded division t=i*K+j identifies the block.
+Expected supplies f<D from earlier completed rows or the current header.
+Set Y'=Y+f*z and z'=D*z. Then Y'<z', with exact Exp(p*(t+1),z'). Old
+fields are unchanged because their full digit moduli divide z. The local
+argument above supplies the new field and its length bound before append.
+At Q the table is complete and satisfies every row equation. All witnesses
+are bounded by Et or the common W before the induction. No simultaneous
+collection of a family of unbounded word functions occurs.
+
+The source packet's own digit powers have exponents <=w*(4+12n), below
+V1. Their exact witnesses also fit V2; the existing source Valid witness
+and Exp uniqueness identify them with these bounded extracted powers.
+
+5. Root word, reset wrapper, and its exact parser code
+
+From the completed table copy word_r to a new four-field array, adding
+AX(0,0,0) at its front and SHIFT at its end. Let ell=lr+2<=L. A bounded
+4ell-field append induction constructs this array C<V2. Its row-access
+formula Cmd(C,i) is the explicit four-field accessor, and its first and
+last commands are the two stated constants. The copying uses existing
+bounded fields only. It is not another recursion over proof syntax.
+
+For a tail u define the exact SOURCE Cantor encodings
+ ec(SHIFT,u)=P(0,u),
+ ec(MP(x),u)=P(1,P(x,u)),
+ ec(AX(a,x,y),u)=P(a+2,P(y,P(x,u))).
+Construct the tails in reverse command order:
+ t0=0,
+ t(j+1)=ec(Cmd(C,ell-1-j),tj)+1, for j<ell.              (E)
+The eventual enumeration candidate is c=tell-1. The minus signs in these
+clauses mean unique natural differences, with their positive bounds proved.
+
+The exact one-command inequality for all parameters<=A is
+ ec(cmd,u)+1+A+8 <=(u+A+8)^32.                          (Q)
+One direct proof uses P(x,u)<=(x+u+1)^2. For x<=A+2 and T=u+A+8>=8,
+P(x,u)+A+9<=(T-5)^2+(T+1)<=T^2. Composing at most three pairings gives
+the stronger T^8 bound;32 is the conservative coefficient retained from
+the existing source growth audit. This is an ordinary polynomial
+inequality, independent of syntax validity.
+
+6. Tail-code existence without an unbounded power function
+
+For each j<=ell extract sj with Exp(5j,sj), so sj=32^j. Then put
+ ej=(w+4)*sj and extract bj with Exp(ej,bj).
+These witnesses exist below V3: by(B),
+ ej <=2^(5L+w+4)<2^V1=V2.
+Maintain tj+A+8<=bj, which implies tj<V3. The base follows from A=B-1,
+Exp(w,B), and B+7<=2^(w+4). At the step use(Q), bj^32=2^(32ej),
+5(j+1) giving s(j+1)=32sj, and Exp uniqueness. Thus the next actual
+polynomial value tj+1 fits the bound BEFORE appending it. No variable-base
+power or global total exponentiation function is assumed.
+
+Store the ell+1 tails in radix V3. Let exact tail-history bound Eh satisfy
+ Exp(V2*(ell+1),Eh). By(B), Eh<W. To construct this array use I-Delta0 on
+ j>ell OR exists pos<=Eh exists Tails<Eh
+ [Exp(V2*(j+1),pos) AND Tails<pos AND its first j+1 digits
+  satisfy(E) and the displayed bounds, with digit0=0].
+At0 the one zero digit is represented by0. At j<ell, extract tj, obtain the
+command from C, calculate tj+1 by its fixed polynomial, and use its bound
+tj+1<V3. Append it at position pos; the new exact position is V3*pos.
+Old digits and their equations are unchanged. All bound witnesses sj,bj
+are <=W and occur under bounded quantifiers. At ell the entire tail history
+exists and directly supplies tell.
+
+Since the first command is AX(0,0,0), tell=ec(AX(0,0,0),t(ell-1))+1>=4.
+Thus c=tell-1>=3 and it is in the enumeration range starting at2.
+
+7. Exact parse agreement and compiled-word meaning
+
+For every command, the bounded Cantor inverse identities prove
+ parse(ec(cmd,u))=(cmd,u).
+Each tj is positive for j>0. Using(E), a bounded induction through the
+stored tail array therefore shows:
+ parse(c) returns Cmd(C,0) and residual pointer t(ell-1);
+ each subsequent positive pointer tk is decoded at tk-1 and returns the
+ corresponding command with next pointer t(k-1);
+ the last residual pointer is t0=0 and ends the residual word.
+This is an exact ell-step parse witness, with no unused terminal suffix.
+It is the arithmetic form of word(c)=C, rather than an assumption that a
+metatheoretic list function already exists in T. The tail array itself
+supplies every needed intermediate parser pointer.
+
+The completed word table's local equations are precisely the reviewed
+structural compiler equations. In ordinary finite mathematics, induction
+on the source row index shows each row word is the compiler word for the
+corresponding unfolded proof, and has the selector theorem's early-halt-or-
+return property. This does not require materializing that unfolded proof.
+For a root whose primitive conclusion is1, the reset wrapper is consequently
+the universal halting word of the reviewed selector theorem.
+
+Do not confuse this identification with a new T proof of its whole run.
+The T theorem established here is the existence of the bounded command table,
+wrapped word, tail history, candidate c and exact parse witness, satisfying
+all the explicit local compiler equations. To internalize execution of the
+variable word on an arbitrary store, one must separately construct the
+larger bounded execution history and prove its invariant. Persistent-source
+execution and literal binary simulation need their own bounds and proofs.
+
+8. Result, height and completion boundary
+
+Under exact Valid218 and resource(R), T constructs all arrays and numbers
+above by bounded induction; their witnesses are <W. It has not assumed
+any preexisting tree, recursive compiler function, command list or Cantor
+word code. The only source-proof hypothesis is its exact primitive checker.
+
+Quantitatively, ell<=134*(2^n-1)+2 and
+ c+A+8 <=(A+9)^(32^ell).
+Thus c and the entire construction fit E3(poly(n+w)); the explicit sufficient
+guard chosen here is E3((n+w+16)^4). The much smaller table of ordinary
+four-field commands fits E2(poly(n+w)). The additional level comes from
+the nested Cantor word number and its tail certificate.
+For the existing helper compiler n=O(b^2),w=O(b^2), this remains E3(poly b).
+The separately proved polynomial recipe-tree bound can improve the word
+construction to a two-level guard by consuming its provenance directly;
+this note deliberately proves the simpler generic primitive-packet route.
+
+The result does NOT establish global T-totality, since T need not supply(R)
+for arbitrary n,w. Nor does a fixed-height external upper bound alone prove
+an internal result; the literal bounded constructions above are the reason
+this particular resource-guarded existence claim is available.
+
+The next actual gaps are the variable-word execution history, enumeration
+through c with its credits and previous-candidate residue, source-to-exact-
+Q218-table simulation, and the full agreed arithmetic literal trace. The
+complete ordinary-Q-to-native interpretation is also separate. No accepted
+source/table, frozen endpoint, or reference proof file was modified.
+

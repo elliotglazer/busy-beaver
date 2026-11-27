@@ -1,0 +1,83 @@
+Uniform first-failure calibration, 2026-11-13T03:57:40Z
+
+Definitions are unchanged: P(n,x)=N(raw(n,x)),
+A(n,x)=N(sum_{j<n}N(P(j,x))), C(n,x)=sum_{i<n}A(i+1,x).
+The proposed downstep witness remains w(n,x)=pred(C(n,x)).
+
+Three additional literal equations are now proved in frozen20:
+  Select(A(n,x),C(n,x),n)=n,
+  A(C(n,x),x)=1,
+  P(C(n,x),x)=A(n+1,x).
+Here Select(b,y,z)=SUM(0,R)(b,y)+SUM(0,R)(N(b),z).
+Its Boolean zero/one laws are derived from SUM, not added axioms.
+The third equation and A(n+1)=And(A(n),P(n)) show that a false P(n)
+makes P(C(n)) false. The second says all earlier indices satisfy P.
+Bounds, positivity under the failure hypothesis, and pred transport
+remain to prove the full downstep statement.
+
+Literal substitution, rather than an unproved quotient substitution
+
+The earlier equation A(n) minus E(C(n),n)=0 does not by itself permit
+substituting C(n) for n in arbitrary raw. That would need a quotient
+congruence premise. The new selector equation is literal function equality,
+so actual composition congruence from frozen20 applies to it.
+
+The selector invariant has recurrence
+ F(n+1)=Select(A(n+1),S(F(n)),S(n)), F(0)=0.
+The comparison function n has the same recurrence. For the second equation,
+F(n)=A(C(n)) has recurrence F(n+1)=Select(A(n+1),1,F(n)), F(0)=1.
+For the third, first prove A(C(n)+1)=A(n+1) by comparison under
+ H(n,v)=Select(A(n+1),A(n+2),v).
+Then the checked A(C(n))=1 and successor recursion identify A(C(n)+1)
+with P(C(n)). Actual Boolean case proofs establish all recurrences;
+schema19 discharges each comparison.
+
+Uniformity and variable-scope audit
+
+raw is a term metavariable, not a pointwise correctness hypothesis.
+Simultaneous replacement of parameter(raw) by any term commutes with
+C,P,SUM and all formula constructors. Each AX row is replaced by an
+instance of the same numbered schema, while MP's antecedent identity is
+preserved. Induction on proof rows proves uniform term substitution.
+
+The input is (n,x), with all additional source parameters packed in x.
+SUM supplies its index in the first coordinate (j,x), not a reused source
+variable name. C's summand is A composed with T=(S(L),R), giving A(i+1,x).
+Substitution into A(C(n),x) and P(C(n),x) explicitly uses P(C,R), retaining
+the same x. No textual binder replacement or hidden freshness assumption
+occurs. A future first-order front end still has to compile source binders
+to this coordinate discipline correctly.
+
+check_witness_substitution.py rebuilds and independently replays all four
+uniform count certificates at P(n,(a,b))=N((n monus a)+(b monus n)).
+Expected endpoints are reconstructed separately in verify_sum_fragments.py.
+All four replays pass, and four altered-specialized-endpoint controls fail.
+Only a small receipt is written, not duplicate certificates. This checks
+a nontrivial consumer and supplements the structural argument above; it
+is not a bounded truth test.
+
+Reproduction
+
+Producer: sum_witness_invariant.py
+Independent checker: verify_sum_fragments.py
+For NAME=selection, count-prefix, failure-value, run:
+  python sum_witness_invariant.py --NAME
+  python verify_sum_fragments.py --witness-NAME
+Then run python check_witness_substitution.py.
+
+sum-witness-selection.json.gz
+  44512 rows,51838 nodes,1863195 raw bytes,446374 stored bytes.
+  Raw SHA256 184e165cf9471971aa8edf73ce622abf295c3ba542bc103f7ad03bd2b447b84c
+  Stored SHA256 822df5d358d03ec32e9c9d9d0eb88024817c371832f565abafb16a3dfb0d19bd
+sum-witness-count-prefix.json.gz
+  76622 rows,89190 nodes,3246551 raw bytes,772967 stored bytes.
+  Raw SHA256 08a08ab6a201f9f4c30646adee515ee79810d1fc6a3639e508fbe90702e3d88e
+  Stored SHA256 9795e15e5610d0a9cfcd08e251242c7a0ac3812615eeb8788096746a3b2eb540
+sum-witness-failure-value.json.gz
+  109135 rows,127059 nodes,4724018 raw bytes,1106034 stored bytes.
+  Raw SHA256 54f76e1bbad79867be83ffd17e41399b8b50e36799b57b95af0c47f5b31a32f5
+  Stored SHA256 e7a4b79a05f8c73ba5ceafce98fbb42ffb524f515bd7a6f1c11b48367ef8a08a
+
+Each standalone replay checks exact endpoints and rejects changed endpoints
+and schema20. No extra axioms are used. Frozen20 source, binary-power EFA
+target and runtime candidate are unchanged. Full EFA comparison remains open.

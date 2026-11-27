@@ -1,0 +1,138 @@
+NATIVE ALPHA CONVERSION: FIRST-SLOT AND DIAGONAL MEMBERSHIP
+Recorded UTC: 2026-11-13T06:41:50.128659+00:00
+Status: producer typechecks and standalone symbolic replay PASS; independent
+agent review pending. No kernel, internal arithmetic or literal-TM claim.
+
+1. Files and exact pins
+Certificate: native-atom-slots-certificate.json
+ SHA256 e89ed5a5aac76e4b6a8a65129070e6054a15b3c1bdb874be20105df8d5fa44a7
+ Bytes222546; shared term nodes3405; templates66.
+Producer: extend_native_atom_alpha.py
+ SHA256 e287f798ad2440f4ce1748423f5bff9f405ae11c6eb64d424a2dff7c31b78e0c
+Checker: check_native_atom_slots.py
+ SHA256 1eda48245a616f7b356345897eab12b3d741077a08adf749b16724c12b065bfe
+The accepted parent native-atom-alpha-certificate.json is embedded unchanged
+as the first60 templates and first1558 terms. Parent SHA256:
+ 651d85d614c0a98e5a39c0b96d82d301ab79b9bc4ba72a7d277019a924082bb1
+The same exact Q219 source pin is retained:
+ fbe5b7a86e142590cc8bbd919bcd32a3988c914e070933fd8b815e09da9a83c4
+
+The producer reads only the pinned old producer's function definitions via
+AST; it does not execute old top-level generation or write sibling files.
+The new checker contains no call to the producer. It verifies the parent
+prefix, all old and new rule rows, the source GATE binding, root statements
+and parameter assumptions. All output files stay in this lane.
+
+2. Exact new endpoints
+For pairwise different a,x,y:
+ firstAtomAlphaForward:
+   Q_x R(x,a) -> Q_y R(y,a).
+ firstAtomAlphaReverse:
+   Q_y R(y,a) -> Q_x R(x,a).
+For x!=y, with no third label:
+ diagonalAtomAlphaForward:
+   Q_x R(x,x) -> Q_y R(y,y).
+ diagonalAtomAlphaReverse:
+   Q_y R(y,y) -> Q_x R(x,x).
+For arbitrary a,x with NO disequality or numerical-order assumptions:
+ firstAtomSameBinder:
+   Q_x R(x,a) -> Q_x R(x,a).
+For arbitrary x with NO assumptions:
+ diagonalAtomSameBinder:
+   Q_x R(x,x) -> Q_x R(x,x).
+
+Every root has an empty numerical dominance-guard list. The stated label
+disequalities are recorded separately and checked at each instantiated
+GATE. The reverse roots are distinct checked proof DAGs, not prose claims
+that an unchecked argument can be reversed.
+
+3. Only one new native axiom shape
+The original accepted certificate already handles H1,H2,H4,H5,H6,SYM,
+GATE, dominated R8, MP and closed GEN. These roots additionally use H3 in
+its exact emitted order:
+ R(i,d) -> (E(i,j) -> R(j,d)).
+The producer and checker both preserve that order. A checked exchange
+template rearranges it to E(i,j)->(R(i,d)->R(j,d)). There is no primitive
+first-coordinate substitution or extensionality axiom.
+
+4. First-slot specialization and alpha conversion
+With A=R(x,a), B=R(y,a), obtain
+ E(y,x)->(A->B)
+by composing SYM(y,x) with the exchanged H3(x,a,y). Exchange again to
+A->(E(y,x)->B), generalize this CLOSED theorem at x, and apply native
+universal MP to an assumed Q_x A. Mirrored H5 gives Ex_x E(y,x).
+The exact source GATE(a'=y,b'=a,c'=x) supplies B->Q_x B because x!=y,a.
+The already certified fresh-result existential-elimination construction
+gives B, and K/S deduction discharges Q_x A. Therefore Q_x A->B.
+
+For alpha conversion, exact GATE(x,a,y) gives A->Q_y A because y!=x,a.
+Lift under Q_x and use H2 to obtain Q_x A->Q_y Q_x A. Lift the closed
+specialization theorem under Q_y and compose. This proves the first root.
+Interchange x,y throughout the construction for its reverse.
+
+5. Diagonal specialization and alpha conversion
+A direct finite transport proof is assembled under hypotheses E(x,y) and
+R(x,x). The exchanged H3(x,x,y) gives R(y,x). H4(x,y,y) then gives R(y,y).
+Discharge the two hypotheses by K/S deduction to obtain
+ E(x,y)->(R(x,x)->R(y,y)).
+Compose SYM(y,x) to obtain the orientation E(y,x) needed by mirrored H5.
+The same closed specialization/alpha construction now applies with
+A=R(x,x), B=R(y,y). Target vacuity is supplied by GATE(y,y,x), whose two
+freshness obligations both reduce to x!=y. Initial vacuity uses GATE(x,x,y).
+The repeated first two GATE parameters are legal: the native source guard
+requires only that its quantified parameter differ from them. It does not
+require its first two parameters to differ.
+
+No diagonal E substitution is assumed. The diagonal R transport explicitly
+uses TWO elementary membership transports. IRR is not used to trivialize
+the universally quantified diagonal atom.
+
+6. All label-coincidence cases for a first-slot atom
+Given source Q_x R(x,a) and requested new binder y:
+- x=y: select firstAtomSameBinder, regardless of a (including a=x).
+- x!=y and a=x: the atom is diagonal; select diagonalAtomAlphaForward,
+  yielding Q_y R(y,y), not the incorrect Q_y R(y,a).
+- x!=y and a=y: y is a free variable in the source; this requested rename
+  would capture it. Reject and choose a genuinely fresh binder instead.
+- a,x,y pairwise different: select firstAtomAlphaForward.
+
+The diagonal source has only two cases: x=y selects diagonalAtomSameBinder;
+x!=y selects the diagonal endpoint. For reverse renaming, use the reversed
+endpoint after making the same freshness checks.
+
+The checker runs all216 triples a,x,y in0..5:36 identity cases,30 diagonal
+cases,30 capture rejections,120 distinct first-slot cases. It independently
+compares their nearest-binder/free-variable descriptions. In every rejected
+capture case it checks that the naive target has a different description.
+These finite cases illustrate the exact exhaustive branch conditions;
+correctness of the case distinction does not depend on a finite bound.
+
+7. Replay details and size discipline
+All66 templates replay. The new roots use the same acyclic earlier-template
+CALL discipline as the accepted parent: each instantiated order condition
+is proved anew by explicit I-subterm paths or an inherited declared guard,
+and each instantiated label disequality is checked. Every GEN input is an
+earlier closed row; neither open hypotheses nor a primitive SUBST survives
+export. The actual exact source GATE is independently reconstructed and
+compared to the accepted Q219 source audit and current source SHA.
+
+First-slot directions each have450 compact proof rows; their fully unfolded
+native proof trees have3,513,700 nodes and depth77 by integer recurrence.
+Diagonal directions each have499 compact rows; their unfolded trees have
+3,949,604 nodes and depth77. Each identity has3 compact rows,49 unfolded
+nodes and depth13. NONE of these trees was written out.
+
+Eight corruptions are rejected: deleted freshness, future/self CALL,
+invalid GEN reference, reversed mirrored H5, missing R8 order premise,
+forged GATE formula, reversed H3 coordinates, and missing diagonal
+freshness. Evidence is in native-atom-slots-check.json. These are bounded
+checks supplementing the native proof replay, not kernel-check claims.
+
+8. Remaining boundary
+These roots complete the two requested non-vacuous R-atom shapes under
+safe binder renaming, together with the accepted member-slot root. They do
+not assert primitive-E alpha/substitution. A full formula compiler must
+still dispatch vacuous atoms/falsity and compose the implication and
+quantifier cases using its own exact binder/freshness invariants. Retargeting
+Q219 GATE to a newer source presentation requires its explicit reviewed
+adapter; no source pin is silently changed here.

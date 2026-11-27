@@ -1,0 +1,138 @@
+Recorded UTC: 2026-11-13T07:02:02.3245304Z
+Independent review of positive freshening semantics
+Verdict: PASS as a conventional arithmetic certificate theorem, conditional on Parse_H(c,T).
+Reviewer: q195_epsilon
+
+Reviewed note
+lanes/logical-basis/bb195-metatheory/positive-freshening-semantic-certificate.txt
+SHA256 97315d49da640e8151dc0fc66ceda664ccdf468bd0ef631176cb07bad0df46fe
+Read-only source
+bounded-native-freshening.py
+SHA256 687c1da46f82bfad56e728e5ece77ba80863ee5eed8e469e6a6637fcdd6ce04c
+Consumed execution review
+freshening-main-trace-independent-review.txt
+SHA256 2cb7df1f0bf54899ac7f7f8fc44009ee0612261b605a71448a147c0403f481c2
+
+1. The input premise is explicit and sufficient
+The positive grammar excludes code0, zero object labels and zero binders.
+Code1 is reserved for F in this grammar; positive R/E atoms and positive
+I/Q arguments give strictly larger codes. Thus the source's code1-first
+branch agrees with the grammar, and Cantor injectivity gives unique
+constructor decomposition. This is not an assertion about arbitrary
+undecorated native codes or the separate decorated syntax.
+
+The parse certificate is a postorder OCCURRENCE tree. Its strict child
+indices preclude cycles. Its matching parent fields and exactly-once
+child occurrences preclude a DAG shared across different binder contexts.
+Every nonroot parent is a larger index below s, so repeated parent steps
+lead to the unique last root. The conditions therefore supply precisely
+the finite tree structure needed by the later node-ID invariant.
+
+The node bound s<=Lc is justified by the stronger prior constructor-length
+inequalities: F/atom has one node and positive bit length; Q increases
+length by at least one; I has length at least the sum of its children's
+lengths plus two. Induction gives node count no greater than bit length.
+The looser 2*Lc-1 bound from another note is not needed here.
+
+Every parse condition is a bounded field/index equation, with actual
+positive-label inequalities and the source constructor equations. The
+input table has at most 8*m+1 B-fields and fits below the stated
+2^(32*m^3) bound. No clause says that a prior parser run succeeded.
+
+2. Auxiliary data are constructible before examining the run
+Descending parent rows give the ancestor matrix: a nonroot row reads only
+its strictly larger parent's already constructed row. Division/remainder
+by s, with s>=1, can enumerate these at most s^2 cells with bounded indices.
+The recurrence gives the strict parent-chain relation by bounded induction.
+The depth table counts Q ancestors by bounded prefix sums, with every sum
+at most s. For a Q child the count increases by one; for an I child it is
+unchanged.
+
+Among a node's matching Q ancestors, the least postorder index is the
+nearest, because indices strictly increase on its unique parent chain.
+The bounded least-element search therefore implements the same nearest
+binder as the source stack lookup. The corresponding label H+D_j is
+positive and at most H+Lc<=b<q. An unmatched original label remains below
+H. Output and degree tables can now be built in increasing node order.
+Every child row is already available, and the reviewed Value inequalities
+supply O_i<B and g_i<=m before the new row is appended.
+
+The distinction between per-table bounds is necessary and is retained.
+The output/degree tables fit below 2^(32*m^3). The whole ancestor matrix
+and full node-ID annotation can need order m^4 bits, so their bounded
+inductions use the separately extracted larger bound 2^(64*m^4), not the
+smaller configuration or scan bound. The listed tables use at most
+6*m^2+12*m+1 B-fields before fixed headers, or
+12*m^4+24*m^3+2*m^2 bits. The advertised larger bound has ample room for
+those headers for m>=2. Its exponent remains below 65536*m^4. All partial
+array bounds can therefore be fixed before each Delta0 induction; no
+collection principle or unbounded transitive-closure operation is used.
+
+3. The actual run has a bounded semantic invariant
+The numerical execution is supplied by the separately proved existence
+theorem, not by a successful-parser assumption. A node-ID stack begins at
+the parse root and is updated with the exact certified child slot on every
+push and the matching pop on every return. It disambiguates occurrences
+with equal original codes. Its size is bounded by the previously proved
+stack capacity. A Delta0 induction along the already constructed run can
+maintain this annotation without assuming the annotation array in advance.
+
+The invariant's phase clauses match the source: only I nodes reach
+phases1/2, only Q reaches phase3, and all atomic/F nodes remain phase0
+until they pop. Non-top Q ancestors are phase3 and store exactly H+D_i.
+Phase2 saves the certified left output. Top phases1/2/3 have the completed
+left/right/body output respectively. Phase0 correctly leaves stale global
+values unconstrained except for their existing numerical bound. Empty
+success returns the root output and does not assert a result equation for
+an error state.
+
+4. All error guards and return equations are accounted for
+At F the source takes its special code1 branch and returns1,0. At every
+other parse node the exact positive constructor equation forces both
+decoded arguments positive. The Q binder and both atomic labels are below
+H. The leading original-code/H guards and every remaining source error
+guard therefore fail, as conclusions of the parse and invariant clauses.
+This is where success is proved.
+
+A Q entry has precisely D_i active ancestors and installs H+D_i. At an
+atom, the source's last matching phase3 frame is the parse table's least
+matching ancestor index. It therefore returns the exact output-table
+renaming of each argument. The native tag is1 or3, even though the parse
+table uses a different enumeration for its E tag. Phase1 stores the exact
+left output before pushing the right node. Phase2 and phase3 use the same
+I/Q equations as their output-table rows. Every pop exposes exactly the
+parent slot whose completed-child equation is needed. These cases cover
+the actual source transition and preserve error0.
+
+5. Lexical identity and binding incidence
+Along any node's Q ancestors, outer-to-inner position is exactly D_j for
+that ancestor j. Thus the constructed output equations are the lexical
+renaming equations with new labels H+D_j. This gives the root output
+identity by induction on postorder records. In arithmetic, the constructed
+finite output table is the certificate for this identity; no unbounded
+function evaluating syntax is silently added.
+
+A bound occurrence is assigned its nearest matching ancestor's new label.
+Distinct Q ancestors have distinct depths, so it still has that unique
+nearest binder. A free label stays below H and cannot equal any new binder,
+all of which are at least H. Reusing a depth label in sibling subtrees is
+harmless. This proves equality of binding incidence and preservation of
+free labels on the same occurrence tree. The earlier lexical/bottom-up
+freshening identity applies under exactly these original-label-below-H
+conditions and can be reused for the final enc(fresh(p,H)) description.
+
+6. Exact completion boundary
+Given the explicit positive Parse_H(c,T) premise, the conventional argument
+in the exact weak arithmetic proves that the previously constructed run
+succeeds, returns the constructed lexical root output, and preserves
+binding incidence and free labels. It does not assert automatic parse
+certificate existence for every relevant raw proof code. Nor does it
+identify ambiguous decorated inputs from their encoded number alone.
+
+The syntax theorem also permits positive primitive-E atoms as data, but
+it does not prove native logical E substitution or E-alpha equivalence.
+The R-only native proof construction or a separate equality-interface
+translation is still needed for that use. The whole argument is a reviewed
+conventional certificate construction, not a Lean/Rocq/MM0 kernel result
+or the completed weak-arithmetic Q proof-search bridge. No new large
+execution files or duplicated diagnostics were generated for this review.

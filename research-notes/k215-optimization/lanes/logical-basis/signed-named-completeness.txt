@@ -1,0 +1,165 @@
+Signed numerical calculus: named-formula completeness interface
+Logical-basis lane, 2026-11-13
+
+Status and scope
+The signed codec admits a coherent completeness proof. This note gives the
+proof and identifies the source obligations that change. It is not a checked
+Lean theorem or a new literal machine. The current cost measurements do not
+justify implementing a full source: generic signed implication needs 24 new
+DAG nodes relative to K214, while removing rho8 yields only an optimistic five
+before adding K/S. The retained modal rows do not disappear.
+
+1. Exact code algebra
+Let P be Cantor pairing, F=1, and define
+  R(i,j)=8P(i,j)+1; E(i,j)=8P(i,j)+4; Q(i,A)=8P(i,A)+2;
+  I(A,B)=A xor 1 if B=1, and 8P(A,B)+6 otherwise;
+  N(A)=I(A,1)=A xor 1.
+Thus NN(A)=A. Natural numbers are formula codes, including noncanonical codes.
+No old code is reinterpreted through an asserted old/new homomorphism.
+
+The decoder d(0)=top and d(1)=bottom. For n>1 write n=8P(a,b)+r.
+Residues 1,2,4,6 decode respectively R(a,b), forall a.d(b), E(a,b),
+d(a)->d(b). Residues 0,3,5,7 decode the negation of the corresponding positive
+form. All recursive children are smaller. Top/bottom are closed constants;
+alternatively top=(R(0,0)->R(0,0)), bottom=R(0,0) give the same semantics in
+the irreflexive models used below. Do not claim this equivalence in a reflexive
+relation model.
+
+Let e map ordinary named formulas recursively by bottom->1, R->R, E->E,
+implication->I, and forall->Q. Abbreviated negation is implication to bottom.
+The crucial identities are exact by definition:
+  e(A->B)=I(e(A),e(B)); e(forall i.A)=Q(i,e(A)); e(not A)=N(e(A)).
+The encoding need not be injective. In particular double negations collapse.
+For every irreflexive classical model and valuation, d(e(A)) and A have the
+same truth value. Proof is structural induction, using the next paragraph.
+
+For every raw a,b the decoder gives the semantic equations
+  d(N(a)) iff not d(a),
+  d(I(a,b)) iff (d(a)->d(b)),
+  d(Q(i,a)) iff forall i.d(a).
+For b=1 the implication equation uses d(1)=false and the negation equation;
+otherwise it follows from residue 6. The 0/1 negation pair is checked
+separately. Therefore all raw instances of K/S, rho1-rho6 and the accepted
+signed fused seed bundle have their intended classical semantics.
+
+An explicit normalization map, when wanted, is mu(n)=e(d(n)), extending e
+to top by e(top)=I(1,1)=0. It preserves decoded truth. It is NOT the identity:
+mu(62)=3, although 62 is the raw positive implication with children 2 and 1.
+Its range is the canonical codes, defined recursively by signed atoms,
+signed quantifiers with canonical children, and signed residue-6 implications
+with canonical children and consequent different from 1, together with 0/1.
+On that range e(d(n))=n, by induction, so mu is idempotent. Nothing below
+requires an internal derivation between n and mu(n).
+
+2. Retained proof interface
+Define C as the least closed-theorem calculus with MP against the actual I,
+GEN from C(A) to C(Q(i,A)), unrestricted K/S, rho1-rho6, and the current
+guarded fused K/Delta/V bundle using the actual raw matrix/private binder c.
+Keep its guards c!=a and c!=b. A proof under local hypotheses is a separate
+propositional deduction construction; it does not acquire unrestricted GEN.
+
+Use the CURRENT K214 direct named-Tarski interpretation, as documented in
+../integration/k214-conventional-calibration.txt. Do not route the proof
+through old c222_of_thmK, whose primitive helper uses the removed G axiom.
+Replace named equality by the existing equality-free neighborhood formula
+Eind, obtaining th. The exact Tarski constructors are visible in pinned
+KEind222.lean, lines262-276: ax, MP, GEN, rho8, rho2, rho4, rho6, rho1,
+rho7, rho5, rho3, vacRel and vacEq. Under signed e, handle them as follows.
+  ax: use the given code theorem for the named axiom.
+  MP/GEN: the two exact displayed encoding identities suffice.
+  rho2/rho4/rho6: use the signed emitted family at interpreted formula codes.
+  rho8: use the finite K/S-only derivation, not an old dominance theorem.
+  rho1/rho7/rho3/rho5/vacEq: consume the five accepted Eind interfaces,
+    respectively existence, Euclidean transitivity, two-coordinate relation
+    compatibility, and fresh-variable vacuity. Their schematic proofs use
+    the retained primitive families and fused-bundle extraction. Audit their
+    numerical fresh-label conditions anew; do not import old-code theorems
+    unchanged. In particular primitive E itself need not be transitive.
+  vacRel: use the current two-instance gate adapter.
+The independent signed-rows certificate proves truth0, truth6, DNE, QS,
+full rho8 and padding using K/S, and explicitly retains rho6 when used.
+It is at ../equality-seed/signed-rows-certificate.json, SHA256
+2229175bfc8d724b11cd732f3f6c709b3b04df42c36c9aedf67dc34f73ab8efe.
+The equality-seed author confirmed that the accepted no-G extraction uses
+only SafeSeed, rho1-rho6, K/S/DNE, MP and closed GEN. It has no truth0 leaf
+or I(0,0)=0 rewrite. Its non-schematic old dependencies are the fresh-label
+choice and growth under negation, replaced by the padding argument below.
+
+Schematic finite Hilbert proofs remain valid under this algebra even though
+e is noninjective: an MP line I(X,Y),X |- Y is still exactly an MP line after
+substitution. Any branch that tested old numerical inequalities or old zero
+aliases must instead be rebuilt. The needed helper R(a,b) remains strictly
+greater than a and b. Ordinary named renaming and specialization are performed
+BEFORE applying e; there is no claim of a numeric renaming homomorphism.
+
+The named indiscernibility interpretation th from KEind222.lean is unchanged.
+It replaces equality by the equality-free formula Eind and keeps implication,
+quantifiers and relations. Its proof operates on named formulas. Once the
+finite direct-Tarski interface above is supplied, the same completeness argument
+gives: if T has no irreflexive model and C(e(th(A))) for each A in T, then C(1).
+The auxiliary irreflexivity sentence causes no new difficulty:
+e(forall 0.not R(0,0))=Q(0,0), supplied by GEN on the derived theorem0.
+
+3. Exact fresh-code and seed argument
+For n>0 every variable label occurring in d(n) is less than n. This follows
+by strong induction on n and the eight residues. The exceptional d(0) and
+d(1) are closed. Hence d(c) is independent of its own private label c for
+every c. This is the upper soundness property needed by the raw seed emitter,
+including c=0; no strict implication-growth theorem is used.
+
+For the lower direction work only with canonical encodings of named matrices.
+Let T0=(bottom->bottom), J=(T0->T0); e(T0)=0 and e(J)=6, and J is a theorem.
+Set Pad(A)=J->A. Then e(Pad(A))=I(6,e(A)) is strictly greater than e(A) and
+greater than 1. For the exceptional consequent1 it is7, and otherwise growth
+is immediate from pairing. Iterating Pad grows without bound while adding no
+variables. For a given equality-free named matrix A and finitely many chosen
+role names, choose k until c=e(Pad^k(A)) exceeds every occurring name and role.
+Then c is absent from Pad^k(A), c!=a,b, and the emitter's raw matrix c is
+EXACTLY the encoding of that chosen named matrix. This is a computable finite
+construction. It does not ask e(d(c))=c for an arbitrary machine input.
+
+The extracted seed at this c is the code of the named seed with matrix
+Pad^k(A). In any classical model J is true, so Pad^k(A) and A agree under
+every valuation. The semantic seed property depends only on that truth
+relation. Therefore a model of these selected padded seed instances satisfies
+the full equality-free seed scheme. The existing indiscernibility quotient
+and semantic K-to-ZF/ZFC consistency comparison can then be reused at their
+named/model interfaces. There is no need first to derive an unpadded numeric
+seed, nor to reflect semantic equivalence of arbitrary raw codes into C.
+
+Together with raw soundness in the ordinary set-theoretic seed model, this
+is the conventional consistency comparison for the proposed calculus. The
+finite helper interfaces and full implementation still need their own checked
+retargeting before making a verified machine claim.
+
+4. What cannot be reused literally
+There is no exact homomorphism from the old native I to the new I. Old0 is
+Iold(0,0); such a homomorphism would require t=I(t,t), which has no solution.
+Likewise I(3,1)=2 and I(1,1)=0 refute the old strict-growth assumptions.
+Do not translate an old arbitrary numeric proof line-by-line; translate its
+named proof, or use the named completeness/model argument above.
+
+The unmodified PA MP constructor is unsound for this new interpretation.
+For example the old raw constructor gives Iold(2,1)=28. Here d(2)=forall
+0.top is true, and d(28)=E(2,0) is true at an all-equal valuation, while d(1)
+is false. A comparator accepting28 and2 as an implication/antecedent pair
+would infer falsity. MP must construct the actual piecewise signed I.
+
+Every retained old prefix/rho8/dummy output and GEN constructor needs the
+same recoding. Preserve truth-default0 and goal1, but recheck their exact
+occurrences rather than claiming all old words retained their meanings.
+An extra K/S output changes stack widths and proof-command indexing. It is
+not a free deletion of rho8. Source semantic proof and literal runtime proof
+are separate from the mathematical completeness argument.
+
+5. Bounded evidence and stopping decision
+signed_codes.py checks 4096 involution/identity/freshness/padding cases and
+57344 semantic cases in small irreflexive models. These tests supplement the
+structural arguments above; they do not establish unbounded completeness.
+The emitter lane's generic-I-result.json checks real stack action and MP on
+128 stack inputs and200 success/failure cases. The ten-instruction xor helper
+alone costs seven new DAG nodes; the generic stack-I macro costs24. Counting
+actual proposed heads gives37 I calls: seven fixed-F negations,16 dynamic
+consequent-F tests, and14 statically safe calls, plus the generic MP use.
+These are concrete reasons to park this codec rather than build a large
+unmeasured source. No new full table or state-saving claim follows.

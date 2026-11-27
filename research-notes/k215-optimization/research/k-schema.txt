@@ -1,0 +1,130 @@
+K215 schema research
+Date: 2026-11-12
+Lane: k_schema
+Reference: ProveIt c9dc79323429112c698100f3226a6e4d56c8b782
+Status: concrete classically equivalent schema candidate; no new machine or compiled proof claimed.
+
+1. Negative-matrix reformulation
+
+Use the raw matrix m for P, where the old intended relation is Q = not P. Keep the existing constructor codes and the existing private binder k = c. Write I for implication, A_i for forall_i, and N X = I(X,F).
+
+Old request:
+  req(b,k,m) = A_b I(m, N A_b I(m, N M(b,k))).
+
+New request:
+  reqMinus(b,k,m) = I(A_b I(M(b,k),m), A_b m).
+
+For fixed input x and container C, this says:
+  [forall y (y in C -> P(x,y))] -> forall y P(x,y).
+By classical contraposition, it is equivalent to:
+  [exists y not P(x,y)] -> exists y (y in C and not P(x,y)),
+which is exactly the old request for Q(x,y) = not P(x,y).
+
+Define:
+  sub(a,b,k) = A_k I(M(k,a),M(k,b));
+  R(a,b,k,m) = A_a I(sub(a,b,k), reqMinus(b,k,m));
+  closMinus(a,b,k,m) = A_b I(M(b,k), N A_a I(R(a,b,k,m),m));
+  nksMinus(a,b,c) = A_c I(closMinus(a,b,c,c), N reqMinus(b,c,c));
+  bundleMinus(a,b,c) = N I(vrel(a,b,c), nksMinus(a,b,c)).
+
+The original closure with matrix not m has the subformula
+  N A_a I(N m, N R).
+The classical tautology (not m -> not R) iff (R -> m) changes this to
+  N A_a I(R,m).
+This local formula equivalence does not require R to be independent of a. It therefore survives the degenerate input/output role case a=b as well. In ordinary distinct-role semantics it says each member y of C has some input x with not P(x,y), and every subset x' of y has its request answered.
+
+Expanded-formula size change, with constructors and F occurrences counted syntactically:
+- Each request loses two implication nodes and two F occurrences.
+- Closure loses one further implication node and one F occurrence.
+- The complete seed has two requests, so total saving is five implication nodes and five F occurrences.
+- Quantifier and membership-atom counts are unchanged.
+These are not physical TM states or even unique emitter DAG nodes.
+
+2. Why this preserves the intended theory
+
+The schema quantifies over all formulas. Replacing Q by not P simply permutes those formulas up to classical double negation. For soundness in ZF/V=L, use the old seed theorem on Q(x,y)=not Sat(m,x,y). For the lower bound, obtain a desired Q instance by choosing a code for not Q, then use not-not Q iff Q.
+
+The private label remains c, the actual raw code of the new matrix. The existing theorem sat_dec_agree says c is not free in dec(c). Consequently c is also not free in not dec(c). No new private variable or matrix-size calculation is needed for this fact. The original c!=a and c!=b guard remains.
+
+Do not claim literal pointwise equality with old bundle222(a,b,c). The old bundle uses dec(c) positively, while the new one uses it negatively. Relating exact numerical derivation systems needs the existing formula coding/freshening machinery and classical replacement under quantifiers. The semantic argument is complete at the mathematical level; the numeric-calculus bridge has not been compiled or checked.
+
+3. Short rigorous exclusion: deleting the output-range clause
+
+Consider countably infinite D with M(x,y) iff x!=y. Then x subseteq y iff x=y: if x!=y, use w=y to violate M(w,x)->M(w,y).
+
+Fix any first-order definable Q(x,y), any seed A, and its finitely many individual parameters. Choose c outside those parameters and A. Use c as the container, whose members are exactly D minus {c}.
+
+For any x!=c, if Q(x,z) has a witness, it has one other than c. If the witness is c, swap c with a fresh d while fixing all parameters and x; this is an automorphism of the disequality structure. Thus every request at x!=c is answered in c. The seed A is such an x. For any y in c, subset closure requires only the request at y, since subseteq is equality. Therefore this model satisfies the seed schema with the output-range clause removed, for every definable Q.
+
+It has no empty object. Original K's Q=false instance immediately gives an empty object. Hence removing the range clause does not preserve K, and is not an acceptable shortcut without a new, much stronger interpretation argument. This is a full definable-schema countermodel, not a bounded search.
+
+4. Lower-bound dependencies inspected
+
+KLowerRaw.lean explicitly obtains exact raw empty/singleton/pair sets, powers, and augmented separation using the range clause to exclude extraneous members. Subset closure pulls in subsets for raw_power and singleton-coded members for augmented separation. Thus both components have direct mathematical uses.
+
+Known files inspected:
+- Audit reference KSeed222.lean, KCode222.lean, KEndpoint.lean.
+- Pinned fetched KLowerRaw.lean, KLowerEqv.lean, KLowerQHyp.lean, KIndisc222.lean, KSeedModel222.lean, KUpper222.lean in this lane.
+
+Next measurable step: compile the negative-matrix formula through the exact K215 emitter and compare expanded primitive length, unique DAG nodes, allocator feasibility, and final physical states separately. Root and formula_encoding/emitter_sharing lanes have the exact formula above.
+
+5. Exact quantified equivalence and recovery of arbitrary matrix
+
+Let A_C = forall z (M(z,C) -> P(z)). In the old request evaluated at Q=not P:
+  forall y (not P(y) -> not forall z (not P(z) -> not M(z,C)))
+First use classical contraposition inside the z quantifier:
+  forall z (not P(z) -> not M(z,C)) iff A_C.
+Then use contraposition on the outer implication:
+  forall y (not P(y) -> not A_C)
+  iff forall y (A_C -> P(y)).
+Because A_C has no free y, pull it out of the y quantifier:
+  iff A_C -> forall y P(y).
+This is exactly reqMinus. The no-free-y side condition is syntactic because A_C binds the very same output name internally. This remains true if the input/output roles coincide.
+
+The inspected KSeedModel222.seed_eqFree uses roles 0 and 1. It currently changes a desired equality-free formula phi to not-not phi to make its code exceed 1. For the negative-matrix variant, use just P = not phi. The existing enc_pos theorem gives enc(phi)>=1. Then c=enc(not phi)=4*pair(enc(phi),F)>=4 by pair's left lower bound. Therefore c!=0 and c!=1. The standard sat_encode_decode theorem gives Sat(dec c) iff not Sat(phi); the negative-matrix bundle gives the seed property for not Sat(dec c), and double-negation elimination gives the desired phi. sat_dec_agree continues to remove the container assignment at name c. No new alpha-renaming is needed in this fixed-role lower-bound step.
+
+For upper soundness including a=b, generalize the old bundle_of_seed helper from a raw matrix code tied to k to an arbitrary named matrix not free at k, or repeat its proof for the complement of dec(c). The old proof's only relevant matrix dependency is the freshness equality used by sat_dec_agree; complement preserves it. The code-level refactor is not yet implemented or compiled.
+
+6. Independent bounded implementation check
+
+lanes/k-schema/check_negative_matrix.py compares the old bundle with matrix not P against the new bundle with P on every two-element irreflexive membership structure, every binary P truth table, every valuation of the two role slots and fresh container slot, and all four input/output role choices, including a=b. All 2,048 cases pass. Exact result is in check_negative_matrix.json.
+
+Expanded old bundle: 19 implications, 7 membership atoms, 10 quantifiers, 5 matrix occurrences, 8 F occurrences.
+Expanded new bundle: 14 implications, 7 membership atoms, 10 quantifiers, 5 matrix occurrences, 3 F occurrences.
+
+This bounded result checks the proposed syntax and shadowing, not unbounded correctness or state count.
+
+7. Equivalent normal forms for emitter sharing
+
+7a. Safe/pulled negative request:
+  reqSafe(b,k,m) = A_b I(A_b I(M(b,k),m),m).
+This has the same expanded size as reqMinus, with both implication right children equal to m. It follows from old request for not m by two pointwise classical contraposition steps under quantifiers, without moving a quantifier. It is therefore preferable when the available weakened logical basis has not yet derived T/idempotence/vacuity needed by quantifier-distribution arguments.
+
+7b. In reqMinus write X=A_b I(M(b,k),m), Y=A_b m. Inside the closure, either
+  R=A_a I(sub,I(X,Y))
+or
+  R=A_a I(X,I(sub,Y))
+is valid, by propositional exchange of antecedents.
+
+7c. Each local implication U->not V may be exchanged for V->not U. In particular, flip the closure's M(b,k)->not A_a(R->m), or flip the outer nks body clos->not req. These are local propositional equivalences with unchanged binder scope.
+
+7d. Transpose a,b independently inside the entire K core, the atomic membership-vacuity conjunct, and any added equality-vacuity conjunct. This preserves the complete axiom family: instantiate both (a,b,c) and (b,a,c), project their conjuncts and recombine. It need not preserve each isolated bundle pointwise. The original guard c!=a,b is invariant under this transposition.
+
+8. Fixed role specialization, with G initially retained
+
+The existing lower-bound seed_eqFree proof needs only input role 0 and output role 1. Therefore retain Vrel(a,b,c) and the original guard c!=a,b, but replace K's core by nksMinus(A,B,m), with fixed (A,B)=(0,1) or (1,0), and m=2*c or m=4*c. Use m as BOTH raw matrix and private binder, retaining the convenient original coincidence. The complete core is independent of the externally enumerated a,b, which may reduce emitter complexity.
+
+For c>0, m>=2 differs from 0 and 1. The decoded formula dec(m) is independent of the name m by sat_dec_agree. Thus its negative-matrix core is a valid ordinary seed instance in ZF/V=L.
+
+Every desired formula phi is recovered: enc(not phi)=4*pair(enc(phi),F). This lies in the 4*c range, and hence also in the 2*c range. Its code is >=4. Choose external c as the appropriate quotient; choose external a=c+1,b=c+2 to meet the original bundle guard; project the fixed-role seed. The negative matrix yields not-not phi, hence phi classically. For swapped roles, first rename the desired matrix roles. This gives the same all-formulas seed theory used by the lower bound.
+
+The exceptional c=0 case is sound from the exact decoder:
+  dec(0)=T0=Imp(Rel 0 0,Rel 0 0), true under every valuation.
+Therefore every reqMinus/reqSafe instance is true. In clos, forall_A(R->P) is true regardless R, so clos becomes forall_B(M(B,m)->False).
+- Fixed roles (A,B)=(0,1), m=0: this is Empty(value at0); nks is forall_C(Empty(C)->False). Positive K core is exactly ExistsEmpty, valid in ZF.
+- Fixed roles (A,B)=(1,0), m=0: this is forall_0(M(0,0)->False), true by irreflexivity. nks is forall_0 False, false since the domain is inhabited; positive K core is true.
+No claim that the ordinary fresh-role lemma applies at c=0 is needed.
+
+These zero identities passed all 64 two-element irreflexive membership/valuation cases in check_negative_matrix.py; the general reasoning above does not depend on finite size.
+
+This specialization is initially for the G-retained calculus. Equality_seed's prospective T_b derivation uses arbitrary role names; combining it with fixed-role K requires an additional numerical renaming/substitution argument. Do not assume that combination is already proved.

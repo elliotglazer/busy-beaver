@@ -1,0 +1,56 @@
+Independent review of K214 primitive MP refinement
+
+Verdict: PASS_CONVENTIONAL_SOURCE. Producer proof de920933e55f8bce2f7cfda1b1868107360e3d13749781badd035891d127efbb.
+No Lean compilation or literal-machine endpoint is claimed.
+
+I checked all20 pinned input hashes. I replayed the strict source resolver
+without writes and checked all107 relocated MP rows. Separately I compared
+all13 equality-guard rows4311..4323 against an explicit instruction list,
+including both dec targets, cleanup loops, successful exit4324 and failed
+exit4350. The final4350 row is the actual jump25. Missing root exits were
+not replaced by0. These finite checks establish source binding only.
+
+The unbounded argument matches the inspected generic macro contracts.
+The reader's swaps2/8 and4/5 send its input toR8 and accumulator toR4.
+It therefore consumes pair(x,L), preserves the store frame and produces
+D=d+x with tail L. The first generic push saves t and zeros T. CopyToT
+copies D into T without consuming D. AXCons pops the saved old t, forms
+I(old t,d+x) in precisely that order, and restores the old stack w.
+The offsets4284=4264+20,4305=4264+41 and4311=4264+47 agree with the actual
+AXCons API. No transposed implication or additional stack item is hidden.
+
+I inspected MPGuardSteps and the decreasing-counter proof in MPGuard.
+DrainT has3*J+1 steps, leaves H unchanged and puts J into X. The guard
+compares the original h with J, decrementing the two together. The two
+unequal cases lead through drains of H and X to4350; equality reaches4324.
+All cases end with T=H=X=0 and keep the unrelated frame. The natural-number
+induction is legitimate at zero and successor, including J=0 and h=0.
+It uses exact local rows, not a global PC relabeling theorem with a missing
+confinement premise.
+
+Failure consequently returns top0, old stack w and D=d+x. Success first
+pushes0 onto w, then copies D into T, giving top d+x and stack pair(0,w).
+Both retain counter/selector/tail, clear scratch, and reach25 by the explicit
+return row. Generic push/copy/cons macros have finite positive durations;
+the guard and final return also have positive duration. Their concatenation
+gives the required positive one-command execution for arbitrary inputs.
+
+The dispatcher cases exhaust every raw selector by0,1,c+2. Pair_decode
+recovers all operand fields, including malformed-looking raw naturals; the
+argument does not require encoded input validity. Together with the reviewed
+AX and Shift branches, this supplies the source-level one-command interface.
+The clean A=X=Y=0 boundary is explicit, is preserved at normal returns, and
+is the correct domain for scheduler iteration.
+
+The old PA Program.sites-specific command_field theorem is not instantiated
+at the changed K source. Its component mathematical proofs are used through
+their actual parameterized row Bounds and the explicitly rebound guard.
+The old docstring's ordinal0 return is disregarded in favor of its formal
+return25 statement and actual row, which agree.
+
+No formula-wellformedness assumption, proof-derivability premise, axiom of K,
+or consistency hypothesis enters this operational argument. Remaining work:
+implement and compile exact K row Bounds/guard/assembly; consume the complete
+one-command result in scheduler reflection; then literal runtime/startup
+transfer. The independent command-calculus proof and K/ZFC comparison are
+separate obligations, not conclusions of this review.

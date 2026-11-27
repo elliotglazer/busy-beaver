@@ -1,0 +1,139 @@
+Independent review of frozen20 EFA in the native PA driver
+2026-11-13, reviewer /root/logical_basis
+
+Outcome
+
+The proposed formula recoding and retained logical outputs are conservative
+for the exact old contradiction target. I inspected the actual source and
+independently reconstructed the20 frozen rows, the target bridge, the dummy
+replacement and the retained PA prefix. The complete primitive word and
+control-flow graph agree. The repaired source is covered by the same check.
+This is source-level and conventional mathematical evidence, not a new kernel
+or physical-runtime proof. The EFA380 package and audited full-EFA comparison
+are unchanged; runtime allocation/startup of the new source is a separate lane.
+
+Exact sources and targets
+
+Old calculus: efa_sum.py SHA256
+47a59d3ae81d046ea9a18a3f1aaa503ff1c9d5d75659c8643eb653b98a883b41.
+Frozen20 AST: efa-sum-formulas.json SHA256
+9382ec822c32c5d447a709c19b94a8de19710e19d70fabc7d3b10e32f4836917.
+Original proposed source: ../efa-runtime/efa-native-pa.sites.json SHA256
+f59655cced124f4885a48239891a8cde1af780db2f4575ed6ab68f86afa4a7b7.
+Repaired source: ../efa-runtime/efa-native-pa-safe.sites.json SHA256
+01ee9cce7fc4c6136de62b127ac9b84661b087e948b52b31fdb20566117c7ccb.
+
+Preserve term constructors C=4pair, SUM=4pair+2, P=4pair+3 and constants
+Z,S,L,R,ADD,SUB,EXP=0,1,5,9,13,17,21. AST label BR is the unchanged SUM,
+not unrestricted recursion. Change only formula constructors from
+I_old=2pair,E_old=2pair+1 to I_new=4pair,E_new=4pair+3.
+
+C(S,Z)=4, so old target E_old(0,4)=29 becomes E_new(0,4)=59.
+Append the fixed bridge I_new(59,1)=7324. New halt target1 is a fresh
+propositional atom, not a replacement for an equality inside the20 schemas.
+
+Forward proof preservation
+
+Define tau(0)=0. For odd old codes E_old(a,b), set tau=E_new(a,b), leaving
+term codes untouched. For a positive even code I_old(A,B), recurse on its
+smaller subcodes and set tau=I_new(tau(A),tau(B)). The only self-reference
+is the handled alias I_old(0,0)=0; it maps to I_new(0,0)=0.
+Every old axiom becomes the corresponding new emitted row, and every old
+MP step remains MP. Thus an old proof of29 gives a new proof of59, followed
+by the emitted bridge and MP giving1.
+
+Reverse target conservativity
+
+Assume there is no old proof of29. For every new equality atom E_new(a,b),
+give it the Boolean value "E_old(a,b) has an old F20 proof". Set0=true,
+1=false and dummy2=true; assign the remaining unused atoms arbitrarily.
+Interpret each positive4-divisible code as ordinary Boolean implication.
+Its children are strictly smaller. The special assignment at0 is consistent
+with the self-alias0=I_new(0,0), since true implies true.
+
+Each frozen20 row is a positive Horn clause whose antecedents and consequent
+are equality atoms. All15 unconditional rows are true by old axiomhood.
+For the five rule rows, if all antecedents have old proofs, the old axiom
+and repeated MP prove the consequent. Hence every recoded row is true.
+The new equality59 is false by the assumption, so bridge7324 is true.
+
+The retained prefix formula is
+  (((H->u)->D)->((D->H)->(c->H))).
+It is classically true for all four Boolean values, with no dominance
+condition needed for soundness. Dummy2 is true by construction. The guard
+may replace bridge7324 by0, which is also true. Therefore every possible
+emitted formula is true while the new target1 is false. No new proof of1
+can exist. This argument uses only old Horn derivability and does not assume
+an EFA model, arbitrary-function equality reflection, or the conclusion of
+the separate full-EFA calibration.
+
+Actual source output
+
+The independently reconstructed source replaces native PA emission interval
+503..3658 by all20 recoded rows and bridge7324, and replaces dummy interval
+50..131 by push2. It leaves all other effects and CFG edges unchanged.
+The full7443-op word and CFG of both source variants match this construction.
+
+I read the pinned AXProgram.lean macro prefix. After removing its first seven
+dummy-producing operations, the retained22 operations give D=d+x,H=h+y,
+u=old_d and selector c. Symbolic execution followed by the253 emitter tokens
+gives top7324 and the stack, from top down,
+  [A20,...,A1,rho8,2,old_top] ++ old_stack.
+The unchanged guard affects only the final top, replacing it by0 if c=D or
+c=H. All20 Horn rows remain unguarded. Every parameter triple is available
+after clearing d,h; choose x=a,y=b and c independently. The bridge is available
+with c=1,D=H=0. This is a formula/source check, not evaluation at a few numeric
+parameters alone. The540 numeric instances supplement the symbolic check.
+
+All-command soundness, including early halts
+
+Maintain that top t, cache h and every stack entry are true under the valuation
+above; d may be any natural number. Initial zeros satisfy this invariant.
+AX pushes only true outputs and the true old top, and clears the caches.
+Failed MP sets top to0 and preserves true stack entries. Successful MP checks
+h=I_new(t,d+argument), so truth of h and t implies truth of its new top.
+It pushes0 and clears h. Shift swaps through true cache/stack values. A Shift
+halt requires t+h=1; over natural codes this places false atom1 in t or h,
+contradicting the invariant. Thus even words not produced by a proof compiler
+cannot give a spurious halt when the old target is underivable.
+
+Command completeness and counts
+
+There are m=22 stacked heads:20 Horn rows, rho8, dummy2. The native cache lag
+therefore gives
+  pop = AX(0,0,0); Shift^24,
+  push = AX(0,0,0); Shift^22; MP(0),
+  discard = MP(1); AX(1,0,0); Shift^23; MP(0).
+The existing PA command algebra independently checks these three identities,
+all20 row selectors, bridge selection, and the three MP antecedent cases.
+Selecting head j uses discard; AX(parameters); Shift^(j+1); pop^(22-j).
+Selecting the bridge uses discard; AX(1,0,0); pop^23.
+The usual recursive AX/MP proof compiler now applies with these counts.
+No generalization command or extra quantifier rule is used. Generated Horn
+heads have code at least3, the dummy is2, and implications are0 modulo4,
+so none is the early-halt atom1. The final bridge MP supplies1 deliberately.
+
+The unchanged outer driver and its published finite-word enumeration argument
+remain dependencies. Starting a refutation word with AX(0,0,0) clears caches;
+the recursive compiler works above an arbitrary incoming stack. After it
+derives1, append Shift. These are the same parametric contracts used by the
+native Q and PRA adaptations; the check here supplies the changed head count,
+all20 selectors and exact new bridge. Exact blank startup and runtime boxes
+must still be checked on the allocated candidate.
+
+Reproduction and scope
+
+  python check_native_pa_recoding.py --source ../efa-runtime/efa-native-pa.sites.json
+  python check_native_pa_recoding.py --source ../efa-runtime/efa-native-pa-safe.sites.json
+
+Receipts native-pa-proposal-review.json and native-pa-safe-review.json record
+the exact source hashes, whole-word/CFG identity,540 numeric formula checks,
+16 rho8 truth assignments,27 abstract command identities, and retained-prefix
+symbolic execution. The verifier reconstructs the20 AST rows independently;
+it does not trust the generator's reported axiom list.
+
+The separately audited conventional EFA note remains byte-for-byte unchanged
+at SHA2565289b859bddd799f5adefe92254d0bf952803d4052e4f7d231feee9aead2202f.
+Combining its comparison with the target-conservativity argument above does
+not by itself produce a Lean/Rocq certificate or a new unbounded physical
+simulation theorem.

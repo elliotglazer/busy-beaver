@@ -1,0 +1,71 @@
+Exact Q218 selector and trace frontier after the positive compiler
+Recorded UTC: 2026-11-13T08:04:44Z
+Status: source-level interface audit and next proof obligation. No kernel
+or uniform literal-machine theorem is claimed.
+
+The versioned positive compiler is now based on the independently reviewed
+Q21895-template rebase and source-kind map. Its exact output is the Q218
+nine-AX-family primitive packet predicate, not yet a source command run.
+The next finite interface to implement is the following selector map.
+
+Write select(j,D,H,A) for DISCARD;AX(A,D,H);SHIFT^(j+1);POP^(9-j).
+Each POP has12 commands, DISCARD13. Positions count from the stack top.
+For the primitive12-field format's stored parameters a,b,c,u:
+
+ native head   required selector            command count
+ H1(a,b)       select(7,a,b,0)                    46
+ H2(a,b,c)     select(6,a,c,b)                    57
+ H3(a,b,c)     select(5,b,a,c)                    68
+ H4(a,b,c)     select(4,b,a,c)                    79
+ H5(a,b)       select(3,a,b,0)                    90
+ H6(a,b,c)     select(2,a,c,b)                   101
+ SYM(a,b)      select(1,b,a,0)                   112
+ G218(a,b,c)   DISCARD;AX(c,b,a);POP^10          134
+ rho8(a,b,c,u) DISCARD;offset(u);AX(b,a-u,c);
+               SHIFT^9;POP                     35+[u!=0]
+
+The H3 map is deliberate: its stored formula is
+ R(a,b) -> (E(a,c) -> R(c,b)).
+The H4 map has the same selected parameters but a different source head,
+ E(a,b) -> (R(c,a) -> R(c,b)).
+The SYM source formula uses free a=H,b=D, hence its swapped D/H call.
+GEN and MP are rules, not additional AX families. A GEN(i) word has at
+most24 commands. The MP suffix has15 commands and requires the two saved
+formulas in the correct order. With primitive packet p=major,q=minor,
+compile the MAJOR first and PUSH it, then compile the MINOR and PUSH it,
+then run the MP suffix. The incoming stack is preserved if the word returns.
+An early halt is allowed and is already a successful refutation search.
+
+The exact proof needed for every selector is
+ from (arbitrary_top, arbitrary_stack,0,0),
+ run returns (the requested numeric head, arbitrary_stack,0,0).
+The two GATE inequalities c!=a,b and rho8 inequality u<=a are precisely the
+primitive proof row guards. No extra freshness condition belongs here.
+All numerical head formulas, including invalid-guard gate0, differ from1,
+which justifies the intermediate SHIFT no-halt checks in these selectors.
+The saved top itself may be1; the already checked m9 word identities ensure
+it is not mistaken for an unintended early halt while discarding/selecting.
+
+What exists: the m9 generic symbolic algebra and its18-case receipt,
+q-machine/full-first-order/check_as_words.py (8c857327...) and
+as-command-words.json (bf96401f...); exact emitted Q218 source/head audits;
+436 transition rows,6109 finite runtime cases, and128704-step blank startup.
+The unchanged H1..H6 formulas are visible in the pinned source and in the
+reference PA196 Commands/Code.lean, while the added SYM and TEM gate are
+bound by q218-logical-delta-audit.json. No old PA196 gate formula is reused.
+
+What remains: express the map above as the actual Q218 numeric word relation,
+prove all selector contracts for arbitrary numeric fields, and build the
+proof-list/tree to word relation with bounded induction under the required
+power witness. Then show the actual source enumerator reaches that word from
+its real startup state and arbitrary earlier-candidate residue. Finally
+rebind the source-to-native/dense218 transition simulation for every valid
+configuration and construct the exact arithmetic literal trace witness.
+Finite test coverage does not replace any of these all-input statements.
+
+The growth audit q218-packed-proof-to-search-growth.txt (15901690...) splits
+these requirements into command index, exhaustive execution and trace coding.
+The new Q218 recipe bound108,444,216*b^3 permits the specialized E8(poly b)
+helper route, but every runtime layer still needs its guarded construction.
+A fixed-height cut-local theorem can supply that headroom. A global T totality
+claim from the local three-Omega1 proof-packet envelope would be unjustified.

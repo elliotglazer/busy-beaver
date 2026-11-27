@@ -1,0 +1,150 @@
+{
+  "utc": "2026-11-13T11:33:05.694693+00:00",
+  "status": "PASS_SOURCE_REVIEW",
+  "subject": "lanes/k214-lean/ax-nine-shifts-source-proof.txt",
+  "subject_sha256": "ab9f68b4be96740bd8c4df4749a01c12ef28eb93389e6b93afbb4c2adcd762dd",
+  "reviewer": "efa_optimizer",
+  "pins": [
+    {
+      "path": "lanes/k214-lean/ax-nine-shifts-source-proof.txt",
+      "sha256": "ab9f68b4be96740bd8c4df4749a01c12ef28eb93389e6b93afbb4c2adcd762dd"
+    },
+    {
+      "path": "lanes/k214-lean/Semantic/NumericEmitter.lean",
+      "sha256": "b4ab08c5a61a57f05676b676565456df465e939cc7e9d6514a83f5086fddb363"
+    },
+    {
+      "path": "lanes/k214-lean/Semantic/NumericEmitter-source-map.json",
+      "sha256": "a22a23e336a72f32f5c963c4406d177fdcaf8bcffd8685457323e250ea7041f7"
+    },
+    {
+      "path": "lanes/k214-lean/native-canonical-calculus-adapter.txt",
+      "sha256": "7433b8e29b89ec3abea1a32d34e36827065b5aae860481fe77054ac3e9d37d3a"
+    },
+    {
+      "path": "lanes/equality-seed/pa196-unbounded-obligations.txt",
+      "sha256": "a6ecf7eab8b728b20feee9cd6e23f60268ded14f0ce7c5c4f73acd276c7a1f87"
+    },
+    {
+      "path": "lanes/formula-encoding/pa196-backend/pa-round2-0-0-h5swap.json",
+      "sha256": "cb95a219e1f4fd9fbd620fd1667312ef31975c24457adf23a01c45fa86aee8bb"
+    },
+    {
+      "path": "lanes/formula-encoding/pa196-backend/baseline.py",
+      "sha256": "06016d8956b070fa930fe0fd2144cb46d914a7da95aa375920a03731b4ba209d"
+    },
+    {
+      "path": "lanes/bb196-lean-build/pa196/PA196/Commands/Store.lean",
+      "sha256": "b4f2c7dd0a1248e139a08d6aab1c7271220ddbd0e7e4578c9d070e5114098edf"
+    },
+    {
+      "path": "lanes/bb196-lean-build/pa196/PA196/Commands/Code.lean",
+      "sha256": "0c7720f71afea7813f21e2e79d9726da5281d1150a08f90f0a37f87cd62b909f"
+    },
+    {
+      "path": "lanes/bb196-lean-build/pa196/PA196/Commands/Words.lean",
+      "sha256": "56758ba474dba5ddc162edb034eccde3b0d11f55da3474e06f77e2ca8419480e"
+    },
+    {
+      "path": "lanes/bb196-lean-build/pa196/PA196/Source/AXProgram.lean",
+      "sha256": "d47508a14132ec8649a4af4189c9fec8554d430f23fa87b7489460180cbc8a7a"
+    },
+    {
+      "path": "lanes/bb196-lean-build/pa196/PA196/Source/AXEffect.lean",
+      "sha256": "43efcc84dcf21dd068b344ff73be2a5de1d7a35aa5bf28f0af6e04c11f5826ee"
+    },
+    {
+      "path": "lanes/bb196-lean-build/pa196/PA196/Logic/Basic.lean",
+      "sha256": "28913a0ecf46a2dff0b933155659fa0b03d5ebd390223f42b6aa902f5d6835ce"
+    }
+  ],
+  "checks": [
+    {
+      "topic": "Head order and field order",
+      "status": "PASS",
+      "detail": "Independently parsed all eight head spans from accepted literal source with baseline.parse, with Python bytecode writes disabled. Emission order is r7,r6,r5,r4,r3,r2,r1,r0, yielding the stated top-first order. The rho8 parse used its explicit saved prefix I(I(H,oldD),D). Accepted H5 is Ex(H,E(H,D)); Logic H3/H4 use H,D,A, as the note states."
+    },
+    {
+      "topic": "Shift semantics",
+      "status": "PASS",
+      "detail": "Store fields are exactly t,w,d,h. step.shift tests t+h=1 before decoding w; otherwise result is h,decode(w).2,d,decode(w).1. shift_pair has only the stated nonhalting premise and is valid at pair(0,0)."
+    },
+    {
+      "topic": "All ten stores",
+      "status": "PASS",
+      "detail": "S0 through S9 follow consecutively by Shift. After8, t=r6,w=pair(T,W),d=0,h=r7. After9, t=r7=wal(oldD,oldH),w=W,d=0,h=T. No off-by-one or head/tail reversal found."
+    },
+    {
+      "topic": "All nine halt checks",
+      "status": "PASS",
+      "detail": "Checks are G+0,0+r0,r0+r1,r1+r2,r2+r3,r3+r4,r4+r5,r5+r6,r6+r7. G and every ri are even, including zero. No T parity condition enters those checks."
+    },
+    {
+      "topic": "Collisions and aliases",
+      "status": "PASS",
+      "detail": "A=H or A=D gives G=0; the stack is unchanged. H=D with A distinct also remains covered. All raw zero and pair(0,0) aliases are harmless because only decode_pair is used; no unique list length or nonempty raw-stack premise is inferred."
+    },
+    {
+      "topic": "Arbitrary saved top and original stack",
+      "status": "PASS",
+      "detail": "T is only decoded into h by the ninth Shift and may be1 or odd. The following check r7+T cannot be1 because wal(oldD,oldH)>=2. Its result is (T,decode(W).2,0,decode(W).1) for every W, specializing to the claimed pop result for W=pair(v,tail)."
+    },
+    {
+      "topic": "Raw parameter scope",
+      "status": "PASS",
+      "detail": "D=oldD+x,H=oldH+y,A=c identify the upstream AX parameters. No relation among D,H,A or arithmetic/logical validity premise is needed. Original oldD/oldH, not updated D/H, occur in the final wal row."
+    },
+    {
+      "topic": "Reuse boundary",
+      "status": "PASS",
+      "detail": "Only shift_pair, run and run_append from the PA interpreter are reusable here. Old PA ax_step/ax_shift8/ax_shift9 contain Code.gate and old H5 and cannot justify the K AX transition. The proposed run inputs are shift-only, starting from explicit nativeAxOutput data; the note explicitly leaves source/TM production of that data separate."
+    },
+    {
+      "topic": "Compilation status",
+      "status": "PASS_SCOPE_ONLY",
+      "detail": "This review checks the conventional argument and literal head AST parse. It does not compile Lean or certify pending NumericEmitter feedback. No K files or pins were edited."
+    }
+  ],
+  "literal_parse": {
+    "spans": [
+      [
+        50,
+        131
+      ],
+      [
+        291,
+        503
+      ],
+      [
+        503,
+        786
+      ],
+      [
+        786,
+        1085
+      ],
+      [
+        1085,
+        1381
+      ],
+      [
+        1381,
+        1677
+      ],
+      [
+        1677,
+        1908
+      ],
+      [
+        1908,
+        2258
+      ]
+    ],
+    "all_match": true,
+    "rho8_initial_stack": "[(I(I(H,oldD),D),291,291)]",
+    "output_generation": false
+  },
+  "required_corrections": [],
+  "local_lean_build": false,
+  "scope_gap_already_explicit": "The primitive K AX source/refinement equation producing nativeAxOutput remains a separate proof obligation."
+}

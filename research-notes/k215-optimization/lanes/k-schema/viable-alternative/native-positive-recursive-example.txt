@@ -1,0 +1,59 @@
+First integrated positive R-only recursive alpha example
+Recorded UTC: 2026-11-13T07:20:54.563978+00:00
+Status: producer emitted/typechecked; independent replay pending.
+
+Exact example
+The positive decorated source body is All(2,Mem(1,2)). Substituting2 for
+its free1 must first rename the conflicting bound2 to fresh3. The exact
+output body is All(3,Mem(2,3)). The emitted two closed roots are
+ Q_1 Q_2 R(1,2) -> Q_2 Q_3 R(2,3),
+ Q_2 Q_3 R(2,3) -> Q_1 Q_2 R(1,2).
+They have no schematic parameters, formula assumptions or numerical guards.
+
+Actual driver
+The generator implements the stated V/T/Alpha recursion on positive R-only
+syntax using the merged92 local library. Every recursive call dynamically
+checks strict lexicographic descent in (formula height,phase), with phase0
+for V/T and phase1 for Alpha. Capturing substitution chooses1+max of the
+current positive syntax labels and requested names. It preserves the
+chosen decorated syntax and does not re-decode raw formula numbers.
+Every constructor checks its exact output formula. Every GEN uses the
+retained builder, which rejects an input with any open hypothesis.
+
+This example visits two Alpha_main calls, T_capture, both first/second
+atomic transport cases, three atomic vacuities, V_other_binder, and
+V_same_binder. Thus it actually consumes the newly serialized retract
+and capture-composition roots rather than avoiding the difficult cases.
+Its final proofs contain62 and66 shared rows. The whole certificate
+contains94 templates,5878 terms in384493 bytes. It retains the merged92
+library exactly and adds no new native rule. New row kinds are CALL,GEN,
+MP,SYM; no arbitrary substitution or equality rule appears.
+
+Independent side-condition boundary
+The new roots instantiate atomic/quantifier guards at literal positive
+NUM values. The independent reader must discharge NUM m != NUM n by
+checking m!=n, while preserving explicit generic disequality guards for
+schematic templates. It must not assume distinct symbolic expressions
+have distinct numeric values. No computed-term inequality is needed for
+these outer calls. This is ordinary checking of source numerical side
+conditions, not a new logical axiom or a root assumption.
+
+Scope
+This is one integrated recursive example. The driver includes other
+positive grammar branches, but they are not all exercised by this case,
+and no general correctness theorem follows from this finite run. It
+rejects zero object labels and Top nodes. The local Top alias proof is
+retained in the library but not consumed. Numeric output packing, the
+all-input bounded-arithmetic compiler proof and Lean integration remain
+separate work. No expanded proof tree or giant integer trace was written.
+
+Pins
+----
+native-positive-recursive-example.json
+ SHA256 e398e92f09116b6b99b437c531b55e8da7d73e03069a02a4182c89648f878fb4
+build_native_recursive_example.py
+ SHA256 03b85864995b80f6248d2ae93c03b2bc5b3f4ea2aa587be18bf1f2ce9fddb5b3
+native-positive-recursive-example-generation.json
+ SHA256 0a943cc9b6d7d16c1c2bbbdc7f44261a5f30ba76e5c3ada71f3a8da41651a41d
+native-r-only-local-library.json
+ SHA256 89932d741645a2add40089d7e10039f0d08b498d9441a0e5c617f74a777444f0

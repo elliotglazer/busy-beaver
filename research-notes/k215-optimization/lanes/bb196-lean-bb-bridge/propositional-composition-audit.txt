@@ -1,0 +1,48 @@
+Source-only composition audit, 2026-11-12. Elaboration pending.
+Pinned PA196 commit407cdc356f6b586635e71ac92be394255f4bfea4.
+
+Let B be upperBoundSentence k, H generic haltsSentence literalMachine,
+W generic haltsWithinSentence literalMachine k, and Hp the exact published
+PA196.Arithmetic.haltingSentence.
+
+Required checked inputs:
+  hcl   : PA |- B -> (H -> W)
+  hNW   : PA |- not W
+  hbind : PA |- Hp -> H
+
+The source-checked composition is:
+  C_trans (C_swap (C_trans hcl CCCNN) [modus ponens] hNW) (contra hbind)
+and concludes PA |- B -> not Hp.
+
+The exact Lean operator for [modus ponens] is the existing Entailment mdp
+infix; the intended Lean expression is:
+  C_trans (C_swap (C_trans hcl CCCNN) ⨀ hNW) (contra hbind)
+
+Pinned Foundation/Propositional/Entailment/Minimal.lean references:
+- line203 C_trans: (S|-phi->psi) -> (S|-psi->chi) -> S|-phi->chi.
+- line890 CCCNN: S|-(phi->psi)->(not psi->not phi).
+- line904 contra: (S|-phi->psi) -> S|-not psi->not phi.
+- line959 C_swap: (S|-phi->psi->chi) -> S|-psi->phi->chi.
+- line1044 left_Conj'_intro: i in l implies S|-l.conj' f -> f i.
+
+Instantiation sequence:
+1. C_trans hcl CCCNN : PA|-B -> (not W -> not H).
+2. C_swap previous : PA|-not W -> (B -> not H).
+3. Modus ponens hNW : PA|-B -> not H.
+4. contra hbind : PA|-not H -> not Hp.
+5. C_trans yields PA|-B -> not Hp.
+
+Hp's native syntactic negation is exactly the published nonhaltingSentence:
+PA196/Arithmetic/Truth.lean:13-14 aliases the Exact.PA.HaltingFormula definitions;
+Exact/PAHaltingFormula.lean defines nonhaltingSentence as negated traceSentence.
+No double-negation adjustment or standard-truth shortcut is needed.
+
+The minimum literal binding is INTERNAL hbind above. An external Nat model
+truth equivalence is insufficient. It can be established by exact formula
+identity if normalization succeeds, or by an arbitrary-PA-model semantic
+comparison followed by Arithmetic.complete. That comparison only unfolds the
+same three coded sequences and factors the first existential; it does not use
+nonhalting, consistency, or standardness of model elements.
+
+For valueSentence k -> upperBoundSentence k use C_id at0 and and_1 atsucc.
+No completion claim is made until the Lean term and its inputs are checked.

@@ -1,0 +1,367 @@
+Functional term values and the ordinary-Q substitution supplier
+Recorded UTC: 2026-11-13T08:29:46.558406+00:00
+Status: explicit conventional finite proof-producing induction for the
+chosen ordinary-Q Hilbert interface. This is not a serialized native proof,
+a proved T-internal history bound, or a complete Q-to-native compiler.
+
+1. Exact scope and formulas
+---------------------------
+Use ordinary-q-hilbert-native-rule-inventory.txt verbatim. Source terms are
+Var(i), Zero, Succ(t), Add(t,u), Mul(t,u); formulas are False, Eq(t,u), Imp,
+All. UI admits only literal free-for substitution A[t/x], with no source
+alpha-identification. Source labels include0.
+
+Work first in the relational first-order language of the FIXED arithmetic
+interpretation. Write D(z) for delta_Q, E(z,w) for its restricted EqD, Z(z)
+for zero_Q and S(z,w), A(z,w,v), M(z,w,v) for its operation graphs. These
+are abbreviations for the actual formulas in arithmetic-formulas.txt,
+not native primitive E and not new arithmetic function symbols.
+Each apparent object variable is a pair of AS coordinates after supported-
+relation expansion. Every quantifier below expands to two quantifiers,
+in component order, and every substitution to two fresh coordinate
+substitutions. The argument therefore gives a finite ordinary first-order
+proof recipe. Underlying AS equality is later replaced by N_q.
+
+The exact recursive value and formula translations are:
+ V_i(z)       := D(z) and E(z,X_i).
+ V_0(z)       := Z(z).                   Here subscript0 means term Zero.
+ V_St(z)      := Ex u [V_t(u) and S(u,z)].
+ V_(t+u)(z)   := Ex r,s [V_t(r) and V_u(s) and A(r,s,z)].
+ V_(t*u)(z)   := Ex r,s [V_t(r) and V_u(s) and M(r,s,z)].
+ T(False)    := False.
+ T(Eq(t,u))  := Ex r,s [V_t(r) and V_u(s) and E(r,s)].
+ T(B->C)     := T(B)->T(C).
+ T(All(i,B)) := All X_i [D(X_i)->T(B)].
+These are the inventory's translations, renamed V/T in this note only.
+Do not confuse Var(0), term Zero, native truth0, or protected falsity1.
+
+All local value/macro binders avoid the proof-global source-coordinate
+set, the fixed interpretation parameter a, and the explicit fresh tuples
+z,r,s requested by the current proof. Each macro copy is capture-avoiding.
+When two independently expanded copies choose different local binders,
+this note claims the stated formula only AFTER explicit alpha conversion,
+not by identifying their named syntax. Section9 gives the exact boundary.
+
+2. The finite graph facts consumed, with prior derivations
+----------------------------------------------------------
+Let G_graph consist of the universal closures of the following finite
+sentences. There are twenty sentences: four for E, four for Z, and four
+for each of the three operation symbols. This is a LIST OF DEPENDENCIES,
+not an added assumption in a final machine theorem.
+
+ E0: E(u,v) -> (D(u) and D(v)).
+ E1: D(u) -> E(u,u).
+ E2: E(u,v) -> E(v,u).
+ E3: E(u,v) -> E(v,w) -> E(u,w).
+ Z0: Z(u) -> D(u).
+ Z1: Ex u Z(u).
+ Z2: Z(u) -> Z(v) -> E(u,v).
+ Z3: Z(u) -> E(u,v) -> Z(v).
+For f=S,A,M of arity k=1,2,2, and its graph G_f:
+ F0(f): G_f(u_1,...,u_k,v) -> D(v) and AND_i D(u_i).
+ F1(f): AND_i D(u_i) -> Ex v G_f(u_1,...,u_k,v).
+ F2(f): G_f(ubar,v) -> G_f(ubar,w) -> E(v,w).
+ F3(f): AND_i E(u_i,u_i') -> E(v,v') -> G_f(ubar,v)
+                                       -> G_f(ubar',v').
+Use a fixed right-associated conjunction; k is never variable in this
+finite package. E and all graphs are RESTRICTED to delta_Q, so typing
+facts E0, Z0 and F0 follow directly from their definitions.
+
+Earlier conventional finite proofs supply these facts as follows.
+- E1--E3: addition-functionality-and-congruence.txt section1 derives
+  identity, inverse and composition of the actual bijection graphs on D.
+  Restricting both endpoints to delta preserves equivalence.
+- Z1: delta-domain-nonempty.txt constructs an empty supported relation,
+  proves that it survives P/U/D, and proves its exact J predicate.
+- Z2: arithmetic-unit-laws.txt section1 supplies the empty bijection.
+- Z3: multiplication-congruence.txt, 'Additional zero and one congruence',
+  proves empty-class preservation under the actual bijection. E0 already
+  gives membership of the new representative in delta.
+- F1(S): delta-domain-successor.txt; the saved successor construction and
+  J successor closure supply an output in delta.
+- F1(A),F1(M): delta-domain-final-closure.txt sections2--3 prove existence
+  and J closure of the actual sum and product graphs.
+- F2(A),F3(A),F2(S),F3(S): addition-functionality-and-congruence.txt,
+  sections2--5. Restriction to delta keeps the same witnesses.
+- F2(M): multiplication-functionality.txt. F3(M):
+  multiplication-congruence.txt. All endpoint domain requirements follow
+  from E0 or F0 in the uses here.
+
+These facts are proved conventionally from the fixed interpretation, but
+have NOT all been expanded and serialized as native theorem roots. The
+finite supported-relation/Gamma11 and domain proofs on which they depend
+remain actual source dependencies. No premise quantifies over arbitrary
+source proofs, asserts the desired compiler, or assumes this substitution
+lemma. The inductions below are uniform syntactic deductions from precisely
+this fixed finite package. A completed native supplier must replace every
+G_graph leaf by its particular native proof. Calling the package finite
+does not count those replacements as finished.
+
+3. Finite logical operations used in the induction
+--------------------------------------------------
+Proof notation below with temporary assumptions specifies a Hilbert
+construction: use implication introduction by the usual finite deduction
+transformation, then MP with the indicated closed theorem. The final local
+outputs have no open hypotheses. All fresh tuples avoid the consequent and
+the other temporary assumptions before existential elimination.
+
+The two quantified congruence operations are explicit. Given a closed
+proof H->(P->Q), with y not free in H, GEN y gives
+ All y[H->(P->Q)]. Vacuity of H and distribution derive
+ H->All y(P->Q), and a second distribution derives
+ H->(All y P->All y Q).
+Do this for each implication to lift a biconditional. For Ex, apply
+contraposition to get H->(not Q->not P), use the preceding universal
+construction, and contrapose the result. Classical double negation gives
+H->(Ex y P->Ex y Q). Repeat for each coordinate and each witness tuple.
+The quantifier is lifted only when its variable is absent from H.
+
+For implication, from closed H->(P<->P') and H->(Q<->Q'), use the fixed
+propositional derivations
+ (P'->P)->(Q->Q')->((P->Q)->(P'->Q'))
+and the exchanged instance for the reverse direction. This explicitly
+uses contravariance in the antecedent. It never replaces an equivalent
+formula by an unrecorded rewrite. Conjunction congruence is the analogous
+fixed propositional derivation for the chosen conjunction abbreviation.
+
+These operations use K/S/Peirce/EF, UI, QK, V, MP and closed GEN in the
+ordinary relational intermediate calculus. The accepted native positive
+implication, quantifier, vacuity, existsElim and UI recipes realize these
+operations after R-only expansion. They do not license arbitrary raw-E
+specialization. All numerical rho8 uses must pass through rho8All when
+the emitted leaf does not preserve the native ordering side condition.
+
+4. Value graph properties, proved before substitution
+-----------------------------------------------------
+For EVERY source term t, construct finite derivations of:
+ VT(t): V_t(z)->D(z).
+ VE(t): AND_{i in FV(t)} D(X_i) -> Ex z V_t(z).
+ VU(t): V_t(z)->V_t(w)->E(z,w).
+ VO(t): V_t(z)->E(z,w)->V_t(w).
+The empty conjunction in VE is True=False->False. The output z,w are fresh
+for the term coordinates and interpretation parameters. VT,VU,VO have no
+unwritten free-variable-domain premise. G_graph is the sole theory used.
+
+Var(i): VT is the displayed D(z) conjunct. For VE, take z=X_i and use E1.
+For VU, E(z,X_i) and E(w,X_i), symmetry then transitivity give E(z,w).
+For VO, E(z,X_i) and E(z,w), symmetry of the latter followed by transitivity
+gives E(w,X_i); E0 supplies D(w). Assemble the exact variable value formula.
+
+Zero: VT,VE,VU,VO are respectively Z0,Z1,Z2,Z3.
+
+For a unary or binary f, suppose the properties of its immediate child
+terms have been constructed. Unpack V_ft(z) into its k child-value witnesses
+u_i and G_f(ubar,z). VT is F0. For VE, use each child VE successively, obtain
+D(u_i) by VT, apply F1 for an output z, and introduce the k+1 existential
+witnesses. There is at most k=2 here, with no choice or unbounded selection.
+
+For VU, unpack two value formulas into u_i,u_i' and outputs z,w. Child VU
+gives E(u_i,u_i'). F0 and E1 give E(z,z). F3 transports G_f(ubar,z) to
+G_f(ubar',z). F2 with the second output graph gives E(z,w). Eliminate the
+fresh child witnesses. For VO, keep the original child witnesses; VT and
+E1 give E(u_i,u_i), and F3 with E(z,w) transports only the output. Introduce
+the same child witnesses to get V_ft(w). Each construction is finite and
+uses strictly smaller child terms.
+
+5. EqD invariance is an explicit second induction
+------------------------------------------------
+For fresh tuples r,s, let C[X_x:=r] denote capture-safe replacement of the
+FREE source-coordinate pair X_x in the displayed relational formula C.
+It does not alter interpretation parameters, local binders or bound X_x.
+First construct, for every term t, the closed implication
+ E(r,s) -> (V_t(z)[X_x:=r] <-> V_t(z)[X_x:=s]).             (VI)
+For Var(x), transitivity E(z,r),E(r,s) gives E(z,s), with E2 for the reverse.
+For a different variable or Zero, the formulas coincide. For operations,
+lift the child implications through the value conjunction and its fresh
+witness quantifiers, leaving the SAME operation-graph atom untouched.
+The fresh witnesses do not occur in E(r,s), so every GEN guard in section3
+is satisfied. This proof does not use VE or assume a value exists.
+
+Next construct for every source formula B:
+ E(r,s) -> (T(B)[X_x:=r] <-> T(B)[X_x:=s]).                 (FI)
+False is identity. For Eq(t,u), VI transports the two value conjuncts,
+while the E relation between the witness values is unchanged; lift Ex twice.
+For implication, use both child directions with the contravariant recipe
+in section3. For All(y,C), distinguish:
+- y=x: both replacements stop at the pair of bound X_x coordinates, so
+  the two full formulas coincide.
+- y!=x: r,s are fresh for X_y; E(r,s) is X_y-vacuous, D(X_y) is unchanged,
+  and the child FI lifts first through D(X_y)->..., then through the two
+  universal quantifiers by section3.
+This proves actual formula invariance under EqD-equivalent assignments.
+Applying this one-pair result successively gives the finite multi-variable
+version. It is not inferred from N congruence or term uniqueness alone.
+
+6. Term substitution, with one fixed value rather than a domain oracle
+---------------------------------------------------------------------
+Fix source t and x; let r be fresh for ALL source coordinates of t,u,B and
+for every requested output/witness tuple. Put H:=V_t(r), evaluated at the
+ORIGINAL assignment. In particular, if t contains x, H retains that free
+X_x. The substitution notation on the right below applies only to V_u or
+T(B), never to H.
+
+For every term u construct the closed implication
+ V_t(r) -> (V_(u[t/x])(z) <-> V_u(z)[X_x:=r]).              (TS)
+This has NO G_V antecedent. It is a deduction in G_graph, not an assertion
+that V_t is total without domain guards.
+
+u=Var(x): the right side is D(z) and E(z,r). In the forward direction,
+VT(t) gives D(z) and VU(t) applied to V_t(z),V_t(r) gives E(z,r). In the
+reverse direction, E2 changes E(z,r) to E(r,z); VO(t) applied to V_t(r)
+yields V_t(z). This is exactly the two required implications.
+
+u=Var(i),i!=x, or u=Zero: both formulas coincide, modulo local alpha names.
+For u=f(u_1,...,u_k), use the child TS results under the SAME H, combine the
+value conjunctions, and lift through their k fresh existential witnesses.
+The operation-graph atom and output variable z are unchanged. This finishes
+a structural induction on u, with no evaluation oracle and no stronger
+induction principle assumed in the object theory. The recursion constructs
+a finite proof separately for each finite syntax input.
+
+7. Functional substitution for ALL source formulas
+--------------------------------------------------
+If t is free for x in B according to the EXACT source verifier, construct
+ V_t(r) -> (T(B[t/x]) <-> T(B)[X_x:=r]).                    (FS)
+Again this has no G_V antecedent. VE(t) is consumed only afterwards.
+
+False: both sides are protected False.
+Eq(u,v): use TS for u and v, combine the two value conjuncts and E between
+the SAME fresh result witnesses, and lift their existential quantifiers.
+Implication: use the two child FS implications and the explicit
+contravariant implication recipe. The theorem is pointwise under H, so
+one must not push an existential value quantifier through an implication.
+
+For B=All(y,C), use the following disjoint cases.
+(i) y=x. Source substitution and target free-coordinate substitution both
+stop at this binder. The two full formulas coincide. No GEN of H is needed.
+(ii) y!=x but x notin FV(C). Source substitution leaves C unchanged. The
+support induction gives X_x notin FV(T(C)), and D(X_y) has no free X_x.
+Thus target substitution also leaves the full formula unchanged. This case
+is valid EVEN IF y occurs in t. It uses identity, not a false vacuity of H.
+(iii) y!=x and x in FV(C). The admitted source free-for test gives
+       y notin FV(t).
+By support of the value translation, neither component of X_y occurs free
+in H=V_t(r). The child FS can therefore be lifted through D(X_y)->... and
+through both universal quantifiers using section3. The resulting formulas
+are exactly the two displayed interpretations of All(y,C), subject only
+to the explicit local alpha conversions in section9.
+
+Support facts used here are proved by the same elementary syntax recursion:
+ FV(V_t(z)) is contained in {a,coordinates(z)} union coordinates(FV(t));
+ FV(T(C)) is contained in {a} union coordinates(FV(C)).
+All local macro variables are bound. Source coordinates avoid a and the
+requested fresh tuples. These are syntactic support facts, not semantic
+claims. The y=x and absent-x branches are essential; ignoring them would
+incorrectly demand y notin FV(t) for legal vacuous source substitutions.
+
+This proof also addresses arbitrary nesting, shadowed source variables,
+t containing x, and multiple occurrences of x. Repeated occurrences share
+a value r only after VU/VO justified TS at the Var(x) leaf. Choosing separate
+possibly inequivalent witnesses at those leaves would be unsound.
+
+8. The exact source UI supplier and its finite proof recipe
+----------------------------------------------------------
+Let V be the finite proof-global source label set from the inventory,
+including labels in UI annotations. Let G_V=AND_{i in V}D(X_i), and let
+U:=T(All(x,B))=All X_x(D(X_x)->T(B)). For every accepted source UI row
+All(x,B)->B[t/x], the construction gives a finite closed relational proof
+          G_V -> (U -> T(B[t/x])).                        (UI*)
+
+First VE(t), with propositional weakening of G_V to its FV(t) sublist,
+gives G_V->Ex r V_t(r). Choose r fresh for G_V,U,T(B[t/x]), all source
+coordinates, and the fixed interpretation parameters. Under V_t(r), VT(t)
+gives D(r). Two ordinary variable instantiations of U yield
+D(r)->T(B)[X_x:=r]. Combining and then using the reverse implication of
+FS gives T(B[t/x]). Discharge to the closed formula
+ V_t(r) -> (U -> T(B[t/x])).
+Its consequent contains no free component of r. Use the explicit existsElim
+recipe once for each coordinate to derive
+ Ex r V_t(r) -> (U -> T(B[t/x])).
+MP with the domain-guarded VE theorem gives UI*.
+
+Every inference has a stated finite supplier: VT/VU/VO/VE/TS/FS by the
+preceding recursions, variable instantiation by the existing UI recipe,
+propositional composition, and existsElim. No appeal to first-order semantic
+completeness, arbitrary satisfaction, or the desired compiler occurs.
+If x occurs in t, U binds X_x but V_t(r) may still contain its original free
+X_x; that is the correct source meaning. The fresh tuple r remains absent
+from the target and can still be eliminated.
+
+A useful equivalent value-reading statement is
+ G_V -> [T(B[t/x]) <-> Ex r(V_t(r) and T(B)[X_x:=r])].
+To derive it use VE(t), both FS directions, and fresh-witness elimination.
+It is a CONSEQUENCE of pointwise FS and guarded existence. It must not be
+used as a rule commuting Ex through implication. FI independently proves
+invariance under a different EqD-equivalent choice of r.
+
+9. Exact names, native realization, and remaining source dependencies
+--------------------------------------------------------------------
+The intermediate proofs use the fixed coordinate expansion, source-label
+mapping i -> (2i+3,2i+4), and parameter a=1 specified by the inventory.
+Fresh tuples and graph-local binders are allocated outside the entire
+source-coordinate support. Fixed formulas are inserted capture-avoidingly.
+
+Before final F_q expansion, choose one positive q outside ALL labels of
+the completed relational proof, its substitution inputs AND outputs, and
+its fresh/eigenvariable annotations. The accepted binding theorem
+source-substitution-neighborhood-binding-proof.txt constructs a native
+alpha-conversion comparison for each relational variable substitution.
+It applies successively to fresh coordinate substitutions in this proof.
+It does not itself assert TS or FS for functional terms; sections4--8
+supply those new syntactic deductions.
+
+After graph/AS/CADJ expansion and F_q, the endpoints contain only positive
+R/F/I/Q syntax. Two hygienic macro expansions with the same binding
+incidence are compared by the accepted common-normal-form construction:
+normalize binders above the union of both finite supports; use actual
+Alpha at each binder and implication/quantifier composition; compose one
+forward and the other reverse proof. This is an additional finite proof,
+not definitional equality of different fresh-name policies. Native E
+appears only in the already accepted helper proofs, never as a substitute
+for arithmetic EqD or as an atom eliminated by N->E.
+
+The result established here is a uniform finite FIRST-ORDER proof recipe
+for TS, FI, FS and UI* over the exact finite graph facts. It advances the
+logical source compiler past an unspecified 'functional substitution'
+claim. It does not supply all twenty graph facts as native certificates,
+implement the deterministic full graph expander, or finish the combined
+bounded source-row/alpha-normalizer history. Those remain explicit work.
+The conventional graph proofs listed in section2 justify the intended
+interpretation; their proof leaves still need actual native replacements.
+
+Quantitative status is separate. All displayed recursions descend on finite
+term or formula syntax, and all local blocks have finitely many inputs.
+No flat expansion was generated. No claim about a uniform T-internal
+numeral bound follows merely from this termination proof. That bound must
+include substituted term sizes, macro expansion, alpha comparisons, fixed
+graph proof replacements, and exact Q218 rebase/packed emission. The
+existing N roots require the enlarged valid unrebased bound C<2^25; final
+merged/rebased constants remain to be measured. No BB or new kernel
+conclusion is inferred.
+
+10. Input pins
+---------------
+lanes/k-schema/viable-alternative/ordinary-q-hilbert-native-rule-inventory.txt
+ SHA256 8336082b36031d26e70b3634e2d1eabc19669e0842b05f0ec6e647411dce3af8
+lanes/logical-basis/bb195-metatheory/ordinary-q-flat-verifier.py
+ SHA256 25ad17631deb177a4f53f0c2a6850d8843b66bafb217e2dbfe5d6535b7fb3284
+lanes/equality-seed/full-q/concrete-interpretation/arithmetic-formulas.txt
+ SHA256 3eb5c54edeb7bbf70601c9749cb4227bdd510388d40481be2f153fd16746f5bd
+lanes/logical-basis/bb195-metatheory/addition-functionality-and-congruence.txt
+ SHA256 f9e34bc4be8de732954a43bc82fa9b6e79f277d2e40b96e31536337af84f56b8
+lanes/logical-basis/bb195-metatheory/multiplication-functionality.txt
+ SHA256 f4d51651b62dc584bfef3c6487bdd24ab5a75a4980ac733299bb5cedd5102b5f
+lanes/logical-basis/bb195-metatheory/multiplication-congruence.txt
+ SHA256 2e565024b9e42d9907cb201c1d239f31d03bff42a130edcae65d46c0d223ab31
+lanes/logical-basis/bb195-metatheory/arithmetic-unit-laws.txt
+ SHA256 bf2ded12cf89f6291e01844f4eb1d566492fb949108e989f2801c23e4feca371
+lanes/logical-basis/bb195-metatheory/delta-domain-nonempty.txt
+ SHA256 e19afffdf1a13f2369504460f892c3f3182670367488aa579677e2d4c807160e
+lanes/logical-basis/bb195-metatheory/delta-domain-successor.txt
+ SHA256 762ae15512324fece413e5ad9e3e271dc7f7f179eca88de1f9f2ddc6fc5af34b
+lanes/logical-basis/bb195-metatheory/delta-domain-final-closure.txt
+ SHA256 b305ffb0b822c0cf086683af885d244fabdcfbbbc74db6cfbda1c82998583353
+lanes/k-schema/viable-alternative/source-substitution-neighborhood-binding-proof.txt
+ SHA256 42903c7300f6ab5f530f078d4d520233d92d3fdd9b96f219e55bc4af2e5fa9ff
+lanes/equality-seed/full-q-n-calculus/source-neighborhood-binding-independent-review.txt
+ SHA256 5fef348d5ae238c8e3171945042da31fa356b959eb10a9bdae1481ca3da7b756

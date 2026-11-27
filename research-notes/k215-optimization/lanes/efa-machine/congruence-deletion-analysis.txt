@@ -1,0 +1,102 @@
+Frozen20 EFA: bounded composition-congruence deletion study
+2026-11-13, logical-basis/EFA lane
+
+The frozen20 source and its audited calibration are unchanged. This note
+tests whether their exact two composition-congruence families are redundant.
+Numbering is the zero-based numbering in efa_sum.py.
+
+  row16: E(a,b) -> E(C(a,c),C(b,c)).
+  row17: E(a,b) -> E(C(c,a),C(c,b)).
+
+1. An exact countermodel to row16 redundancy
+
+Adapt the PRA lane's countermodel. The carrier is all functions N->N.
+E(f,g) means f(0)=g(0), C is ordinary composition, and
+  P(f,g) is the constant function with value pair(f(0),g(0)).
+Z,S,L,R are standard zero, successor and Cantor unpairing. ADD and SUB
+are ordinary addition and truncated subtraction on the pair coordinates.
+Set EXP(0)=1, EXP(1)=2, and EXP(n)=0 for n>=2. Define
+  SUM(f,g)(0)=f(0), SUM(f,g)(1)=f(0)+g(0), SUM(f,g)(n)=0 for n>=2.
+All these operations are total on the carrier. This model can also be
+restricted to the elementary functions, but that restriction is unnecessary.
+
+Check every retained row for arbitrary carrier elements, not only tests.
+  row0 is actual associativity of function composition.
+  I=P(L,R) is the constant-zero function. Thus C(a,I)(0)=a(0), proving row1.
+  C(Z,a) is literally Z, proving row2.
+  Cantor's two projection equations and pair(unpair(n))=n prove rows3-5
+  after evaluation at0.
+  B=P(Z,I) is constant0; T=P(C(S,L),R) is constant1. Thus rows6-7 are
+  exactly the two displayed defining values of SUM.
+  Rows8-9 evaluate to 0+0=0 and 0+1=1.
+  Rows10-12 evaluate to 0-0=0, 0-0=0, and 1-1=0.
+  Rows13-14 ask exactly EXP(0)=1 and EXP(1)=EXP(0)+EXP(0).
+  Row15 is Euclidean transitivity of equality of values at0.
+  Row17 holds because a(0)=b(0) implies c(a(0))=c(b(0)).
+  Row18 follows from injectivity of Cantor pairing at the common input0.
+  In row19, its first premise E(C(a,B),C(b,B)) ALREADY IS a(0)=b(0),
+  exactly the conclusion. The other two premises are irrelevant.
+
+But row16 fails at a=Z,b=L,c=S. Z(0)=L(0)=0, while Z(S(0))=0 and
+L(S(0))=L(1)=1. Consequently row16 cannot be derived from the other19
+by AX/MP. The contradiction E(Z,C(S,Z)) is false in this model.
+
+The same model exposes two proposed shortcut failures. Replacing E by
+E*(f,g) iff E(C(f,h),C(g,h)) for every h makes equality pointwise, since h
+can be any constant function. The axiom C(a,I)=a is then false for a=L,
+because I is the constant0 function and L(1)=1. Thus one cannot simply
+upgrade the weak equality to equality in all right contexts while retaining
+all axioms. The original numerical quotient has all N as its carrier, but
+its interpreted EXP violates EXP(S1)=EXP(1)+EXP(1), since0!=4. The old EA
+model argument therefore cannot be reused with row16 omitted.
+
+This proves nonderivability and failure of those particular interpretation
+recipes. It does NOT prove that the weakened19-schema theory is not
+equiconsistent with EFA under every possible interpretation.
+
+The small independent script check_congruence_deletion_model.py reads the
+unchanged pinned20-schema AST and checks all19 remaining rows on1000 triples
+of explicit functions. It separately checks the omitted-row witness, failed
+right-context repair, failed EXP recurrence, and falsity of the target.
+Its role is to catch a mismatch between this argument and the actual AST;
+the universal justification is the row-by-row argument above.
+
+2. Row17: why the successful Q trick does not transfer directly
+
+Keep row16 and remove row17. Given a representative r(X) of each E class,
+the definition C*(X,Y)=[C(r(X),r(Y))] is well-defined by choice. Row16 lets
+one change a first argument to any E-equivalent representative. This was
+enough for Q, whose nested operation occurs only in the first argument.
+EFA's associativity has a nested second argument:
+  C(C(a,b),c) = C(a,C(b,c)).
+Transporting the left side gives [C(a,C(r(B),r(C)))]. Transporting the right
+side instead gives [C(a,r([C(r(B),r(C))]))]. Equating these is precisely an
+instance of the omitted row17. Choosing a canonical representative for I
+can repair the isolated right-identity instance, but does not repair this
+associativity mismatch for arbitrary composite classes.
+
+The pair-extensionality row and its projection equations do derive both
+argument congruences for P. That does not remove the C associativity gap.
+The existing EFA calibration also explicitly uses row17 to replace equal
+terms under fixed arithmetic/Boolean contexts. Its proof certificates cannot
+be cited as derivations in the weakened19-schema calculus without auditing
+or replacing those uses.
+
+There is one more mathematical avenue, not a proved deletion. A one-step
+induction construction could compare
+  F(n,x)=if n=0 then a(x) else c(a(x)),
+  G(n,x)=if n=0 then b(x) else c(b(x)),
+using the common transition H(n,v)=if n=0 then c(v) else v.
+The base would consume E(a,b), and the successor slice of E(F,G) would give
+the wanted row17. These are elementary expressions, so unrestricted
+recursion is unnecessary. However proving their exact step identities
+requires moving a selector identity inside the arbitrary context c; using
+row17 there would be circular. No row17-free selector derivation is supplied
+by this study. The PRA lane has been given this exact potential circle.
+
+Decision
+Do not delete either frozen composition-congruence row or allocate a new
+machine based on this study. Row16 has a genuine countermodel to redundancy;
+row17's straightforward representative proof fails at a concrete axiom.
+An EFA improvement needs either a new explicit selector/induction derivation
+for row17 or a more substantial interpretation, with its own calibration.

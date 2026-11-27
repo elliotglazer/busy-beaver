@@ -1,0 +1,163 @@
+FULL FIRST-ORDER N VIA A SCOPED EQUALITY-FREE EPSILON CALCULUS
+Status: conventional proof design plus exact small codec prototype; no M6
+source, state count, full proof compiler, kernel proof, or independence claim.
+
+1. THE OBJECT THEORY
+N has constant 0, binary B, logical identity, and the universal closures of
+ N1: B(0,a) != 0.
+ N2: B(B(a,b),c)=B(a,b) iff (B(a,c)=a or c=b).
+This is the functional Minimal Predicative Set Theory N used in the existing
+Q comparison. The existing Q<->N interpretation has to be carried through as
+a finite syntactic proof translation; this note does not replace that layer.
+
+First erase logical identity into an ordinary binary predicate E. Equip E
+with equivalence and B with congruence. Quotienting this FIRST-ORDER theory
+recovers N. Only after this step perform epsilon translation. No epsilon
+extensionality or epsilon-congruence axiom is needed or silently assumed:
+epsilon is an auxiliary witness operator on the raw E-structure, not an
+operator which must descend to its E-quotient.
+
+2. SEVEN ALGEBRAIC AXIOM FAMILIES
+F means falsity. Put L=E(B(B(a,b),c),B(a,b)), A=E(B(a,c),a), R=E(c,b).
+Use these seven families for arbitrary terms:
+ 1. E(B(0,a),0) -> F                                      [N1]
+ 2. L -> ((A -> F) -> R)                                 [N2forward]
+ 3. A -> L                                               [N2left]
+ 4. E(B(B(a,b),b),B(a,b))                                 [D]
+ 5. E(c,a) -> (E(c,b) -> E(a,b))                          [common origin]
+ 6. E(a,b) -> E(B(a,c),B(b,c))                            [Bleft]
+ 7. E(a,b) -> E(B(c,a),B(c,b))                            [Bright]
+
+No reflexivity family is needed. D(0,t) and N2forward(0,t,t), by MP,
+give (E(B(0,t),0)->F)->E(t,t). N1(t) gives E(t,t) by another MP.
+Common origin with E(x,x) gives symmetry, and symmetry plus common origin
+gives transitivity. If E(c,b), Bright gives
+ E(B(B(a,b),c),B(B(a,b),b)); composing with D(a,b) gives L.
+This recovers N2right. Conversely ordinary N proves D by reflexivity and
+N2right. These are fixed finite proof templates, independent of term size.
+The checked symbolic templates are in n_basis_check.py/n_basis_check.json.
+
+The older ground Q195 least-representative quotient is not used. Retaining
+both B congruence families gives the ordinary full first-order quotient
+interpretation needed for a uniform finite proof translation.
+
+3. EXACT LOCALLY NAMELESS NUMERIC SYNTAX
+P(a,b)=(a+b)(a+b+1)/2+b. Formula mode:
+ 0=True (a leaf, also I(0,0)); 1=F;
+ I(a,b)=2P(a,b) for positive even codes;
+ E(t,u)=2P(t,u)+3 for odd codes >=3.
+Term mode:
+ 0=the N constant; B(t,u)=2P(t,u)+2;
+ V(i)=4i+1; EPS(A)=8A+3; Bound(k)=8k+7.
+Every natural has a unique parse in each mode. The I(0,0)=0 alias is treated
+as a truth leaf, as in the native implication encoding.
+
+At binder depth d, Bound(k) is scoped iff k<d; EPS increments depth.
+A critical matrix A must be scoped as a formula at depth 1. Its witness t
+must be scoped as a term at depth 0 (free named V variables are allowed).
+Instantiate A with t, recursively keeping a counter d initially 0:
+ - keep Bound(k) for k<d;
+ - replace Bound(d) by the unchanged t;
+ - reject Bound(k) for k>d;
+ - recurse into EPS with d+1; into binary constructors with unchanged d.
+No index shifting is needed because t is locally closed. A free-variable
+closing operation, needed only by the external proof compiler, replaces
+V(x) by Bound(d) at nested depth d. It does not shift existing local binders.
+
+The eighth family is
+ Inst(A,t) -> Inst(A,EPS(A)).
+If either scoping condition fails, emit True code 0 instead. The prototype
+checks t's local closure and detects every escaping A index during opening.
+Algebraic families may range over raw term codes: a total semantics assigning
+an out-of-scope Bound index the constant 0 keeps their universal validity.
+Only critical instances need the explicit scope condition.
+
+4. REFUTATION COMPLETENESS WITHOUT A NATIVE EXPLOSION FAMILY
+Temporarily work in classical implication/falsity with critical axioms and
+MP. Translate existential A by A[x:=epsilon x A] and universal A by
+A[x:=epsilon x not A]. A Hilbert presentation with universal instantiation,
+restricted distribution (x not free in antecedent), and GEN suffices.
+
+Universal instantiation becomes a fixed critical-plus-propositional proof:
+critical for not A is not A(t)->not A(e), where e=epsilon x not A;
+classical contraposition gives A(e)->A(t).
+Restricted distribution uses this same instance for the matrix C->A and
+witness epsilon x not A, since x is not free in C.
+GEN is admissible by applying free-term substitution x:=epsilon x not A to
+every line of the existing epsilon proof. The seven algebraic and critical families, and an unrestricted K/S/Peirce
+logical basis, are stable under this capture-free substitution. The numerical
+dominated-rho8 guard need not survive substitution: compile the resulting
+logical leaves afresh through the fixed K/S/Peirce adapter. No new machine
+rule is required.
+Universal N^E axioms epsilon-translate to instances of the seven families.
+Thus a full first-order N^E refutation has an epsilon refutation. This is a
+direct embedding; it does NOT eliminate epsilon terms or quantify a
+Herbrand expansion. The fixed templates above can be compiled syntactically.
+
+The exact native logical family is
+ rho8(a,b,c,u)=(((c->u)->a)->((a->c)->(b->c))), with u<=a.
+Together with MP it supplies K, S and Peirce via the existing fixed adapter
+in lanes/bb196-lean-build/pa196/M6/Logic/RestrictedImplication.lean. The only
+numeric structure used is I(a,b)>=a,b. Adapter leaves meet domination because
+u is a subformula of a. Its role here is read-only reuse of logic, not a
+reduction of PA196. In particular, use fresh adapter instances after every
+translation; do not assume a numerical u<=a remains true under recoding.
+Native rho8+MP therefore supplies ordinary implication tautologies, with F
+only an atom. Eliminate the temporary special status of F using
+ j(A)=((A->F)->F).
+For every temporary propositional axiom valid when F is false, j(A) is an
+ordinary implication tautology: when F is true it is automatically true;
+when F is false it has A's value. Also ordinary tautologies are
+ A->j(A), and j(A)->(j(A->B)->j(B)).
+Consequently translate each proof line to its j-image, deriving j-images
+of nonlogical/critical axioms from their unmodified emitted instances.
+At the end j(F)=((F->F)->F); identity F->F and MP give F.
+The fixed K/S/MP proof-producing templates are checked in
+friedman_templates.py/json: lift 23 lines, MP transfer 125, identity 5.
+Choose temporary logical axioms K, S, Peirce and F->A. The first three
+j-images follow by lift; j(F->A) is exactly Peirce(F,A), so no general
+truth-table proof compiler is needed. Compile K/S/Peirce leaves through the
+fixed native rho8 adapter. No additional EFQ axiom row is emitted.
+Free-term substitution fixes F, so commutes with j.
+
+This proves refutation completeness of the proposed eight-family calculus
+for full N^E, conditional only on the separately required explicit Q->N
+proof translation and the already-audited native implicational basis.
+The reverse consistency implication follows by the equality-free epsilon
+theorem (or classical witness-choice semantics); no small reverse proof
+translation is asserted.
+
+5. COST AND IMPLEMENTATION STATUS
+The proposed emitter has seven N families plus one critical family, versus
+six N families in literal ground Q195. The diagonal family saves a generic
+right-adjunction family; derived reflexivity saves a separate row. The
+Friedman translation saves an EFQ row. These are logical savings, not yet
+literal state savings. The native seed may be retained if universally true.
+
+Additional machine work still includes: term/formula mode dispatch;
+free-variable/epsilon/bound-index tags; a local-depth counter; witness
+closure checking; a nested syntax walk and reconstruction; two calls to
+opening; invalid-instance output 0. Arbitrary raw variables plus bound
+indices eliminate fresh-variable search. Existing pairing/stack routines
+may be reusable, but no numeric state estimate is justified before source
+implementation and allocation. Full-FOL relational Q223 is the current
+comparison point. Nothing here yet demonstrates <=195 states.
+
+6. PROTOTYPE AND PRIMARY SOURCES
+Run (small local check): python -B epsilon_codec.py
+It checks raw codec roundtrips, independent AST opening, scoped substitution
+and critical validity over arbitrary finite structures. Those finite
+structures are not N models; the finite test validates the epsilon lemma.
+See epsilon_codec.json for exact counts. No test substitutes for the
+conventional scoping proof or the unimplemented proof compiler.
+
+Primary epsilon references:
+ R. Zach, Semantics and Proof Theory of the Epsilon Calculus,
+ https://arxiv.org/abs/1610.06289
+ M. Baaz and R. Zach, Epsilon Theorems in Intermediate Logics,
+ https://doi.org/10.1017/jsl.2021.103
+ In particular its introductory equality-free classical epsilon theorem.
+ G. Moser and R. Zach, The Epsilon Calculus and Herbrand Complexity,
+ https://arxiv.org/abs/math/0510640
+Relevant warning: epsilon elimination can be very expensive. Our forward
+refutation embedding deliberately retains epsilon terms.

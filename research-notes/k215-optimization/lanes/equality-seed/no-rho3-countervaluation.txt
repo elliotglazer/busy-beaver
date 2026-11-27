@@ -1,0 +1,44 @@
+Standalone countervaluation for K214 minus rho3
+2026-11-13, equality-seed lane
+
+Claim
+The exact synchronized-witness formula cannot be derived after simply deleting rho3 from the accepted K214 calculus. This includes the retained full safe K family, Delta/V, rho1/rho2/rho4/rho5/rho6, the classical implication basis, MP and closed GEN. Deriving modal T first cannot help: every T instance is true in this countervaluation.
+
+Uniform native valuation
+The accepted PA-backed constructors are
+  I(A,B)=4P(A,B), M(i,j)=4P(j,i)+1,
+  Q(i,A)=4P(A,i)+2, E(i,j)=4P(i,j)+3,
+where P is Cantor pairing. Define v(0)=true. For n>0, let P(a,b)=floor(n/4). Define by the residue of n:
+  0: v(n)=not v(a) or v(b).
+  1: v(n)=not v(a).
+  2: v(n)=v(a).
+  3: v(n)=true.
+Every a,b is <=floor(n/4)<n, so this is a well-founded Boolean recursion. At the only zero constructor alias, I(0,0)=0, implication still evaluates correctly because true->true is true. Thus v(I(A,B)) is always ordinary implication, v(Q(i,A))=v(A), v(E(i,j))=true, and v(M(i,j))=not v(j). In particular v(1)=v(M(0,0))=not v(0)=false.
+
+Logical rows
+rho1 is true because its existential is an identity operation on a true E atom. rho2 and rho4 reduce to propositional tautologies. rho5 compares identical values not v(c) on its two membership sides, so is true. rho6 reduces to A->A. Delta and V reduce to A->A. Every unrestricted rho8 is a classical tautology, hence so is each dominated instance. MP preserves truth, and closed GEN preserves truth because Q is identity. Every failed guard emits0, which is true.
+
+Exact K calculation
+Let p=v(c), and let m=v(M(b,c))=not p. Under identity quantifiers,
+  ReqSafe(b,c,c) = ((m->p)->p) = true.
+  RR = Subset->ReqSafe = true.
+  ClosSafe = m -> not(RR->p) = (not p)->(not p) = true.
+  KSsafe = ClosSafe -> not ReqSafe = false.
+Therefore N(I(Delta,I(V,KSsafe))) is true. This computation is independent of a,b and holds at every c; the numerical freshness gate creates no exception. The raw matrix code c and the membership container label c are intentionally linked by the valuation, which is precisely what the omitted row would prevent.
+
+Failure of synchronization
+Take a=1, y=0, d=2, and RowEq probe z=3. These labels are pairwise distinct, so all usual freshness side conditions hold. All outgoing membership rows coincide, making RowEq(y,a) true. Existential quantification is identity. But
+  v(M(2,1))=true (native code33),
+  v(M(2,0))=false (native code21).
+Thus M(d,a)->Ex_y(RowEq(y,a) AND M(d,y)) is false. The analogous E-synchronized formula also fails because every E atom is true.
+
+This is a sound algebraic valuation of the numerical proof calculus, not an ordinary Tarski membership structure. Its failure to admit the usual substitution/assignment semantics is the point. A first-order K model would satisfy the semantic extensionality argument in asymmetric-membership-review.txt, but the omitted-row calculus cannot establish the needed complete first-order interpretation by the proposed route.
+
+Source check
+check_no_rho3_countervaluation.py independently parses all six logical head ASTs and the full bundle from immutable source
+  pa-round2-0-0-h5swap.json
+  cb95a219e1f4fd9fbd620fd1667312ef31975c24457adf23a01c45fa86aee8bb.
+It checks all8 assignments of arbitrary Boolean values to parameters a,b,c. Heads1,2,4,5,6 and the bundle are universally true; head3 is not. It also checks the concrete target values and zero/one aliases without materializing the giant target numeral. Results are in no-rho3-countervaluation-result.json. The infinite validity proof is the uniform recursion and algebra above, not merely the finite sample test.
+
+Formalization boundary
+The Boolean recursion and induction on finite derivations are directly formalizable in PA. No Lean/Rocq or literal PA certificate has been produced here. No smaller machine is authorized by this result. Any new replacement schema must rule out this valuation; mere deletion, additional T, and RowEq equivalence/witness facts do not.

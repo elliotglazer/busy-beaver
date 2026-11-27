@@ -1,0 +1,74 @@
+Independent review of source-halt extraction for exact Q218
+
+Verdict: PASS for the conventional PRA extractor in source-halt-extraction-v1.txt, SHA256 4651139c5538646495841169486ea9eb0dbd3ac5619b38d349dbac338500cfaa. The theorem is Hsrc(m) -> P218(Extract(m),1), starting at source site50 with logical registers [4,0,0,0,0,0,0,0,0]. It is a syntactic proof-producing reverse implication and has no Con218 or ConQ premise. It does not prove a literal-machine result.
+
+The consumed body proof has SHA256 8255dbadd481c8bafc21ccc3682b5d0e5eadea59d21c871422de7c4c2a22d7e2. I authored its earlier independent review and have read its complete loop and PR-history argument. The corrected fetch/enumerator source is site50-persistent-enumerator-v2.txt, SHA256 4a2d2c0dcf64b5ee62d71351f4577f0385be7dc5b772e40c6a7754c2a52776f2. I read that complete source now, especially its independently paid fetch25..49 contract and Steps-to-CycleSteps conversion. Its fairness and forward-refutation search arguments are unnecessary for the extractor and are not used to prove the reverse direction. The literal twelve-field predicate and Q218 head8 delta are unchanged.
+
+1. The invariant carries derivations, not truth or a cache assumption
+
+R is a finite list of actual primitive rows, with no open assumptions. Each reference is less than the length of R, and appending leaves all old indices intact. References it and ih certify the actual top t and cached formula h. The finite reference list L gives exactly w=Stack(map F L,0). The numeric cache d is unconstrained by derivability. This is the correct invariant for later GEN and MP; imposing a proof requirement on d would strengthen it unnecessarily.
+
+A single genuine AX/head9 all-zero row gives conclusion0, since I(0,0)=0 and its guard is0<=0. Its index z=0 remains available throughout. This uses an actual primitive instance, not an assumption that numeric zero is a theorem. The native calculus intentionally allows that formula code. The initial zero top/cache and empty stack are therefore fully annotated before the startup AX.
+
+Stack representations need not be unique as lists. For a nonempty annotation i::tail, w=P(F(i),Stack(tail,0)) and injectivity supplies the exact decoded head and tail. For an empty annotation w=0=P(0,0), total decoding returns both zeros and the existing z reference supplies the missing head. An arbitrary number of trailing z references also represents zero; popping it preserves the invariant. No positive stack weight, nonempty encoded list or operational credit condition is required.
+
+2. Every AX output is paid by the exact primitive rule
+
+I independently compared the eight displayed head mappings with the literal native predicate and with the actual body formulas. With D=d+x and H=h+y:
+
+ r1 is SYM/head7(H,D), yielding I(E(H,D),E(D,H)).
+ r2 is head6(D,A,H), yielding I(Q(D,A),I(Q(D,I(A,H)),Q(D,H))).
+ r3 is head5(D,H), yielding Ex(D,E(H,D)).
+ r4 is head4(H,D,A), yielding I(E(H,D),I(R(A,H),R(A,D))).
+ r5 is head3(H,D,A), yielding I(R(H,D),I(E(H,A),R(A,D))).
+ r6 is head2(D,A,H), yielding I(Q(D,Q(A,H)),Q(A,Q(D,H))).
+ r7 is head1(D,H), yielding I(Ex(D,Q(D,H)),H).
+ r8 is head9(D,A,H,d), yielding I(I(I(H,d),D),I(I(D,H),I(A,H))).
+
+The H3 stored argument order is preserved. For r8 the numerical guard is exactly d<=D; D=d+x proves it for every natural x. No stronger or strict guard is introduced. The old d appears in the inner implication even when the updated D differs from it.
+
+The ninth output is GEN with label old d and prior ih. Its prior conclusion is old h, so it yields Q(d,h). It is not a head axiom for arbitrary h, and it does not use updated H=h+y or D=d+x. GEN is admissible here because the earlier row's derivation is closed. The appended row's reference is backward even though other new AX rows have already been appended.
+
+When A=H or A=D, the body returns zero and z certifies it. Otherwise head8(H,D,A) has both literal freshness inequalities and gives the full TEM-ordered G218. No old EMT gate is substituted. The new stack list [ir1,...,ir9,old it]++old L represents the exact pushed stack, including the saved old top. Top becomes the gate reference, cached h becomes z, and d becomes zero. Thus the store and its proof annotations match in every component. At most ten primitive rows are appended. All unused and reserved fields are zero, and there is no additional rule for arithmetic equality or aliases.
+
+3. MP and both halt cases
+
+For MP(k), v=d+k is simply a numeric value. Success means the actual source equality h=I(t,v). The appended row uses ih as major, it as minor and v as conclusion. This is exactly the native major-formula equality, with two earlier references. The new top reference is the appended row; ih becomes z and z is prepended to L, representing P(0,w). The returned numeric d=v requires no proof annotation. On failure no row is appended: both formula references become z, d changes to v and the stack references are retained. Failed MP is not classified as a halt.
+
+SHIFT halts exactly when t+h=1. Naturality gives the disjunction (t=1 and h=0) or (t=0 and h=1). The extractor chooses it in the first case and ih in the second. The invariant already supplies a valid row of literal conclusion1 in either case. It would be wrong to test or extract only the top. This conclusion is conditional and does not assert that a refutation row exists in any concrete run.
+
+On a nonhalting SHIFT, top becomes old h, so new it is old ih. The new cache reference comes from the first stack annotation, or z when the list is empty. The remaining list describes the decoded tail. The numeric d is unchanged. The Cantor identities above pay the exact new store without a uniqueness-of-list assumption. All annotations remain backward references in the same closed proof list.
+
+4. Exact startup and the consumed one-command contract
+
+The actual source entry is site50 with N=4, not source0 with all registers zero. The full physical file specified upstream projects to precisely this logical vector. The reverse proof uses the logical configuration and does not claim any binary startup equality.
+
+Before that entry the zero row annotates the all-zero formula store. The body StartupBody contract is the actual AX(0,0,0), with raw L=0=P(0,P(0,0)). Its gate is zero, but the produced stack W3 is the ten-entry stack from the AX formulas, not zero. Applying the annotation update gives exactly the live Fetch(4,0,S3) endpoint. Its finite source segment is positive and contains no halt.
+
+The corrected enumerator's section6 supplies the required contract from every clean Fetch. If L>0, site25 decrements it and26 jumps to34, in two steps. If L=0, the source copies N into L and X and then restores N with one added unit. Its exact cost is7N+4, and its endpoint has seed=Nold, N=Nold+1 and clean scratch. The literal decoder34..47 unpairs seed into A and L. It has the same actual Cantor-advance invariant as the reviewed body decoder, with a separate literal binding to all14 rows. Dispatch48/49 consumes the tag and reaches the proper body, with MP raw input P(k,l) or AX raw input P(y,P(x,l)) in the stated order. Other logical-store fields are preserved. The macro annotation therefore follows the exact source command rather than an invented resetting scheduler.
+
+No intermediate exited configuration can occur in a finite Steps proof ending at live site25 or halted, since exited is absorbing under ordinary step. This supplies the actual Steps-to-CycleSteps conversion. In SHIFT the return4701->0 is a literal jump already included in the body proof. The source-cycle equivalence does not reset registers and does not turn a root return or malformed configuration into halt. The PR fetch and body history constructors in the two suppliers provide actual bounded histories, not just existential termination.
+
+5. Reflection of a halt at arbitrary source time
+
+On input m, the extractor constructs the fixed startup segment and then at most m+1 genuine command segments with their annotation updates, stopping at a halting macro. This is a fixed bounded iteration on m, not an unbounded search. The source-history constructors, parse, arithmetic expressions, annotation append and finite-list concatenation are all PR. A history's output size may be enormous; no unsupported elementary or weak-T bound is claimed.
+
+If none of the m+1 commands halts, each segment ends at live Fetch and has positive source length. The concatenation from the actual a0 has length at least1+(m+1)>m and a live endpoint. If Hsrc(m) held, cycleRun at time m would be halted. Halted is absorbing under the exact cycleStep definition; cycleRun_add then forces that later concatenated endpoint to be halted as well. This contradicts its at25 control. Thus the bounded procedure must have found a halting macro.
+
+The same reasoning excludes a putative earlier halt hidden inside startup or any returned command segment. It does not assume that m itself is a command boundary, and it does not require candidate fairness or knowing which candidate is being executed. The lower bound on segment lengths, rather than a large numerical running-time bound in terms of m, is the reason m+1 macro iterations suffice. Each individual segment's PR construction is already paid by the suppliers. The invariant and endpoint contradiction can be stated using PR characteristic predicates and quantifier-free induction with free parameters in PRA. No consistency assumption appears in this argument.
+
+6. Literal packing and endpoint selection
+
+For the resulting nonempty valid row list, choose n=length(R), selected reference r<n with conclusion1, and M the maximum of every twelve-field datum, n and r. The chosen w=4+n+M satisfies w>=4 and exceeds every data field and n. The elementary inductive inequality w<2^w gives the remaining header bound. B=2^w and W=2^(w(4+12n)) are total PR functions in PRA. The second root sentinel n is less than B. Header root0 is r, which may precede the physical last row.
+
+Packing uses the actual rows whose validity and backward references have already been established. The exact unchanged packing theorem yields Valid218 and the selected Conclusion(...,r,1); it is not used to infer row validity from successful encoding. The positive width digit gives B<=X. The last row has either positive AX head or positive MP/GEN tag, so its initial place p is at most X. Consequently W=p*B^12<=X^13<(X+1)^13. All other witnesses are at most X or B as appropriate and hence meet the literal polynomial witness box of P218. X>0. There is no widening of the predicate or selection of root1 in place of root0.
+
+Extract returns this actual packed integer, not a row index or formula code. On the flagged no-halt default it returns0. The reflection argument proves that default impossible under Hsrc(m). This proves precisely the claimed conventional PRA implication with a primitive-recursive witness transformer. It does not require serializing a huge native packet or a formal PRA proof code in this review.
+
+7. Independent checks, limits and disclosures
+
+The accompanying checker pins the source and supplier files, compares the entire AX argument table, and implements a separate small annotation diagnostic with all twelve rule fields. It exercises valid and invalid gate branches, genuine GEN use of saved cache, MP success and failure, trailing zero stack entries and the implicit empty-stack zero. Formula integers above a small cap remain expression DAGs; no large formula integer, packed proof, source execution or machine trace is constructed. The two sum-one choices are checked as an arithmetic lemma only. No hypothetical row of conclusion1 is counted as a validated proof.
+
+Twelve corruption controls reject wrong earlier references, updated caches in GEN, reversed MP operands, a false R8 guard, an unguarded gate, reserved fields, a new rule tag, an unannotated tail, a top-only halt extraction, loss of the zero proof and last-row selection. These tests support the finite contracts and are not the induction proof of the extractor. I did not use root's annotation diagnostics or any producer helper as a premise. The substantive all-input proof is the reviewed construction in sections1-6 above.
+
+I authored the earlier command-body independent review, so that supplier is reused with this disclosure. The new extraction proof is authored by root. No substantive defect was found in it. The corollary using PRA Con218 is logically separate from the extractor; no consistency theorem is used here. Physical source-site coverage, the binary startup, native/dense relabeling, trace encoding and the weak-base resource envelope remain outside this verdict.

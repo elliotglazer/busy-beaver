@@ -1,0 +1,208 @@
+Independent review of the proposed shared ordinary-source runtime helper
+
+Verdict: PASS for the proposed mathematical interface and source proof.
+No required correction. This is a source-level API review, not a Lean build,
+new proved export, coverage result, or axiom audit.
+
+Reviewed discovery: lanes/efa-lean/shared-runtime-api-discovery.txt
+SHA256 d6a719c4a35f0c2fd76c97852cf150a9370d87f55d66cb685717235adfe46919.
+The companion discovery manifest pins the inspected reference versions.
+All its pin identities were independently recomputed for this review.
+
+1. Exact semantics and contract
+
+M6.Source.step is a TOTAL function on source configurations. An actual halt
+instruction produces control halted. Existing exited, malformed and halted
+controls are absorbing; unresolved source rows produce malformed, not halt.
+M6.Source.Halts S s is literally
+  exists n r, M6.Source.Steps S n s (halted,r).
+Thus an already halted source state has a zero-step witness, while a source
+CH instruction is one step before the halted control.
+
+M6.Zip.step is PARTIAL. Zip.Reach is a successful finite run; Reach1 requires
+a successful run of length k+1. Zip.Halts M c means there exists a reachable
+configuration d with step M d=none. It permits a zero-step reach when c is
+already terminal. A successful machine run cannot pass through a terminal
+configuration and then resume. These two distinct conventions are respected.
+
+With all variables explicitly scoped, the proposed mathematical helper is:
+ for every machine M, source array S and relation R,
+ assume
+  live: forall s c, R s c -> s.control != halted;
+  terminal: forall s c, R s c ->
+    (Source.step S s).control = halted -> Zip.Halts M c;
+  progress: forall s c, R s c ->
+    (Source.step S s).control != halted ->
+    exists c', Zip.Reach1 M c c' and R (Source.step S s) c';
+ conclude
+  forall s c, R s c -> (Zip.Halts M c iff Source.Halts S s).
+
+The helper's local simulation contracts are legitimate inputs to a generic
+simulation lemma. Each application must supply actual candidate proofs of
+them. They cannot remain as hypotheses of a final champion endpoint.
+
+2. Source-to-machine direction, including zero and immediate halt
+
+Induct on the finite source witness length, universally over s,c and the
+terminal register file. At length0, Steps.refl identifies s with an already
+halted configuration. Its control equality contradicts live.
+
+At a positive length, inversion of Steps.cons gives the shorter source
+witness from step S s to the same halted endpoint. If the next source control
+is halted, terminal proves Zip.Halts M c directly. This includes an immediate
+CH and a witness padded by any number of absorbing source-halt steps.
+No physical image of an already-halted source state is required.
+
+If the next source control is not halted, progress supplies c' and
+R (step S s) c'. Apply the induction hypothesis to the shorter source witness,
+then Zip.Halts.of_reach to the positive successful prefix after coercing
+Reach1 to Reach. Thus every finite source-halt case is covered.
+
+This proof needs neither a restart operation nor a relation at arbitrary
+intermediate machine configurations. It also never continues a successful
+physical trace after the physical machine has halted.
+
+3. Machine-to-source direction and positivity
+
+Assume locally that Source.Halts S s is false. Use the invariant
+  Inv(c) iff exists s, R s c and not Source.Halts S s.
+If the related next source control were halted, one application of
+Steps.cons to Steps.refl would give a source halt in one step. Thus the
+progress premise holds. If the next source state could halt, prepend one
+Steps.cons to its finite witness to contradict the current nonhalting fact.
+Therefore progress provides a positive machine continuation and the same
+invariant at its endpoint.
+
+These are exactly the premises of
+M6.Zip.not_halts_of_positive_invariant: it permits the invariant only at
+macro boundaries, not throughout the intervening machine run. Its actual
+proof handles both possibilities for a positive continuation of length k+1
+relative to a given terminal witness of length n. When k<n it splits the
+successful run and recurses on a strictly shorter tail. When n<=k the longer
+successful prefix would continue beyond a state whose step is none, which is
+impossible by run_add and run. The n=0 physical-halt case is included.
+
+Hence absence of a source halt implies absence of a machine halt. Ordinary
+classical contraposition gives the claimed machine-to-source implication.
+This is a classical existence argument, not an asserted computable reverse
+extractor. No consistency or final-machine assumption is added.
+
+Two logical counterexamples confirm the necessary contract distinctions:
+ - If progress used Reach instead of Reach1, take a nonhalting source self-loop
+   related to an already-terminal physical state. Reach.refl would satisfy
+   the weakened progress while the proposed equivalence is false.
+ - If terminal tested the CURRENT source control, take a source CH state
+   related to a physical self-loop. R contains only that ordinary source
+   state. The weakened terminal is vacuous and progress has a false
+   nonterminal-next premise, yet source halting and physical halting differ.
+These are mathematical counterexamples to rejected variants, not mutations
+of any project file or claims from a bounded simulation.
+
+4. Actual local-runtime suppliers and candidate relation
+
+The proposed R retains i, the dynamic gap n, and the ENTIRE physical file vs,
+with i<count and length(vs)>=10. It identifies the source register function
+with readFile vs and the physical configuration with the exact candidate
+frame F(i,n,vs). It neither truncates spare cells nor chooses a canonical
+spare suffix. Live follows immediately from source control at i.
+
+Native.boxLemmas really is generic in M and requires its exact 44 protected
+row agreements plus the separate IncTail1 row. Runtime.BoxLemmas includes
+the complete file in all four engine conclusions. The increment appends
+one-valued spare [1]. The old FileInvariant comment saying zero is not used
+as mathematics; its actual effect definition and preservation theorem agree
+with [1].
+
+Runtime.exec_sound has the exact result claimed by the discovery:
+target truth, successful Reach, and Reach1 when its initial moved flag is
+false. The positive clause is justified by exec's moved-and-target guard,
+not an assumption that any symbolic normalization consumes a machine step.
+Runtime.sMatches_conc gives equality of the complete concretized endpoint.
+Neither theorem fixes PA196.Table.machine or a particular frame width.
+
+instructionOutcome_sound proves ordinary execute, despite its module's
+CyclicDriver import. Its statement and proof use no restart. The actual
+physicalRegister permutation, Valid branch flag and readFile increment/
+decrement equalities identify the candidate's logical transition, retaining
+the exact effectFile and its length. For each non-CH row, the checked target
+ordinal and no-root-exit/no-malformed facts are still necessary to build the
+successor R witness. Those facts come from candidate-specific coverage, not
+from this generic helper.
+
+At CH, R relates the PRETERMINAL source row to its incoming ordinary frame.
+The actual checked runtime reaches native state254; proving both native254
+rows absent makes that endpoint terminal. Reach plus its zero-step terminal
+halt witness gives Zip.Halts at the incoming frame, precisely the helper's
+terminal contract. There is no need or license to assume R at source halted.
+
+5. Width and cyclic-semantics reuse boundary
+
+The discovery correctly rejects direct reuse of PA196.CompilerCorrectness
+and the candidate-specific source_halt_to_physical theorem. Their actual
+statements hardwire PA196.Table.machine and PrimitiveSimulation.frame, and
+their progress uses restart(execute...) with CycleHalts. A generic source
+array binder does not remove those other fixed parameters.
+
+PA196.Frame.rootFrame has base48, but rootFrame_effect and
+rootFrame_zero_extension explicitly require the stronger path bounds <=38.
+K214's maximum37 satisfies them. EFA's maximum38 does too; shifting its
+dynamic parameter by16 realizes base64 because its paths also satisfy the
+arithmetic bound needed for the base48 expression.
+
+PRA's maximum40 does NOT satisfy those existing wrapper hypotheses.
+Q218.PaddedFrame.shift/effect also explicitly retain <=38; the name or
+base64 header is not permission to weaken that premise. The proposed reuse
+does not make either mistake. PRA's source-reviewed direct frame64 identity
+uses path<=64 and the exact natural subtraction identity
+  n+(64+extra-len) = n+extra+(64-len).
+It retains the entire marker/file tape and exact extra0 or extra1. This
+candidate normalization equality must still be implemented, but no second
+all-run simulation framework is needed.
+
+6. Startup and rooted relabeling composition
+
+A successful startup Reach from blank to the exact frame gives halting
+equivalence at its two endpoints. Halts.of_reach supplies endpoint-to-start.
+The actual generic halt_after_reach proof in PA196.PhysicalEndpoint supplies
+start-to-end: if the startup length n is at most a terminal witness length k,
+split by run_add; otherwise the successful startup would continue beyond the
+terminal witness, impossible. This covers n=0, k=0 and equal lengths. Its
+mathematical content is generic in M even though importing that whole module
+would pull unrelated PA196 coverage. Reusing its short proof avoids that
+dependency burden without changing the statement.
+
+ChampionLean.RootedRelabeling.halts_map_iff requires exact rows and successor
+bounds over its chosen finite state limit. Its step and run proofs preserve
+both full tape lists. Its reverse direction recovers a dense configuration
+from the mapped successful run and uses the actual mapped terminal step.
+No injectivity assumption or post-halt successful execution is used.
+Candidates must supply their own rows, labels, limit, initial-state bound
+and target closure. The discovery explicitly requires those obligations;
+it does not transplant K's table checks into EFA or PRA.
+
+For PRA specifically, the accepted source boundary remains site50,
+dynamic gap13, complete 66-cell file and logical [4,0,...,0].
+Neither K's site25/counter2 boundary nor PA196's cyclic startup can replace it.
+
+7. Concrete verdict and remaining API gap
+
+The proposed helper is mathematically sound as stated. No missing source
+halt case, physical halt case, CH premise or malformed/exit treatment was
+found. The required inequalities and candidate differences are explicit.
+
+The exact missing API is one ordinary-source halting equivalence theorem
+with M,S,R and the three displayed universally quantified local contracts.
+The already proved PositiveInvariant theorem supplies its reflection core;
+Source.Steps induction supplies its forward core. Its implementation must
+use Source.Halts from Determinism, not CycleHalts. The generic startup
+reflection proof is already available, and rooted relabeling already has its
+own generic helper.
+
+Candidate-specific contract proofs, full-frame endpoint normalization,
+startup trace consumption, relabel bindings and final axiom/type checks
+remain implementation obligations. They are not new premises of the final
+theorem and are not certified by the API discovery alone. In particular
+PRA's direct frame64 normalization is an actual separate local proof task.
+
+No Lean file or producer file was edited. No build, native simulation,
+certificate regeneration or new axiom audit was run for this review.

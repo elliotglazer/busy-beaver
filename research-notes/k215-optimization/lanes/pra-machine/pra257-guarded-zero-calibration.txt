@@ -1,0 +1,81 @@
+PRA257: one guarded positive-row experiment
+2026-11-13
+
+The accepted PRA257 machine, its twelve-schema source, and its full-PRA
+conventional calibration are unchanged. This note records one candidate
+source replacement, not a new accepted machine.
+
+Write T for the native halt-target atom1 and F=E(Z,S)=11. Write
+A(a)=E(C(Z,a),Z) for original row2. Remove that row from its old position,
+remove the separate F->T output, and append
+  N(a) = (A(a)->F)->T
+as the final, guarded output. Retain the other eleven Horn rows, rho8,
+and dummy2. No new term constructor or arithmetic axiom is involved.
+
+Finite-proof comparison
+The following uses ordinary implicational deduction with K, S and Peirce,
+whose availability is inherited from the existing native rho8 calibration.
+It does not use propositional completeness as a black-box refutation step.
+
+1. The old calculus proves N(a): under A(a)->F, apply its available A(a)
+   and then F->T; discharge the temporary premise.
+2. The new calculus proves F->T: under F, weakening gives A(0)->F;
+   apply N(0), then discharge F.
+3. Translate an old finite proof of T, treating the finitely many removed
+   A(a_i) instances it uses as temporary premises. Add the temporary
+   premise H=(T->F). The old bridge is available by step2.
+4. Eliminate the A(a_i) premises one at a time. Deduction gives A(a_i)->T;
+   compose with H to get A(a_i)->F; apply N(a_i) to obtain T again.
+   Previously eliminated A instances need not be restored.
+5. Deduct H, obtaining (T->F)->T. Apply Peirce at T,F to obtain T.
+
+Thus a finite proof of the native target exists before the replacement
+iff one exists afterward. This preserves the accepted full-PRA
+consistency comparison. pra257_guarded_zero_adapter.py constructs and
+checks explicit K/S/Peirce derivations for steps1,2 and a reverse proof
+using two distinct removed-row instances. This bounded certificate checks
+the adapter; the uniform finite-premise elimination above is the argument
+for arbitrary proofs. It is not a new internal-PA or kernel theorem.
+
+Guard and source contract
+The exact existing source checker maps a=D=old_d+x, b=H=old_h+y and
+c=selector. The final output is retained iff c differs from D and H.
+After clearing both caches, AX(a+1,a,0) therefore retains N(a) for every
+natural a, including zero. The eleven other row families remain
+unguarded and retain all three independent parameters.
+There are m=13 stacked heads: eleven ordinary rows, rho8 and dummy2.
+The existing parameterized command identities become:
+  POP = AX(0,0,0); Shift^15
+  PUSH = AX(0,0,0); Shift^13; MP(0)
+  DISCARD = MP(1); AX(1,0,0); Shift^14; MP(0)
+  select N(a) = DISCARD; AX(a+1,a,0); POP^14.
+The price/check script must verify these identities and preserve the
+entire non-AX control-flow graph. A source cost is not a literal state
+count; allocation and complete runtime checks would still be required
+if this single source candidate is worth pursuing.
+
+Measured outcome
+The exact accepted source was first rebuilt and its SHA256 matched
+58573c8f074c845c369c81b4ea826aca7277911c08fcdd8d385cc6c649a7448e.
+Using the same width1 source optimizer, this one candidate measured:
+  accepted source: 236 DAG nodes,4525 primitive occurrences,depth52,maxzero6
+  guarded source:  236 DAG nodes,4552 primitive occurrences,depth53,maxzero6.
+The emitted source is225185bytes, SHA256
+fd833eeeb5e66f7b4c99bca8fffadb42534f1a81b15e844a77e56e6e7f6921f0.
+Twenty-three symbolic command identities passed, including arbitrary a's
+full guarded selector. Exact emitted instruction words, arithmetic CFG,
+and all source paths outside the AX block were checked.
+
+The bounded Hilbert adapter certificate has781 rows across its three
+components:17 forward,17 bridge,747 two-instance reverse. It is245650bytes,
+SHA256 518c14876dbf91b0855e0fb3c1a423205fc97613352b6ac9d987e4711cf07056.
+Its checker rejects a changed final statement. The reverse proof's only
+hypotheses are N(A),N(B),and the example remaining axiom A->(B->F).
+Neither A nor B remains as a hypothesis.
+
+This source is not smaller under the measured criteria. No allocator,
+literal runtime check, or new state-count claim was attempted. Preserve
+the sound adapter for possible later sharing work; retain PRA257 as the
+accepted research machine. Reproduction in this directory:
+  python -B pra257_guarded_zero_adapter.py
+  python -B pra257_guarded_zero.py

@@ -1,0 +1,78 @@
+Independent review of the epsilon instantiation growth bound
+UTC: 2026-11-13T06:01:00Z
+Status: local mathematical size argument only; not a calculus-completeness or literal-TM audit.
+
+Inspected source:
+  lanes/equality-seed/full-q-n-calculus/epsilon_codec.py
+  SHA256 db0afeafbd97fc0738fcddba2bd0d3514664bc9730dc98c8f1fdc37ee92fe856
+
+The owner's proposed polynomial argument is valid for the exact displayed codec. For a fixed accepted matrix code A, consider the value returned by instantiate(A,t) as a function p_A(t) of the closed replacement term's numeric code. The recursion fixes every untargeted leaf and replaces each targeted Bound(d) by t. The relevant constructors are
+
+  I(a,b) = (a+b)^2 + (a+b) + 2b,
+  E(a,b) = I(a,b) + 3,
+  B(a,b) = I(a,b) + 2,
+  EPS(a) = 8a+3.
+
+Thus p_A is a polynomial with nonnegative integer coefficients. Division in the definition of Cantor pairing causes no problem because all three binary syntax constructors use 2*P, which cancels it. Every targeted Bound(d)=8d+7 is at least 7. By monotonicity of all the constructors,
+
+  p_A(7) <= A.
+
+If p_A is nonconstant of degree D, its leading coefficient is an integer at least 1, so
+
+  7^D <= p_A(7) <= A,
+  D <= log_7(A).
+
+For t >= 7, each monomial of degree i<=D grows by at most (t/7)^D when passing from 7 to t. Therefore
+
+  p_A(t) <= A*(t/7)^D.
+
+For 0<=t<=7 monotonicity gives p_A(t)<=A. Constant and zero polynomials are immediate separate cases. A coarse unified estimate is
+
+  p_A(t) <= A*max(1,t)^ceil(log_2(max(2,A))).
+
+It follows that the output bit length is O((1+log A)*(1+log t)). Taking b=max(2,A,t), a fixed padding of Omega_1(b^2) bounds the output value. The critical generator additionally substitutes EPS(A), whose bit length is at most log A+4, and applies an outer I. This changes constants but not the quadratic bound on bit length.
+
+This calculation uses locally closed t and the exact accepted scope walk. It does not say that arbitrary escaping bound variables are accepted. Rejection branches return zero and satisfy a trivial size bound. Numeric aliases that collapse to truth or falsity after reconstruction do not invalidate the polynomial expression for the integer output.
+
+Repeated uses remain at fixed exponential height. Suppose a translation makes r generation steps, and every new primitive source parameter has bit length at most d. If L_j bounds the intermediate code bit lengths, a conservative recurrence has the form
+
+  L_(j+1) <= C*(L_j+d+1)^2
+
+for a fixed constructor constant C. After fixed padding put Y_j=C'*(L_j+d+2) and enlarge C' so that Y_(j+1)<=Y_j^3. Then
+
+  Y_r <= Y_0^(3^r).
+
+If r and d are bounded by fixed polynomials in the input bit length N, numeric codes fit a fixed triple-exponential bound E_3(poly(N)); a conservative E_4 envelope leaves slack. The recurrence does not introduce one new exponential level per generation step.
+
+What is still required
+
+1. The claimed direct embedding must actually use only polynomially many such generation steps, or supply its own fixed-height bound on r.
+2. Quantifier rules, eigenvariable conditions, nonlogical axioms, and any congruence interface need correct derivations in the epsilon calculus.
+3. A bound on output values is not yet a bound on every implementation scratch value, computation time, or exact HFS witness. Unary numerical realization may require extra fixed exponential levels.
+4. The proposed machine still needs its source and physical state count. No <=195-state conclusion follows from this codec review.
+5. For the weak-base independence proof, formalize a bounded correctness construction guarded by the full E_H(poly(p)) witness, then use the iterated T-subcut from finite-family-and-cut-obstructions.txt. An external size bound alone does not supply the internal implication.
+
+The useful conclusion is limited but positive: this exact critical-instantiation encoding does not by itself force a variable-height tower or the Herbrand-elimination bottleneck.
+
+Follow-up review of the complete conventional design, 2026-11-13T06:06:00Z
+
+Read epsilon-growth.txt, SHA256
+981ad66f41d1332019e0fba1b1c2ff2b848f9f3f24efe737848002635522b60f,
+and epsilon-basis-and-translation.txt, SHA256
+d46ebb2908bfa677532f7baee72a8615b123086fb88b49a0b3616f325d65eb72.
+
+Verdict: the direct first-order embedding and its fixed-height estimate are sound as conventional proof constructions, within their explicitly stated scope. They remain unimplemented and do not yet include the separate Q-to-N translation, numerical scheduler, or literal trace realization.
+
+The seven algebraic families recover reflexivity, symmetry, transitivity, and the missing right case of N2. In the right case Bright transports c to b in B(B(a,b),c), and transitivity with the displayed diagonal family gives L. These are fixed templates.
+
+Erasing equality before epsilon translation is the correct order. The ordinary E-quotient recovers N from N^E. The epsilon operator subsequently chooses witnesses in the raw N^E structure, so it need not respect E classes or satisfy an unprovided epsilon congruence axiom.
+
+Universal instantiation follows by applying a critical axiom to not A and using classical contraposition. Restricted distribution is then the same instance applied to C->A with witness epsilon x not A. Since x is not free in C, this gives the translated distribution formula. GEN is admissible by substituting the locally closed term epsilon x not A throughout a proof. Algebraic and critical families are stable under this capture-free free-variable substitution.
+
+The distinction between unrestricted propositional schemas and native dominated rho8 is essential and is handled correctly. A numerical dominance guard need not survive arbitrary substitution. Recompiling each final K/S/Peirce leaf through its fixed native adapter avoids that problem.
+
+The relative double-negation translation j(A)=((A->F)->F) removes the need for a separate explosion emitter. A->j(A), the displayed j-modus-ponens schema, and the j-images of the fixed temporary logical schemas are ordinary implication tautologies when F is treated as an atom. Identity F->F and a derived j(F) then yield F by one MP. The argument requires only a fixed set of tautology templates; no unbounded tautology oracle is being introduced.
+
+For the growth estimate, formula translation can square length at each original syntax node, yielding double-exponential length in input length. Each GEN witness derives from the current source formula, whose epsilon translation has the same bound. There are at most N GEN steps, so their repeated proof substitutions add products of these bounds, not one new exponential level per step. Double-exponential explicit syntax followed by the quadratic numeric constructors yields the stated conservative E4 raw-code envelope.
+
+This review did not replay the owner's finite semantic diagnostics or symbolic proof checker. They are supplemental tests; the conclusion here concerns the displayed mathematical construction. It does not establish a 195-state implementation or a finished T-provability bridge.

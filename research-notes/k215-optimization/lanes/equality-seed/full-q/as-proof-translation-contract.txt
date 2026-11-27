@@ -1,0 +1,133 @@
+Full first-order AS route: interpretation and proof-compiler contract
+2026-11-13. Equality-seed lane. Conventional mathematical audit, not a kernel proof.
+
+1. Exact theory and directions
+
+Use the one-sorted relational theory AS with ordinary equality and membership:
+  Empty: exists e forall x, not x in e.
+  Adj: forall a forall b exists c forall d,
+       d in c iff (d in a or d=b).
+The native PA-backed R is container first, so R(c,d) means d in c.
+Let S be AS, AS+IRR, AS+EXT, or AS+EXT+IRR as the eventual source requires.
+IRR is forall x, not x in x. EXT is the ordinary extensionality sentence.
+
+Damnjanovic, arXiv:1707.03531, section 6 (PDF p24), states exactly AS above.
+Section 13 (PDF p50), first mutual interpretability theorem, includes Q <=I AS.
+It explicitly cites earlier constructions for this direction; it does not give
+all the Q-domain/arithmetic-graph formulas in that section. Section 14 concerns
+the separate functional theory N and is not a replacement for that missing
+extraction. This audit does not treat a ground Herbrand presentation as full AS.
+
+Since every AS proof is an S proof, Q <=I AS gives Q <=I S in all four cases.
+Thus one fixed interpretation, together with finite proofs of its obligations,
+translates every finite Q refutation to a finite S refutation. This direction is
+enough for weak-base nonprovability once standard soundness of S is supplied.
+HF with ordinary membership and identity satisfies all four S variants.
+
+The reverse S <=I Q is a separate statement. The added IRR obligation is now
+proved conventionally in as-irr-string-interpretation.txt: the paper's actual
+framed-string membership is irreflexive by Pref's excluded-marker condition.
+Thus its AS/AS+EXT interpretations extend to IRR, and the published QT+ <=I Q
+closes the reverse direction for all four S variants. This remains distinct
+from the native-calculus adapter and internal proof-code verification below.
+
+2. Fixed interpretation data that must be extracted or formalized
+
+A reusable proof-producing interface consists of:
+  d >= 1, fixed interpretation dimension;
+  D(xbar), a nonempty domain predicate;
+  Eq(xbar,ybar), equivalence on D;
+  Z(xbar), Suc(xbar,ybar), Add(xbar,ybar,zbar), Mul(xbar,ybar,zbar);
+  finite AS proofs of nonempty D, Eq equivalence, invariance of all graphs,
+  graph totality and uniqueness modulo Eq, and the seven translated Q axioms.
+If a source uses parameters, also retain its fixed admissibility formula C(u),
+a proof exists u C(u), and uniform proofs under C. Do not select an arbitrary
+parameter by a hidden choice rule. Parameter elimination is an ordinary finite
+first-order derivation after translating a closed Q refutation.
+
+A finite interpretation is stronger data than external equiconsistency. The
+published theorem supplies existence of this data in ordinary mathematics.
+At present the actual chosen formulas and literal AS proof terms are OPEN.
+A formal implementation must fill them; it cannot import the theorem as an axiom.
+
+3. Translation algorithm and non-elementary conversion deliberately avoided
+
+Retain arbitrary quantified lemmas and MP/cut. Do not prenex, Herbrand-expand,
+Skolem-eliminate by cut elimination, or enumerate a propositional ground proof.
+
+First relationalize arithmetic terms with fresh value variables. For each term
+occurrence, introduce one d-tuple for that occurrence and one fixed-size graph
+constraint for its root symbol. Conjoin the constraints and existentially bind
+the new tuples. Each occurrence is visited once. Atomic equality becomes Eq of
+the two root tuples. Translate connectives homomorphically and relativize each
+quantifier to D. Alpha-renaming supplies disjoint temporary tuples.
+
+For a finite Hilbert proof, record each translated line once, with backreferences.
+Translate a Q-axiom line by its fixed AS proof. Translate MP by MP. Translate GEN
+by GEN plus the fixed relativization template. Translate logical/equality axiom
+instances by local templates using graph totality, uniqueness, and invariance.
+Substitution adapters recurse over the actual input term/formula syntax, not
+through a truth definition. They have polynomial size when shared proof lines
+are retained; there is no tower-height dependence on the input proof.
+
+Consequently there are fixed C,k and a deterministic compiler F whose runtime
+and output bit length are bounded by C(N+1)^k for an N-bit standard proof.
+This is an existence-level bound until the particular templates and encoder
+are fixed; no numeric k has yet been certified here. The translation ends in a
+fixed contradictory S formula, from which any chosen logical falsity follows
+by a constant-size classical derivation. The native code 1 must separately be
+shown to implement that falsity, taking its R(0,0) alias and IRR into account.
+
+Ferreira and Ferreira, Interpretability in Robinson's Q, introduction PDF pp3-4,
+explicitly use the metatheorem that for fixed finite interpretations,
+S^1_2 proves Con(target) -> Con(source). This supports feasible proof translation;
+it does not by itself prove totality in the exact T=Q+I-Delta-0+Omega1 encoding.
+
+4. Weak-base and native-code layers
+
+For an explicit polynomial-time bit compiler, the prospective T formalization
+uses a bounded computation tableau. If it has at most C(N+1)^k bits, a fixed
+number of Omega1 iterations supplies an upper bound for its code. A Delta0
+induction can then verify the local transition invariant. The chosen coding,
+actual polynomial bound, and proof-package absoluteness remain to be checked.
+Alternatively carry this verified compiler inside a suitable T-model cut.
+
+Do not identify this feasible abstract compiler with the native Cantor re-encoder.
+For a syntax tree with L constructor occurrences, each tagged binary constructor
+satisfies log2(code+1) <= 2 max(child bit lengths)+c. Induction gives
+  code < 2^(C*2^L)
+for a fixed C. Lists/backreferences must be included in L. If translated syntax
+has L <= C'(N+1)^k, this is a fixed-height bound, at most exp_2(poly(N)).
+It need not be a globally T-total function. On a suitably nested logarithmic
+subcut J, the required fixed-height exponentials exist in the ambient model.
+The source search and literal TM trace then need their own fixed-height bounds.
+No global proof-search runtime bound is claimed by this note.
+
+Required final bridge, with all syntax fixed, is:
+  T proves forall p,
+    J(p) and PrfPkg_Q(p,false) -> exists t, LiteralHalt(M,t).
+The logical-basis lane owns the nested-cut/no-interpretation argument consuming
+this bridge. It must not silently replace it by external Con(Q) iff nonhalting.
+
+5. Current source-facing gates
+
+OPEN A. Extract concrete Q-in-AS interpretation formulas and finite obligation
+proofs from an accessible primary construction, or formalize that construction.
+OPEN B. Establish complete full first-order native calculus for the exact source.
+The PA196 six-family calculus used pointed separation to recover omitted equality
+laws. AS replacement does not inherit those proofs. Ground lane audits G and
+other missing equality rules; an equality-free quotient is another candidate.
+OPEN C. Native false code 1 equals R(0,0). Prove the actual IRR/calculus adapter.
+OPEN D. Give the abstract compiler explicit templates, coding, bound and T proof.
+OPEN E. Re-encode into source commands and establish literal search/trace bounds.
+
+Established conventional route: Q <=I AS <= S, plus an external HF model of S.
+Not established: concrete compiler certificate, native TM bridge, or new Lean BB
+independence endpoint. No prior sealed BB196 theorem or candidate table changed.
+
+Sources read:
+https://arxiv.org/pdf/1707.03531
+https://webpages.ciencias.ulisboa.pt/~fjferreira/RobinsonQ.pdf
+Earlier Q-in-AS constructions named by the first source include Collins-Halpern
+1970, Mycielski-Pudlak-Stern 1990 Appendix III, Visser 2009 and Burgess 2005.
+

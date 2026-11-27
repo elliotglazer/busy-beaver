@@ -1,0 +1,325 @@
+PRA243 current Horn proof compiler, soundness and exact counter4 enumeration
+
+Status: complete conventional source argument, pending independent review.
+This is not a Lean completion claim. It consumes the exact current all-input
+source contracts, not the historical PA or m13/m14 command semantics.
+
+0. Exact claim and inputs
+
+Let H(f) mean Nonempty(PRA243.Horn.Derivation f), with frozen Meaning SHA
+4a42a573f519c809de9b7aa8bdb347468ce1ea210786d155b5084101f7ca8fb2.
+Its exact contradiction is F=E(0,5)=82. Use pair, I, E and the eleven f_i
+exactly as in pra243-ax-producer-source.txt. The current bridge is
+B=I(F,1)=13948; the current AX has12 saved heads
+  [f11,...,f1,2],
+then saves the incoming top over the entire original numeric stack.
+
+The frozen pair uses (a+b)*(a+b+1)/2+b. The source Cantor pair uses
+triangle(a+b)+b. Cantor.triangle_closed, at lines23-25 of pinned Cantor.lean,
+proves their equality for every input, not only the displayed constants.
+Its pair_injective, pair_decode, decode_pair and pair_zero_iff are therefore
+consumed for these SAME raw numerical codes. No pairing convention changes.
+
+Let StepP/runP and B(n,l,s) be precisely those in
+pra243-command-refinement-source.txt. SourceHalts means an actual finite
+M6.Source.Steps trace to the absorbing source halted control, not normal exit.
+Let sboot=(0,Wboot,0,0), with Wboot the exact carried stack derived by the
+actual initial AX body in pra243-ax-producer-source.txt Section5.
+
+We prove, with no consistency or runtime hypothesis:
+  SourceHalts(B(4,0,sboot)) iff H(82),                       [BOUNDARY-IFF]
+and consequently
+  SourceHalts(site50,[4,0,0,0,0,0,0,0,0]) iff H(82).        [START-IFF]
+All source objects use accepted source SHA
+6d2d4d39ebfee6996ddc8a37c01748b3f27720a5f5c8ca229d146d888112ed6c.
+Joining START-IFF to the independently reviewed literal/source comparison
+gives the exact frozen PRA243 blank-halting/Horn-refutability equivalence
+conventionally. The Lean implementation and its final audits remain open.
+
+1. Uniform command words: actual m12 and raw Cantor stacks
+
+Write [a1,...,ak] over w for foldr pair w [a1,...,ak]. Pair aliases such as
+pair(0,0)=0 are permitted: every use of decode applies to an explicit pair
+and is justified by decode_pair, without assuming a unique stack length.
+
+All emitted f_i are>=2. Equation heads have tag2; implication heads have an
+equation antecedent>=2 and so are positive multiples of4. The gate is0 or
+13948, hence never1. Dummy2 is>=2. These arithmetic facts justify the Shift
+guards in the following calculations for ALL raw arguments.
+
+Define the finite words:
+ POP     = AX(0,0,0); Shift^14;
+ PUSH    = AX(0,0,0); Shift^12; MP(0);
+ DISCARD = MP(1); AX(1,0,0); Shift^13; MP(0).
+Then:
+ POP(t,pair(z,w),d,h) = (t,w,0,z);
+ PUSH(t,w,d,h)       = (0,pair(t,w),0,0);
+ DISCARD(t,w,0,0)    = (0,w,0,0).                           [STACK]
+Each equality asserts normal return, not "return or halt".
+
+Here is the guard-sensitive calculation. After AX the top is G, Hcache0,
+Dcache0 and stack[r1,...,r12,t] over w, where r12=2.
+After j Shifts (1<=j<=12), the top is r_(j-1), cacheH=r_j and the stack
+starts r_(j+1), using r0=0. Guard1 sees G+0; guard2 sees0+r1; later guards
+see two entries>=2. Thus all are safe. After Shift13 top2,cacheH=t,stack w.
+Guard14 sees2+t, always safe; its endpoint has top t and cacheH=(decode w).1.
+For POP the old w is explicitly pair(z,tail), producing the first STACK line.
+
+For PUSH, after Shift12 the top r11>=2, Hcache2, and stack pair(t,w).
+MP(0) fails because I(r11,0) has residue0 and cannot equal2. It returns
+top0 with the same stack and caches0,0, proving its line.
+For DISCARD, initial MP(1) fails since I(t,1)>0 but Hcache0, yielding
+(0,w,1,0). AX(1,0,0) then collides with D=1, so its gate0 is safe.
+After13 Shifts its top2,Hcache0,stack w; MP(0) again fails and clears top
+and Dcache. This gives the third line for every incoming top and stack.
+
+For j=1,...,11 define
+ SELECT_j(c,a,b)=
+   DISCARD; AX(c,a,b); Shift^(j+1); POP^(12-j).
+From any(t,w,0,0) this returns(f_(12-j)(a,b,c),w,0,0).
+Indeed DISCARD makes saved top0. After j+1 Shifts the selected head r_j
+is top; the remaining explicit stack consists of r_(j+2),...,r12,oldtop0.
+Exactly12-j POPs remove that list, preserving selected top and making the
+last popped cache0. Every intermediate guard is covered by STACK and the
+safe head calculation. The caches are0 before AX, so a,b,c are independent,
+unrestricted schema arguments; the source offsets do not restrict them.
+
+Define BRIDGE=DISCARD;AX(1,0,0);POP^13.
+From(t,w,0,0) this returns(13948,w,0,0): here fresh D=H=0 differs from c=1,
+and13 POPs remove the12 heads and saved top0 while preserving the bridge.
+
+Finally define
+ APPLY(b)=Shift;Shift;MP(b);AX(b,0,0);Shift^14.
+From(0,pair(a,pair(I(a,b),w)),0,0):
+- first Shift returns top0,Hcache a and stack pair(I(a,b),w);
+- if a=1 the second Shift halts;
+- if a<>1 the second Shift returns top a,Hcache I(a,b),stack w;
+- MP(b) succeeds, giving(b,pair(0,w),b,0);
+- AX(b,0,0) collides with D=b and gives gate0,12 heads,saved b,then0 over w;
+-14 safe Shifts return(b,w,0,0).
+This covers a=0 including I(0,0)=0, and every a>=2. The final value b may
+be1; it is not tested by a Shift until a later command. This is the exact
+three-case MP word, not an appeal to a hidden substitution inference.
+
+The existing m12 symbolic algebra replay checks these18 identities. Section1
+gives the uniform arithmetic reasoning needed to use them, rather than
+inferring universality from concrete test cases. A stale15-Shift POP fails.
+
+2. Finite Horn derivation compiler
+
+First, every H-derivable formula has a positive Horn formula shape. Define
+finite syntax G with constructors Eq(a,b) for raw natural operands and
+Imp(A,B) for G-formulas; encode by E and I respectively.
+Every such code is>=2. Equation and implication roots have different
+residues2 and0; injectivity of pair identifies the two implication children.
+Every retained axiom has this shape. For an MP derivation from a and I(a,b),
+the major premise's shape must be an Imp with children encoded exactly a,b,
+so b has a G-shape too. This proves the claim by induction on the actual
+finite derivation. In particular no actual Horn proof antecedent is1.
+
+For every finite Horn proof p of f, construct a finite word Compile(p) with
+the uniform clean-cache contract
+  runP(Compile(p),(t,w,0,0))=some(f,w,0,0)
+for every raw t,w.
+
+Axiom: if p is chronological schema k at(a,b,c), use SELECT_(12-k)(c,a,b).
+This uses only the exact retained schema, including dummy arguments for a
+schema ignoring one or more parameters.
+
+MP: suppose p_major proves I(a,b) and p_minor proves a. Use
+  Compile(p_major); PUSH; Compile(p_minor); PUSH; APPLY(b).
+By induction the first proof returns the major over bottom w. PUSH saves it;
+the minor proof returns a over that exact saved-major stack. PUSH yields
+the input of APPLY(b). Since H(a) implies a>=2, APPLY returns normally with b
+and the ORIGINAL bottom w. Its caches are0. This composes actual finite
+words and reproduces only the given axiom/MP tree; no equality rule,
+substitution oracle, or derivability premise is added to the machine.
+
+Any shared finite proof DAG may be unfolded finitely into this construction.
+That is a size consideration, not a requirement to generate huge explicit
+words in the present source check. The proof supplies a finite word and its
+complete store contract by structural induction.
+
+3. A universally halting word from H(82)
+
+For p proving F=82, define
+  W(p)= AX(0,0,0);
+        BRIDGE; PUSH; Compile(p); PUSH; APPLY(1); Shift.
+This word is nonempty and its tail after the initial AX is nonempty.
+
+For EVERY incoming store(t,w,d,h), its first AX returns normally and clears
+the caches, although its produced top and stack may depend on d,h,t,w.
+Let that actual result be(t1,w1,0,0); it is not replaced by zeroStore.
+BRIDGE then returns I(F,1) over w1; PUSH saves it; Compile(p) returns F
+over the saved bridge; PUSH places F above that bridge. APPLY(1) is normal
+because its antecedent F=82, and returns(1,w1,0,0). The final Shift sees1+0
+and halts. Hence
+  for all s, runP(W(p),s)=none.                             [UNIVERSAL]
+This universal carried-store quantifier is essential: the scheduler retains
+the store between candidates. No reset of an earlier candidate is assumed.
+
+4. Command soundness under absence of H(82)
+
+Assume locally not H(F); this premise is discharged by contraposition.
+Define a total raw-formula truth predicate V by strong recursion on n:
+ V(0)=True;
+ if n>0 and n%4=0, decode(n/4)=(a,b) and set V(n)=(V(a)->V(b));
+ if n%4=2, set V(n)=H(n);
+ all other residues have V(n)=False.
+The positive implication children satisfy a,b<=n/4<n by Cantor bounds.
+At the zero alias I(0,0)=0 the equation
+  V(I(a,b)) iff (V(a)->V(b))
+still holds: I(a,b)=0 implies a=b=0, and both sides are true.
+Also V(1)=False, V(E(a,b)) iff H(E(a,b)), and V(2)=True.
+For the last fact, projection-left yields E(u,0), u=C(1,P(0,0));
+two MPs of common-origin yield E(0,0)=2, entirely inside retained H11.
+
+Each f_i is V-true. An unconditional equation head is an axiom of H.
+For a conditional head, all its antecedents are equation atoms. If their V
+values hold, their H derivations exist; apply that very H axiom followed
+by one or two actual MP steps to obtain the final equation's H derivation.
+This proves the truth of the implication head without circularly assuming
+soundness of H. It is an explicit finite use of closure under MP.
+The bridge I(F,1) is V-true because not H(F), and replacement0 is true.
+
+Let GoodStack(w) mean there is a finite list xs of V-true entries with
+w=foldr pair 0 xs. This retains the WHOLE stack; its numeric representation
+need not be injective in list length. Empty xs gives w0, whose decoded head
+and tail are0. For a nonempty list, decode_pair gives its actual head and
+the stack code of the remaining true entries.
+A good store has V(t), V(h), and GoodStack(w); d is unrestricted.
+
+For a good store:
+- AX emits only true f_i, dummy2 and the previous true top. It produces
+  true gate0 or bridge, retains the entire good bottom, and clears caches.
+- successful MP with v=d+x and h=I(t,v) has V(h),V(t), hence V(v). Its
+  new top and D are v, cacheH0, and the pushed0 is true.
+  Failed MP returns true0 and retains the same good stack.
+- Shift cannot halt: t+h=1 would make either t or h equal1, contradicting
+  their truth. Its returned top is old h, returned cacheH is a true decoded
+  stack head, and its returned stack tail is GoodStack.
+Thus each command returns some good store, for every parsed command.
+Finite induction proves that no finite word halts from a good store.
+
+The exact sboot is good: all11 f_i(0,0,0) are true, dummy2 and saved0 are
+true, and its bottom0 is retained. This proves command-level soundness
+for the actual startup-carried store under the local no-refutation premise.
+
+5. Extraction from an arbitrary finite primitive source halt
+
+Use NORMAL/HALT from pra243-command-refinement-source.txt for ALL n,l,s.
+The source transition is a deterministic total function g fixing halted.
+Induction on source Steps gives g^T(c)=c' and finite iteration composition.
+
+By strong induction on T, if
+  g^T(B(n,l,s))=(halted,r),
+then some finite command list cs satisfies runP(cs,s)=none.
+The zero case is impossible because B has control25. Compute the actual
+p=parse(seed(n,l)). If StepP(p.command,s)=none, take the one-command list.
+Otherwise NORMAL supplies d>0 and the exact next boundary B'.
+Necessarily d<T: if T<=d, absorption of halted and determinism force
+g^d(B) to be halted, contradicting B'.control=25.
+Factor the T-step trace after d and apply induction at B', preserving its
+whole actual store and pointer. Prefix p.command to the resulting list.
+There is no assumed logical invariant for arbitrary intermediate primitive
+states; the positive complete macro trace and deterministic absorption
+justify this extraction.
+
+Apply extraction at B(4,0,sboot). If H(F) were absent, Section4 would forbid
+the extracted halting word. Contraposition proves
+  SourceHalts(B(4,0,sboot)) -> H(F).                        [SOUND]
+This argument does not import the PARTIAL literal TM's post-halt behavior
+into the absorbing source semantics.
+
+6. Exact finite residual and candidate enumeration
+
+Use the pure Enumeration definitions at pinned file SHA
+ad4c8114db396437df2dce651efe76621b8ed37320abdfd14faf87609f9b41f8:
+ parse(u) reads selector q first, then MP field x or AX fields y,x;
+ residual(0)=[];
+ residual(u+1)=parse(u).command::residual(parse(u).next);
+ word(n)=parse(n).command::residual(parse(n).next);
+ encodeCommand(Shift,L)=pair(0,L);
+ encodeCommand(MP(x),L)=pair(1,pair(x,L));
+ encodeCommand(AX(c,x,y),L)=pair(c+2,pair(y,pair(x,L)));
+ encodeWord([],L)=L;
+ encodeWord(c::cs,L)=1+encodeCommand(c,encodeWord(cs,L)).
+We use this SAME Command type, so no unproved type identification is needed.
+
+The pinned proofs establish parse(u).next<=u, parse_encode,
+residual_encodeWord and word_candidate. These statements depend only on
+Cantor arithmetic, not on a PA-specific command weight. In particular the
+old AX weight10 is not used for the PRA12-head program.
+
+Strong induction on positive pointer l proves:
+ if runP(residual(l),s)=some out, a finite source trace carries
+   B(n,l,s) to B(n,0,out);
+ if that run is none, the source halts from B(n,l,s).
+For l=0 the normal trace is empty. For l=u+1 the source fetch uses seed u
+and leaves n unchanged. Its actual first-command refinement gives a halt
+or a new boundary with pointer parse(u).next<=u<l. Apply the induction
+hypothesis to that exact pointer and store; compose finite traces.
+This proves genuine finite pointer termination, independent of primitive
+command running times, which may be arbitrarily large.
+
+At B(n,0,s), fetch instead uses seed n and counter n+1. Execute the parsed
+first command, then the just-proved residual result:
+ if runP(word(n),s)=some out, a finite POSITIVE trace goes to B(n+1,0,out);
+ if that run is none, the source halts from B(n,0,s).       [CANDIDATE]
+The positive duration follows because word(n) is nonempty. The returned
+store out is carried into the next candidate, not reset.
+
+7. Explicit encoding lower bound: skipped counters0,1,2,3 are harmless
+
+Given p with H(F), choose the universally halting finite W(p) in Section3,
+and set N=encodeWord(W(p),0)-1. Since W(p) is nonempty, word_candidate gives
+  word(N)=W(p)
+exactly, with no residual suffix.
+
+Write W(p)=AX(0,0,0)::rest. The rest contains at least the final Shift, hence
+u=encodeWord(rest,0)>=1. Expanding the exact first-command encoding yields
+  N=pair(2,pair(0,pair(0,u))).
+Natural Cantor monotonicity follows immediately from
+pair(a,b)=triangle(a+b)+b and triangle(k+1)=triangle(k)+k+1.
+Therefore u>=1 implies pair(0,u)>=2, then pair(0,pair(0,u))>=5, and
+  N >= pair(2,5)=33 >=4.                                  [LOWER]
+This derives the required bound from the actual word, rather than assuming
+a standard scheduler start, an arbitrary code-padding lemma or a candidate
+among counters0..3. Even the weaker bound4 suffices.
+
+To prove finite coverage, fix this N. Induct on N-k, universally over all
+stores s, for4<=k<=N. At k=N, UNIVERSAL and word(N)=W(p) give a halt by
+CANDIDATE. If k<N, compute the finite Option runP(word(k),s).
+If none, CANDIDATE already halts. If some out, CANDIDATE reaches
+B(k+1,0,out); apply induction to that exact out, since N-(k+1)<N-k.
+Compose the finite positive trace with the resulting finite halt.
+Taking k=4 and s=sboot proves
+  H(F) -> SourceHalts(B(4,0,sboot)).                        [COMPLETE]
+No infinite search sequence, hidden reset, global choice over runs, or
+assumed bounded command-time comparison occurs. Only finitely many
+already-proved macro traces are composed along finite natural inductions.
+
+8. Exact initial partial pass and final source composition
+
+Sections5 and7 establish BOUNDARY-IFF. The AX producer gives a finite positive
+source prefix from actual site50[4,0,...,0] to B(4,0,sboot).
+Halting from the boundary implies halting from site50 by trace composition.
+Conversely, if site50 halts in T primitive steps, the successful prefix to
+a control25 boundary cannot have length>=T: absorbing halted would force
+its endpoint to be halted. Split the trace after the prefix to obtain a
+finite halt from that exact boundary. This proves START-IFF.
+
+The independently accepted literal/source comparison gives
+  Halts PRA243.machine(zc0 [][])
+    iff SourceHalts(site50,[4,0,...,0]).
+Combining with START-IFF proves the exact intended conventional equivalence
+  Halts PRA243.machine(zc0 [][])
+    iff Nonempty(PRA243.Horn.Derivation
+                   (PRA243.Horn.equal PRA243.Horn.zero PRA243.Horn.succ)).
+Here equal zero succ is82 by the frozen definitions; no different
+consistency theory, mathematical model hypothesis or source-halt predicate
+has replaced either endpoint.
+
+The remaining work is Lean implementation and independent review of these
+new source leaves. This text does not modify or seal the frozen draft target,
+and does not count bounded tests as kernel proof progress.

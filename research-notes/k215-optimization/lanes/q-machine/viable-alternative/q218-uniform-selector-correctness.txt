@@ -1,0 +1,251 @@
+Uniform Q218 m9 primitive selector correctness
+Recorded UTC: 2026-11-13T08:13:17.2198103Z
+Status: conventional all-input arithmetic proof for the exact command
+transition equations. No finite-case testing is used as its induction.
+The source boundary and remaining binary simulation are stated in section9.
+
+1. Exact arithmetic command semantics and source binding
+
+Use Cantor P(a,b)=((a+b)(a+b+1))/2+b and its total bounded decoder,
+with dec(P(a,b))=(a,b). Use the pinned I,Q,R,E and G218 constructors from
+positive-native-compiler-q218-transfer.txt. A store is (t,w,d,h).
+Define H1..H6 as the original six source polynomial heads, H7 as SYM:
+ H1(D,H)=I(Ex(D,Q(D,H)),H),
+ H2(D,A,H)=I(Q(D,Q(A,H)),Q(A,Q(D,H))),
+ H3(D,A,H)=I(R(H,D),I(E(H,A),R(A,D))),
+ H4(D,A,H)=I(E(H,D),I(R(A,H),R(A,D))),
+ H5(D,H)=Ex(D,E(H,D)),
+ H6(D,A,H)=I(Q(D,A),I(Q(D,I(A,H)),Q(D,H))),
+ H7(D,H)=I(E(H,D),E(D,H)).
+Let rho(D,A,H,d)=I(I(I(H,d),D),I(I(D,H),I(A,H))).
+The nine stack entries r1..r9 are exactly
+ H7(D,H), H6(D,A,H), H5(D,H), H4(D,A,H), H3(D,A,H),
+ H2(D,A,H), H1(D,H), rho(D,A,H,d), Q(d,h).
+For a finite list xs, Stack(xs,w) means right-associated folding of P over w.
+
+AX(A,x,y), with D=d+x,H=h+y, returns
+ (gate218(H,D,A), Stack([r1,..,r9,t],w),0,0),
+where gate218(a,b,c)=0 if c=a or c=b, otherwise G218(a,b,c).
+MP(k) sets v=d+k and returns
+ (v,P(0,w),v,0) if I(t,v)=h,
+ (0,w,v,0) otherwise.
+SHIFT returns HALT if t+h=1; otherwise it returns
+ (h,snd(dec(w)),d,fst(dec(w))).
+HALT is the successful halt condition, not a failed arithmetic operation.
+Run of a finite command list is left-to-right composition, propagating HALT.
+
+These are the source-level transition equations with the ACTUAL added SYM
+and TEM gate, and nine rather than eight stack entries. The exact source is
+q-full218/source.sites.json SHA256
+70cfd2c7fb18e49ac47d0e2ce9b578f4d3ef69943a8bad1efd72d167cea5ddfd.
+The Q219->Q218 source audit binds the final bundle at[2449,4548), SYM at
+[2258,2449), and the unchanged source controls. The Q222->Q219 audit decodes
+all six inherited head intervals[503,2258) and preserves all2412 outside
+instructions/control edges. The m9 generic word contract is recorded in
+full-first-order/check_as_words.py SHA8c857327... and its18-case receipt.
+Those tests are supporting evidence; the proof below uses universal
+transition equations and list induction. It does not infer arbitrary-input
+binary simulation from tested instances or merely unchanged source bytes.
+
+2. Numerical facts needed for every halt guard
+
+All parameters below are arbitrary naturals, including0 and equal labels.
+I(a,b) is a multiple of4, and I(a,b)=0 iff a=b=0.
+Q(x,A) is2 modulo4 and at least2. E(a,b) is at least3, R(a,b) at least1.
+Thus each r1..r7 is a NONZERO multiple of4, hence at least4. To verify this
+for H1 and H5, note Ex(x,A)=I(Q(x,I(A,1)),1), whose second argument is1.
+For the other heads their displayed first or second implication arguments
+are positive. r8 is a multiple of4, possibly0. r9 is at least2.
+The gate is a multiple of4, including the invalid-guard value0.
+These facts prove each SHIFT guard below; no assumption that an arbitrary
+formula code is true or is positive syntax is used.
+
+For finite words u,v, Run(u++v,s) composes their Run results. This follows
+by induction on u, including the HALT case. Therefore appending to an
+already halting prefix preserves HALT.
+
+3. One universal AX/SHIFT invariant
+
+Take AX(A,x,y) on arbitrary(t,w,d,h), and write g=gate218(H,D,A).
+After that AX, the store is exactly the one in section1. Set r0=0.
+For 1<=k<=9, after k further SHIFTs its store is
+ (r(k-1), Stack([r(k+1),...,r9,t],w),0,rk).                (S_k)
+After10 SHIFTs its store is
+ (r9,w,0,t) = (Q(d,h),w,0,t).                           (S_10)
+
+Proof by induction on k, using dec(P(a,b))=(a,b). The first SHIFT guard
+is g+0!=1 because g is a multiple of4. For the second it is0+r1!=1.
+For later shifts through the seventh ordinary head, at least one summand
+is r1..r7>=4. The transition from r7,r8 is safe even if r8=0. The transition
+from r8,r9 is safe since r9>=2. These prove every required guard before
+S_10 without any restriction on the saved t. The decoder removes exactly
+the next displayed list entry at each step. This is one inductive list
+calculation, not a finite sampling argument.
+
+In particular the last step does NOT test Q(d,h)+t; it tests r8+r9.
+One additional SHIFT from S_10 is also safe, since Q(d,h)+t>=2. It gives
+ (t,snd(dec(w)),0,fst(dec(w))).                           (S_11)
+This statement is uniform in all four original register values.
+
+4. Reusable stack words, with their exact preconditions
+
+POP = AX(0,0,0);SHIFT^11. By S_11, for arbitrary t,w,d,h,
+ Run(POP,(t,w,d,h))=(t,snd(dec(w)),0,fst(dec(w))).
+Hence on w=P(a,z), POP returns(t,z,0,a). No zero-cache or nonhalting-top
+premise is required, even if t=1 or a=1.
+
+PUSH = AX(0,0,0);SHIFT^9;MP(0).
+By S_9 its last pre-MP store is(r8,P(t,w),0,Q(d,h)). I(r8,0) is0 modulo4
+while Q(d,h) is2 modulo4, so MP takes its unequal branch and returns
+ (0,P(t,w),0,0).
+This too holds for arbitrary d,h and arbitrary t, including1.
+
+DISCARD = MP(1);AX(1,0,0);SHIFT^10;MP(0).
+Its contract requires initial zero caches: start(t,w,0,0).
+The first MP takes its unequal branch because I(t,1)>0, giving(0,w,1,0).
+By S_10 the next AX/SHIFT block returns(Q(1,0),w,0,0). The final MP is
+unequal because I(Q(1,0),0)>0, so it returns(0,w,0,0).
+No claim of this contract from arbitrary nonzero caches is made.
+
+OFFSET(u) is empty if u=0, otherwise MP(u). Starting at(0,w,0,0), it
+returns(0,w,u,0). In the positive case I(0,u)>0 forces the unequal branch.
+
+For any finite xs and any a, list induction using the POP contract proves
+ Run(POP^(len(xs)+1),(t,Stack(xs++[a],w),d,h))=(t,w,0,a).  (P)
+The base is one POP from P(a,w). The successor removes the head of xs,
+then applies the induction hypothesis with the newly cleared d and actual
+h. The IH permits those caches, so no precondition is smuggled between
+iterations. We never need unique decoding of an unspecified list length;
+the given list/word length controls the number of POPs.
+
+5. Every logical selector, including the guarded rows
+
+For1<=j<=7 define
+ SELECT(j,D,H,A)=DISCARD;AX(A,D,H);SHIFT^(j+1);POP^(9-j).
+Start(t,w,0,0). DISCARD gives(0,w,0,0). Applying S_(j+1) to the following
+AX gives
+ (rj, Stack([r(j+2),...,r9,0],w),0,r(j+1)).
+The displayed stack has exactly9-j entries and ends with0. Apply(P) to
+return(rj,w,0,0). Thus every logical SELECT contract holds uniformly for
+arbitrary t,w,D,H,A, with exactly the stated zero-cache entry condition.
+This uses the same proof for all seven positions, not seven sampled runs.
+
+The primitive row parameter map is:
+ H1(a,b) SELECT(7,a,b,0);  H2(a,b,c) SELECT(6,a,c,b);
+ H3(a,b,c) SELECT(5,b,a,c);H4(a,b,c) SELECT(4,b,a,c);
+ H5(a,b) SELECT(3,a,b,0);  H6(a,b,c) SELECT(2,a,c,b);
+ SYM(a,b) SELECT(1,b,a,0).
+Substitution into the explicit rj formulas proves exact equality with the
+primitive packet conclusions, including the H3 stored(i,d,j) order.
+
+GATESELECT(a,b,c)=DISCARD;AX(c,b,a);POP^10.
+After DISCARD/AX the top is gate218(a,b,c), and the stack is nine entries
+followed by saved0. Apply(P) with that nine-entry prefix. The result is
+ (gate218(a,b,c),w,0,0).
+If c!=a and c!=b, this is precisely the primitive G218 axiom conclusion.
+Without those guards the selector still returns0; it does not prove G218.
+
+RHOSELECT(a,b,c,u)=DISCARD;OFFSET(u);AX(b,a-u,c);SHIFT^9;POP.
+Under u<=a, the post-offset d is u and the AX's D=u+(a-u)=a,H=c.
+S_9 yields(rho(a,b,c,u),P(0,w),0,Q(u,0)); POP gives
+ (rho(a,b,c,u),w,0,0).
+This uses exactly the original numeric guard. There is no claim that an
+invalid u>a still selects rho at the unmodified a.
+
+All three selector families start(t,w,0,0). Each returns the requested
+formula and the exact original tail, with both caches0. The arbitrary
+old t may equal1; no branch of the proof assumes otherwise.
+
+6. GEN and MP words
+
+GENERALIZE(i)=PUSH;OFFSET(i);SHIFT;AX(i,0,0);SHIFT^10.
+From arbitrary(a,w,d,h), PUSH gives(0,P(a,w),0,0), OFFSET gives
+(0,P(a,w),i,0), and SHIFT safely gives(0,w,i,a). The final AX/SHIFT block
+uses S_10, returning(Q(i,a),w,0,0). Thus GENERALIZE even accepts arbitrary
+initial caches, though the proof compiler only needs the zero-cache case.
+
+MPSUFFIX(b)=SHIFT;SHIFT;MP(b);POP.
+Start at(0,P(a,P(I(a,b),w)),0,0). First SHIFT safely gives
+(0,P(I(a,b),w),0,a). If a=1, the second SHIFT halts. If a!=1, it gives
+(a,w,0,I(a,b)). MP(b) takes the exact equal branch, giving
+(b,P(0,w),b,0). POP returns(b,w,0,0).
+Consequently this suffix HALTs exactly when a=1; otherwise it returns the
+consequent with the original tail. The top of the starting stack is the
+MINOR a, followed by the MAJOR I(a,b). Reversing these is not allowed.
+
+7. Structural proof compiler and universal reset word
+
+A primitive proof tree has leaves from the nine guarded AX families,
+unary GEN(i), and binary MP with major proving I(a,b) and minor proving a.
+Define Compile recursively:
+ AX -> its selector above;
+ GEN(i,p) -> Compile(p);GENERALIZE(i);
+ MP(major,minor) -> Compile(major);PUSH;Compile(minor);PUSH;MPSUFFIX(b).
+This is the explicit major/minor order for the primitive packet convention.
+
+By structural induction on the proof tree, for ANY t,w and a root proving F,
+ Run(Compile(p),(t,w,0,0)) either HALTs or returns(F,w,0,0).         (C)
+The leaf cases are section5. In the GEN case propagate early HALT, otherwise
+use GENERALIZE. In MP, early HALT of either subword propagates by the append
+lemma. If both return, the first PUSH saves I(a,b); the second saves a on
+top. Their universal contracts give the exact MPSUFFIX starting store with
+no assumed cache values. Section6 then proves(C), including the a=1 case.
+Every finite proof DAG may be unfolded to such a finite tree. This sentence
+is an external finite induction, not a claim that the unfolding is globally
+total in T on arbitrary internal codes; section8 gives that boundary.
+
+If p proves F=1, set
+ HALTWORD(p)=AX(0,0,0);Compile(p);SHIFT.
+For arbitrary store s, the first AX returns some(t',w',0,0). Apply(C).
+If the compile prefix has not already halted, it returns(1,w',0,0), and
+its final SHIFT halts because1+0=1. Hence HALTWORD halts from EVERY incoming
+store. No assumption that earlier candidates left a blank stack, zero
+caches, or a meaningful top is needed. This is the reset property required
+by exhaustive enumeration, with its preconditions now proved explicitly.
+
+Exact word counts remain POP12,PUSH11,DISCARD13, SELECT123-11j,
+GATE134,RHO<=36,GENERALIZE<=24,MPSUFFIX15. Thus
+ len(Compile(p))<=134*t and len(HALTWORD(p))<=134*t+2
+for t primitive tree occurrences, by the same structural induction.
+
+8. Arithmetic strength and code-existence boundary
+
+Each primitive selector is a fixed-length word. Its numerical transitions
+use fixed polynomial constructors, bounded Cantor decoding, and finite
+case splits. For a store/parameter bound M, one can bound each successive
+field by a fixed polynomial B_k(M): start B_0=M+16, replace it after each
+step by the fixed maximum of that step's polynomial expressions, and use
+snd/fst(dec(w))<=w for decoding. There are at most134 steps. Therefore B_134
+is a FIXED polynomial term, not an input-dependent iteration. A fixed-length
+encoded trace of these stores also has a fixed polynomial bound. I-Delta0
+can verify its existence and each displayed identity; no Omega1 or global
+exponentiation is needed just for the primitive-selector theorem.
+
+The variable-length Compile recursion and HALTWORD integer encoding are
+different. Their resource-guarded arithmetic implementation still needs
+bounded history construction and the growth bounds already recorded in
+q218-packed-proof-to-search-growth.txt. In particular iterated Cantor word
+encoding must not be called T-total solely from the structural external
+proof(C). The needed cut-local resource witness remains part of the planned
+full proof compiler and enumeration theorem.
+
+9. Exact remaining source/literal boundary
+
+This proves all-input correctness of the SELECT/GEN/MP command words for
+the arithmetic command equations in section1. Those equations use the
+source-audited Q218 formulas, stack order and parameter orientation.
+It does not assert that the allocated218-state binary table executes one
+such arithmetic step from every encoded configuration. That is the next
+simulation theorem, with arithmetic macro and representation invariants.
+The accepted finite runtime cases cannot substitute for it.
+
+The next work is consequently narrower than the earlier frontier note:
+- implement the variable-length proof-row/tree-to-word relation under its
+  explicit fixed-height bound, consuming the proved primitive contracts;
+- show source enumeration reaches the reset HALTWORD from actual startup;
+- bind each arithmetic command transition to the exact accepted source
+  macro execution and the native/dense218 transition table;
+- construct the agreed literal arithmetic trace witnesses within the
+  larger resource envelope, then use the nested T-subcut theorem.
+No source, machine table, frozen target, or upstream proof file was changed.
+

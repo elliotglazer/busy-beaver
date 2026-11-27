@@ -1,0 +1,23 @@
+PRA typed substitution and closed-grounding review
+2026-11-13T11:13:25.075269+00:00
+PASS: source, statements, binders, definitions and actual output consumption.
+
+ClosedGrounding SHA256 504d2ef43f88292c89fdb35b2bab0553e33d299760e626e2a0a51973151ec0b3
+ExpansionSubstitution SHA256 c552e9dc705c72bcb362d1e0b585bde620fca10271072d7def2706941123dda2
+
+typed_substitution: substFree_instantiate is exactly rho(A/[t])=(rho.q A)/[rho t]. The lifted rewriting fixes the new bound slot and shifts the images of free variables. Its Fin1 singleton-to-constant conversion is an extensional equality, not an alpha-equivalence assumption.
+
+witness_traversal: Expansion.substFree rewrites every rel/nrel argument, both and/or children, each existential witness, its recursive head and its recursive tail. The cast uses the just-proved exact instantiation equality in the correct direction. exsNil preserves the lifted body fragment witness; it contains no recorded witness or finite-reading atom.
+
+reading_and_validity: cast_reading and substFree_reading preserve the complete quantifier-free reading. Positive and negative atoms use the same pullback on their actual relation symbol and term tuple. No injectivity of the substitution/atom map is assumed; colliding atoms automatically receive the same pulled-back value. Context substitution maps every list occurrence, preserving its mapped index and order.
+
+closed_terms: ClosedTerm L is literally Semiterm L Empty 0. closedSubstitution maps every free Nat label to the embedding of the supplied closed term. fvar?_rew exhausts possible free variables: a bound-source index would belong to Fin0; a free-source image has empty freeVariables by freeVariables_emb. The conclusion uses the pinned freeVariables Finset, not a weakened semantic notion.
+
+ground_predicate: Expansion.Ground checks every stored witness and every reading-atom argument. It conjoins both recursive branches for and/or/exsCons. It deliberately says nothing about the unexpanded source body at exsNil, which has no stored witness or reading atom. This matches the source scope; it is not a claim of source-formula closedness.
+
+actual_extraction_consumption: extracted_closed_ground_valid refers in both conjuncts to ContextExpansion.substFree applied to the actual (extract d hcut hfrag).context. Groundness is proved by structural recursion; validity consumes that same extract result's .valid field. It does not assume validity of an unrelated expansion or use existentially postulated output data.
+
+binders_and_scope: L is arbitrary. Only the final consumer requires [L.DecidableEq], exactly as extract does; zero is a supplied ClosedTerm, not a hidden language inhabitance assumption. d, its IsCutFree witness and SequentFragment are explicit. No arithmetic truth, consistency, atom injectivity, induction principle for the object theory, or final endpoint premise is added. Choosing the actual PRA zero, retaining original root indices after closed substitution and collecting original axiom-index/ground-tuple provenance are still separate obligations.
+
+No substantive mismatch. No local build or frozen/shared-file edit.
+ExpansionSubstitution batch31 PASS reported by root; ClosedGrounding pending at assignment. This review does not claim an independently run kernel check.

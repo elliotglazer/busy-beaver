@@ -1,0 +1,54 @@
+Finite local glue for recursive vacuity and transport
+Recorded UTC: 2026-11-13T07:14:48.554352+00:00
+Status: producer checked; independent review requested. No kernel claim.
+
+This batch extends the independently accepted corrected83 atomic branch.
+It does not depend on the separate79-template alpha-assembly branch.
+There are five new roots, all with empty numeric and disequality guards:
+
+ vacuityThroughRetract(z,A,B):
+  (A->B) -> (B->Q_z B) -> Q_z(B->A) -> (A->Q_z A).
+ conditionalPrecompose(H,A,B,C):
+  (A->B) -> (H->(B->C)) -> (H->(A->C)).
+ conditionalPostcompose(H,A,B,C):
+  (B->C) -> (H->(A->B)) -> (H->(A->C)).
+ conditionalIdentity(H,A): H->(A->A).
+ falsityVacuity(z): 1->Q_z 1.
+
+The retract root uses only H6 and finite implicational discharge. Starting
+from A gives B, then Q_z B, then Q_z A with the explicit third premise.
+For same-binder V, set A=Q_z B0 and B=Q_w C. The smaller-body alpha pair
+supplies A->B and B->A; the consumer must actually GEN_z the CLOSED
+reverse alpha proof for the third premise. Smaller V(C,z) plus the
+ordinary quantifier-vacuity step provides B->Q_z B. Thus no modal-4 rule
+is introduced or assumed. The fresh-label and FV facts remain obligations
+of the recursive caller, not hidden restrictions on this generic lemma.
+
+The composition roots supply the two capture-T directions. Given smaller
+closed alpha L->R and the conditional transport H->(R->T), Precompose
+returns H->(L->T). Given conditional H->(T->R) and closed alpha R->L,
+Postcompose returns H->(T->L). Neither statement requires primitive-E
+substitutivity or any new quantifier rule.
+
+ConditionalIdentity covers unchanged syntax, shadowed binders and the
+x=y branch. FalsityVacuity uses the retained H1-based explosion proof.
+It applies to the protected Bot code1 without renaming its hidden R00
+encoding. Top0 remains a separate numeric-alias boundary; no Top proof
+or arbitrary arithmetic-conversion rule has been added here.
+
+The new roots have117,91,103,5,15 rows. Total88 templates,5524 shared terms,
+359687 bytes. New rule kinds CALL,H1,H6,MP; no new GEN. All quantified
+input premises must be supplied by actual proofs, with GEN applied only
+to closed proofs. No all-input recursion driver, numeric encoder or Lean
+theorem is certified by this finite batch.
+
+Pins
+----
+native-recursive-glue-certificate.json
+ SHA256 509e09105eb4d4c7a7b5e36ce1482efcdd1643f34056199ab52868addf199891
+build_native_recursive_glue.py
+ SHA256 3c854380c5db4481404d7167fe048cffe24149742288ade7e8fe464a8fe2a210
+native-recursive-glue-generation.json
+ SHA256 6fa3d5f55ae6b54b2a56b033c859b7ddb2fc3c5b4f42d865c040558b2f72a823
+native-r-atom-transport-certificate.json
+ SHA256 90011232fdfe4d88b0d0c7fa76abc05cd0374e1eb05e193a1b9e7546acbd3771

@@ -1,0 +1,48 @@
+Direct28-leaf quantifier constructor: uniform register proof
+2026-11-13
+
+Use unchanged node37 (move1->6), the original7-leaf binder copy with
+its scratch register6 renamed7, unchanged node64, and two increments of1.
+This has3+7+16+2=28 leaves. For i in{3,4,5}, require old6=old7=0.
+Let A=old1 and B=old_i. Every other register has arbitrary natural contents.
+
+The initial move has the previously established contract:
+ 1=0,6=A,7=0,i=B; all other registers preserved.
+
+The new copy contract follows by exact register conjugation, not by
+assuming the old scratch may alias the saved body. Let sigma exchange
+registers6 and7 and fix every other register. The old copy reads/writes
+only1,i,6, so conjugating every primitive operation by sigma produces
+exactly the proposed scratch6->7 rename. No old instruction mentions7.
+The syntax and resolved CFG have the same control targets; increment
+and zero-test/decrement commute with sigma on arbitrary register states.
+Hence the whole execution, including termination, conjugates.
+
+The old copy assumes6=0 and preserves arbitrary7. Its conjugate therefore
+assumes7=0 and preserves arbitrary6, which here contains A. The copy exits
+with1=B,6=A,7=0,i=B, all other registers preserved. Its7*B+2 step count is
+unchanged. The checks cover all three intended binder registers, which
+are fixed by sigma and distinct from1,6,7.
+
+The unchanged pair core now has precisely the input of the prior Q31
+proof:1=B,6=A,7=0. It returns1=4*Cantor(A,B),6=7=0, leaving every other
+register unchanged. Two increments yield the final contract:
+ 1=4*Cantor(A,B)+2;
+ every register j!=1 has its original value.
+This includes stack register2, binder i, both scratch registers, all
+other parameter/input registers, and arbitrary unused registers.
+
+The total exact primitive step count is
+ (13*n*n+9*n)/2 +3*A+17*B+8, n=A+B.
+It saves3*A+1 execution steps and3 source leaves relative to Q31.
+Equal body and binder values impose no restriction. Unsupported physical
+binder aliases1,6,7 are outside this contract. Dirty6 or7 is outside the
+precondition. Integration must establish clean scratch at the start and
+replace only a closed old block with no external middle-entry path.
+
+k_direct_q28.py checks all21 copy CFG rows against this permutation,
+closedness of each28-leaf block, the whole-block arithmetic/interval CFG
+agreement, and the exact touched-register sets. It saves the three small
+source fragments and k-direct-q28-result.json. The emitter agent owns
+full bounded comparisons and source pricing; this audit does not repeat
+them or claim a physical state saving.

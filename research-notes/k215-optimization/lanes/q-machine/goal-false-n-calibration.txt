@@ -1,0 +1,54 @@
+Use the machine goal in the N2-forward row
+
+Let G be the machine goal formula1 and F=E(B(0,0),0), formula7.
+Q203 has the N2-forward family
+  O = L -> ((P -> F) -> R).
+Replace only this family by
+  N = L -> ((P -> G) -> R).
+All other six families, term/formula codes and driver instructions remain.
+In particular the zero instance of guarded N1 is F->G in both calculi.
+
+The two finite propositional adapters are
+  (F->G) -> (N->O),
+  (G->F) -> (O->N).
+The easy direction is new to old. Old to new does not follow from F->G:
+F=false, G=true, L=P=true, R=false satisfies O and F->G but falsifies N.
+
+Both adapters instantiate the intuitionistically valid formula
+  (A->B) -> ((L->((P->B)->R)) -> (L->((P->A)->R))).
+Its explicit implication-introduction/elimination proof is
+  lambda ab. lambda h. lambda l. lambda pa.
+    h l (lambda p. ab (pa p)).
+Thus the adapters use only composition and the inherited implicational
+deduction theorem, without explosion or any new equality premise.
+
+If Q203 proves G, the new calculus reproduces every old nonlogical line:
+for an old N2-forward instance use the first adapter, its new instance,
+and the unchanged zero-instance F->G. All other axioms and MP agree.
+
+Conversely suppose the new calculus proves G. Work in Q203 with temporary
+hypothesis G->F. The second adapter derives every required new N2-forward
+instance from its old instance. Reproduce the finite new proof of G, then
+discharge the hypothesis to obtain (G->F)->G. The inherited Peirce instance
+  ((G->F)->G)->G
+gives G. Hence finite refutability is equivalent in both directions.
+The numeric dominated-rho8 guard is not assumed stable under rewriting:
+all adapter formulas use the existing unrestricted rho8All interface.
+
+The direct target-false model argument also remains unchanged. When G is
+false, N2 now directly says L iff P or R together with its two retained
+reverse clauses. Guarded N1 gives the zero inequality. Seed, common-origin
+and LEFT yield the same least-representative quotient model of N described
+in no-right-n-calibration.txt. Thus the conventional Con(Q) comparison
+continues to apply, with no new metatheoretic strength assumption.
+
+There are still seven output rows, six unguarded plus guarded N1. The m8
+POP10, PUSH8, DISCARD9 and guarded N1 POP9 words are unchanged. F=7 still
+appears as N1's zero antecedent; only its occurrence in the first family is
+replaced. Term1=B(0,0) and formula1 remain distinct syntactic uses.
+
+goal_false_n.py checks all32 Boolean assignments for the two adapters, all4
+assignments for Peirce, the rejected-direction countervaluation, exact
+single-row replacement, full emitted instruction word/CFG and m8 commands.
+Literal allocation, runtime, and startup must be checked separately. These
+finite arguments are not a new kernel certificate or an internal PA proof.

@@ -1,0 +1,86 @@
+BB196 bridge plan, 2026-11-12
+Status: provisional source definitions and two unelaborated helper files; no
+frozen declaration, no completed endpoint, no axiom or admitted proof.
+
+Pinned source: jamesyc/BusyBeaver 407cdc356f6b586635e71ac92be394255f4bfea4.
+Lean source checkout: ../bb196-lean-build/pa196 (read-only).
+
+EXACT INTENDED STATEMENTS (root owns review/freeze)
+1. For each external k : Nat,
+   M6.PA.theory |- (BusyBeaver196.upperBoundSentence k ->
+                   PA196.Arithmetic.nonhaltingSentence).
+2. Hence M6.PA.theory does not prove upperBoundSentence k, using the pinned
+   PA196.Arithmetic.nonhalting_unprovable theorem.
+3. The weak-theory lane supplies B <= PA; syntactic monotonicity gives the
+   intended B-unprovability of both upperBoundSentence k and valueSentence k.
+
+DEFINITIONS
+DefinitionsProposal.lean supplies all tables Fin196 -> Bool -> Action, where
+Action gives a write bit, move direction, and Option Fin196 next control.
+Blank starting control is 0; control196 denotes halting. The row formula is
+the pinned 392-case arithmetic step formula parameterized by that table.
+The trace formula uses exactly the pinned HFS nthDef coding and forbids extra
+steps after halt by only defining rows for working controls0..195.
+Within(k) means there exists an exact trace length n with n<k+1.
+UpperBound(k) is a finite conjunction over every table of Halt -> Within(k).
+Value(0)=UpperBound(0); Value(k+1)=UpperBound(k+1) and not UpperBound(k).
+No machine is singled out by a padding clause and no metatheoretic truth test
+replaces an arithmetic trace predicate.
+
+SIZE AND CONVENTION
+There are (4*197)^392 tables. The Lean definition/proof must keep allMachines/allAssignments 196
+opaque and use generic membership and conjunction lemmas; expanded formula
+size is enormous. This is appropriate for the requested Lean proof of
+unprovability, not a compact literal-MM0 statement export.
+Machine convention: two symbols, a bi-infinite tape, blank input, exactly196
+available working labels (unused labels allowed), one halting control, one
+write-and-move per transition. The transition into halt counts as one step. A convention treating an undefined
+working-state row itself as halting may shift step counts on translation and
+needs an explicit comparison; no such equivalence is presumed here.
+
+FINITE-PREFIX MODEL ARGUMENT
+For an arbitrary model V of PA, suppose the literal machine has an encoded
+trace of length n<k+1. Foundation.Q.Basic.iff_lt_numeral_exists_numeral gives
+n=j for a standard j<=k. Every nth accessor can still inspect a nonstandard
+sequence code, but its values at standard indices are functional.
+Induct externally on i<=j. At0 the state and stacks are forced to0. At i+1,
+LiteralStandardStep.step_reflects_standard_input forces all output values to
+be numerals of an actual finite successor. Its proof bounds row witnesses
+(t<=right,u<=left), making those witnesses standard; then uses the pinned
+standard rowRelation_step theorem. Thus the endpoint control196 yields an
+actual standard halting run, contradicting PA196.machine_nonhalting via the
+pinned exact-tape/zip bridge. The model argument entails PA |- not Within(k)
+by Arithmetic.complete. Projecting PA196's clause from UpperBound(k) then
+entails PA |- not Halt, exactly the source nonhalting sentence.
+This only proves a scheme indexed by standard k. It does not assume the
+stronger uniform internal statement forall k not Within(k), which would
+amount to the prohibited PA proof of nonhalting.
+
+PINNED REUSABLE LEMMAS
+- Q/Basic.lean:281 iff_lt_numeral_exists_numeral.
+- Exact/PAStepSemantics.lean:16 rowRelation_step.
+- Exact/EndpointTraceAdequacy.lean:33 run_iff_path.
+- Exact/PANatTape.lean:223 blank_halts_iff.
+- Exact/SentenceCorrectness.lean:22 sentence_iff_literal_nonhalting.
+- PA196/Nonhalting.lean:22 machine_nonhalting.
+- PA196/Independence.lean:18 nonhalting_unprovable.
+- Foundation.Logic.Semantics models_list_conj'.
+- Foundation.Propositional.Entailment.Minimal left_Conj'_intro.
+- Arithmetic.complete, already used by pinned RefutationHalting.lean.
+
+REMAINING CHECKED-PROOF WORK
+A. Elaborate definitions; prove literal table/row/trace syntactic binding.
+B. Compile LiteralStandardStep and fix any elaboration errors.
+C. Prove finite standard-index trace extraction and bounded rejection in PA.
+D. Prove generic conjunction semantics/projection and compose internal bridge.
+E. Bind the weak-theory endpoint, audit exact definitions/axioms, then freeze
+   only after the root obtains the required author approval.
+
+
+Canonical enumeration update: formula_encoding independently supplied explicit
+allControls/allActions/allRows/allAssignments/allMachines and generic coverage.
+Integrated unchanged into DefinitionsProposal.lean; no Fintype/choice-dependent
+syntax remains. Root separately owns generic all-table trace/run semantics in
+lanes/integration/bb196-lean/GenericTrace.lean. Literal proof helpers received
+an independent mathematical review from equality_seed; elaboration pending.
+

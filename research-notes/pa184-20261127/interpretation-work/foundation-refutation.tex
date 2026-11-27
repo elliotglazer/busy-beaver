@@ -1,0 +1,329 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=1in]{geometry}
+\newcommand{\file}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\D}{\mathcal D}
+\newcommand{\PA}{\mathrm{PA}}
+\newcommand{\T}{\mathsf T}
+\newcommand{\Tr}{\operatorname{Tr}}
+\title{Translating Foundation's ordinary PA proof codes\\into PA184 native derivations}
+\author{PA184 project}
+\date{November 27, 2026}
+\begin{document}\maketitle
+This construction composes the explicit interpretations in
+\file{finite-ordinal-interpretation.tex} and \file{native-first-order.tex}.
+It works directly from the proof predicate selected by
+$\file{Peano.standardProvability}$, bypassing the relational PAeq
+presentation and the alternative verifier. We show, by a PA-internal
+proof-code transformation, that every Foundation proof of its closed
+falsum yields a native line derivation of code 1. A register-command
+verification is a separate obligation in the PA184 calibration.
+
+\section{Literal syntactic input}
+Throughout, the version is BusyBeaver
+\texttt{88c1fdbbddb1f9759d9a12a6345acfecfbcdcbfc}, with its vendored
+Foundation. A Foundation pair is $B(x,y)=y^2+x$ when $x<y$,
+and $x^2+x+y$ otherwise. Tuples are right-associated pairings, written
+$[a,b,c]=B(a,B(b,c))$. A vector of entries uses nil zero and
+$\mathrm{cons}(x,v)=1+B(x,v)$; an HFS set is a bit mask. For $k$ the
+integer square root of $z$ and $r=z-k^2$, its projections are
+$(r,k)$ if $r<k$ and $(k,r-k)$ otherwise. Both projections are bounded
+by $z$. This proves unique parsing and strict decrease to fields after
+removing the outer $+1$. Domains and set equality below use actual
+HFS bit membership. Sequence, append, membership and bounded-stage
+fixpoint correctness are proved in \file{P03-verifier.tex}; the same
+proof works for a constructor with two recursive children by taking the
+larger of their two stages before adding the consequent. For a rule
+needing every field of a bounded vector of subobjects, take the maximum
+of their finitely coded stages by bounded collection in PA. In the
+present arithmetic language every actual atomic arity is 0 or 2.
+
+The term grammar at \file{Bootstrapping/Syntax/Term/Basic.lean} consists
+of $1+B(0,i)$ for bound index $i$, $1+B(1,i)$ for free index $i$,
+and $1+[2,k,f,v]$ for function index $f$ applied to the length-$k$
+argument vector $v$. The four function (arity,index) pairs are
+$(0,0),(0,1),(2,0),(2,1)$ in the order $0,1,+,\cdot$.
+The relational symbols are the two binary indices \file{eqIndex} and
+\file{ltIndex}, exactly the codes of equality and strict order in
+\file{Bootstrapping/Syntax/Language.lean}. At \file{Formula/Basic.lean}
+the constructors are
+\[
+\begin{array}{ll}
+1+[0,k,R,v],\ 1+[1,k,R,v]& \text{positive and negative atom}\\
+1+B(2,0),\ 1+B(3,0)&\top,\bot\\
+1+[4,p,q],\ 1+[5,p,q]&p\land q,\ p\lor q\\
+1+B(6,p),\ 1+B(7,p)&\forall p,\ \exists p .
+\end{array}
+\]
+The syntactic recognition graphs close the listed constructors
+over recognized terms and formulas and their prescribed arities.
+At depth $n$ every exposed bound-variable index must be $<n$.
+Equivalently the maximum exposed index plus one (zero if none),
+decreasing by one with truncated subtraction under a binder, is at
+most $n$. These facts follow from the constructor recursion: take
+maxima on pairs/argument vectors, inspect the index at a variable, and
+drop one available slot at each binder. The stage argument and
+induction on the parsed code show that a recognized semiformula is
+exactly such a tagged tree; conversely build the code from its children.
+Negation swaps the two signs on atoms, constants, conjunction/disjunction
+and the two quantifiers, recurring on children. This is negation-normal
+form. The displayed implications in the axioms abbreviate disjunction
+with the syntactic negation of the first argument.
+
+A proof node has integer code $1+[s,\mathrm{tag},\ldots]$, with
+end sequent $s$ in its first field. Sequents are finite HFS sets of
+formulas with no exposed bound index; free indices are allowed.
+Each child code is strictly smaller than its node. The predicate
+\file{Proof theory d qqFalsum} requires end sequent the singleton of
+the displayed $\bot$ and membership of $d$ in the inductive predicate
+whose clauses are given in the table in the final section. This is
+literally \file{Bootstrapping/Syntax/Proof/Basic.lean}, constructions
+\file{Phi}, \file{DerivationOf} and \file{Proof}. The finite-stage
+characterization gives a valid clause for each accepted node, even
+at nonstandard codes. No source proof consists of external finite
+standard syntax by stipulation.
+
+\section{Translation and the actual rewrites}
+Use domain objects, graph equality classes, and total term graphs
+from the finite-order interpretation. A free-name environment $e$
+is a finite vector of target names with one default target name
+beyond its last index. Neither the values nor the names in the vector
+need to be distinct. A second vector $v$ maps de Bruijn bound slots,
+nearest binder first. Put $\delta(e)$ equal to the finite conjunction
+of domain hypotheses for all displayed values and the default, with
+duplicates harmless. Include domain hypotheses for the current bound
+environment when appropriate. The interpretation of a term is a graph
+saying that its value is equivalent to the indicated variable value,
+constant, sum or product. A relation atom existentially chooses the
+two graph values and uses interpreted equality or order; a negative
+atom takes the logical negation of this formula. Translate quantifiers
+as $\forall z(\D(z)\to{-})$ or $\exists z(\D(z)\land{-})$ with a
+fresh target name inserted at the front of $v$. Formula negation
+translates, under the domain guards, to logical negation by induction
+on the tags and classical quantifier duality. Constants use classical
+truth and falsum. In the native compiler the latter is code 1.
+All syntactic comparisons here yield proof-code templates for
+equivalence under the guards, since term values exist and are unique
+modulo the interpreted equality.
+
+We spell out the commutations needed below. The pinned \file{shift}
+increases each free variable index by one and preserves bound indices;
+it traverses all formula and term constructors. Hence translating
+$\mathrm{shift}(p)$ under $(z::e,v)$ is translating $p$ under $(e,v)$.
+More generally under $(e,v)$ it agrees with $p$ at the tail of $e$.
+The tail of an exhausted vector keeps its default. The proof at a free
+leaf is lookup $(z::e)(i+1)=e(i)$, and at a binder both bound vectors
+are extended by the same fresh name. The source substitution of a
+vector $w$ of terms replaces bound-variable index $i$ by $w_i$;
+free leaves are retained and functions are rebuilt componentwise.
+Under a binder change $w$ to \file{qVec}: prepend bound variable 0
+and increase by one every bound index in the old terms. A bound
+leaf at zero now denotes precisely the fresh binder. An old slot $i$
+is at $i+1$, and increasing its term's bound indices compensates for
+that new binder in its interpretation. This proves substitution
+commutation at a quantified formula from the induction on its body;
+at a function and atomic relation choose the respective graph outputs
+and use totality and equivalence congruence. Applying this construction
+simultaneously to the bounded term vector uses finite concatenation.
+The argument works at all authorized bounds and allows unused spare
+vector entries. The branch on an unbound slot is never used on a
+well-formed input with a long enough vector.
+
+In particular the literal \file{free L p} is
+$\mathrm{subst}([\mathrm{fvar}(0)],\mathrm{shift}(p))$;
+under $z::e$ it interprets the body $p$ with bound slot 0 given $z$
+and the old free environment $e$. The literal \file{setShift} maps the
+HFS set $s$ to exactly the images of its members under shift, with
+duplicates discarded. This follows either by the defining bit-mask
+comprehension or by successively adjoining the image while enumerating
+the occupied indices. Reshuffling or duplicating the disjunction
+for a sequent gives an equivalent formula by a finite propositional
+proof: eliminate each original disjunct to its occurrence in the
+other list and combine the cases. The algorithm is uniform when the
+number of entries is a coded internal value.
+
+\section{The pinned axiom predicate}
+The ordinary theory is the union of Foundation's finite
+\file{PeanoMinus} and the full \file{InductionScheme}. Its
+\file{PeanoMinus.delta1} uses \file{ofFinite} on the actual finite
+set of axioms. That construction chooses a finite list enumerating
+the set and tests a disjunction of numeral equalities with the
+encoded formulas. Induction on this fixed list shows that in PA
+it accepts exactly these numerals, independently of enumeration
+order. Case splitting on the constructors of \file{PeanoMinus}
+and on the four function and two relation symbols gives exactly
+17 arithmetic axioms and nine equality axioms: reflexivity,
+symmetry, transitivity, congruence for $0,1,+,\cdot$ and for equality
+and order. The encoding of each closed finite axiom coincides with
+the constructor tree of the preceding section: the term encoder uses
+the variable/function tags and vector cons, and the formula encoder
+uses the eight displayed tags on inductively encoded subexpressions.
+These are also the encodings in \file{Term/Coding.lean} and
+\file{Formula/Coding.lean}. The finite-order interpretation supplies
+the corresponding proofs and the universal closures.
+
+For clarity the other branch of the actual arithmetic test
+\file{FirstOrder/Incompleteness/Definability.lean} is
+$\file{InductionR}(\mathrm{true},p)$, requiring witnesses
+$m,b\le p$ and $k\le h$ such that
+\[
+\begin{split}
+ &p=\mathrm{alls}(b,m),\quad b\text{ is a formula tree},\quad
+ \mathrm{shift}(b)=b,\quad \mathrm{bv}(b)=m,\\
+ &h=\mathrm{subst}(\mathrm{fvarVec}(m),b)
+       =\mathrm{indBodyVal}(k),\qquad
+ k\text{ is a semiformula at depth }1 .
+\end{split}
+\]
+The finite test and this branch are the two disjuncts of the
+actual $\Delta_1$ predicate. Its \file{chInd} existential graph
+adds witnesses for the displayed functions. The unique-value
+recursions just described substitute the same values in this
+graph; hence no additional branch or standardness condition is
+introduced here. In the tests on valid $p$, these arithmetic
+annotations can be obtained by bounded search over $m,b,k$ with
+the stated $h$. We use the witnesses as given, including $m$ when
+some positions are unused.
+
+A formula fixed by free shift has no free variable occurrence:
+constructor injectivity propagates equality to every subterm; a
+free leaf with index $i$ would force $i+1=i$. Choose $m$ fresh
+target names $y_0,\ldots,y_{m-1}$ (the list is empty for $m=0$).
+Use a free environment $e_y(i)=y_i$ for $i<m$ and an additional
+fresh default name $u$ otherwise. The literal $\mathrm{fvarVec}(m)$
+has $i$th entry $\mathrm{fvar}(i)$ for $i<m$, by its vector recursion.
+Thus the translation of $h$ under $e_y$ agrees with that of $b$
+under the bound slots $y_0,\ldots,y_{m-1}$, by the vector substitution
+lemma. The automatic shift-invariance of $b$ removes any dependency
+on its free environment. Notice this argument does not identify $m$
+with any free-name count recomputed from $k$.
+
+The literal $\mathrm{indBodyVal}(k)$ is
+\[
+ k[0]\ \longrightarrow\
+ \big(\forall z(k[z]\to k[z+1])\ \longrightarrow\ \forall z\,k[z]\big),
+\]
+where the first substitution is the one-term vector of constant zero,
+and inside the successor body it is the vector of bound term
+$\#0+1$. These are the two actual \file{substCode} literals. Translate
+$k$ using one bound slot for the induction variable and $e_y$ for
+its parameters. Term substitution commutation and the equation
+$x+1=Sx$ identify the translation of the displayed expression with
+the parameterized domain induction instance proved in the finite-order
+paper. Consequently from the hypotheses $\D(y_i)$ and $\D(u)$
+we have a proof of the translation of $b$ in the listed bound slots.
+Generalize over $y_0$ first, then $y_1$, up through $y_{m-1}$,
+discharging each guard at that introduction. This forms the exact
+$m$ relativized universal binders in $\mathrm{alls}(b,m)$. It leaves
+the innermost slot numbered 0 as required. If the unused default
+hypothesis $\D(u)$ is still present, generalize it and use the already
+proved $\exists u\,\D(u)$: the concluded closure of $b$ has no free
+$u$. The argument also works for $m=0$. An arbitrary incoming node
+environment is then added by weakening. Every generalization is
+at a genuinely fresh name and is repeated the specified \emph{internal}
+number of times. This proves the axiom supplier inside PA without a
+theorem comparing an independently chosen target closure count to $m$.
+
+\section{Turning a numeric source derivation into a target proof}
+Associate to a sequent $s$ the disjunction $C_e(s)$ of translations
+of the occupied formula indices under $e$, with falsity as empty
+disjunction. We construct a $\T$ proof of
+$\delta(e)\to C_e(s)$ for an arbitrary well-formed source derivation
+with end sequent $s$. Such a $\T$ proof is a line/list proof in
+the finite-order paper's named-variable first-order presentation;
+the native compiler then applies. The full unfoldings of the ten
+cases of \file{Proof.Basic.Phi} follow. All same-sequent context
+formulas are represented in the disjunction, including any principal
+formula retained by Foundation. We freely contract and weaken these
+disjunctions using the earlier explicit proof algorithm.
+
+\begin{description}
+\item[0, axL.] Payload $p$ with $p,\mathrm{neg}(p)\in s$. Negation
+commutation and propositional excluded middle give $C_e(s)$.
+\item[1, verum.] Payload zero, $\top\in s$. Introduce this disjunct.
+\item[2, and.] Payload $p,q,d_p,d_q$, with $p\land q\in s$ and
+child sequents $s\cup\{p\}$ and $s\cup\{q\}$. Under the guard, if
+$C_e(s)$ fails, both translated conjuncts follow, contradicting that
+failure. Discharge it classically.
+\item[3, or.] Payload $p,q,d$ with $p\lor q\in s$ and child
+$s\cup\{p,q\}$. The child cases each give $C_e(s)$.
+\item[4, all.] Payload $p,d$ with $\forall p\in s$ and child
+$\mathrm{setShift}(s)\cup\{\mathrm{free}(p)\}$. Use the child
+proof for environment $z::e$ with $z$ fresh. From $\delta(e)$,
+$\D(z)$ and failure of $C_e(s)$, the shift and free lemmas give
+$\Tr(p)$ at $z$. Discharge $\D(z)$ and generalize the fresh $z$,
+then derive $C_e(s)$ from the principal disjunct. This choice handles
+free indices present in the principal formula or other context formulas.
+\item[5, exs.] Payload $p,t,d$, with $\exists p\in s$, $t$ a
+well-formed term with no exposed bound slot, child
+$s\cup\{\mathrm{subst}([t],p)\}$. Under the domain guard choose a
+domain value for $t$ using its total graph. From a failed context and
+the child, substitution commutation yields the interpreted body at this
+value. Introduce the guarded existential and eliminate the term witness.
+\item[6, weakening.] Payload $d$ with child sequent contained in $s$.
+Map each disjunct to its inclusion in $s$.
+\item[7, shift.] Payload $d$ with $s=\mathrm{setShift}(s_d)$. Use
+the child proof with the tail of the incoming environment; its domain
+hypotheses follow from $\delta(e)$. The shift lemma identifies its
+disjunction with the conclusion. If the incoming vector is exhausted,
+the tail still uses its original default.
+\item[8, cut.] Payload $p,d_1,d_2$, child sequents $s\cup\{p\}$ and
+$s\cup\{\mathrm{neg}(p)\}$. Resolve the two disjunctions by classical
+propositional deduction and negation commutation.
+\item[9, theory axiom.] Payload $p$ with $p\in s$ and the actual
+ordinary axiom predicate accepting $p$. Use the supplier from the
+preceding section and introduce its disjunct.
+\end{description}
+In cases 2--9 the first component before the tag is always the parent
+sequent. In every case the predicate checks that it is a set of
+well-formed formulas. These conditions exclude malformed syntax
+from the recursive argument. All child indices are bounded strictly
+by the parent code, so PA proves the construction by strong induction
+on that code with all environments quantified. More explicitly, a
+derivation can be unfolded as a binary branching tree of depth at
+most $d$: its node paths have length at most $d$ and at most $2^{d+1}$
+slots suffice. Along a path form the required environment by successive
+finite front insertions and tail removals; its default persists.
+Process the unfolded tree in postorder and append the indicated finite
+rule proofs with adjusted earlier indices. Fresh identifiers can be
+allocated from a counter disjoint from the finite input and active
+hypotheses. Formula/body inductions and indexed-vector constructions
+are primitive recursive as explained above. At no point is a distinct
+witness required for each external standard parameter. The algorithm
+builds a single proof from the whole internal input.
+
+For $s=\{\mathrm{qqFalsum}\}$ one obtains $\delta(e)\to\bot$.
+Take an empty name vector with a single default $u$. From
+$\exists u\,\D(u)$ and $\forall u(\D(u)\to\bot)$ conclude falsity
+in $\T$. Its native realization is precisely formula 1.
+Composing the constructed proof codes gives
+\[
+ \PA\ \vdash\
+ \bigl(\exists d\,\mathrm{Proof}_{\mathrm{Peano}}(d,
+ \mathrm{qqFalsum})\bigr)\ \longrightarrow\
+ \bigl(\exists w\,\mathrm{NativeLineProof}(w,1)\bigr).
+\]
+The three linked constructions are a new direct argument for
+hypothesis P of the frozen PA184 manuscript. They have not received
+a full independent review. The PA184 literal calibration still requires
+the separate all-register command contract K; this paper supplies no
+claim about those macros.
+
+\section*{Source applications}
+The graph definitions examined at the revision above are in
+\file{vendor/Foundation/Foundation/FirstOrder/Arithmetic/Bootstrapping/Syntax}
+under \file{Term/Basic.lean}, \file{Term/Functions.lean},
+\file{Formula/Basic.lean}, \file{Formula/Functions.lean},
+\file{Formula/Coding.lean}, and \file{Proof/Basic.lean}, and in
+\file{FirstOrder/Incompleteness/Definability.lean}. Paths are relative
+to the vendored PA196 project. The project files
+\file{ArithmeticSupport/Calibration/FoundationPAAxiomCodeInduction.lean}
+and \file{FoundationPAAxiomCodeFinite.lean} identify the exact same
+induction-witness fields and the finite enumeration. The text above
+reproduces their required application directly. The underlying family
+of proofs of the 17 translated arithmetic axioms, the nine equality
+axioms, and induction with parameters is given in the finite-order
+paper. The only external inputs here are the frozen definitions of
+the mathematical object; no external theorem of completeness is used.
+\end{document}

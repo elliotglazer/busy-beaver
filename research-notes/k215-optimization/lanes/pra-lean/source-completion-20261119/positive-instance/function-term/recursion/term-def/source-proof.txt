@@ -1,0 +1,227 @@
+PRA243 actual Term defining-equation instances, 2026-11-19
+
+Status: SOURCE_PREPARED_PENDING_INDEPENDENT_REVIEW_AND_LEAN.
+This packet constructs the two missing Term recursion cases from actual finite
+Function/Term data, then assembles every frozen DefiningEquation case under an
+arbitrary simultaneous substitution. It does not assume a recursion equation,
+compiler correctness theorem, logical reflection, or endpoint premise.
+No build, proof/certificate/machine replay, remote action, prior-file edit,
+frozen-file edit, or proof-status promotion occurred.
+
+Exact scope and source inputs
+New files, only in positive-instance/function-term/recursion/term-def/:
+ Champion/PRA243/Proof/EquationCompiler/TermRecursionInstances.lean
+ Champion/PRA243/Proof/EquationCompiler/DefiningEquationInstances.lean
+The existing Meaning, FunctionCodes, TermCompilation, HornEquality, PackedTuples,
+RecursionEquations and ParameterFreeRecursion were inspected and remain unchanged.
+The authoritative frozen source is StandardPRA.Function/Term/DefiningEquation in
+Champion/PRA243/Meaning.lean, including its actual subst/rename/zero/succ/finCase.
+The prior target note and all exact hashes are in input-pins.json.
+
+The recursion dependency has now received independent SOURCE_REVIEW_PASS_PENDING_LEAN,
+recorded at lanes/k214-lean/source-completion-20261119/pra-recursion-independent-review/
+review.txt, SHA2563061f036b6218aba3aa9b3cf056f5d0148b61e1768e577ed1c97a01a51d7922f.
+That is source acceptance, not compilation. RecursionEquations remains
+f74d082ac2425c5725b1b68016582b3fee4b64fc71ce3faae16eb6a52495e035;
+ParameterFreeRecursion remains
+a0ed1177a36b043fd8990070f387898d44474587e9f97f94e2e8491cf362b2fe.
+Its already proved-source laws are consumed as actual Horn derivation constructors,
+not passed as hypotheses. No compiler receipt is inferred for any new module.
+Historical unobserved batch results are neither queried nor required here.
+
+Literal carriers and representations
+Function n is the existing finite indexed description: zero, successor,
+projection, positive-outer-arity composition and primitive recursion. If g has
+arity n and h has arity n+2, primRec g h has arity n+1. The recursion arguments
+are (index,previous result,parameters), exactly as in the frozen recSucc body.
+Term n has only var and app. zero is app (zero 0) Fin.elim0; succ t is app succ
+with its singleton constant argument vector. subst replaces variables and recurses
+through every actual app argument. finCase selects the literal zeroth coordinate
+and successor tail. No variable/function carrier, binder convention, equation
+schema, numeric tag or final declaration has changed.
+
+termCode is still defined only for Term(k+1). All new Horn-level Term consumers
+therefore target an explicitly nonempty context. Source contexts in the generic
+instance theorem are arbitrary n, including zero. The actual substitution maps
+that source into Term(k+1). The closed consumer uses the unchanged one-variable
+rename embedding of closedTermCode, not a new meaning for termCode at arity zero.
+
+pack is unchanged: empty is Z, singleton is its coordinate, and longer tuples
+are nested pairs with no terminal zero. applyCode is the bare function code for
+arity zero and function code composed with pack for positive arity. This is why
+both new recursion constructors split on parameter arity; the no-parameter input
+is a singleton, while positive parameters use an index/parameter pair.
+
+The notation C,P,E,I,B,T below is only the exact frozen Horn notation:
+I=P(L,R), B=P(Z,I), T=P(C(S,L),R), E the raw equality formula code.
+Every Horn proof in this packet is built by existing schema/MP constructors.
+Raw numeric collisions (equal with iterate; imp with compose) remain intact.
+There is no injectivity, decoding, tag-distinctness, arithmetic evaluation,
+canonical representation or valid-code premise.
+
+Three actual tuple proofs
+baseOnArgument v constructs Bv=P(Z,v): distribute P(Z,I) through v, then consume
+the retained zero schema and the derived left identity. It is uniform in raw v.
+advanceOnPair v A constructs T(P(v,A))=P(Sv,A): distribute the pair, reassociate
+SL against P(v,A), consume the left projection under S, and use the right
+projection for the second coordinate. v and A are arbitrary raw codes.
+recursionViewOnPair F v A constructs
+ P(L,P(F,R)) P(v,A) = P(v,P(F P(v,A),A)).
+It distributes twice, consumes both actual projections, and retains F P(v,A)
+literally by reflexivity. No value of a recursive call is assumed or computed.
+These three proofs are consumed by the two new Term instance constructors.
+
+Term REC0, with every actual argument vector
+recursionZeroInstance accepts only k,n,g,h,args data:
+ g:Function n; h:Function(n+2); args:Fin n -> Term(k+1).
+Its exact output compares termCode(app (primRec g h) (finCase zero args)) with
+termCode(app g args).
+For n=0, the singleton tuple is exactly the code of zero; app g args is the bare
+nullary G. functionRecursionBaseZero g h supplies FZ=G directly. Its earlier proof
+consumes actual nullary syntax constancy, not a new blanket constant assumption.
+For n=m+1, put A=pack(n, i -> termCode(args i)). The term output is
+ F P(Z,A) = G A.
+The constructed chain is
+ F P(Z,A) = F(BA) = (FB)A = GA.
+The first step consumes baseOnArgument A in reverse under F; the second uses
+associativity in reverse; the last postcomposes the actual functionRecursionBase
+m g h proof with A. This retains all actual parameters, including the singleton
+parameter case. The Function code and Term code changes are definitional only.
+
+Term RECS, with arbitrary actual index and parameter terms
+recursionSuccInstance adds index:Term(k+1), and returns the literal frozen-order
+step equation with h arguments index, recursive application, then args.
+For n=0, let v=termCode index and F=functionCode(primRec g h). The terms compile to
+ F(Sv) = H P(v,Fv).
+Reverse associativity yields (FS)v; postcompose functionRecursionStepZero g h
+with v, reassociate to H(P(I,F)v), distribute, and consume Iv=v. The old input
+adapter's dummy never appears as an added ordinary Term coordinate.
+For n=m+1, let A be the actual packed parameters and V=P(v,A). The exact chain is
+ F P(Sv,A) = F(TV) = (FT)V = (H P(L,P(F,R)))V
+            = H(P(L,P(F,R))V) = H P(v,P(FV,A)).
+The first equality is advanceOnPair v A in reverse under F; the next is reverse
+associativity; the third consumes the actual functionRecursionStep m g h proof
+postcomposed with V; the last two use associativity and recursionViewOnPair.
+The final triple is precisely pack(n+2) at the frozen h argument order, including
+n=1's three-coordinate case. No recursion result, equality proof or source
+interpretation is an input to either instance constructor.
+
+Actual syntax normalization and its consumers
+The second module proves seven elementary equalities of frozen syntax:
+- termSubstZero compares the two empty argument vectors by Fin0 elimination.
+- termSubstSucc follows the literal unary app/subst definitions.
+- termSubstFinCase proves the actual head/tail equality at every finite index
+  by cases zero/successor; it handles zero tail arity without a default value.
+- termSubstAppFinCase consumes that vector equality under the actual app constructor.
+- termFinCaseEta reconstructs a complete substitution vector from its zeroth
+  coordinate and successor tail, again pointwise on every index.
+- termSubstIdentity is structural induction on actual var/app terms, using each
+  child IH under app and function extensionality on the actual argument vector.
+- termSubstVariables is the analogous structural proof identifying substitution
+  by variable terms with the exact existing rename operation.
+These equalities concern finite syntax. They are not assumptions equating raw
+Horn codes or extra equality schemas inside the Horn calculus. Congruence on
+Lean syntax merely aligns the actual term instance demanded by the source rule.
+All seven have direct consumers in the DEF assembly or its context consumers.
+
+Five-case DefiningEquation assembly, respecting Prop/Type
+Frozen DefiningEquation is Prop-valued, while Horn.Derivation is Type-valued.
+definingEquationInstance therefore concludes
+ Nonempty(Derivation(E(termCode(s.subst sigma),termCode(t.subst sigma))))
+for an actual d:DefiningEquation s t and arbitrary sigma:Fin n -> Term(k+1).
+The proof cases on d only into that Prop. Within every case it constructs an
+actual Horn proof and introduces Nonempty with that witness. No Classical.choice,
+Nonempty elimination into Type, changed equation carrier, axiom, or new assumed
+compiler-correctness field is introduced. A data-driven constructor still returns
+Derivation directly in the two recursion helpers above and the three earlier
+zero/projection/composition helpers.
+
+zero: consume termSubstZero for the right side and zeroInstance n sigma for the
+actual substituted variable-vector application on the left.
+proj: actual substitution of var i is sigma i; consume projectionInstance at
+every well-typed coordinate. The empty projection case remains impossible by Fin0.
+comp: simultaneous substitution distributes through both actual app levels by
+the literal Term.subst definition. Consume compositionInstance with exactly the
+same outer g, component vector fs and actual sigma. Nullary composition remains
+covered by the earlier real nullaryComposition proof, without evaluation.
+recZero: termSubstAppFinCase and termSubstZero turn the original source head/tail
+vector into finCase zero sigma; consume recursionZeroInstance g h sigma.
+recSucc: take index=sigma fzero and parameters i=sigma(i.succ), and obtain the
+actual recursionSuccInstance. Its inner recursive input is finCase of that head
+and tail. termFinCaseEta sigma identifies this with the full original sigma,
+which is exactly the substitution into the recursive application of Term.var.
+termSubstAppFinCase, termSubstFinCase and termSubstSucc identify both outer
+source vectors with the displayed witness. No coordinate order is exchanged.
+
+This is all five constructors of the literal source datatype. There is no catchall,
+failed-input branch, postulated recursion law or fallback proof. Every returned
+Nonempty is witnessed by a corresponding actual earlier proof constructor.
+
+Real context and closed-term consumers
+definingEquationInContext invokes the complete aggregate with sigma=Term.var
+in the original nonempty context, then consumes termSubstIdentity on both sides.
+Its only proof premise is the actual source DefiningEquation certificate.
+closedDefiningEquation invokes the same aggregate with target context one and
+sigma(i)=var(Fin.elim0 i), for the actual empty source domain. termSubstVariables
+identifies this substitution with the existing empty-domain rename into Fin1.
+Unfolding only closedTermCode yields the exact existing closed compiler output
+on both sides. It never calls termCode directly on Term0, assumes dummy-variable
+independence, invents an argument for Fin0, or extracts a Type witness by choice.
+Both consumers remain Prop-valued Nonempty claims and consume their actual d.
+
+Binder/definition audit
+There are15 new declarations:5 data-driven Horn proof constructors and10 source
+syntax/assembly theorems. binder-audit.json lists all59 explicit and implicit
+input binders:34 SOURCE_DATA,22 TYPING,3 SOURCE_PROOF, no STANDING or EXCESS.
+The three proof binders are exactly the actual frozen d certificates in the
+aggregate and its two context consumers. Their type is the original
+StandardPRA.DefiningEquation s t; each is consumed. None assumes the desired Horn
+derivation or any global reflection/endpoint. The recursion helpers have no
+logical proof inputs at all. Arity variables form the exact carriers; there are
+no hidden section variables, typeclass assumptions, injectivity/positivity
+requirements, semantic functions or correctness suppliers.
+BODY_MATCH: each new output is the finite constructor chain or structural proof
+above against literal frozen definitions. PUBLIC_CARRIER: arbitrary exact
+Function/Term data and arbitrary finite substitutions at the stated contexts.
+WELL_DEFINEDNESS: finite constructor composition or structural recursion on the
+frozen term datatype. CHOICE_INDEPENDENCE: no choice or representative selection.
+DEFINITION_VERDICT: source-only helper proofs, not new final meanings or endpoints.
+
+Bounded static checks
+check_source.py independently hashes all declared inputs, the existing recursion
+independent review, prior target note and stage3 acceptance, all eight anchors
+and three Meaning files. It traverses ten actual Champion modules under the
+explicit future overlay, scans for holes/custom axioms/unsafe/native_decide and
+quarantined imports, checks delimiters, enumerates every declaration-header binder,
+and checks all five branch/consumer markers. It does not execute any Lean code,
+producer checker, certificate, arithmetic compiler, machine or remote service.
+The two new files contain9763 bytes/1025 lexical tokens and zero generated trace
+terms. The static checker took0.0742415999993682 seconds; total small process work
+remained below25 seconds and artifacts below3 MiB/50000 terms.
+The only new source option is autoImplicit false. Existing raw arithmetic code
+constructors remain locally irreducible. External non-Champion imports are
+recorded as an unaudited source frontier. Static source absence of holes cannot
+prove elaboration or transitive axiom closure. No production overlay was installed.
+
+Exact remaining work
+1. Independent source review of these fixed bytes and the Prop/Type boundary.
+2. Separately authorized isolated elaboration of the actual pinned dependency
+   closure, these two files, and axiom/type inspection. In particular verify
+   dependent cases on n and DefiningEquation, Fin successor/proof-irrelevance
+   reductions inside pack, all change goals, simp-only rewrites under nested
+   app/finCase, and the final closed rename/substitution conversions. Source-level
+   proof inspection found matching equations, but no compiler result is claimed.
+3. Full finite equation-interpreter assembly still needs every remaining logical
+   equation rule and the actual Goodstein/equational-induction constructor. This
+   packet supplies DEF instances, not that interpreter or an induction oracle.
+4. Positive-instance interpretation and Boolean/Horn production from the exact
+   original PRA refutation remain open. No E(Z,C(S,Z)) derivation has been supplied
+   to ConstantOneConversion. The Hilbert/LK/tuple consumption, unobserved historical
+   result evidence, and separate literal machine obligations retain their prior
+   status. No frozen champion endpoint follows from these local DEF constructors.
+
+DRAFT_ANCHORS:8 unchanged DRAFT_SORRY/FROZEN_UNPROVED, including all3 PRA243 anchors.
+FROZEN_MEANINGS:3 unchanged.
+UNREGISTERED_SORRIES:0 in the checked ten-module Champion source closure.
+DRAFT_IMPORT_VIOLATIONS:0 in that source closure.
+SEALED_THIS_TURN:0. No kernel node or proof status promoted.

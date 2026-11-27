@@ -1,0 +1,94 @@
+QH1/stream1 numerical decoding, 2026-11-12
+
+gamma_value_core.py adds two closed M6 components. All earlier QH1 pins and
+Q316 tables remain unchanged. This component decodes numerical arguments;
+it does not materialize a formula or implement a complete proof checker.
+
+Gamma-value interface
+
+Initially r0=p is any natural, r1 through r6 are zero, and r7 and r8 are
+arbitrary caller registers. The input convention remains
+Code(empty)=1 and Code(bit::tail)=2*Code(tail)+bit.
+
+gamma_value consumes one Elias-gamma token for n+1. Success returns n in
+r4, one in r5, and the exact unread suffix in r0. Failure returns zero in
+r0, r4 and r5. At either exit r1, r2, r3 and r6 are zero; r7 and r8 are
+unchanged. Thus a decoded zero is distinguished from failure by r5.
+
+The prefix loop counts zeros in r3 until its first one. During the payload,
+r4 tracks the value of the binary prefix beginning with that one, minus
+one. It starts at zero. Reading payload digit d updates it to 2*r4+1+d.
+After exactly r3 payload digits this is n. This recurrence eliminates a
+final subtraction and treats n=0 without a special case.
+
+The doubling helper transfers r4 to r6 with two increments per unit and
+then transfers r6 back. It changes r4=v to 2v, clears r6, and leaves every
+other register unchanged. Its exact source cost is 10v+2. The prefix loop
+has already cleared r6 before the first use of this helper.
+
+Every read tests whether a terminator was consumed. A failed prefix clears
+validity and its bit temporary; the payload loop then clears its pending
+count. A failed payload also clears the partial decoded value. No failed
+input can leave an apparently valid index or run indefinitely.
+
+Uniform gamma source-time bound
+
+For every p, including malformed streams, gamma_value uses at most
+150*(p+1) source steps, excluding a surrounding halt. Let L be its number
+of digit reads, including an attempted terminator read. Then L<=p+1.
+
+The input is halved on every read, so the sum of input values at binary
+pop entry is at most 2p. All pop calls cost at most 8p+2L. If v_j are the
+partial decoded values immediately before payload updates, then
+v_(j+1)>=2*v_j+1. Their sum is at most the final partial value, itself at
+most p. All doubling calls therefore cost at most 10p+2L. If decoding
+fails, clearing the partial value costs at most 2p+1. Prefix/payload
+flags, branches, pending-count cleanup and fixed setup add at most
+40L+30. Consequently
+
+  total <= 20p+44L+31 <= 150*(p+1).
+
+All working registers are at most p+1. The arbitrary preserved r7 and r8
+do not affect source time. Physical tape time will also depend on the
+initial register file and spare-tail growth.
+
+First record path
+
+q_axiom_record has the same register interface. It recognizes four zero
+opcode bits followed by gamma(n), accepting exactly n<7. Success returns
+the selector n and unread suffix. Other opcodes, out-of-range selectors
+and truncated input return r0=r4=r5=0 and clear all working registers.
+Other opcodes are rejected by this specialized path; the global dispatcher
+has not yet been built.
+
+Four nested digit checks recognize the exact 0000 prefix. After numerical
+decoding, seven nested conditional decrements distinguish n<7 from n>=7.
+r6 records those decrements, so a successful guard restores the original
+selector. A failing guard clears the remainder and its count. No original
+proof-line data or caller register is lost on success.
+
+For all p this component uses at most 300*(p+1) source steps. Its four
+opcode pops cost at most 8p+8. Their branches add at most 40 steps. The
+gamma call costs at most 150*(p+1). The seven-way guard, restoration and
+possible cleanup cost at most 4p+50. This gives at most 162p+248, which is
+below the stated bound. Early failures satisfy the same bound.
+
+This path only decodes the selector. Turning it into the corresponding
+pinned Q_AXIOMS formula is still an open compiler step. In particular,
+passing this decoder is not a claim that any proof line has been inferred.
+
+Checks and size
+
+The doubling helper passes 65 exact-cost cases. Gamma decoding passes
+4,161 cases against Reader.natural, including exact unread suffixes and
+64 targeted zero, nonzero and truncated tokens. The record path passes
+4,123 cases, including 26 targeted valid/invalid selectors and truncated
+records. Both run exhaustively on initial numeric inputs 0 through 4096.
+Every test begins with nonzero r7 and r8 and checks the full final register
+file. Neither source tree contains an instruction accessing r7 or r8.
+Both independent source CFG resolvers agree.
+
+Gamma decoding has 66 primitive leaves, 70 source DAG nodes, depth 19 and
+maximum zero run 4. The specialized Q-axiom record path has 267 leaves,
+135 DAG nodes, depth 62 and maximum zero run 4. No physical state count,
+kernel theorem or full quantified proof-search machine is claimed.

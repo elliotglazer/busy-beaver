@@ -1,0 +1,178 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}\usepackage{amsmath,amssymb}\usepackage[margin=1in]{geometry}
+\newcommand{\PA}{\mathrm{PA}}\newcommand{\file}[1]{\texttt{\detokenize{#1}}}
+\title{Emitting the original Foundation proof in the reverse PA184 implication}
+\author{PA184 project}\date{November 27, 2026}
+\begin{document}\maketitle
+The PA184 manuscript translates native proof lines into ordinary
+arithmetic proofs using binary membership, ordinary identity and full
+induction. To pin the output proof representation, we give an emitter
+for those first-order proofs in Foundation's ten-tag sequent calculus
+at BusyBeaver revision \texttt{88c1fdbbddb1f9759d9a12a6345acfecfbcdcbfc}.
+All formula codes, source rule conditions and the exact induction
+predicate are as defined in \file{foundation-refutation.tex}. This
+supplement concerns the ordinary proof \emph{constructed} by the
+native-to-ordinary direction.
+
+\section{Named-variable proof front end}
+Use ordinary arithmetic terms and classical formulas with falsum,
+implication and universal quantification. Negation, disjunction,
+conjunction and existential quantification have their usual classical
+meanings. A proof emitter may use propositional deductions, MP, fresh
+generalization, universal instantiation at any term and the actual
+closed PA axioms. Classical first-order deductions with temporary
+hypotheses compile into these rules by keeping the hypotheses as
+antecedents. At a generalization with eigenname absent from the
+hypotheses, the ordinary quantifier distribution rule
+$\forall x(A\to B)\to(A\to\forall xB)$ for $x$ absent in $A$
+moves the context outside. We implement this rule below. Existential
+elimination is the classical dual: from $\forall x(P\to C)$ and
+$\exists xP$, contrapose under a fresh parameter if $C$ is independent
+of it. Equality congruence for arbitrary formulas follows by structural
+induction from the finite equality axioms for atomic relations and
+function symbols, with fresh binders at the quantified step.
+Thus the calculations in the native soundness proof can be made in
+this front end; introduced defined functions are eliminated by their
+arithmetical graphs and proved totality/uniqueness.
+
+A target sequent is a bit-mask set $s$ interpreted as its disjunction;
+$\vdash s$ here denotes its actual Foundation numeric proof object.
+Logical constructors always use Foundation's negation-normal-form
+tags. Let $\bar p$ denote its normalized negation, obtained by
+swapping connectives/quantifiers, signs and constants. By structural
+recursion $\overline{\bar p}=p$ on well-formed formulas. The output
+for a source implication $A\to B$ is $\bar A\lor B$. A native
+source formula $I(0,0)=0$ is handled by the fixed ordinary
+propositional equivalence between truth and truth implying truth,
+as in the main paper.
+
+\paragraph{Propositional proof production.}
+A propositional sequent true under all valuations of its finitely
+many schematic atoms gives an actual target proof. These atoms may
+themselves be arbitrary target formulas. For a fixed valuation put
+in the context the complement of each signed assumption. To derive
+a signed atom use rule 0 (\file{axL}) on the complementary pair.
+A signed truth constant uses rule 1. To derive a true conjunction,
+derive the two conjuncts by induction with the conclusion and context
+retained, then use rule 2. For a true disjunction, derive a true
+disjunct, weakening in the other if needed, then use rule 3. A false
+formula is derived as its true normalized negation, so these two cases
+and the signed atoms suffice. The other disjuncts in the desired
+sequent may be weakened in throughout. Resolve the two choices of the
+first unused atom with rule 8 cutting its formula against its negation.
+Iterate this for the finite valuation tree. This proves the advertised
+sequent with no valuation assumptions. Each induction is on the given
+propositional skeleton; the arbitrary substituted formulas are opaque.
+This procedure supplies conjunction, rearrangement and elimination of
+temporary assumptions by bona fide sequent nodes. MP uses two cuts:
+take the tautological sequent containing $\bar A,\overline{A\to B},B$,
+first cut with the proved $A$, then with the proved $A\to B$.
+
+\paragraph{Quantifier proof production.}
+Translate free source names through a finite environment to target
+free-variable indices; use the nearest lexical binding first for a
+bound occurrence. At a universal introduction choose its bound name
+at slot 0 while incrementing the free indices for the other names
+in the child. Under this environment the child body is precisely
+\file{free} of the target matrix; a context unaffected by the eigenname
+becomes \file{setShift} of the old context. Thus, by weakening the
+child if the principal formula is retained in the new sequent, rule 4
+builds the universal. The weakening has \file{setShift} of that
+principal as one more allowed formula. The one-term substitution case
+in \file{foundation-refutation.tex} proves the required exact coding
+equalities, or the proof can be constructed with the same name allocation
+throughout. A variable may map to an index already used elsewhere when
+performing a substitution, and bound variables are protected by their
+lexical scope.
+
+For universal instantiation at $t$, write $p_t$ for the substituted
+matrix and use the sequent $\{\exists\bar p,p_t\}$. Apply rule 5 at
+the term $t$. Its required child contains $p_t$ and
+$\bar p[t]=\overline{p_t}$, hence is an axL sequent. Rule 3 wraps
+this disjunction as the implication, retaining it by weakening where
+required. The dual gives existential introduction. To see the named
+distribution rule explicitly, from a sequent with $\bar A,\bar C,B(z)$,
+derive $\bar A,\bar C,\forall z B$ by the all rule when its first two
+formulas have no $z$. For the application
+$C=\forall x(A\to B)$, derive $\bar C,\bar A,B(z)$ by universal
+instantiation of $C$ at a fresh $z$ plus the propositional proof
+operation. Then generalize in exactly that sequent and close the
+implication. This supplies the context rule in the first paragraph.
+If the input is a DAG, duplicate a premise under renewed environments
+when needed; the unfolded tree has at most $2^{n+1}$ positions for
+binary proofs of length $n$ before adding the fixed rule derivations.
+
+\section{Emitting genuine PA axiom nodes}
+For any of the 26 closed finite axioms use rule 9 on a sequent
+containing its actual quoted code. The unrolled finite disjunction
+test accepts it; to obtain instances with particular terms use the
+preceding instantiation routine on its actual closure. This implements
+the ordinary equality rules for terms and formula congruences as well.
+For a parameterized induction line the following algorithm produces
+the numerical witnesses required by the original \file{InductionR}
+rather than appealing to an informal schema-recognition oracle.
+
+Compile its induction matrix as a semiformula $k$ with bound slot 0
+for the induction variable and ordinary free indices for parameters.
+Let $h=\mathrm{indBodyVal}(k)$ and set $m=0$ if $h$ has no free
+occurrence, otherwise $m=1+\max\{i:\mathrm{fvar}(i)\text{ occurs in }h\}$.
+This maximum is a bounded traversal. Close those free indices to
+bound slots as follows: at a term leaf for free $i$ under local binder
+depth $j$, put bound index $j+i$; leave locally bound occurrences
+unchanged and copy all tags. Call the result $b$. The formula $h$ has
+no exposed bound variable since $\mathrm{indBodyVal}$ opens the zero
+case and binds the step and universal conclusion. Thus $b$ has no free
+occurrences, and $\mathrm{shift}(b)=b$. Its exposed bound support is
+exactly $m$: at a converted leaf $j+i$, enclosing $j$ quantifiers
+leaves requirement $i+1$, existing local occurrences contribute zero,
+and one of the converted leaves attains $m-1$ when $m>0$.
+Substitution of the original \file{fvarVec} of length $m$ recovers
+$h$ exactly. At a binder the protected zero is retained and lifting
+all previous vector terms increments de Bruijn depth by one. This is
+an inverse to the displayed closing rule at every leaf. Set
+$p=\mathrm{alls}(b,m)$. Then $m,b\le p$: $b\le p$ by monotonicity
+of the outer constructors, and repeated positive wrappers give
+$m\le p$. The code $k\le h$ since $\forall k$ is a constituent
+of $h$. We have supplied exactly $m,b,k$ and their equality and
+recognition tests. Use rule 9 at $p$. To use the desired open induction
+instance, specialize the outermost slot first ($m-1$), then through
+slot 0, at the corresponding target free terms. Lifting under the
+remaining binders protects their indices. Slots absent from the
+matrix still receive their prescribed term. This also covers $m=0$.
+
+In the native soundness proof the only non-fixed ordinary axiom use
+is parameterized arithmetic induction for the chosen property (and
+its explicitly introduced auxiliary formulas). The emitter constructs
+those applications with this rule. In particular it never evaluates
+the property on nonstandard formula codes. It instantiates the PA
+proof template. To interpret exponentiation inside the language, define
+a value of $2^n$ by a length-$n+1$ history starting at one and doubling.
+Encode positional histories with the nonzero square-pair list cells
+of the prior paper; appending one entry gives a longer coded history.
+Existence follows by PA induction on $n$, uniqueness by agreement
+of two histories on their common index prefix. Division by a positive
+modulus has a quotient and remainder by induction on the dividend,
+either incrementing the remainder or resetting it on equality with
+the modulus; order and additive cancellation prove uniqueness.
+These are fixed PA proofs in the four-function language and all
+uses of the displayed graphs can be expanded in the ordinary
+templates. Lower-bit preservation on adding $2^n$ below the bound
+follows by divisibility of $2^n$ by $2^{i+1}$ for $i<n$, proved by
+repeated doubling. Its bit at $n$ is then set, with higher bits absent.
+The singleton bit of $2^v$ at $v$ and the diagonal $\neg\mathrm{Bit}(x,x)$
+follow from the same division identities and $2^x>x$ by induction.
+
+Compile along the supplied finite native derivation. For a head, use
+the corresponding ordinary proof template of the PA184 paper. At
+generalization and MP apply the constructors just described, translating
+a repeated premise in the required environment if needed. In a proof
+of code 1 the conclusion becomes $\mathrm{Bit}(x_0,x_0)$.
+Cut it against the fixed proof of its negation and weaken to the singleton
+source falsum. Concretely take the target sequent $s=\{\bot\}$ and use
+rule 8 at $\mathrm{Bit}(x_0,x_0)$ with the two proofs weakened into
+$s$ plus the respective cut formulas. The end field is the actual HFS
+singleton of $\mathrm{qqFalsum}$, and every appended node has its
+tag, sequent, witnesses and earlier child as in \file{Proof.Basic.Phi}.
+Thus the reverse map targets exactly the same ordinary proof predicate
+as the forward map.
+\end{document}

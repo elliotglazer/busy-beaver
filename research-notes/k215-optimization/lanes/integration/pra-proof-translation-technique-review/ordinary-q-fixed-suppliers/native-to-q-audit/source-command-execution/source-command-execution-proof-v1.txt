@@ -1,0 +1,375 @@
+Q218 command execution at the actual source boundaries
+Conventional all-input source proof, with a primitive recursive history construction
+
+1. Literal source and scope
+
+The source is lanes/q-machine/viable-alternative/q-full218/source.sites.json,
+SHA256 70cfd2c7fb18e49ac47d0e2ce9b578f4d3ef69943a8bad1efd72d167cea5ddfd.
+It has 4702 leaves. The only CH leaf is 10. We use the actual nine-register
+source semantics in M6/Source/Semantics.lean, SHA256
+8a3b455bd44831ce4f593dd32345dd53b17b8471bac13631b259e637faa88ce2.
+The register order is N,T,W,A,D,H,X,Y,L. Let C(i,r) denote control at site i
+with this complete vector r, and Steps the finite iteration of that source
+step function. A source halt, an ordinary exit and a malformed instruction
+are distinct. No argument below equates them.
+
+The accompanying source-binding.json has SHA256
+edd97770aded9a5453a5c0f5291cb72a3725b6a1d56b85248cb8de719b336c11.
+It lists every arithmetic macro interval and every resolved control edge
+used below, not just the opcode sequence. check_source_commands.py resolves
+paths independently using counted branch ancestors. CD's zero edge is
+ after(cut(path,0,1)); its positive edge is after(path).
+CB uses after(cut(path,0,k)); CC uses locate(cut(path,1,k)). CI uses after.
+The all-zero and all-one boundary cases follow the literal Semantics file.
+
+There are 342 exact arithmetic macros covering [50,4548), with no gaps or
+overlaps, and 179 explicitly listed other rows covering [4548,4702) and
+[0,25). Thus all 4677 rows of the command bodies, cleanup, SHIFT guard and
+stack decoder are bound. Rows [25,50) fetch and dispatch candidates; their
+fairness and startup connection are a separate supplier. None of our
+command proofs assumes those scheduler results.
+
+The source checks establish a fixed finite conjunction of literal row
+identities and finite symbolic calculations. Termination and arbitrary
+input correctness are proved below. This is not a new Lean theorem, a
+physical table simulation, or an internal weak-arithmetic consequence.
+Read-only generic proof sources and the actual Q218 Program are pinned in
+the binding's proof_sources list. Their old literal PA source bindings are
+not silently reused for Q218. We use their parameterized loop arguments,
+which we give explicitly here, and the new complete Q218 bindings.
+
+2. Arithmetic, stores, and the command theorem
+
+P(a,b)=triangle(a+b)+b, triangle(s)=s(s+1)/2. dec is the total Cantor
+inverse, with dec(P(a,b))=(a,b), including P(0,0)=0. Write Stack(xs,w) for
+the right fold of P over an arbitrary tail w. A stack tail need not have a
+nonempty-list encoding. I(a,b)=4P(a,b), R(a,b)=I(a,b)+1,
+E(a,b)=I(a,b)+3, Q(x,A)=I(A,x)+2, N(A)=I(A,1),
+Ex(x,A)=N(Q(x,N(A))) and And(A,B)=N(I(A,N(B))).
+
+All variables in the next three contracts range over arbitrary naturals.
+In particular t,w,d,h need not encode valid formulas or proofs and need not
+be zero. N and the residual L are arbitrary and are preserved. Clean X,Y
+is an explicit command boundary invariant, not a restriction on that
+four-field command store. A is zero at MP and SHIFT entry because dispatch
+has consumed the command tag; at AX entry A is the remaining selector.
+
+AX. Put D=d+x, H=h+y. Define the nine entries, in stack order:
+ r1=I(E(H,D),E(D,H));
+ r2=I(Q(D,A),I(Q(D,I(A,H)),Q(D,H)));
+ r3=Ex(D,E(H,D));
+ r4=I(E(H,D),I(R(A,H),R(A,D)));
+ r5=I(R(H,D),I(E(H,A),R(A,D)));
+ r6=I(Q(D,Q(A,H)),Q(A,Q(D,H)));
+ r7=I(Ex(D,Q(D,H)),H);
+ r8=I(I(I(H,d),D),I(I(D,H),I(A,H)));
+ r9=Q(d,h).
+The d,h in r8,r9 are the incoming cache values, not D,H.
+Put u=R(H,D), z=E(H,D), X0=R(z,u), Y0=R(H,u), Z0=E(u,D),
+ C0=Ex(z,Q(u,And(I(I(Y0,Z0),X0),I(X0,I(Y0,Z0))))),
+ Ev=I(E(H,D),Q(A,E(H,D))), Mv=I(R(H,D),Q(A,R(H,D))),
+ G=N(I(C0,I(Ev,N(Mv)))). This is the actual TEM-ordered G218(H,D,A).
+Let g=0 if A=H or A=D, and g=G otherwise. There is a positive finite
+source trace
+ C(50,[n,t,w,A,d,h,0,0,P(y,P(x,l))])
+   -> C(25,[n,g,Stack([r1,...,r9,t],w),0,0,0,0,0,l]).       (AX)
+This covers every raw incoming L by taking its first two Cantor components.
+No c!=a/b premise is needed to execute the command. Those guards decide
+whether the source returns G or zero.
+
+MP. Put v=d+k. There is a positive finite source trace
+ C(4583,[n,t,w,0,d,h,0,0,P(k,l)])
+   -> C(25,[n,t',w',0,v,0,0,0,l]),                         (MP)
+where (t',w')=(v,P(0,w)) if I(t,v)=h, and (0,w) otherwise.
+
+SHIFT. From C(4690,[n,t,w,0,d,h,0,0,l]), if t+h=1 there is a positive
+trace to control halted with vector [n,h,w,0,d,0,0,0,l]. Otherwise there is
+a positive trace to
+ C(25,[n,h,snd(dec(w)),0,d,fst(dec(w)),0,0,l]).              (SHIFT)
+There is no prior or intermediate halt in AX or MP. SHIFT visits CH10
+exactly in the indicated case. Determinism makes these the actual outcomes,
+not just some possible execution. No physical credit or padding invariant
+is included in these source-level statements.
+
+3. All-input arithmetic macro proofs and framing
+
+Each template in source-binding.json uses offsets relative to its start;
+its exit offset is its length. Its internal edges are exactly the listed
+ones. Register renaming for a decoder changes both its source and target
+registers in each instruction. Direct substitution into execute shows that
+this renaming and ordinal relocation commute with each step. This gives a
+literal proof for readH/readD as well as the W decoder. It does not rely on
+alpha equivalence, a name, or the old source's special exactSites theorem.
+
+Every argument below also quantifies over the full unrelated register
+frame f. An instruction only changes its named register. Induction through
+a loop therefore preserves all other register values, including N, any
+unread L and any unused parameter. The top-level macros used in the AX program restore X=Y=0 on clean entry.
+The PAIR, PART and TIMES components have the intermediate scratch results
+stated below. The following explicit invariants prove these claims.
+
+COPY r, seven rows, r in {A,D,H}. At entry r=v,T=t,X=0. Its first loop
+moves one unit from r into each of T and X in four steps. Induction on v
+ends with r=0,T=t+v,X=v after 4v+1 steps. Its second loop moves X back into
+r in three steps per unit, then one zero test. Thus after 7v+2 steps it
+exits with r=v,T=t+v,X=0 and the full remaining frame unchanged. The
+conditions r!=T,X hold literally for the three supplied registers.
+
+PAIR, ten rows. At entry T=t,X=x,Y=0, with W and the frame arbitrary,
+the first loop moves each T into both X,Y. After 4t+1 steps it reaches
+T=0,X=x+t,Y=t. The remaining triangular loop has invariant
+ (T=0,X=s,Y=y) -> (T=0,X=0,Y=y+triangle(s)).
+For s=0 it takes one zero test. For s+1, two steps remove one X and add one
+Y; 3s+1 steps move the remaining X to T; one jump enters the initial loop;
+4s+1 steps move T back to X while adding s to Y. This leaves the same
+invariant with s and y+1+s. Induction on s proves the displayed equation.
+Its exact length recurrence is q(0)=1 and q(s+1)=7s+5+q(s). Consequently
+the entire PAIR takes 4t+1+q(x+t) steps and returns Y=P(x,t), T=X=0.
+
+PUSH, nineteen rows. Starting T=t,W=w,X=Y=0, a three-step transfer loop
+moves T into X, then another moves W into T. Their lengths are 3t+1 and
+3w+1. At that point T=w,W=0,X=t,Y=0. The ten-row PAIR just proved returns
+Y=P(t,w),T=X=0. The final three-step transfer loop moves Y into W. The
+result is T=0,W=P(t,w),X=Y=0 with the full frame unchanged. A length is
+ (3t+1)+(3w+1)+(4w+1+q(t+w))+(3P(t,w)+1).
+This proof permits t=w=0. It never assumes that P distinguishes a stack
+list from an arbitrary tail.
+
+UNPAIR, fourteen rows, source register J and destination K, distinct from
+X,Y and each other. The first loop, with J=n,X=x,Y=y, decrements J and
+advances (x,y) to (x-1,y+1) when x>0, or (y+1,0) when x=0. Each advance
+increases P(x,y) by one. The x>0 round takes five steps. The x=0 round
+transfers the new Y to X and takes 3y+8 steps. Induction on the remaining
+J proves that from (n,0,0) the loop ends at J=0,(X,Y)=dec(n).
+More explicitly, let U(0,x,y)=1,
+ U(n+1,x+1,y)=5+U(n,x,y+1),
+ U(n+1,0,y)=3y+8+U(n,y+1,0).
+This primitive recursion on n records the exact first-loop length and its
+state invariant for arbitrary x,y. After it, a three-step transfer moves
+Y into J and another adds X into K. Thus J becomes snd(dec(n)), K becomes
+old K+fst(dec(n)), and X=Y=0. A full decoder length is
+ U(n,0,0)+(3snd(dec(n))+1)+(3fst(dec(n))+1).
+The eleven-row PART omits only the last transfer and leaves X=head,
+J=tail,Y=0. The total decoder has no empty-stack failure case.
+
+CONS, twenty-seven rows. Apply PART to W, obtaining X=a,W=b where
+(a,b)=dec(old W). Apply PAIR with initial T=t,X=a,Y=0. Finally the six-row
+TIMES loop drains Y, adding four to T per unit. Its length is 6Y+1 and
+its invariant is T+4Y constant. The result is T=I(a,t),W=b,X=Y=0, and the
+frame is unchanged. This is valid for arbitrary numerical W. In the AX
+symbolic execution every CONS in addition has a displayed stack head, so
+dec(P(a,b))=(a,b) gives the indicated symbolic pop, even for a=b=0.
+
+INCT is one literal increment. READH and READD are the UNPAIR template
+with J=L and K=H or D. Thus they add the read value to the old cache rather
+than overwriting it. This point is needed for arbitrary incoming d,h.
+All these templates have positive length, terminate at the named port,
+and have no internal halt or edge escaping their interval except that port.
+
+4. Actual AX emitter and its guards
+
+For the 342-row macro list, maintain the invariant that T is the current
+symbolic expression, W=Stack(st,w), A is the selector, D,H are the current
+symbolic cache expressions, L is the remaining two-field input stream,
+X=Y=0, and N=n. Interpret each symbolic expression by the concrete
+arithmetic constructors of section 2. PUSH prepends T to st and sets T=0;
+CONS removes its displayed head and makes I(head,T); COPY adds the named
+cache; INCT adds 1; READ adds and advances the input stream. The macro
+proofs in section 3 establish each inductive step, including the full frame.
+
+The fixed symbolic computation is recorded in source-binding.json. It is
+a finite derivation using exactly these recurrences, independently of any
+old selector correctness assertion. Its two reads occur at [131,145)
+for H and [224,238) for D. The first receives y, the second x. The saved
+Q(d,h) was made before either read; rho retains the saved old d before
+READD. At site 503, T=r8 and st=[r9,t]. At 2258, T=r2 and
+st=[r3,...,r9,t]. At 2449, T=r1 and st=[r2,...,r9,t]. At 4548,
+T=G and st=[r1,...,r9,t], D=d+x, H=h+y, A unchanged, L=l.
+Each symbolic CONS has a head, checked at that exact operation. Structural
+induction on the finite operation list, interpreting its equality at every
+natural assignment, proves these milestones for all inputs. This is why
+mere equality of an emitter polynomial was insufficient before the loop
+proofs and complete instruction binding were supplied.
+
+The remaining guards use the independently listed twelve-row comparator
+CMP. Starting T=t,H=h,X=x, it exits with H=X=0 and T=0 if h=x, otherwise
+T=t. Proof: when h,x are positive the first three instructions decrement
+both and loop. Induct on min(h,x). If both reach zero, the zero branches
+reach the two-step T-drain loop at offset 10. If only one reaches zero,
+the unequal branch reaches offset 5; two-step H-draining and three-step
+X-draining restore both to zero without changing T. This proves both the
+branch and the full frame. Its finite proof is also the generic
+AXGateCompare argument, with the freshly checked literal Q218 bindings.
+
+Rows 4548..4551 drain A into both Y and X. At 4552 this gives
+A=0,Y=Aold,X=Aold. The first comparator at [4552,4564) tests H=Aold,
+clears H and X, and conditionally clears T. Rows [4564,4567) transfer Y
+to X. Rows [4567,4570) transfer D to H. The second comparator at
+[4570,4582) tests Dold=Aold and clears H and X. All D,H,A,X,Y are now
+zero. Two jumps, 4582->4689->25, complete AX. The two conditional clears
+produce precisely g, including the case that both equalities hold. W,N,L
+are untouched throughout these guards. This proves (AX).
+
+5. MP instruction execution
+
+The decoder [4583,4597) reads k from L into D, giving v=d+k and L=l.
+PUSH [4597,4616) saves the original T=t onto W and clears T. COPYD
+[4616,4623) copies v to T. CONS [4623,4650) therefore computes I(t,v)
+and restores the original W, including when t=w=0. D=v and H=h are
+preserved through these operations. The three-row loop [4650,4653)
+transfers this computed T to X and clears T.
+
+The ten rows [4653,4663) compare H and X by paired decrements. If equal,
+site 4657's zero branch reaches 4663 with both zero. If unequal, its cleanup
+drains both and the jump at 4662 reaches 4689. Induction on min(H,X),
+followed by the two drain inductions, proves this for every h and I(t,v).
+On the unequal branch T stays zero, W stays w, and D=v. On equality,
+PUSH [4663,4682) pushes that zero onto W, giving P(0,w), and COPYD
+[4682,4689) copies v into T. Site 4689 jumps to 25. The resulting vector
+is precisely (MP). Both routes restore X=Y=A=0 and preserve N and l.
+
+6. SHIFT instruction execution and the sole halt
+
+At [4690,4693) a three-step loop transfers t from T into X. At
+[4693,4697), a four-step loop transfers each H into both T and X. Thus
+T=h,H=0,X=t+h,Y=0. At [4697,4700) another transfer moves X into H.
+Site 4700 increments X and site 4701 jumps to 0. Therefore the actual
+guard entry is
+ C(0,[n,h,w,0,d,t+h,1,0,l]),
+not the all-zero vector and not the command entry representation.
+
+The guard rows 0..10 compare H=t+h with X=1 by decrementing the pair.
+If t+h=1, one paired round leaves H=X=0. The zero tests at 0 and 4
+then reach site 10; executing its CH gives the halted vector in (SHIFT).
+If t+h=0, the zero H branch consumes X=1 and enters cleanup at 5.
+If t+h>=2, after the first paired round the next H decrement meets X=0;
+the branch through 3 enters the same cleanup. The loops at 5 and 7 drain
+H and X to zero, then site 9 jumps to 11. In all nonhalting cases T=h,
+H=X=Y=0, W=w, D=d, A=0, and N,l are unchanged.
+
+The full decoder [11,25) now moves the head of W into H and leaves its
+tail in W. Since H=0 at 11, it returns exactly the nonhalting vector in
+(SHIFT), with clean scratch. The decoder works even for w=0. The source
+control never exits or becomes malformed in these paths. This proves
+(SHIFT) and the claimed exact halt condition.
+
+7. Primitive recursive histories and their conventional PRA proof
+
+The preceding loop inductions can be made into explicit PR histories;
+no unbounded minimization, semantic satisfaction predicate, or vague
+termination inference is required. The U recurrence is primitive recursion
+on n with parameter changes. Its course-of-values implementation can be
+replaced by the usual accumulator iteration of the advance map. The q
+recurrence is ordinary primitive recursion. Copy, drain, comparison, and
+triangular loops have the explicit natural-number decreasing recurrences
+in sections 3, 4, 5 and 6. Every iteration uses literal source steps.
+
+Here is also a common bounded-search construction, avoiding any reliance
+on the size of a chosen derivation tree. For an entry vector r put
+B=2+sum(r), f(B)=100(B+1)^3. Each arithmetic macro's number of source
+steps and 2+sum of any intermediate register vector are <=f(B), when B
+bounds 2+sum at its entry and its stated scratch conditions hold.
+For UNPAIR from n, the components before each round sum to at most n;
+each round costs at most 3n+8. Thus
+ U(n,0,0)<=3n^2+8n+1,
+and both final transfers cost at most 6n+2. For PAIR,
+ q(s)=1+sum(i<s)(7i+5)<=4s^2+5s+1.
+P(a,b)<= (a+b+1)^2, and every intermediate value in the PAIR walk is
+bounded by this square plus the entry values. The PUSH and CONS costs in
+section 3, the sixfold TIMES loop, and 7v+2 for COPY are consequently all
+below f(B), as are the intermediate register sums. The unchanged N and L
+are included in B. READ adds a component of its old source n, so its
+intermediate sums obey the same bound. For CMP and the MP comparator,
+paired-decrement rounds and cleanup are linear in the incoming T,H,X.
+For SHIFT's preprocessing and guard the total is linear in t+h. These
+blocks also obey f(B). Simple transfer blocks and jumps do as well.
+
+Partition each command into the bound macros, the explicitly named drain
+and comparison blocks, and remaining single jumps or increments. There
+are fewer than 4702 blocks in any of the three commands. By induction on
+the number of blocks, all their step counts and intermediate register sums
+are bounded by the 4702-fold iterate b=f^[4702](B). Hence 4702*b is a
+uniform bound on the complete command trace, including the halt step.
+This bound is intentionally coarse and is not evaluated by our checker.
+
+The raw source step function on encoded configurations is PR, since it
+has a fixed finite instruction table and natural-number arithmetic. Define
+its iterates by primitive recursion. Define End(c) to mean control at 25
+or halted, and bounded-search the least positive j<=4702*b such that
+End(step^j(c)). For AX use the site50 entry, for MP site4583, and for SHIFT
+site4690. Return the coded list c,step(c),...,step^j(c), with a default
+value on inputs that do not have one of these explicit entry signatures.
+This total construction is PR. The preceding loop proof shows that, on
+the signatures of section 2, the default branch is never used and its
+endpoint is exactly the contract there. All bound paths stay inside their
+listed intervals until their named ports, so earlier accidental visits to
+25 or halted do not affect the least-j selection.
+
+A conventional PRA proof follows the stated inductions with the PR
+functions for step, Cantor inversion, U/advance, q, trace coding and
+bounded search. Loop invariants are equalities and inequalities between
+PR functions, with free parameters representing the full frame. Their
+induction is quantifier-free induction; universal closure over those
+parameters gives the displayed all-input contracts. Replace an existential
+loop length by its explicit recurrence or the bounded least-j function.
+Concatenation is the PR list operation, with its step-validity proved by
+induction on list length. Finite macro composition is fixed-length
+induction, and the bound iteration is ordinary PR iteration. Thus this
+section gives a conventional PRA proof of the constructed histories and
+endpoints. No Lean elaboration, numeric trace generation, small-base
+formalization, or quantitative weak-arithmetic transfer is claimed.
+
+8. Startup-body corollary and exact outstanding layers
+
+Substitute n=4 and t=w=A=d=h=x=y=l=0 into (AX). Since
+P(0,P(0,0))=0 and the guard A=H holds, g=0. Define, symbolically,
+W3=Stack([r1,...,r9,0],0) using those zero parameters in section 2.
+Then the actual source has the PR-constructed finite positive trace
+ C(50,[4,0,0,0,0,0,0,0,0])
+   -> C(25,[4,0,W3,0,0,0,0,0,0]).                         (StartupBody)
+W3 is not computed or expanded. This gives exactly S3=(0,W3,0,0), the
+arithmetic AX(0,0,0) result needed by the scheduler. The statement starts
+at 50. It does not assert that source control 0 with zero registers is the
+physical startup, nor does it supply the binary prefix that reaches 50.
+
+The clean boundary frame is preserved by all nonhalting commands. Given
+separately proved fetch/dispatch semantics, induction on a parsed command
+list composes these actual source traces with that fetch/dispatch trace.
+That is the permitted interface for the scheduler worker. Fairness,
+retention of earlier candidate residues, and alignment with the physical
+initial tape are not assumed in proving a single command here.
+
+There is no credit register and no credit test in this source. The older
+commandWeight statistic is a ghost measure; a negative value does not
+block SHIFT or any other command. There is no missing credit premise to
+add. The arbitrary numerical W tail, including zero, is already covered
+by the decoder theorem. Physical file capacity, padding, and the binary
+frame invariant belong to the separately required source-to-machine
+simulation. They cannot be obtained from the nine-register frame proof.
+
+Likewise these command theorems alone do not extract a native proof from
+a halting run. The stack proof-invariant, candidate enumeration fairness,
+startup transfer, and missing literal machine coverage are separate
+obligations. The exact native calculus consistency result and previously
+reviewed selectors can consume the present contracts, but are not used as
+premises for the loop proofs themselves.
+
+9. Finite checks, limitations and reproducibility
+
+Run Python -B -X utf8 on check_source_commands.py in this directory, with
+the research workspace as current directory. The script checks every
+listed CFG edge, all 342 macro boundaries, symbolic input order and old
+cache use, and the exact nine output entries and TEM gate. Eight mutation
+controls reject a changed push register, cons zero branch, AX comparison,
+MP success branch, SHIFT halt guard, read order, cache substitution, and
+EMT in place of TEM. These controls test the finite bindings; they are not
+used as the induction proof of all-input execution.
+
+The first development run rejected an incorrectly transcribed CMP jump
+at source4555. The comparator template was corrected directly against
+AXGateCompareSteps.lean and the actual source. The final successful check
+has no ignored failures or opcode-only matching. No old file or frozen
+target was modified. Every saved artifact is below 3 MiB and 50000
+serialized terms. The producer's aggregate local computation, including
+source reads and the failed finite-binding attempt, stayed below25 seconds.
+Independent review and root acceptance are still separate actions.

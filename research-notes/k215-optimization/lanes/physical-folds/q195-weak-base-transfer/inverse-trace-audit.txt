@@ -1,0 +1,179 @@
+Q195: inverse supplied-trace transfer over I-Delta-0 + Omega-1
+Independent conventional proof audit, 2026-11-13
+
+STATUS
+This note supplies a conventional bounded-arithmetic argument for the PHYSICAL
+machine-to-M6-source implication. It is not a Lean/Rocq/MM0 certificate. It does
+not by itself prove soundness of all partial AX/MP source commands. That final
+source invariant belongs to the parallel equality-seed audit.
+
+The conclusion below is stronger than saying that the old PA proof should port.
+The old PA proof constructs HFS-coded file traces by unrestricted induction.
+We instead use an explicit linear-cost fact about one M6 primitive, efficient
+auxiliary arrays, and bounded induction on a supplied alleged halting trace.
+
+EXACT OBJECT
+Package: lanes/formula-encoding/q195/q195-binary-unguarded/artifact.json
+Source SHA256 9ce76bc3a739a7e655d5bcccf7646085fba8ad7f3049b4c13f5161afb7d67b33
+Native table SHA256 3a4b850342494d2670744e0e57d9ee0109b9a1d732f2dcf01c2b365f0bf86699
+Dense table SHA256 a3c87ebe67b89905e62ea4902a3db1623271e6ee5104a762785e25c6ac593257
+195 states, native start74/halt254, dense start0/halt195.
+Source: 173 DAG nodes, 2561 leaves, depth44, maximum zero run6.
+Startup: exactly128654 transitions to root84, source ordinal50, gap77,
+logical registers[4,0,0,0,0,0,0,0,0],66 physical fields.
+
+The two native alterations are INCLUDED in the runtime evidence:
+(1)535 is merged into529;529/0 writes0,movesL,goes552.
+(2)139 is merged into122;122/0 writes0,movesR,goes45.
+The latter is a pure CD5 entry because the former CD1 role is absent.
+The argument uses the full final table, not a claim that these states are
+unconditionally identical. In particular it preserves source path context.
+
+FINITE PHYSICAL EVIDENCE
+The final runtime receipt is
+  formula-encoding/q195/unguarded-normalized122/runtime64.json
+SHA256741cce6f3e532b49c1b5ca0be099eaf4e84996a783a33b8c3e9031a187f1d74b.
+It reports3358/3358 full-root symbolic cases, all decrement branches, arbitrary
+natural extra gap, complete valid register file, zero box-row mismatches.
+The checker is pra-machine/check_pra_runtime64.py, using
+formula-encoding/pa196-backend/runtime_footprint.py.
+This version starts each case at root84 and executes the complete source path;
+it does not omit decoder traversals via a separately assumed decoder map.
+It stops at an exact next-root frame or the halt state. Its allowed local steps
+are concrete steps, zero-time presentation changes, uniform-run scans, or one
+of four native register excursions. No concrete random file sample is used.
+
+The source of the four excursions is the pinned PA196 checkout's M6/Native.lean
+at407cdc356f6b586635e71ac92be394255f4bfea4. Its common table contract consists of
+boxRows plus the native append-one tail198/0. All those rows are checked against
+the final Q195 table. The protected box controls exclude the halt control254.
+
+WHY ONE M6 PRIMITIVE HAS A LINEAR COMPLETE TRACE
+Let L be the full bit length of a root frame: anchored header, gap and entire
+physical file, including spare fields. It is NOT the binary length of a decoded
+register value. The register representation is unary.
+
+A concrete step costs1. A symbolic scan over a uniform run costs the run length
+and changes neither its length nor the rest of the tape. Segment re-association,
+zero-run deletion and choice of a left-head view cost0. Every run length in a
+fixed certificate is affine in the input gap, with fixed natural coefficients.
+Hence every such run length is bounded by a fixed multiple of L+1.
+
+For the four opaque excursions, read the actual Native.lean proof:
+* skip crosses the first r blocks with r<9; mark changes one selected bit and
+  ret_file scans back across that prefix.
+* decrement first uses carry_fwd on the prefix. The positive case makes a fixed
+  local change then ret_file_any scans the prefix back. The zero case makes a
+  fixed local change then rollback scans it back. Each loop consumes one bit
+  or one block of a fixed input substring; rollback_block is a scan plus two
+  steps. No loop repeatedly processes a growing numeric register.
+* increment uses fwd across the prefix, scans the selected unary block, uses
+  carry_fwd across the remaining file, performs a fixed four-cell tail write,
+  then returns across the file. It adds one to the selected field and appends
+  a spare field of value1. There is a constant number of full-file passes.
+
+Consequently each excursion costs at most c(L+1) and uses at most L+c cells,
+for one standard c. This follows by summing scanned substring lengths; it does
+not rely on the strength of the induction used in the existing Lean proof.
+The individual scan/carry/return invariants are regular-word invariants with
+one split position and at most two carried bits. They are bounded formulas.
+
+Each accepted source case contains a finite standard number of symbolic steps
+(the checker gives a uniform external cap3000). Composition therefore gives
+constants C,D, independent of all runtime values and of the alleged trace,
+with an exact single-M6-primitive trace of at most C(L+1) physical steps and
+at most D(L+1) tape cells. Multiple excursions merely change C,D. All3358 cases
+are one finite family, so take the maximum constants. Its trace reaches the
+exact next source frame, with the specified register change and a gap increment
+between0and4, or reaches halt for CH. At least one concrete transition occurs.
+
+There is no hidden halt in a non-CH segment. Concrete symbolic steps would
+fail if they reached an absent halt row before their claimed endpoint; a
+uniform scan keeps one nonhalt state; every native excursion uses only its
+listed nonhalt controls. This is the property needed for inverse comparison.
+
+This is bounded single-instruction totality. It makes NO claim that a whole
+AX command, MP command, pairing program, proof search, or M6 source run finishes.
+
+HOW THIS IS PROVABLE IN THE WEAK BASE
+Write T=I-Delta-0+Omega-1. Fix an alleged physical trace whose three HFS sequence
+codes are qs,ls,rs, and put b=qs+ls+rs+B0, where B0 is a fixed constant large
+enough for startup and all fixed syntax. Use the separate inverse-Nth lemma:
+  Nth(195,qs,n) implies n<floor(log2(qs))+1,
+  each earlier decoded state or tape code is at most b.
+This lemma is not an assumption about standard n. Its proof handles arbitrary
+model elements using bounded tail iteration; see logical-basis's current audit.
+
+At any genuine root frame the last file bit is1, and the left header is anchored.
+Thus its represented physical span L is at most d(log2 b+1) for fixed d. There
+is no unrepresented all-zero suffix hiding additional file fields. The complete
+single-instruction trace above has O(log b) configurations, each with O(log b)
+bits, so a FIXED-WIDTH BINARY ARRAY of them has O((log b)^2) bits.
+
+Choose one sufficiently large standard K. Omega-1 applied to b^K supplies
+W=2^(floor(log2(b^K))^2), which dominates all these arrays, their split markers,
+field values and bounded computation tables. Exact floors and small b are
+absorbed by B0 and K. Only one budget W is fixed before induction.
+
+The regular scan invariants prove the linear running-time bound using bounded
+induction on substring positions. A trace array is then constructed by bounded
+recursion for at most C*d(log b+1) steps, with all partial arrays bounded by W.
+Equivalently concatenate the finitely many scan/carry phase arrays. Bit fields,
+powers below the supplied W, extraction, append and transition checks are
+bounded formulas. All induction predicates quantify only below fixed terms
+in b,W. This is a conventional proof in T, without Sigma1 collection and
+without using the PA HFS-coded whole-file induction lemmas.
+
+IMPORTANT: the new arrays are efficiently packed binary arrays, NOT recursively
+nested squarePair/HFS lists. The latter need not satisfy this size estimate.
+Reading the original HFS trace is handled by inverse Nth, not by re-encoding
+all auxiliary arrays as HFS vectors.
+
+INVERSE SEGMENTATION OF THE SUPPLIED HALTING TRACE
+The fixed128654-step startup is a finite T-verifiable computation. Determinism
+excludes any earlier halt and places the supplied trace in the exact initial
+root frame if it ends in halt. Now suppose a source boundary occurs at supplied
+time t with a non-CH source instruction. Construct its short complete primitive
+trace as above and compare it, step by step, with the supplied suffix.
+
+If the supplied suffix ended before the primitive trace did, its final state
+would equal an INTERNAL state of the non-CH primitive trace, which is nonhalt.
+That contradicts its terminal195. Hence this entire primitive segment occurs
+before the supplied terminal point. Its exact endpoint is the next source
+boundary, with the genuine M6 register transition. There is no need for the
+physical control84 to identify every boundary uniquely; use the endpoint of
+the certified segment, even if control84 occurs transiently within it.
+
+Every segment is positive. Bounded induction constructs the sequence of such
+boundaries until CH; otherwise n+1 positive segments would fit before time n.
+There are at most n=O(log b) records, each containing a physical time, a source
+site, gap, and nine register values, each bounded by a fixed polynomial in b.
+The whole source-boundary array again has O((log b)^2) bits and fits W after
+increasing fixed K. Segment-existence checks use bounded existential witnesses
+<=W. Their witnesses need not all be collected into a larger array; the
+induction predicate can quantify them boundedly for each adjacent record.
+No choice or collection principle is used.
+
+Therefore T proves: any supplied coded finite halting computation of this
+literal Q195 table yields an efficiently coded finite genuine M6-source run
+from the displayed startup state to CH. This remains true for nonstandard
+supplied traces. It is a partial-correctness consequence, not enumeration
+completeness and not a proof of source-program termination.
+
+REMAINING FRONTIER AND WHAT IS NOT OPEN HERE
+To conclude T proves nonhalting, combine the physical implication with the
+source-side Delta0 invariant showing no such finite M6 run can reach CH. That
+invariant must cover prefixes inside AX/MP and pairing/copy/read routines;
+truth only at command boundaries is insufficient. Equality-seed owns it.
+
+No additional mathematical uniformity principle is required by the physical
+transfer. The finite3358 symbolic cases still need expansion into a trusted
+arithmetic proof if a literal checked T certificate is wanted. That is a
+certificate implementation task, distinct from the conventional argument
+above. The current stored receipts are untrusted Python evidence, so this note
+does not upgrade the package to a kernel-verified theorem.
+
+The existing PAInternalForwardFile/CarryFile/ReturnFile and UniformOracle
+modules cannot simply be reclassified as T proofs. They use stronger induction
+and existential HFS trace construction. The argument here explicitly replaces
+that coding/construction and preserves the exact final Q195 table and folds.

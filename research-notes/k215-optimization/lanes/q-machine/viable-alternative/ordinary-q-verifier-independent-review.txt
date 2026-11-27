@@ -1,0 +1,151 @@
+Independent review of the ordinary-Q flat verifier
+Recorded UTC: 2026-11-13T08:27:10.6387273Z
+Verdict: PASS for the exact implemented interface and conventional bounded
+correctness argument. No kernel theorem, Q-to-native compiler, consistency
+proof, or all-input literal machine verification is inferred.
+
+Reviewed files in lanes/logical-basis/bb195-metatheory:
+ ordinary-q-flat-verifier.py
+ SHA256 25ad17631deb177a4f53f0c2a6850d8843b66bafb217e2dbfe5d6535b7fb3284;
+ ordinary-q-flat-verifier-correctness.txt
+ SHA256 456f0803a26390a1024901b0934172648e0f7ba37dea1064ccbe70784c2ea1dc.
+I also read the exact rule/coding interface in ordinary-q-proof-code-alignment.txt
+and the author's bounded test driver. I inspected every executable branch;
+the conclusions below are not inferred solely from those tests.
+
+1. Parser and public interface
+
+verify_fields first rejects non-int fields, including Python bools, and all
+negative integers. Thus Reader.block never receives a negative length from
+this public interface, and Python negative indexing cannot bypass EQ/Q or
+MP/GEN checks. These helper routines are not claimed safe on arbitrary
+unparsed Python objects supplied directly to valid_row.
+
+The initial row count is positive and bounded by remaining fields before
+iteration. Every row block, formula block and annotation block is bounded
+by the remaining enclosing block. term/formula tags have separate typed
+parsers. Each prefix constructor consumes its required tag/label and children;
+fr.end, rr.end and r.end exclude trailing tokens at all three levels. Unknown
+tags and missing children fail. A successful formula/term AST therefore has
+exactly the tuple shape later branches access. No unchecked target tuple
+indexing path exists after successful typed parsing.
+
+The default require_refutation=True checks that the last accepted formula is
+exactly ('f',). Disabling it accepts only a theorem-ending proof prefix, not
+an extra rule or a refutation. Empty proofs and an isolated fabricated False
+remain rejected. ResourceLimit is distinct from Invalid. The default caps
+bound fields, field bitlength, depth and counted recursive entries; the work
+counter is not a measurement of every tuple-equality/set-union CPU operation.
+The note accurately labels it counted work. Mathematical uncapped recursion
+is distinguished from running Python with arbitrary recursion settings.
+
+2. All eleven rule IDs
+
+0 K: exact A -> B -> A with repeated A checked by structural equality.
+1 S: exact (A -> B -> C) -> (A -> B) -> A -> C.
+2 Peirce: exact ((A -> B) -> A) -> A.
+3 EF: exact False -> A, not an arbitrary conclusion.
+4 UI: exact All(x,A) -> B, with one length-prefixed typed term annotation;
+      checks literal capture-free A[t/x]=B, with no implicit alpha rule.
+5 QK: shared binder is checked in All(x,A->B) -> All(x,A) -> All(x,B).
+6 V: exact repeated body A -> All(x,A) and x absent from FV(A).
+7 EQ: exactly one in-range index into the six fixed, universally closed axioms.
+8 Q: exactly one in-range index into the seven fixed, universally closed axioms.
+9 MP: exactly two strict earlier indices, major first and minor second;
+      checks major=Imp(minor,current).
+10 GEN: exactly a strict earlier premise index and the new binder label;
+        current=All(label,earlier). All prior rows are theorems, not a hidden
+        assumption context, so unrestricted theorem generalization is sound.
+
+The four propositional rules and QK/V reject nonempty annotations. UI must
+consume the entire term and annotation block. EQ/Q and MP/GEN check exact
+annotation lengths. Top-level natural validation supplies the lower bounds
+not repeated inside valid_row. Out-of-range rule IDs fail before dispatch.
+
+3. Exact finite axioms
+
+The six EQ entries are reflexivity, symmetry, transitivity, unary Succ
+congruence, and binary Add/Mul congruence. The latter use
+x0=x2 -> x1=x3 -> f(x0,x1)=f(x2,x3). Their universal closures have the stated
+increasing outer-to-inner order. Together with ordinary first-order logic,
+these are the conventional equality/function congruence axioms for this
+language; the verifier does not introduce a primitive arbitrary-substitution
+rule for equality.
+
+The seven Q entries are exactly:
+not(Sx=0); Sx=Sy -> x=y; x+0=x; x+Sy=S(x+y);
+x*0=0; x*Sy=x*y+x; not(x=0) -> exists y Sy=x.
+Negation and existence expand exactly through False/Imp/All. The last
+existential's binder is1 under the outer variable0. No induction axiom,
+comprehension scheme, omega rule or consistency axiom is present.
+This is the selected named-variable0,S,+,* presentation. Agreement with a
+different Foundation Q language/coding still requires its stated conversion.
+
+4. Capture, shadowing and substitution
+
+term_fv and free_in follow all five term cases and four formula cases.
+At All(y,C), free occurrence of x is suppressed exactly when y=x.
+subst_term_matches compares each substituted variable with the entire supplied
+term, preserves unselected variables/Zero, and recursively matches the same
+function symbol. The formula matcher preserves the target constructor and
+binder label. If y=x it requires the whole quantified formula unchanged.
+Otherwise capture is rejected exactly when y occurs in the inserted term
+AND x is free in C. If no x will be inserted, a binder name occurring in t
+is harmless, and the implementation correctly permits it.
+
+Induction on the parsed source tree proves the claimed equivalence with
+literal free-for substitution. It does not accept merely alpha-equivalent
+outputs. Repeated occurrences must all contain the identical inserted term;
+there is no special case allowing one occurrence to stay unsubstituted.
+
+5. Conventional bounded-arithmetic argument
+
+The proposed typed postorder node table is appropriate for both terms and
+formulas. Every recursive source child has smaller node index. Therefore
+E(i,j) can be filled in lexicographic order, F(i,label) by increasing i, and
+S(k,i,j) in lexicographic(k,i,j) order after E/F. The substitution row k fixes
+x,t; every recursive S call decreases source i, while Var(x) uses completed
+E(t,j) and capture tests use completed F. These are explicit bounded Boolean
+recurrences, not evaluation of truth or an arbitrary recursive function.
+
+The appearing-label list contains all queried binder labels and all labels
+of inserted terms, including zero. No scan over the numerical VALUE of a
+variable label is required. Input values have at most L bits for an L-bit
+gamma stream. Indices and parser snapshots have polynomial bounds. The512
+fixed-syntax margin is ample: the actual finite arrays/patterns have158 tuple
+constructors, plus15 propositional metavariable occurrences, still below512.
+The N^3 substitution table and the parser/other tables fit the stated generous
+32N^4 records of16 fields, with radix2^(8N) and total4096N^5 bits.
+
+I checked the exact frozen Omega convention in _OmegaProbe.lean: its axiom
+uses floor log l and Exp(l*l), not the off-by-one bitlength square. Thus from
+2^(4N), four applications give exponents(4N)^2,(4N)^4,(4N)^8,(4N)^16,
+so the claimed final exponent2^32*N^16 is correct. The initial2^L comes
+from bounded log plus a successor, with L=0 handled by the constant1;
+2^N uses the fixed2^512 multiplier. Downward extraction supplies all smaller
+field positions. The guarded prefix induction in the note keeps a fixed
+outer witness bound and appends a uniquely determined bounded field, so it
+does not invoke an unproved collection or total exponentiation principle.
+
+This accepts the conventional arithmetic specification and construction.
+The actual first-order formula, formalized induction instances and kernel
+proof are still to be produced. It is not a validation of nonstandard proof
+semantic soundness or the later Q-to-native/word/literal trace compilation.
+
+6. Additional independent diagnostics
+
+Own-lane check_ordinary_q_verifier.py
+ SHA256 ba118fd60bb7b5215cbed9cd965873c0dd25cfe1d072f411d7bdad3b215a2a90
+ran29 small targeted cases. Receipt ordinary-q-verifier-independent-diagnostics.json
+ SHA256 f303468715d407a9eaef6cb4d979b5d829daab8ead5c319fd33f506c2695d88a.
+It checks nested shadowing, a capture in the second implication branch,
+unused-variable substitution under a colliding binder, unchanged shadowed
+bodies, repeated compound substitution, wrong target constructors,
+inconsistent K metavariables, all13 finite axioms, changed quantifier order,
+negative Python indices, extra UI annotation, trailing fields and truncation.
+Every accepted theorem prefix failed the DEFAULT refutation check. No
+ordinary-Q refutation was manufactured or reported as accepted.
+
+No repair is required for the reviewed source pins. Keep this PASS scoped
+to the verifier and its conventional bounded arithmetic argument.
+

@@ -1,0 +1,183 @@
+Weak-arithmetic BB nondecision: revised theorem architecture
+
+Target, still with symbolic n
+
+Let B=Q+I-Delta-0+Omega-1 in classical first-order logic. Let M be a frozen
+binary, blank-zero, two-way single-tape deterministic TM with n working states
+and a separate halt label. The intended theorem is
+  for every standard k, B has no finite proof of BB_time(n)=the numeral k.
+A stronger intermediate theorem forbids every numerical upper bound:
+  for every standard k, B does not prove Bound(n,k),
+where Bound(n,k) says every <=n-state machine which halts does so by k steps.
+Padding converts <=n to the exact n-state convention. This is one-sided
+non-provability of numerical values, not two-sided independence of every equation.
+
+The convention is confirmed by the read-only previous project:
+C:/Users/glaze/Documents/Codex/2026-10-20/k230-pa-mm0/work/pa-mm0/targets/active-target.json,
+keys BB_reading and BB_machine_convention. That old target remains unchanged.
+The current Q316 ground machine is not the appropriate witness for the argument
+below; see ground-valuation-obstruction.txt. Keep n symbolic until a suitable
+full quantified Q proof-search machine has its literal table frozen and checked.
+
+1. The sufficient machine contract is weaker than global equivalence in B
+
+Use a conventional Hilbert proof predicate Prf_Q(p,bot). It should be Delta-0
+in 0,S,+,* after including bounded checking witnesses in the proof package, or
+come with a proved absoluteness theorem for the cuts below. Keep quantified
+lemmas and modus ponens. A Herbrand-only calculus does not meet this contract.
+
+Write L(x) for the logarithmic cut, equivalently existence of 2^x. Require:
+  (LC) B proves forall p, L(p) & Prf_Q(p,bot) -> Halt(M).
+Also require the external soundness theorem: a standard halting run yields an
+ordinary finite Q refutation. External Con(Q) then implies actual nonhalting.
+
+LC follows from an explicit bound if the proof checker is polynomial time in
+the bit length of p, enumeration reaches p in polynomial(p) numerical steps,
+and the complete computation can be coded below 2^(p+c)^d for fixed c,d.
+A finite-state simulation may increase the fixed exponent. The exponent and
+coding must be proved for the actual implementation; a complexity slogan is
+not the contract. B proves L closed under fixed polynomials using Omega-1, so
+L(p) supplies the necessary code. B can then prove existence/correctness of the
+bounded computation by bounded induction with that code bound as parameter.
+
+Do not claim B proves Prf_Q(p,bot)->Halt(M) for every p solely because the
+checker is feasible. Exhaustive search through numeric code p can take order p
+steps, and writing a binary code for the whole trace can require exp(poly(p)).
+That totality is not available uniformly in B. The logarithmic restriction is
+intentional and sufficient for the metatheorem.
+
+2. No B proof of Hilbert Con(Q) restricted to L
+
+Define Con_Q^L := forall p (L(p)->not Prf_Q(p,bot)).
+Here is a mathematical derivation of B not proving Con_Q^L. All theories and
+proof predicates are conventional ones; the formal Rocq development is pending.
+
+(a) B proves L is an initial arithmetic submodel closed under 0,S,+,* and
+satisfying I-Delta-0. Initiality and closure give bounded-formula absoluteness;
+induction restricts by bounded induction up to any endpoint in L.
+
+(b) Inside this I-Delta-0 model, apply the standard cut interpretation of
+I-Delta-0+Omega-1 in I-Delta-0. Its domain is, in that model,
+  C1(x) := forall y exists w [w=2^(|y|*|x|)].
+Read all quantifiers and partial exponent/length graphs here inside L. Let
+J(x)=L(x) & C1^L(x). The standard closure calculation proves J is an initial
+arithmetic B-submodel. This is Ferreira-Ferreira Proposition3. It establishes
+values and witnesses in the interpreted cut, not just ambient external values.
+No new infinite truth predicate is introduced.
+
+(c) If p belongs to J, bounded-formula absoluteness yields
+  (Prf_Q(p,bot))^J <-> Prf_Q(p,bot).
+A Delta-0 proof package makes this immediate once J is initial and closed
+under arithmetic. For a richer checker graph, this equality is an explicit
+remaining obligation, not an assumption to hide in notation.
+Since J is contained in L, Con_Q^L implies (Con(Q))^J.
+Thus B+Con_Q^L interprets B+Con(Q), on J.
+
+(d) Suppose B proved Con_Q^L. Then B would interpret B+Con(Q). Q interprets B
+by the known classical cut interpretation, so Q would interpret B+Con(Q), and
+therefore its finitely axiomatized subtheory S^1_2+Con(Q).
+This contradicts Ferreira-Ferreira Lemma2: S^1_2+Con(Q) is not interpretable in Q.
+
+For clarity, the final no-interpretation argument uses only FINITELY MANY
+fixed interpretation-axiom proofs. If Q interpreted F=S^1_2+Con(Q), the fixed
+interpretation would induce a feasible translation of F-proofs to Q-proofs.
+S^1_2 proves Con(Q)->Con(F). Therefore F proves Con(F), contradicting Godel II
+for the consistent recursively axiomatized theory F. Its consistency follows
+from the standard model and Con(Q). No unverified uniform polynomial compiler
+for every B induction axiom is required.
+
+This argument needs the ordinary metatheoretic consistency hypothesis. Con(Q)
+suffices because standard natural numbers satisfy S^1_2; Con(B) also suffices
+by inclusion. In classical Rocq, the standard natural model of Q can discharge
+Con(Q) through the FOL soundness theorem. No extra omega-consistency or
+Sigma-1-soundness assumption on arbitrary models of B is used.
+
+3. From LC to non-provable nonhalting
+
+Contraposition of LC gives
+  B proves Nonhalt(M)->Con_Q^L.
+If B proved Nonhalt(M), it would prove Con_Q^L, contrary to section2. Hence
+  B does not prove Nonhalt(M).
+This is an external theorem about finite B proofs. We have not asserted the
+stronger internal equivalence B proves Nonhalt(M)<->Con(Q).
+
+4. From nonhalting unprovability to all numerical BB upper bounds
+
+Fix a standard k. External Con(Q) and machine soundness show M has not halted
+in its first k steps. The finite trace is a concrete object. The elementary
+facts about that trace have a finite Q proof, hence a B proof. This is
+numeralwise representability of finite simulation, not a uniform B proof that
+all prefixes are nonhalting.
+
+The fixed table has n states, so B proves
+  Bound(n,k) -> (Halt(M)->HaltWithin(M,k)).
+Together with the finite-prefix proof, B proves
+  Bound(n,k)->Nonhalt(M).
+A B proof of Bound(n,k) would therefore give a B proof of Nonhalt(M), impossible.
+Every exact-value sentence BB_time(n)=k implies Bound(n,k), giving the target.
+No BB totality axiom is needed in B. The finite set of n-state machines is only
+used in the explicit definition of the bound and in the standard metatheory.
+
+For n>=196 a separate fallback may follow from the audited PA196 result and
+B being a subtheory of PA, plus padding. This does not satisfy a future uniform
+Q-champion target with n<196 and is not substituted for sections1-4 here.
+
+5. What can be reused from the previous Rocq work
+
+Read-only files inspected:
+  C:/Users/glaze/Documents/Codex/2026-10-19/k230-support/PAKZFCConsistency.v
+  C:/Users/glaze/Documents/Codex/2026-10-19/k230-support/PALiteralZFCConsistency.v
+Their final endpoints use full_PAeq_validity_derivability after proving validity
+in every PA model. The logical framework and generic completeness/semantics
+are reusable. Their PA-model induction and total sequence/history realization
+cannot simply be relabelled B. The new arithmetic has a real growth restriction.
+
+Suggested formalization modules, with explicit obligations:
+  WeakArithmetic: exact Q,B,S^1_2 theories, proof coding and standard models.
+  LogCut: logarithmic initiality, polynomial closure and I-Delta-0 restriction.
+  OmegaSubcut: explicit C1-in-L interpretation of B, with proof absoluteness.
+  QuantifiedQSearch: flat proof packages, checker calibration, exact machine.
+  LogSearchRealization: LC with its actual polynomial numerical time/space bound.
+  FiniteInterpretationG2: finite S^1_2+ConQ no-interpretation lemma.
+  BBNumeralBounds: section4's generic proof and literal-state instantiation.
+
+The bottlenecks are not finite example checking: they are the exact weak-base
+proof coding, LC for the actual machine, and formal Godel/interpretability
+infrastructure. The old chat's huge explicit Q-cut formula need not be flattened
+or used as a uniform proof compiler. A fixed interpretation at the finite
+S^1_2+ConQ endpoint is enough. In a classical Rocq route, semantic cut arguments
+and first-order completeness can establish the required B provability statements.
+They still require validity in EVERY B model, including nonstandard models.
+
+6. Evidence and remaining boundaries
+
+Completed mathematically here: the ground valuation obstruction, exact coding
+bounds for that obstruction, the conditional sections2-4 reduction, and the
+identification of the logarithmic completion contract LC.
+Completed executable checks: check_ground_valuation.py only, with scope recorded
+in ground-valuation-check.json. The Q lane independently has an initial full
+quantified checker prototype. Neither is a formal B proof or a literal machine
+independence theorem. LC, the new literal machine and the Rocq modules above
+remain to be constructed and checked. Keep these boundaries in progress reports.
+
+Primary references
+
+Ferreira-Ferreira, Interpretability in Robinson's Q, Proposition3, sections4-5,
+and section8 Lemma2:
+https://webpages.ciencias.ulisboa.pt/~fjferreira/RobinsonQ.pdf
+Buss, Proof Theory of Arithmetic, theorem1.3.4.1 for feasible syntax machinery:
+https://mathweb.ucsd.edu/~sbuss/ResearchWeb/handbookII/ChapterII.pdf
+Adamowicz-Zdanowski, introduction, for the Hilbert/Herbrand distinction:
+https://www.impan.pl/~kz/files/AdamZdan_HerbConsII.pdf
+
+Local chat audited
+
+"Define a Q cut with closure", thread01a156d4-8bc9-7d11-a40b-7a9a4cd72f9c.
+The last four final messages were read, along with outputs/complete-construction.txt
+and outputs/completion-audit.txt in that chat's workspace. They contain an
+ordinary mathematical cut construction and later claim a feasible uniform B-to-Q
+proof compiler; there is no proof-assistant certificate of that claim. The
+present route uses standard interpretation results and a finite-axiom final
+compiler, so it does not count that unverified claim as a completed dependency.
+
+Further refinement: proof-package-contract.txt specifies a fixed-depth CRT/beta witness package and allows the stronger guard J(p), where J is already an initial B-subcut of Log. This accommodates fixed quasipolynomial numerical runtime bounds while preserving the same no-interpretation argument. The literal TM can continue to enumerate raw proof certificates; it does not need to enumerate or verify the added arithmetic packages.

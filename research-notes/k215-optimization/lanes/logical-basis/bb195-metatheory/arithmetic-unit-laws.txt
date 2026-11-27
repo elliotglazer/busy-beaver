@@ -1,0 +1,47 @@
+Finite unit laws for the saved partial arithmetic graphs
+Recorded UTC: 2026-11-13T06:13:06.4332687Z
+Status: conventional derivation from exact definitions, not a kernel proof.
+
+Definitions are pinned by arithmetic-formulas.txt, SHA256
+3eb5c54edeb7bbf70601c9749cb4227bdd510388d40481be2f153fd16746f5bd.
+Relation variables range over U. All arithmetic classes satisfy D. Equality of arithmetic objects is EqD, and equality of graphs is EqRel.
+
+1. Zero exists, is unique, and detects an empty class
+
+The empty supported relation survives P and U and satisfies D, as proved in delta-domain-nonempty.txt, section 1. Fix any Zero(Z). If Zero(Z1) also, the empty graph is a bijection Z->Z1: it has no edges, no domain points require values, and no codomain points require preimages. Hence EqD(Z,Z1).
+
+For any D(X), EqD(X,Z) implies X is empty. A bijection f:X->Z would send each point of X to a point of the empty Z by the totality and range clauses, a contradiction. Conversely, if X is empty, the empty graph is a bijection X->Z. Thus EqD(X,Z) if and only if X has no point. This justifies the use of a point of X from not EqD(X,Z) by classical first-order logic in the earlier predecessor derivation.
+
+2. Addition with zero
+
+Fix D(X) and Zero(Z). The witnesses U=X,V=Z in the exact Add definition give Add(X,Z,X). D(U),D(V) are the hypotheses; the identity graphs give EqD(X,U),EqD(Z,V); the union of X with the empty Z is X; and the two classes are disjoint. Swapping the two witnesses gives Add(Z,X,X). These are actual output witnesses, not just consequences of assuming a sum already exists.
+
+The previously proved Add functionality now implies that any Add(X,Z,Y) or Add(Z,X,Y) has EqD(Y,X). No cancellation principle is needed.
+
+3. Multiplication with zero
+
+Fix D(X) and Zero(Z). Use Z as the proposed product of X and Z. Both projections e0:Z->X and e1:Z->Z are the empty graph. Their range and unique-output conditions hold vacuously.
+
+To check the product universal property, fix arbitrary D(W), f:W->X and g:W->Z. The range and totality of g force W to be empty by the argument in section 1. The range clauses then force f and g to have no edges. Take the empty graph h:W->Z. It is a function, and both composite equations hold because their two sides have no edges. If h' is any competing function W->Z, its range clause forces its graph to be empty; therefore EqRel(h',h).
+
+This gives Mul(X,Z,Z). Exchanging the projections and using the same argument on a proposed input f:W->Z proves Mul(Z,X,Z). Multiplication functionality implies that every output of either multiplication graph is EqD-equal to Z.
+
+This is the full P3 multiplication row. It does not posit the existence of all products and does not rely on the later multiplication-successor recursion.
+
+4. Multiplication with a singleton
+
+Fix D(X) and One(I). Unpack One(I) to obtain a point a with I(t) iff t=a. The first projection for X times I is the identity graph of X. The second is the constant graph c:X->I with value a, supplied by X0(X), which follows directly from D(X).
+
+For arbitrary D(W), f:W->X and g:W->I, choose h=f. The identity composite with h is f. The c composite with h is g: both have exactly one edge from every w in W to a, and no other edges by their range and functionality conditions. Thus h is a mediator. A competing mediator h' has identity after h'=f, which directly gives EqRel(h',f). Therefore Mul(X,I,X).
+
+For I times X, exchange the two projections; the same proof gives Mul(I,X,X). These constructions include empty X, because X0(X) supplies the empty constant graph in that case. Every output of either graph is EqD-equal to X by multiplication functionality.
+
+5. Singleton is successor of zero
+
+For Zero(Z) and One(I), section 2 gives Add(Z,I,I). With the same I as the singleton witness, the exact Succ definition gives Succ(Z,I). Conversely, if Succ(Z,Y), unpack its singleton witness I' and Add(Z,I',Y). Section 2 and Add functionality give EqD(Y,I'). The finite singleton-bijection construction in addition-functionality-and-congruence.txt gives EqD(I',I). Hence EqD(Y,I).
+
+Thus the convention 1=S0 used in the domain proofs agrees with every value satisfying the saved One predicate, without choosing a distinguished AS object.
+
+Dependencies and scope
+
+Only the exact graph definitions, empty/singleton class existence, D(X)->X0(X), EqD equivalence, and the previously expanded graph functionality are used. All functions are actual U-relation witnesses. The proof contains no arithmetic induction, no infinite sequence, and no choice principle beyond finite existential elimination. Together with the earlier notes, all P1-P5 interface clauses used in delta-domain-nonempty.txt and delta-domain-successor.txt now have explicit conventional derivations. This does not complete all remaining J closure properties, serialize the interpretation, or establish the weak-base literal-machine bridge.
