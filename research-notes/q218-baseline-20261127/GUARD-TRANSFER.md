@@ -1,7 +1,9 @@
 # Guards for the replacement raw-child syntax
 
 27 November 2026. This records independently reviewed constructor facts and
-the remaining finite-library check. It does not certify the entire L99 library.
+the guard-transfer criterion. The subsequent full finite-library replay is
+recorded in L99-REBIND.md; it supersedes the pending status at the end of this
+original note.
 
 For positive P(a,b), put k=|a| and l=|b|. The exact arithmetic form is
 

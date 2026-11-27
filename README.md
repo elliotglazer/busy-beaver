@@ -22,6 +22,8 @@ Run `node machines/pa184/verify.cjs` for the independent PA184 finite reconstruc
 
 [Import provenance](evidence/import-manifest.json) pins revisions and hashes. [PA184 construction notes](research-notes/pa184/construction/STATUS.md) preserve the original artifacts and explicitly correct their mathematical release scope. Q218 historical records are under `research-notes/q218/historical-review/`; their PRA acceptance must not be read as B acceptance.
 
+The [current Q research status](research-notes/Q-CURRENT-RESULT.md) records reviewed paper arguments comparing the proposed P_flatFour calculus with ordinary Q consistency inside B. A full numerical compiler, qualifying blank search and replacement ≤218-state table remain open; this does not upgrade the historical Q218 table.
+
 Conversations, credentials and unrelated private material are excluded. Original notices remain with imported material. No blanket license for newly authored research is implied.
 
 [Full saved research manifest](evidence/local-archive-manifest.json) | [Original supplied handoffs](handoffs/README.md) | [Q reproduction commands](research-notes/Q-REPRODUCTION.md).
