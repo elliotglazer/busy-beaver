@@ -1,0 +1,413 @@
+Represented raw functions and bounded SUM in an arbitrary frozen EFA1 model
+
+Status: COMPLETE_CONVENTIONAL_LOCAL_CONSTRUCTION_PENDING_INDEPENDENT_REVIEW.
+This is a source proof of the represented-function extension required by the
+reverse comparison. It supplies old-language bounded graphs, total unique
+values, explicit growth bounds, actual SUM recursion and bounded induction
+for each finite represented-function extension. It uses no general elementary-
+function closure theorem and no standardness assumption. It is not a Lean
+kernel result, a completed logical completeness argument or a final endpoint.
+
+1. Fixed input model and the bounded-definition interface
+
+Start with one arbitrary model N of EXACT frozen EFA1, as specified in
+efa1-unary-reduct-source-proof.txt. That source constructs N_E on the SAME
+carrier with LE(a,b) iff a=b OR a<b and E(a)=pow_N(2,a), proves P1-P10,
+and preserves every <=-bounded induction instance. Use this N_E throughout.
+No raw-calculus consistency or special ultrafilter model is assumed here.
+All variables representing elements in the following arithmetic range over
+this possibly nonstandard carrier. External recursion is only on finite
+syntax descriptions and raw codes in the external Nat.
+
+An already represented unary function f consists of:
+ (i) an old unary-EA bounded formula G_f(t,u);
+ (ii) an old-language term B_f(t), built only from0,1,+,*,E and the input t;
+ (iii) proofs in N_E that for every t there is a unique u with G_f(t,u),
+       that G_f(t,u) implies u<=B_f(t), and that B_f is monotone.
+The interpretations of f are these unique values. These are DATA to be
+constructed at every syntax node below. They are not new model axioms or
+arbitrary premises appended to an endpoint. In the SUM closure step f,h
+are its two previously constructed child descriptions, and their concrete
+G_f,G_h,B_f,B_h are the induction data. They have no unbounded quantifiers
+or unknown growth function.
+
+We will use the following finite bounded-definition lemma, with its proof.
+Given any FINITE family of such definitions, a term t in the expanded
+language has a monotone old-language bound M_t and bounded value graph V_t.
+For variables/constants use their values. For an application f(t), use
+ M_(f(t))=B_f(M_t),
+ V_(f(t))(u) := u<=M_(f(t)) AND exists v<=M_t,
+                         V_t(v) AND G_f(v,u).
+For +,*,E combine bounds monotonically and combine the bounded value graphs
+with their actual old-language operation. For a function of several arguments
+use its supplied monotone multivariable bound in the identical construction.
+Induction on the finite term proves totality, uniqueness, the bound and
+semantic equality with the defined interpretation. Monotonicity of the
+majorant is an old-language arithmetic fact, never a claim that f itself is
+monotone. Nonmonotone functions, including projections and subtraction, are
+allowed.
+
+For atoms, introduce their term-value witnesses bounded by M_t and use the
+old equality or order relation on those witnesses. Preserve implication and
+falsity. For forall i<=t,phi, introduce a fresh v<=M_t with V_t(v), then use
+forall i<=v,phi*, where phi* is the recursively translated body. The original
+binder side condition excludes i from t, hence also from M_t and V_t; v is
+chosen fresh outside the finite variable set. Existential bounded quantifiers
+use the classical neg/all abbreviation. Every newly introduced quantifier is
+bounded by an OLD-language term independent of its own quantified variable.
+Totality and uniqueness of the value graphs prove semantic equivalence by
+finite syntax induction. In particular each bounded induction body in the
+finite expansion translates to an old bounded body, with all parameters.
+Old bounded induction and the ordinary capture-free semantic substitution
+lemma therefore prove its induction axiom in the expansion. This proves
+preservation of bounded induction, instead of assuming it as part of
+'conservative extension'. Infinitely many symbols cause no extra issue:
+each formula uses only a finite family and is handled by this construction.
+
+The original binary pow_N can also be retained when applying this preservation
+argument to formulas mixing original and new symbols. The additional term
+majorant is justified in N itself, rather than assuming pow is monotone at
+base0. Exact frozen bounded induction on n in the quantifier-free formula
+ pow_N(a,n)<=E(a*n)
+proves that inequality: the base is1=E(0); at the successor use
+ pow_N(a,n+1)=pow_N(a,n)*a<=E(a*n)*E(a)=E(a*(n+1)),
+where a<=E(a) and the E addition law are unary-EA consequences. Every a is
+retained as a parameter, including a=0, and the base includes0^0=1.
+Thus a mixed-language term pow_N(t,u) has monotone majorant
+ E(M_t*M_u); its value graph uses the unchanged original pow symbol on the
+bounded term-value witnesses. Translate the unary-E graphs to original EFA1
+by E(v)=pow_N(2,v), then apply the same finite bounded-definition proof in
+that original language. This proves bounded induction for the mixed expansion
+as well. The raw-function graphs constructed below still use only unary EA;
+this paragraph is solely the preservation check for keeping all original
+EFA1 operations in Nplus.
+
+For arithmetic below we use the nonnegative discrete ordered semiring and
+unary-E identities proved from P1-P10 and bounded induction in the reviewed
+binary-power-expansion-source-proof.txt:9-53. We also use its bounded division
+lemma at55-71 and digit formula/append argument at73-124. These portions
+assume only unary EA; they do not consume binary-power expansion, its later
+trace construction, or any represented SUM. Thus this dependency has no
+cycle. Where function notation is used below, section1 supplies the bounded
+old-language translation of its induction formula.
+
+2. Internal Cantor pairing and bounded inverse projections
+
+We need pairing on N_E's carrier, not an external unpairing of a nonstandard
+number. Define the bounded graph
+ Tri(s,t) := t<=s*(s+1) AND 2*t=s*(s+1).
+Bounded induction on s proves a unique t. At0 take0. If Tri(s,t), take
+t'=t+(s+1); semiring arithmetic gives 2*t'=(s+1)*(s+2), and hence the stated
+bound. Uniqueness follows from positive multiplication cancellation by2.
+This defines tau(s), with monotone bound B_tau(s)=s*(s+1). The recurrence is
+ tau(0)=0,     tau(s+1)=tau(s)+s+1.
+It follows by bounded induction that tau(s)>=s. Monotonicity also follows
+from 2*tau(s)=s*(s+1), monotonicity of the product and cancellation by the
+positive2. All these inductions can use the explicit bounded graph Tri via
+section1; no division or triangular function is assumed in the original
+language.
+
+Define
+ Pair(a,b,c) := exists t<=(a+b)*(a+b+1),
+                    Tri(a+b,t) AND c=t+b.
+It is total and unique in c. Let pi(a,b) denote that value and use the
+monotone OLD-language majorant
+ Pi(a,b)=(a+b+1)*(a+b+1)+b.
+The exact identity for pi is tau(a+b)+b, so pi(a,b)<=Pi(a,b). Also
+pi(a,b)>=a,b because tau(a+b)>=a+b. In particular pi(0,0)=0.
+
+Surjectivity with bounded inverse witnesses is a real internal induction:
+ forall c, exists a<=c, exists b<=c, Pair(a,b,c).
+At0 take a=b=0. For a witness at c split a=0 or a=S(a0), using the proved
+predecessor property of unary EA. If a=0 then
+ c+1=tau(b)+b+1=tau(b+1)=pi(b+1,0),
+so take b+1,0. If a=S(a0), the sum a0+(b+1)=a+b is unchanged and
+ pi(a0,b+1)=tau(a+b)+b+1=c+1.
+The new coordinates are <=c+1 in both cases because the preceding ones were
+<=c. The induction formula is bounded: Pair is a bounded formula, and both
+coordinate witnesses have the displayed bound. This construction does not
+iterate an external diagonal walk a nonstandard number of times.
+
+For uniqueness put s=a+b. Since b<=s, every Pair(a,b,c) implies
+ tau(s)<=c<tau(s+1).
+The intervals are disjoint: if s<s', discreteness gives s+1<=s', and
+monotonicity of tau gives tau(s+1)<=tau(s')<=c, contradicting c<tau(s+1).
+Thus two decompositions have the same s. Addition cancellation in
+c=tau(s)+b gives the same b; cancellation in a+b=s gives the same a.
+Define L_N(c),R_N(c) by these unique bounded witnesses, each with bound c.
+We have, for ALL a,b,c in N_E,
+ L_N(pi(a,b))=a, R_N(pi(a,b))=b, pi(L_N(c),R_N(c))=c.                 [PAIR]
+These are the needed projection and eta laws. Pairing/projections here are
+internal represented functions; they are distinct from the external Nat
+Cantor operations used to parse the syntax code.
+
+3. Basic raw functions and the representation induction data
+
+Every named EFA303 atom has a total unique bounded graph and explicit
+monotone OLD-language majorant in input t:
+ Z: value0, bound0;
+ S: value S(t), bound t+1;
+ L,R: the two projections of section2, bound t;
+ J25: identity t, bound t;
+ EXP21: value E(t), bound E(t).
+The unary ADD atom decodes (a,b) from t and returns a+b. Its graph has bounded
+witnesses a,b<=t and Pair(a,b,t); the output bound is2*t. The unary SUB atom
+decodes the same pair and returns proper difference a-b. Its bounded graph
+for the binary difference is
+ D(a,b,z) := z<=a AND ((a<=b AND z=0) OR (b<a AND b+z=a)).
+The ordered-difference lemma from unary EA gives existence; cancellation and
+order give uniqueness. Its unary bound after decoding is t. The usual zero
+and joint-successor equations follow directly from this graph and successor
+order compatibility. No ordinary subtraction function is assumed first.
+Every unused positive atomic code is interpreted as Z in this direction.
+
+For represented f,g, composition has bounded graph
+ G_C(t,u) := u<=B_f(B_g(t)) AND
+              exists v<=B_g(t), G_g(t,v) AND G_f(v,u).
+Its bound is B_f(B_g(t)); totality and uniqueness are sequential uses of the
+two actual graph proofs. For pointwise pairing use
+ G_P(t,u) := u<=Pi(B_f(t),B_g(t)) AND
+   exists a<=B_f(t), exists b<=B_g(t),
+      G_f(t,a) AND G_g(t,b) AND Pair(a,b,u).
+Its bound is Pi(B_f(t),B_g(t)). All majorants use only old0,1,+,*,E and
+input t, so monotonicity follows from those operations. Neither f nor g is
+required to be monotone. The remaining SUM constructor is proved next.
+
+4. Digit coding and the general append lemma actually needed
+
+For any m>=1 put B=E(m), S_i=E(m*i). Then S_0=1 and S_(i+1)=B*S_i.
+Use the exact OLD-language bounded digit predicate
+ Dig(m,C,i,d) := d<B AND exists q<=C, exists r<S_i,
+                         C=q*S_(i+1)+d*S_i+r.
+The already reviewed bounded division proof gives exactly one such d for
+every C,i. It divides by S_(i+1) and then by S_i; the inequalities force d<B.
+No sequence type, division function or unbounded search is assumed.
+
+The reviewed append arithmetic has this general form. If C<S_(j+1) and v<B,
+put C'=C+v*S_(j+1). Then
+ C'<S_(j+2),      Dig(m,C',j+1,v),
+and for every i<=j and d with Dig(m,C,i,d), also Dig(m,C',i,d).
+For the new digit take higher quotient0 and remainder C. For an old digit,
+choose k with i+1+k=j+1. The old quotient q is replaced by
+ q'=q+v*E(m*k),
+using S_(j+1)=S_(i+1)*E(m*k); the old d and r are unchanged. Its bound q'<=C'
+follows from the new decomposition and S_(i+1)>=1. The code inequality is
+ C'<(v+1)*S_(j+1)<=B*S_(j+1)=S_(j+2).
+This proves the append lemma for arbitrary v, independent of the multiplication
+recurrence of the earlier power example. The cases v=0,C=0 are included.
+
+5. The exact bounded SUM graph with one fixed trace bound
+
+Take represented child functions f,h with the concrete data from section1.
+For arbitrary n,x in N_E define the following OLD-language terms:
+ Q=Pi(n,x),           A=B_f(x),           D=B_h(Q),
+ T=A+n*D,            m=T+1,              B=E(m),
+ S_i=E(m*i),         R=E(m*(n+1)).
+The functions B_f,B_h here are their actual old-language majorant terms,
+expanded as finite syntax; they are not newly introduced oracles.
+For i<=n, Pair(i,x,p) implies p<=Pi(i,x)<=Q; monotonicity of B_h therefore
+gives h(p)<=D. Also T<B because E(T+1)>=T+2. This single D controls all
+summands and this single B controls every partial sum. No bounded collection
+principle is used to choose an unspecified maximum of the preceding values.
+
+For j<=n define Prefix(n,x,j,C) by the following conjunction of bounded
+OLD-language formulas, with Q,A,D,T,m,B as above:
+ (i) C<S_(j+1);
+ (ii) exists u<=A, G_f(x,u) AND Dig(m,C,0,u);
+ (iii) forall i<=j, exists u<B,
+                Dig(m,C,i,u) AND u<=A+i*D;
+ (iv) forall i<j, exists u<B, exists v<B,
+            exists p<=Q, exists z<=D,
+       Dig(m,C,i,u) AND Dig(m,C,i+1,v) AND
+       Pair(i,x,p) AND G_h(p,z) AND v=u+z.
+All displayed quantifiers are bounded. The formulas G_f,G_h,Pair,Dig have
+already been expanded into bounded formulas. Every occurrence of i+1 or
+<= is an old-language term or relation, and bounds are independent of their
+own bound variable. Extra variables used to expand the graphs are chosen
+fresh from the finite surrounding syntax. Prefix has no function quantifier
+or implicit assertion about a sequence of standard length.
+
+Define the binary sum value graph
+ SumGraph_fh(n,x,y) := y<=T AND exists C<R,
+                    Prefix(n,x,n,C) AND Dig(m,C,n,y).              [SUMGRAPH]
+We now prove its totality, uniqueness and equations, not just test them.
+
+6. Internal bounded induction constructs every prefix and the total value
+
+Fix arbitrary n,x. Apply the actual bounded-induction schema of N_E to
+ j<=n -> exists C<R, Prefix(n,x,j,C).                               [IND]
+The same R is fixed in n,x for every induction stage. The implication makes
+the successor case vacuous if j+1>n; it does not attempt a growing-bound
+external iteration.
+
+Base j=0: the graph of f supplies its unique u<=A. Since u<=A<=T<B, take
+C=u. It is <S_1=B and <R since n+1>=1. Dig(m,C,0,u) has higher quotient0
+and remainder0. Clause(ii) holds by G_f; clause(iii) has just i=0 with
+u<=A+0*D; clause(iv) is empty. This includes u=0.
+
+Step j+1<=n: the induction hypothesis supplies C<R and Prefix at j.
+Clause(iii) gives the jth digit u<=A+j*D. The represented internal pairing
+gives its unique p=pi(j,x)<=Q, and G_h gives a unique z<=B_h(p)<=D.
+Set v=u+z. Then
+ v<=A+(j+1)*D<=A+n*D=T<B.
+Append this digit by C'=C+v*S_(j+1). Section4 gives
+ C'<S_(j+2)<=S_(n+1)=R
+and preserves every old digit. Thus clause(ii), the old growth bounds and
+all old recurrence instances persist. The new digit v has exactly the new
+growth bound, and the witnesses u,v,p,z establish the new recurrence at j.
+Splitting i<=j+1 into i<=j or i=j+1 proves the full new bounded growth
+clause; splitting i<j+1 similarly proves the full recurrence clause.
+All witnesses in this step have the displayed bounds. The argument uses
+N_E's bounded induction on the literal formula[IND], with n,x retained as
+parameters. In particular n need not be standard.
+
+At j=n, Prefix gives a last digit y<=A+n*D=T. Digit existence and its
+actual growth clause supply this value, and hence [SUMGRAPH]. Therefore the
+sum value exists for every n,x in the arbitrary input model.
+
+7. Cross-radix prefix uniqueness and the real zero/successor equations
+
+The majorant T and radix m change with n, so comparing the two whole codes
+for n and n+1 would be invalid. The required invariant is stronger.
+Suppose Prefix(n,x,j,C) and Prefix(n',x,k,C') hold for the SAME child
+functions f,h and SAME parameter x, allowing n!=n',m!=m'. For every i<=j
+and i<=k, their ith digits are equal. Prove this by bounded induction on i
+in the OLD-language formula
+ (i<=j AND i<=k) ->
+   forall u<B, forall v<B',
+    (Dig(m,C,i,u) AND Dig(m',C',i,v) -> u=v).                        [AGREE]
+Here B,B',m,m',C,C',n,n',x,j,k are fixed parameters or their old terms.
+At0 the two initial graph witnesses denote the same unique f(x); digit
+uniqueness gives the result. At i+1 within both lengths, the two recurrence
+clauses supply digits at i and i+1, pairing witnesses for (i,x), and h-values.
+The induction hypothesis equates the previous digits. Uniqueness of internal
+Pair equates the summand inputs; uniqueness of G_h equates the summands.
+Their sums and the uniquely specified next digits are therefore equal.
+The guard at i+1 implies the guard at i. Thus [AGREE] is a valid bounded
+induction; no bound on all external function values has been assumed.
+
+For two witnesses of [SUMGRAPH] at the same n,x, apply [AGREE] at i=n.
+Their output digits coincide. Together with section6 this defines a total
+unique function sum_fh(n,x), with bound B_f(x)+n*B_h(Pi(n,x)).
+At n=0, clause(ii) and digit uniqueness give
+ sum_fh(0,x)=f(x).                                                  [SUM0]
+For n+1, take its actual trace and the separately supplied trace at n.
+Their nth digits agree by [AGREE] despite the potentially different radices.
+The last recurrence of the n+1 trace therefore gives
+ sum_fh(n+1,x)=sum_fh(n,x)+h(pi(n,x)).                              [SUMS]
+These are equations of represented functions in the arbitrary model,
+not intended-standard-model computations. The proof includes n=0, zero
+summands, zero initial value and repeated zero digits. Unique codes are
+not needed; only the proved uniqueness of the output digit is used.
+
+8. The unary raw SUM constructor and its explicit monotone majorant
+
+For a raw input t, let (n,x) be its unique bounded Cantor decomposition.
+Define the unary SUM(f,h) graph by
+ G_SUM(t,y) := y<=B_SUM(t) AND
+   exists n<=t, exists x<=t,
+          Pair(n,x,t) AND SumGraph_fh(n,x,y),
+where the OLD-language majorant is exactly
+ B_SUM(t)=B_f(t)+t*B_h(Pi(t,t)).                                   [BOUND]
+Since n,x<=t, monotonicity of B_f,B_h,Pi and arithmetic gives
+ B_f(x)+n*B_h(Pi(n,x)) <= B_SUM(t).
+Thus sections6-7 and [PAIR] prove totality and uniqueness of G_SUM. Its
+formula is bounded after expansion, and its majorant uses only0,1,+,*,E
+after substituting the child majorant syntax. It is monotone even when the
+actual functions f and h are nonmonotone. This is the missing structural
+closure construction; it assumes neither uniform truth for raw codes nor
+an elementary bound on a universal evaluator.
+
+Let F be the interpreted unary SUM(f,h). For every x, [SUM0] gives
+ F(pi(0,x))=f(x).
+For every t with decomposition n=L_N(t),x=R_N(t), [PAIR] and [SUMS] give
+ F(pi(S(n),x))=F(t)+h(t).
+These are exactly the old/current sum base and successor equations:
+ F composed P(Z,J) = f,
+ F composed P(S composed L,R) = ADD composed P(F,h),
+with J the actual identity. No claim about an external finite sum is used
+as a premise; the coded trace constructed it in the nonstandard model.
+
+Sections2-8 now provide EVERY induction step for representation of the
+finite raw function syntax. Interpret all distinguished atoms as in section3,
+all unused atoms as Z, C by composition, P by internal pointwise pairing,
+and SUM by this exact graph. Strong external recursion on the raw Nat code
+uses the previously proved decoder. Its only constructor alias C(0,0)=0
+is sound because zero composed with zero is zero. Protected J25 is identity;
+EXP21 remains unary E. No arbitrary Nat code is mistakenly treated as a
+first-order variable, and no finite constructor is silently normalized to0
+except the actual alias already handled in the decoder proof.
+
+Thus each external raw code yields a represented function, a finite bounded
+graph and a concrete monotone majorant. Taking all these interpretations on
+N's original carrier gives the requested expansion Nplus. All formulas use
+finitely many symbols; section1 proves bounded induction for each such
+finite use. The original frozen EFA1 operations, including its binary pow,
+remain unchanged in this expansion. The graph construction is per finite
+description and does NOT assert a bounded or elementary uniform evaluator
+for arbitrary internally nonstandard codes.
+
+9. Exact application to the uniqueness Horn row and extensional SUM
+
+The new extension supplies the specific induction that the reverse raw
+interpretation needs. Take any interpreted raw f,g,w and suppose the three
+pointwise function equalities of retained row19:
+ f composed B0 = g composed B0,
+ f composed T0 = w composed D(f),
+ w composed D(g) = g composed T0,
+where B0(x)=pi(0,x), T0(t)=pi(S(L_N(t)),R_N(t)), and
+ D(f)(t)=pi(L_N(t),pi(f(t),R_N(t))).
+Fix ANY parameter x in N and use induction on n in
+ f(pi(n,x))=g(pi(n,x)).                                           [EQIND]
+This is bounded in the finite represented-function language, and section1
+has given its actual bounded old-language translation, total value witnesses
+and bounds. Thus Nplus satisfies precisely this induction axiom; it is not
+an added universal function-extensionality principle. The base is the first
+premise. At the step, let t=pi(n,x). The second premise gives
+ f(pi(S(n),x))=w(pi(n,pi(f(t),x))).
+The induction hypothesis f(t)=g(t) identifies the argument of this actual
+represented w with pi(n,pi(g(t),x)). Applying the actual function w and the
+third premise gives g(pi(S(n),x)). Therefore [EQIND] holds for all n,x.
+Every input has decomposition pi(n,x) by [PAIR], so f=g pointwise everywhere.
+All parameters and both nested pairs have the exact row19 orientation.
+No evaluation at a single standard input substitutes for function equality.
+
+Similarly, if two represented child descriptions define the same functions
+pointwise, their sums are equal: both have [SUM0]/[SUMS], and induction on n
+in their equality gives the result. This explains why interpreting SUM on
+represented FUNCTION values is independent of the chosen finite description.
+One may instead keep syntax descriptions and quotient by pointwise equality;
+the same argument supplies the quotient congruence. Arbitrary external
+functions on a nonstandard carrier were never used.
+
+The other retained Horn rows are then sound under whole-function equality:
+composition associativity, identity and zero; both pairing projections;
+the two just-proved SUM equations; addition, proper subtraction and unary E
+recursions; common-origin equality and composition congruence; and pairing
+extensionality from [PAIR]. The accepted row0 SUB(J,0)=J and every other
+identity occurrence use J=identity, not an unrecognized unused atom25.
+The exact nineteen-row list is the frozen Meaning:3365-3385. This source
+application does not alter it. HornErasure separately handles full calculus
+zero/dummy/bridge contamination; no soundness for malformed formula aliases
+is inferred merely from term decoding.
+
+10. What this closes, and what it does not
+
+This packet gives the actual same-carrier represented-function expansion of
+an ARBITRARY exact EFA1 model, through its proven unary reduct. The hard SUM
+step has an explicit bounded graph, totality induction, fixed global bound,
+cross-radix uniqueness, zero/successor equations and concrete new majorant.
+All basis operations and constructor bounds needed to iterate that step have
+also been supplied. No external elementary-closure theorem remains hidden in
+this particular producer. The arithmetic/digit dependencies are stated and
+pinned; they are prior conventional proofs, not new axioms or kernel results.
+
+Combined with the existing raw decoder and HornErasure, the row-soundness
+argument shows: if an exact EFA1 model exists, accepted calculus target1
+cannot be derived, since its bare equality0==one would give0=1 at input0.
+This is a model-comparison fact. Converting it to the desired unconditional
+finite-refutation equivalence still requires the exact frozen Hilbert
+completeness bridge, or a fully supplied syntactic proof transformation
+avoiding completeness. The forward one-U model/induction/power construction
+also needs its final composition. Those tasks and all Lean kernel proofs
+remain separate. No frozen endpoint is marked complete by this packet.

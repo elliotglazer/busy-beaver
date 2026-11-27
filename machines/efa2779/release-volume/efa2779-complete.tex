@@ -1,0 +1,163 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage{hyperref,pdfpages}
+\newtheorem{theorem}{Theorem}
+\newcommand{\EFA}{\mathsf{EFA}}
+\newcommand{\Prf}{\operatorname{Prf}}
+\newcommand{\Hist}{\operatorname{Hist}}
+\title{EFA2779: complete ordinary-consistency proof volume}
+\author{EFA research lane}
+\date{27 November 2026 --- bound compilation of independently reviewed papers}
+\begin{document}
+\maketitle
+\section*{Final claim and composition}
+The final machine $M_{2779}$ is the literal table \path{efa2779.tm}.
+It has working controls $0,\ldots,2778$, start control $0$, terminal
+control $2779$, two symbols, exactly 5,558 rows, a two-way all-zero
+initial tape and initial head zero. Its exact SHA256 is
+\begin{center}\small\texttt{5a847cdc3a36117855fbcdc6a4c0ae6aa8c88b387cc230d8b52438b1bfdfe0a1}.\end{center}
+Let $E$ be the ordinary binary-power EFA1 presentation defined in Part I:
+classical first-order arithmetic with $0,S,+,\cdot,\operatorname{pow},<$,
+the nine displayed arithmetic axioms and every parameterized bounded
+induction instance. Its ordinary proof lines may contain unbounded
+quantifiers of arbitrary depth. Let $\Prf_E(p,\bot)$ be its frozen
+named-variable Hilbert proof predicate and $\Hist_{2779}$ the exact
+literal history predicate defined below.
+\begin{theorem}[Final ordinary internal equivalence]
+There are elementary witness transformations, verified by bounded
+induction in EFA, giving
+\[
+ \EFA\vdash(\exists p\,\Prf_E(p,\bot))\leftrightarrow
+             (\exists h\,\Hist_{2779}(h)).
+\]
+Consequently
+\[
+ \EFA\vdash\operatorname{Con}(E)\leftrightarrow
+             \operatorname{Nonhalt}(M_{2779}).
+\]
+\end{theorem}
+This is a paper result, not a Lean theorem. No consistency assumption
+is a premise, and neither separate consistency nor separate nonhalting
+is claimed to be provable in EFA.
+
+This volume includes the \emph{complete} 15-page ordinary-calibration
+paper as Part I and the \emph{complete} five-page reduced-compiler
+paper as Part II, without deleting any proof section or clause
+appendix. Part I also proves an endpoint for a different historical
+machine $M_{9840}$. Its 9,840-state count and physical compiler remain
+valid historical results; they do not describe the final machine
+claimed above. Part II replaces that physical compiler while retaining
+all ordinary syntax, proof translation, ROM and abstract enumeration.
+
+For the composed proof, use Part I Sections 2--3 for the ordinary
+theory and both syntactic proof maps, Section 4 for ROM certificates
+and shortlex enumeration, and Section 7 for elementary trial bounds.
+Use Part II Sections 2--5 for the shared header engine and complete
+valid-row projection, and Section 6 for both elementary physical
+witness maps. The exact history definition below instantiates their
+literal-history convention for the final state set. No cut elimination
+or semantic truth predicate for arbitrary formulas occurs in these maps.
+
+\section*{Exact final history encoding}
+A finite bit word $w$ is coded by
+$\operatorname{code}(w)=2^{|w|}+\operatorname{value}_2(w)$, so its
+length retains its leading zero bits. Zero is not a word code.
+A duration-$t$ history word begins with $1^\ell0$ followed by the
+$\ell$-bit, most-significant-first representation of $t+1$, where
+$\ell$ is the binary length of $t+1$. Exactly $t+1$ configuration
+rows follow, with no further suffix. Each row consists, in order, of
+\begin{enumerate}
+\item the $2t+1$ literal tape bits at coordinates $-t,\ldots,t$;
+\item a $2t+1$ bit head marker containing exactly one 1 at the actual
+      head coordinate in that same interval;
+\item the control as exactly \textbf{12 bits}, most-significant first.
+\end{enumerate}
+Thus the row width is $4t+14$. The 12-bit field is the final convention,
+since $2779<2^{12}$; it replaces any larger field used for the
+historical machine. Initial and intermediate controls must be less
+than 2779, and the final control must equal 2779. Unused 12-bit values
+$2780,\ldots,4095$ are rejected. A duration-zero history would have to
+be both initial and terminal, so none is valid.
+
+The first row must have a zero tape, head zero and control zero.
+At each row before the last, read the bit under its marker and use
+exactly the pinned table row for its control and bit. The next tape
+changes only the written cell; the next head makes exactly the stated
+unit left/right move; and the next control is exactly the printed
+target. All other tape cells are unchanged. The head must remain in
+$[-t,t]$, and all cells outside that rectangle are stipulated zero.
+The final row has control 2779. Every single physical transition is
+checked. Source-instruction traces, macro steps, compressed traces and
+accelerated execution certificates are not accepted in their place.
+
+After $i\leq t$ unit moves the head lies in $[-i,i]$, so the rectangle
+contains every visited or modified cell. The word length is
+\[
+ 2\ell+1+(t+1)(4t+14),
+\]
+and its numerical code is less than $2^{20(t+2)^2}$. This is exactly
+the fixed-exponential rectangular bound used by both papers.
+Parsing, range checks, unique-marker checks and adjacent-row checks
+are bounded arithmetical operations. The proof applies to these
+explicit fields and widths, not to an unspecified machine encoding.
+
+\section*{Integrity and independent review}
+Part I is copied without change from the published EFA9840 material
+at repository revision
+\begin{center}\small\texttt{180d3135023ff7c37a17a0c6690cbe4a75209190},
+\quad\texttt{efa9840-efa-v1.0}.\end{center}
+Its exact source and PDF hashes are
+\begin{center}\small\begin{tabular}{l}
+\texttt{efa9840.tex}:\\
+\texttt{068167ccd007e6dadc01386d5e1c532dedf1b9d1ffc9987d9a8dda0a1941da36}\\
+\texttt{efa9840.pdf}:\\
+\texttt{1f7d1a243792240486ed802e96e087d6743c35640a86d75148fe2e19c56e76ec}.
+\end{tabular}\end{center}
+Part II's exact source and PDF hashes are
+\begin{center}\small\begin{tabular}{l}
+\texttt{efa2779.tex}:\\
+\texttt{5b4a6d0ff67a66d03798b90ba05088badbcf6b10691cf4f539f2505e50dd9da2}\\
+\texttt{efa2779.pdf}:\\
+\texttt{f24a5e595062d0adef5a4b3c766c6a0295965a0f4996b4d429205037c61d1895}.
+\end{tabular}\end{center}
+The copied manifests \path{baseline-SHA256SUMS.json} and
+\path{reduced-SHA256SUMS.json} bind every source, check, data file and
+research note in their respective frozen bundles. Their exact hashes
+are, respectively,
+\begin{center}\small\begin{tabular}{l}
+\texttt{b2940d750695269fd99f0892c2b67b27cf30eb16e12ef6bf5391190c0f857bf4}\\
+\texttt{29babcff8ea2ed2efeaf460cf1a19b746e7aef6d17f116aaf33dd21e482517a1}.
+\end{tabular}\end{center}
+The physical rule-spec digest is distinguished from its LF-canonical
+digest. The earlier binding error and its preserved preimage are
+recorded in baseline finding F17; the included documents use the
+correct physical hash.
+
+The independent physical review is copied under
+\path{independent-review/}. It reconstructed all 5,565 covered read
+rows without calling the author's coverage or folding functions,
+verified every projected step and complete mask, all 2,779 final
+classes and the single covered halt row, and reviewed the all-size
+frame proof and explicit elementary reverse bound. That review inherits
+the separately reviewed ordinary proof calibration in Part I. The
+review record and original executable are included verbatim; the
+complete research bundle also includes its path-only local adapter.
+No full executable Hilbert proof-printer is represented as complete.
+
+The generic Z compiler notes retained in the full research bundle are
+prominently marked donor references. Their example counts are not EFA
+claims. All actual EFA counts and the EFA elementary bounds are in the
+included Part II. The two pinned papers, their exact TeX sources and
+the complete clause appendix accompany this wrapper.
+
+\clearpage\thispagestyle{empty}\vspace*{1.5in}
+\begin{center}\Large Part I\\[1em]Complete ordinary EFA1 calibration\\[0.5em]
+\normalsize Verbatim frozen EFA9840 paper, including all 61 clauses\end{center}
+\clearpage\includepdf[pages=-,pagecommand={\thispagestyle{empty}}]{efa9840.pdf}
+\clearpage\thispagestyle{empty}\vspace*{1.5in}
+\begin{center}\Large Part II\\[1em]Complete reduced-machine proof\\[0.5em]
+\normalsize Verbatim reviewed EFA2779 physical-compiler addendum\end{center}
+\clearpage\includepdf[pages=-,pagecommand={\thispagestyle{empty}}]{efa2779.pdf}
+\end{document}

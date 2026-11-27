@@ -1,0 +1,232 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\EFA}{\mathsf{EFA}}
+\title{A 3,179-state ordinary-EFA consistency machine}
+\author{EFA research lane}
+\date{27 November 2026 --- physical-compiler addendum for independent review}
+\begin{document}
+\maketitle
+\begin{abstract}
+We replace the physical compiler of the independently reviewed EFA9840
+construction by a shared stack engine with an eight-bit tape-held return
+address. The ordinary proof grammar and uncompressed rule ROM are
+unchanged. The resulting blank-tape binary machine has 3,179 working
+states. An explicit polynomial bound for each trial preserves the
+EFA-internal equivalence with ordinary EFA1 consistency and the use of
+flat literal tape histories. This is a paper argument with finite
+exhaustive checks, not a Lean theorem.
+\end{abstract}
+
+\section{Frozen inputs and exact output}
+
+The ordinary input theory is exactly the binary-power EFA1 presentation
+in the accompanying EFA9840 paper, with unrestricted first-order proofs
+and all parameterized bounded induction instances. Its 61-clause grammar,
+13-stack proof-search program and 10,937-bit ROM are unchanged. The exact
+physical SHA256 of the shared \path{../rom/spec.json} is
+\begin{center}\small\texttt{68c9ea5307d243d81dd75496945ecfb73a73f3da39a35e46d0b09d7ecd690eaf}.\end{center}
+The baseline manuscript \path{../efa9840.tex} has SHA256
+\begin{center}\small\texttt{068167ccd007e6dadc01386d5e1c532dedf1b9d1ffc9987d9a8dda0a1941da36}.\end{center}
+We use its grammar calibration, capture-avoiding named/de Bruijn proof
+maps, exact ROM interpretation, shortlex enumeration and elementary
+trial bounds. Its old physical compiler and old state count are replaced
+only by the argument below. The baseline is retained separately.
+
+The new table is \path{efa3179.tm}, with SHA256
+\begin{center}\small\texttt{880394f88ab078d6963cab6fd868df5c432b8f9977ef3787d259802840a1a3ee}.\end{center}
+Its working states are $0,\ldots,3178$, start state $0$, terminal $3179$,
+and it has 6,358 total transition rows. The head starts at position zero
+on a two-way all-zero tape. Every transition writes one bit and moves
+one physical cell left or right. The count is 1,355 shared body controls
+plus 1,824 blank-initialization controls. The latter load precisely the
+same logical file as EFA9840.
+
+\begin{theorem}
+For this literal machine $M$, using the ordinary EFA1 proof predicate
+and the full literal tape-history predicate of the frozen paper,
+\[
+ \EFA\vdash\operatorname{Nonhalt}(M)\leftrightarrow\operatorname{Con}(\mathrm{EFA1}).
+\]
+\end{theorem}
+No consistency assumption is a premise. The statement does not assert
+that EFA proves either side by itself.
+
+\section{File invariant and eight-bit address header}
+
+Use two physical bits per logical symbol: $00$ for blank $E$, $01$ for
+delimiter $D$, $10$ for data zero and $11$ for data one. The file starts
+with $D$ at relative positions 0 and 1. It contains the 13 top-first
+finite stack words separated by $D$, and ends in $D$. The right exterior
+is zero. The two cells $-2,-1$ are a blank guard; cells $-10,\ldots,-3$
+are the eight address bits. The farther left exterior is unrestricted.
+A canonical instruction boundary has its head at $-2$ and control
+$e(q)$, for one of the 188 VM instructions. Old scratch bits may be
+arbitrary. A two-step boot moves from home to this boundary.
+
+The physical stack order is the frozen permutation
+\[
+ (4,2,6,5,3,1,8,9,10,11,12,0,7).
+\]
+Instruction addresses are a bijection onto $0,\ldots,187$, sorted
+by operation group and then original instruction number. A group
+specifies pop, push zero, or push one, and a physical stack number.
+
+At $e(q)$, force the guard high bit to zero and move left. Write the
+eight bits of $q$'s address least-significant first at positions
+$-3,-4,\ldots,-10$, moving left except that the final write moves
+right. The final bit selects the high half of a finite group-decoder
+tree. Read the other seven bits while moving right, then cross the
+two guard bits. Exactly 18 literal steps after entry the head is at
+home in the control for the indicated group. The file and guard are
+unchanged; all eight scratch bits have been overwritten.
+
+\section{Shared stack operation and return}
+
+The common four-symbol engine skips the required number of delimiters.
+For a push, write the requested data symbol, carrying each displaced
+old symbol right until the first exterior blank. After each carry step,
+the processed suffix has shifted right by one symbol and the carried
+symbol is precisely the next displaced old symbol. The last delimiter
+is written in the former exterior blank. For a nonempty pop, remember
+the removed data bit and copy each following symbol into its preceding
+cell, finally erasing the obsolete last delimiter. The copied prefix
+is the original suffix with its first bit removed. An empty pop
+leaves the file unchanged. In all cases return left until the first
+blank guard, then move right to home.
+
+Induction on the uncopied suffix proves these operations for arbitrary
+finite stack contents. It also proves that no scan crosses the guard
+or passes the first exterior blank. The core returns an outcome
+$r=0$ for a push or empty pop, $r=1$ for a popped zero, or $r=2$ for a
+popped one. There are 100 wide controls. The inherited binary macro
+compiler has a four-step locality bound per wide transition. Every
+wide control, all four read symbols and both values of both neighboring
+bits are checked: 1,600 finite cases, with an explicit assertion before
+each read that it remains inside that neighborhood.
+
+The raw header engine relocates the binary core injectively. Only the
+three wide base controls for completed outcomes are replaced by return
+decoders. Every other core row is compared to the relocation, including
+write, direction and next control: 668 rows. A completed wide step
+reaches a base control; its intermediate binary controls do not enter
+an outcome base early. Thus the only entry to the return decoder is
+at home after the stated stack operation.
+
+From the outcome control, move left ten cells, preserving all bits,
+then read eight address bits most-significant first while moving right.
+The finite decoder selects the successor of $q$ for result $r$ and
+enters its $e(q')$ at $-2$, or enters halt there. Each return is exactly
+18 literal steps and preserves the file, guard and scratch. Pushes
+use their sole successor for every $r$. Illegal addresses are irrelevant
+to the invariant: the immediately preceding emitter wrote the whole
+valid address and the stack core never touches those cells.
+
+The raw engine has 1,452 controls. Exact two-row state quotienting
+reduces it to 1,355 reachable controls. The quotient checker compares
+both rows of each retained raw state to its target class. This is an
+all-tape step-for-step simulation, not a conclusion from test runs.
+
+\section{Finite glue checks and blank initialization}
+
+The exhaustive glue checker represents cells $-10,\ldots,0$ by an
+explicit bit mask and fails any read outside that interval. For each
+of 188 instructions and all 256 previous scratch masks, it checks the
+entire 18-step emission path, final head, operation-group control,
+guard, file boundary and address bits: 48,128 cases. For each instruction
+and each of three outcomes it checks the entire 18-step return path:
+564 cases. The two boot steps are also checked. Because every accessed
+cell lies in the enumerated interval, arbitrary exterior data are
+covered by this finite check. The injection check covers the complete
+unmodified core. Flipping a bit in an emitter, outcome decoder or
+relocated core row is rejected by the intended checker.
+
+In addition, 940 full-file instruction fixtures exercise empty, zero,
+one and mixed selected stacks, with arbitrary nonzero left exterior.
+They supplement the unbounded suffix proof; they are not its basis.
+A synthetic one-rule source whose goal is its axiom runs from the
+physical blank tape to halt after 29,545 transitions, checking the
+whole initialization/search/return composition on an accepting case.
+
+The unchanged width-16 initializer has 1,369 blocks and two padding
+bits. Full literal replay gives 1,946,757 transitions to first body
+entry at home $-21,903$. It loads 10,951 logical symbols, has a zero
+guard and zero right exterior, and leaves 1,385 one bits farther left.
+These satisfy the unrestricted-left invariant. Its two subsequent
+boot steps and first header emission overwrite whatever old contents
+occupy the scratch cells. No preloaded tape is assumed.
+
+\section{EFA bounds and literal histories}
+
+Retain $R=10937$, $N=188$, $K=366$ and the frozen paper's polynomial
+workspace and VM bounds for candidate length $L$:
+\[
+ M(L)=20(R+K+100)(L+2)^2,
+\]
+\[
+ T(L)=100(N+1)^2(R+1)(L+3)(M(L)+3).
+\]
+The ordinary proof-search VM is unchanged, so every trial, including
+an invalid one and its reset, takes at most $T(L)$ VM steps and uses
+at most $M(L)$ stack bits. The frame has at most $M(L)+14$ symbols.
+The common core scans cost at most a fixed linear expression in that
+frame size. Each instruction adds two constant 18-step address passes.
+A generous physical bound, including the two boot steps, is
+\[
+ U'(L)=100(M(L)+40)(T(L)+1).
+\]
+This dominates four binary transitions per wide scan step, the finite
+stack-delimiter traversal and the address passes. The carry and copy
+loops visit each frame cell a fixed number of times. Therefore a script
+of length $L$ is reached and accepted within
+\[
+ t'(L)=1946757+2^{L+1}U'(L)
+\]
+literal transitions, by the unchanged shortlex rank bound.
+
+Record every configuration and every transition on the rectangle
+$[-t',t']$. The same flat history code bound $2^{20(t'+2)^2}$ applies;
+it is a fixed exponential, not a compressed execution certificate.
+The baseline elementary proof-to-script map followed by these bounds
+is still elementary. Each parser, header-mask comparison, scan and
+finite-history invariant is bounded by these fixed polynomials and
+fixed-height exponentials. Bounded induction in EFA proves their
+correctness. No general assertion that EFA proves all primitive
+recursive algorithms total is being used.
+
+Conversely, from an alleged literal halting history with $t$ steps,
+replay at most $t+1$ abstract VM instructions from the checked startup.
+Every VM instruction has a positive-length literal simulation. If
+none has accepted, the expanded deterministic path extends beyond the
+alleged terminal row, contradicting agreement with its checked local
+steps. Extract the successful finite ROM certificate and apply the
+frozen ordinary-proof projection. This is again an elementary bounded
+construction. It yields both existential implications between ordinary
+refutations and flat halting histories; classical negation proves the
+theorem.
+
+\section{Reproduction and limits}
+
+From the parent EFA lane directory, run
+\begin{verbatim}
+node reduced/build-header.mjs --decode
+\end{verbatim}
+The builder imports the frozen ordinary spec, VM and local checker.
+It emits \path{reduced/efa3179.tm} and a receipt containing every count
+above. The variant without \texttt{--decode} carries the group in its
+control and produces 3,546 states; it is retained as an intermediate.
+The three tested address orders yield decoded bodies of 1,355, 1,414
+and 1,487 controls. These compare concrete constructions and imply no
+optimality result.
+
+The generic header source and its generic argument were copied from the
+Z lane, then its import paths and builder were adapted to this frozen
+EFA source. The exact input/output and simulation checks were rerun.
+No mathematical strength is inferred merely from a shared state count.
+The author paper conclusion awaits the parent's independent artifact
+review. The historical 303-state EFA candidate remains distinct: its
+internal ordinary calibration is not established by this addendum.
+\end{document}

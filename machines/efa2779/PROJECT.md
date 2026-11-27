@@ -1,0 +1,11 @@
+# EFA consistency-machine project
+
+The target is an actual blank-tape deterministic two-symbol machine M with an ordinary first-order consistency calibration for EFA = IΔ0 plus binary exponentiation. Ordinary proofs may contain arbitrary unbounded quantifiers. A machine history records every literal transition and full finite tape configuration.
+
+The new direct machine has **9,840 working states**, start 0 and terminal 9840, on a two-way all-zero tape with initial head 0. The table is `rom/ordinary-rom.tm`; its SHA256 is `73badcc9e8093869eaa094af2d407bf9d4bc72a5876e8ff3f9f2ba97522d8f47`. `efa9840.tex` and `efa9840.pdf` give the author paper proof of the EFA-internal ordinary EFA1 consistency/nonhalting equivalence. The finite compiler checks and semantic fixtures have passed. Root independently reproduced the table and reviewed the mathematical composition; final archive review and publication belong to root. No Lean or implemented full Hilbert proof-printer is claimed.
+
+The endpoint freezes the binary-power EFA1 theory and ordinary named-variable proof encoding in `evidence/theory-efa1.json` and `evidence/efa_search.py`. It is not a bounded-proof or quantifier-free surrogate. The finite de Bruijn grammar checks all its first-order proof rules directly, avoiding cut elimination.
+
+The smaller historical EFA303 is a separate, reproduced baseline. Its table is `baseline/machine.tm`, SHA256 `9f41472f17b4954da3750a1e027c2143e9a93ccb01280dd8d6974ff7b27f8571`. Its archived conventional acceptance proves an external equivalence with ordinary EFA1; the EFA-internal equivalence remains open. The direct machine's proof is not transferred to EFA303.
+
+All failed synthesis attempts, partial repairs and proposed transport notes remain in this lane. `FINDINGS.md` records their limits. `INVENTORY.md` separates mathematical arguments, finite executable checks and open claims. `SHA256SUMS.json` pins the files for review. Only this lane is writable; historical sources, frozen releases and project mirror sources are read-only. No repository was modified or contacted by this lane.

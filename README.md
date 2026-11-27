@@ -17,12 +17,13 @@ This private repository archives the machines studied in this project, reproduci
 
 | Construction | Working states | Internal paper result |
 |---|---:|---|
+| [EFA2779](machines/efa2779/RELEASE.md) | 2,779 | EFA proves ordinary Con(EFA1) iff literal blank-tape nonhalting; unchanged ordinary calculus and a fully covered shared-engine projection. |
 | [EFA9840](machines/efa9840/README.md) | 9,840 | EFA proves ordinary Con(EFA1) iff literal blank-tape nonhalting; binary exponentiation, bounded induction and full ordinary proof syntax. |
 | [PRA10832](machines/pra10832/README.md) | 10,832 | PRA proves ordinary Con(PRA) iff literal blank-tape nonhalting; Protocol A tracked author verification and independent agent review. |
 | [Z2364](machines/z2364/README.md) | 2,364 | PRA proves ordinary Con(Z) iff literal blank-tape nonhalting; shared interpreter and universally covered transition projection. |
 | [Z9677](machines/z9677/README.md) | 9,677 | PRA proves ordinary Con(Z) iff literal blank-tape nonhalting; Foundation and full Separation, without Choice or Replacement. |
 
-These large baselines establish the requested ordinary-consistency endpoints. They are not competitive state records. The corresponding tagged release records are [EFA](releases/efa9840-efa-v1.0.md), [PRA](releases/pra10832-pra-v1.0.md), and [Z2364](releases/z2364-pra-v2.0.md); the [Z9677 baseline](releases/z9677-pra-v1.0.md) remains archived.
+These large baselines establish the requested ordinary-consistency endpoints. They are not competitive state records. The corresponding tagged release records are [EFA2779](releases/efa2779-efa-v2.0.md), [PRA](releases/pra10832-pra-v1.0.md), and [Z2364](releases/z2364-pra-v2.0.md); the [EFA9840 baseline](releases/efa9840-efa-v1.0.md) and [Z9677 baseline](releases/z9677-pra-v1.0.md) remain archived.
 
 ## Verification standard
 
