@@ -1,0 +1,3 @@
+# Status correction for the preserved construction report
+
+These are the original construction artifacts and verdicts. Their exact contents are retained as historical evidence. The Protocol A review subsequently found that the ordinary-PA forward translation and some macro contracts depend on unpublished inputs not yet fully reconstructed in this release. Current equivalence claims are conditional on the named P and K inputs in the Protocol A manuscript. This qualification does not invalidate the reproduced 184-state table, startup and finite implementation checks. No unconditional Protocol A closure or fresh end-to-end Lean proof is claimed.
