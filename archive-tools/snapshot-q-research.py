@@ -15,11 +15,11 @@ changes=[];checked=0;skipped=[]
 source_review=ROOT/"q218-review-20261127"
 source_manifest=json.loads((source_review/"MANIFEST-v6.json").read_text(encoding="utf-8"))
 
-extra_names=["CLAUSE-REVIEW-SNAPSHOT.json","SHALLOW-REVIEW-SNAPSHOT.json","CALIBRATION-PRINCIPAL-SNAPSHOT.json","MODAL-UNPAID-SNAPSHOT.json"]
+extra_names=["CLAUSE-REVIEW-SNAPSHOT.json","SHALLOW-REVIEW-SNAPSHOT.json","CALIBRATION-PRINCIPAL-SNAPSHOT.json","MODAL-UNPAID-SNAPSHOT.json","ANY-MACHINE-REVIEW-SNAPSHOT.json","CANTOR-MODEL-REVIEW-SNAPSHOT.json","CANTOR-PAPER-SNAPSHOT.json","LAZY-MODAL-REVIEW-SNAPSHOT.json","HISTORY-AND-CONVERSION-SNAPSHOT.json"]
 extra_reviews=[]
 for name in extra_names:
     packet=json.loads((source_review/name).read_text(encoding="utf-8"))
-    base=ROOT if packet.get("path_base")=="parent of q218-review-20261127" or name in {"CALIBRATION-PRINCIPAL-SNAPSHOT.json","MODAL-UNPAID-SNAPSHOT.json"} else source_review
+    base=ROOT if packet.get("path_base")=="parent of q218-review-20261127" or name in {"CALIBRATION-PRINCIPAL-SNAPSHOT.json","MODAL-UNPAID-SNAPSHOT.json","ANY-MACHINE-REVIEW-SNAPSHOT.json","CANTOR-MODEL-REVIEW-SNAPSHOT.json","CANTOR-PAPER-SNAPSHOT.json","LAZY-MODAL-REVIEW-SNAPSHOT.json","HISTORY-AND-CONVERSION-SNAPSHOT.json"} else source_review
     for item in packet["files"]:
         raw=(base/item["path"]).read_bytes()
         assert len(raw)==item["bytes"] and digest(raw)==item["sha256"],"supplemental source pin: "+item["path"]
@@ -79,7 +79,7 @@ report={"date":"2026-11-27","type":"additive research snapshot, not a champion r
  "reviewManifestSha256":digest((review/"MANIFEST-v6.json").read_bytes()),
  "verifiedReviewContentFiles":len(rm["files"]),"supplementalReviews":extra_reviews,"allManifestFiles":len(index),
  "skipped":skipped,
- "status":"Paper arguments now compare P_flatFour and ordinary Q refutability inside B. Full numerical emitters, whole-refutation blank-search coverage and a <=218-state table remain open. New work-in-progress notes are archived without implied review."}
+ "status":"Paper arguments now compare P_flatFour and ordinary Q refutability inside B. Full numerical emitters, whole-refutation blank-search coverage and a B-calibrated deterministic machine at any state count remain open. The arbitrary-state detector criterion and explicit-history encoding audit are included. New work-in-progress notes are archived without implied review."}
 (REPO/"evidence/q-b-calculus-20261127-snapshot.json").write_bytes((json.dumps(report,indent=2)+"\n").encode("utf-8"))
 print(json.dumps({"compared":checked,"changed":len(changes),"bytes":sum(x["bytes"] for x in changes),
  "manifestTotal":len(index),"reviewEntries":len(rm["files"]),"skipped":skipped}))
