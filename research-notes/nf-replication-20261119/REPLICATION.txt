@@ -1,0 +1,118 @@
+NF and NF + Rosser Counting replication, 19 November 2026
+
+Status
+
+The supplied Counting194 transition table, register source, and finite verification
+results have been reproduced. The unpublished NF187 table is unavailable. The
+independent construction currently has 189 working states, two symbols, a blank
+initial tape, and a separate halting state. No 187-state result is claimed.
+
+Counting194
+
+Source archive: NF_AxCount_Research_Handoff.zip
+Archive SHA-256:
+6f5c171dea572db813a970c893c53fd582c95365d04364dd3878baadcd5c20d5
+
+Literal table: NF_AxCount_194/candidate.tm
+Table SHA-256:
+b09780339627978563272865b52090922f0e93394a5e0f1fb8ecb5a0ee903144
+Source SHA-256:
+8061150fe59d1e478c2a61fafc3e5c3759abe02f4eca10a4c76f7553eb6000da
+
+The author's verifier reproduces the seven transition changes from the repacked
+196-state layout, discards the two unreachable states, and verifies all 388
+transitions against both Lean table representations. It also checks all 3,443
+register instructions, complete row-block relocation, and decoder contracts.
+
+Our separate full-tape simulator imports no author verifier. It passed 82,632
+cases, 24 at every source address, totaling 50,788,009 binary transitions.
+It reproduced exact blank configurations at steps 16,817 and 57,607, then checked
+240 more complete source returns. The independently translated arithmetic return
+and address-carry checks passed another 11,660 bounded-window identities.
+See independent-replay194.json and extended-counting194.json.
+
+Counting194.halts_iff_original_goal is a closed source theorem about the literal
+blank run and C201.Deriv 3. Its unbounded simulation is distinct from the finite
+tests. We inspected the source proof and its author-supplied axiom receipts; we
+did not run a fresh Lean build. The supplied proof uses eleven native-evaluator
+finite facts in addition to the ordinary listed Lean foundations.
+
+The further identification with ordinary NF plus full Rosser Counting uses the
+201-state paper and its model construction and two manuscript consistency
+comparisons. We inspected that chain but did not reprove the manuscript.
+Detailed scope: counting-calibration/REPORT.md.
+
+Independent ordinary NF189
+
+Literal table: nf-ordinary-189.tm
+Table SHA-256:
+53093e5c51fd7da9e254b7c4c8ab57a0427c23983e7542607126d3833ab06ff4
+Register source: nf-ordinary.sites.json
+Source SHA-256:
+a4e385760609627c4cbc8259de68d5ab75394bbf72d595a1f2c15aced2b97a3e
+
+Start with Counting194's improved dispatcher. Delete the scalar row. Replace
+the abstraction head ((J q) q) by the original NF192 abstraction head B. The two
+removed application blocks are replaced by CI1 then CD1, which preserves an
+arbitrary natural top register because the decrement necessarily succeeds.
+This preserves useful address geometry. It leaves 3,088 instructions and exactly
+the nine original NF192 row families, in a different order. All 3,086 untouched
+instructions, their successors, and their literal addresses were compared.
+
+The adapted command proof constructs every derivable conclusion. A nine-row
+batch requires seven additional stack pops in the sweep. Double sweep and the
+same final command give reset. The last K row remains recoverable from an
+earlier batch since it has only two independent parameters. The modus ponens
+builder and enumeration argument then transfer. Thus the new search derives
+exactly the original NF192 calculus at every formula code, not just its goal.
+See nf-layout-review/DIRECT-NF192.md and nf-counting-minus-scalar/REPORT.md.
+
+The literal NF189 passed 7,480 local phase cases, 10,458 extra return/carry
+identities, and 74,112 complete-tape cases totaling 49,256,543 binary steps.
+The exact blank run reaches the first AX frame at 16,817 steps and the archived
+55-cell safe margin at step 57,607, after 98 source instructions. Another
+202 source returns were checked from that point. This is finite executable
+evidence. The paper audit also closes the unbounded argument: the 70 register
+kernel transitions and four scanner-detour transitions are unchanged; the
+new finite decoder, return and carry identities supply their source-dependent
+interfaces. The original inductions cover arbitrary unary register lengths.
+An independent control-flow overapproximation proves that the signed cold
+counter cannot be decremented before it is initialized. The 55-cell margin
+is preserved. Positive step durations and absorbing halt give both halting
+directions. See nf-layout-review/PHYSICAL-BRIDGE.md. No fresh Lean theorem
+for NF189 is claimed.
+
+The final theory calibration uses the existing NF192 manuscript comparison
+with ordinary NF consistency. The direct ordinary-calculus construction needs
+no new comparison with NF + Counting. A separate scalar-deletion-only NF189
+was also built, but the direct version above is the preferred artifact.
+
+What did not reach 187
+
+Folding the two fixed-point tester rows is sound and removes 322 register
+instructions, but initially loses physical decoder sharing. Its best checked
+binary implementation here has 202 states. Several distinct layouts, binder
+renamings, grouped state merges, and bounded neutral transition searches were
+also tested. None of those established 187. Smaller source programs do not
+automatically produce smaller binary transition tables.
+
+Two hundred distinct source rotations preserving the full control graph and
+address constraints produced counts from 189 to 200; five tied 189. A new
+equivalent calculus using saturated K and congruence restricted to q was proved
+on paper but its tested layouts used 200 to 202 states. These are bounded
+negative experiments, not a lower bound or evidence that 187 is impossible.
+
+Replaying the main checks on Windows
+
+Use Python 3 with UTF-8 enabled, normal assertions, from this directory:
+
+  python -X utf8 -B NF_AxCount_194/verify.py
+  python -X utf8 -B independent_replay194.py
+  python -X utf8 -B replay_candidate.py --table nf-ordinary-189.tm --sites nf-ordinary.sites.json --output nf189-replay-new.json
+  python -X utf8 -B blank_bridge.py --table nf-ordinary-189.tm --sites nf-ordinary.sites.json --output nf189-blank-new.json
+  python -X utf8 -B extended_contracts.py --table nf-ordinary-189.tm --sites nf-ordinary.sites.json --output nf189-contracts-new.json
+
+The last command also uses phase_kernel.dll. Its complete header-free C source
+is phase_kernel.c. It only simulates bounded configurations and has no file,
+network, or process operations. Proof sources in the extracted handoff were
+kept unchanged. Nothing was published and no author was contacted.

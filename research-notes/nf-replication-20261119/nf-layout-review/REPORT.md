@@ -1,0 +1,9 @@
+# NF decoder layout comparison
+
+The exact NF192 axiom boundaries fail to align with individual balanced subtrees. For the nine rows in emitted order their instruction counts are 346, 324, 285, 183, 285, 439, 284, 373 and 391. Their respective smallest enclosing old subtrees contain 479, 2928, 460, 1106, 390, 1800, 441, 2438 and 587 instructions. Moving a full row while preserving only its subtree label therefore lacks a valid decoder-context argument.
+
+I constructed a union of the 211-state surgical decoder and shadow copies of each original NF192 donor. The two tables share the new d:0 return and protected physical kernel entries. Refinement by the binary tape actions and the successor classes computes a strong bisimulation quotient. A candidate may then replace every incoming transition to a decoder state simultaneously, checking its full finite phase deck after the combined rewrite. Candidate destinations lie in the shadow union for individual trials and in the live graph for grouped replacements. The quotient and grouped changes reduce 211 to 204.
+
+The 204-state table joint.tm passed every one of the 66,552 full-frame cases over 39,705,626 literal steps. Its blank tape attains the canonical first frame at 16,875 steps, then the required margin at 30,253 steps, PC 93. Its SHA-256 is df045e68aa4fb7795e47deb0b214b0113e6e5ed91470396d67136bc5f8bd13b1. This is a separate derivation from the parent lane's 202-state result on the same source.
+
+The parent 202-state seed and the original NF192 retain their counts under the same quotient and grouped same-destination tests. A second check on 202 also tried combined, individually phase-preserving tape actions that could eliminate a target with at most twelve incoming edges and no protected kernel entry. Six candidate combinations survived individual checks, and all six failed joint checking. These restricted tests do not exclude a larger coordinated change.

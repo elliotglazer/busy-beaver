@@ -1,0 +1,136 @@
+Independent review: two anchor families preserve ZF refutation
+19 November 2026
+
+Verdict
+Accept the paper comparison in zf/astra62/BIDIRECTIONAL-STAR.md:
+the original pinned calculus C and its restriction S to H2(0,d), H2(h,0)
+derive code 1 in exactly the same cases, with the comparison provable in ZF.
+This is a new calculus result. It is not a 206-state construction, a
+kernel replay, or a proof that the original omitted equality axioms follow.
+
+Worker source at review:
+SHA256 924e0649fe275bb2ea986c54781a5971b9ca9ac1943177cc14630b04a71fa269.
+
+Logical basis checked
+NumericSemantics.lean gives precisely H1 through H6 and rho8.
+The retained restricted rho8 has the hypotheses of DominatedImplication:
+numerical <= is reflexive and each operand is <= the implication code.
+The supplied representation-independent derivation uses MP and those
+restricted instances only, without equality witnesses. Hence removing
+off-star H2 instances does not remove the classical implicational basis.
+
+H6 is (diamond_i box_i p)->p. Before treating f=code1 as Boolean bottom,
+one must derive explosion. The implicational tautology
+f -> (box_i(box_i p -> f) -> f), followed by H6, gives f->p.
+Thus quotienting by provable equivalence makes f bottom. Code0 is a
+theorem, so it is top. H1 plus GEN makes box normal and congruent.
+No assumption that a raw self-membership atom is automatically bottom
+under every arbitrary interpretation has been smuggled into this argument.
+
+The key modal step
+H6 yields the counit diamond_i box_i p<=p. Its Boolean dual is the unit
+p<=box_i diamond_i p. With monotonicity, these are exactly the two
+directions of the adjunction diamond_i left-adjoint to box_i.
+H5 in both name orders commutes boxes and, by duality, diamonds.
+Consequently:
+  diamond_z diamond_0 box_z p
+    = diamond_0 diamond_z box_z p
+    <= diamond_0 p.
+Adjunction at z gives diamond_0 box_z p <= box_z diamond_0 p.
+This uses neither reflexive nor transitive modal relations and does not
+assume the quotient represents genuine product-coordinate assignments.
+
+Guarded gates supply atom vacuity P<=box_z P whenever z differs from the
+two names of P. They do so also when those two names coincide: the only
+guards compare z to those names. Meet preservation and the mixed modal
+inequality lift this property to diamond_0 of a conjunction.
+
+Witness transfer
+For h,d nonzero and different, put X=E(h,0), Y=E(0,d).
+The stars prove diamond_0 X and diamond_d Y. Vacuity gives X<=box_d X.
+Normality gives box_d X and diamond_d Y <= diamond_d(X and Y).
+Apply diamond_0, then commute diamonds, to obtain
+diamond_d diamond_0(X and Y)=top.
+The diagonal translated equality is top; seriality at every d follows
+from H2(0,d), including d=0.
+
+Q(h,d)=diamond_0(X and Y) transports membership in either coordinate.
+Both outside membership atoms are anchor-invariant because every
+translated name differs from zero. Their actual names may coincide with
+h or d; this causes no problem. H3 and H4 supply the two successive raw
+transports inside the diamond. Vacuity then removes the outside diamond.
+This does not assume raw E is symmetric or transitive.
+
+For k nonzero, M(k,k) is anchor-invariant. Combine it with
+diamond_0 E(k,0). H3 produces M(k,0), then H4 produces M(0,0)=f.
+Normality gives diamond_0 f=f. Thus M(k,k)<=f, and explosion supplies the
+reverse comparison. This proves the translated goal is the original
+bottom; it is not merely evidence of semantic irreflexivity.
+
+Numerical translation checked
+Each source number plays potentially two roles: formula code and name.
+The construction uses one map iota in both roles:
+  iota(n) = I(U_n(0), body_n).
+The body translates the decoded source constructor, recursively using
+iota on all smaller operands; equality goes to Q. At n=0 it is top.
+All recursive operands are smaller under the pinned tagged Cantor coding.
+The theorem U_n(0) permits stripping the outer implication. Its literal
+code also identifies n uniquely, proving injection. Images are nonzero.
+
+A possible concern is that the tag binds the old number n instead of
+iota(n). This is harmless: U_n(0) is a closed theorem regardless of its
+binder, and it disappears in every proved comparison. It is retained
+only to make the codes injective. The special I(0,0)=0 case maps to top,
+which is equivalent to the corresponding translated implication.
+
+In the translated gate, the new relation's literal code is iota(a), and
+the column binder has exactly that same numerical name. This is why an
+arbitrary ordinary renaming would not have sufficed. Injection preserves
+all collision tests. The exact emitted gate, parsed independently in
+check_zf_outgoing_star.py, has Boolean shape
+  V_E and V_M and not(box_a K).
+Replace V_E by its proved Q-vacuity counterpart; the rest of the gate
+matches after normal modal congruence and the translated-bottom comparison.
+Repeated d=h binders are untouched. No assumption of disjoint coordinates
+is needed for this syntactic replacement.
+
+ZF recursion on finite source derivations now yields finite S derivations
+of the translated conclusions. MP, GEN, the heads and gate have the
+explicit justifications above; translated rho8 is a classical tautology,
+so preservation of numerical domination by iota is unnecessary.
+The backward direction uses that all restricted axioms are original ones.
+
+Independent finite supplement
+check_zf_bidirectional_star.py imports no worker code. For all 64 symmetric
+relations on three worlds it checks 4,096 adjunction cases. For all 1,204
+ordered commuting pairs it checks 9,632 mixed inequalities, 4,400
+invariance-lifting instances and 3,681 instances of the two-star witness
+lemma with the necessary hypotheses. All pass. These finite tests do not
+substitute for the general algebraic argument.
+
+Additional root result: the anchor may be any fixed numeral r
+The proof also works with H2(r,d), H2(h,r), preserving the same bottom
+f=M(0,0). Use Q_r(h,d)=diamond_r(E(h,r) and E(r,d)) for names avoiding r,
+and choose translated names avoiding both r and 0.
+
+If r=0, use the preceding self-loop proof. If r is nonzero and k avoids
+0,r, the translated witness lemma supplies diamond_0 Q_r(k,0).
+M(k,k) is 0-invariant; moving it inside this diamond and transporting both
+membership coordinates through Q_r gives M(0,0)=f. Since diamond_0 f=f,
+M(k,k)<=f again. All uses of Q_r in this argument have names different
+from r. Therefore the goal comparison remains valid with a nonzero anchor.
+
+Choose padded codes
+  iota_r(n)=I(U_(n+r+1)(0),body_n).
+The tag still identifies n, is a theorem, and gives images greater than r
+and nonzero. The same strong recursion and exact gate transfer apply.
+Hence any fixed anchor is available to source optimization, not just zero.
+This does not imply that different choices have the same machine cost.
+
+Remaining machine obligations
+Worker raw source prices are 228 states for the smallest exact-star guard,
+218 for a tested superset of both stars, and >=220 for the tested nontrivial
+full-H2 argument permutations. These are not accepted 206-state machines.
+The qualified ZF baseline stays207. Independent physical verification and
+ordinary blank-start correctness are required for a new candidate.
+

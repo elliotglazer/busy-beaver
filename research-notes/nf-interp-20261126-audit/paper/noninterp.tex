@@ -1,0 +1,198 @@
+\chapter{ZC with the rank axioms does not interpret NF + Counting}\label{ch:noninterp}
+
+{\small\color{black!60}25 November 2026. New in this document.\par}\medskip
+
+\edn{Nothing in this chapter is formalised in Lean, and it has not been refereed. It is a
+proof on paper that uses one Lean theorem (\T{NFC} $\interp$ \T{ZCR},
+Chapter~\ref{ch:nfczcr}), Hailperin's finite axiomatisation, standard facts about
+satisfaction in set structures, and a theorem of Pudl\'ak that is quoted. The places where
+a formalisation would have real work to do are listed in §4.}
+
+\notesection{1. The statement}
+
+For a standard number $N$ write \T{ZC}$_N$ for \T{ZC} with the rank axioms for
+$0, \dots, N$. So \T{ZCR} is the union of the \T{ZC}$_N$. The rank axioms and the notation
+$h$, $\theta$ are those of Chapter~\ref{ch:nfcrank}, §1; $P_k$ stands for $\wp^k(\omega)$,
+the value of the hierarchy at the numeral $k$.
+
+\begin{theorem}\label{thm:noninterp}
+If \T{NFC} is consistent, then \T{ZCR} does not interpret \T{NFC}.
+\end{theorem}
+
+With Chapters~\ref{ch:nfcrank} and~\ref{ch:nfczcr} this gives the whole picture: \T{NFC}
+and \T{ZCR} are equiconsistent, \T{NFC} interprets \T{ZCR}, and \T{ZCR} does not interpret
+\T{NFC}. The reason is the usual one for a finitely axiomatised theory against a theory
+given by an increasing schema: \T{ZCR} proves the consistency of each of its finite parts.
+
+\begin{corollary}
+If \T{NFC} is consistent, \T{ZCR} interprets neither \T{NFUIC} nor \T{FNFC}.
+\end{corollary}
+
+\begin{proof}
+Each of them interprets \T{NFC}: \T{NFUIC} $\interp$ \T{NFC} is
+\lean{nfuicInterpretsNFC} (Chapter~\ref{ch:nfuic}), and \T{FNFC} $\interp$ \T{NFUIC} is
+\lean{fncInterpretsNFUIC} (Chapter~\ref{ch:axcount}). Interpretations compose.
+\end{proof}
+
+\notesection{2. Three lemmas}
+
+\begin{lemma}[finite axiomatisation]\label{lem:fin}
+There is one sentence $\nu$ of the language of $\in$ and $=$ that has the same models as
+\T{NFC}.
+\end{lemma}
+
+\begin{proof}
+By Hailperin's theorem, in the form of Chapter~\ref{ch:nfuinf}, Theorem~1.2
+(\lean{NFModel.isNF}), the models of \T{NF} are the models of extensionality and twelve
+existence statements. The Axiom of Counting is one sentence (\lean{Axiom.counting}).
+\end{proof}
+
+\begin{lemma}[set models]\label{lem:setmodel}
+Let $N$ be a standard number. \T{ZC} with the rank axiom for $N + 3$ proves: there is a
+transitive set $X$ such that the structure $(X, \in)$ satisfies every axiom of
+\T{ZC}$_N$.
+\end{lemma}
+
+Here ``satisfies'' refers to the satisfaction relation of the set structure $(X, \in)$,
+which is a set: a subset of $\mathrm{Fml} \times X^{<\omega}$ defined by recursion on
+formulas. Zermelo set theory proves that it exists, because the partial satisfaction
+relations for the formulas of depth below $n$ are all subsets of that one set, so their
+existence for every $n$ is proved by an induction on $\omega$ for a property given by
+separation.
+
+\begin{proof}
+Work in \T{ZC}, and let $\theta$ and $h$ be as in the rank axiom for $N + 3$: $h$ is the
+hierarchy on the ordinals up to $\theta$, and $\theta$ does not map one-to-one into
+$P_{N+3}$.
+
+\emph{Step 1: the values are transitive and increasing.} For $\alpha \leq \beta \leq
+\theta$, $h(\alpha)$ is transitive and $h(\alpha) \subseteq h(\beta)$. This is an induction
+on $\beta$: $\omega$ is transitive; if $x$ is transitive then $\wp(x)$ is transitive and
+$x \subseteq \wp(x)$; and a union of an increasing family of transitive sets is transitive.
+The set of counterexamples exists by separation. (For the present definitions these are
+\lean{val\_tr} and \lean{powH\_tmon}.) In the same way $\alpha \subseteq h(\alpha)$ for
+every ordinal $\alpha \leq \theta$, so $\alpha \in h(\alpha + 1)$ for $\alpha < \theta$.
+
+\emph{Step 2: the height of $P_N$.} Let $\theta'$ be the least ordinal that does not map
+one-to-one into $P_N$. It exists and $\theta' \leq \theta$, because $P_N \subseteq P_{N+3}$
+and $\theta$ does not map one-to-one into $P_{N+3}$. It is above $\omega$, because
+$\omega = P_0 \subseteq P_N$.
+
+\emph{Step 3: $\theta' + k < \theta$ for every finite $k$.} By Choice there is a function
+that assigns to each $\alpha < \theta'$ a one-to-one map $f_\alpha$ from $\alpha$ into
+$P_N$. (The sets $\{\alpha\} \times \{f : f \text{ maps } \alpha \text{ one-to-one into }
+P_N\}$ are nonempty and pairwise disjoint.) Let $R_\alpha$ be the image under $f_\alpha$ of the order $\leq$ of
+$\alpha$. It is a well-order of a subset of $P_N$ of order type $\alpha$,
+so $\alpha \mapsto R_\alpha$ is one-to-one. A Kuratowski pair of two members of $P_N$ is a
+member of $P_{N+2}$, so $R_\alpha \subseteq P_{N+2}$ and $R_\alpha \in
+P_{N+3}$. Hence $\theta'$ maps one-to-one into $P_{N+3}$. Since $\theta'$ is infinite,
+$\theta' + k$ maps one-to-one onto $\theta'$ for finite $k$. So $\theta$ is none of the
+$\theta' + k$, and it is above all of them.
+
+\emph{Step 4: the set $X$.} Let $\lambda$ be the least ordinal above all $\theta' + k$,
+$k$ finite. It is a limit ordinal and $\lambda \leq \theta$ by Step~3. Put $X =
+h(\lambda)$, the union of the $h(\alpha)$ for $\alpha < \lambda$. Let $x \in X$, say
+$x \in h(\alpha)$ with $\alpha < \lambda$. By Step~1, $x \subseteq h(\alpha)$. So every
+subset of $x$ is a member of $h(\alpha + 1)$; $\wp(x) \subseteq h(\alpha + 1)$, so
+$\wp(x) \in h(\alpha + 2)$; and $\bigcup x \subseteq h(\alpha)$, so $\bigcup x \in
+h(\alpha + 1)$. For $x, y \in h(\alpha)$ the pair $\{x, y\}$ is a member of
+$h(\alpha + 1)$. Finally $\omega = h(0) \in h(1)$. So $X$ is transitive, has $\omega$ as a
+member, and is closed under pairs, unions, power sets and subsets of its members.
+
+\emph{Step 5: $(X, \in)$ satisfies \T{ZC}.} Extensionality and foundation hold because $X$
+is transitive. Empty set, pairing, union, power set and infinity hold by the closure
+properties, since the sets in question are the real ones. Separation holds for every
+formula: the subset of $x \in X$ that a formula defines in $(X, \in)$, from parameters in
+$X$, exists by separation applied to the satisfaction relation, and it is a subset of $x$.
+Choice: a family $x \in X$ of nonempty pairwise disjoint sets has a choice set $c
+\subseteq \bigcup x$; then $c \in X$, and it is a choice set in $(X, \in)$.
+
+\emph{Step 6: the rank axioms for $j \leq N$ hold in $(X, \in)$}, with the ordinal
+$\theta'$ and the restriction $h'$ of $h$ to the ordinals up to $\theta'$. First,
+$\theta' \in h(\theta' + 1) \subseteq X$ by Step~1. Next, for $\alpha \leq \theta'$ both
+$\alpha$ and $h(\alpha)$ are subsets of $h(\theta')$, so they are members of
+$h(\theta' + 1)$, the pair $\langle \alpha, h(\alpha) \rangle$ is a member of
+$h(\theta' + 3)$, and $h' \in h(\theta' + 4) \subseteq X$. The clauses of ``$h'$ is the
+hierarchy on the ordinals up to $\theta'$'' hold in $(X, \in)$ because they hold in the
+universe: they are bounded conditions on members of the transitive set $X$, apart from
+``$h(\alpha + 1)$ is the set of all subsets of $h(\alpha)$'', which is the same in $X$
+since $X$ has all subsets of its members. The numeral $j$ is a member of $\theta'$. Last,
+a one-to-one map from $\theta'$ into $h(j)$ in $(X, \in)$ would be a one-to-one map from
+$\theta'$ into $P_j \subseteq P_N$, and there is none by the choice of $\theta'$.
+
+Steps 5 and 6 are uniform in the formula of the separation schema, so they prove the one
+statement ``every axiom of \T{ZC}$_N$ is satisfied in $(X, \in)$''.
+\end{proof}
+
+The index $N + 3$ is what this proof uses; nothing depends on it, since any larger index
+would do for the theorem.
+
+\begin{lemma}[consistency of the parts]\label{lem:conparts}
+For every standard $N$, \T{ZCR} proves $\Con(\T{ZC}_N)$, the arithmetised consistency
+statement read in $\omega$.
+\end{lemma}
+
+\begin{proof}
+Zermelo set theory proves that the sentences satisfied in a set structure are closed
+under derivations: this is an induction on the length of a derivation, for a property
+defined from the satisfaction relation, so it is available by separation. Hence a theory
+all of whose axioms are satisfied in a set structure does not derive a contradiction.
+Apply Lemma~\ref{lem:setmodel}; the rank axiom for $N + 3$ is an axiom of \T{ZCR}.
+\end{proof}
+
+\notesection{3. Proof of the theorem}
+
+\textbf{Pudl\'ak's theorem} \cite{pudlak}. Let $U$ be a consistent recursively enumerable
+theory and $K$ an interpretation of Robinson's arithmetic Q in $U$. Then $U$ does not
+prove the translation under $K$ of its own consistency statement.
+
+\begin{proof}[Proof of Theorem~\ref{thm:noninterp}]
+Suppose that $\tau$ is an interpretation of \T{NFC} in \T{ZCR}, and let $\nu$ be the
+sentence of Lemma~\ref{lem:fin}. Then \T{ZCR} proves the translation $\nu^\tau$ and that
+the domain of $\tau$ is not empty. A derivation uses finitely many axioms, so there is a
+standard $N$ such that \T{ZC}$_N$ proves both. So $\tau$ is an interpretation of $\nu$ in
+\T{ZC}$_N$.
+
+An interpretation turns a derivation of a contradiction from $\nu$ into a derivation of a
+contradiction from \T{ZC}$_N$, by an explicit transformation of derivations whose
+correctness is provable in a weak arithmetic, and so in Zermelo set theory about
+$\omega$. Therefore \T{ZCR} proves $\Con(\T{ZC}_N) \to \Con(\nu)$, and by
+Lemma~\ref{lem:conparts}
+\[ \T{ZCR} \vdash \Con(\nu). \]
+
+Now \T{NFC} interprets \T{ZCR} (\lean{nfcInterpretsZCR}, Chapter~\ref{ch:nfczcr}); call
+the interpretation $\sigma$. Zermelo set theory interprets Q on $\omega$ with the usual
+addition and multiplication. Composing gives an interpretation $K$ of Q in \T{NFC}, and
+\T{NFC} proves the translation under $\sigma$ of every theorem of \T{ZCR}, in particular
+of $\Con(\nu)$ read in $\omega$. That is the translation of $\Con(\nu)$ under $K$. Since
+$\nu$ axiomatises \T{NFC}, this contradicts Pudl\'ak's theorem unless \T{NFC} is
+inconsistent.
+\end{proof}
+
+\notesection{4. What a formalisation would have to do}
+
+\begin{itemize}[itemsep=0.25em]
+\item \emph{Arithmetised syntax.} The development has no arithmetised provability
+predicate; its consistency statements are about Lean's own derivations. Lemma
+\ref{lem:conparts} and the step $\Con(\T{ZC}_N) \to \Con(\nu)$ need derivations as objects
+of a model of \T{Z}. The Henkin model of Chapter~\ref{ch:nfczcr} already has formulas,
+assignments and truth below a bound inside a model of \T{MH}, but not derivations.
+\item \emph{Pudl\'ak's theorem} is quoted, not proved. It is applied to the theory with the
+single axiom $\nu$, for which the consistency statement is unambiguous, and to an
+interpretation without parameters and with equality as equality, the most restrictive
+kind.
+\item \emph{Lemma~\ref{lem:setmodel}} is close to what is in Lean for another purpose:
+\lean{exists\_rankSet} and \lean{models\_upto\_rankSet} (Chapter~\ref{ch:nfcrank}, §4)
+build the same set $h(\lambda)$ in a model of \T{MH} and show that it is a model of \T{Z}
+with the rank axioms up to $n$. What is missing there is Choice, which Step~5 takes from
+the universe, and the statement inside the model in terms of a satisfaction relation.
+\item \emph{The same question for} \T{MHR}. Whether \T{MHR} interprets \T{NFC} is not
+decided by this argument as it stands. One would need that \T{MHR} proves the consistency
+of \T{MH} with the rank axioms up to $N$. That is plausible, by the constructions of
+Chapter~\ref{ch:nfcrank}, §§5--5a carried out for a set model, and it is not checked.
+\end{itemize}
+
+\begin{thebibliography}{9}
+\bibitem{pudlak} P.~Pudl\'ak, \emph{Cuts, consistency statements and interpretations},
+The Journal of Symbolic Logic 50 (1985), 423--441.
+\end{thebibliography}

@@ -1,0 +1,149 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=1in]{geometry}
+\newcommand{\file}[1]{\texttt{\detokenize{#1}}}
+\title{From the pinned PA196 verifier to a PA184 native line proof}
+\author{PA184 project}
+\date{November 27, 2026}
+\begin{document}
+\maketitle
+\section{From the exact upstream verifier to native lines}\label{sec:hfs}
+This supplement uses the pin of the main paper. Its claim is internal to PA:
+every code with \file{Checker.verifyValue} equal to 2 yields a native
+line proof ending in 1. It closes dependency P03 for the November 27
+follow-up. It leaves the ordinary-refutation interpretation P01--P02
+and the register-command hypotheses K01--K03 in place. The argument
+below gives the arithmetic comparison with the HFS vectors used by
+\file{Arithmetic/Checker.lean}.
+
+Two pairings intervene. Write $p$ for the source Cantor pairing of the
+main paper. Foundation's pairing is
+\[
+ B(x,y)=\begin{cases}y^2+x&x<y,\\x^2+x+y&y\le x.\end{cases}
+\]
+For $k^2\le z<(k+1)^2$, put $r=z-k^2$. If $r<k$, the inverse is
+$(r,k)$, and otherwise it is $(k,r-k)$. The inequalities $0\le r\le2k$
+give both inverse laws including $k=0$. Bounded search among
+$k\le z+1$ supplies $k$ in PA. Both components are bounded by $z$.
+The actual source decoder \file{SourceCantorDecodeInternal.lean}
+initializes its state to $B(0,0)$, sends $(0,b)$ to $(b+1,0)$
+and $(a+1,b)$ to $(a,b+1)$. Each step increases $p$ by one
+using the triangular recurrence $T(s+1)=T(s)+s+1$. Thus, by induction
+on $z$, the state after $z$ steps contains the two $p$-projections
+of $z$ in a $B$-pair. The bounded triangular inverse in the main paper
+is the unique such pair.
+
+Use bit membership to represent HFS sets of numbers. Bounded
+comprehension for a supplied formula below $s+1$ is a PA theorem
+schema: start with zero and make the next bit zero or one. The
+bit equalities and induction proof are given in the main paper.
+A sequence graph is a finite HFS set of pairs $B(i,v_i)$ with exactly
+one entry at each $i$ in an initial interval and no other entries.
+The empty graph is zero. To extend length $n$ by value $v$, turn on
+the bit at $B(n,v)$. Pair injectivity preserves all earlier entries.
+This proves by induction that a deterministic primitive recursion
+with total arithmetical step has histories of each specified finite
+length; two histories agree on their common prefix by induction.
+This is the graph and witness used by
+\file{HFS/PRF.lean}, construction \file{CSeq}: it requires the
+zero entry and the next-step entry at each nonlast index of a functional
+initial-interval graph. Thus the unique value selected by its
+\file{result} equals the ordinary recursion at every index.
+
+The list constructor in \file{HFS/Vec.lean} is $x::v=1+B(x,v)$;
+zero is nil. Its tail is strictly smaller than a nonempty list and
+its projections are the $B$-coordinates of the predecessor. For the
+noncomputable graph definitions used there, write $L_0=0$ and give
+$L_{s+1}$ exactly the bits $e\le s$ satisfying the indicated generating
+rule with predecessor in $L_s$. These are the actual bounded rounds
+of \file{HFS/Fixpoint.lean}. Each such round exists by bounded
+comprehension. The generating rules for lookup, length and append have
+no predecessor at a base clause and exactly one predecessor at a step.
+The sets $L_s$ are increasing by induction and monotonicity. If a
+base claim with code $e$ is true, take stage $e+1$. If a predecessor
+is present by stage $k$, its consequent with code $e$ is present by
+$\max(k,e)+1$. Conversely, an entry present at its first stage
+satisfies a base or step clause there. The proof needs no standard
+upper bound on the code of the predecessor. The definition of the
+fixpoint is the existential union of these stages. This proves both
+directions of its generating equation for the three graphs used here.
+
+For lookup at index zero the rule returns the head; at a successor it
+looks up the predecessor index in the tail. Both head and tail of nil
+are zero. Induction on the index, using the preceding generating
+equations, gives a unique lookup, including nil. For length the clauses
+are $\ell(0)=0,\ \ell(x::v)=1+\ell(v)$. For append-one they are
+$C(0,z)=z::0,\ C(x::v,z)=x::C(v,z)$. Existence and uniqueness follow
+by strong induction on the list code, using the strictly decreasing
+tail. These are exactly \file{Len.blueprint}, \file{Concat.blueprint} and
+\file{Nth.Phi}, with their arguments packed by $B$. It follows that
+$\ell(C(v,z))=\ell(v)+1$. For $i<\ell(v)$ the new lookup equals the
+old one: split $v=x::w$ and $i=0$ or $i=j+1$, reducing the latter to
+$w,j$. Lookup at $\ell(v)$ gives $z$, by the same tail induction.
+\file{repeatVec} starts at nil and prepends once per step, so its zero
+row of length $b+1$ has value zero at every index $i\le b$.
+
+Here are the complete rounds. Write $A_0(i)=0$ for $i\le b$.
+For $A_{j+1}(i)$ decode $i=p(t,\mathrm{payload})$. The payload has
+the indicated number of successive left components and the terminal
+right component zero. Reject malformed payloads by returning zero.
+All successful cases return the formula shown plus one. The subscripted
+components of $A$ below refer to the preceding round.
+\[
+\begin{array}{c|l|l}
+t &\text{payload fields}&\text{output formula and conditions}\\\hline
+0&C,s,t'&C,\quad A_j(s)=B'+1,\ A_j(t')=I(B',C)+1\\
+1&v,s&U(v,B'),\quad A_j(s)=B'+1\\
+2&d,h&h_1(d,h)\\
+3&d,a,h&h_2(d,a,h)\\
+4&d,a,h&h_3\quad(D=d,A=a,H=h)\\
+5&d,a,h&h_4\quad(D=d,A=a,H=h)\\
+6&d,h&h_5(d,h)\\
+7&d,a,h&h_6(d,a,h)\\
+8&d,a,h,u&\rho(d,a,h,u),\quad u\le d\\
+9&a,b',c&F(a,b',c),\quad c\ne a,\ c\ne b'
+\end{array}
+\]
+A failed comparison or other tag rejects. All referenced child indices
+are at most $i$, since every Cantor component is bounded by its parent.
+The equations are obtained by structural substitution in the finite
+expressions \file{Arithmetic/CheckerRule.lean}, \file{Scalar.lean},
+and \file{HeadGraphs.lean}. In particular $\file{minor}$ and
+$\file{major}$ are previous-row lookups at fields two and three,
+$\file{head3Expr}$ uses membership with source $h$ and label $d$,
+and $\file{universalExpr}$ uses the reversed pair.
+\file{CheckerRows.construction} starts at nil and appends exactly this
+value at index $i$ when it has already appended $i$ entries. Induction
+on the column using the established append/lookup laws gives
+$\ell=b+1$ at row end and exactly the displayed entry at each index.
+Induction on fuel using the PR sequence argument gives these rows for
+\file{Checker.tableValue} throughout. Finally
+$\file{verifyValue}(p(f,b))=A_f(b)$ by its definition.
+
+For each nonzero cell in row-major order append a native proof
+line, storing the new line index with the cell. For a leaf put in the
+indicated parameters; for tags 2 and 6 put the unused parameter
+$A=0$ in the uniform field representation. For MP and generalization
+use the already stored previous-round line indices. Appending the
+indicated rule gives exactly the cell minus one. Equal child and
+current column, including the collapsed zero pair, still reference
+an earlier round. Induction proves this simultaneous invariant for
+all $f(b+1)$ processed cells. Take the prefix ending at the final
+occupied cell. If \file{verifyValue} is 2 its last formula is 1,
+as claimed. This proof traverses a coded rectangle and imposes no
+external finiteness condition on fuel, bound or formula codes.
+\section*{Sources}
+James Chang, BusyBeaver git revision
+\texttt{88c1fdbbddb1f9759d9a12a6345acfecfbcdcbfc},
+\file{PA196/ProofSources/PA196/Arithmetic} and
+\file{PA196/ProofSources/PA196/ArithmeticSupport/Scheduler}.
+The exact Foundation implementation inspected is vendored in the
+same revision at \file{PA196/vendor/Foundation/Foundation/FirstOrder/Arithmetic}.
+The pairing definition is \file{IOpen/Basic.lean}, with finite-set
+definitions in \file{HFS/Basic.lean}, \file{Seq.lean}, \file{PRF.lean},
+\file{Fixpoint.lean} and \file{Vec.lean}. The native tagged-line predicate
+is specified in the PA184 manuscript, version 1.0, \S3. This follow-up
+is a project proof of the verifier conversion and does not assert overall
+Protocol A completion for the ordinary consistency comparison.
+\end{document}

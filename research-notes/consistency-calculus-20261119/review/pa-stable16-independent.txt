@@ -1,0 +1,89 @@
+Independent review of the sixteen-row PA reduction
+
+Frozen source: pa/astra62/cartesian-iterator16.sites.json
+SHA-256: a6ed5c9be0ca49c0abd6020e74fdcb361261bc18a2d5ffdc65fefa91c36a26dd
+
+The reduction of the cartesian equality laws is accepted at the level of the
+abstract calculus. It does not qualify a smaller literal machine. The source
+has 6,599 instructions and 285 distinct source nodes, with maximum tree depth
+71. These numbers are not Turing-machine state counts.
+
+The independent checker check_pa_stable16.py imports no worker proof code.
+It reads the sixteen frozen schemas, substitutes closed symbolic descriptor
+expressions, and checks each recorded line as a schema instance, an explicit
+equality hypothesis, or exact modus ponens. Seventeen certificates contain
+4,964 checked lines. The receipt pa-stable16-check.json pins the inputs and
+each deterministically regenerated proof. This is a finite symbolic derivation
+check, not a fresh Lean build.
+
+What the identity removal actually says
+
+Write C(a,b) for composition, J(a,b) for pairing, p and q for the projections,
+and e=J(p,q). Global equality G(a,b) is different from the pointwise numeric
+equality used by arithmetic. A term a is called stable here only when a
+derivation of G(C(a,e),a) is supplied.
+
+Reflexivity needs no identity axiom. The first projection gives
+G(C(p,J(a,F)),a). Applying the Euclidean equality schema to two copies gives
+G(a,a). Its standard symmetry and transitivity derivations are then available.
+Projection comparisons and pair extensionality recover pair congruence and
+distribution over composition. They also prove G(C(e,a),a) for every raw a.
+They do not prove the other identity direction for every raw descriptor.
+
+The checked stable terms include p, q, F and e. Composition k a is stable
+whenever a is stable, even if the head k is arbitrary. Pairing and implication
+preserve stability. Stability transfers across a proved global equality.
+Every raw descriptor can therefore be normalized to a e, which is stable.
+
+For descent, L(h)=J(p,C(h,q)). The joint row
+
+  G(C(a,L(h)),b) -> G(C(d(a),h),d(b))
+
+gives naturality for arbitrary a,h by choosing b=C(a,L(h)). At h=e, the
+derived L(e)=e and the stability of a give stability of d(a). Under G(a,b),
+the same argument gives d(a)=d(b) whenever a is stable. The forward proof
+compiler uses this restricted congruence only on translated stable predicates.
+No unrestricted raw right-identity law is smuggled into that argument.
+
+The quantifier substitution step
+
+Let a[t]=C(a,J(t,e)), and define
+
+  A(a) = a[F] AND a[C(succ,d(a))].
+
+AND is the explicit classical abbreviation (u -> (v -> F)) -> F. The checker
+derives implication distribution under arbitrary right composition from the
+implication-normalization row and the derived pair laws. It then checks
+
+  G(C(A(a),h), A(C(a,L(h))))
+
+assuming only G(C(h,e),h), with a arbitrary. Both the base and successor
+instances are checked; the latter uses descent naturality. This supplies the
+algebraic step needed under nested quantifiers in the stable translation.
+The remaining structural induction is over the finite ordinary formula tree,
+using stable variable assignments and stable environment extensions.
+
+One necessary correction to the older arithmetic prose
+
+ITERATION.md originally used the machine's numeric zero code T as a true
+numeric term in the zero-test derivation. Its stability does not follow from
+the listed stable base cases: using the numerical coincidence I(T,T)=T would
+make that attempted proof circular. For the sixteen-row presentation choose
+T*=I(F,F) instead. It is a theorem by the retained propositional calculus and
+stable by the checked implication closure. The zero-test argument can then
+use T* throughout, and E(T*,F) still gives a contradiction by equality
+substitution and the theorem T*. The worker was notified of this correction.
+In fact implication distribution and Fh=F prove T*h=T* for every h.
+
+Scope of acceptance
+
+The cartesian and descent algebra of the sixteen-row reduction is accepted,
+including the stable-environment quantifier substitution. This closes a real
+gap in the previous notes. It does not turn the numeric source into an
+accepted PA191 machine. The remaining source obligations include selector
+offsets, arbitrary-cache preservation, proof-word extraction and the exact
+blank start for any new compiler. The older graph-by-graph PA interpretation
+and the ordinary arithmetic proof translations remain separate ingredients;
+these seventeen certificates do not by themselves verify those ingredients
+or supply a universal arithmetic truth predicate. The qualified PA count
+therefore remains 196.

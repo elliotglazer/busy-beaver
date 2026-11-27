@@ -1,0 +1,134 @@
+Independent paper review of automatic-pop proof commands
+19 November 2026
+
+Scope
+-----
+This review concerns the PA command interpreter whose AX and MP outputs are
+followed by Pop(t,w,d,h)=(t,tail(w),d,head(w)), with zero underflow. Shift is
+unchanged. This is the command semantics proposed in pa/pop_command_words.py.
+The same argument applies to the ZF interpreter once the listed emitter
+identities and the physical command endpoint have been checked there.
+
+This is NOT acceptance of the literal PA return-pop table. That table halts
+from blank in 42,845 steps. The ZF nip table likewise halts in 43,227 steps.
+Neither is presently an ordinary consistency machine.
+
+Use lists with zero tail as notation for Cantor-coded stacks. In particular
+trailing zero entries have the usual zero-underflow interpretation. This is
+not a new representation of the literal machine's tape or its trace formula.
+
+Notation and verified interface
+------------------------------
+A state is (t,w,d,h). Write S for Shift, A for AX(0,0,0), and M(v) for MP(v).
+The ordinary MP body at parameter v sets y=d+v, and yields
+ (y,0::w,y,0) if I(t,y)=h, otherwise (0,w,y,0).
+The modified command applies Pop to that output.
+
+The ordinary AX body produces gate G, then the stack
+ [L1,L2,L3,L4,L5,L6,R,U(d,h),t] ++ w, with d=h=0.
+The modified AX therefore puts L1 in cache and leaves
+ [L2,L3,L4,L5,L6,R,U(d,h),t] ++ w in its stack.
+Here all Li, R, and G are 0 modulo 4, U(i,a) is 2 modulo 4, and
+I(a,b)=4*CantorPair(a,b). The zero instance has R=0 and L6>0.
+The zero-instance L6>0 is a finite emitter identity, not an arbitrary theorem
+about every instance. It must be checked against each concrete emitter.
+
+Shift first tests t+h=1 and halts if so. Otherwise it returns
+ (h,tail(w),d,head(w)). Early halting during compilation is allowed. When
+the incoming store is sound, the annotation invariant then supplies a
+derivation of contradiction. No soundness claim is made for arbitrary
+unannotated input stacks.
+
+Universal macros
+----------------
+Composition is left to right. S^k denotes k Shift commands.
+
+ C = A ; S^7 ; M(0)
+ RESET = C ; C
+ POP = A ; S^9
+ PUSH = A ; S^6 ; M(0) ; C
+
+For arbitrary t,w,d,h, C returns (0,w,0,t). After A and seven Shifts,
+the top is R, the cache is U(d,h), and the stack is t::w. M(0) necessarily
+fails its implication comparison because I(R,0) is 0 modulo 4 while the
+cache is 2 modulo 4. Its automatic pop loads t into cache. All earlier
+Shift tests are safe: their two inputs are emitted implication codes, or
+one is a universal code; none of these sums is 1. The old t is never
+tested before the final non-Shift command. Thus this argument covers
+arbitrary t, including t=1, and arbitrary previous caches.
+
+Consequently RESET sends every state to (0,w,0,0), preserving its stack.
+
+POP sends every state to (t,tail(w),0,head(w)). After the eighth Shift the
+top is U(d,h), the cache is t, and the stack is w. The ninth Shift is safe
+because U(d,h)>=2; it restores t and pops one original stack entry. This
+proves POP without an assumption that the input t has a derivation.
+
+PUSH is used only on (t,w,0,0). After A and six Shifts, top=L6>0,
+cache=R=0, and stack=U(0,0)::t::w. M(0) fails since I(L6,0)>0, pops
+U(0,0) into cache, and leaves t::w. C then returns (0,t::w,0,0).
+This is a universal stack-preserving push once the two finite zero-emitter
+identities above are verified.
+
+Offsets, axiom selection, and generalization
+-------------------------------------------
+On (0,w,0,0), define J(0)=empty and, for u>0, J(u)=PUSH;M(u).
+PUSH supplies a disposable zero. I(0,u)>0, so M(u) fails and consumes that
+zero, giving (0,w,u,0). Thus offset setting does not consume the old stack.
+
+RESET;AX(a,D,H);S^j;POP^(8-j), for 1<=j<=6, selects Lj and returns
+ (Lj,w,0,0). After j Shifts, the remaining emitted suffix has 8-j stack
+entries, ending in the saved zero. POP removes exactly that suffix while
+preserving the selected top. The same count gives gate selection by
+RESET;AX(a,D,H);POP^8, with result (G,w,0,0).
+
+For the restricted rho8 instance with old offset u<=D, use RESET;J(u);
+AX(a,D-u,H);S^7;POP. It returns the seventh emitted head with zero caches
+and the original stack. This supplies the guard u<=D without weakening it.
+
+On (a,w,0,0), the generalization word is
+ PUSH ; J(i) ; S ; AX(i,0,0) ; S^8.
+The state before AX is (0,w,i,a). The emitter's guarded gate is zero,
+its final head is U(i,a), and its saved top is zero. Eight Shifts select
+U(i,a), load the saved zero into cache, and leave w unchanged. All tested
+emitter values have the same residue safeguards used above.
+
+Modus ponens and proof compilation
+---------------------------------
+From (0,a::I(a,b)::0::w,0,0), the word
+ S ; S ; M(b) ; POP
+either halts early when a=1 or returns (b,w,0,0). The two Shifts place
+a in top and I(a,b) in cache. Successful M(b) pushes a zero and immediately
+pops it, leaving the deliberately padded zero on the stack. POP removes
+that last zero and clears the offset without destroying b.
+
+For a recursive proof compiler, first PUSH a zero onto the underlying stack,
+compile the major premise and PUSH it, then compile the minor premise and
+PUSH it, then use the preceding MP word. Each premise compiler is required
+to preserve an arbitrary underlying stack and to finish with both caches
+zero. The axiom selectors, generalization word and MP construction prove
+that invariant by induction on derivations. RESET handles the zero axiom
+and arbitrary initial top/cache values. A final Shift detects top=1 with
+cache=0. No interpretation or truth computation is used in this compiler.
+
+Soundness
+---------
+The old AX outputs only the new gate/head proofs, a generalization of the
+cached proof, and saved existing proofs. The old MP output is justified by
+modus ponens on success and the zero proof on failure. Pop only moves an
+already justified stack entry into cache; underflow returns the zero proof.
+Thus modifying AX and MP by Pop preserves the proof annotation invariant.
+A Shift halt still yields t=1 or h=1 from t+h=1. This extracts a derivation
+of the original contradiction code, with no consistency assumption.
+
+Internal scope and outstanding physical work
+--------------------------------------------
+These word constructors are finite syntax algorithms. PA proves their
+correctness by arithmetic and induction on the supplied derivation; ZF can
+do so as well. No B-level bound or Q calibration follows from this review.
+All statements here are about the command semantics, not an arbitrary
+physical execution of a modified table. The cold initializer and scheduler
+must reach and preserve this command interpretation, and each literal block
+must have its exact whole-runtime simulation contract. The present modified
+tables fail the cold initializer and therefore cannot use this compiler to
+claim an ordinary consistency equivalence.

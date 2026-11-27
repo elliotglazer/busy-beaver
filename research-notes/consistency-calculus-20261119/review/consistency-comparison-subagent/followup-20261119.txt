@@ -1,0 +1,129 @@
+Consistency comparisons: follow-up review, 2026-11-19
+
+Status labels: source theorem; consequence derived here; presentation-sensitive.
+No machine construction, repository modification, or Lean verification is claimed.
+
+1. Salehi's HCon(Q) over B = I Delta_0 + Omega_1
+
+CONSEQUENCE DERIVED HERE:
+  B proves HCon(Q), for the explicit-tree syntax and evaluation definition below.
+  Consequently B does not prove HCon(Q) -> HCon(B).
+  In particular B does not prove HCon(Q) <-> HCon(B).
+
+Source specification. Salehi, Herbrand consistency of some arithmetical theories,
+JSL 77 (2012), pp.807-827, Example 2.11 fixes Q in {0,s,+,*,<=}.
+Its Skolemization has only two extra operations: p(x), the predecessor witness,
+and h(x,y), the witness to x+z=y when x<=y. Definitions 2.5 and 2.8 require an
+equality-respecting truth evaluation of the atoms t=u and t<=u on a finite set
+Lambda, satisfying every available Skolem instance of an axiom. Section 2.2 uses
+explicit syntactic terms, not shared circuit descriptions. Remark 2.15 and
+Lemma 2.16 give efficient sequence coding and the evaluation bound
+  code(evaluation) <= polynomial(omega_1(code(Lambda))).
+Theorem 3.7 together with Theorem 3.6 yields B not-proves HCon(B).
+https://saeedsalehi.ir/pdf/papers/JSL.pdf
+
+Our bounded evaluation proof.
+
+Work inside B. Interpret p(x) as max(x-1,0), and h(x,y) as max(y-x,0).
+Interpret every other Skolem symbol, if the ambient expanded syntax permits it,
+as the constant-zero function of its stated arity. Thus the only operations that
+can increase a value are successor, addition, and multiplication.
+
+Let a code Lambda. Let N be the total number of symbol occurrences in its
+explicit term strings, including delimiters. The ordinary efficient string
+coding gives N <= c*|a| for a fixed constant c, where |a| is binary length.
+For an explicit closed term t, structural induction gives
+  value(t) <= 2^(number of symbols of t).
+The product case adds the two operand bit bounds. Addition needs at most one
+extra bit. Predecessor and truncated subtraction do not exceed their relevant
+operand; the unrelated Skolem operations return zero. No arbitrary Skolem
+operation is evaluated by searching for a witness to its defining formula.
+
+Consequently each value required is below a fixed power of a+2. The apparent
+exponential 2^N is only 2^(O(|a|)); no total unrestricted exponentiation is used.
+
+Process the explicit term strings bottom-up, indexing subterms by their node
+occurrences. There are O(N) such occurrences. A table of their values, with
+indices, occupies O(N^2) bits, since each value has O(N) bits. We do not first
+serialize a separate list containing every complete subterm string. Such a list
+would introduce avoidable extra size. A single bound
+  W = polynomial(omega_1((a+2)^d))
+for a suitable fixed d bounds all prefix-table codes. B proves W exists using
+Omega_1. Bounded induction on the number of processed nodes, with all table
+witnesses bounded by W, proves that the entire value table exists and satisfies
+the displayed recursive evaluation equations. This is Delta_0 induction with
+a fixed parameter W, not induction asserting unbounded existence of tables.
+
+For t,u in the original Lambda, assign t=u and t<=u their truth values under
+this table. There are O(N^2) atom entries. The size bound for their coded labels
+is also quadratic: each original term string is repeated O(|Lambda|) times, so
+the total label length is O(|Lambda| * sum_t length(t)) = O(N^2).
+Lemma 2.16 supplies the matching code bound. Another bounded construction gives
+the evaluation. Equal numerical values remain equal in all term contexts, and
+every displayed Skolem axiom of Q is valid under these interpretations. The
+result therefore satisfies the definitions of a Q-evaluation. Since a was
+arbitrary, B proves HCon(Q).
+
+Combining this derived theorem with Salehi's published B not-proves HCon(B)
+proves the negative implication/equivalence assertions. This does NOT say that
+B proves its own HCon, and uses no full first-order cut elimination. It also
+does NOT cover terms represented as circuits, arbitrary extra axioms such as a
+new squaring Skolem operation, or every other notion called Herbrand consistency.
+
+2. Exact scope of the self-EFA cut-free separation
+
+SOURCE THEOREMS: Beklemishev, Proof-Theoretic Analysis by Iterated Reflection,
+section 11, p.36, defines cf-provability as a pure first-order cut-free proof of
+the sequent not-T0,phi for a finite set T0 of CLOSED theory axioms. Rank-k
+provability permits cuts whose formulas have rank at most the fixed standard k.
+There is no restriction on the ranks of the axioms in T0. EA proves cf/rank-k
+equivalence separately for each standard k, not uniformly for variable k.
+https://www.phil.uu.nl/ozsl/articles/beklemishev03.pdf
+
+Visser's finite-theory formula is explicitly specialized there to EA itself.
+Use a fixed finite EA presentation for this claim. Write C = Con_cf(EA).
+The consistency form is
+  EA proves Con_cf(EA + C) <-> Con(EA).
+Walsh, On the Hierarchy of Natural Theories, Theorem 8.9, p.67, states this form
+for every finite one-sentence extension EA+phi.
+https://doi.org/10.1017/bsl.2025.10137
+
+CONSEQUENCE DERIVED HERE: if EA proved C -> Con(EA), then EA+C would prove
+Con_cf(EA+C), contradicting the second incompleteness theorem for cf-provability.
+Beklemishev section 11 supplies the usual provability logic and EA-provable
+Sigma_1 completeness for this predicate. Assume EA+C is consistent, as follows
+from the intended standard interpretation. Therefore EA does not prove
+Con_cf(EA) -> Con(EA). The reverse implication is direct.
+
+Do not silently transfer this result to an arbitrary presentation with an
+unbounded list of initial axioms or induction rules. One must provide the
+appropriate EA-verified conversions of the exact predicates. In particular,
+cut-free conversion of ordinary derivations of replacement axioms cannot be
+assumed free of cost. This is a scope restriction, not a claim that the usual
+presentations fail to match.
+
+The claim is robust under replacement by another fixed FINITE equivalent
+axiomatization: fix proofs translating its finitely many axioms. Substituting
+these proofs into a cut-free proof introduces cuts of only a fixed finite
+maximum rank, which EA can eliminate. This does not extend automatically to an
+unbounded induction schema, where replacement-axiom ranks can grow with the
+input. This observation is our elementary proof-transformation argument.
+
+3. BdCon is a different restriction
+
+Buss, First-Order Proof Theory of Arithmetic, section 4.2, p.138, defines BdCon(S)
+using sequent proofs in which EVERY formula is bounded. His external equivalence
+discussion expressly concerns bounded theories, with their arithmetic rules.
+It also distinguishes free-cut-free consistency from literal cut-free consistency.
+https://mathweb.ucsd.edu/~sbuss/ResearchWeb/handbookII/ChapterII.pdf
+
+In the bare arithmetic language, EA includes an unbounded forall-exists totality
+axiom for exponentiation, so that presentation is outside the bounded-theory
+hypothesis. In the language with exp as a function, bounded formulas and the
+arithmetic sequent presentation change. Bounded cut formulas can have arbitrarily
+large syntactic rank; the fixed-standard-rank theorem above does not apply.
+
+REVIEW STATUS: no source-backed general equivalence BdCon(EA) <-> Con_cf(EA)
+was established. The answer should state presentation-sensitive / not identified
+in this review, rather than put BdCon into the cf equivalence class. This is
+distinct from claiming that their inequivalence has been proved.

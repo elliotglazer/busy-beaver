@@ -1,0 +1,31 @@
+# Two ZF207 heads share a quantified core
+
+Write I for implication, U_d for the universal binder named d, E for an equality atom, and f for code 1 (membership of variable 0 in itself). In an ordinary model of ZF f is always false. NumericSemantics.lean gives, verbatim up to this notation,
+
+    F_d(x) = I(U_d(I(x,f)),f)
+    H2(a,d,h) = F_d(E(h,d))
+    H6(a,d,h) = I(F_d(U_d(h)),h).
+
+The symbols h in formula position and in a variable-name position use the respective numerical interpretations from the source. Both displayed schemas ignore a. The other four heads need their original parameter assignments.
+
+## H2 is not derivable by simply deleting it
+
+Assume ordinary ZF is consistent and work in a set model M of it. Interpret membership and every numerical binder over M in the usual way, and interpret each numerical equality atom as false. This interpretation of the calculus permits empty equality. It supplies a soundness invariant for the proposed deletion even though it differs from the usual interpretation of numerical equality.
+
+H3 has a false premise; the inner implication of H4 has a false premise. H1 is universal distribution and H5 is commutation of universal binders. For H6, if F_d(U_d h) holds, some d-variant satisfies U_d h; the original assignment is among that variant's d-variants. Thus h holds there. This argument allows h to contain equality atoms with their modified meaning. The rho8 instances are classical tautologies, code zero is true, and the truth-at-all-assignments predicate is closed under MP and generalization.
+
+The numerical gates require a separate check. Inspection of AXSymbolicResult.actualResult shows that their only explicit equality outside the relation formula a occurs in E(h,d)→U_a E(h,d). This implication is always true under the modified interpretation. Under ordinary equality it is true whenever the machine's tests ensure a differs from d and h. All other explicit atoms outside a are membership atoms. Replace each equality atom of the decoded a, including nested occurrences, by MEM(i,i) using its own first variable i. This preserves its modified truth value in the ordinary model, because membership is irreflexive. Call the resulting formula R. Its free variables are a subset of those of the decoded a. All free variable indices in the decoded a are strictly less than a: this follows by induction from the four tagged Cantor constructors and the special truth code 0.
+
+For one original guarded gate with input (a,d,h), choose a large k and let a' be the code of (U_k truth)→R. This relation is extensionally R on all assignments, and a' exceeds a,d,h and all free names in R. Apply the original validity of the guarded gate with inputs (a',d,h) in M. Both members of the explicit equality vacuity implication remain equal as truth values upon changing its interpretation. The explicit universal binders using the relation's code can be alpha-renamed from a' to a since a occurs freely in neither R nor the d,h atoms. Where a is used as the bound individual in membership atoms, rename those occurrences together with their binder. Treat code 1 as constant bottom, including when a=0, justified by irreflexivity at every assignment. Replacing the truth-equivalent relation at each occurrence now gives the modified gate at (a,d,h). This uses the old guarded gate for the same pair of names d,h, including coincidences d=h; it requires no independent diagonal Scott-hull argument. Collision cases where the machine returns zero hold by truth of zero.
+
+In contrast, E(h,d) is false for every assignment; the antecedent U_d(E(h,d)→f) of H2 is true, and its consequent f is false. Thus every H2 instance fails in a model of the remaining axioms and rules. This is a relative nonderivability result. Whether deleting H2 changes ordinary consistency strength is a separate question: the equality-free gate quotient in GateModel/CodeBridge.lean suggests why empty equality alone cannot answer it.
+
+## A selector preserves the entire deductive closure
+
+Produce H2 in old H6's position on input a>0, and H6 in that position on a=0. Emit truth code zero in old H2's position. Retain the remaining positions, guarded gate, and chronological reads. Every new output is an old theorem. Every old instance of H2 and H6 has a realization using the same d,h and respectively a=1,0. The remaining four heads, restricted rho8 and every gate instance retain their old arbitrary parameters. The resulting axiom sets generate exactly the same derivability at every formula code.
+
+The uniform word supplier for H2 or H6 is supplyHead(6,a,d,h) with that choice of a. All counts for POP, PUSH, DISCARD, J and supplying the gate or rho8 can be retained: the eight-slot head vector still has the same arity, indices 1..6 remain multiples of four, and rho8/GEN/the saved old top stay at their previous positions. The tests that prevent accidental observation of code 1 still follow from these residue conditions. Thus no alteration of enumeration fairness is necessary at the abstract command level.
+
+The literal postfix streams have a common seven-operation prefix, followed for H2 by an extra incT, then eleven common operations. H6 alone appends push,copyH,cons. At macro level H2's old position can be replaced by push of the previous top, which resets the running top to zero and produces the same number of heads. In the combined head, an A-positive wrapper CD7;(CI7;P) runs P only if A>0. A zero-only wrapper ((CD7;(CI7;CB1));P) runs P only if A=0. Both restore A and leave all other work from P untouched. Their register control follows from the addressed branches: the zero arm of the nested CD skips its right sibling, and the CB1 of the nonzero arm jumps past the outer P. This shared-block design permits old-field counterexample checks on arbitrary inputs.
+
+The restricted compiler experiment implemented both selector polarities and 112 reassembly settings in the 4,341-instruction source. The smallest raw graph produced here costs 289 rather than meeting the 206 target. The large count reflects this compiler's handling of nonaligned intervals; it is not a lower bound on implementation of these two schemas. See fused26.py and fused26-prices.json.

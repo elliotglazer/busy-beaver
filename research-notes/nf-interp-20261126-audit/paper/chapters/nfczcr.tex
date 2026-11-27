@@ -1,0 +1,232 @@
+25 November 2026. Continues Chapter~\ref{ch:nfcrank}, which proves
+\texttt{Con(𝗡𝗙𝗖)\ ↔\ Con(𝗭𝗖𝗥)}. Here one of the two directions is an interpretation.
+
+\notesection{0. Status}
+
+Proved in Lean (\texttt{MHRInterpretsZCR.lean}), each on \texttt{propext}, \texttt{Classical.\allowbreak{}choice}, \texttt{Quot.\allowbreak{}sound}:
+
+\begin{Verbatim}
+instance mhrInterpretsZCR   : 𝗠𝗛𝗥 ⊳ 𝗭𝗖𝗥
+instance nfcInterpretsZCR   : 𝗡𝗙𝗖 ⊳ 𝗭𝗖𝗥      -- with nfcInterpretsMHR
+instance nfuicInterpretsZCR : 𝗡𝗙𝗨𝗜𝗖 ⊳ 𝗭𝗖𝗥    -- with nfuicInterpretsMHR
+instance nfcInterpretsZC    : 𝗡𝗙𝗖 ⊳ 𝗭𝗖       -- a part of 𝗭𝗖𝗥
+instance nfcInterpretsZR    : 𝗡𝗙𝗖 ⊳ 𝗭𝗥       -- a part of 𝗭𝗖𝗥
+\end{Verbatim}
+
+\texttt{𝗠𝗛𝗥} is \texttt{𝗠𝗛} with the rank axioms, \texttt{𝗭𝗖𝗥} is \texttt{𝗭𝗖} with the rank axioms, \texttt{𝗭𝗥} is \texttt{𝗭} with the
+rank axioms (§1 of the earlier chapter). \texttt{⊳} is \texttt{DirectInterpretation} of Foundation: a domain
+formula and a membership formula without parameters, equality interpreted as equality.
+
+Not proved:
+
+\begin{itemize}
+\tightlist
+\item
+  that \texttt{𝗭𝗖𝗥} does not interpret \texttt{𝗡𝗙𝗖}. The argument is written out in Chapter~\ref{ch:noninterp}; nothing of it is in Lean;
+\item
+  the other items of §8 of the earlier chapter that concern the draft's theories.
+\end{itemize}
+
+\notesection{1. The reduction}
+
+\texttt{𝗡𝗙𝗖\ ⊳\ 𝗠𝗛𝗥} is \texttt{nfcInterpretsMHR} (\texttt{NFURank.lean}). The new part is \texttt{𝗠𝗛𝗥\ ⊳\ 𝗭𝗖𝗥}; the rest is
+\texttt{DirectInterpretation.\allowbreak{}comp}.
+
+\notesection{2. Why the model is not an inner model}
+
+In a model \texttt{V} of \texttt{𝗠𝗛𝗥}, \texttt{exists\_\allowbreak{}zc\_\allowbreak{}ranks} (\texttt{MHLRank.lean}) gives for every \emph{standard} \texttt{N} a
+set \texttt{T} of constructible sets whose members are a model of \texttt{𝗭𝗖} and of the rank axioms up to
+\texttt{N}. That was enough for consistency, by compactness outside. For an interpretation one
+structure has to satisfy all the rank axioms, and it has to be defined by formulas in every
+model. No set of \texttt{V} need do that, and the numbers \texttt{n} for which \texttt{V} has such a \texttt{T} are a cut
+that need not be a set, so there is no largest one to take.
+
+So the structure is a Henkin model built inside \texttt{V}. Two choices keep formulas out of \texttt{V}:
+
+\begin{itemize}
+\tightlist
+\item
+  the theory of the Henkin model is finite: a theory of classes whose sets satisfy the full
+  separation schema (§3);
+\item
+  the only infinite family of axioms is ``the rank axiom at \texttt{j}'', indexed by the numbers \texttt{j} of
+  \texttt{V}, and it is cut off at the set of the \texttt{j} up to which it is consistent with the finite
+  theory in a bounded sense (§5). That set is a set because the condition is bounded, and it
+  contains every standard number (§6).
+\end{itemize}
+
+\notesection{3. The theory of classes (\texttt{ClassEx.lean}, \texttt{ClassZ.lean})}
+
+A structure \texttt{M} for \texttt{ℒₛₑₜ} is read as a structure of classes. Its sets are the elements that
+are members of something (\texttt{IsSet}, \texttt{SetsOf\ M}).
+
+\texttt{thetaZ} is one sentence:
+
+\begin{itemize}
+\tightlist
+\item
+  some element is a set; there is a universal class; a class included in a set is a set;
+\item
+  twelve instances of comprehension \texttt{CompAx\ Φ}: for a universal class \texttt{U} and parameters
+  \texttt{C}, \texttt{D}, \texttt{a} the class \texttt{\{x\ ∈\ U\ \textbar{}\ Φ(x,\ U,\ C,\ D,\ a)\}} exists, where \texttt{Φ} is a bounded
+  condition. The twelve give complements, intersections, unions, the two projections of a
+  class of pairs (for \texttt{∃} and \texttt{∀}), two operations that add an entry to a list, the classes
+  for \texttt{x₀\ ∈\ x₁}, \texttt{x₁\ ∈\ x₀}, \texttt{x₀\ ∈\ x₀}, \texttt{x₀\ =\ x₁} on the first entries of a list, and sections;
+\item
+  the seven axioms of \texttt{𝗕𝗦𝗧} other than equality and the axiom of choice, with their
+  quantifiers restricted to the sets (\texttt{relS}).
+\end{itemize}
+
+An environment of sets is a list \texttt{⟨x₀,\ ⟨x₁,\ …\ ⟨x\_\allowbreak{}\{k-1\},\ t⟩⟩⟩} of Kuratowski pairs, so a new
+bound variable is one more pair in front.
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{class\_\allowbreak{}ex}: for every formula \texttt{φ} there is a class whose members are the lists of the
+  environments in which \texttt{φ} is true among the sets. By induction on \texttt{φ}; the atomic case is
+  \texttt{atom\_\allowbreak{}class}.
+\item
+  \texttt{fullsep\_\allowbreak{}sets}: so the sets satisfy the separation schema.
+\item
+  \textbf{\texttt{sets\_\allowbreak{}models\_\allowbreak{}zc}}: in every structure that satisfies \texttt{thetaZ}, the sets satisfy \texttt{𝗭𝗖}.
+\end{itemize}
+
+\texttt{chiU} is a formula of three variables: ``\texttt{z} is empty, \texttt{d\textquotesingle{}} is the successor of \texttt{d}, both are
+sets, and among the sets the hierarchy of the iterated power sets of \texttt{ω} reaches the level \texttt{d}
+with the condition of the rank axiom'' (\texttt{ChiR}; the rank axiom with \texttt{d} in the place of the
+numeral is \texttt{RankKAt}). \textbf{\texttt{hasRank\_\allowbreak{}sets}}: if it holds at \texttt{(d\ (j\ +\ 1),\ d\ j,\ d\ 0)} for every
+standard \texttt{j}, the sets satisfy every rank axiom.
+
+\notesection{4. Truth under an assignment (\texttt{HkPair.lean}, \texttt{HkHolds.lean}, \texttt{HkModel.lean})}
+
+Inside a model \texttt{V} of \texttt{𝗠𝗛}.
+
+\begin{itemize}
+\tightlist
+\item
+  The terms are the finite ordinals of \texttt{V}. \texttt{pr\ a\ b\ =\ (a\ +\ b)²\ +\ a\ +\ 1} is one-to-one with
+  both arguments below the value (\texttt{HkPair.lean}, from the arithmetic of \texttt{MHArith.lean}).
+  \texttt{atm\ r\ a\ b} is the atomic sentence (\texttt{r\ =\ 0} membership, \texttt{r\ =\ 1} equality), \texttt{sk\ c\ ε} the
+  witness of the existential quantifier number \texttt{c} in the environment number \texttt{ε}, \texttt{dn\ j} the
+  term for the number \texttt{j}.
+\item
+  A set \texttt{S} of atomic sentences is an assignment. \texttt{Holds\ S\ φ\ c\ e}: \texttt{φ} in negation normal
+  form is true under \texttt{S}, where \texttt{∀} ranges over all numbers and \texttt{∃} is witnessed by
+  \texttt{sk\ c\ (tup\ e)}. \texttt{HoldsQ\ p\ q} is the same below a bound \texttt{q}, and has a bounded formula
+  (\texttt{HQ}, \texttt{hq\_\allowbreak{}iff}). \texttt{holdsQ\_\allowbreak{}mono}, \texttt{holds\_\allowbreak{}of\_\allowbreak{}holdsQ}: truth is truth below all large bounds.
+\item
+  \texttt{Dom\ S}: the least numbers of the classes of the equality of \texttt{S}, with the membership of
+  \texttt{S}. \textbf{\texttt{holds\_\allowbreak{}eval}}: what is true under \texttt{S} is true in \texttt{Dom\ S}. Only this direction is
+  needed.
+\end{itemize}
+
+\notesection{5. The cut and the leftmost assignment (\texttt{HkCut.lean}, \texttt{HkTree.lean})}
+
+For a sentence \texttt{σ₀} and a formula \texttt{χ} of three variables, the instance of \texttt{χ} at \texttt{j} is
+\texttt{χ(dn\ (j\ +\ 1),\ dn\ j,\ dn\ 0)}.
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{Kset}: the numbers \texttt{n} such that for every bound \texttt{q} some assignment makes \texttt{σ₀} and the
+  instances at the numbers below \texttt{n} true below \texttt{q}. \texttt{Jset}: the \texttt{j} with \texttt{j\ +\ 1} in \texttt{Kset}.
+\item
+  \texttt{sat\_\allowbreak{}ne}: if \texttt{0} is in \texttt{Kset}, then for every bound some assignment makes \texttt{σ₀} and the
+  instances at the members of \texttt{Jset} true. If \texttt{Kset} is not all of \texttt{ω} it has a largest
+  member, since it is a set.
+\item
+  \texttt{HkTree.lean} is König's lemma inside \texttt{V} for a bounded condition \texttt{R\ q\ p} that is preserved
+  by lowering \texttt{q} and satisfiable for every \texttt{q}: the leftmost assignment exists, is unique,
+  and satisfies \texttt{R\ q} for every \texttt{q} (\texttt{exists\_\allowbreak{}can}, \texttt{can\_\allowbreak{}unique}, \texttt{can\_\allowbreak{}sat}), by induction on
+  the numbers of \texttt{V}.
+\item
+  \textbf{\texttt{can\_\allowbreak{}holds}}: the leftmost assignment makes \texttt{σ₀} true, and the instances of \texttt{χ} at all
+  the members of \texttt{Jset}.
+\end{itemize}
+
+\notesection{6. Soundness (\texttt{HkRel.lean}, \texttt{HkSound.lean}, \texttt{ClassZSound.lean})}
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{sound\_\allowbreak{}kset}: if a set \texttt{A\ ⊇\ ω} with a well-order satisfies \texttt{σ₀}, and \texttt{χ} at \texttt{(j\ +\ 1,\ j,\ 0)}
+  for the \texttt{j} below \texttt{n}, then \texttt{n} is in \texttt{Kset}. The value of every term is defined by
+  recursion on the numbers of \texttt{V} (\texttt{ord\_\allowbreak{}rec}): the value of a witness is the least element
+  that makes the scope of its quantifier true. The bound \texttt{q} may be nonstandard, so this
+  recursion is inside \texttt{V}; the formulas are those of \texttt{σ₀} and \texttt{χ}, so truth in \texttt{(A,\ ∈)} is
+  written as a bounded formula by recursion on them outside (\texttt{RS}, \texttt{rs\_\allowbreak{}iff}).
+\item
+  The classes over a set \texttt{T} of \texttt{MHLRank.lean}: the members of the level of the constructible
+  sets at a full height \texttt{μ} that are included in \texttt{T} (\texttt{clsOf\ T\ μ}). \texttt{thetaZ\_\allowbreak{}cls}: they satisfy
+  \texttt{thetaZ}; each comprehension is bounded separation from \texttt{T}, which is constructible, and a
+  constructible subset of a member of a level at a full height is in the level. Their sets
+  are the members of \texttt{T}. The well-order is the order of the constructible sets.
+\item
+  \textbf{\texttt{nm\_\allowbreak{}mem\_\allowbreak{}kset}}: in a model of \texttt{𝗠𝗛} with all the rank axioms every numeral is in \texttt{Kset}
+  for \texttt{sigmaZ} (equality axioms and \texttt{thetaZ}) and \texttt{chiU.φ}.
+\end{itemize}
+
+\notesection{7. The interpretation (\texttt{MHRInterpretsZCR.lean})}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{\texttt{henkin\_\allowbreak{}models\_\allowbreak{}zcr}}: for the leftmost assignment \texttt{S}, the sets of \texttt{Dom\ S} are a model
+  of \texttt{𝗭𝗖𝗥}.
+\item
+  \texttt{Pack}: \texttt{ω}, its power set, the triples of the pairing function, \texttt{Kset}, \texttt{Jset} and \texttt{S} are
+  each determined by a formula, so the domain \texttt{DomZ} and the membership \texttt{MemZ} have formulas
+  without parameters (\texttt{domZU}, \texttt{memZU}).
+\item
+  \texttt{zcTranslation}, \texttt{zcModel\_\allowbreak{}models}, \textbf{\texttt{mhrInterpretsZCR}}.
+\end{itemize}
+
+In a model where \texttt{Kset} is not all of \texttt{ω} the interpreted structure has numerals only for the
+members of \texttt{Jset}; these include all the standard numbers.
+
+\notesection{8. Files}
+
+\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.306}}>{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.082}}>{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.593}}@{}}
+\toprule\noalign{}
+File & Lines & Content \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{HkPair.lean} & 238 & pairing function on \texttt{ω} \\
+\texttt{HkHolds.lean} & 406 & truth under an assignment, and below a bound by a bounded formula \\
+\texttt{HkTree.lean} & 292 & the leftmost assignment \\
+\texttt{HkCut.lean} & 286 & \texttt{Kset}, \texttt{Jset}, \texttt{can\_\allowbreak{}holds} \\
+\texttt{HkModel.lean} & 265 & the structure of an assignment, \texttt{holds\_\allowbreak{}eval} \\
+\texttt{HkRel.lean} & 270 & truth in a set structure by a bounded formula \\
+\texttt{HkSound.lean} & 811 & the values of the terms, \texttt{sound\_\allowbreak{}kset} \\
+\texttt{ClassEx.lean} & 345 & \texttt{class\_\allowbreak{}ex}, \texttt{fullsep\_\allowbreak{}sets} \\
+\texttt{ClassZ.lean} & 629 & \texttt{thetaZ}, \texttt{sets\_\allowbreak{}models\_\allowbreak{}zc}, \texttt{chiU}, \texttt{hasRank\_\allowbreak{}sets} \\
+\texttt{ClassZSound.lean} & 219 & \texttt{thetaZ\_\allowbreak{}cls}, \texttt{nm\_\allowbreak{}mem\_\allowbreak{}kset} \\
+\texttt{MHRInterpretsZCR.lean} & 400 & the interpretations \\
+\end{longtable}
+
+4,161 lines. No earlier file was changed.
+
+\notesection{9. Checks}
+
+All in \texttt{standalone/\allowbreak{}}, on 25 November.
+
+\begin{itemize}
+\tightlist
+\item
+  Full build: 9,270 jobs, no errors, no \texttt{sorry}.
+\item
+  \texttt{\#print\ axioms} for the 359 declarations of the eleven files (\texttt{check/\allowbreak{}ZcrAudit.lean},
+  \texttt{check/\allowbreak{}zcr\_\allowbreak{}audit\_\allowbreak{}output.txt}): 259 on the three standard axioms, 33 on a subset, 67 on none.
+\item
+  \texttt{leanchecker} on each of the eleven modules: exit status 0 each
+  (\texttt{check/\allowbreak{}leanchecker\_\allowbreak{}results\_\allowbreak{}zcr\_\allowbreak{}2026-11-25.txt}).
+\item
+  nanoda on an export of the 359 declarations, made from \texttt{standalone/\allowbreak{}}: 14,783 declarations,
+  no errors; the axioms it lists are \texttt{propext}, \texttt{Classical.\allowbreak{}choice}, \texttt{Quot.\allowbreak{}sound}
+  (\texttt{check/\allowbreak{}nanoda\_\allowbreak{}zcr.json}, \texttt{check/\allowbreak{}nanoda\_\allowbreak{}zcr\_\allowbreak{}output.txt}).
+\end{itemize}
+
+The main layout has copies of the files and the same roots; it was not built.

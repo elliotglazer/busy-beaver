@@ -1,0 +1,71 @@
+PA196 ordinary internal equivalence: conventional proof review, 2026-11-19
+
+Status: the syntactic reverse argument is accepted as a conventional proof
+relative to the published, pinned finite compiler contracts. No new Lean
+theorem or independently rebuilt kernel certificate is claimed. This proves
+no state reduction; the requested PA191 construction is still open.
+
+Claim for the unchanged PA196 table and conventional finite-history halting H:
+  PA proves H <-> not Con(PA).
+
+The public package already supplies the PA-internal direction not Con(PA)->H.
+The new reverse argument is in pa/INTERNAL-REVERSE.md. Its essential point is
+to construct ordinary proof codes, rather than to use the external HF truth
+argument. Numerical membership becomes the binary-digit relation. For each
+arithmetic formula phi, finite binary comprehension has a uniform PA proof:
+induct on n, choosing either s or s+2^n according to phi(n). The proof generator
+inserts phi into a fixed induction template; it never evaluates arbitrary phi.
+This supplies every pointed-separation gate instance. Logical heads and the
+restricted implicational row have fixed syntactic proof templates. The self-
+freshness and guard cases are syntactic inductions. Thus each native derivation
+of code1 yields an ordinary PA refutation by a primitive-recursive translator.
+
+The physical/source link can be proved by a positive-continuation invariant,
+so an unproved global decompilation algorithm is unnecessary. Assume Con(PA)
+within PA. Annotate the live formula and encoded stack with finite native
+derivations. Axiom emission, MP, generalization and stack movement preserve
+these annotations. The sole command halt test t+h=1 would give a derivation
+of code1, whose translated PA refutation contradicts the assumption. Each
+command therefore has a positive finite continuation to another annotated
+command boundary. Underflow uses the fixed proof of truth.
+
+The pinned physical contracts supply positive finite paths for every source
+primitive on arbitrary valid register files, including the gap/spare-register
+conventions. The exact finite blank startup supplies the initial frame.
+Arithmetic strong induction on the length of a supposed halting trace now
+rules it out: either a positive continuation fits within the remaining trace
+and decreases its length, or the continuation would extend beyond a halted
+configuration, contrary to deterministic transition semantics.
+
+Every object here is a finite string, proof, register file or finite trace.
+The constructions and scan-length bounds are primitive recursive; their
+totality and the required inductions are available in PA. No truth predicate
+for all arithmetic formulas, PA reflection principle, standardness assumption,
+or external consistency premise is used. Con(PA) is a temporary antecedent,
+discharged to obtain PA proves Con(PA)->not H. Classical contraposition gives
+the desired reverse H->not Con(PA).
+
+Exact inspected physical inputs in the read-only PA196 package:
+- PA196/PrimitiveSimulation.lean: Progress, Implements, and the checked
+  inc/dec/jump/halt contracts.
+- PA196/CompilerCorrectness.lean: Coverage and source_nonhalt_to_physical.
+- M6/PositiveInvariant.lean: strong-induction proof that positive finite
+  continuations exclude a finite halt.
+- PA196/PhysicalEndpoint.lean: Coverage.complete, clean_frame, exact startup,
+  conjugacy transport, and blank_halting_iff_source.
+- PA196/Logic/CommandSoundness.lean: exact derivation/stack invariant and
+  t+h=1 split. Its external not_refutable invocation is replaced by the
+  syntactic proof translator under Con(PA), not imported as PA soundness.
+- PA196/Independence.lean: published internal forward implication.
+
+The canonical LF table SHA256 is
+e8bbccd4cfa325251ca95066db116b5aa766e404b0971c33c02772be1c3617a8.
+The read-only Windows checkout has CRLF SHA256
+0baa23fe55eeda89167889f960a049ea341813da9c242df08cb382fe3a3155d7.
+The difference is exactly one CR for each of the392 transition rows; the
+normalized bytes are identical. The native table used in optimization has
+SHA256 bd8d6561273cecd4468941ef99a5f0631bf2d229de5edd737a0722533cdb36c5.
+
+An implementation of the proof-code translator would strengthen reproducible
+verification. The conventional argument does not depend on having generated
+that implementation or on a new proof-assistant run.

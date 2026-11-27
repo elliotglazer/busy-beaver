@@ -1,0 +1,79 @@
+Removing successful modus ponens' zero push
+19 November 2026, conventional command-level proof
+
+The proposal here retains the original AX, Shift and return control. Only
+successful MP changes from (b,pair(0,w),b,0) to (b,w,b,0). Failed MP is
+unchanged. This is distinct from the rejected return-pop literal candidates.
+It requires an exact physical implementation and cold-start verification
+before it can support any state-count claim.
+
+Soundness
+---------
+An annotated input store contains derivations for its top/cache and every
+stack entry. Successful MP produces a derivation of b from the matching
+premises. Leaving w unchanged preserves the stack invariant; h=0 has the
+fixed truth proof. Failed MP, AX and Shift retain their earlier soundness
+arguments. In particular Shift's t+h=1 halt still produces a contradiction
+proof. No consistency assumption is needed for this implication.
+
+Unchanged macros
+----------------
+Use the old exact command macros from SearchMacros.lean and their PA analogues:
+
+ POP = AX000 ; Shift^10
+ PUSH = AX000 ; Shift^8 ; MP0
+ DISCARD = MP1 ; AX100 ; Shift^9 ; MP0
+ J(u) = empty for u=0, otherwise MPu
+
+The successful-MP branch is never used in PUSH: AX and eight Shifts place
+rho8 in top and a universal code in cache. An implication has residue 0
+modulo4, while the universal code has residue2. Their comparison fails.
+Thus PUSH still sends arbitrary (t,w,d,h) to (0,pair(t,w),0,0).
+
+DISCARD on (t,w,0,0) still sends it to (0,w,0,0). Its first MP1 fails because
+I(t,1)>0 and cache=0. After AX100 and nine Shifts the last MP0 has top U(1,0)
+and cache0, so it fails too. J(u), on normalized (0,w,0,0), uses only a
+failed MP when u>0, since I(0,u)>0. POP contains no MP. Consequently every
+old axiom-selector macro and GEN macro built from these unchanged pieces
+keeps its exact endpoint. This is checked at the branch level, not inferred
+merely from matching macro names.
+
+Modified MP compilation
+-----------------------
+The old MP suffix is
+
+ Shift ; Shift ; MP(b) ; POP.
+
+Give it the input (0,pair(a,pair(I(a,b),pair(0,w))),0,0).
+The first Shift loads a into cache. The second either halts if a=1 or
+places a in top and I(a,b) in cache, with pair(0,w) as the remaining stack.
+Successful modified MP now leaves that stack unchanged and returns
+(b,pair(0,w),b,0). POP removes the deliberately supplied zero and returns
+(b,w,0,0), exactly the invariant required by the proof compiler.
+
+Suppose Comp(n) has a word that, from any (t,w,0,0), either halts early or
+returns (n,w,0,0). To combine Comp(I(a,b)) and Comp(a), use
+
+ DISCARD ; PUSH ; Comp(I(a,b)) ; PUSH ; Comp(a) ; PUSH ;
+ Shift ; Shift ; MP(b) ; POP.
+
+The first DISCARD;PUSH inserts the extra zero beneath both premises. The
+remaining two PUSH commands arrange a and I(a,b) above that zero. The
+previous paragraph supplies the endpoint. Axiom and GEN compilation are
+unchanged. Induction on finite derivations therefore gives the same set of
+compilable conclusions. A final Shift detects code1 with cache0.
+
+Uniform normalization and arithmetic scope
+-----------------------------------------
+The unchanged PUSH begins with AX and normalizes arbitrary incoming caches.
+Prepend it to a compiled refutation if the scheduler carries previous
+command-store values between candidates. The resulting AX-first word halts
+from every incoming store by the same compiler invariant used in the old
+enumeration proof. Its encoding is a finite primitive-recursive word
+constructor, so PA and ZF can verify it internally. The source parser's
+concrete operand order and encoded-word constructor remain the pinned ones.
+
+This closes the conventional command-level proof obligation for precisely
+the no-zero-push MP edit. It does not establish that a changed binary table
+implements that edit, reaches a valid initialized store, or is enumerating
+these words correctly. It also supplies no full-B Q trace theorem.

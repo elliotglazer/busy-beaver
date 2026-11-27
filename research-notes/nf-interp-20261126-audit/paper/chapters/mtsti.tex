@@ -1,0 +1,241 @@
+17 November 2026. Lean 4.35.0, Mathlib \texttt{56a005855ea17e0b0958f73ec801ae140b0a1679}, Foundation \texttt{fbcfee52}.
+
+\notesection{0. Result}
+
+\begin{Verbatim}
+instance mInterpretsTSTI : 𝗠 ⊳ 𝗧𝗦𝗧𝗜                                   -- MInterpretsTST.lean
+
+theorem TST.exists_nfui_model                                          -- TSTJensen.lean
+    {M : Type} [Tarski.Structure ℒₜₛₜ M] [Tarski.Structure.Eq ℒₜₛₜ M] [Nonempty M]
+    [M↓[ℒₜₛₜ] ⊧* 𝗧𝗦𝗧𝗜] :
+    ∃ (N : Type) (_ : SetStructure N) (_ : Nonempty N), N↓[ℒₛₑₜ] ⊧* 𝗡𝗙𝗨𝗜 ∧
+      ∀ φ : TFm, TFm.Strat [] φ → TFm.Sat (fun a b : N => a ∈ b) φ [] →
+        ∃ ℓ : ℕ → ℕ, StrictMono ℓ ∧ ∀ v : ℕ → M, Holds (skip ℓ [] φ) v
+
+theorem exists_nfui_model_of_m ...                                     -- MacNFU.lean
+theorem consistent_m_iff_consistent_nfui : Consistent 𝗠 ↔ Consistent 𝗡𝗙𝗨𝗜
+theorem consistent_m_iff_consistent_nf   : Consistent 𝗠 ↔ Consistent 𝗡𝗙
+\end{Verbatim}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{\texttt{𝗠\ ⊳\ 𝗧𝗦𝗧𝗜}} is an interpretation in the same sense as \texttt{𝗡𝗙𝗨𝗜\ ⊳\ 𝗡𝗙} and \texttt{𝗡𝗙\ ⊳\ 𝗠}.
+\item
+  \textbf{\texttt{TST.\allowbreak{}exists\_\allowbreak{}nfui\_\allowbreak{}model}} is Jensen's step. It is not an interpretation. From any model \texttt{M} of \texttt{𝗧𝗦𝗧𝗜} it gives a model \texttt{N} of \texttt{𝗡𝗙𝗨𝗜}. The last clause ties \texttt{N} to \texttt{M}: every well typed sentence true in \texttt{N} is true in \texttt{M} when read along some increasing sequence of levels (§3.4).
+\item
+  \textbf{\texttt{exists\_\allowbreak{}nfui\_\allowbreak{}model\_\allowbreak{}of\_\allowbreak{}m}} is the composition: from any model of \texttt{𝗠}, a model of \texttt{𝗡𝗙𝗨𝗜}, tied to the sets Pⁿ(ω) of the given model.
+\end{itemize}
+
+Seven files, 2,425 lines, no \texttt{sorry}. The theorems above depend on \texttt{propext}, \texttt{Classical.\allowbreak{}choice}, \texttt{Quot.\allowbreak{}sound} only.
+
+\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.279}}>{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.083}}>{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.385}}>{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.233}}@{}}
+\toprule\noalign{}
+File & Lines & Content & Uses \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{TFmExtra.lean} & 192 & typed satisfaction; \texttt{infFm\ k}: ``type k is not finite'' & \texttt{NFUJensenModel} (for \texttt{TFm}) \\
+\texttt{TSTTheories.lean} & 335 & the language \texttt{ℒₜₛₜ}, the theory \texttt{𝗧𝗦𝗧𝗜}, what its axioms mean in a model & \texttt{NFTheories}, \texttt{TFmExtra} \\
+\texttt{JensenGeneric.lean} & 560 & Jensen's model over an arbitrary base & \texttt{TFmExtra}; Mathlib only \\
+\texttt{TSTJensen.lean} & 507 & a model of \texttt{𝗧𝗦𝗧𝗜} is a base; \texttt{TST.\allowbreak{}exists\_\allowbreak{}nfui\_\allowbreak{}model} & the three above, \texttt{NFUConsistent} \\
+\texttt{MDefs.lean} & 253 & bounded formulas with their meaning; separation inside a model of \texttt{𝗠} & \texttt{MacModel} \\
+\texttt{MInterpretsTST.lean} & 484 & ω, Pⁿ(ω), finite ordinals, \texttt{𝗠\ ⊳\ 𝗧𝗦𝗧𝗜} & \texttt{MDefs}, \texttt{TSTTheories} \\
+\texttt{MacNFU.lean} & 94 & composition and the consistency statements & all, \texttt{NFInterpretsMac} \\
+\end{longtable}
+
+\notesection{1. What the consistency statements do and do not say}
+
+Lean proves \texttt{Consistent\ 𝗡𝗙𝗨𝗜} outright (\texttt{Jensen.\allowbreak{}consistent\_\allowbreak{}nfuInfinity}, from the iterated power sets of ℕ in Lean's own logic). So \texttt{Consistent\ 𝗠\ →\ Consistent\ 𝗡𝗙𝗨𝗜} is true in Lean for a trivial reason, and the statement alone carries no information. The same holds for the two equivalences.
+
+What carries information:
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{𝗠\ ⊳\ 𝗧𝗦𝗧𝗜}, which is a statement about derivations;
+\item
+  \texttt{TST.\allowbreak{}exists\_\allowbreak{}nfui\_\allowbreak{}model} and \texttt{exists\_\allowbreak{}nfui\_\allowbreak{}model\_\allowbreak{}of\_\allowbreak{}m}, which start from an arbitrary model and tie the new model to it;
+\item
+  the fact that the proofs of the consistency statements go through these and not through the outright theorem. Lean's statement cannot show that. A census of the constants each proof depends on can: \texttt{check/\allowbreak{}module\_\allowbreak{}census\_\allowbreak{}mac\_\allowbreak{}output.txt}. None of \texttt{mInterpretsTSTI}, \texttt{TST.\allowbreak{}exists\_\allowbreak{}nfui\_\allowbreak{}model}, \texttt{exists\_\allowbreak{}nfui\_\allowbreak{}model\_\allowbreak{}of\_\allowbreak{}m}, \texttt{consistent\_\allowbreak{}nfui\_\allowbreak{}of\_\allowbreak{}consistent\_\allowbreak{}m}, \texttt{consistent\_\allowbreak{}m\_\allowbreak{}iff\_\allowbreak{}consistent\_\allowbreak{}nf} depends on \texttt{Jensen.\allowbreak{}consistent\_\allowbreak{}nfuInfinity}, \texttt{JensenNFU.\allowbreak{}exists\_\allowbreak{}model}, or the base \texttt{JensenNFU.\allowbreak{}Lvl} built from ℕ.
+\end{itemize}
+
+\textbf{Not established:} equiconsistency over a weak base theory such as PA. The proofs are in Lean's logic. \texttt{𝗠\ ⊳\ 𝗧𝗦𝗧𝗜} is proved through the completeness theorem, so Lean certifies that the derivations exist, not a procedure for them. Jensen's step uses an ultrafilter where Jensen used Ramsey's theorem and compactness.
+
+\notesection{2. \texttt{𝗧𝗦𝗧𝗜} as stated}
+
+\texttt{TSTTheories.lean}. One sort. The language \texttt{ℒₜₛₜ} has equality, membership, and a predicate \texttt{ty\ n} (``has type n'') for each n.
+
+\textbf{Typed formulas.} The syntax is \texttt{JensenNFU.\allowbreak{}TFm} (five constructors: \texttt{mem\ i\ j}, \texttt{eq\ i\ j}, \texttt{neg}, \texttt{and}, \texttt{all\ t\ φ}, with de Bruijn indices; the quantifier carries its type). \texttt{TFm.\allowbreak{}Strat\ Γ\ φ} says φ is well typed when its free variables have the types listed in Γ: in \texttt{x\ ∈\ y} the type of y is one more than that of x, in \texttt{x\ =\ y} the types are equal. \texttt{TST.\allowbreak{}toFm} turns a typed formula into a formula of \texttt{ℒₜₛₜ} in which each quantifier is restricted to its type.
+
+\textbf{Axioms.}
+
+\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.407}}>{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.573}}@{}}
+\toprule\noalign{}
+Axiom & Statement \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+equality & the axioms of equality for \texttt{ℒₜₛₜ} \\
+\texttt{extensionality\ n} & two objects of type n + 1 with the same members of type n are equal \\
+\texttt{comprehension\ t\ Γ\ φ}, when \texttt{Strat\ (t\ ::\ Γ)\ φ} & for all parameters of the types Γ there is y of type t + 1 such that for all x of type t, x ∈ y ↔ φ(x, parameters) \\
+\texttt{infinity} & type 0 is not finite: \texttt{infFm\ 0} \\
+\end{longtable}
+
+\texttt{infFm\ k} is \texttt{Axiom.\allowbreak{}universeInfinite} with the types k, k + 1, k + 2: some family contains every object of type k + 1 without members and is closed under adjoining one element, but contains no universal set.
+
+Points where a reader might expect something else:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{The types are not required to be disjoint}, and nothing says that the members of an object of type n + 1 have type n. No axiom needs it: every axiom reaches objects only through quantifiers restricted to a type. Under the interpretation in \texttt{𝗠} the types do overlap (ω ⊆ P(ω)).
+\item
+  \textbf{Infinity is the Tarski form} (no finite family argument reaches the universe), not ``there is an injection that is not onto''.
+\item
+  \textbf{Comprehension has typed parameters}, as a guard on the parameters, and the instance is stated for all x of type t only.
+\end{itemize}
+
+\notesection{3. Jensen's step: \texttt{𝗧𝗦𝗧𝗜} to \texttt{𝗡𝗙𝗨𝗜}}
+
+\notesubsection{3.1 The construction over a base}
+
+\texttt{NFUJensenModel.lean} (15 November) builds a model of NFU + Infinity from the iterated power sets of ℕ. It uses that base through three facts. \texttt{JensenGeneric.lean} repeats the construction with the base as a parameter (\texttt{JBase\ C}): a carrier \texttt{C}, a level for each object, and a relation \texttt{E}, such that for every strictly increasing sequence of levels ℓ the structure ``type t is level ℓ t, membership is E'' has
+
+\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.151}}>{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.395}}>{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.435}}@{}}
+\toprule\noalign{}
+Field & Content & Change from 15 November \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{ext\_\allowbreak{}base} & extensionality for objects with members & none \\
+\texttt{comp\_\allowbreak{}base} & comprehension for typed formulas & was: every collection has a code \\
+\texttt{inf\_\allowbreak{}base} & \texttt{infFm\ 0} holds & was: every level is infinite, as a Lean set \\
+\end{longtable}
+
+The model \texttt{V\ C} is as before: functions of finite support from generic points to \texttt{C}, of the level of index 0, up to equality almost everywhere. The text from \texttt{PreE} to \texttt{ext\_\allowbreak{}V}, including Łoś's theorem \texttt{los}, is that of the earlier file with \texttt{C} as a parameter.
+
+Two proofs are new.
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{\texttt{comp\_\allowbreak{}V}.} At a generic point the levels of the indices below a bound K are increasing (\texttt{ev\_\allowbreak{}incr}). The sequence is extended to a strictly increasing one (\texttt{monoExt}) and \texttt{comp\_\allowbreak{}base} is applied to the collection defined by the formula. A witness of finite support exists by \texttt{exists\_\allowbreak{}wit}, as before.
+\item
+  \textbf{\texttt{inf\_\allowbreak{}V}.} By Łoś's theorem the sentence \texttt{infFm\ 0} holds in the model iff it holds almost everywhere in the base, which is \texttt{inf\_\allowbreak{}base}.
+\end{itemize}
+
+\texttt{exists\_\allowbreak{}levels} is Łoś's theorem for sentences in the direction needed for the tie: a well typed sentence true in the model is true in the base along some strictly increasing ℓ.
+
+\notesubsection{3.2 A model of \texttt{𝗧𝗦𝗧𝗜} is a base}
+
+\texttt{TSTJensen.lean}. Fix a model \texttt{M} of \texttt{𝗧𝗦𝗧𝗜}.
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Carrier}: pairs (n, x) with x of type n. The level is n.
+\item
+  \textbf{Codes.} For a \textless{} b, an object y of type b is the \emph{code} of S, of type a + 1, if y is the iterated singleton \{\{\ldots\{S\}\ldots\}\} (\texttt{Iota}). Every S has a code at each level b \textgreater{} a (\texttt{exists\_\allowbreak{}code}), a code codes one object (\texttt{iota\_\allowbreak{}inj}), and an object has one code at each level (\texttt{iota\_\allowbreak{}fun}).
+\item
+  \textbf{Membership}: x E y, for x of type a and y of type b \textgreater{} a, if y is the code of some S with x ∈ S (\texttt{SMem}). An object of type b that is not a code has no members of type a. These are the urelements.
+\item
+  \textbf{Extensionality} (\texttt{ext\_\allowbreak{}base\textquotesingle{}}): two codes with the same members code the same S, by extensionality in \texttt{M}.
+\end{itemize}
+
+\notesubsection{3.3 Comprehension and infinity in the base}
+
+In \texttt{M}, comprehension holds for formulas only, so the relation E has to be definable.
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{\texttt{iotaF}, \texttt{smemF}}: typed formulas of \texttt{M} for \texttt{Iota} and \texttt{SMem}, by recursion on the distance between the levels, with their meaning (\texttt{holds\_\allowbreak{}iotaF}, \texttt{holds\_\allowbreak{}smemF}) and their typing (\texttt{strat\_\allowbreak{}iotaF}, \texttt{strat\_\allowbreak{}smemF}).
+\item
+  \textbf{\texttt{skip\ ℓ\ Γ\ φ}}: a typed formula about the levels ℓ 0 \textless{} ℓ 1 \textless{} \ldots{} rewritten as a typed formula of \texttt{M}. A quantifier of type t becomes one of type ℓ t; \texttt{x\ ∈\ y} with x of type t becomes \texttt{smemF} between ℓ t and ℓ (t + 1). \texttt{strat\_\allowbreak{}skip}: the result is well typed. \texttt{holds\_\allowbreak{}skip}: it holds in \texttt{M} iff the original holds in the base along ℓ.
+\item
+  \textbf{\texttt{comp\_\allowbreak{}base\textquotesingle{}}}: comprehension in \texttt{M} for \texttt{skip\ ℓ\ (t\ ::\ Γ)\ φ} gives S of type ℓ t + 1; its code at level ℓ (t + 1) is the object required.
+\item
+  \textbf{\texttt{inf\_\allowbreak{}all}}: type k is not finite, for every k. From a family G for type k, the family for type k + 1 consists of the B whose preimage under x ↦ \{x\} is in G.
+\item
+  \textbf{\texttt{inf\_\allowbreak{}base\textquotesingle{}}}: let G be such a family for type ℓ 0. The objects of level ℓ 1 whose extension (in the sense of E) is in G form an object S, and the code of S at level ℓ 2 is the family required.
+\end{itemize}
+
+Comprehension in \texttt{M} is used for five explicit formulas (singleton, empty set, adjoining an element, and the two families above) and for \texttt{skip\ ℓ\ Γ\ φ}.
+
+\notesubsection{3.4 The tie}
+
+\texttt{TST.\allowbreak{}exists\_\allowbreak{}nfui\_\allowbreak{}model} says: if a well typed sentence φ is true in \texttt{N}, there is a strictly increasing ℓ such that \texttt{skip\ ℓ\ {[}{]}\ φ} holds in \texttt{M}. In words: φ is true in \texttt{M} when a variable of type t ranges over the type ℓ t and membership between consecutive types of φ is membership through codes.
+
+The statement goes one way. It is enough to rule out a model unrelated to \texttt{M}: for example, an arithmetical sentence about the natural numbers of \texttt{N} is then true of the natural numbers of some type of \texttt{M}.
+
+It is stated for \texttt{TFm} sentences. \texttt{NFUConsistent.\allowbreak{}exists\_\allowbreak{}tfm} relates these to the stratified formulas of \texttt{ℒₛₑₜ}, but the tie is not restated for \texttt{ℒₛₑₜ} sentences.
+
+\notesection{4. \texttt{𝗠} interprets \texttt{𝗧𝗦𝗧𝗜}}
+
+\texttt{MDefs.lean}, \texttt{MInterpretsTST.lean}. Type n is Pⁿ(ω); membership is membership; equality is equality; the domain is everything. The translation has no parameters.
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Using bounded separation.} \texttt{BDef\ R} is a bounded formula together with the relation it defines in every structure, built by combinators (\texttt{mem}, \texttt{eq}, \texttt{and}, \texttt{or}, \texttt{not}, \texttt{imp}, \texttt{iff}, \texttt{ball}, \texttt{bex}, \texttt{comp}). \texttt{BDef.\allowbreak{}sep}: in a model of \texttt{𝗠}, \{z ∈ a \textbar{} R(z, p)\} is a set.
+\item
+  \textbf{ω.} \texttt{IndR\ J}: J has a member without members and, with each x, a member x ∪ \{x\}. \texttt{NatR\ x}: x belongs to every inductive set. In a model of \texttt{𝗠} these x form a set (\texttt{exists\_\allowbreak{}omega}): separate from an inductive set I, with P(I) as a parameter.
+\item
+  \textbf{Levels.} \texttt{lvl\ 0} is ω and \texttt{lvl\ (n\ +\ 1)} is the power set of \texttt{lvl\ n}. The formula for ``has type n'' is \texttt{(tyF\textquotesingle{}\ n).φ}: there is p with \texttt{IsLvl\ n\ p} and x ∈ p, where \texttt{IsLvl} is defined by recursion on n.
+\item
+  \textbf{Extensionality} (\texttt{ty\_\allowbreak{}ext}): from extensionality in the model.
+\item
+  \textbf{Comprehension} (\texttt{ty\_\allowbreak{}comp}): \texttt{toBdd} turns a typed formula into a bounded formula with the levels as parameters; then bounded separation.
+\item
+  \textbf{Infinity} (\texttt{ty\_\allowbreak{}inf}): the family of the subsets of ω that are included in a member of ω. It does not contain ω, by foundation. It is closed under adjoining one element by three facts, each proved by induction on ω (\texttt{nat\_\allowbreak{}induction}):
+\end{itemize}
+
+\begin{longtable}[]{@{}ll@{}}
+\toprule\noalign{}
+Lemma & Statement, for n, b in ω \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{nat\_\allowbreak{}trans} & the members of members of n are members of n \\
+\texttt{nat\_\allowbreak{}D} & n ⊆ b → n = b ∨ n ∈ b \\
+\texttt{nat\_\allowbreak{}C} & b ∈ n ∨ n ⊆ b \\
+\end{longtable}
+
+\texttt{tstModel\_\allowbreak{}models} shows that in every model of \texttt{𝗠} the interpreted structure is a model of \texttt{𝗧𝗦𝗧𝗜}; \texttt{mInterpretsTSTI} follows by the completeness theorem of the library.
+
+\notesection{5. Checked and not checked}
+
+Checked on 17 November 2026:
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{lake\ build} of \texttt{standalone/\allowbreak{}} with the seven files added, in the layout of the tarball and from an empty build directory: 9,156 jobs, no errors. The build directory then held the 38 compiled modules.
+\item
+  \texttt{\#print\ axioms} for \texttt{mInterpretsTSTI}, \texttt{TST.\allowbreak{}exists\_\allowbreak{}nfui\_\allowbreak{}model}, \texttt{exists\_\allowbreak{}nfui\_\allowbreak{}model\_\allowbreak{}of\_\allowbreak{}m}, \texttt{consistent\_\allowbreak{}m\_\allowbreak{}iff\_\allowbreak{}consistent\_\allowbreak{}nfui}: \texttt{propext}, \texttt{Classical.\allowbreak{}choice}, \texttt{Quot.\allowbreak{}sound}.
+\item
+  \texttt{leanchecker} on each of the seven new modules: exit status 0 (\texttt{check/\allowbreak{}leanchecker\_\allowbreak{}results\_\allowbreak{}2026-11-17.txt}).
+\item
+  nanoda on an export of \texttt{mInterpretsTSTI}, \texttt{TST.\allowbreak{}exists\_\allowbreak{}nfui\_\allowbreak{}model}, \texttt{exists\_\allowbreak{}nfui\_\allowbreak{}model\_\allowbreak{}of\_\allowbreak{}m}, \texttt{consistent\_\allowbreak{}nfui\_\allowbreak{}of\_\allowbreak{}consistent\_\allowbreak{}m}, \texttt{consistent\_\allowbreak{}m\_\allowbreak{}iff\_\allowbreak{}consistent\_\allowbreak{}nfui}, \texttt{consistent\_\allowbreak{}m\_\allowbreak{}iff\_\allowbreak{}consistent\_\allowbreak{}nf} with everything they depend on: 17,111 declarations, no errors, the same three axioms (\texttt{check/\allowbreak{}nanoda\_\allowbreak{}mac\_\allowbreak{}nfu.json}, \texttt{check/\allowbreak{}nanoda\_\allowbreak{}mac\_\allowbreak{}nfu\_\allowbreak{}output.txt}).
+\item
+  The census of §1 (\texttt{check/\allowbreak{}ModuleCensusMac.lean}, \texttt{check/\allowbreak{}module\_\allowbreak{}census\_\allowbreak{}mac\_\allowbreak{}output.txt}).
+\end{itemize}
+
+Not checked by Lean:
+
+\begin{itemize}
+\tightlist
+\item
+  That \texttt{𝗧𝗦𝗧𝗜} as stated is the theory the literature calls TSTI (§2 lists the choices), and that \texttt{𝗠} is Mathias's M. The files to read are \texttt{TSTTheories.lean} down to \texttt{inductive\ TSTI}, \texttt{infFm} in \texttt{TFmExtra.lean}, \texttt{TFm} and \texttt{TFm.\allowbreak{}Strat} in \texttt{NFUJensenModel.lean}, and \texttt{MacTheories.lean}.
+\item
+  Anything about Choice. \texttt{𝗧𝗦𝗧𝗜} and \texttt{𝗠} have none, and \texttt{𝗡𝗙𝗨𝗜} is NFU + Infinity without Choice.
+\item
+  Equiconsistency over a weak base theory (§1).
+\end{itemize}
+
+Not run this time: the main project with con-nf. The seven files are in its directory and in its \texttt{lakefile.toml}, but only \texttt{standalone/\allowbreak{}} was built. They are the same in both places and import nothing from con-nf.

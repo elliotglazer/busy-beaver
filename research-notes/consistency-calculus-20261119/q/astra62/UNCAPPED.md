@@ -1,0 +1,11 @@
+# Uncapped Horn inference skeletons
+
+The compiled verifier has 20,420 QIL1 bits. Its blank search driver has 25,573 bits, saving 1,196 bits against the capped skeleton driver. The capped binaries and their source are preserved.
+
+Every representative with no children is ready, including free classes grounded to O. A sweep marks a constructor when every representative child has a mark. Induction on mark order establishes acyclicity for the marked subgraph. If a complete pass makes no progress while any representative remains unmarked, each unmarked representative has an unmarked child. Following such children in a finite graph gives a cycle. Conversely, no member of a directed cycle can receive the first mark on that cycle. At most N productive passes suffice for N representatives. This procedure makes no use of the expanded tree size.
+
+After a successful terminal check, attach the representative of each conclusion and the solved rule-variable representatives to the corresponding occurrence of the rule. The merged premise equations identify the ordered predecessor conclusions and the final equation identifies Th(False). Choosing O for free representatives therefore supplies a finite 49-clause Horn DAG certificate with polynomially many explicit nodes and edges. DAG-UI.md supplies the paper translation of this specific annotated certificate to an ordinary Q proof of False. It accounts for the potentially exponential tree expansions via ordinary proofs about compact formulas. The full translation has received root paper review. The tests here exercise unification and acyclicity only.
+
+The independent oracle uses a separate equation builder and a depth-first active set on the quotient. The compiled binary matched 262 verdicts. A 25-row prefix with 24 repeated doubling rules has at least 2^24 leaf occurrences in its last formula and passes without materializing the tree. Every production entry starts in terminal mode. Prefix tests use diagnostic mode to obtain positive fixtures.
+
+The blank driver still admits only its scheduled transducer outputs. The comparator establishes soundness of successful certificates in ordinary Q. A B proof of polynomial-time unary coverage of arbitrary refutations and a literal transition table remain outstanding.

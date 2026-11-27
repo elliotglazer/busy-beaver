@@ -1,0 +1,709 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array,longtable}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\PA}{\mathrm{PA}}
+\newcommand{\Nat}{\mathbb N}
+\newcommand{\Con}{\operatorname{Con}}
+\newcommand{\Bit}{\operatorname{Bit}}
+\newcommand{\Shift}{\mathrm{Shift}}
+\newcommand{\Ax}{\mathrm{Ax}}
+\newcommand{\Mp}{\mathrm{MP}}
+\newcommand{\Ht}{\mathrm H}
+\newcommand{\word}{\mathcal W}
+\newcommand{\pair}[2]{\langle #1,#2\rangle}
+\newcommand{\file}[1]{\texttt{\detokenize{#1}}}
+\title{An explicit 184-state binary machine for a register-program search\\
+\large Physical simulation and conditional calibration to ordinary PA}
+\author{PA184 project}
+\date{November 27, 2026 \quad Manuscript 1.0}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give all 368 transitions of a binary machine on a two-way infinite blank tape.
+Exactly 184 working states are reachable in its control graph. PA proves that
+this machine halts precisely when a particular nine-register program reaches
+its halt instruction. A finite certificate checks the startup, every address
+entry, every arithmetic return, and every contracted source edge. We prove
+the register arithmetic for arbitrary lengths and give both directions of
+the comparison between an abstract command search and a native proof
+calculus. A syntactic translation of native proofs into ordinary PA handles
+the pointed separation schema. The comparison to ordinary PA consistency is
+conditional here on the source macro and ordinary-refutation transport
+contracts stated below. The published-theorem requirement of Protocol A does
+not follow from prior software verification. No new Lean certificate is claimed.
+\end{abstract}
+
+\section{Statements and codes}
+Our ambient theory is ordinary classical first-order PA with equality,
+order, $0,1,+,\cdot$ and induction for all formulas, including parameters.
+For the ordinary consistency target we choose the standard arithmetized
+provability predicate of \file{M6.PA.theory} (Foundation's \file{Peano})
+and the closed falsum used by \file{M6.PA.consistencySentence}.
+Its type and exact definitional anchors are recorded in the inventory.
+Write $O$ for the assertion that the predicate accepts a proof of falsum.
+No consistency or soundness assumption about PA is a hypothesis of a
+provable implication in this manuscript.
+
+Let $M$ have the table in Appendix~\ref{app:table}. The tape is indexed by
+$\mathbb Z$ and contains zeros initially. The head begins at zero in state
+zero. A row writes its bit, moves one unit, and enters its next state.
+State 184 has no instruction. Put
+\[
+ p(a,b)=(a+b)(a+b+1)/2+b.
+\]
+In the tape code $(q,l,r)$, the low bit of $r$ is scanned, and the low bit
+of $l$ is immediately to its left. On reading $r=b+2t$, writing $w$ and
+moving right gives $(q',w+2l,t)$. A left move, with $l=c+2u$, gives
+$(q',u,c+2w+4t)$. Encode the triple by $p(q,p(l,r))$. Histories are
+finite lists, with empty code zero and cons $(a,s)\mapsto1+p(a,s)$.
+Use newest-first histories and check each pair in chronological order.
+Each tail is strictly less than the nonempty list code. Define $\Ht_M$
+to assert the existence of a correctly linked history from $(0,0,0)$
+to a configuration with state 184. The property is arithmetical even
+for nonstandard history lengths. Lists and tuples below can use this coding.
+For decoding $p$ find by bounded search the largest $n$ with
+$n(n+1)/2\le z$, set $b=z-n(n+1)/2$ and $a=n-b$. The consecutive
+triangular bounds prove $0\le b\le n$ and give the two inverse identities.
+
+Let $R$ denote the specific program defined in Section~\ref{sec:physical}
+and let $\Ht_R$ denote the existence of a coded path from its stated initial
+register configuration to its halt instruction. Let $D$ denote existence
+of a finite native derivation of code 1 (Section~\ref{sec:grammar}).
+Let $\Ht_W$ denote a halting abstract command search with the scheduler
+in Section~\ref{sec:compiler}. The following two mathematical inputs are
+kept distinct.
+\begin{itemize}
+\item[\textbf{K.}] PA verifies the fetch and command contracts for the fixed
+register listing, at every command boundary and every natural register
+value satisfying its clean convention. A successful abstract command has
+a positive register run to its next boundary; a failing Shift reaches
+the register halt. The boundary, exact parameters and implementation
+sites are specified in Section~\ref{sec:contracts}.
+\item[\textbf{P.}] PA proves that each ordinary refutation yields a native
+derivation of code 1. This is an internal, uniform proof-predicate
+translation. Its open source applications are identified in
+Section~\ref{sec:contracts}.
+\end{itemize}
+
+\begin{theorem}\label{th:main}
+For the stated machine and register program, $\PA\vdash \Ht_M\leftrightarrow
+\Ht_R$. For the abstract calculus and scheduler defined here,
+$\PA\vdash D\leftrightarrow\Ht_W$. Native derivations of 1 uniformly give
+ordinary PA refutations. Under \textbf{K}, $\PA\vdash\Ht_M\to O$.
+Under \textbf{K} and \textbf{P},
+$\PA\vdash\neg\Ht_M\leftrightarrow\Con(\PA)$.
+\end{theorem}
+The last line describes the result relative to the two named inputs.
+It does not assert that PA proves the totality or adequacy of an
+arbitrary proof certificate. This paper does not establish a PRA-level
+version of the ordinary consistency comparison.
+
+\section{Physical simulation}\label{sec:physical}
+The immutable source tree $R$ is \file{PA196/ProofSources/PA196/Program.lean}
+at the revision in the inventory. Expand the named binary DAG ending in
+\file{node172} in left-to-right leaf order. Encode an address by its sequence
+of left bits zero and right bits one. At an increment use binary successor
+of the path and select the leftmost compatible leaf (trailing zeros are
+immaterial). A decrement uses the same destination after decrement on
+the positive branch. On zero, remove the suffix through the last zero,
+then take the successor of the remaining path. A \file{breakTo} argument $k$
+cuts at the $k$th zero from the right and then takes successor. A
+\file{continueTo} argument cuts at the $k$th one and takes the leftmost
+compatible leaf. An absent outer successor is interpreted by the cyclic
+program as a return to the root. The halt leaf terminates. The initial leaf
+is 25 and the initial register vector in source order is $(2,0,\ldots,0)$.
+All nine registers are unbounded natural numbers.
+
+The contextual program has 2,966 address leaves. Its generator removes the
+fixed discarded sites from the pinned address list and replaces the two
+prefix regions specified in \file{verify.cjs} with the 52 subtrees specified
+in \file{receipt-194.json}. All register arithmetic and halt leaves are paired
+in increasing order with the arithmetic and halt leaves of $R$. There are
+2,664 on each side. The register name and instruction agree at every pair.
+All 3,810 branch destinations agree after at most three pure jumps on either
+side. This finite comparison tests zero and positive outcomes separately.
+The initial contextual address is \file{100000}, site 22, a decrement of
+register 8. Registers have the same order in this pairing.
+
+A root frame places the complemented path bits at coordinates $0,-1,\ldots$,
+then padding ones up to the gate at $-G,-G-1$, both zero, $G\ge39$.
+The following nine blocks read leftward are $1^{v_i+1}0$, with zeros beyond
+the last block. Positions $1,\ldots,8$ contain \file{01111110}. The tail
+beyond $8$ may be any finitely supported bit pattern. Positions are relative
+to the current root head. The startup calculation gives dense root 149 at
+absolute coordinate $-121$ after 44,181 steps, $G=86$, and the initial
+registers and address above.
+
+\subsection{Arithmetic on an arbitrary frame}
+Use the sparse implementation labels in this proof, and apply the explicit
+class map in the receipt to recover dense labels. Define the selector lists
+\[
+ I=(79,59,42,26,67,69,49,52,33,89,102),\qquad
+ J=(118,106,91,74,56,70,51,36,50,66,103).
+\]
+For register $r=0,\dots,8$, the decoder exits in $I_{r+2}$ or $J_{r+2}$
+(indexing from zero). At positive index each selector preserves its bit,
+moves left and decrements its index on zero only. The two gate zeros and
+the intervening block separators put selector zero on the first one of
+exactly block $r$. No test of the magnitude of $v_r$ is implicit here.
+
+\begin{center}\small
+\begin{tabular}{rll@{\qquad}rll}
+\toprule
+$q$ & read 0 & read 1 & $q$ & read 0 & read 1\\ \midrule
+79 & $1L96$ & $1L79$ & 96 & $1R111$ & $0L79$\\
+111 & $0R124$ & $0R125$ & 118 & $0R129$ & $1L111$\\
+124 & $0R118$ & $1R124$ & 125 & $0R134$ & $1L125$\\
+134 & $1R117$ & $1L96$ & 117 & $0L128$ & $1R117$\\
+129 & $1R135$ & $1R129$ &&&\\ \bottomrule
+\end{tabular}
+\end{center}
+Here is the return-scan invariant, stated in ordinary increasing tape
+coordinates. At head $j$ in state 125, $j-1$ is a zero marker. An unprocessed
+body on its right consists of runs of ones and isolated separating zeros
+up to the two gate zeros. If cells $j,j+1$ start with 1, five transitions
+copy the 1 into $j-1$, set $j$ to zero, and resume state 125 at $j+1$.
+The states before and after these moves are $125,125,134,96,111,125$.
+If the prefix is 01, four moves through $125,134,96,111,125$ copy 01
+one place left and resume at $j+2$ with its predecessor zero. On prefix
+00, two moves through $125,134,117$ change the rightmost of the former
+gate zeros to one and finish in the padding. The zero marker plus the
+remaining old zero are the new gate. Each assertion follows by substitution
+of the table rows, with untouched tape on either side. Induction on the
+number of cells remaining to the gate proves the rightward shift scan.
+
+For a decrement, 118 reads the selected first one and moves left to 111.
+If the next bit is zero then $v_r=0$. State 124 scans right over the block.
+At an isolated separator the path $124,118,111,124$ crosses to the next
+one-run without changing any cell. At the gate $124,118,129$ enters the
+padding, leaving the file and gate unchanged. If 111 reads one, the
+selected block has length at least two. It writes zero and returns in 125
+to its first one. The new zero is the marker just described. Thus one
+selected body cell is removed, all other lengths are preserved, and
+the gate recedes by one.
+
+For an increment, read left from the selected first one in state 79. A
+one-run is preserved until its zero separator, which is changed to one.
+If the following bit (farther left) is one, state 96 changes it to zero
+and resumes 79 one position farther left. This grants one extra cell
+to the selected block and shifts every subsequent separator one position
+farther left; each later block loses one cell at its right end and gains
+one at its left end. This includes a later block of length one: after
+replacing its unique one by zero, 79 immediately sees its old separator.
+Immediately after the last old separator has been overwritten, the
+provisional word in the outward direction, through that cell, is
+$1^{a+1}0\,1^{b}\cdots0\,1^{m}$ if the selected length was $a$
+and the later lengths were $b,\ldots,m$. With no later block it is just
+$1^{a+1}$. This follows by counting the overwritten leading one and
+trailing separator of each later block. Its last symbol is a one at
+the old last separator $j$, in increasing tape coordinates. State 96
+now encounters tail zero at $j-1$, writes one there and moves right.
+State 111 changes the provisional last one at $j$ to zero and starts
+125 at $j+1$. The final one of the provisional word is therefore
+already at $j-1$, and $j$ is the marker. The rightward scan copies
+the rest of that word and the intervening file one position left.
+Cell $j-2$ is the unchanged terminating zero. The selected multiplicity
+has increased by one, the others are unchanged and the gate has
+receded by one. The induction first crosses a single run and then the at most nine
+runs. The table actions preserve all cells farther to the left and right
+than the described intervals.
+
+In each case the padding is traversed on ones by 117 (success) or 129
+(zero). All 58 rows of this subsystem are checked against the final literal
+table up to class labels. The proof uses induction on natural run lengths
+and scans, so it applies within PA to nonstandard register values as well.
+
+
+\subsection{Composition and inspection of the finite check}
+The decoder window consists of the 47 cells $-38,\ldots,8$. For each
+address the script initializes these cells to the complemented path, ones
+up to the boundary, and the right guard \file{01111110}. It follows literal
+rows until the next root at head 0 with guarded canonical address, the halt,
+or the first left exit, which must occur at $-39$ in the exact selector.
+For each possible register return it reuses the complete resulting window
+and begins at $-38$ in 117 or 129. The temporary tape for the second
+decrement branch is a fresh copy. All actual address lengths are at most
+37. Cell $-38$ is padding one at the boundary. An alternative audit stopping
+the selector at $-38$ and resuming the return at $-37$ differs by one
+unchanged padding step on each side. Finite replay has fuel 1,200 per
+window segment; exhausting it is a rejection. It accepts all 2,966 entries
+and 3,810 returns. For a well-formed total table, only the designated
+terminal label can have no row; the supplementary validation checks this
+condition independently. The canonical address keys must be distinct.
+The supplementary check tests uniqueness, raw graph reachability, the
+exact initial register file and the unused tail to its left. Replays for
+arbitrarily many cells lie only in the proven register and padding loops.
+
+The intermediate reader has 194 working states. Assign identical rows to
+the two sparse states in each of the following pairs:
+\[
+\begin{array}{r@{,}l|cc}
+\multicolumn{2}{c|}{\text{pair}}&0&1\\\hline
+97&196&0R39&1R126\\
+76&109&0L93&1R123\\
+123&199&0L198&1R198
+\end{array}
+\]
+The entire startup and the window replays on this altered table, together
+with both rows of every protected state, use 372 rows in 188 working
+states. Identify $(97,196),(0,113),(123,199),(9,114)$. For a fixed
+class and read bit all prescribed rows have the same write and direction
+and the same destination class. Number classes in increasing order of
+least representative. Every one of the 368 quotient rows is prescribed.
+The final literal has one halting row $(157,0,0,L,184)$. The separate
+dense-table replay repeats the gate matching and entire startup. Details,
+failure tests and file digests are in \file{INVENTORY.md} and the receipts.
+
+This proves the first assertion of Theorem~\ref{th:main}. In PA, concatenate
+positive literal blocks for a terminating source execution. Conversely,
+given a literal halt at time $t$, simulate at most $t+1$ contracted source
+instructions. If all continue, their positive blocks extend the deterministic
+nonhalting prefix beyond $t$, a contradiction. The two implementations
+follow at most three intervening pure jumps. Each fixed finite check can be
+proved by a computation on numerals. The register and padding inductions
+supply the uniformity missing from a collection of sampled register values.
+PA constructs the finite traces by primitive recursion and concatenation.
+For clarity about this internal step, the representability of a fixed
+primitive-recursive routine follows by induction on its definition:
+composition substitutes graphs with existential intermediates; recursion
+records the succession of values in a coded finite list, appends one
+witness using PA induction, and proves uniqueness by induction with the
+step equation. This argument uses the full induction schema; we do not
+sharpen the ambient base in this paper.
+
+\section{The native grammar and a proof translation}\label{sec:grammar}
+All arguments below range over natural numbers. Define
+\[
+ I(a,b)=4p(a,b),\quad M(a,b)=4p(a,b)+1,\quad
+ U(a,b)=4p(b,a)+2,\quad E(a,b)=4p(a,b)+3 .
+\]
+Here $U(a,b)$ binds variable $x_a$ in $b$. Formula 0 is truth, formula
+1 is $M(0,0)$, and $I(0,0)=0$. Write $B\to C=I(B,C)$,
+$N(B)=B\to1$, $B\land C=N(B\to N(C))$ and $\exists_a B=N(U(a,N(B)))$.
+Let $D_0,H,A$ be parameters; the subscript distinguishes $D_0$ from
+the sentence $D$. The six unconditional heads in ascending order are
+\[
+\begin{array}{rl}
+h_1=&(\exists_{D_0} U(D_0,H))\to H,\\
+h_2=&U(D_0,U(A,H))\to U(A,U(D_0,H)),\\
+h_3=&M(H,D_0)\to(E(H,A)\to M(A,D_0)),\\
+h_4=&E(H,D_0)\to(M(A,H)\to M(A,D_0)),\\
+h_5=&\exists_{D_0} E(H,D_0),\\
+h_6=&U(D_0,A)\to(U(D_0,A\to H)\to U(D_0,H)).
+\end{array}
+\]
+There is also $\rho(D_0,A,H,u)=((H\to u)\to D_0)\to
+((D_0\to H)\to(A\to H))$, with $u\le D_0$.
+For parameters $a,b,c$ define
+\begin{align*}
+\Delta &= E(a,b)\to U(c,E(a,b)),&
+V &= M(a,b)\to U(c,M(a,b)),\\
+P_0 &= c\to M(c,b),&
+S &= U(b,(M(a,b)\to P_0)\land(M(c,b)\to c)),\\
+Q_0 &= U(c,S\to N(P_0)),&
+F &= N(\Delta\to(V\to Q_0)).
+\end{align*}
+The gate head is $F$ when $c\ne a,b$. The command emits zero when the
+guard fails. A native derivation uses the six heads, the restricted
+$\rho$, guarded $F$, modus ponens and generalization
+$B\mapsto U(i,B)$. The instance $\rho(0,0,0,0)$ is literally code 0 since $I(0,0)=0$,
+so initialization and underflow have an explicit one-line native proof. To encode a derivation,
+use a list of records in dependency order, each with a natural tag
+$0,\ldots,9$ (six heads, $\rho$, gate, modus ponens, generalization), a
+list of its natural parameters or earlier premise indices, and the computed
+conclusion. Use $p(\mathrm{tag},p(\mathrm{parameterList},\mathrm{conclusion}))$.
+For MP include the antecedent and conclusion codes and the two indices
+in that order; for generalization include the label and the earlier index.
+For the six heads use their displayed parameters, omitting unused ones
+or retaining them as dummy naturals by a fixed convention (here retain
+$D_0,A,H$ for all six). An accepted last line of code 1 defines $D$.
+Unfolding a DAG derivation into a tree by duplicating previously unfolded
+premises is primitive recursive in the length and data of the input list.
+
+\begin{lemma}\label{lem:sound}
+There is a uniform syntactic construction, verified by induction in PA,
+taking a native derivation of $1$ to an ordinary PA refutation.
+\end{lemma}
+\begin{proof}
+Translate $M(a,b)$ to $\Bit(x_b,x_a)$, bit index first, least significant
+bit at index zero. Translate primitive equality to equality and zero to
+closed truth. Translate implication and the named binder in the usual
+way, choosing fresh auxiliary variables above all input labels and shifting
+bound indices when opening a quantifier. For any nonzero compound both
+components are smaller than its code. The only collapsed implication is
+$I(0,0)=0$; insert the fixed propositional derivation of
+$\top\leftrightarrow(\top\to\top)$ where this case occurs. For positive
+$c$, every label of the decoded formula is below $c$, by induction on
+$c$; the zero formula has none. Consequently $x_c$ is fresh in the
+property of code $c$, including when that property is truth.
+
+There is a fixed PA proof that $\neg\Bit(x,x)$: induction proves
+$2^x>x$ and all bits of $x$ with place value greater than $x$ vanish.
+Binary digits can be defined by quotient and remainder modulo $2^{i+1}$;
+the bit predicate says the remainder is at least $2^i$. Repeated doubling
+defines powers internally. Division with remainder by a positive divisor is
+proved by induction on the dividend, resetting the remainder on reaching
+the divisor. This proves the bit identities used below, including that
+adding $2^n$ to an $s<2^n$ preserves lower bits and sets bit $n$.
+
+Thus native negation means ordinary negation up to a fixed derivable
+equivalence. The six heads have uniform first-order derivations. For $h_1$,
+instantiate the inner universal at the original variable, renaming bound
+indices before existential elimination. For $h_2$ introduce the two
+universals in reversed order; coincident binders give the identity.
+Heads $h_3,h_4$ are equality substitution in the indicated bit argument.
+For $h_5$ take witness $x_H$, with reflexivity if the labels coincide.
+For $h_6$ instantiate both universal premises at one fresh parameter,
+apply MP and generalize. The propositional $\rho$ is valid without the
+numerical restriction: under the premises, assuming $\neg H$ makes
+$H\to u$ true, whence $D_0$ and then $H$. Classical case distinction
+gives the conclusion. These fixed logical proof trees are subject only
+to instantiation and fresh renaming.
+
+For every supplied translated formula $\phi(z)$ with parameters, PA
+has a uniformly constructible proof that some $s<2^n$ has precisely
+the bits below $n$ selected by $\phi$. Induct on $n$, starting with
+zero. At a successor split on $\phi(n)$; keep $s$ or add $2^n$ as
+appropriate. This is a proof-code construction instantiating one PA
+induction schema, not a decision procedure for $\phi$.
+
+For distinct numerical labels $a,b$ use parameters $u=x_a,v=x_b$ and
+$n=u+v+1$. Select
+$(z=v\ \lor\ \Bit(z,u))\land\phi(z)$, where $\phi$ is the supplied
+property with $x_b$ instantiated at $z$. All selected inputs are
+below $n$; the witness has no higher set bits. The resulting set contains
+the distinguished point whenever $\phi(v)$ holds, contains every member
+of $u$ satisfying the property, and has no members failing the property.
+These prove $S$ and $P_0$ simultaneously for the \emph{same} witness,
+and hence $\neg Q_0$. Equal \emph{values} at distinct labels cause no
+change. When $a=b$ as labels, binding $x_b$ binds the source variable
+too. The bounded-source antecedent inside $S$ is then $\Bit(z,z)$.
+Use $2^v$ if $\phi(v)$ holds and zero otherwise. Unique binary
+representation or the quotient definition gives
+$\Bit(z,2^v)\leftrightarrow z=v$, so both conclusions still hold.
+The guard proves the two atomic vacuity clauses by generalization at
+a variable absent from those atoms. This proves $F$. On a failed
+guard the command emits closed truth.
+
+Compile the templates along the finite native derivation, using MP
+and universal introduction. If ordinary proof lines are closed,
+specialize the closures of the two MP premises to the same variables,
+cut there, and close again. Named-variable translation to bound indices
+uses the list of surrounding binders with the nearest matching name first.
+All instantiations, index lifting and finite proof concatenations are
+primitive recursive. In the one-sided classical sequent presentation,
+MP combines derivations of $B$ and $\neg B\lor C$ by disjunction
+elimination (equivalently cut with the fixed logical sequent yielding
+$C$); universal introduction uses a fresh eigenvariable. Ordinary PA
+includes the induction instance just used, in the presence of arbitrary
+parameters. Definitions of powers and bits can be expanded using their
+fixed proofs of existence and uniqueness. The resulting code is a PA proof
+of $\Bit(x_0,x_0)$. Append the fixed PA proof of its negation and cut
+to obtain falsum. The induction is on input proof syntax and never uses
+a satisfaction predicate for arbitrary PA formulas.
+\end{proof}
+
+
+\section{Compiling derivations into command words}\label{sec:compiler}
+A store is $(t,w,d,h)$. Regard $w$ as a stack with push
+$(v,w)\mapsto p(v,w)$ and pop by the inverse pairing, so popping zero
+returns $(0,0)$. The store persists between candidates. The commands act
+as follows.
+\begin{itemize}
+\item $S=\Shift$ fails (halts) if $t+h=1$. Otherwise it returns
+$(h,w',d,v)$ with $(v,w')=p^{-1}(w)$.
+\item $\Mp(x)$ puts $y=d+x$. On $h=I(t,y)$ it returns
+$(y,p(0,w),y,0)$; otherwise it returns $(0,w,y,0)$.
+\item $\Ax(c,x,y)$ puts $A=c,D_0=d+x,H=h+y$. It sets $d=h=0$,
+sets $t$ to the gated formula at $(H,D_0,A)$, and pushes the old top
+and eight heads. From top to bottom the new stack reads
+\[
+ h_6,\ h_5,\ h_4,\ h_3,\ h_2,\ h_1,\ \rho(D_0,A,H,d),\
+ U(d,h),\ t_{\rm old},\ \hbox{old stack}.
+\]
+The heads use the parameters just defined.
+\end{itemize}
+At a scheduler boundary $(n,\ell)$ use seed $n$ and increase the
+candidate to $n+1$ if $\ell=0$; otherwise use seed $\ell-1$ with the
+candidate unchanged. Inverse-pair a seed as $p(k,b)$. Tags $k=0,1,c+2$
+select $S,\Mp(x),\Ax(c,x,y)$, respectively, with
+$b=\ell'$ in case zero, $b=p(x,\ell')$ in case one, and
+$b=p(y,p(x,\ell'))$ for an axiom command. Continue with pointer $\ell'$.
+The initial pair is $(2,0)$ and the initial store is all zero.
+
+\begin{lemma}\label{lem:compiler}
+Every native derivation ending in $B$ gives a finite word that, from
+any $(t,w,0,0)$, either halts or returns $(B,w,0,0)$. PA proves the
+construction correct uniformly in the coded derivation.
+\end{lemma}
+\begin{proof}
+Read concatenation left to right. Define
+\[
+ L=\Ax(0,0,0)S^{10},\quad
+ T=\Ax(0,0,0)S^8\Mp(0),\quad
+ Z=\Mp(1)\Ax(1,0,0)S^9\Mp(0).
+\]
+For arbitrary AX arguments, after $S^9$ the top is $U(d,h)$,
+the cache is the saved $t$ and the stack is its old value. The first
+shift takes cache zero into top; each subsequent shift moves one
+pushed entry through the cache. All seven nongeneralization heads
+have residue zero modulo four (including $h_5$ with outer negation);
+the generalization has residue two. Thus those shifts cannot halt
+spuriously; allowing early halt throughout also suffices for the lemma.
+$L$ puts the old stack head into cache, leaves the original top in
+place, and sets $d=0$. $T$ pushes the original top and clears top,
+offset and cache: at the final MP the cache has universal tag two
+and cannot equal an implication. From $(t,w,0,0)$, $Z$ gives
+$(0,w,0,0)$. Indeed the first match fails since $I(t,1)>0$;
+the final match fails since $U(1,0)>0$ and $I(U(1,0),0)>0$.
+For a clean zero top define $O_i$ as the empty word if $i=0$, and
+$\Mp(i)$ otherwise. It leaves top and cache zero and sets $d=i$.
+
+To select an unconditional head at position $j$ from the top
+($1\le j\le6$), use $Z$, the desired $\Ax$, $S^{j+1}$, then
+$L^{8-j}$. The former zero top is the last entry popped into cache;
+the arbitrary bottom $w$ is restored. For $\rho(D_0,A,H,u)$ use
+$Z O_u\Ax(A,D_0-u,H)$ with $j=7$ and the same suffix.
+The inequality $u\le D_0$ makes the offset exact. For a guarded head,
+use $Z\Ax(c,b,a)L^9$, giving the desired top and restoring $w$.
+All names $a,b,c$ in this clause are labels or codes, not valuations.
+
+After compiling $B$, use $T O_i S\Ax(i,0,0)S^9$ to generalize.
+Just before AX the top is zero, the cache is $B$ and the offset is
+$i$; after the nine shifts the top is $U(i,B)$ and cache is zero.
+For MP with premises $I(B,C)$ and $B$, compile the implication first,
+append $T$, compile $B$ with the larger bottom, and append $T$.
+The stack now starts with $B,I(B,C)$ and top and cache are zero.
+Apply $S^2\Mp(C)\Ax(C,0,0)S^{10}$. If both shifts continue,
+the match succeeds and pushes a zero. The last eleven commands move
+that zero to cache and restore the original bottom with top $C$.
+This covers every rule by induction on a tree. Convert a line proof
+to a tree by the preceding bounded-index recursion. Each operation
+on words is concatenation or fixed finite repetition, so the compiler
+has a primitive-recursive graph verified in PA.
+\end{proof}
+
+Prepend $\Ax(0,0,0)$ to a compiled refutation word and append one
+$S$. The reset puts arbitrary carried data into a store with zero
+offset and cache, which is all Lemma~\ref{lem:compiler} requires.
+If the compiled word returns, its top is 1 and the final shift halts.
+To encode a nonempty word, work backwards. With next pointer $k$,
+the seed for a command is $p(0,k)$, $p(1,p(x,k))$, or
+$p(c+2,p(y,p(x,k)))$. The final next pointer is zero; for a
+nonfinal command it is one plus the seed of the suffix. The first
+seed is the candidate itself. The reset tag is 2, so it yields a
+candidate at least 2. Every positive pointer gives a strictly smaller
+next pointer since both unpaired components are bounded by the old
+pointer minus one. Thus every earlier candidate either halts or finishes
+and advances, within a PA-provably finite number of commands. No
+assumption about surviving data between candidates is used.
+
+Conversely, annotate the top and cache by native proofs and the stack
+by a finite list of formulas with proofs. Its tail has a perpetual
+zero with proof $\rho(0,0,0,0)$. Folding the formula codes onto zero
+by $p$ recovers the register value. An explicit zero above zero can
+also be represented by zero because $p(0,0)=0$. In either case
+the pop gives a proved zero and a valid remainder. AX uses initial
+lines and generalizes the proved old cache; MP uses its premises at
+a successful match and the fixed zero proof otherwise. The two
+tests comparing codes use numeric equality. All candidate changes
+preserve the annotation. The failing shift has $t+h=1$, so one of
+the annotated proofs ends in 1. Induction on a supplied finite run
+in PA proves $\Ht_W\to D$. Together with the compiled word this proves
+$D\leftrightarrow\Ht_W$ in PA.
+
+\section{Source contracts and the ordinary-refutation boundary}
+\label{sec:contracts}
+Here is the full meaning of \textbf{K}. At source PC 25 the nine
+registers in order are $(n,t,w,0,d,h,0,0,\ell)$.
+The fetch computes the seed and tag above and dispatches to PC 3800
+(Shift), 3693 (MP), or 50 (AX). The successful command returns
+to PC 25 with updated candidate and tail and the exact store just
+defined. On the failing Shift the explicit source halt is reached.
+The source proofs named \file{FetchDispatch.total},
+\file{CommandTransfer.parsed_command_step}, \file{AXEffect.full_effect},
+and \file{ShiftCommand.halt_of_sum_one} are specific artifacts behind
+this contract. The AX body spans 201 syntax blocks, expanded to its
+register operations. Numeric tests of the bounded address decoder do
+not verify these command effects on arbitrary register values. The
+unpublished source contains proofs; this release has not reproduced
+their complete all-value macro argument as an internal project lemma.
+Accordingly \textbf{K} remains explicit.
+
+Under \textbf{K}, a failing abstract computation expands into a
+finitely coded source halt. From a source halt of length $N$, $N+1$
+successive successful commands would give a continuing source prefix
+of length greater than $N$. Hence an abstract failure occurs within
+this bound, and by definition only Shift can fail. This proves the
+two-way bridge $\Ht_R\leftrightarrow\Ht_W$ in PA from precisely
+\textbf{K}. Lemma~\ref{lem:sound} then proves the reverse
+ordinary-calibration direction in Theorem~\ref{th:main}.
+
+For the other direction the reference implementation starts with a
+Foundation PA proof object, supplies ordinary relational PAeq axiom
+instances including induction, interprets the PAeq sequent proof in
+the native numeric calculus, and translates native certificates to
+a source scheduler word. The word stage has an independent proof in
+Section~\ref{sec:compiler}, with its own explicit encoding of derivations.
+The two earlier arrows are not syntax renamings. They require induction
+with parameters, the numerical domain interpretation, equality
+witnesses, and a common environment valid for the entire possibly
+nonstandard proof. In the final native checker a bottom certificate
+has verifier value 2, whereas the conclusion formula has code 1.
+Changing from that checker convention to the line grammar above
+requires a checked conversion; existential truth for standard proofs
+would not supply the internal uniform statement.
+
+More precisely, \file{FoundationPAeqCodeOriginalProofTransport.lean}
+maps the original Foundation proof predicate to the ordinary PAeq
+predicate, using an original-induction supplier. In
+\file{NumericPAeqRefutationTransport.lean} the repeated environment is
+constructed from the proof and a common free variable; the proof-budget
+condition, sequent induction, bottom-domain guard and the final
+\file{verifyValue code = 2} all intervene. The combined assertion is
+\file{FoundationNativeRefutationTransport} declaration \file{original_provable_refutation_transport}.
+The PA196 manuscript itself calls on the earlier PA209 account in its
+completeness proof. These are useful sources for filling the ledger.
+We do not elevate a repository manuscript, a theorem name, or a successful
+software build to a published external theorem. With \textbf{P} stated
+as an internal transfer into our line grammar, it and the proved word
+compiler give $O\to\Ht_W$, and under \textbf{K} also $O\to\Ht_M$.
+Classical contraposition completes the stated conditional biconditional.
+
+\section*{Reproducibility and status}
+The static table and computations can be checked without a consistency
+hypothesis. Run the positive and negative commands in \file{INVENTORY.md}.
+The cited implementation sources \cite{busy,old} are unpublished artifacts
+with specified roles; no result is labeled a published theorem on their
+authority. A second researcher independently reconstructed the table
+and its 6,776 window cases, all 3,810 edges, full blank startup and
+graph reachability during the preceding audit. The new manuscript and
+the publication qualification are a later review scope. Author sign-off,
+the release PDF and the immutable release tag are tracked in the ledger.
+No unconditional Protocol A claim for the ordinary consistency comparison
+is made here.
+
+\begin{thebibliography}{9}
+\bibitem{busy} J. Chang, \emph{BusyBeaver}, repository revision
+\texttt{88c1fdbbddb1f9759d9a12a6345acfecfbcdcbfc}, PA196 and ZF192
+directories. \url{https://github.com/jamesyc/BusyBeaver/tree/88c1fdbbddb1f9759d9a12a6345acfecfbcdcbfc}.
+\bibitem{old} J. Chang, \emph{PA209}, historical repository revision
+\texttt{69d98241a721ead20b4f0b17df9062950b40fbfe}.
+\url{https://github.com/jamesyc/BusyBeaver/tree/69d98241a721ead20b4f0b17df9062950b40fbfe}.
+\end{thebibliography}
+
+\appendix
+\section{Literal transitions}\label{app:table}
+Each entry gives the bit written, direction and next state (184 halts).
+The input file has five whitespace-separated fields per row:
+working state, read bit, write bit, direction, next state. It is ordered
+by state and then read bit, with LF line endings and a final newline.
+Its SHA-256 is
+\begin{center}\scriptsize\texttt{8dde96bc9027696f2cbad65bdc39ac8212951c1e22ea555603c8afbd8067b197}.\end{center}
+\small
+\begin{longtable}{rll@{\qquad}rll}
+\toprule $q$ & read 0 & read 1 & $q$ & read 0 & read 1\\ \midrule
+\endfirsthead
+\toprule $q$ & read 0 & read 1 & $q$ & read 0 & read 1\\ \midrule
+\endhead
+\bottomrule\endfoot
+0 & 1L1 & 1L5 & 92 & 0L9 & 1L41\\
+1 & 0L2 & 1L3 & 93 & 0L106 & 1L28\\
+2 & 0L3 & 1L4 & 94 & 0L54 & 1R107\\
+3 & 0L5 & 1L6 & 95 & 1R108 & 0L79\\
+4 & 0L7 & 1L8 & 96 & 0R39 & 1R120\\
+5 & 0L9 & 1L10 & 97 & 0L0 & 1L9\\
+6 & 0L11 & 1L12 & 98 & 0L18 & 0L26\\
+7 & 0L13 & 1L14 & 99 & 0L23 & 1L110\\
+8 & 0L15 & 1L16 & 100 & 0L25 & 1L99\\
+9 & 0L17 & 1L18 & 101 & 0L89 & 1L101\\
+10 & 0L19 & 1L12 & 102 & 0L66 & 1L102\\
+11 & 0L20 & 1L21 & 103 & 0L55 & 1L111\\
+12 & 0L22 & 1L20 & 104 & 1R112 & 1R104\\
+13 & 0L23 & 1L24 & 105 & 0L113 & 1L105\\
+14 & 0L25 & 0L26 & 106 & 0L114 & 1L115\\
+15 & 0L27 & 1L6 & 107 & 0L11 & 1L20\\
+16 & 0L20 & 1R28 & 108 & 0R118 & 0R119\\
+17 & 1R17 & 0L26 & 109 & 0L92 & 1L98\\
+18 & 0L29 & 1L30 & 110 & 0L60 & 1R109\\
+19 & 0L31 & 1L32 & 111 & 1R121 & 0L50\\
+20 & 1R33 & 1R34 & 112 & 0L122 & 1R112\\
+21 & 0L35 & 0L36 & 113 & 0R123 & 1L108\\
+22 & 0L37 & 1L38 & 114 & 0L124 & 1L125\\
+23 & 1R17 & 1L39 & 115 & 0L40 & 1R27\\
+24 & 0L3 & 1L5 & 116 & 0L18 & 1L82\\
+25 & 0L40 & 1L41 & 117 & 0L180 & 1R180\\
+26 & 0L42 & 1L26 & 118 & 0R113 & 1R118\\
+27 & 0L43 & 1L44 & 119 & 0R127 & 1L119\\
+28 & 0L18 & 1L45 & 120 & 0L116 & 1R97\\
+29 & 0L46 & 1L34 & 121 & 1R121 & 1R128\\
+30 & 0L47 & 1L48 & 122 & 0L129 & 1R130\\
+31 & 1L49 & 0L50 & 123 & 1R128 & 1R123\\
+32 & 0R11 & 0L51 & 124 & 0L131 & 1L75\\
+33 & 0L52 & 1L33 & 125 & 0L132 & 1L25\\
+34 & 0L53 & 1L54 & 126 & 0L133 & 1L134\\
+35 & 1R55 & 0L26 & 127 & 1R112 & 1L95\\
+36 & 0L51 & 1L36 & 128 & 0L123 & 0R122\\
+37 & 0L47 & 1L34 & 129 & 0R130 & 1L135\\
+38 & 1L26 & 0L56 & 130 & 0R122 & 1R122\\
+39 & 0R13 & 1L40 & 131 & 0L136 & 1R7\\
+40 & 0L18 & 1R57 & 132 & 0L115 & 1L39\\
+41 & 0L58 & 1L12 & 133 & 0L137 & 1L138\\
+42 & 0L59 & 1L42 & 134 & 0L139 & 1L120\\
+43 & 0L60 & 1L61 & 135 & 0R112 & 1L140\\
+44 & 0L62 & 1L10 & 136 & 0L141 & 1L139\\
+45 & 0L63 & 1L64 & 137 & 0L142 & 1L143\\
+46 & 0L65 & 0L66 & 138 & 0L78 & 1L81\\
+47 & 1L67 & 0L66 & 139 & 0L18 & 1L92\\
+48 & 0L68 & 0L56 & 140 & 0R112 & 1L144\\
+49 & 0L69 & 1L49 & 141 & 0L80 & 1L6\\
+50 & 0L36 & 1L50 & 142 & 0L145 & 1L146\\
+51 & 0L70 & 1L51 & 143 & 0L147 & 1L148\\
+52 & 0L49 & 1L52 & 144 & 0L149 & 1L135\\
+53 & 0L71 & 1R72 & 145 & 1R121 & 1L143\\
+54 & 0L73 & 0L74 & 146 & 0L32 & 1L55\\
+55 & 1L33 & 0L66 & 147 & 1R112 & 1R94\\
+56 & 0L74 & 1L56 & 148 & 0L150 & 1L151\\
+57 & 0L75 & 1L76 & 149 & 0L152 & 1L153\\
+58 & 0L77 & 1L78 & 150 & 0L154 & 1L147\\
+59 & 0L79 & 1L59 & 151 & 1R90 & 1L155\\
+60 & 0L80 & 1L41 & 152 & 1R55 & 1L156\\
+61 & 0L81 & 1L82 & 153 & 0L16 & 1L157\\
+62 & 0L83 & 1L57 & 154 & 1R121 & 1L90\\
+63 & 0L10 & 1L31 & 155 & 0L154 & 0L36\\
+64 & 0L84 & 1L85 & 156 & 0L158 & 1L159\\
+65 & 1R86 & 1L87 & 157 & 0L184 & 1L148\\
+66 & 0L50 & 1L66 & 158 & 0L107 & 1L160\\
+67 & 0L26 & 1L67 & 159 & 0L161 & 1L162\\
+68 & 0L88 & 0L89 & 160 & 0L163 & 0L70\\
+69 & 0L67 & 1L69 & 161 & 0L77 & 1L64\\
+70 & 0L56 & 1L70 & 162 & 0L164 & 1L165\\
+71 & 1R90 & 1L72 & 163 & 1R90 & 1L166\\
+72 & 0L86 & 0L89 & 164 & 0L167 & 1L168\\
+73 & 1R55 & 0L89 & 165 & 1R121 & 0L102\\
+74 & 0L91 & 1L74 & 166 & 0L169 & 1L170\\
+75 & 0L92 & 1L6 & 167 & 0L90 & 0L42\\
+76 & 0L93 & 1R117 & 168 & 0L171 & 0L91\\
+77 & 1L69 & 0L50 & 169 & 0L172 & 1L28\\
+78 & 0R94 & 0L70 & 170 & 0L173 & 0L70\\
+79 & 1L95 & 1L79 & 171 & 0R32 & 0L101\\
+80 & 1R17 & 1L96 & 172 & 0L174 & 1L20\\
+81 & 0L82 & 1R97 & 173 & 0L175 & 1L1\\
+82 & 0L98 & 1L12 & 174 & 0L10 & 1L148\\
+83 & 0L99 & 1L100 & 175 & 0L183 & 1L178\\
+84 & 1L101 & 0L66 & 176 & 0L136 & 1L141\\
+85 & 0L68 & 0L102 & 177 & 0L176 & 1L131\\
+86 & 1L26 & 0L50 & 178 & 0L110 & 1L177\\
+87 & 1R17 & 1L17 & 179 & 0L96 & 1L120\\
+88 & 1R90 & 1L103 & 180 & 0L110 & 1L179\\
+89 & 0L33 & 1L89 & 181 & 0L117 & 1L60\\
+90 & 1R104 & 0L50 & 182 & 0L181 & 1L40\\
+91 & 0L105 & 1L91 & 183 & 0L126 & 1L182\\
+\end{longtable}
+\normalsize
+\end{document}

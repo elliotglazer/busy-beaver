@@ -1,0 +1,200 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\newcommand{\dom}{\mathcal D}
+\newcommand{\E}{\simeq}
+\newcommand{\St}{\mathcal S}
+\newcommand{\PA}{\mathrm{PA}}
+\newcommand{\T}{\mathsf T}
+\newcommand{\file}[1]{\texttt{\detokenize{#1}}}
+\title{Ordinary arithmetic in adjunction and full separation\\
+\large A proof component for the PA184 interpretation}
+\author{PA184 project}
+\date{November 27, 2026}
+\begin{document}\maketitle
+\section{Theory and record coding}
+Let $\T$ be classical first-order logic with identity, one membership
+relation, existence of an empty set, existence for every $a,b$ of a
+set with precisely the elements of $a$ and the additional element $b$,
+and full separation with parameters. The separation conclusion requires
+$u\in z\leftrightarrow u\in a\land\phi(u,\bar p)$ for every $u$.
+No extensionality or foundation is assumed. We construct an explicit
+interpretation of ordinary Peano arithmetic in $\T$. Encoding proofs
+of $\T$ in the specific native calculus and interfacing with the
+Foundation arithmetic proof checker are further proof obligations.
+
+Write $\{s,t\}\doteq p$ for $\forall w\,(w\in p\leftrightarrow w=s\lor w=t)$
+and use $\{s\}\doteq p$ with $t=s$. Two adjunctions to an empty object
+give existence. Define $K(q,x,y)$ by existence of $s,t$ with
+$\{x\}\doteq s,\ \{x,y\}\doteq t,\ \{s,t\}\doteq q$.
+The only element common to every member of $q$ is $x$. The elements
+belonging to at least one member are precisely $x$ and $y$. Thus $x$
+is uniquely determined, and $y$ is the unique other element if there
+is one, otherwise $y=x$. Coordinate uniqueness survives distinct
+choices of singleton objects with the same members. A graph on $a$
+is a set $g$ of records all satisfying $K(q,u,v)$ for some $u\in a$,
+assigning precisely one output $v$ per $u$. Multiple records for the
+same tuple cause no ambiguity. Evaluation means existence of a
+matching member record. Restrictions exist by separation. Adjoining
+a record at a new input extends a graph with no change at earlier inputs.
+
+\section{Domain and finite collection}
+Define $\dom(x)$ by the following first-order conditions. Membership
+on the elements of $x$ is a strict linear order; the elements of each
+$u\in x$ are precisely its predecessors in that order; each nonempty
+subset of $x$ has a least and a greatest member. Subsets mean individual
+sets all of whose elements belong to $x$. An empty set is in $\dom$.
+Each member $u$ of a domain $x$ belongs to $\dom$: restricting to the
+initial segment preserves the order and predecessor conditions, and
+each nonempty subset of $u$ is one of $x$. We have $x\notin x$, since
+$x\in x$ would violate irreflexivity on $x$.
+
+Write $S_0(x,z)$ when $z$ has the members of $x$ together with $x$.
+If $\dom(x)$ and $S_0(x,z)$ then $\dom(z)$ and $x$ is greatest in $z$.
+Each old member lies below $x$, whereas $x\notin u$ for $u\in x$ by the
+predecessor condition and $x\notin x$. Old predecessor sets are
+unchanged. For any nonempty subset of $z$ remove $x$ by separation,
+taking the old endpoints if any old elements remain, and using $x$
+as greatest if present. Conversely every nonempty $\dom(z)$ has a
+greatest member $x$ whose elements are exactly all the other members of
+$z$, yielding $S_0(x,z)$. Each nonfirst position of a domain has a
+greatest predecessor, since the position itself is its predecessor set.
+
+Every definable counterexample property on $x$ gives a subset of $x$
+by separation. Taking the least counterexample proves induction along
+the order for each formula with parameters. If
+$\forall u\in x\,\exists v\,\phi(u,v)$, some graph chooses such a $v$
+for every $u$. At a first position adjoin one witness record to an empty
+set. At a later position $u$ a graph covers all earlier positions by the
+induction hypothesis at its greatest predecessor. Adjoin a witness
+record at $u$. The induction property says that there exists a graph
+exactly on the prefix through $u$, a first-order formula allowing
+quantification over graphs. Finish at the greatest element of $x$
+or use an empty graph for an empty domain. The same proof constructs
+a sequence when the successor choice depends on the previous value,
+provided the step relation is total on admissible values.
+
+Write $x\E y$ if both satisfy $\dom$ and some graph on $x$ bijects its
+order onto that on $y$. The identity graph is provided by collection.
+Collect inverse images or composite images to prove symmetry and
+transitivity. All empty domains are equivalent. An isomorphism
+$f:x\to y$ extends to any two $S_0$ successors by adjoining the
+record $(x,y)$ to $f$. Conversely any isomorphism of successors sends
+greatest member to greatest member, and restricts to an isomorphism
+of the predecessor domains. Define $\St(x,z)$ if $z$ is equivalent
+to some $S_0(x,-)$, always with domain arguments. This defines a total
+injective successor modulo $\E$ avoiding zero and saturated in both
+coordinates. In the first coordinate use the extension of any given
+isomorphism. Zero is the class of empty domains.
+
+For every equivalence-invariant $\phi(x,\bar p)$ the induction instance
+for zero and $\St$ holds. Given $\dom(x)$ and the base and successor
+hypotheses, separate all $u\in x$ with $\neg\phi(u,\bar p)$.
+A least bad $u$ is either empty, impossible, or has a greatest member
+$w$ lower than $u$. Then $\phi(w,\bar p)$ holds by minimality and
+$S_0(w,u)$, again impossible. Therefore all members satisfy $\phi$.
+For $x$ use the base if empty and otherwise its greatest member.
+No global object of equivalence classes is required.
+
+\section{Uniform iteration}
+Let $F(v,w,\bar p)$ be any fixed definable relation total on $\dom$,
+functional modulo $\E$ and saturated under changing arguments to
+equivalent domain representatives. For domain objects $a,y,z$ define
+$J_F(a,y,z)$ by the following graph. Choose $Y$ with $S_0(y,Y)$.
+A graph on $Y$ assigns domain values at the positions in $y$ and
+the final position $y$. At the first position its value is equivalent
+to $a$. At a later position $u$ with greatest predecessor $v$, require
+$F(g(v),g(u),\bar p)$. Require $z\E g(y)$. Any allowed choice $Y$
+has the same members and order. Existence at a given $a,y$ follows
+by prefix induction with extension by one record, as above; at the
+initial position choose $a$, and at later positions use totality of $F$.
+This works for empty $y$ since $Y$ then has a single position.
+
+Given $y\E y'$, extend the isomorphism to $Y,Y'$ by the final
+positions. If two histories with equivalent initial data disagreed
+modulo $\E$ at corresponding positions, separation would supply
+a least mismatch in $Y$. It cannot be first. At a later position
+its two predecessor values agree, so saturation and functionality
+exclude the mismatch. This gives functionality and invariance, also
+in parameters under their assumed invariance. For literal
+$S_0(y,y')$, restrict a history through $y'$ to the prefix through
+$y$, or append one more permitted record in the other direction.
+For saturated successors use invariance. On classes the exact
+equations are $J_F(a,0)=a$ and
+$J_F(a,\St y)=F(J_F(a,y))$.
+
+Set $a+y=J_{\St}(a,y)$ and $a\cdot y=J_{r\mapsto r+a}(0,y)$.
+Use $1=\St(0)$ and define $a<b$ by $\exists c\,(a+\St(c)=b)$ on
+the domain. These are fixed first-order relation graphs and
+existential terms with intermediate domain values. They are total,
+functional and congruent modulo $\E$. Their defining equations are
+the usual natural number recursions.
+
+\section{Foundation's finite base axioms}
+We check the constructors of \file{PeanoMinus/Basic.lean} at the
+pin below. Use $S$ for successor and use $\E$ as equality.
+Induction on $y$ with $x+Sy=S(x+y)$ gives $0+y=y$ and $Sx+y=S(x+y)$.
+Induction on $z$ gives additive associativity by applying $S$ at
+the successor. Induction on $y$ with these two identities gives
+additive commutativity. Cancellation $x+z=y+z\Rightarrow x=y$
+follows by induction on $z$ using injectivity of $S$. Every nonzero
+$x$ is $Su=0+Su$; $0<1$ uses $u=0$. If $0<x$, write $x=Su$.
+Either $u=0$, giving $x=1$, or $u=Sv$, giving $1+Sv=x$ and $1<x$.
+This gives the two discreteness axioms and $0\le x$.
+
+The equation $x+Su=x$ contradicts cancellation with $x+0=x$.
+Two positive differences compose to a positive difference by
+associativity, giving transitivity. To prove trichotomy induct on $y$
+with all $x$ quantified. At zero use the predecessor dichotomy. At a
+successor split $x$ into zero or $Sv$; at zero use the positive
+difference, and otherwise lift the inductive comparison for $v$ by
+successor. Lifting a positive difference uses $Sx+Su=S(x+Su)$.
+Addition of a common addend preserves a positive difference by
+associativity and commutativity. For $x<y$, take $z=Su$ with $x+z=y$.
+If $x=0$ then $z=y$; otherwise $x=Sv$ and $z+Sv=y$. In both cases
+$z<y+1$, the precise bound of \file{addEqOfLt}.
+
+The recurrence $a\cdot0=0$, $a\cdot Sy=a\cdot y+a$ gives $a\cdot1=a$.
+Induction on $y$ gives $0\cdot y=0$ and $(Sa)\cdot y=a\cdot y+y$.
+For the second successor step reorder the sum
+$(a\cdot y+y)+(a+1)=(a\cdot y+a)+(y+1)$. Induct on $y$ for
+multiplicative commutativity. Induction on $z$ gives
+$a(b+z)=ab+az$ by adding $a$ in the step; then induction on $z$
+gives $(ab)z=a(bz)$ by adding $ab$. Finally, write $y=x+Su$ and
+$z=Sv$ when $x<y$ and $0<z$. Then $(Su)z=(Su)v+Su$ is a successor,
+so $yz=xz+(Su)z$ gives $xz<yz$. This treats all 17 nonlogical
+constructors of \file{PeanoMinus.Axiom}. Equality axioms follow from
+the proved equivalence/congruence. Since $x+1=Sx$, the domain induction
+applies to the translation of every parameterized source induction
+instance.
+
+\section{Scope of the component}
+Translate arithmetic terms using their total graphs, equations by
+$\E$, order by the positive-difference formula, propositional
+connectives homomorphically and quantifiers by relativization to $\dom$.
+Introduce existential term witnesses with fresh variables above the
+source labels. Structural induction proves invariance under equivalent
+assignments; the quantifier step uses unchanged witnesses at the
+bound variable. The above arguments give fixed proof templates for all
+finite arithmetic axioms and the same separation proof instantiated
+with the actual matrix for every induction axiom. They therefore
+construct an interpretation of ordinary PA in first-order $\T$ without
+external well-foundedness.
+
+This is a component of the desired numeric proof transformation. Remaining
+standalone applications are the lifting of the literal bootstrapped
+Foundation proof nodes, including the closed induction-axiom supplier,
+to interpreted first-order derivations; the compiler from first-order
+$\T$ into the native numerical Hilbert system (in particular the identity
+predicate, arbitrary instantiation, adjunction and separation);
+and K for the register program. The concrete arithmetic source is
+the Foundation vendor tree at
+\file{PA196/vendor/Foundation/Foundation/FirstOrder/Arithmetic},
+\file{PeanoMinus/Basic.lean} and \file{Schemata.lean}, BusyBeaver
+revision \texttt{88c1fdbbddb1f9759d9a12a6345acfecfbcdcbfc}.
+\file{Peano} there is the union of the specified finite base,
+including equality axioms, and unrestricted parameterized induction.
+No new assertion of Protocol A completion for the ordinary consistency
+biconditional is made here.
+\end{document}

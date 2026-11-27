@@ -1,0 +1,280 @@
+\chapter*{Overview}
+\addcontentsline{toc}{chapter}{Overview}
+\markboth{Overview}{}
+
+\notesection{What this is}
+
+The Lean development \texttt{nf-interp} proves interpretability and consistency results
+about Quine's New Foundations and its relatives. It consists of 149 Lean files with 97,543
+lines (Lean 4.35.0, on top of Mathlib and the first-order logic library Foundation), and it
+has no \texttt{sorry}. This document is the proof on paper: every chapter explains one
+group of results, and every statement carries the name of the Lean theorem that proves it,
+in \texttt{typewriter}.
+
+The chapters were written from the Lean files while the development grew, between 15 and
+25 November 2026, and each keeps its date. They are arranged here in logical order, not in
+the order of writing. Where a chapter says that something was not yet proved and it was
+proved later, an editorial note or a bracketed remark says so and points to the later
+chapter. Chapter~\ref{ch:noninterp} is new and is not formalised.
+
+\textbf{Conventions.} Section numbers inside a chapter are local: ``§3'' means section~3 of
+the chapter in which it occurs, unless a chapter is named. Theories are written in bold
+sans-serif, as in Lean: \T{NF}, \T{NFUI}, \T{MH}. ``Number'' means a natural number of the
+model under discussion, which may be nonstandard; a number of the metatheory is called
+standard.
+
+\notesection{Interpretations}
+
+$T_1 \interp T_2$ (``$T_1$ interprets $T_2$'') is the notion \texttt{DirectInterpretation}
+of the library Foundation: a formula of $T_1$ for the domain and a formula of $T_1$ for
+each relation symbol of $T_2$, all without parameters, with equality interpreted by
+equality, such that $T_1$ proves that the domain is not empty and proves the translation of
+every axiom of $T_2$. $T_1 \bowtie T_2$ means that each interprets the other.
+$\Con(T)$ is \texttt{Entailment.Consistent T}.
+
+In every case the formulas of the translation are written down explicitly, and the
+statement ``$T_1$ proves the translation of every axiom of $T_2$'' is obtained from a
+theorem about all models of $T_1$ and the completeness theorem of the library. No formal
+derivation is written out.
+
+\notesection{The theories}
+
+\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{0.13\columnwidth}>{\raggedright\arraybackslash}p{0.83\columnwidth}@{}}
+\toprule\noalign{}
+Theory & What it is \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\T{NF} & Extensionality and stratified comprehension, in the language of $\in$ and $=$. \\
+\T{NFUI} & Jensen's NFU (extensionality only for objects that have members) with Infinity (the universe is not finite). No Choice, no type-level pair. \T{NFUI}$_s$ is the version with a predicate for sets. \\
+\T{FNF} & FunctionNF: the stratified $\lambda$-calculus with full extensionality and without pairing. \\
+\T{CNF} & CombNF: the combinatory form of FunctionNF. \\
+\T{TSTI} & The simple theory of types with infinity. \\
+\T{M} & Mathias's M: extensionality, empty set, pairing, union, power set, infinity, foundation, separation for bounded formulas, transitive containment. No Choice. \\
+\T{MH} & \T{M} with the collapse axiom: for every set $u$ there is a transitive set $T$ such that every well-founded relation on $u$ has a collapse into $T$. A form of Mathias's Axiom~H. \\
+\T{MAC} & \T{M} with Choice. \T{MACA}$\omega$ and \T{MHA}$\omega$ add ``$\aleph_n$ exists'' for every $n$. \\
+\T{Z}, \T{ZC} & Zermelo set theory with separation for all formulas, without and with Choice. \T{ZA}\,$n$ is \T{Z} with ``$\aleph_n$ exists'', \T{ZA}$\omega$ has all of these. \\
+\T{NFC}, \T{NFUIC} & \T{NF} and \T{NFUI} with Rosser's Axiom of Counting: every natural number $n$ contains, with each of its members $x$, the set of the singletons of the members of $x$. \\
+\T{FNFC}, \T{FNFK} & FunctionNF with two forms of Counting: every Church numeral $n$ has $n\,S\,0 = n$; and a stronger form (count$'$). \\
+\T{MHR}, \T{MR}, \T{ZR}, \T{ZTR}, \T{ZCR} & \T{MH}, \T{M}, \T{Z}, \T{Z} with transitive containment, and \T{ZC}, each with the rank axioms for all $n$. The rank axiom for $n$ says: the hierarchy of the iterated power sets of $\omega$ (power set at successors, union at limits) exists, as one set, along an ordinal $\theta$ that does not map one-to-one into $\wp^n(\omega)$. With Choice it gives the cumulative hierarchy up to $V_{\beth_n^{+}}$, and $V_{\beth_\omega}$ is a model of \T{ZCR}. \\
+\end{longtable}
+
+\notesection{The results}
+
+Solid arrows are interpretations proved in Lean. An arrow from a theory to a part of it is
+the identity. Dashed arrows are implications between consistency statements, proved in
+Lean by a construction on models (or by compactness) that is not an interpretation.
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth, th/.style={draw, rounded corners=2pt, inner sep=5pt, align=center},
+  lab/.style={font=\scriptsize, inner sep=3pt}]
+\node[th] (nf) at (0,0) {\T{NF} $\bowtie$ \T{NFUI} $\bowtie$ \T{FNF} $\bowtie$ \T{CNF}};
+\node[th] (mh) at (0,-2) {\T{MH}};
+\node[th] (mac) at (-5.4,-2) {\T{MAC}, \T{MACA}$\omega$};
+\node[th] (m) at (5.4,-2) {\T{M}};
+\node[th] (tst) at (5.4,0) {\T{TSTI}};
+\draw[->] (nf) -- node[lab,right]{types of pointed graphs} (mh);
+\draw[->] (mh) -- node[lab,above]{constructible sets} (mac);
+\draw[->] (mh) -- node[lab,above]{part} (m);
+\draw[->] (m) -- node[lab,right]{$\wp^n(\omega)$} (tst);
+\draw[->, dashed] (tst) -- node[lab,above]{Jensen} (nf);
+
+\node[th] (nfc) at (0,-4.4) {\T{NFC} $\bowtie$ \T{NFUIC} $\bowtie$ \T{FNFC}};
+\node[th] (mhr) at (0,-6.6) {\T{MHR}};
+\node[th] (zcr) at (-5.4,-6.6) {\T{ZCR}};
+\node[th] (zr) at (-5.4,-8.6) {\T{ZR}};
+\node[th] (mr) at (0,-8.6) {\T{MR}};
+\node[th] (za) at (5.4,-4.4) {\T{Z}, \T{ZA}\,$n$};
+\draw[->] ([xshift=-4mm]nfc.south) -- node[lab,left]{Counting fixes $\omega$} ([xshift=-4mm]mhr.north);
+\draw[->, dashed] ([xshift=4mm]mhr.north) -- node[lab,right]{Erd\H{o}s--Rado, term model} ([xshift=4mm]nfc.south);
+\draw[->] (mhr) -- node[lab,above]{Henkin model on a cut} (zcr);
+\draw[->] (zcr) -- node[lab,left]{part} (zr);
+\draw[->, dashed] (zr) -- node[lab,below]{sets included in a transitive set} (mr);
+\draw[->, dashed] (mr) -- node[lab,right]{pointed graphs} (mhr);
+\draw[->] (nfc) -- (za);
+\end{tikzpicture}
+\end{center}
+
+The theories of the lower half extend those of the upper half: \T{NFC} extends \T{NF},
+\T{MHR} extends \T{MH}, and so on.
+
+\begin{description}[leftmargin=1.2em, style=nextline, itemsep=0.5em]
+\item[A. NFU + Infinity and NF interpret each other.]
+\T{NFUI} $\interp$ \T{NF} \lean{[nfuInterpretsNF]} and \T{NF} $\interp$ \T{NFUI}
+\lean{[nfInterpretsNFU]}; so \T{NFUI} $\bowtie$ \T{NF} \lean{[nfuMutualNF]}.
+Chapters~\ref{ch:nfuinf} and~\ref{ch:syntactic}.
+
+\item[B. NF proves Infinity and refutes Choice.]
+\lean{[nf\_provable\_universeInfinite]}, \lean{[nf\_provable\_not\_choice]},
+\lean{[nf\_provable\_not\_zorn]}. Chapter~\ref{ch:specker}.
+
+\item[C. NFU + Infinity is consistent, hence so is NF.]
+\lean{[Jensen.consistent\_nfuInfinity]}, \lean{[consistent\_nf\_of\_jensen]}. These are
+theorems of Lean's own logic, which is far stronger than the theories discussed; they show
+that the interpretations are not vacuous. Chapter~\ref{ch:syntactic}, §11.
+
+\item[D. FunctionNF and CombNF.]
+\T{NF} $\interp$ \T{FNF} $\interp$ \T{NFUI} \lean{[nfInterpretsFn]},
+\lean{[fnInterpretsNFUI]}, and \T{NF} $\interp$ \T{CNF} $\interp$ \T{FNF}
+\lean{[nfInterpretsComb]}, \lean{[combInterpretsFn]}. With A, the four theories interpret
+each other. Chapters~\ref{ch:fnf} and~\ref{ch:cnf}.
+
+\item[E. NF interprets Mac Lane set theory, and conversely for consistency.]
+\T{NF} $\interp$ \T{M} \lean{[interpretsM]}; \T{M} $\interp$ \T{TSTI}
+\lean{[mInterpretsTSTI]}; every model of \T{TSTI} gives a model of \T{NFUI}
+\lean{[TST.exists\_nfui\_model]}. So $\Con(\T{M}) \leftrightarrow \Con(\T{NFUI})
+\leftrightarrow \Con(\T{NF})$. Chapters~\ref{ch:nfmac} and~\ref{ch:mtsti}.
+
+\item[F. The collapse axiom, Choice and the alephs.]
+\T{NF} $\interp$ \T{MH} \lean{[nfInterpretsMH]}, \T{MH} $\interp$ \T{MAC}
+\lean{[mhInterpretsMAC]}, so \T{NF} $\interp$ \T{MAC} \lean{[nfInterpretsMAC]}.
+\T{NFUI} $\interp$ \T{MH} on its own types, without passing through \T{NF}
+\lean{[nfuiDirectMH]}. \T{MH} proves that $\aleph_n$ exists for every standard $n$
+\lean{[mh\_provable\_aleph]}, and \T{MH} $\interp$ \T{MACA}$\omega$
+\lean{[mhInterpretsMACA]}. Chapters~\ref{ch:macchoice}, \ref{ch:towers}
+and~\ref{ch:hosts}.
+
+\item[G. Counting: first consequences.]
+\T{NFC} $\interp$ \T{FNFC} $\interp$ \T{NFUIC} \lean{[nfcInterpretsFNC]},
+\lean{[fncInterpretsNFUIC]}; \T{FNFK} proves count \lean{[fnkProvesCount]}.
+\T{NFUIC} $\interp$ \T{Z} \lean{[nfuicInterpretsZ]} and \T{NFUIC} $\interp$ \T{ZA}\,$n$
+for each $n$ \lean{[nfuicInterpretsZA]}.
+Chapters~\ref{ch:axcount}, \ref{ch:czermelo} and~\ref{ch:calephs}.
+
+\item[H. With Counting, NFU + Infinity still interprets NF.]
+\T{NFUIC} $\interp$ \T{NFC} \lean{[nfuicInterpretsNFC]}, so \T{NFUIC} $\bowtie$ \T{NFC}
+\lean{[nfuicNFCMutual]}. Chapters~\ref{ch:croute} and~\ref{ch:nfuic}.
+
+\item[I. NF + Counting is equiconsistent with Zermelo set theory with the rank axioms.]
+\T{NFC} $\interp$ \T{MHR} \lean{[nfcInterpretsMHR]}, and
+$\Con(\T{NFC}) \leftrightarrow \Con(\T{ZCR}) \leftrightarrow \Con(\T{ZR}) \leftrightarrow
+\Con(\T{MR}) \leftrightarrow \Con(\T{MHR})$
+\lean{[consistent\_nfc\_iff\_consistent\_zcr]} and its companions.
+Chapter~\ref{ch:nfcrank}.
+
+\item[J. NF + Counting interprets ZC with the rank axioms.]
+\T{MHR} $\interp$ \T{ZCR} \lean{[mhrInterpretsZCR]}, hence \T{NFC} $\interp$ \T{ZCR}
+\lean{[nfcInterpretsZCR]} and \T{NFUIC} $\interp$ \T{ZCR} \lean{[nfuicInterpretsZCR]}.
+Chapter~\ref{ch:nfczcr}.
+
+\item[K. The converse fails (on paper only).]
+If \T{NFC} is consistent, \T{ZCR} does not interpret \T{NFC}. Not formalised.
+Chapter~\ref{ch:noninterp}.
+\end{description}
+
+\notesection{How the proofs go}
+
+\textbf{A: the term model on a cut.} Work in a model of NFU + Infinity. Its natural
+numbers satisfy Peano arithmetic, and the \emph{strongly cantorian} numbers form an initial
+segment. For each such $n$ there is a ladder of $n$ iterated power sets of the numbers, all
+of one type; over a ladder one builds a level of the constructible hierarchy, a structure
+with Separation, Collection and a definable well-order (a \emph{host}); and inside a host
+one builds a model of tangled type theory of finite, possibly nonstandard, height (a
+\emph{tower}). A model of NF is the same thing as a truth assignment to the atomic
+sentences between closed terms of a finite signature that satisfies a finite list of
+universal clauses (Hailperin's finite axiomatisation). Evaluating terms along sequences of
+levels of a tower, and using Ramsey's theorem in the host to make the truth values
+independent of the sequence, gives for every $q$ in a cut an assignment that satisfies
+all clauses below $q$. No single assignment for all terms is available; the model is
+obtained by deciding the atomic sentences one at a time, keeping the assignment extendable
+for every $q$ in the cut, on a shorter cut of the terms. Taking the least code in each
+class makes equality real equality, and all of it is defined by formulas without
+parameters.
+
+\textbf{E, F: types of pointed graphs.} In a model of NF (or of NFU + Infinity) consider
+well-founded pointed graphs up to bisimulation. Their classes (\emph{types}), with the
+induced membership, behave like sets, except for one thing: for a set $S$ of types there
+is a type whose members are the images $\theta(s)$ of the members of $S$ under the
+type-raising map $\theta$, and not necessarily one whose members are the members of $S$.
+So the domain consists of the types that belong to a transitive set which $\theta$ maps
+onto itself (a \emph{stable} set). These form a model of \T{M}.
+Every well-founded relation on such a
+type has a collapse, in a transitive set that depends only on the type, which is the
+collapse axiom. Inside any model of \T{MH} the constructible sets are a model of \T{MAC}:
+Choice comes from the order of the constructible sets, and the collapse axiom is what
+bounds the constructible subsets of a level (condensation), which gives the power set.
+
+\textbf{H: Counting in the term model.} The clause that carries the Axiom of Counting
+mentions one term at two positions of a sequence of levels, so the colouring that has to
+be made homogeneous has infinitely many colours. This needs the Erd\H{o}s--Rado theorem
+and towers whose height is an infinite ordinal, with about $\aleph_r$ levels for the
+exponent $r$. A model of \T{MH} need not have that many cardinals. The Axiom of Counting
+provides them: it makes the finite ordinals among the types fixed by the type-raising map,
+hence also the iterated power sets of $\omega$ and the ordinals that map one-to-one into
+them, and along fixed ordinals the cumulative hierarchy of the types exists. The hosts are
+levels of the constructible sets of the structure on the types.
+
+\textbf{I: the exact strength.} The same fixed levels show that the structure on the types
+satisfies every rank axiom, so \T{NFC} $\interp$ \T{MHR}. Conversely the rank axiom for
+$4r + 15$ gives, in a model of \T{MH}, the supply of sets that the term model needs for the
+radius $r$; so $\Con(\T{MHR})$ gives $\Con(\T{NFC})$ by compactness. Inside a model of
+\T{MHR} a suitable set of constructible sets is a model of \T{ZC} with the rank axioms up
+to $N$, for each standard $N$. The way back up, from \T{ZR} to \T{MR} to \T{MHR}, is by
+two constructions that work for every model: the sets included in a transitive set, and
+Mathias's pointed graphs.
+
+\textbf{J: a Henkin model on a cut.} No inner model of a model $V$ of \T{MHR} need satisfy
+all the rank axioms at once. So the model of \T{ZCR} is a Henkin model built inside $V$.
+Its theory is one sentence, a finite theory of classes whose sets satisfy \T{ZC}, together
+with the rank axioms indexed by the numbers $j$ of $V$ in the set of those $j$ up to which
+the theory has assignments below every bound. That set is a set of $V$ because the
+condition is bounded, and it contains every standard number because of the models of
+\textbf{I}. K\"onig's lemma inside $V$, in the form of the leftmost assignment, gives the
+model.
+
+\textbf{K.} \T{ZCR} proves the consistency of \T{ZC} with the rank axioms up to $N$, for
+each $N$, because it has a set model. \T{NFC} is finitely axiomatised. So an
+interpretation of \T{NFC} in \T{ZCR} would make \T{ZCR} prove $\Con(\T{NFC})$, and then, by
+\textbf{J}, \T{NFC} would interpret arithmetic with its own consistency statement, against
+Pudl\'ak's form of the second incompleteness theorem.
+
+\notesection{What is checked, and what is not}
+
+Checked: a full build of the 149 files (9,270 jobs, no errors); for the theorems named in
+each chapter, \texttt{\#print axioms} shows \texttt{propext}, \texttt{Classical.choice} and
+\texttt{Quot.sound} only; the compiled modules were replayed in the kernel by
+\texttt{leanchecker}; and exports of the main theorems with everything they depend on were
+checked by nanoda, an independent checker. The details are at the end of each chapter and
+in Appendix~\ref{ch:leanfiles}.
+
+Not proved in Lean, and stated here so that nothing is taken for more than it is:
+
+\begin{itemize}[itemsep=0.2em]
+\item \textbf{K} is a proof on paper (Chapter~\ref{ch:noninterp}).
+\item The dashed arrows are not interpretations. Whether \T{MHR} interprets \T{NFC} is
+not settled here; it is not expected.
+\item That \T{ZCR} is the theory $R\beth$ of the draft \emph{Choice and Consistency
+Strength in NF and NFU} is argued on paper (Chapter~\ref{ch:nfcrank}, §6). $R\beth$ and
+$C\beth$ are not stated in Lean.
+\item Whether \T{NFUI} without Counting interprets \T{NFC} is not addressed. No
+interpretation of \T{FNFK} in \T{NFC}, and no proof of count$'$ from count.
+\item That the collapse axiom is Mathias's H, and that the constructible hierarchy used is
+G\"odel's $L$, are not formalised.
+\item Nothing is proved over a weak base theory: the consistency statements are theorems of
+Lean's logic, and no arithmetised syntax is used.
+\item A Lean theorem about a theory says what it appears to say only if the theory is
+stated as intended. The definitions to read are short and are named in the chapters
+(\texttt{NFTheories.lean}, \texttt{MacTheories.lean}, \texttt{MHTheory.lean},
+\texttt{CountAxioms.lean}, \texttt{MHRank.lean}).
+\end{itemize}
+
+\notesection{Guide to the chapters}
+
+\textbf{Part I.} Chapter~\ref{ch:nfuinf} is a self-contained proof of \textbf{A}, meant to
+be read without the Lean files. Chapter~\ref{ch:specker} is Specker's theorem.
+Chapter~\ref{ch:syntactic} explains how the statements are expressed in the library's
+proof calculus, treats Jensen's NFU in the language of $\in$ and $=$, and gives the direct
+consistency proof of NFU + Infinity. Chapters~\ref{ch:fnf} and~\ref{ch:cnf} are
+FunctionNF and CombNF.
+
+\textbf{Part II.} Chapter~\ref{ch:nfmac} builds the model of \T{M} on the types.
+Chapter~\ref{ch:mtsti} goes from \T{M} back to NFU + Infinity. Chapter~\ref{ch:macchoice}
+adds the collapse axiom and the constructible sets.
+
+\textbf{Part III.} Chapter~\ref{ch:axcount} states the Axiom of Counting and its forms in
+FunctionNF. Chapters~\ref{ch:czermelo} and~\ref{ch:calephs} interpret Zermelo set theory,
+then with alephs. Chapters~\ref{ch:towers} and~\ref{ch:hosts} prepare the hosts.
+Chapters~\ref{ch:croute} and~\ref{ch:nfuic} prove \textbf{H}, first as a consistency
+statement and then as an interpretation. Chapter~\ref{ch:nfcrank} is \textbf{I},
+Chapter~\ref{ch:nfczcr} is \textbf{J}, Chapter~\ref{ch:noninterp} is \textbf{K}.

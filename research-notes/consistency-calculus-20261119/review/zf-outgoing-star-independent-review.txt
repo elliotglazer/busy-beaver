@@ -1,0 +1,111 @@
+Independent review: outgoing-star equality witnesses in ZF207
+19 November 2026
+
+Verdict
+The paper obstruction in zf/astra62/OUTGOING-STAR-OBSTRUCTION.md is accepted.
+With every other specified head and exact guarded gate retained, replacing
+H2(h,d) by H2(0,d) yields a calculus C0 whose consistency is provable in ZF.
+Consequently an honest C0 proof-search machine cannot have a ZF-provable
+equivalence to ordinary ZF inconsistency, assuming ZF is consistent.
+This is a semantic obstruction, independent of the measured 218-state cost.
+
+Pinned object
+The gate is the first component of actualResult in
+review/zf-emitter-reference/AXSymbolicResult.lean, SHA256
+e559c32af337cb1bf4a1bcfdeeeee94fe53e228da001a0e64cf297cfe77a4070.
+The exact other heads are defined in NumericSemantics.lean. Implication is
+classical, code 0 is true, and code 1 is membership M(0,0). Equality is a
+separate predicate: no unprovided equality or substitution rule is assumed.
+
+Uniform construction checked
+Use independent nonempty domains D_i for each numerical variable i.
+D_0 has one element e. Its column rejects row 0 and accepts every positive
+row. A point of D_n, n>0, is (S_0,...,S_(n-1),b), where S_i is a subset of D_i.
+If e belongs to S_0, require b=1 and w_i in S_i for 0<i<n. Here w_i is
+the full column, recursively available at each positive level. For rows
+i<n, membership uses S_i; for rows i>=n, it uses b. The empty and full
+columns are both admitted. Interpret E(0,d) by the full point w_d, E(0,0)
+by truth, and every E(h,d) with h>0 by false.
+
+ZF constructs the entire omega-sequence by ordinary recursion and Replacement.
+Its disjoint union is a set. Satisfaction for finite formulas with these
+sort-indexed relations and quantifiers is therefore definable in ZF. It is
+not satisfaction for the ambient ZF universe. No Con(ZF) assumption is
+needed to construct the interpretation.
+
+For H3, a true E(0,d) compares the column e to the full column w_d:
+anything in e is in w_d. For H4, any column accepting row e also accepts
+row w_a. When that column's sort exceeds a, this follows from its admission
+condition; when its sort is at most a, it follows from b=1. A column of
+sort 0 never accepts e, so that case has false premise. These arguments
+also cover coincident names. H2(0,d) has the designated witness. H1 and
+H5 are ordinary universal-quantifier laws. H6, (exists d all d R) -> R,
+uses nonempty domains and the original assignment as a d-variant.
+Rho8 is propositional; MP and theorem-level GEN preserve global validity.
+
+Exact gate, including shadowed names
+Independently parsing the author's actualResult gives the two vacuity
+clauses V_E=(E(h,d) -> all a E(h,d)) and
+V_M=(M(h,d) -> all a M(h,d)), conjoined with an existential column condition.
+After classical rewrites, the latter is
+
+ exists a [
+   all h (M(h,a) ->
+     exists d (R and
+       all d ((all a (M(a,d) -> M(a,h))) ->
+         all h (R -> exists h (R and M(h,a))))))
+   and (R -> M(h,a))
+ ].
+
+All displayed repeated names retain their literal lexical scope. In
+particular the a-binder inside the subset comparison shadows the outer
+column only inside that comparison. The two vacuity clauses hold because
+a differs from d and h. Collision gates return true code zero.
+
+Every free name of the formula with numerical code a is less than a.
+For distinct d,h, let S consist of those z in D_h for which R(d=p,h=z)
+holds for some p in D_d, fixing the other coordinates. For d=h, let S
+consist of the z satisfying R(h=z). R never depends on coordinate a.
+
+A column in D_a representing S on the h-sort exists:
+* a=0: R is truth and h>0, so the column e represents S=D_h;
+* h>a>0: R is independent of h; if d=h it is independent of d too,
+  so S is empty or full and the empty/full column suffices;
+* 0<h<a: choose S_h=S, all other S_i empty, and b=0; the admission
+  constraint is vacuous;
+* h=0<a: D_0 is a singleton, so again an empty/full column suffices.
+
+For a point z in the chosen column, take an outer witness p for R(p,z).
+For any later d-value u and h-value v satisfying R(u,v), v belongs to S,
+so the innermost existential h can use v itself. The intermediate subset
+premise is unnecessary for this stronger witness. When d=h, the outer
+witness can be z, the subset comparison compares the same coordinate with
+itself, and the innermost witness can again be the current v. This checks
+the shadowing explicitly. The pointed clause follows immediately from
+the definition of S.
+
+The code-zero gate requires only a suitable pointed closed hull. This
+model supplies a full column as a sufficient witness; the proof does not
+claim every model must supply a universal column. That distinction matters
+for subsequent two-star variants.
+
+Finite independent supplement
+check_zf_outgoing_star.py imports no worker code. It parses the literal
+gate and constructs domains of sizes 1,3,20. It checks 44 choices of
+(a,d,h,R), with every assignment and every Boolean R on the available
+lower coordinates: 2,640 gate checks. It also checks 3,240 H3/H4 cases
+and 180 restricted H2 cases. All pass. The omitted H2(1,0) fails.
+The receipt is zf-outgoing-star-independent.json. These finite checks
+supplement the uniform argument above; they do not establish it alone.
+
+Consequence and scope
+ZF proves every finite C0 derivation true at every assignment. Since
+M(0,0) is false, it proves Con(C0). If ZF also proved
+Halts(M) iff not Con(ZF) for a correctly simulated C0 enumerator, it would
+prove Con(ZF), contrary to its second incompleteness theorem when consistent.
+
+This excludes this specific one-sided witness restriction, not smaller
+ZF machines in general. Two-sided stars, different calculi, and changes
+retaining the full H2 family remain separate research questions.
+No Lean build or new physical-table qualification was performed.
+
