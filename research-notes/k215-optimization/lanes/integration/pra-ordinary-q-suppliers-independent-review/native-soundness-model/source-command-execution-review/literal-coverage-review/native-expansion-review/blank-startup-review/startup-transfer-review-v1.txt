@@ -1,0 +1,75 @@
+Independent Q218 blank-startup transfer
+
+Verdict: PASS as a conventional finite proof, by consuming the previously independently checked PRA243 startup and proving a read-support transfer. No machine transition was executed in this review. This is not a Lean kernel theorem, a new compiled endpoint, or a blank-nonhalting conclusion.
+
+1. Exact sources and prior acceptance
+
+All paths below are relative to the workspace. The complete path/hash manifest, input sizes, exact 238 agreeing rows and complete endpoint are retained in startup-transfer-binding-v1.json, SHA256 6ddfa8dd5cac679cb5678bca8762fbcc6f4e42429977e451d6cfb131f6d55ec2. Its independent static checker is check_startup_binding_v1.py, SHA256 9ac14e130e4f3e366de8bfd5dfc1bb050db43529b965596e104d7da4f0ac4ce3.
+
+The current table is lanes/q-machine/viable-alternative/q-full218/machine.native.tm, SHA256 c9f62f6f88158b5c64a40d0b699f9313e19ea14a9c81e6a85f74502088970b8f. Its source.sites.json is 70cfd2c7fb18e49ac47d0e2ce9b578f4d3ef69943a8bad1efd72d167cea5ddfd. Its startup.json is 9df835511917b42e3ca15eadeedf724e4d3ea1557527f9de92759f5fa993b3d6. The current startup report corroborates the endpoint but is not the finite-run premise of this proof.
+
+The consumed finite proof is section 5 of lanes/pra-lean/pra243-literal-source-comparison.txt, SHA256 2e0a24869497ee0676b523adc3bae4559c6280036308bbfefe241ca44041c881. Its actual native table is lanes/emitter-sharing/pra-next/pra243-S-L/machine.native.tm, SHA256 eafd9711fb2b8d4e281e10e3d738f56d303d970200c61e6618028baf759cb14d. Its source.sites.json is 6d2d4d39ebfee6996ddc8a37c01748b3f27720a5f5c8ca229d146d888112ed6c and startup.json is f9d8981b56c9e858e24935e6527b405a9999bf8b2c1804b2d38efb65b578e131.
+
+The prior independent checker review/check-pra243-literal-runtime-independent.py, SHA256 df4a0516c12370193c5a07663c7ecb234846372f37b9878f9ade8f43651abbcc, was read as source, not imported or rerun. Its startup loop begins with q=74, h=0, an empty finite set of one positions, and an empty used-row set. It performs exactly 128704 iterations. Each iteration adds the actual pair (q, membership-bit at h) to used, reads that literal native row, applies its write and move, and preserves the complete finite set. It checks all retained snapshots and the complete final tape. It also explicitly asserts sorted(used) equals the used_rows list in the pinned PRA startup packet. Thus the used-row set is verified from every actual prior transition, not inferred from widely spaced snapshots.
+
+The independent source review review/pra243-literal-runtime-independent-review.txt, SHA256 7f3b579a6fc01127cea7cb80cb5e7d34ab64cf0dc1abf5b7564db2288cbc04e9, explicitly records that all 128704 literal transitions and all 504 full-tape snapshots were checked. Its receipt review/pra243-literal-runtime-independent-check.json, SHA256 a629530bac1ee811fa12dc8d8c9f334669ee6411f6d75a84668d82e28fe8683c, pins the actual checker, table, startup and checkpoint files. The actual checker loop and mathematical sparse-tape interpretation supply the proof content; the PASS marker alone is not a premise.
+
+The acceptance record review/pra243-conventional-chain-accepted.json, SHA256 bc48201ab6d50eb891b27c6cc0ec0b539a0230ff6f10f8b50bd836259e0c74e8, directly pins and consumes that runtime review and source proof. It explicitly has kernel_claim=false and still lists Lean startup implementation as unfinished. Its producer composition pin is 481b05bef87beade2f983ea4e2f0a3b76e5950618432e5d19afbb36b61a87b12. The metadata correction dd77626451d9cc6c681253f66cf98f01d164a9c2682268fb0534789abe359676 concerns a redundant documentary relabel-review hash, not the startup inputs or loop. This transfer consumes only the accepted finite native startup, not any PRA consistency, Horn translation, global dense relabeling, or draft Lean theorem.
+
+The full retained checkpoint packet is lanes/pra-lean/pra243-startup-checkpoints.json, SHA256 7572d74d816b975295a14ed073c64d80d1129936651d4daeca1d5a750b1c0532. Its 504 records contain elapsed time, native state, absolute head and every absolute one position. The first record is [0,74,0,[]]; the final state/head/time is [128704,84,-2]. Consecutive times comprise 502 segments of length 256 and a final segment of length 192. This packet is preserved and was not regenerated. Checking only its first and last records would not prove the run; that is why the prior accepted complete checker is consumed.
+
+2. Exact sparse-tape meaning
+
+Let Encode(q,h,O) be zc q L R, where L lists the bits at h-1,h-2,... and R lists the bits at h,h+1,..., stopping beyond the finite support and trimming trailing zero bits. Empty omitted tails denote zeros. This definition is independent of the chosen stopping point by trim_append_zeros.
+
+For a transition writing w, moving right and entering q', insertion/deletion of h in O followed by h becoming h+1 gives zc q' (w::L) R.tail. For a left move it gives zl q' L (w::R.tail), which by definition is zc q' L.tail (L.headD false::w::R.tail). These are precisely the two clauses of M6.Zip.step. Trimming preserves head bits and normalized tails. Therefore induction on the accepted finite loop proves that its successive encodings are the successive Zip configurations, with no sampled region or hidden tape content.
+
+M6/Zip.lean is pinned at 45117844aa6d25ab92b05276a80d2931ea28a75c9ab98f0bd9e5b12b1683050a. Its run counts successful transitions. The consumed finite run has 128704 successful transitions and never uses a missing row in that prefix. The final configuration is not assumed terminal.
+
+3. Read-support transfer lemma and its application
+
+For arbitrary partial deterministic tables P and Q, suppose a finite sequence C_0,...,C_N satisfies step P C_j = some C_(j+1) for every j<N. Let K contain each actual read key (C_j.q, C_j.r.headD false) for j<N. Suppose Q(k)=P(k) for every k in K, including write bit, direction and next state.
+
+Then Q follows exactly the same finite sequence. Proof by induction on j: the starting configuration is identical. At step j the induction hypothesis gives the identical state and both complete normalized tape sides, hence the identical read bit and key. That key belongs to K. The two tables therefore select the same triple. The defining zc/zl update is identical, so step Q C_j = some C_(j+1). Induction gives all N steps. The defining recursion for run, or repeated run_add, yields run Q N C_0 = some C_N. This proves equality of the complete prefix, not merely its control-state projection.
+
+Take P to be the pinned PRA native table and K its checked used_rows. The list has exactly 238 distinct keys. The current static comparison reads both native tables without relabeling, rejects duplicate keys, and verifies equality of all three action components at every key in K. The receipt retains the complete 238 rows with actions. The two tables differ at 283 keys outside K, so a global table identity was neither true nor needed. Changing one write bit on a used row is rejected. The Q startup report happens to list the same K, but this report is not needed for K's coverage of the accepted PRA run.
+
+The earlier complete source/table review ties this exact Q218 native table to Q218.Table.machine at SHA256 a00853be8cac15f4cabeec614c90794a22e0b0519ea0537d1f68604baa421824. Its independently parsed full conditional lookup was checked in the enclosing literal-coverage-review/check_full_lookup_v1.py, SHA256 1ec6338f3acb19508624d0fe9e0c4a55134dd182e30039cb5de53164097bfa8f, with receipt a558eed7dbad31a795aee32e61b990e70d2c8ae51eb6c61788088e83651a9428. That prior source result supplies the actual Lean-function/table identity here; this review does not assume an identity from the machine's state count.
+
+Consequently Q218.Table.machine has exactly the same 128704-step startup prefix, starting at native zc 74 [] [], and ending at the complete configuration decoded below. No consistency assumption occurs anywhere in this transfer.
+
+4. Full endpoint and absorbed header zero
+
+Put vs0 = [0,0,0,0,0,0,4,0,0] ++ replicate 57 1. This is the complete physical file of length 66. Define sepsR(vs0) by concatenating, for each v, one zero and then v+1 ones. Its length is 193.
+
+The PRA path at source site 50 is p = 101010010000, of length 12. The Q218 path at the same site is p' = 1010100100000, of length 13. Both sites are CD 1. In the actual final tape the file marker is at relative offset 77, since the dynamic gap parameter is 13 and the fixed reserve is 64. Thus the two complete right sides are
+
+  p  ++ zeros 65 ++ [true] ++ sepsR(vs0),
+  p' ++ zeros 64 ++ [true] ++ sepsR(vs0).
+
+They are literally equal because p'=p++[false] and one of the old 65 padding zeros becomes the final header bit. Keeping 65 zeros after p' would be incorrect. Both right sides have length 271. The left side is exactly [true], at relative position -1. There are 133 ones in the whole tape. No spare suffix is discarded, and the left marker is retained.
+
+The static checker independently builds those complete sides and compares their complete one-position sets with the accepted PRA final checkpoint after subtracting its absolute head -2. It also compares the complete physical file. This proves equality of all tape bits because every unlisted position is zero. The physical permutation [6,2,0,4,3,7,8,5,1] gives the logical register file [4,0,0,0,0,0,0,0,0]. In particular the initial logical counter is 4, not 0.
+
+The exact Q218 definition is CheckCoverage64.frame i n vs = conc n vs (rootFrame (Program.path i)), with fixed base 64. CheckCoverage64.lean is 8e9959c414cbef5aaa210161323e8a883b84a5283bdb923aaedf4ca2a0a9f249; Program.lean is 1157bf1604ef8d07ce2ae3156a2afe7617b4af84e235444c79bcbe2a34b0a58b; PaddedFrame.lean is 3350f046ca2516364e8cd90ee18661b4559878584d0655bf84b50174bd6d5914. The header definition gives state 84, left [true], path p', exactly 13+64-13=64 following zeros, then the marker and complete file. Here 50 means the valid Fin 4702 index with value 50.
+
+We have therefore proved conventionally the precise equality
+
+  M6.Zip.run Q218.Table.machine 128704 (M6.Zip.zc 74 [] [])
+    = some (Q218.CheckCoverage64.frame 50 13 vs0).
+
+The original absolute final head was -2. Zipper coordinates are relative to that head, so this does not introduce an extra tape shift in the stated equality. The native root is 84. No dense-state startup equation is substituted for this native equation.
+
+5. Historical generator paths and the verification boundary
+
+check_q218_startup.py, SHA256 1925b8c811cb7f34c74bfd2433981ba9b1f6ac1038c1c1d82c8dd10452f9ce2b, has historical q219 path names. Direct byte comparisons show that q219-bundle-TEM.sites.json equals current Q218 source.sites.json; allocation-q219-bundle-first-TEM/candidate.native.tm equals the current native table; and that allocation's startup.json equals the package startup.json. Thus the filenames alone do not make these inputs stale. The checker was read only. Its temporary header rewrite accommodates a generic table parser that expects start 0; the row body remains literal and its actual execution variable starts at 74. This historical implementation is not rerun or used as a replacement for the accepted PRA proof.
+
+The q-full218/artifact.json pin adfd3a5de7f97eddb144a9e545e434dcbcd3ddbeb9f55a78a9505fefe17465d3 identifies that generator and the exact current inputs. The package copies the allocation startup report. Package crosschecking does not itself replay startup, and no such interpretation is used here.
+
+The result closes this conventional finite-startup obligation at the trust level of the independently accepted PRA finite computation and the explicit transfer proof above. It does not claim a compiled Lean startup theorem. A concrete route for later kernel checking is to certify the 503 retained segments, with their complete initial/final configurations, and compose using run_add. Alternatively one may formalize the read-support lemma and consume a kernel-certified PRA startup with its read-support invariant once available. The existing 504 snapshots alone are not that kernel certificate. No new Lean target or build was created here.
+
+6. Bounded review record
+
+The new static check took 0.0489142 seconds and executed zero machine transitions. Its six controls detect a changed used-row write, a false global table-identity claim, discarded spare fields, failure to absorb the header zero, loss of the left marker, and substitution of the old K214 startup duration. The source and acceptance reads plus this check and note preparation remain within the task's 25-second aggregate local-process budget. One earlier display-only TypeError while printing metadata was corrected; it did not execute a machine, alter an input or enter the proof.
+
+All new outputs are below 3 MiB and 50000 serialized terms. The existing read-only 194183-byte checkpoint input has 57650 JSON scalar/container terms under this review's counting convention. It was neither expanded nor copied into a new output. No repeated transition replay, heavy build, remote action, producer import, table edit, source edit or root acceptance mutation occurred.

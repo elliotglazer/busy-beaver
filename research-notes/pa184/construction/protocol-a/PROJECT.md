@@ -1,0 +1,17 @@
+# PA184 project brief
+
+Version 1.0, 2026-11-27. The complete manuscript is [pa184.tex](pa184.tex). The literal expansion is [pa184.tm](../pa184.tm). [INVENTORY.md](INVENTORY.md) links all dependencies and commands. [FINDINGS.md](FINDINGS.md) records objections and changes of scope.
+
+## Target and proved scope
+
+The requested ordinary target is PA ⊢ ¬H_M ↔ Con(PA). H_M asserts that the specified two-symbol machine halts on an entirely zero two-way infinite tape, starting at cell 0 and state 0. All 184 working states have two transitions; 184 is the separate terminal label. The state bound is at most 184. Every working label is graph-accessible; that count does not require all labels to occur in the single actual blank run. Con(PA) uses ordinary Foundation Peano and its own standard proof predicate, including nonstandard proofs in a model of PA.
+
+Theorem 1 proves PA ⊢ H_M ↔ H_R for the pinned 3,812-instruction register program, PA ⊢ D ↔ H_W for the explicitly defined native proof predicate and scheduler, and a uniform syntactic translation D → ordinary refutability O. It proves PA ⊢ H_M → O under K and the requested biconditional under K and P. These letters name separate PA-internal mathematical obligations. K is exact implementation of all abstract commands by positive register runs, including dispatch, scratch registers, both continuations and the only failure. P is ordinary proof to native proof for the tagged derivation representation in the manuscript. See ledger K01–K03 and P01–P03. Neither obligation has been discharged within this project argument. The verified classification of this release is conditional. The user would accept PRA for the ambient comparison. This version uses PA.
+
+The source and contextual registers range independently over all nine-tuples of naturals. Gate distance is any G ≥ 39. The tape has a finite arbitrary right tail and zeros beyond the register file. The address window is exactly [−38,8]. History coding, directions, Cantor pairing, record tags, fresh-variable conventions, command seeds and starting candidate appear in the manuscript. Its appendix expands the entire transition table. Native proof codes range over all finite coded derivations in the ambient theory. The proof does not rely on truth for an arbitrary internal formula. No state lower bound or minimality claim is made.
+
+## Release and review
+
+The requested destination is the private repository elliotglazer/busy-beaver. Release coordination, PDF compilation, tagging and overall author sign-off belong to the repository release record. The previous table and audit evidence remain unchanged. Numerical checks and the manuscript have different review scopes. [Protocol A edition 2, November 13, 2026](https://github.com/elliotglazer/protocols/blob/9d4be56ed4955ad66a82db6ed1acdbaf4f4144cb/Protocol_A.md) sets the release standard. This branch supplies the TeX, findings, application inventory, positive check commands and semantic negative controls. The absence of a protocol-qualified ordinary forward translation limits the mathematics independently of the later PDF or tag.
+
+Use linked pins for unpublished research dependencies. An earlier report or private repository entry predating the protocol review supplies historical evidence. Its unconditional conclusion does not supersede Theorem 1's stated hypotheses. The project release is private. Its mathematical evidence excludes conversations, credentials, and unrelated material.
