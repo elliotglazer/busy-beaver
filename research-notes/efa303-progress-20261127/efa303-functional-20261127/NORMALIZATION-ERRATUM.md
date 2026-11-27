@@ -1,0 +1,1 @@
+The input-size explanatory sentence in NORMALIZATION-BOUNDARY.md should read "five body variable/application nodes", not "four". The body f(f(x)) has three variable nodes and two application nodes. The displayed exact size 12*2^n+6n+3, its recurrence, the executable measurements, and the mathematical conclusion are unchanged. The original three-file snapshot is retained verbatim.
