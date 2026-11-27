@@ -15,6 +15,16 @@ for x in r["files"]:
     p=review.parent/x["path"]
     assert p.stat().st_size==x["bytes"] and sha(p)==x["sha256"],x["path"]
 assert sha(review.parent/r["previous_manifest"])==r["previous_manifest_sha256"]
+
+for item in snapshot.get("supplementalReviews",[]):
+    path=REPO/item["path"]
+    assert sha(path)==item["sha256"]
+    packet=json.loads(path.read_text(encoding="utf-8"))
+    base=REPO/"research-notes" if packet.get("path_base")=="parent of q218-review-20261127" else path.parent
+    for row in packet["files"]:
+        p=base/row["path"]
+        assert p.stat().st_size==row["bytes"] and sha(p)==row["sha256"],row["path"]
+
 checks=json.loads((REPO/"evidence/q-b-calculus-20261127-checks.json").read_text(encoding="utf-8"))
 assert all(x["exit_code"]==0 for x in checks["checks"])
 print(json.dumps({"archiveEntriesVerified":len(snapshot["newOrChangedFiles"]),"frozenReviewEntriesVerified":len(r["files"]),"recordedSuccessfulCommands":len(checks["checks"]),"status":"PASS"}))

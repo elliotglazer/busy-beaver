@@ -14,6 +14,18 @@ index={x["path"]:x for x in manifest["files"]}
 changes=[];checked=0;skipped=[]
 source_review=ROOT/"q218-review-20261127"
 source_manifest=json.loads((source_review/"MANIFEST-v6.json").read_text(encoding="utf-8"))
+
+extra_names=["CLAUSE-REVIEW-SNAPSHOT.json","SHALLOW-REVIEW-SNAPSHOT.json"]
+extra_reviews=[]
+for name in extra_names:
+    packet=json.loads((source_review/name).read_text(encoding="utf-8"))
+    base=ROOT if packet.get("path_base")=="parent of q218-review-20261127" else source_review
+    for item in packet["files"]:
+        raw=(base/item["path"]).read_bytes()
+        assert len(raw)==item["bytes"] and digest(raw)==item["sha256"],"supplemental source pin: "+item["path"]
+    extra_reviews.append({"path":"research-notes/q218-review-20261127/"+name,
+        "sha256":digest((source_review/name).read_bytes()),"files":len(packet["files"])})
+
 for item in source_manifest["files"]:
     raw=(source_review/item["path"]).read_bytes()
     assert len(raw)==item["bytes"] and digest(raw)==item["sha256"],"source pin: "+item["path"]
@@ -65,7 +77,7 @@ report={"date":"2026-11-27","type":"additive research snapshot, not a champion r
  "scopes":SCOPES,"comparedSourceFiles":checked,"newOrChangedFiles":changes,
  "reviewManifest":"research-notes/q218-review-20261127/MANIFEST-v6.json",
  "reviewManifestSha256":digest((review/"MANIFEST-v6.json").read_bytes()),
- "verifiedReviewContentFiles":len(rm["files"]),"allManifestFiles":len(index),
+ "verifiedReviewContentFiles":len(rm["files"]),"supplementalReviews":extra_reviews,"allManifestFiles":len(index),
  "skipped":skipped,
  "status":"Paper arguments now compare P_flatFour and ordinary Q refutability inside B. Full numerical emitters, whole-refutation blank-search coverage and a <=218-state table remain open. New work-in-progress notes are archived without implied review."}
 (REPO/"evidence/q-b-calculus-20261127-snapshot.json").write_bytes((json.dumps(report,indent=2)+"\n").encode("utf-8"))

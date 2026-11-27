@@ -40,3 +40,16 @@ python archive-tools/verify-q-snapshot.py
 ```
 
 The last cycle command deliberately loads the preserved rejected implementation and must reproduce its spurious eight-row False certificate; the default command must reject the same cyclic input in the corrected implementation. Neither output is an ordinary Q refutation. The fixture violates the acyclic dictionary contract. See [the findings ledger](Q-FINDINGS-20261127.md).
+
+
+## Post-v6 clause and shallow-substitution checks
+
+These five commands were rerun from the publication copy. The independent shallow checker also loads the pinned historical ordinary verifier; its limits are explicit test resources, not logical restrictions on the theorem.
+
+    python research-notes/q218-review-20261127/check_clauses_independent.py
+    python research-notes/q218-review-20261127/check_elimination_models_independent.py
+    python research-notes/q218-review-20261127/check_horn_backdoor_independent.py
+    python research-notes/q218-review-20261127/check_shallow_normalizer_independent.py
+    python research-notes/q218-interface-20261127/shallow_ui_normal_checks.py
+
+[Recorded outputs](../evidence/q-post-v6-checks.json) accompany the two supplemental frozen manifests. Corpus coverage, complete blank search and a qualifying literal 218-state table remain open.
