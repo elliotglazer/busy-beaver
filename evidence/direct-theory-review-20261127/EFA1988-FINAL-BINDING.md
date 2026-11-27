@@ -1,0 +1,7 @@
+# Final EFA1988 source binding
+
+The frozen efa1988-20261127/efa1988.tex is byte-identical to the source assessed in EFA1988-REVIEW.md. I independently hashed the file and checked its SHA-256 against SHA256SUMS.json. The value is cf77e3fba1721862bdc58781ab82dcdc2b454c963c77f2b7adc63ad77f5cc1cc. There is no change to the reviewed compiler proof or its elementary bounds.
+
+The separately hashed complete-volume wrapper efa1988-complete.tex has SHA-256 b02d04f2552c4df98575dfcabb621e386e98bd520b5ae44c56d865a912ad7c82. It states the final 1,988-state ordinary EFA theorem and the 12-bit full-rectangle convention, and includes every page of ordinary-proof/efa9840.pdf as Part I and efa1988.pdf as Part II. It identifies the old physical counts and startup as historical and applies the new implementation theorem to the same ordinary logical proof comparison. The ordinary Part I mathematical source is 068167ccd007e6dadc01386d5e1c532dedf1b9d1ffc9987d9a8dda0a1941da36 and its clauses.tex is 9c2788e8f6a06c5bd730cf944b6fcac62cbaf646581d9c7abbc1ab2eec57b805. The complete rendered PDF has SHA-256 3611511aa893da18226eb9b6f2b3326e9cbaaf24b91e6180d48922aadf87f089. The freeze manifest hashes to dfd51e3f8b4c781926aad96bd6f63b1f65c356653582b1bd0f498abf2887c525.
+
+The complete-volume source and the standalone addendum are distinct files with distinct hashes. The previous mathematical verdict binds the final Part II verbatim, and the wrapper accurately states the ordinary-calculus dependency and the final literal endpoint.
