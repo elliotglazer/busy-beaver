@@ -1,0 +1,5 @@
+# Release and verification scope
+
+Version 1.0, 2026-11-28. Release tag `kp-z2-hulls-v1.0`. This is a tracked author review of the two schema proofs in [the manuscript](schema.pdf). The finite machine checks cover K1, K2, A2 and A3 in [the inventory](README.md). The claimed ordinary halting equivalences for the physical tables retain the respective numerical and compiler assumptions described there. The numerical schema A1 has a paper proof and no literal machine in this release.
+
+The assembled targets were independently regenerated using Node v24.22.3 and Python 3.14.7. Both KP tables, masks, quotient maps and common build receipt matched. The generic Z₂ table, VM, raw table and rules matched. For the native Z₂ candidate all five reconstructed artifacts matched, including the complete 720-row table. Corruption and binding checks passed. The manuscript was typeset using MiKTeX-pdfTeX 4.21, then checked across all three rendered pages. The versioned [hashes](SHA256SUMS.json) cover the research package and the two companion table directories. The author review did not formally verify the proof translations.

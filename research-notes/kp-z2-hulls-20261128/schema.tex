@@ -1,0 +1,75 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.02in]{geometry}
+\usepackage{amsmath,amssymb}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
+\newcommand{\KP}{\mathsf{KP}_{\omega}}
+\newcommand{\RCA}{\mathsf{RCA}_0}
+\newcommand{\Pool}{\operatorname{Pool}}
+\begin{document}
+\begin{center}
+{\LARGE Witness closure for KP and second-order arithmetic}\\[6pt]
+{Research note 1.0 \quad November 28, 2026}
+\end{center}
+Both constructions ask for a set of witnesses to instances of a formula. The results concern ordinary finite proofs. A schematic relation can have parameters. Its graph need not exist as a set.
+
+\section*{1. Collecting witness sets in KP}
+Use classical first-order logic with equality and membership. $\KP$ includes Extensionality, Pairing, Union, successor Infinity, bounded Separation and Collection, and full set induction. Bounded quantifiers range over the members of a set. Keep Extensionality, Infinity and full set induction as the common base. For a bounded formula $R(x,y)$, let
+\[
+ \Pool_R(u,v)\ \longleftrightarrow\
+ (\forall x\in u\,\exists y\in v\,R(x,y))\ \land\
+ (\forall y\in v\,\exists x\in u\,R(x,y)).
+\]
+A pool can contain several witnesses for one input. All its elements must serve some input. Use fresh bound variables throughout. Assume $\forall x\,\exists y\,R(x,y)$. For each seed $a$ require a transitive set $h$ containing $a$ \emph{as a member}, with
+\[
+      \forall u\ \bigl(D(u)\ \longrightarrow\ \exists v\in h\,\Pool_R(u,v)\bigr).
+\]
+The shallow variant uses $D(u)\equiv (u=a\lor u\in a)$. The cumulative variant uses $D(u)\equiv u\in h$.
+
+\textbf{Claim 1.} The shallow theory and $\KP$ prove each other's axioms. The cumulative theory and $\KP$ admit effective refutation translations in both directions.
+
+\emph{Common lower direction.} Suppose $\theta$ is bounded and total on $s$. Extend it to a globally total bounded $R$ by using $\theta$ on $s$ and returning the empty set elsewhere. Infinity supplies the empty set. Apply the schema with seed $s$ and take the pool for $s$. This proves strong bounded Collection. With an inductive set as the domain, return $p$ on the empty input and $q$ on every other input. The pool is $\{p,q\}$, since Infinity supplies both kinds of input. To separate a bounded predicate on $s$, return each satisfying member unchanged and send each failing member to one fixed satisfying member. If there is none, take the empty set. The two pool clauses give precisely the separated set. The hull for the identity relation is transitive and contains $s$ as a member. It therefore contains every member of every member of $s$. Bounded Separation on the hull produces $\bigcup s$.
+
+\newpage
+\emph{Shallow upper direction.} In $\KP$, bounded Collection first bounds witnesses on a given input set $u$. From this bound remove every $y$ satisfying no $R(x,y)$ with $x\in u$, by bounded Separation. This gives a pool for $u$. The pool predicate itself is bounded. Apply Collection over $\{a\}\cup a$ to get a set $b$ containing a pool for each required $u$. A transitive closure containing $a$ and each member of $b$ is the required $h$. Transitive closures in $\KP$ are obtained by iterating union along $\omega$.
+
+\emph{Cumulative upper direction.} Interpret the theory in the constructible universe of $\KP$. The $\Sigma_1$ definition of the hierarchy gives set-sized histories $(L_\xi)_{\xi\leq\beta}$. Work in $\KP+V=L$ under the totality hypothesis. Start with $\alpha_0$ such that $a$ and all parameters belong to $L_{\alpha_0}$. For each $\alpha$, bounded Collection and Separation give a pool for each $u\in L_\alpha$. Each pool appears in a constructible level. Apply $\Sigma_1$-Collection to the statement giving that level, its computation and the pool. There is a $\beta>\alpha$ such that
+\[
+        \forall u\in L_\alpha\,\exists v\in L_\beta\ \Pool_R(u,v).
+\]
+Choose the least such $\beta$. Given a hierarchy history through $\beta$, the displayed condition and its failure at each earlier eligible stage are bounded. The graph of this least-stage operation is therefore functional $\Sigma_1$ under the hypothesis. Finite iterations have $\Sigma_1$ certificates and exist by induction on their length. Collect the certificates over $\omega$. Uniqueness makes their stage sequences coherent. At the supremum $\lambda$ of the stages, $h=L_\lambda$ is transitive and contains $a$. Each $u\in h$ occurs at a finite stage, so a pool for it occurs by the next stage.
+
+For the class interpretation back in $\KP$, relativize each quantifier to $L$. Bounded formulas are absolute on transitive levels containing their parameters. Pairing, Union and bounded Separation use definability at the next level. The set $\omega$ is constructible. For bounded Collection in $L$, use ambient $\Sigma_1$-Collection to bound the levels of constructible witnesses and take one larger level in $L$. Ambient set induction on $x\in L\to\psi^L(x)$ gives the relativized induction instances. The hierarchy construction is absolute to $L$, so constructibility holds internally. The hierarchy and recursion used here are the standard KP constructions (Barwise, chapters I--II; Freund, section 1.3; Matthews and Rathjen, section 5). $\Sigma_1$-Collection follows by bundling bounded certificates with witnesses. The interpretation and the lower axiom derivations act on each line of a finite refutation.
+
+\emph{Why collect pools?} The weaker demand that a transitive $h$ contain an $R$-successor of every element need not give Pairing. In the structure $(\omega_1,\in)$, every externally total relation admits such hulls: select a witness for each countable ordinal, close an initial segment under those choices in countably many steps, and take the supremum. Yet no ordinal has precisely $0$ and $2$ as its members.
+
+\newpage
+\section*{2. A supported successor set for full comprehension}
+Take $\RCA$ in the ordinary two-sorted language. Write $Z_2$ for the recursively axiomatized theory with full impredicative comprehension and induction for sets. Let $R(x,y)$ be any two-sorted formula, with number and set parameters. Given a seed $a$, require a fresh set $C$ satisfying
+\begin{align*}
+ &a\in C,\\
+ &\forall z\in C\ (z=a\ \lor\ \exists u\,R(u,z)),\\
+ &\forall z\in C\ ((\exists v\,R(z,v))\ \longrightarrow\ \exists w\in C\,R(z,w)).
+\end{align*}
+The middle condition justifies every extra element by an incoming edge. Its predecessor may be any number. The last condition requests one available successor of the current element.
+
+\textbf{Claim 2.} Over $\RCA$ this schema is deductively equivalent to full $Z_2$.
+
+\emph{Upper direction.} Full comprehension gives the set defined by $z=a\lor\exists u\,R(u,z)$. It contains the seed and every possible output.
+
+\emph{Lower direction.} Fix any formula $\varphi(n)$ whose extension is wanted. Express the following total functional relation by a formula:
+\[
+ f(2n)=
+ \begin{cases}2n+1&\text{if }\varphi(n),\\
+               2n+2&\text{if }\neg\varphi(n),\end{cases}
+ \qquad f(2n+1)=2n+2 .
+\]
+Substitute the defining formula for the relation. Excluded middle proves it total without constructing its graph. Apply the schema with $a=0$. By induction $2n\in C$ for all $n$. From $2n$ the required successor is $2n+2$ or is $2n+1$, whose required successor is then $2n+2$. The induction formula is atomic with parameter $C$, independently of the complexity of the case split. If $\varphi(n)$ holds, closure at $2n$ forces $2n+1\in C$. Conversely every odd member differs from the seed and therefore has an incoming edge. The only possible predecessor of $2n+1$ is $2n$ and that edge entails $\varphi(n)$. Thus
+\[
+            2n+1\in C\quad\longleftrightarrow\quad\varphi(n).
+\]
+Elementary comprehension in $\RCA$ gives $\{n:2n+1\in C\}$. All parameters of $\varphi$ remain free in the construction. Full comprehension and induction for sets yield induction for any formula by taking its extension. These axiom derivations translate ordinary finite proofs.
+
+\emph{Why support matters.} Without the incoming-edge clause, taking all numbers for $C$ satisfies the remaining clauses in $\RCA$. Requiring $R$ to be supplied as a set of pairs would make the lower proof presume the comprehension it needs to recover.
+
+\textit{Implementation.} The KP tables implement the two hulls on pages 1--2. The numerical theorem on this page has no compiled table in this note. The measured $Z_2$ candidates use full Separation and a fixed pair-closed set in a one-relation theory. The accompanying inventory gives their proof and the scope of the machine checks.
+\end{document}

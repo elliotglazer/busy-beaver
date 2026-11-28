@@ -1,0 +1,43 @@
+# Witness closure for KP and second-order arithmetic
+
+The [paper](schema.pdf) gives two KP presentations and a numerical schema over RCA₀ for full Z₂. KP needs a set of witnesses for an entire set of requests. Full comprehension can be recovered by following a single numerical successor and reading the odd positions of the resulting set. All three statements refer to ordinary finite proof systems. [TeX source](schema.tex) · [Project brief](PROJECT.md)
+
+| ID | Result | Ordinary-consistency argument | Measured working states |
+|---|---|---|---:|
+| K1 | Shallow exact witness pools | Direct mutual axiom derivations with KP including Infinity and full set induction, paper pp. 1–2 | [1,694](../compact-set-schemata-20261127/kp-schema-20261127/cumulative/shallow.tm) |
+| K2 | Cumulative exact witness pools | Recovers KP on the same domain. The upper interpretation uses the constructible universe of KP, paper pp. 1–2 | [1,688](../compact-set-schemata-20261127/kp-schema-20261127/cumulative/hull.tm) |
+| A1 | Supported successor set for arbitrary numerical formulas | Direct equivalence over RCA₀ with full impredicative comprehension, paper p. 3 | Uncompiled |
+| A2 | Full Separation and a fixed pair-closed set admitting a non-self-member | Two-row one-relation interpretation of Z₂ and converse interpretation by finite-member codes | [1,356](z2-membership/multicode/driver/fused.tm) on the generic compiler |
+| A3 | A2 on the native Chang/Z222 proof enumerator | Directed probe inclusion recovers equality inside the pair-closed set. The reverse interpretation in Z₂ uses finite-coded members and a distinct falsity convention. | [360](../z2-native-k-20261128/native.tm) |
+
+The earlier strong-Collection KP machine still has [1,677 states](../compact-set-schemata-20261127/kp-schema-20261127/FINDINGS.md). For A2 the preceding version with an additional Extensionality axiom used 1,366 states. The numerical schema A1 and membership theory A2 have separate proofs. [KP proof, countermodels and gate limitations](../compact-set-schemata-20261127/kp-schema-20261127/cumulative/CUMULATIVE.md) · [Two-row interpretation and generic build](z2-membership/multicode/README.md) · [Earlier numerical neighbor variant](neighbor-variant.md)
+
+## Sources and mathematical checks
+
+| ID | Input and consumer | Application checked |
+|---|---|---|
+| S1 | [Simpson, *Subsystems of Second Order Arithmetic*, second edition, Definition I.2.4](https://assets.cambridge.org/97805218/84396/excerpt/9780521884396_excerpt.pdf), for A1 and A2 | The source allows arbitrary formulas with number and set parameters and requires the comprehension output to be fresh. The lower proofs supply these instances uniformly. In A1 only the bounded induction formula with parameter C and the elementary odd pullback are charged to the base. |
+| S2 | [Matthews and Rathjen, *Constructing the constructible universe constructively*, published paper](https://www.sciencedirect.com/science/article/pii/S0168007223001495), [author version, §5, Lemma 5.6 and Theorems 5.7–5.8](https://eprints.whiterose.ac.uk/212606/1/Constructing_L_Endform.pdf), for K2 | The hierarchy is Σ-definable, its limit levels are transitive, its class satisfies the relativized base axioms and constructibility. The source even proves this over intuitionistic bases with its indicated Infinity hypothesis. Classical KP with successor Infinity has ω, by bounded Separation on an inductive set using the finite-ordinal characterization. The K2 argument uses monotonicity, continuity, absolute membership-bounded pool tests, and transitivity at the final limit. Only the least eligible stage must be selected. |
+| S3 | [Anton Freund, *Type-Two Well-Ordering Principles, Admissible Sets, and Π¹₁-Comprehension*, thesis, §1.3, Proposition 1.3.13 and its proof](https://etheses.whiterose.ac.uk/id/eprint/20929/1/Freund_AJ_Mathematics_PhD_2018.pdf), in the KP engineering note | Fixed truth and substitution facts can cover bounded axiom instances in a finite KP core, with full set induction handled separately. This optional approach has no measured native machine here. It is unnecessary for K1–K2. |
+| S4 | [Prior compact-schema checkpoint](../compact-set-schemata-20261127/README.md), for table claims | The ordinary inference system, variable binding, generic proof enumeration and compiler are inherited. New checks bind the changed theory rules and literal tables. The independent paper arguments for the new theory presentations and the unbounded compiler calibration are separate dependencies. |
+
+## Findings
+
+| ID | Objection or failed variant | Disposition |
+|---|---|---|
+| F1 | Direct element-to-element closure inside a transitive hull might already recover KP. | Rejected by the initial-ordinal countermodel on paper p. 2. K1–K2 explicitly request pools. Conversely, collecting *all* possible witnesses to the subset relation yields a power set. A pool only has to meet each request. |
+| F2 | Countably many finite choices of witness sets need not agree. | K1 uses two set-indexed applications of Collection. K2 instead chooses least constructible *stages* before collecting their unique finite iterations. The proof gives a class interpretation for K2. |
+| F3 | A1 might require induction for the impredicative predicate or a set coding its graph. | The formula substituted for R is syntactic. The only induction predicate is membership of 2n in C. Old variants used a lower interval or both neighboring indices. The new reduction uses only the current number and proves both implications for each odd index. |
+| F4 | Without Extensionality, different ordered-pair codes can represent the same coordinates. | A2 proves disjointness between fibers for different coordinates. It interprets equality of numbers by synchronized successor depth. The [duplicate-code test](z2-membership/multicode/stress-receipt.json) covers 47,989 synchronous pairs as a finite control for the paper proof. |
+| F5 | Counts alone might certify halting exactly on ordinary contradictions. | The finite checks below establish the listed bindings, startup and transition equations. The semantic endpoint additionally uses the interpretations and inherited unbounded search and compiler proofs. The endpoint for a new table has no end-to-end kernel verification here. |
+| F6 | The first 344-state native gate treated an infinite bitset as an eligible pair member because it is absent from every membership probe. | The 360-state gate reverses the two pair tests. The known member supplies a singleton probe, so each accepted object must share its finite code. The 344 table is excluded. [Native argument, including the distinct-label and falsity cases](../z2-native-k-20261128/README.md) |
+
+## Reproduction
+
+For KP, change to [the cumulative build directory](../compact-set-schemata-20261127/kp-schema-20261127/cumulative/). Run `node build.mjs`, `python -B verify.py hull` and `python -B verify.py shallow`. The independent replays from the assembled files checked respectively 3,419 and 3,429 marked transitions, reproduced 587,005 and 593,153 startup steps, and rejected the changed write and the zero mask for both tables.
+
+For A2, run `node export-rules.mjs`, `node fused-fold.mjs` and `python -B check_binding.py` in [the driver directory](z2-membership/multicode/driver/), then run `python -B stress.py` in its parent. The assembled evidence matched the two abstract rows, all 38 retained generic rules, 2,751 marked transitions and the saved startup record of 42,003,261 steps. The binding checker rejected a missing freshness premise, a missing distinctness premise and a changed write. [Artifact digests](z2-membership/MANIFEST.sha256.json)
+
+For A3 run `python -B verify.py` in [the native directory](../z2-native-k-20261128/). The independent specification checks 52 cases of variable binding and guard behavior. The replay regenerates the literal candidate and compares the complete table, program, projection and both receipts byte for byte. It also rejects a changed initial write. The 487-operation formula uses the first 164 original donor operations and compiles to 396 working states before merging. Its named-to-numerical proof uses the donor logical heads, renaming and generalization, the corrected membership direction, and the two-row interpretation in A2. The transfer for this altered gate is manuscript-level.
+
+Run `pdflatex -interaction=nonstopmode -halt-on-error schema.tex` to typeset the three-page paper. The review used the printed formulas, checked the degenerate and counterexample cases listed here, and reran the literal and rule checks from the publication directories. Evidence is author-reviewed. No cross-family audit is represented.
