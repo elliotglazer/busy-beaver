@@ -4,6 +4,8 @@ This private repository archives the machines studied in this project, reproduci
 
 The [Q75239 paper](research-notes/sefa-bb-determination-20261127/q/Q75239.pdf) proves the segmented-history result in IΔ₀ + Ω₁. The [EFA1732 paper](research-notes/sefa-bb-determination-20261127/efa/EFA1732.pdf) proves both the full-history calibration and the numerical determination result in EFA. [Protocol A release record](research-notes/sefa-bb-determination-20261127/RELEASE.md).
 
+The [1,413-state KP candidate](research-notes/kp-fused-20261128/TRANSFER.md) implements the same 48 rules as KP1677. Its verification includes both decoded rule streams and the binary startup trace.
+
 The [KP and second-order arithmetic schemas](research-notes/kp-z2-hulls-20261128/README.md) include a direct KP presentation, a cumulative hull interpreted in constructible sets, and a numerical schema equivalent over RCA_0 to full comprehension. The separate one-relation Z2 construction gives a [360-state candidate](research-notes/z2-native-k-20261128/README.md) with a paper calibration and literal replay.
 
 The [222-state Zermelo candidate](research-notes/z-native-k-20261128/README.md) restricts the witnesses that trigger Chang's K hull. Its 224-state companion retains 135 of the 141 native gate operations. Both include ordinary consistency arguments, literal tables and replayable transition certificates.
