@@ -8,7 +8,7 @@ Here BB counts steps until first halt on the blank tape of a binary n-working-st
 
 | Object theory | n | Evidence for the numerical statement |
 |---|---:|---|
-| SEFA | 322 | The proof specializes the ordinary SEFA322 calibration. Its syntactic proof printer is justified on paper. The implementation replay covers 8,804 cases. [Paper](sefa/SEFA322.pdf) · [Text](sefa/SEFA-ORDINARY-BB322.md) |
+| SEFA | 322 | The proof specializes the ordinary SEFA322 calibration. Its syntactic proof printer is justified on paper. The implementation replay covers 8,804 cases. [Paper](sefa/SEFA322.pdf) · [Peer review](review/sefa322-peer.md) |
 | PRA | 235 | A halting history yields an ordinary refutation by printing Horn derivations. The opposite direction used for determination is a fixed PRA proof. [Paper](pra/determination.pdf) · [Peer review](review/pra-peer.md) |
 | PA | 184 | A halting history yields an ordinary refutation for the pinned Foundation proof predicate. A fixed PA proof supplies the other direction needed for determination. Full two-way calibration inside SEFA remains open. [Paper](pa/SEFA-PA184.pdf) · [Text](pa/SEFA-PA184.md) · [Peer review](pa-peer/REVERSE-FOUNDATION-REVIEW.md) |
 | Zermelo set theory | 1,480 | For ordinary flat Hilbert proofs of Z with Infinity, Foundation and full Separation, the paper obtains the numerical theorem already in EFA. [Paper](z/Z1480-SEFA.pdf) · [Review](review/Z1480.md) |
