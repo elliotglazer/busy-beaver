@@ -32,6 +32,7 @@ Run from this directory with Python 3.10 or later, with assertions enabled. The 
 python -B check_interpretation.py
 python -B backend/check_cfg.py
 python -B direct/check_labels.py
+python -B direct/check_prefix.py
 python -B direct/check_cut.py
 python -B direct/replay_winner.py
 ```

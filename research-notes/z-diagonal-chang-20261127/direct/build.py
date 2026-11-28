@@ -94,9 +94,11 @@ def build(words, method="balanced"):
     t[157,0],t[157,1]=t[new,0],t[new,1]
     # Assign literal source successors before independently executing them.
     expected={}
+    emitted_word=[]
     i=0
     while i<len(records):
         addr,_,l,h,op=records[i]
+        emitted_word.append(op)
         count=sum(1 for k in range(l,h) if k not in removed)
         block=records[i:i+count]
         names={orig:p for p,orig,*_ in block}
@@ -106,6 +108,7 @@ def build(words, method="balanced"):
             inst=S['cfg'][orig];skip=1 if inst[0]=='jump' else 2
             expected[p]=(inst[:skip],[names[j] for j in inst[skip:]])
         i+=count
+    assert emitted_word==original_word, "native address-tree leaf order differs from the axiom program"
     for i,(p,_) in enumerate(S["sites"]):
         if i in removed or lo<=i<hi:continue
         inst=S['cfg'][i];skip=1 if inst[0] in ('jump','halt') else 2
