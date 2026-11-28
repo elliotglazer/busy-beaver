@@ -4,6 +4,8 @@ This private repository archives the machines studied in this project, reproduci
 
 The [Q75239 paper](research-notes/sefa-bb-determination-20261127/q/Q75239.pdf) proves the segmented-history result in IΔ₀ + Ω₁. The [EFA1732 paper](research-notes/sefa-bb-determination-20261127/efa/EFA1732.pdf) proves both the full-history calibration and the numerical determination result in EFA. [Protocol A release record](research-notes/sefa-bb-determination-20261127/RELEASE.md).
 
+The [222-state Zermelo candidate](research-notes/z-native-k-20261128/README.md) restricts the witnesses that trigger Chang's K hull. Its 224-state companion retains 135 of the 141 native gate operations. Both include ordinary consistency arguments, literal tables and replayable transition certificates.
+
 The [265-state Zermelo candidate and 272-state direct-Infinity variant](research-notes/z-power-fold-20261127/README.md) fold Extensionality and Infinity into a single power-bounded schema. The checkpoint includes the literal tables, ordinary consistency arguments, cost breakdown and reproducible transition checks.
 
 The [weakened K checkpoint for Zermelo set theory](research-notes/z-diagonal-chang-20261127/README.md) contains the 352-state power-bounded candidate and the 381-state deletion-free diagonal K candidate, with literal tables, paper interpretations and replayable physical checks.
