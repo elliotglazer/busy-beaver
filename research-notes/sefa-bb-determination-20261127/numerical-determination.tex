@@ -1,0 +1,78 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\EA}{\mathrm{EA}}
+\newcommand{\SEFA}{\mathrm{SEFA}}
+\newcommand{\Prv}{\mathrm{Pr}}
+\newcommand{\BB}{\mathrm{BB}}
+\title{A weak metatheory for numerical Busy Beaver determination}
+\author{Champion metatheory papers}
+\date{November 2026}
+\setlength{\emergencystretch}{1.5em}
+\begin{document}
+\maketitle
+\begin{abstract}
+An ordinary proof of a specific Busy Beaver value gives an upper bound on the running time of a fixed machine. We give a uniform proof-code argument that turns such a bound into a contradiction under ordinary consistency. The machine-specific hypotheses are asymmetric. One concerns the extraction of an ordinary refutation from a halting run in the weak metatheory. The other can be discharged by a single proof in the object theory.
+\end{abstract}
+
+\section{The sentence}
+Write $S=\EA+\operatorname{Tot}(\operatorname{superexp})$, where $\EA$ denotes bounded induction with exponentiation. We fix the iteration $a_0=1$, $a_{i+1}=2^{a_i}$. This is the theory called SEFA in the champion papers. Let $T$ be a fixed object theory equipped with an ordinary syntactic proof predicate and a specified interpretation $I$ of arithmetic. For an arithmetic theory $I$ can be the identity. In a set theory the interpretation fixes the natural numbers and how numerals are inserted into its language.
+
+Fix a standard positive $n$. Machines have $n$ working states, a separate halt state and a binary blank tape. Time counts the first transition into the halt state. Write $H_e(t)$ for first halting at step $t$ of the machine with table $e$. Smaller tables can be padded with unreachable working states. Let $V_n(b)$ assert that at least one of the tables halts at step $b$ and that every table which halts does so by $b$. The expression $\BB(n)=b$ in these papers abbreviates $V_n(b)$.
+
+Let $\operatorname{numsub}(A,b)$ form the sentence obtained by inserting the numeral for $b$ into the specified one-free-variable formula of code $A$. Put
+\[
+ D_n(T)=\exists b\,\exists p\,
+ \operatorname{Proof}_T(p,\operatorname{numsub}(\ulcorner V_n^I(x)\urcorner,b)),
+ \qquad C_T=\neg\Prv_T(\ulcorner\bot\urcorner).
+\]
+Here $\Prv_T(a)$ abbreviates $\exists p\,\operatorname{Proof}_T(p,a)$. The predicate in $D_n(T)$ is checked in the metatheory. A proof by $T$ that a maximum exists does not produce a proof of any particular numeral instance.
+
+\section{Proof operations}
+Assume the ordinary presentation of $T$ has elementary, witness-bearing axiom and proof verification. Its arithmetic interpretation realizes the usual derivability conditions and the elementary proof operations for fixed bounded calculations, all verified in EA. When $I$ interprets arithmetic, $\Box A$ denotes the object formula representing ordinary $T$-provability of $A$ on its interpreted naturals. The formula $C_T^I$ must use the same ordinary proof notation. These requirements have to be checked for each presentation.
+
+\begin{lemma}
+Under these proof-operation hypotheses EA proves
+$\Prv_T(\ulcorner C_T^I\urcorner)\to\Prv_T(\ulcorner\bot\urcorner)$.
+\end{lemma}
+\begin{proof}
+Fix a diagonal sentence $G$ and a $T$-proof of $G\leftrightarrow\neg\Box G$.
+Inside $T$, $\Box G$ implies both $\Box\Box G$ by the third derivability condition and $\Box\neg\Box G$ by the fixed equivalence and the second condition. Consequently $\Box G\to\Box\bot$. Taking the contrapositive and using the diagonal equivalence gives a fixed $T$-proof of $C_T^I\to G$.
+
+Given a proof $q$ of $C_T^I$, append that fixed proof and modus ponens to obtain a proof $r$ of $G$. Append the forward implication of the diagonal equivalence to $r$ to obtain a proof of $\neg\Box G$. Verify the concrete proof code $r$ inside $T$ to produce a proof of $\Box G$. The two derivations combine to give a refutation. EA checks these fixed concatenations and the elementary witness-verification operation for arbitrary $q$. This proves the metatheoretic implication without assuming reflection for $T$.
+\end{proof}
+
+\section{Transfer from a machine to numerical determination}
+For a fixed table $M$ let $U_M=\forall t\,\neg H_M(t)$. A complete $b$-step run can be packed as $b+1$ rows of $2b+1$ tape cells with state and head fields. Treat the halt state as absorbing for bounded simulation and separately record first entry. For fixed $M$ this uses $O((b+1)^2)$ bits. EA verifies every row, uniqueness of the bounded computation and survival through step $b$ whenever no first halt occurs by $b$. Numerals in a printed derivation may be unary because the bounds concern their numerical values.
+
+\begin{theorem}
+Suppose $M$ has at most $n$ working states. In addition to the proof-operation hypotheses, assume
+\begin{enumerate}
+\item $S\vdash \exists t\,H_M(t)\to\Prv_T(\ulcorner\bot\urcorner)$;
+\item there is a fixed ordinary $T$-proof of $U_M^I\to C_T^I$.
+\end{enumerate}
+Then $S\vdash C_T\leftrightarrow\neg D_n(T)$.
+\end{theorem}
+\begin{proof}
+From any refutation, append a fixed explosion proof of $V_n^I(0)$. EA therefore proves $\neg D_n(T)\to C_T$.
+
+For the forward direction work in $S$. Assume $C_T$ and suppose $p$ is a $T$-proof of $V_n^I(\bar b)$. The first machine hypothesis gives $U_M$. Compute the first $b$ steps. The resulting rectangular history witnesses that the machine survives all of them. EA can certify this bounded calculation in $T$ by formalized $\Sigma_1$-completeness for the elementary trace checker and a fixed interpreted proof of deterministic bounded simulation. It obtains a proof of $(\forall t\leq\bar b\,\neg H_M(t))^I$. No witness for the machine attaining $b$ is required.
+
+Instantiate the upper-bound conjunct of $p$ with the fixed (padded, if needed) table $M$. This gives a $T$-proof of $(\forall t\,(H_M(t)\to t\leq\bar b))^I$. Join the two proofs to obtain a $T$-proof of $U_M^I$. Append the second machine hypothesis to get a $T$-proof of $C_T^I$. The lemma yields an ordinary refutation, contradicting $C_T$ in $S$. All operations are verified for coded $p,b$, including nonstandard inputs in models of $S$.
+\end{proof}
+
+The same conclusion follows if the second hypothesis is replaced by an $S$-proof of $C_T\to\neg\Prv_T(\ulcorner U_M^I\urcorner)$. Stop the argument immediately after constructing a proof of $U_M^I$ and use that implication. This variant allows a syntactic transfer of provability to an auxiliary theory.
+
+A full machine calibration proved in $S$ supplies the first hypothesis and supplies the second when $T$ can use its interpreted version. A stronger metatheory proving the full calibration can also supply the second hypothesis when $T$ can use its proof. It still takes an argument in $S$ to discharge the first. From a halting trace and a $T$-proof that halting entails the existence of a refutation one gets a $T$-proof of the \emph{existence} of a refutation. This alone supplies no refutation in $S$. The theorem uses ordinary consistency and requires no assumption of $\Sigma_1$-soundness.
+
+\begin{thebibliography}{9}
+\bibitem{bek} L.~Beklemishev, \emph{Reflection principles and provability algebras in formal arithmetic}, Russian Mathematical Surveys 60 (2005).
+\href{https://www.mathnet.ru/links/0f2b7ab215989197f0a05336e81f1ff7/rm1401_eng.pdf}{Author's article}.
+\bibitem{ab} S.~Artemov and L.~Beklemishev, \emph{Provability logic}, Handbook of Philosophical Logic.
+\href{https://sartemov.ws.gc.cuny.edu/files/2012/10/Artemov-Beklemishev.-Provability-logic.pdf}{Chapter}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,85 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=1.03in]{geometry}
+\usepackage[colorlinks=true,urlcolor=blue]{hyperref}
+\newcommand{\Prf}{\operatorname{Prf}_T}
+\newcommand{\Prov}{\operatorname{Prov}_T}
+\newcommand{\num}{\operatorname{subNum}}
+\newcommand{\botc}{\ulcorner\bot\urcorner}
+\newcommand{\T}{\mathrm{SEFA}}
+\setlength{\emergencystretch}{3em}
+\title{Ordinary SEFA and numerical proofs of \(BB(322)\)}
+\author{}
+\date{Working paper, 27 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For the published 322-state blank-tape machine, the source comparison identifies absence of a complete physical halting history with ordinary consistency of superexponential function arithmetic. Using that comparison, we show inside the same theory that consistency is equivalent to the absence of a proof of any numerical value for the step-count Busy Beaver function at 322. The physical quotient and a guarded equality deduction have executable certificates. The uniform comparison with unrestricted ordinary proofs remains a paper argument.
+\end{abstract}
+
+\section{The statement and machine}
+Let \(T\) be classical first-order \(\mathrm{EA}+\mathrm{Tot}(\mathrm{superexp})\), with exponentiation in the arithmetic language, bounded induction, and totality of the coded tower with \(h_0=1,\ h_{i+1}=2^{h_i}\). Fix the ordinary proof checker of the calibration, with unrestricted intermediate formulas, the usual generalization rule and unrestricted cuts or their Hilbert equivalent. Write \(C=\neg\Prov(\botc)\). A change of arithmetic presentation or numeral convention requires its corresponding proof-code comparison.
+
+The deterministic machine \(M\) has a blank two-way binary tape, start control 0, 322 working controls and terminal control 322. A step counts the transition entering halt. Let \(N\) assert absence of a complete first-halting history for this particular table. Write \(B(v)\) for the statement that some such 322-state machine first halts at time \(v\) and that every such first halt occurs by \(v\). Define
+\[
+D=\exists n\,\exists p\;\Prf\bigl(p,\num(\ulcorner B(v)\urcorner,v,n)\bigr).
+\]
+The substitution inserts the numeral before its sentence is checked. A proof of the existence of a maximum has a different conclusion.
+
+\paragraph{Theorem (with the machine calibration below).}
+\(T\vdash C\leftrightarrow\neg D.\)
+Here the maximum is over running times; only the upper-bound half of \(B\) will be used. No numerical value of \(BB(322)\) is computed.
+
+\section{The SEFA322 calibration}
+The arithmetic input to the theorem is the published paper-level comparison \(T\vdash N\leftrightarrow C\). Its two directions have different uses in the proof. We record how the comparison is obtained and which parts have been replayed.
+
+\paragraph{From 360 states to 322.}
+The donor and quotient implement the same 21-schema calculus. The source's full-frame register and padding invariants supply coverage between successive instruction boundaries. A symbolic segment replay treats arbitrary natural gap and register values; repeats of a literal self-loop are compressed and the register-box summaries use a separately protected row bank. The quotient checker verifies, for each covered donor pair \((q,b)\), that an action \((w,d,t)\) becomes exactly \((w,d,\pi(t))\) at \((\pi(q),b)\). The initial states agree, working states remain working and only the terminal maps to halt. Physical induction from blank preserves the entire tape and head and projects the control. Given a quotient history, replay the deterministic donor for the supplied duration and compare prefixes; there is no need to choose a compatible sequence of preimages. These are full written histories. Nine control bits suffice for both machines.
+
+\begin{center}\begin{tabular}{lr}
+Symbolic source cases & 8,804\\
+Covered donor state/read rows & 650\\
+Donor working controls on those rows & 327\\
+Working images & 322\\
+Blank startup steps to the first AX frame & 128,704\\
+Head and quotient control at that frame & \( -2,\ 75\)
+\end{tabular}\end{center}
+The quotient itself has \(644\) printed transitions. The count 650 refers to rows of the donor. The runtime-only replay deliberately skips startup; the enclosing verifier separately checks it on the two tapes. The symbolic execution checks transitions for the source's covered cases; their applicability to every reached step uses the invariant above.
+
+\paragraph{From raw proofs to ordinary refutations.}
+The calculus extends the nineteen-equation supplier by two leaves. Composition with the new atom 29 encodes \(H(0)=1\) and \(H(Sx)=2^{H(x)}\). The bare contradictory equation is converted by the old bridge to raw target \(1\). In the auxiliary language \(T^*\) with \(H\), interpret the numerical syntax by bounded graphs and use the old composition, pairing, bounded sum and bounded equality-induction proof schemata. Interpret atom 29 by \(H\). To eliminate a particular \(H\)-language bounded induction, fix its induction horizon, include the parameters and bound terms, and obtain finitely many successive monotone bounds by tower totality. Under those bounds graph witnesses can be quantified in the original bounded language. This builds an ordinary \(T\) deduction without evaluating raw descriptions of unbounded input complexity. With source execution and full-history bounds, a literal halt consequently supplies ordinary inconsistency; its contrapositive is \(C\to N\).
+
+\paragraph{From ordinary refutations to raw proofs.}
+The published construction first interprets an ordinary refutation in \(T^*\). Equality on the original signature is handled by guarded congruences. Replace induction uses by proved universal input clauses before pure first-order cut elimination; arithmetic induction rules cannot simply be left in the calculus being normalized. Interpret the resulting ground terms by raw descriptions and the ground matrices by stabilized Boolean expressions. Witness terms for the new universal presentation use their supplied descriptions and are not assigned unrestricted congruence axioms. Herbrand extraction and the propositional contradiction produce the bare contradictory equation. The coded tower funds cut elimination as the rank varies (Beklemishev, \S2). Together with the source compiler and its complete-history bounds this direction gives \(N\to C\). It is used below as a fixed ordinary \(T\) theorem.
+
+A necessary new guard is \(Q_H\): guarded equality of two numerical representatives implies guarded equality after applying \(H\). The serialized certificate for this one step contains \(181{,}513\) AX/MP rows and \(211{,}325\) shared syntax nodes. Its two zero faces, simultaneous-successor gap and final equality are checked at zero-based rows \(181351,181363,181509,181512\). The proof checker reconstructs the schema instances and MP premises without using the generator. Syntax sharing does not add a proof rule.
+
+\paragraph{Review boundary.}
+The covered-row verifier and the serialized \(Q_H\) proof were replayed for this edition. The earlier dependency review identifies the preceding two uses of the calibration. It does not independently execute a full transformation of arbitrary ordinary proofs, its formalization inside \(T\), or the unbounded source comparison. Those are results claimed by the donor's paper argument. Treating only the executable certificates as established leaves the theorem conditional on that comparison.
+
+\section{The proof at a specified numeral}
+Fix a candidate bound \(n\). A rectangular history of duration \(n\) uses the cells \([-n,n]\), a one-hot head vector, and a control field. Twelve control bits give row width \(4n+14\). A header and a leading marker fit with the \(n+1\) rows below \(2^{20(n+2)^2}\) in the chosen simulation coding. Extra leading zero control bits can be inserted or removed by a bounded pass for the donor format. Bounded induction, using this common capacity, constructs either the first halt by time \(n\) or a complete prefix whose rows all have working controls. A shorter halt can be copied to its smaller window. The head is at distance at most \(i\) at step \(i\), so cells outside \([-i,i]\) are blank. Comparing prefixes proves in \(T\), for the fixed working-prefix check \(W\) and the instance of the literal halt check \(J\),
+\[
+ W(n,u)\ \longrightarrow\ \forall t\leq n\;\forall h\,\neg J(t,h).
+\]
+Under \(C\), the input \(C\to N\) rules out the halt branch.
+
+The concrete working prefix also gives an \emph{ordinary proof} of \(W(\bar n,\bar u)\). For a fixed bounded formula, print the evaluations of its closed terms by their arithmetic recurrences and the resulting equality or order cases. For a true bounded universal, print the instances and prove the initial interval one successor at a time. A false one uses its counterexample; Boolean connectives and bounded existentials use the corresponding finite rules. The nesting of bounded quantifiers and exponentiation terms in this fixed verifier is fixed. The numeral lengths, loop counts and ordinary proof codes are consequently bounded by elementary functions of the numerical inputs. Bounded induction with this capacity verifies the printer. This proof check does not call the tower function on a term of variable nesting depth.
+
+Suppose now that \(C\) and that \(p\) proves \(B(\bar n)\). Specialize its upper bound at the literal table. Append the working-prefix proof and the preceding determinism theorem. The result is an ordinary proof of \(N\): time \(t\le n\) is excluded by the prefix and time \(t>n\) by the upper bound. Append the fixed proof of \(N\to C\). In the outer theory we have established
+\[
+ T\vdash C\land D\ \longrightarrow\ \Prov(\ulcorner C\urcorner).
+\]
+The ordinary proof just constructed has no consistency assumption. Consistency was used outside it to select which finite simulation occurs.
+
+For completeness, write \(P(A)=\Prov(\ulcorner A\urcorner)\). Proof concatenation proves the distribution condition. Given a particular proof of \(A\), the fixed bounded proof verifier can certify it inside \(T\), so \(P(A)\to P(P(A))\). Diagonal substitution yields a fixed \(G\) with \(T\vdash G\leftrightarrow\neg P(G)\). Consequently \(P(G)\) implies both \(P(\neg P(G))\) and \(P(P(G))\), and hence \(P(\bot)\). Thus \(C\to\neg P(G)\) and \(C\to G\). Certifying the latter fixed theorem gives \(P(C)\to P(G)\), so \(P(C)\to P(\bot)\). Combining this with the constructed proof excludes \(D\) under \(C\). Conversely an ordinary refutation extends by explosion to a proof of \(B(\bar 0)\). This gives \(\neg D\to C\) and proves the assertion for every internally coded numeral. No external arithmetic soundness hypothesis is used.
+
+\section*{Sources and reproduction}
+The release paths below are relative to the \href{https://github.com/elliotglazer/busy-beaver}{Busy Beaver repository}. The literal table in \texttt{machines/sefa322} has SHA-256
+\begin{center}\small\ttfamily
+e1fa8155a2bd34533c2162a2375cdb09\\
+dc5e1d2dedebfbc725be91f86a3b75be
+\end{center}
+Consult \texttt{TRANSFER.md} in \texttt{machines/sefa360} for the ordinary/raw proof comparison, and in \texttt{machines/sefa322} for the physical quotient. In the latter directory, run \texttt{verify.py} with the sibling SEFA360 packet and the released K215 lanes directory as arguments. The \texttt{qh-certificate} directory supplies the guard, the four expected endpoints, and the replay-only option of \texttt{translate.py}. The determination project's \texttt{FINDINGS.md} records the dependency status under D04. For the ambient cut-elimination theorem see \href{https://www.phil.uu.nl/ozsl/articles/beklemishev03.pdf}{L.\ Beklemishev, \emph{Proof-theoretic analysis by iterated reflection}}. Neither the present composition nor the full ordinary proof printer has a serialized Hilbert or kernel proof here.
+\end{document}

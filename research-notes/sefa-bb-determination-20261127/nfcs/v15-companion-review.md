@@ -1,0 +1,17 @@
+# NF+CS197 manuscript comparison review
+
+## Result
+
+Version 15 supplies an explicit paper theorem in PRA for the comparison required by the lower bound. Write A₀ for bare NFU with Dedekind Infinity and unrestricted Cantorian Sets, T for pure NF with unrestricted Cantorian Sets, and M for ZFC augmented by one existence sentence for each finite Mahlo level. Proposition choiceless-nfua-pra (TeX lines 10721–10752) gives the PRA equivalence of the ordinary consistencies of A₀, NFUA with Choice, and M. The third row of Theorem atomless-six (around lines 13630–13767) gives the PRA equivalence for T and M. Composing in the indicated direction yields PRA ⊢ Con(A₀) → Con(T). This supersedes the earlier archive-only assessment of the availability of a PRA statement.
+
+## Source reductions
+
+The first proposition explicitly removes both Choice and primitive type-level pairing from the hypotheses on A₀. Its forward direction first uses the syntactic class-tree interpretation and then the class-tree-to-NFUA lemma (around lines 10493–10719). The latter constructs a countable coded model and diagram in WKL₀ and uses the class-ultrafilter construction and shifted term ultrapower. The descending arithmetic step invokes Π⁰₂ conservation of WKL₀ over PRA. The consistency implication admits the form ∀p ∃q (¬Prf_target(p,⊥) ∨ Prf_source(q,⊥)) with recursive proof checks under the manuscript’s proof coding. The finite-Mahlo comparison is separately supplied by Proposition nfua-pra (around line 13050). Its scheme permits a finite derivation to mention only finitely many Mahlo levels.
+
+For the atomless step the relevant direction is Con(M) → Con(T). The argument around lines 13732–13767 prepares a finite fragment with extra predicates, bounds its preparation by a sufficiently high finite Mahlo level, and uses separated supports and a mixed graph to recover the singleton map on represented Cantorian fields. Applying this to every represented Cantorian field is essential for unrestricted CS. A construction confined to well-orderable fields would establish a weaker endpoint. The manuscript identifies the finite-control work as author-written and self-audited and cites detailed work items A30–A31. I checked the stated endpoints, hypotheses, dependency direction and metatheory. I have no independently checked derivation of those finite-control lemmas or of their uniform proof transformations. This is a manuscript-dependent paper result.
+
+## Use in object arithmetic
+
+Once a fixed native interpretation J of PA in T and compatible proof predicates are supplied, the single PRA theorem can be transferred to T. PA proves the defining recursions and totality for each of the finitely many primitive-recursive symbols in a fixed proof, and proves its quantifier-free induction instances. Interpret that PA proof through J. A difference in proof encodings requires internal verification of proof-code conversion in each direction actually used. With those conversions, T proves Con(A₀)ᴶ → Con(T)ᴶ. Checking a supplied fixed finite T-derivation in outer SEFA suffices for this comparison step. This review supplies no numerical derivation code.
+
+The reduction uses a specific WKL₀ conservation theorem. ACA₀ has the arithmetic strength of PA, so formalization in ACA₀ alone would give no general transfer to PRA. A separate object-level argument must still connect nonhalting of the literal machine to Con(A₀)ᴶ. The comparison theorem does not mention the machine, its chart or its proof-search simulation.

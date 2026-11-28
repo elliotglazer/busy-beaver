@@ -1,0 +1,406 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{3em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\Z}{\mathsf Z}
+\newcommand{\EFA}{\mathsf{EFA}}
+\newcommand{\SEFA}{\mathsf{SEFA}}
+\newcommand{\Con}{\operatorname{Con}}
+\newcommand{\Prf}{\operatorname{Prf}}
+\newcommand{\Prov}{\operatorname{Pr}}
+\newcommand{\BB}{\operatorname{BB}}
+\newcommand{\sq}[1]{\ulcorner #1\urcorner}
+\newcommand{\N}{\mathbb N}
+\title{Ordinary consistency of Zermelo set theory and proofs of the value of BB(1480)}
+\author{Research note}
+\date{27 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For the ordinary first-order proof predicate of Zermelo set theory with
+Foundation and full Separation, superexponential function arithmetic proves
+that consistency is equivalent to the absence of a Zermelo proof of any
+numeral value for the step-count Busy Beaver function at 1,480 states.
+The machine used here searches directly for an ordinary Zermelo refutation.
+Its calibration supplies both directions of the consistency test. We give
+uniform proof transformations for the finite simulation and the second
+incompleteness step. They apply even to an alleged proof of an incorrect
+value. No soundness hypothesis on Zermelo set theory is needed.
+\end{abstract}
+
+\section{Statement and conventions}
+
+Write \(\Z\) for classical first-order set theory in equality and membership
+with Extensionality, Empty Set, Pairing, Union, Power Set, Infinity in its
+von Neumann successor form, Foundation, and full Separation with parameters.
+Choice and Replacement are absent. The ordinary proof system and its coding
+are specified below. The object theory in every provability predicate in
+this note is this \(\Z\). The external arithmetic in which we derive the
+displayed equivalence is \(\SEFA\).
+
+For definiteness take the arithmetic core \(\EFA=I\Delta_0+\exp\), using
+bounded induction in the usual exponentiation presentation. By
+\(\SEFA\) we mean its extension asserting totality of the superexponential
+iteration \(s(0)=1,\ s(i+1)=2^{s(i)}\), expressed by the existence of a
+finite coded iteration for each length. The proof uses only the elementary
+core. Thus the conclusion also holds in ordinary presentations extending
+that core with a function symbol for the iteration and its defining axioms.
+The coding-specific elementary claim will be distinguished from the
+previous machine result stated in primitive recursive arithmetic.
+
+Fix \(n=1480\). A machine has working states \(0,\ldots,n-1\), initial
+state 0, terminal label \(n\), and a two-way tape initially filled with
+zeros. Each of its \(2n\) transitions writes a bit, moves one cell left or
+right and goes to a working state or the terminal label. The transition
+entering halt counts as a step. Enumerate all tables by their \(2n\)
+base-\(4(n+1)\) digits, ordered by state then read bit. Digit \(4j+2d+w\)
+means target \(j\), direction \(d\) (right is 1), and written bit \(w\).
+The first row is the least significant digit. Put \(A_n=(4(n+1))^{2n}\).
+The finite enumeration includes tables with unused working labels.
+
+In a history of duration \(t\), each of \(t+1\) rows records its control
+(11 bits), the head position offset by \(t\) (at least one bit, otherwise
+\(\lceil\log_2(2t+1)\rceil\) bits), and the \(2t+1\) bits in columns
+\(-t,\ldots,t\). Fields are most significant bit first. Pair the resulting
+packed integer \(g\) with \(t\) as
+\((t+g)(t+g+1)/2+g\). Let \(R(e,h)\) verify this format, the blank
+initial row, every full transition, working controls before the last row,
+and the terminal control there. Write \(d(h)\) for its duration.
+The checker rejects excess bits and uses the field widths to recover
+leading zeros. Each test is bounded with exponentiation. We choose the
+following arithmetic formula for the value statement:
+\begin{align*}
+ V_n(x) \ \equiv\ {}&
+  \forall e<A_n\,\forall h\,
+       (R(e,h)\longrightarrow d(h)\le x)\\
+ &{}\land\bigl(x=0\ \lor\
+      \exists e<A_n\,\exists h\,(R(e,h)\land d(h)=x)\bigr).
+\end{align*}
+This defines the maximum halting time with zero as the default. Only the
+first conjunct is needed in the difficult direction.
+
+Let \(v(k)\) be the code of the \emph{closed set-theoretic sentence}
+expressing \(V_n(\bar k)\) on \(\omega\). The numeral-substitution operator
+acts on the formula code, with \(k\) supplied by the metatheory. In
+particular, a single Zermelo proof of an existential statement involving an
+unspecified \(k\) is a different assertion. Write
+\(\Prov_\Z(a)=\exists p\,\Prf_\Z(p,a)\) and
+\(C=\neg\Prov_\Z(\sq{\bot})\).
+
+\begin{theorem}\label{main}
+For the step convention, table and proof coding above,
+\[
+ \SEFA\ \vdash\
+ C\quad\longleftrightarrow\quad
+ \neg\exists k\ \Prov_\Z(v(k)).
+\]
+The outer quantifier ranges over the numbers of the metatheory, including
+nonstandard \(k\) in its nonstandard models.
+\end{theorem}
+
+\section{Ordinary proofs and the direct machine}
+
+The primitive formula tags are falsity, implication, universal
+quantification, equality and membership. Terms are variables. The Hilbert
+schemes are K, S, Peirce, ex falso, universal instantiation at a
+substitutable variable, distribution over implication, and introduction
+\(P\to\forall xP\) for \(x\) absent free from \(P\). Equality has
+reflexivity, symmetry, transitivity and substitution in either argument of
+membership. Inference uses modus ponens and generalization on theorems.
+The seven fixed set axioms are closed. Use the universal closure, with
+free labels in increasing order, of every Separation instance
+\[
+ \exists y\,\forall x\,[x\in y\leftrightarrow(x\in z\land P)]
+\]
+for distinct \(x,y,z\) with \(y\) absent free from \(P\). This permits
+arbitrary formulas and further parameters.
+
+Represent a binary word \(w\) by the integer with expansion \(1w\).
+Encode a number \(j\) inside a word by \(1^\ell0\) followed by the
+\(\ell\)-bit expansion of \(j+1\). Use the consecutive three-bit tags
+000 through 100 in the formula order above, followed by their arguments
+in prefix order; a quantifier carries its label before its body. A proof
+word begins with its number of lines. Each line carries its bit length
+and the bits of its formula. Accept complete parses only. For each line
+test the schemes or search earlier lines for an inference. For
+instantiation one need only search the names in the result plus the
+quantified name in the vacuous case. Closure and capture checks inspect
+the explicit parse trees. Proof checking, concatenation of proofs and
+forming closed instances have elementary bounds. The formula denoted by
+\(\bot\) is the common contradiction in the direct search and here.
+
+Arithmetic formulas are interpreted with number variables ranging over the
+finite ordinals of \(\omega\). Finite sequence computations may be
+represented by their finite graphs. Zermelo set theory has the set
+\(\omega\) by Infinity and Separation. Induction for each translated
+formula follows by separating the numbers satisfying it. Finite graphs of
+the number operations can be coded in products obtained by Pairing,
+Union and Power Set. Extension by one pair proves by number induction the
+existence of the finite computations of successor, addition,
+multiplication and exponentiation. These constructions give the usual
+arithmetic interpretation of \(\EFA\) in \(\Z\), including the coding of
+finite arithmetic proofs. For literal numerals in pure relational syntax
+one can introduce fresh witnesses for the finite chain from the empty
+ordinal to its \(k\)-th successor and quantify the final witness into
+the formula. A definitional notation for successor gives the same
+elementary substitution and unique-denotation proofs. We use one such
+fixed expansion throughout, with fresh labels in increasing order above the
+labels of the formula. Translation of a fixed arithmetic derivation gives
+a fixed ordinary \(\Z\)-proof. Statements about \(\Z\)-proof codes
+inside \(\Z\) always use this arithmetic interpretation.
+
+Let \(\mu<A_n\) be the digit code of the supplied literal table
+\texttt{Z1480.tm}, identified in Table~\ref{identity}. Put
+\(H=\exists h\,R(\mu,h)\). The following calibration is where the
+specific value 1,480 enters.
+
+\begin{lemma}[Direct ordinary calibration]\label{cal}
+With the flat ordinary coding above, \(\EFA\) proves
+\(H\leftrightarrow\Prov_\Z(\sq{\bot})\).
+In particular \(\Z\) has a fixed proof of the interpretation of
+\(\neg H\to C\).
+\end{lemma}
+
+\begin{proof}
+We recall the two bounded witness maps, since an external equivalence for
+the standard natural numbers would not suffice here.
+The source prover uses 46 fixed Horn clauses on binary trees for name and
+formula formation, name inequality, free absence, variable and formula
+substitution, and theoremhood. Each successful command reads a unary
+clause number and up to six preorder tree fields. It matches the
+instantiated conclusion against the first pending judgment and replaces it
+by the instantiated premises. The goal is theoremhood of falsity.
+The source defines well-formed formulas inductively. Absence descends
+through syntax, and substitution descends under a binder only when the
+free-for condition permits it, with explicit identity and vacuous cases.
+The theorem clauses implement the Hilbert axioms, the two rules and the
+set axioms above. An open axiom and its closure are interchanged by
+generalizing the distinct free variables in reverse order, or by
+successive identity instantiations and modus ponens. Postorder traversal
+of a successful tree therefore emits an ordinary proof, and unfolding
+ordinary line references and supplying the syntax witnesses gives a
+successful command tree.
+
+For a proof of \(a\) bits set
+\[
+ F=2^{100(a+10)^2},\quad D=100(F+1)^2,\quad
+ N=8^{D+1},\quad L=10000(F+1)^2N .
+\]
+The unary label for any input variable has length \(O(2^{a+1})\).
+The fixed formula templates, their variable substitutions and closure
+prefixes fit in \(F\) bits. Along an unfolding branch the ordinary line
+indices decrease, with at most \(a\) extra generalizations at a closed
+leaf. The side-judgment branches descend formula structure and then
+name structure. A formula-substitution branch can switch to absence or
+inequality; an absence branch can switch to inequality; an inequality
+branch can finish by name formation. There is no return from these
+phases to theoremhood. These decreases bound depth by \(D\). The largest
+arity is eight. A complete indexed eight-child heap of this depth
+therefore bounds the construction by \(N\) slots, and \(L\) bounds the
+preorder script length. Populate active slots from parent to child, with
+the source index and explicit fields at each slot. Bounded induction
+checks each local equation and the decreasing measures. A stack of at
+most \(D+1\) indices suffices to emit the preorder script. All arrays,
+their bounded scans, and their computation histories have fixed-height
+elementary bounds. This addresses the potential exponential increase
+when a proof list reuses an earlier line more than once.
+
+The 95-instruction implementation enumerates the words by increasing
+length and binary order. Put \(K=2704,\ R_0=5862,\ B=69377315\).
+The retained parameter fields together consume at most the word length.
+Each command emits at most \(K(L+1)\) bits and consumes a fresh selector
+unless it terminates. The file bound and the per-trial time bound of the
+verified program are
+\begin{align*}
+ S&=100(K+R_0+100)(L+3)^2,\\
+ U&=10000(R_0+96)^3(L+3)(S+40)^2 .
+\end{align*}
+Each file loop consumes a bounded suffix, and a stack instruction takes
+at most \(100(S+40)\) binary moves. Simulation through the selected
+word costs at most \(B+2+2^{L+1}U\) steps. Bounded replay supplies the
+entire rectangle through the first halt. A duration-\(t\) rectangle code
+is below \(2^{100(t+2)^2}\).
+
+Conversely a duration-\(t\) halt permits decoding at most \(t+1\)
+stack instructions with at most \(5874+t+1\) logical file cells. The
+accepted command word of length \(c\le 5874+t+1\) uses at most \(c+1\)
+nodes. Each instantiated judgment has size at most a constant times
+\(2704(c+1)\). Reverse preorder visits children first, permitting ordinary
+proof lines to reference previously printed lines. Closing and reopening
+an axiom adds at most a polynomial number of bits and lines in \(c+1\).
+The induction assertions check explicitly bounded typings, free-for
+conditions, earlier line indices, and the finite partial output.
+They do not require induction on an unbounded provability predicate.
+
+The passage from the 1,618-state predecessor to the literal table
+preserves that program and its rule bits. On a working return the fused
+decoder replaces a three-step visit to the zero guard and back by a
+single step writing the destination's low address bit. The two heads and
+tapes then agree at the remaining emission suffix. The terminal return
+is unchanged. The calibration covers every allowed predecessor of each
+destination, the complete cold blank run, and all live kernel windows.
+The quotient preserves each covered write, move and mapped successor.
+It preserves the working/terminal distinction. Deterministic replay
+lifts a quotient halt to the raw machine and projects a raw halt to the
+quotient. Expanding or contracting fused returns changes duration by at
+most a factor of three. All these checks and recodings are bounded
+iterations with elementary bounds. The companion source gives the
+complete clause list and the local compiler checks; Table~\ref{identity}
+identifies the finite inputs. This proves both witness implications for
+the ordinary flat presentation.
+\end{proof}
+
+\begin{table}[t]
+\centering
+\caption{Finite data for the direct Zermelo machine}\label{identity}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Working states / literal rows & \(1480 / 2960\)\\
+Raw controls / covered rows & \(2024 / 3022\)\\
+Checked return-and-emission paths / halting paths & \(187 / 1\)\\
+Checked kernel windows & \(816\)\\
+Cold startup transitions & \(69{,}377{,}315\)\\
+\bottomrule
+\end{tabular}
+\par\smallskip\small
+SHA-256 of the literal table, in two consecutive groups:\\
+\texttt{531a84d04091c9a1dd760cc5825b53f9}%
+\texttt{30d3c835dd09e9381cfbde408a92da28}.
+\end{table}
+
+\section{Uniform finite simulation}
+
+Let \(D(k)\) mean that \(\mu\) has no halt of duration at most \(k\).
+Give this a bounded formula by checking every rectangle
+\(h<2^{100(k+2)^2}\) with \(d(h)\le k\). The preceding packing bound
+shows in \(\EFA\) that this has the asserted meaning. There is a fixed
+proof in \(\Z\) of the translations of
+\[
+ \forall x\,\bigl(V_n(x)\land D(x)\ \longrightarrow\ \neg H\bigr).
+ \tag{1}
+\]
+Indeed the first conjunct of \(V_n\) applies to the single table \(\mu\),
+and \(D\) excludes precisely the remaining possible durations.
+
+\begin{lemma}\label{simulation}
+There is an elementary procedure \(e\) such that \(\EFA\) proves, for
+every \(k\), that \(D(k)\) implies
+\(\Prf_\Z(e(k),\sq{D(\bar k)}^\omega)\), where the superscript indicates
+the code of the translated sentence.
+\end{lemma}
+\begin{proof}
+Use the finite verification of a fixed bounded arithmetic formula on
+numerals. Evaluate its terms and atomic comparisons by ordinary
+arithmetic computation. For a bounded existential with true value record
+a witnessing numeral; for a bounded universal print the finite range
+split and its verified cases. False subformulas are treated by computing
+proofs of their negations. The range-split proof for a bound \(m\)
+unfolds \(x<m\) into the cases \(x=0,\ldots,x=m-1\); its code is
+constructed uniformly by iteration on \(m\). Equations for
+exponentiation on numerals have proofs obtained by iterating the defining
+recurrence. The number of nested term and quantifier levels is fixed by
+the one chosen formula \(D\). Its bounds, the lengths of all lists of
+cases, and the numerals and proofs produced thus admit fixed-height
+elementary bounds in \(k\), including the displayed rectangle bound.
+Encode each partial list as a bounded array. Bounded induction proves
+that each appended line is a valid calculation, case split or
+inference. Translating these finite verifications into the interpreted
+arithmetic of \(\Z\) yields \(e\); in the false branch it may return a
+dummy code. This is a uniform implication inside the metatheory, not
+merely a separate proof for each standard numeral.
+\end{proof}
+
+\section{The formalized second incompleteness step}
+
+Write \(\Box A\) for the \emph{object-language} interpretation of
+\(\Prov_\Z(\sq A)\). In this section \(C^\omega\) is
+\(\neg\Box\bot\). The next implication concerns actual ordinary proof
+codes and holds in the weak metatheory.
+
+\begin{lemma}\label{g2}
+\(\EFA\vdash
+\Prov_\Z(\sq{C^\omega})\ \longrightarrow\ \Prov_\Z(\sq\bot)\).
+\end{lemma}
+\begin{proof}
+Choose a fixed sentence \(G\) with a fixed \(\Z\)-proof of
+\(G\leftrightarrow\neg\Box G\) by diagonal substitution on ordinary
+formula codes. One can perform the diagonalization in arithmetic using
+the elementary operation that translates the arithmetic instance to a
+set-theoretic sentence before taking its proof predicate.
+
+Concatenation and modus ponens on proof lists give, internally in
+\(\Z\), the usual distribution
+\(\Box(A\to B)\to(\Box A\to\Box B)\). A supplied proof code \(p\) of a
+fixed sentence \(A\) gives a numeral verification of the bounded
+predicate \(\Prf_\Z(\bar p,\sq A)\) and then an existential introduction.
+The bounded verification construction of Lemma~\ref{simulation} applies
+to this fixed syntactic predicate as well. It gives both an elementary
+metatheoretic proof constructor and the internal implication
+\(\Box A\to\Box\Box A\). The proof of a fixed theorem may itself be
+quoted and verified. These facts apply to this ordinary predicate
+without a reflection principle.
+
+In \(\Z\), box \(G\to\neg\Box G\) and use distribution to get
+\(\Box G\to\Box\neg\Box G\). From \(\Box G\) one also gets
+\(\Box\Box G\). Combining the two proof codes gives \(\Box\bot\).
+Consequently \(\Z\) proves \(C^\omega\to\neg\Box G\), and by the
+fixed point \(\Z\) proves \(C^\omega\to G\).
+Now work in \(\EFA\). From a purported ordinary proof of \(C^\omega\)
+append this fixed implication to obtain a proof \(p\) of \(G\).
+Append \(G\to\neg\Box G\) to obtain a proof of \(\neg\Box G\).
+The numeral verification of \(p\) gives a proof of \(\Box G\).
+Join them to obtain a proof of \(\bot\). Checking each of these
+elementary transformations proves the claimed implication.
+\end{proof}
+
+\section{Proof of the equivalence}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Work in \(\EFA\). Assume \(C\), take arbitrary \(k\), and suppose \(p\)
+is a \(\Z\)-proof of the sentence with code \(v(k)\).
+Lemma~\ref{cal} gives \(\neg H\), hence \(D(k)\). Lemma~\ref{simulation}
+supplies a \(\Z\)-proof of \(D(\bar k)^\omega\). Combining it with
+\(p\) and the \(k\)-th instance of (1) produces a \(\Z\)-proof of
+\((\neg H)^\omega\). The fixed internal calibration implication in
+Lemma~\ref{cal} then gives a \(\Z\)-proof of \(C^\omega\).
+Lemma~\ref{g2} gives \(\Prov_\Z(\sq\bot)\), contradicting \(C\).
+This argument works uniformly in \(p,k\), so we obtain
+\(\neg\exists k\,\Prov_\Z(v(k))\).
+
+Conversely, append an instance of ex falso to any refutation of \(\Z\)
+to obtain a \(\Z\)-proof with code of conclusion \(v(0)\). This fixed
+proof transformation shows
+\(\neg C\to\exists k\,\Prov_\Z(v(k))\). Classical logic proves the
+reverse implication of the theorem, and the inclusion
+\(\EFA\subseteq\SEFA\) finishes the proof.
+\end{proof}
+
+The hypothetical proof of \(V_n(\bar k)\) is used as syntax inside
+\(\Z\). No inference to the truth of its conclusion occurs. Actual
+finite simulation, justified by \(C\) and the direct calibration, pays
+for the separate proof of \(D(\bar k)\). The result concerns each
+closed numeral claim. It does not prohibit a proof that some maximum
+exists. The ordinary consistency statement on the left is that of
+\(\Z\), not that of the metatheory. The count 1,480 is an upper bound
+for this construction; no minimality conclusion follows.
+
+\paragraph{Companion material.}
+\texttt{Z1480.tm} is the literal five-column table.
+\texttt{Z1618-source.tex} contains the predecessor's complete clauses,
+program description and physical bounds. \nolinkurl{ordinary-calibration.md}
+and \nolinkurl{physical-calibration.md} give the coding and fused-return
+transfers used in Lemma~\ref{cal}. The earlier Z1618 release stated
+its result in PRA. The strengthening to the elementary base here uses
+the displayed flat coding and its bounds; an arbitrary primitive
+recursive renumbering need not admit elementary comparisons.
+The mathematical argument is a paper proof. Finite execution checks
+for the selected literal data do not constitute a proof-assistant
+formalization of Theorem~\ref{main}.
+\end{document}
+
+
+
