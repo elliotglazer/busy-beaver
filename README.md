@@ -16,7 +16,7 @@ These tables inherit their respective source programs' mathematical arguments. E
 
 The [pointed-adjunction construction](research-notes/pointed-adjunction-20261128/README.md) fits in **191 working states**, with 193- and 196-state tables for comparison. Its ordinary-Q consistency calibration remains open. The [other Q and set-theory experiments](research-notes/q-calculus-update-20261128/README.md) include two 216-state complemented-adjunction tables and a 510-state six-law set-theory table.
 
-The [BB(199) paper argument](research-notes/bb199-update-20261128/README.md) proves in SEFA + Con(PA) that neither EFA nor B determines the numerical value. Whether SEFA alone proves either result remains open.
+The [191-state independence paper](research-notes/bb191-independence-20261128/README.md) gives a paper proof in SEFA that neither EFA nor B proves an exact value for BB(191) or BB(199). The earlier [conditional PA184 argument](research-notes/bb199-update-20261128/conditional-bound.md) used Con(PA).
 
 The [Q75239 paper](research-notes/sefa-bb-determination-20261127/q/Q75239.pdf) proves the segmented-history result in IΔ₀ + Ω₁. The [EFA1732 paper](research-notes/sefa-bb-determination-20261127/efa/EFA1732.pdf) proves both the full-history calibration and the numerical determination result in EFA. [Protocol A release record](research-notes/sefa-bb-determination-20261127/RELEASE.md).
 

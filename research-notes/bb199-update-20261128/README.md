@@ -1,5 +1,7 @@
 # Can SEFA prove that EFA or B fails to determine BB(199)?
 
+**Subsequent result.** The [191-state independence paper](../bb191-independence-20261128/README.md) supplies the two one-way reductions needed to prove numerical non-determination by EFA and B in SEFA. The earlier checkpoint below records the evidence available before that proof. An equivalence with ordinary Con(Q) in EFA remains open.
+
 The unconditional answer remains open in this checkpoint. Here SEFA means EFA plus total superexponentiation, and B means IΔ₀ + Ω₁. To determine BB(199) means to prove an exact numeral value for the maximum blank-tape running time of a halting 199-state binary machine. All reductions in this note use ordinary proofs with cuts and explicit first-halting histories.
 
 **Conditional paper result.** SEFA + Con(PA) proves that neither EFA nor B determines BB(199). The argument pads PA184 with 15 unreachable states. A purported numerical upper bound, together with the simulation up to that bound, would yield a PA refutation in either case. [Proof and assumptions](conditional-bound.md)

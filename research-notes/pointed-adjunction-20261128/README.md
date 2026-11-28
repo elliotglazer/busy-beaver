@@ -1,5 +1,7 @@
 # Pointed adjunction on the PA184 physical engine
 
+**Subsequent result.** The [191-state independence paper](../bb191-independence-20261128/README.md) supplies the two one-way reductions needed to prove numerical non-determination by EFA and B in SEFA. The earlier checkpoint below records the evidence available before that proof. An equivalence with ordinary Con(Q) in EFA remains open.
+
 The smallest table here has **191 working states**. The three tables implement the same modified register program. In each one, state 0 starts on a blank two-way tape, the alphabet is binary, and the next label after the last working state halts. Each line gives the current state, scanned bit, written bit, move and destination.
 
 | Table | Working states | SHA-256 |
