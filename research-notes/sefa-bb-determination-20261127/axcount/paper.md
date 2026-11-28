@@ -1,5 +1,7 @@
 # Ordinary consistency and the 182-state NF + full AxCount machine
 
+The [final paper](AxCount182-SEFA.pdf) gives the subsequent marked-chart, native interpretation and enumeration arguments. The conditional statement below records the initial audit.
+
 ## The claim
 
 Let C be NF with full Rosser Counting. Use its internal Frege natural numbers, with the singleton type-raising map fixing every such number. Fix a usual effective proof predicate for C, binary blank-tape step-count BB, and an arithmetical formula E(k) asserting BB(182) equals the numeral for k. The target is a single SEFA statement

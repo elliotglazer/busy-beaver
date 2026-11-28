@@ -1,6 +1,6 @@
 from pathlib import Path
 import re
-base=Path('sefa-meta-papers/zfc')
+base=Path(__file__).resolve().parent
 src=(base/'SEFA-ZFC192.md').read_text(encoding='utf-8-sig')
 gl={'¬':r'\neg','·':r'\cdot','Σ':r'\Sigma','ρ':r'\rho','φ':r'\varphi','ω':r'\omega','₁':r'{}_{1}','→':r'\to','↔':r'\leftrightarrow','∀':r'\forall','∃':r'\exists','∅':r'\emptyset','∈':r'\in','∧':r'\wedge','≤':r'\leq','⊆':r'\subseteq','⊢':r'\vdash','⊥':r'\bot','□':r'\Box'}
 esc={'_':r'\_','&':r'\&','%':r'\%','#':r'\#','{':r'\{','}':r'\}','^':r'\textasciicircum{}','§':r'\S{}','–':'--','ö':r'\"o'}

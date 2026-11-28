@@ -1,5 +1,7 @@
 # Pure NF and the 173-state busy beaver benchmark
 
+The [final paper](NF173.pdf) combines this initial analysis with the supplied-history proof, the proof-word enumeration, and the native model argument. The two open premises listed below describe the earlier checkpoint.
+
 27 November 2026. The benchmark of R. Gutin and E. Glazer starts in k:74 on a blank two-way tape. Its 173 working states have 346 binary transition arms. The halt control is separate. I verified the literal table digest ca0c0924b4f4008b19fd2b63f5c07b244c4573ad338dcd5b8267cf2e7a02990a against the archived bytes. The source archive reports 67,998 startup steps and 3,932 physical proof domains. The original result concerns finite first-order refutations of pure Quine NF. The theorem proved below isolates the additional requirements for a theorem *in* SEFA. [Pinned publication](https://github.com/wlad-svennik/notes/tree/531645423e75a85b9af277d36672674fbf265dc6/nf-bb173)
 
 ## Arithmetic and proofs

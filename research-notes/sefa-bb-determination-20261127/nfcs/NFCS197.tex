@@ -1,0 +1,98 @@
+\documentclass[11pt]{article}
+\usepackage[margin=.88in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,url}
+\newcommand{\Con}{\operatorname{Con}}
+\newcommand{\Prf}{\operatorname{Prf}}
+\newcommand{\Prov}{\operatorname{Prov}}
+\newcommand{\NF}{\mathsf{NF}}
+\newcommand{\CS}{\mathsf{CS}}
+\newcommand{\PA}{\mathsf{PA}}
+\newcommand{\PRA}{\mathsf{PRA}}
+\newcommand{\SEFA}{\mathsf{SEFA}}
+\newcommand{\nat}{\mathbb N}
+\setlength{\emergencystretch}{2em}
+\title{Ordinary consistency and numerical proofs of the 197-state busy-beaver value in New Foundations}
+\author{Project proof note}
+\date{27 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Let $T$ be pure New Foundations with unrestricted Cantorian Sets.
+For the arithmetic $J$ of the interpreted Mac Lane omega, we derive in
+$\SEFA$ the equivalence of ordinary $\Con(T)$ and the absence of a $T$-proof of any numerical value of the 197-state busy-beaver time function. The argument uses different implications in the two theories. An observed halt yields an ordinary refutation in the outer arithmetic. In the object theory a nonhalting assertion gives ordinary consistency. The latter implication uses two written PRA comparisons from version 15 of the authors' manuscript. The scope of that dependency and of the physical certificates is specified below.
+\end{abstract}
+\section{The statement}
+In pure first-order membership language, $\CS$ says that for every set $X$
+equinumerous with $\{\{x\}:x\in X\}$, the graph of $x\mapsto\{x\}$ on $X$
+is a set. The graph and the witnessing bijection use set-coded Kuratowski pairs. This is the unrestricted axiom, including fields for which a well-ordering is unavailable.
+Set $S=I\Delta_0+\mathrm{superexp}$ and $T=\NF+\CS$. Use a fixed ordinary
+proof checker, with finite variable-type constraints for stratified comprehension.
+Write $C=\Con(T)$. The calculation concerns the following single sentence:
+\[
+ S\vdash C\ \longleftrightarrow\
+ \neg\exists n,p\ \Prf_T(p,\ulcorner B(\bar n)^J\urcorner).
+\]
+Here $B(v)$ says the greatest halting time of a blank-start binary machine
+with 197 working states is $v$. It requires both attainment and an upper bound. A halt requires a full finite history under the fixed transition convention. The substitution and translation inside the displayed quotation are functions on syntax. This formulation quantifies over the numbers of the outer theory.
+
+Take $J$ from \texttt{nfInterpretsMAC}. Relativize number variables to the interpreted von Neumann omega, using its zero, successor and finite recursion for the arithmetic operations. Arithmetic formulas become bounded set-theoretic formulas when all number quantifiers are restricted to omega. Bounded Separation gives the required instances of arithmetic induction. Power Set and bounded Separation support sets of numbers and the countable tree construction used below. The same $J$ occurs in proofs of busy-beaver values, histories and consistency. The finite cardinals in the NFU chart serve a different purpose in the construction of a model with Dedekind Infinity.
+
+\section{From a literal halt to an ordinary refutation}
+The machine file \texttt{NF\_CS\_197.tm} has 394 transitions and SHA-256
+\begin{center}\small\ttfamily
+948492f1d299acb09b0d3464c5de7ef6\\[-1pt]
+e5d510bc09398324a9610c65f52cbbf3
+\end{center}
+Let $N$ assert that this machine has no complete halting history.
+The positive simulation proves in $S$ that $C\to N$.
+Starting at \texttt{k:64}, after 72,014 literal steps the canonical PC0 frame has registers $(3,0,\ldots,0)$, gap 49 and 31 spare fields.
+The 197 certificate covers 5,605 ordinary domains and 145 guarded rotated domains for 29 collapsed transfers. Each ordinary pump repeats a fixed finite transition list a specified number of times and preserves the tape outside its window. At iteration $k$ of a positive transfer of $d$ units the two working coordinates are $k,d-1-k$, and the gap and spare counts are $g+1+k,s+k$. The zero branch exits separately. These formulas bound intermediate frames and certify the exit clocks by induction. The proof must match the whole frame at the program boundary.
+
+To decode a halting prefix, carry a proof index alongside each entry of TOP, stack and cache. A completed batch places nine genuine full-row proofs there, including the strength row when $b=0$. Empty pops use the proof of zero. The numerical equality test in MODE licenses a detachment exactly on success. On failure its output uses the proof of zero. The last separator exceeds the proposed matching coordinate, as verified by \texttt{unmatchable}. Positive-parameter MP restores cache before observation. The four observer branches halt on incoming cache 3. Induction along a witnessed execution thus recovers a finite full-row proof of 3. For bounded lookahead split at individual batch and field boundaries. A fixed stencil of additions, projections and quadratic pairings increases the maximum frame coordinate $m$ to at most $(m+c)^d$ for fixed $c,d$. Unary primitive steps bound accumulated gap and spare growth linearly; affine pump clocks then give quadratic physical cost on a complete simulated prefix. Iterating fixed-degree bounds through a witnessed prefix and expanding shared proof nodes requires only elementary bounds or a fixed superexponential budget available in $S$.
+
+The fixed finite chart theorem in ordinary $T$ supplies total single-valued definable graphs for application and $K$ on all objects. Its witness for each selector satisfies the local RPR law and separation together. In the nonconstant case an everywhere successful probe gives a bijection between the range and its singleton image. Unrestricted $\CS$ supplies the represented singleton graph on that range. A failing probe gives the alternative local witness. See \texttt{NF188OldBasis}, \texttt{PureNormalized}, \texttt{NormalizedSeparation} and \texttt{Unshifted198Model}. For a finite full-row proof, name each term value in child-before-parent order and introduce witnesses by existential elimination under these fixed theorems. Repeated syntax shares one witness. The node $H(q,\mathrm{app}(q,s))$ receives the joint separated witness at the value of $s$; $H(u,u)$ receives the constant-function value. Other $H$ nodes use their extensionality-witness instance. There is no $H$-congruence axiom requiring distinct terms with equal argument values to share witnesses. The ordinary proof verifies each row by its fixed chart template and each MP by propositional logic. The goal identifies the distinguished unequal objects. Discharging the witnesses gives an ordinary $T$-refutation. Formula decoding, finite witness introduction, substitution and expansion of shared subproofs are bounded syntax operations. This printer needs only the full rows which the witnessed run actually installs.
+
+\section{Finding every reduced deduction}
+Let $D(p,x)$ check a finite tree over \texttt{Unshifted198.rowList}, with parameters $u\le a$ and binary numerical detachment. In $\PA$, a builder for a proof of $x$ sends an arbitrary payload at zero rank from top $t$ and stack $s$ to top $x$, stack $t::s$, and zero cache, parameter and rank, unless a successful earlier observation intervenes.
+
+Two selector-2 sweeps followed by MODE 0 reset the payload. Seed the second coordinate with $h=\mathrm{row4}(b,0)\ge b$. To place the chosen coordinates, use $i=h-b$, tag $i+c+2$, outer $u$, and additive field $a-u$ at index $i$, with all other fields zero. There are $\min(b,c)$ successor batches. The first seven rows survive. At $b=0$ both censored slots repeat an accessible row. For $b>0$ the eighth is in cache at $c=0$ and in the stack at $c>0$. The ninth can be selected at $c=1$. Residual rank $r=c\mathbin{\dot-}b$ is drained by AX commands with $\min(h',r)+1$ zero fields at the current known positive marker $h'$. Rank strictly decreases. Nips and swaps restore the promised payload. Inference composes the minor and major builders after reset, followed by nip, swap and MODE with the consequent. The word for goal 3 ends by swapping 3 into cache and inspecting it.
+
+Pack the word starting with MODE 0 over continuation 100. Cantor reading deducts one at each command end. Prefix the six synchronizing commands of \texttt{MarkerEnumeration}; let $z$ be the resulting code. For initial budget $I$ and first epoch $f$ take $K=z+I+f+10000$ and $n=\mathrm{pair}(K,z+1)$. The carry and raw-cursor estimates give effective rank below $I+(n+2)^2+1$, and $K^{16}$ exceeds one hundred times this bound. The actual strength marker at final coordinates dominates $22$, $2b$ and $\mathrm{pair}(a,c)^{16}$. The two predecessors of $n$ have the required large first coordinates. The checked \texttt{two\_predecessors} alternatives either align at zero rank or force the covering cache, then zero exit rank at the next boundary. The remaining marker commands preserve alignment. This supplies cofinal detection despite persistent store. An epoch reads at most its code plus one ordinary cursor fields before crossing. At a crossing the pending AX has its finite entry counter. Iterate the fixed batch polynomial first for the consumed fields, then for the bounded remainder, and repeat to epoch $n$. These are PA-total recursions. Concatenating the physical pump witnesses yields the full literal history. Thus $\PA$ proves $D(p,3)\to\neg N$ and $T$ proves its $J$-translation.
+
+\section{The lower model in interpreted Mac Lane set theory}
+Work in MAC at its own omega. By the preceding section $N$ excludes every internally coded reduced deduction of 3. Use the maximal non-goal-deriving extension in \texttt{Unshifted198Ground}. Start with empty assumptions. At stage $n$ insert numerical formula $n$ exactly when extending the previous assumptions by it fails to derive goal 3. The finite-proof test ranges over omega. The previous decisions are a finite binary word, and the condition that all its decisions obey the rule is bounded in MAC. Bounded induction gives a unique word through every length. Bounded Separation joins the coherent words, even though the decision test need not be computable. Each stage omits the goal deductively. Define $\mathrm{holds}(p)$ by derivability from the union. Every finite proof uses a bounded stage, by taking maxima at MP. Hence $\mathrm{holds}(3)$ fails. If $p$ fails, its rejection at its own stage and the deduction theorem yield $\mathrm{holds}(p\Rightarrow3)$. Rejection and the derived Peirce axiom give $\mathrm{holds}(3\Rightarrow q)$. With MP, weakening and composition one obtains
+\[
+\mathrm{holds}(p\Rightarrow q)\ \longleftrightarrow\
+(\mathrm{holds}(p)\to\mathrm{holds}(q)).
+\]
+The lemma \texttt{valuation\_evaluate} reconstructs the numerical semantics by induction: code zero uses derivability of zero, a positive even code has smaller Cantor components, and odd atoms use the equality valuation. Thus \texttt{not\_deriv\_iff\_ground\_model} gives exactly the true reduced rows and the false goal equality. The separated-chart quotient in \texttt{Unshifted198Exact.separated\_of\_nonderiv} and the lower construction \texttt{NFCS.Lower.a0\_of\_nonderiv} now apply. Least numerical representatives of term classes give the countable extensional chart. The surviving positive row at $b=\mathrm{app}(0,a)$ gives the extensionality requirement for its separated witness. Positive $K$-equivalent representatives recover the censored read.
+
+For any of these fixed countable structures, code formulas and finite valuations by numbers. A truth relation through a fixed depth is a subset of omega. Quantification over such partial relations is bounded by its power set. Depth induction extends a partial relation by one application of bounded Separation; uniqueness on old depths makes the tables coherent. Separate the final truth relation by existence of a partial table to sufficient depth. This gives uniform first-order satisfaction for the small structure. In \texttt{ArbitraryBooleanFNF} the leveled abstraction and evaluation identity are structural inductions on finite terms and environments. In \texttt{FnBool} the representation proceeds through membership (type difference one), equality (equal types), negation, conjunction and the extended environment for a universal binder. Interpreting its set constructor with the free parameters gives each stratified comprehension instance. Number quantification is bounded by omega and valuation quantification by the small carrier or fixed finite powersets. Hence bounded Separation and induction apply even to internally nonstandard proof and typing codes.
+
+In \texttt{A0Models}, the resulting interpretation supplies membership, sethood and weak extensionality for sets, plus singleton, pairing, singleton image and the full CS graph. The empty field has the empty graph. \texttt{DedekindNaturals} gives a represented proper self-injection on finite cardinals. The structure satisfies $A_0$, bare NFU plus Dedekind Infinity and full $\CS$. Small-structure soundness by induction on arbitrary ordinary refutations now proves $N\to\Con(A_0)$ in MAC.
+
+\section{The manuscript comparison}
+Write $M_{\mathrm{Mahlo}}$ for ZFC with the recursive scheme asserting the existence of an $n$-Mahlo for each finite $n$. Version 15 of Gutin and Glazer's manuscript contains two named results over $\PRA$:
+\begin{itemize}
+\item Proposition \texttt{choiceless-nfua-pra} (TeX 10721--10748) gives $\Con(A_0)\to\Con(M_{\mathrm{Mahlo}})$ via NFUA with Choice. The starting language of $A_0$ has no primitive type-level pairing. The first reduction interprets the two-sorted class-tree theory. The countable-model comparison uses the specified $\Pi^0_2$ conservation of $\mathsf{WKL}_0$ over $\PRA$.
+\item The third row of Theorem \texttt{atomless-six} (13630--13656) gives $\Con(M_{\mathrm{Mahlo}})\to\Con(T)$. In the relevant finite-fragment construction (13732--13767), the auxiliary predicates survive finite preparation and the construction treats the Cantorian field without presupposing well-orderability. The proof uses a sufficiently high finite Mahlo level for the input fragment.
+\end{itemize}
+These are manuscript statements about the ordinary coded proof predicates, including the uniform scheme test. Their composition is one fixed PRA theorem. PA represents each of its finitely many primitive-recursive symbols and proves its defining equations and induction instances. Use the manuscript's proof presentation throughout or recode ordinary proofs by primitive-recursive syntactic translations verified in PA. In particular a stratification certificate assigns levels to the same renamed variable occurrences with the required type differences. Composing in MAC and applying the fixed proof translation \texttt{nfInterpretsMAC} gives the object theorem
+\[
+                      T\vdash N^J\to C^J .
+\]
+No step identifies the arithmetic of the small NFU model with the omega used by $J$.
+
+\section{The formalized incompleteness argument}
+All remaining proof operations occur in $S$. Write $P$ for existence of a numerical $T$-proof in the displayed theorem of Section 1. If $T$ has a refutation, elementary proof concatenation gives a $T$-proof of $B(0)^J$, hence $\neg P\to C$.
+
+For the converse, assume $C$ and take a purported proof of $B(\bar n)^J$. The positive reduction gives $N$. Simulate the literal machine up to $n$: complete configurations use a window of radius $n$ and the prefix has less than $20(n+2)^2$ bits with a fixed-width control and head representation. Bounded induction gives the working prefix and determinism excludes any halting history of duration at most $n$. Print its numeral verification in $T$ by evaluating the fixed bounded checker and combining the numeral cases through the bounds. This elementary printer, the given upper-bound proof and the fixed determinism lemma give a $T$-proof of $N^J$. Append the fixed object theorem to obtain a $T$-proof of $C^J$.
+
+For clarity about the uniform second-incompleteness step, take the fixed diagonal $G$ for the negation of its own $J$-provability. Syntactic substitution, lift of positive proof checks and closure under modus ponens give in $T$ the implication from provability of $G$ to provability of falsum and hence $C^J\to G$. From any actual proof of $C^J$, the outer verifier can therefore construct one of $G$. Positive verification supplies a $T$-proof of its own provability, while $G$ supplies the opposite. Concatenation produces an ordinary refutation, contradicting $C$. These syntactic steps require consistency alone. This proves the stated equivalence.
+
+\section*{Sources and verification scope}
+The public 197 certificate comprises \texttt{Rotated197.md}, the table, and action/pump and startup data. For the 198 verification packet use \texttt{scanner/Audit.md}, \texttt{CS198Words}, \texttt{CS198GroundBinding}, \texttt{CS198Bounds}, \texttt{CS198GlobalBudget} and \texttt{CS198MarkerReplay}. The 199 packet supplies the primitive emitter and the nested \texttt{NFCS\_Calibration} sources. The NF interpretation uses \texttt{standalone/MHInterpretsMAC}. The comparison uses the privately supplied v15 TeX (SHA-256 beginning \texttt{b251b854404a510a} and ending \texttt{fc5b448d6fcb3db6}). The finite-control argument cited by the manuscript is author-written and unrefereed. This paper checks the stated comparison directions and relies on those results. It supplies a paper internalization of the finite simulation, chart model and proof transformations. The independent 197 peer review accepts the paper-level identification of the reduced proof constructor, both repeated row4 slots at $b=0$, the source Lindenbaum valuation and quotient, coded NFU comprehension, unrestricted $A_0$ and transport through the interpreted MAC arithmetic. Its disposition is conditional on the stated v15 finite-control results. The local Lean lemmas and physical certificates do not themselves constitute an end-to-end kernel verification of this new SEFA theorem or an independently checked proof of the full v15 manuscript.
+\end{document}
+

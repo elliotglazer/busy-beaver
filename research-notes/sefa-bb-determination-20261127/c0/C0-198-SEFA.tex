@@ -1,0 +1,107 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\newcommand{\C}{\mathsf C_0}
+\newcommand{\Con}{\operatorname{Con}}
+\newcommand{\Inc}{\operatorname{Inc}}
+\newcommand{\Prf}{\operatorname{Proof}}
+\newcommand{\Ex}{\operatorname{Exact}_{198}}
+\newcommand{\BB}{\operatorname{BB}}
+\newcommand{\code}{\operatorname{code}}
+\begin{document}
+\begin{center}
+{\Large\bfseries Two 198-state machines for C\raisebox{-0.2ex}{\small 0} consistency}\\[5pt]
+Numerical determination of the step-count Busy Beaver function\\[7pt]
+Working paper\quad 27 November 2026
+\end{center}
+\begin{abstract}\normalsize
+For each of two published 198-working-state binary machines, elementary arithmetic with total superexponentiation proves that a blank-tape halt is equivalent to an ordinary first-order refutation of $\C$. In the same metatheory, consistency of $\C$ is equivalent to the absence of a $\C$ proof of any numeral value of $\BB(198)$ under the theory's native finite-cardinal interpretation. We pass from ordinary refutations to ground proofs by first-order cut elimination. The physical simulation uses the original reports' phase contracts on arbitrary natural register values.
+\end{abstract}
+
+Let $S$ be elementary arithmetic plus totality of coded base-two superexponentiation. Write $H(M)$ for existence of a complete finite history of $M$ from its blank two-way tape through its separate halt outcome. For a table with 198 working states, $\Ex(k)$ says that some such table first halts at step $k$ and every halting such table first halts by $k$. If $J$ is the arithmetic interpretation below, put
+\[
+ D=\exists k\,\exists p\,\Prf
+       (p,\code(J(\Ex(\overline{k})))) .
+\]
+Here the proof predicate is that of $\C$. The numeral is printed before the code is taken. For each archived table, with initial state labelled \texttt{k:64}, we claim
+\[
+ S\vdash H(M)\leftrightarrow\Inc(\C),
+ \qquad S\vdash\Con(\C)\leftrightarrow\neg D .
+\]
+Relabelling the initial state to the conventional start preserves literal step counts. The table hashes appear at the end.
+
+\section{Ordinary proofs and the arithmetic of finite cardinals}
+The language has equality, application (associated to the left), a unary operation $K$ and constants $B,q,R$. Its six universally closed laws are
+\[
+\begin{gathered}
+K(a)b=a,\qquad Babc=aK(c)(bc),\\
+ab=b\ \to\ qab=B,\qquad ab\ne b\ \to\ qab=R,\\
+(\forall x\,ax=bx)\ \to\ a=b,\qquad B\ne R.
+\end{gathered}
+\]
+An ordinary refutation is a finite classical LK derivation of logical falsum from these six laws. Cuts and intermediate formulas are unrestricted.
+
+The interpretation $J$ uses equality on the entire $\C$ carrier. A characteristic object $s$ satisfies $\forall z\,(sz=B\lor sz=R)$, and $x\in^*s$ means that $s$ is characteristic and $sx=B$. Restricted abstraction gives stratified NFU comprehension. Infinity is proved separately in primary report \S8.5. Numbers are Frege finite cardinals; zero is the cardinal of the empty set and successor adjoins a fresh element. For a finite set $A$ one can find a disjoint representative $D$ of any specified finite cardinal $l$. Induct on $l$, choosing a point outside the finite union $A\cup D$ at the successor step. Union of disjoint representatives defines addition independently of choices by combining the piecewise bijections, and gives $k+0=k$ and $k+S(l)=S(k+l)$. This induction is stratified: representatives occupy one level and their cardinals the next.
+
+Put $T|A|=|\{\{a\}:a\in A\}|$. For $|A|=k$ and $|D|=l$ define multiplication by
+\[
+  \mathrm{Mult}(k,l,p)\quad\Longleftrightarrow\quad
+              T^2(p)=|A\mathbin{\times_K}D|,
+\]
+where $\times_K$ uses the Kuratowski ordered pair of primary \S8.1. Transport along bijections establishes independence of representatives. The type levels of $k,l,p$ coincide. The empty product has $p=0$. Enlarging $D$ by one new point $d$ adds the disjoint fiber $A\times_K\{d\}$ of cardinal $T^2(k)$: the stratified graph pairs $\{\{a\}\}$ with $\langle a,d\rangle_K$. Singleton lifting preserves disjoint sums, so the new product has cardinal $T^2(p+k)$. The injectivity of $T$ gives uniqueness. This proves the multiplication equations without requiring $T(k)=k$. All number variables in the relational translation of arithmetic can have the same type. Stratified comprehension on the inductively defined finite cardinals gives induction for every translated arithmetic formula. Thus native arithmetic proves PA and the fixed arithmetic theorems of $S$ used here, including totality of the arithmetically defined tower. The construction uses no homogeneous pairing axiom.
+
+\section{Eliminating the ground witnesses}
+The machine's ground goal $G$ is code 5, namely $E(R,B)$. Its proof system uses precisely the nine families of primary \S9.1 (indices 0--7 and 9), truth and modus ponens. The extra ground constructor $H(a,b)$ is syntactic. Given a proof of $G$, enumerate all its distinct subterms in subterm order. Use one fresh variable $w$ for each $H(s,t)$, reusing it for equal syntactic subterms. With $a,b$ the translations of $s,t$, impose
+\[
+ a=b\to w=K(a),\qquad a\ne b\to aw\ne bw.
+\]
+Existence follows by cases: choose $K(a)$ on equality, and use the contrapositive of extensionality and classical quantifier negation otherwise. Translate $E$ as equality, $F$ as logical falsum, truth as truth and application as application. In the finite context of these witnesses the $K$ and $B$ rows follow from $H(b,b)=K(b)$ in translation. The two tester rows follow from the corresponding laws, and row 9 from the second witness constraint. Equality gives both oriented congruences and the Euclidean equality rule. The logical family is tautological, including the collapsed implication $I(0,0)=0$ by the fixed equivalence between truth and truth implying truth. The last line contradicts $B\ne R$. Discharge witness constraints by existential left in reverse order; each witness depends only on preceding arguments. The resulting ordinary proof has no free witness. Bounded induction verifies the transformation in $S$; unfolding shared subterms or proof lines costs at most exponential in the displayed input. No congruence rule for arbitrary $H$ is assumed.
+
+\section{From ordinary proofs to ground proofs}
+Let $U$ be equality-free first-order logic with binary application and $H$, constants $B,R,q$, binary predicate $E$ and nullary predicate $F$, extended by the universal closures of the eight nonlogical ground families and by $\neg G$. Interpret all six $\C$ laws on the full domain, with equality $E$ and $K(a)$ represented by $H(a,a)$.
+
+For $r=H(a,a)t$, row 4 gives $E(r,a)$. Row 6 with this premise twice gives reflexivity, and its other instances supply symmetry and transitivity. Rows 2 and 3 then yield application congruence, reversing row 3 by symmetry as needed. For $E(a,b)$ row 4 and transitivity give $E(H(a,a)x,H(b,b)x)$. Substitute $x=H(H(a,a),H(b,b))$ and use row 9 to obtain congruence of the interpreted unary $K$. Row 9 with $x=H(a,b)$ also gives extensionality. Rows 4 and 5 supply the $K$ and $B$ laws. At $a=H(B,B)$ and $b=B$, row 4 gives $E(ab,b)$. If $F$ holds, rows 1 and 7 then give $E(qab,B)$ and $E(qab,R)$, forcing $G$. Thus $U$ proves $\neg F$. Rows 1 and 7 give the positive and negative tester clauses. Symmetry and $\neg G$ yield distinctness.
+
+Translate an ordinary refutation through these fixed deductions. Equality replacement proceeds by induction on the actual translated formula, using only application, diagonal $H$ and $E$ congruence. Nested $K$ duplication costs at most exponential in the original term size. The resulting first-order derivation has the fixed universal axioms in its antecedent. Perform pure first-order sequent cut elimination with these formulas retained as assumptions. In the usual rank reduction, removing a maximum logical rank incurs at most a fixed exponential tower height in the preceding size. Renaming variables and copying terms are included by using written trees as the size measure. There are at most the input size many ranks. A tower of polynomial height in the input size therefore suffices, enlarging the polynomial for the finite reduction records. Bounded induction with a coded tower as a parameter verifies the reduction in $S$.
+
+Read off the finite Herbrand expansion, substitute $B$ for remaining free parameters and unite the ground instances used on all branches. The propositional skeleton shows that those rows entail $G$. To print a ground implicational proof, split on atoms under assignments with $G$ false, using hypotheses $A$ or $A\to G$. Provisionally assume $G\to A$ for every atom. This supplies $G\to X$ for every compound by induction and hence a proof of $X$ if true or of $X\to G$ if false. A false row or a true goal yields $G$ on each complete branch. Discharge the truth splits using
+\[
+(A\to G)\to\bigl(((A\to G)\to G)\to G\bigr).
+\]
+Discharge the provisional assumptions last: Peirce takes $(G\to A)\to G$ to $G$. Here $F$ is a propositional letter. The K/S/Peirce certificate of primary \S9.1.1 has 3,728 nodes and survives numerical substitution, since a restricted primitive leaf uses $u=0$ or $u$ a subterm of $a$ and hence $u\le a$. Fixed conversions account for $I(0,0)=0$. Truth-table printing, deduction-theorem passes and quadratic Cantor coding along finite term trees are bounded by towers in the printed size. This gives a genuine ground proof of code 5 within $S$.
+
+\section{From ground proofs to the two tape histories}
+Given a literal history of duration $t$, scan its completed primitive and command boundaries. Register contents are unary on the bounded tape segment. Record the parameters for each AX, the two earlier lines for a successful MP, and truth resets. Move line references with their objects through DROP and NIP. By the all-natural phase contracts a halt cannot first appear inside a continuing phase. The terminal NIP supplies a ground derivation of $G$. Bounded reconstruction of lists and validation of the given trace cost elementary functions of its code and $t$. Section 2 gives an ordinary refutation.
+
+Conversely, primary \S9.2.2 supplies a fixed command macro for each ground axiom and MP, valid with arbitrary retained stack after the initial AX. Unfold the input proof DAG, emit its winning words and Cantor-pair parameters and tails with the required decrement compensation. The resulting candidate $N\ge2$ is bounded by a double exponential in printed length and largest field bit length because each pair is quadratic. Candidate $j$ consumes at most $j+1$ commands before it ends or halts. The next counter advances by one while each continuing residual cursor decreases. Thus $O((N+2)^2)$ commands cover discovery of the winning candidate.
+
+Each command is a fixed composition of comparisons, addition, pairing, unpairing and pushes. For a fixed $d>1$ the maximum value following one command from data bounded by $X$ is at most $(X+2)^d$. The pairing loop has decreasing rank $a+b$ and its transfers are bounded in terms of the input and the conserved quantity $z+P(a,b)$. Unpairing counts its input down; transfers drain their donors. Decoding any additional cursor fields uses a decreasing cursor. The selector padding in AX is a numerical parameter; exactly nine rows are pushed. Helper work is polynomial in the largest input for the fixed command. With $m$ commands, $\log(X_m+2)$ is bounded by $(d')^m\log(X_0+2)$ for a fixed $d'$. Hence the number $L$ of underlying primitives and all register values up to candidate $N$ have elementary bounds in $N$.
+
+After $L$ primitives total unary length increases by at most $L$, the spare tail gains at most $L$ unit blocks, and the header and marker each move outward at most $L$ times. Source continuations have a fixed maximum length. The inherited kernel contracts confine the finite scans to the marker--tail segment with fixed margins, of length at most $C(L+1)$. Termination within each phase follows by bounded induction on loop distances and the block list. The exceptional scanner takes $3n+1$ steps on $n$ zeros. A terminating primitive on this segment has duration bounded by a fixed multiple of $(L+1)2^{C(L+1)}$: a repeated nonterminal configuration forces periodicity, using the phase designation to recognize a completed return to the boundary. Fixed-depth multiplication of the scan bounds gives an alternative. Therefore $S$ can simulate to the first halt and print its complete duration-$t$ rectangle with $O(t^2)$ bits.
+
+For the direct reduction there are four arbitrary-exterior identities of positive lengths at most nine. For the primary reduction the guard isomorphism, four-word decoder fold and producer-restricted scanner are needed. The 14 off-invariant negative tests are excluded by the producer invariant. The blank initializers take 65,181 steps for the primary table and 65,209 for the direct one, as specified in the reports. The argument treats each table separately; their blank running times need not agree.
+
+\section{Proofs of numerical values}
+The preceding constructions give both directions of $\Inc(\C)\leftrightarrow H(M)$ in $S$. The finite proof transfers under $J$ to $\C$. Within $S$, a $\C$ proof of $J(\Con(\C))$ yields a $\C$ refutation by the fixed-diagonal second incompleteness argument. The checker has six fixed axioms. It allows appending modus ponens and printing a proof on numerals that a given code is a proof. For a diagonal sentence $G'$ saying that $G'$ is unprovable, append the fixed $J(\Con(\C))\to G'$ and $G'\to\neg\operatorname{Prov} G'$ proofs. Verify the resulting proof of $G'$ inside the theory to contradict $\neg\operatorname{Prov} G'$. These operations are on ordinary proof codes.
+
+Assume $\Con(\C)$ in $S$. A putative proof of $J(\Ex(\bar k))$ bounds a first halt of the selected table by $k$. Since $H(M)\to\Inc(\C)$, the actual bounded simulation is live through $k$. Its transcript supplies a $\C$ proof of this concrete bounded fact in native arithmetic. Combining the two proofs yields a $\C$ proof of $J(\neg H(M))$, hence of $J(\Con(\C))$, a contradiction. Conversely explosion from a $\C$ refutation gives a proof of $J(\Ex(\bar 0))$. Thus ordinary consistency alone suffices.
+
+\section*{Table identities, sources and review}
+Each table has 396 transition arms and a separate halt outcome. The following SHA-256 digests are split across two lines; concatenate each pair.
+\[
+\begin{aligned}
+\text{Primary}\quad &\texttt{b21c81769ecd3e0a99bfaa6af3cd9c64}\\[-2pt]
+&\texttt{5e6e1d5c076e9002489c2ef641f490bf}\\
+\text{Direct}\quad &\texttt{c52925d27d1ea75fcc64922c844b45f6}\\[-2pt]
+&\texttt{1f3b157fbcfd502693ed822d510b470a}.
+\end{aligned}
+\]
+The \href{https://github.com/wlad-svennik/notes/tree/9d31b4e72cc794cd66940db2f752ced5bf195758/c0-198}{pinned source distribution} and its \href{https://github.com/wlad-svennik/notes/releases/tag/c0-198-2026-11-11}{11 November 2026 release} include the tables, kernel proofs, finite certificates, replay tools and a portable checkpoint. The \href{https://github.com/wlad-svennik/notes/releases/download/c0-198-2026-11-11/C0_198_proofs_2026-11-11.pdf}{primary proof report}, especially sections 8--11, supplies the ground families, scheduler and all-natural simulation contracts. The \href{https://github.com/wlad-svennik/notes/releases/download/c0-198-2026-11-11/C0_reverse_interpretation_2026-11-11.pdf}{reverse-interpretation report} records the arithmetic context. For finite-cardinal arithmetic see also \href{https://randall-holmes.github.io/Papers/modernlogic.pdf}{Holmes, \emph{Elementary Set Theory with a Universal Set}}.
+
+An independent mathematical review checked the witness translations, the corrected normalized cardinal product, the selector and candidate bounds, and the use of the two table interfaces. It took the arbitrary-natural kernel invariants as inherited proofs. Finite certificate replays alone do not establish these invariants. The mathematical reviewer did not rerun the kernel checks or formalize cut elimination.
+
+A subsequent independent verification ran the complete archived driver offline on Linux, checking all 4,115 manifest files. It rebuilt the raw 201-state table from source, reproduced the prior reductions and two decoder folds, recovered the 3,728-node logical certificate, and confirmed the primary table digest and its 65,181-step blank initializer. A separate direct-only replay on Windows reconstructed the other table, checked its four word identities and whole transition delta, and confirmed its 65,209-step initializer. The receipt records the commands, output hashes and scope (\href{REPLAY.json}{\texttt{REPLAY.json}}, distributed alongside this paper). These replays verify the finite transition and compiler premises. The inference to arbitrary natural register values still uses the all-natural phase proofs; the two equivalences and their verification in $S$ remain paper-level.
+\end{document}

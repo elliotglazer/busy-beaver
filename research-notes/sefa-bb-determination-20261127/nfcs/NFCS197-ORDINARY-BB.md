@@ -1,8 +1,10 @@
 # What SEFA proves about NF + full CS and numerical BB(197) proofs
 
+The [final paper](NFCS197.pdf) incorporates the later positive and object-theory bridges and the review of the complete v15 manuscript. Its remaining external assumption is the pair of v15 PRA comparisons. The open questions below describe the initial audit.
+
 Let S be ordinary SEFA. Let T be pure first-order New Foundations with the single unrestricted Cantorian Sets sentence used by R. Gutin and E. Glazer: whenever a *set* X is equinumerous with its singleton image, the graph of x ↦ {x} on X is a set. Equinumerosity and graphs use set-coded Kuratowski pairs. There is no well-orderability restriction, Choice axiom, Counting axiom or urelement predicate in T. Let C be ordinary syntactic Con(T), for an ordinary proof verifier for NF stratified comprehension plus this fixed additional sentence. A certificate of stratifiability can be checked by assigning types to a finite formula's variables (or by solving the finite difference constraints). This is an elementary syntactic test.
 
-The 197-state blank machine M is NF_CS_197.tm, SHA-256 948492f1d299acb09b0d3464a24ffa8216be1d6454981a625f52cbbf3, with 394 rows, initial control k:64, and separate halt. The audited blank startup takes 72,014 physical steps. Use a fixed relabeling for the ordinary enumeration of 197-state binary machines. Let N mean absence of a complete literal halting history of M. B(v) denotes exact maximum *halting time*, including the universal bound and attainment.
+The 197-state blank machine M is NF_CS_197.tm, SHA-256 948492f1d299acb09b0d3464c5de7ef6e5d510bc09398324a9610c65f52cbbf3, with 394 rows, initial control k:64, and separate halt. The audited blank startup takes 72,014 physical steps. Use a fixed relabeling for the ordinary enumeration of 197-state binary machines. Let N mean absence of a complete literal halting history of M. B(v) denotes exact maximum *halting time*, including the universal bound and attainment.
 
 ## Which arithmetic in NF?
 

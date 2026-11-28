@@ -2,6 +2,8 @@
 
 This private repository archives the machines studied in this project, reproducible implementation evidence, and saved research notes. The entries distinguish physical implementation checks, mathematical calibration and internal consistency equivalences. They are pinned research records, not a claim that every entry is the current global champion.
 
+The [SEFA determination papers](research-notes/sefa-bb-determination-20261127/README.md) give theory-by-theory arguments about which numerical Busy Beaver values each theory can prove, with the machine tables, proof dependencies and review findings.
+
 | Construction | Working states | Evidence and present qualification |
 |---|---:|---|
 | [NF173](upstream/wlad-svennik/notes/nf-bb173/README.md) | 173 | Portable implementation certificates and written NF calibration. No new end-to-end Lean theorem claimed. |

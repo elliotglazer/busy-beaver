@@ -2,7 +2,9 @@ import zipfile,json,difflib
 from collections import Counter
 from pathlib import Path
 old=zipfile.ZipFile('upstream177.zip')
-new=zipfile.ZipFile('../../../../upstream/wlad-svennik/notes/nf-bb173/NF173_Portable_Verification.zip')
+new_path=Path('NF173_Portable_Verification.zip')
+if not new_path.is_file(): new_path=Path('../../../../upstream/wlad-svennik/notes/nf-bb173/NF173_Portable_Verification.zip')
+new=zipfile.ZipFile(new_path)
 u=json.loads(old.read('source.sites.json'));v=json.loads(new.read('NF173_Portable_Verification/machine/source.sites.json'))
 ops=lambda ls:[(op,(k if op not in ('CI','CD') else -1)) for path,op,k in ls]
 m=difflib.SequenceMatcher(None,ops(u),ops(v),autojunk=False)
@@ -56,3 +58,4 @@ raw173=new.read('NF173_Portable_Verification/machine/source.sites.json')
 assert raw173==new.read('NF173_Portable_Verification/reference/NF174-source.sites.json')
 assert hashlib.sha256(raw173).hexdigest()=='ce0fb9873e0546d3c691c50ed7f1ec1f04729e5fc961bc6e24f825a35e1cb702'
 print('NF173 and reference NF174 signed source identities checked')
+
