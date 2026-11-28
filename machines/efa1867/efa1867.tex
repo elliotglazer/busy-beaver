@@ -1,0 +1,24 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+% Append the two baseline manuscripts with assemble-pdf.py after compiling.
+\title{An ordinary EFA consistency machine with 1,867 states}
+\author{Busy Beaver research archive}
+\date{27 November 2026}
+\begin{document}
+\maketitle
+\paragraph{Theorem.} Let $P$ be the ordinary first-order EFA proof predicate of the appended baseline manuscript, and $H_M$ its conventional full written blank-tape halting-history predicate for the literal machine in \texttt{efa1867.tm}. In EFA,
+\[
+  \neg\exists p\,P(p,\bot)\quad\longleftrightarrow\quad
+  \neg\exists h\,H_M(h).
+\]
+The table has working controls $0,\ldots,1866$, initial control 0, a separate halt 1867, and two symbols. The previously reviewed 1,887-state construction supplies the ordinary proof checker, interpreter, 2,341-state physical table and the set of all physical rows needed on runs from blank tape. The two earlier complete proof components follow this section, including their historical review qualifications. The later independent review of the 1,887-state transfer is pinned in the release ledger.
+\paragraph{Construction.} Let $S$ be the fixed set of 3,922 covered control/read pairs of the 2,341-state machine. Its program and startup are exactly those used for EFA1887. We publish a new map $f$ from the covered working controls onto 1,867 working controls, extended to map the raw halt to 1867. To find $f$, start at the EFA1887 partition, split selected classes and remerge classes with compatible requirements on the two tape symbols. Merging forces the corresponding successors to agree whenever both rows are specified. A write, movement or working/halt conflict rolls back the merge. The verification below does not depend on that search procedure.
+\paragraph{Verification.} For each $(q,b)\in S$, read the raw action $(a,D,t)$. The new literal action at $(f(q),b)$ must equal $(a,D,f(t))$, including when $t$ is halt. The verifier checks this equation separately for all 3,922 pairs, checks that every covered working state maps to a working state, that the image covers the claimed state set, and that $f(0)=0$. The source mask agrees byte for byte with the independently obtained EFA1887 mask. The same verifier checks the old quotient on the same rows and rejects a changed write bit of the new table. Every check is a finite calculation with the frozen table and the published map.
+\paragraph{Both implications in EFA.} A raw run maps one step at a time to a new run with the identical tape, head position and time. Conversely take a full new history of length $t$. Construct the raw deterministic prefix from blank tape up to $t$, stopping at halt. Its transitions stay in $S$ by the startup and phase-cover lemmas in the appended proof. Bounded induction on steps identifies its projected control, tape and head with the supplied history. A first discrepancy or earlier halt contradicts the just-checked equations and working/halt separation. Thus a new halt and a raw halt occur at the same step. This argument reconstructs the unique blank-tape run and never chooses an arbitrary preimage of a class. Coding a full prefix requires at most a fixed polynomial in $t+1$ bits for the rectangular history, hence an elementary bound on its numerical code; the finite projection does not increase this bound beyond a constant factor in bit length. EFA proves the bounded induction and can verify the fixed finite table equations. Combining this equivalence with the baseline proof gives the stated theorem.
+\paragraph{Evidence.} The file \texttt{verification.json} binds the literal table, the map, the regenerated raw table and the coverage mask by SHA-256. The release directory includes an independent verifier, the search program and the precise reproduction commands. This is a paper proof. It makes no minimality claim.
+
+
+\end{document}
+
+

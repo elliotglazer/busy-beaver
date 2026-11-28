@@ -2,7 +2,13 @@
 
 27 November 2026, updated during the continuing two-agent EFA303 investigation.
 
-The strongest accepted ordinary-consistency implementation in this archive is [EFA1887](../releases/efa1887-efa-v6.0.md). At independently reviewed paper-proof level, EFA1 proves ordinary Con(EFA1) if and only if the exact 1,887-state binary blank-tape machine has no full written halting history. The new table saves 35 states over EFA1922. All five isolated reproduction checks and the coordinator's separate Python projection check passed. No Lean certification or state minimality is claimed.
+The [1,867-state direct machine](../machines/efa1867/README.md) saves 20 states over EFA1887. The same ordinary EFA1 proof search and full written histories apply. A separate Python verifier checked both quotient maps on all 3,922 covered raw rows and rejected a changed write.
+
+The [reviewed separation argument](efa303-separation-20261127/SEPARATION.md) resolves the earlier open converse for EFA303 negatively at paper level under standard EFA soundness. EFA proves ordinary Con(EFA) implies EFA303 nonhalting. It cannot prove the converse for the frozen predicates. The following table is retained as the historical checkpoint preceding that result.
+
+## Earlier checkpoint
+
+At this earlier checkpoint the smallest accepted direct machine was [EFA1887](../releases/efa1887-efa-v6.0.md). At independently reviewed paper-proof level, EFA1 proves ordinary Con(EFA1) if and only if the exact 1,887-state binary blank-tape machine has no full written halting history. The new table saves 35 states over EFA1922. All five isolated reproduction checks and the coordinator's separate Python projection check passed. No Lean certification or state minimality is claimed.
 
 The unchanged 303-state candidate retains its earlier external ordinary-EFA1 calibration. The reverse ordinary-proof comparison is now accepted at independently reviewed paper level. Together with the accepted implementation theorem it gives EFA1 a proof that ordinary Con(EFA1) implies nonhalting of the exact 303-state machine. The converse remains open. Its status is:
 
