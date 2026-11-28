@@ -1,4 +1,6 @@
-# Q research status: 27 November 2026
+# Q research status, 28 November 2026
+
+For the [191-state pointed-adjunction machine](pointed-adjunction-20261128/machine-191.tm), the paper gives two EFA-provable implications with full blank-tape histories. An ordinary Q refutation implies a halt, and a halt implies an ordinary EFA refutation. These implications suffice for the numerical independence theorem in SEFA. Whether a halt implies an ordinary Q refutation in EFA remains open. [Proof and verification](bb191-independence-20261128/README.md)
 
 The [75,239-state Q paper](sefa-bb-determination-20261127/q/README.md) gives the current nine-cell construction and its verification in B. The halting certificates are generic segmented diagrams. The conventional full-history claim in B remains open.
 

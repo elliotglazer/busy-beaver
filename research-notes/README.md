@@ -2,6 +2,8 @@
 
 These files preserve research artifacts, including failed approaches, conditional proposals and earlier favorable verdicts. A filename containing a state count does not establish a verified machine. The top-level catalog and the most recent correction ledger control current status.
 
+The [November 28 independence paper](bb191-independence-20261128/bb191.pdf) proves in SEFA that neither EFA nor IΔ₀ + Ω₁ proves an exact value for BB(191) or BB(199). The [release record](bb191-independence-20261128/README.md) links the literal table, replay instructions and proof review.
+
 - [PA184 manuscript](pa184/construction/protocol-a/pa184.tex), [project statement](pa184/construction/protocol-a/PROJECT.md), [findings](pa184/construction/protocol-a/FINDINGS.md), and [application inventory](pa184/construction/protocol-a/INVENTORY.md).
 - [Q218 current independent review](q218-review-20261127/REVIEW.md), [corrections](q218-review-20261127/CORRECTIONS.md), and [historical-source manifest](q218-review-20261127/HISTORICAL-SOURCES.json).
 - [Q search research](q183-20261127/COVERAGE-Q218.md) and [source-specific unary-finder review](q218-review-20261127/UNARY-FINDER-REVIEW.md).

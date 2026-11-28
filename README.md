@@ -14,7 +14,7 @@ This repository archives binary Turing machines, their proof arguments and the f
 
 These tables inherit their respective source programs' mathematical arguments. Each linked package states the scope of the executable checks and gives reproduction instructions.
 
-The [pointed-adjunction construction](research-notes/pointed-adjunction-20261128/README.md) fits in **191 working states**, with 193- and 196-state tables for comparison. Its ordinary-Q consistency calibration remains open. The [other Q and set-theory experiments](research-notes/q-calculus-update-20261128/README.md) include two 216-state complemented-adjunction tables and a 510-state six-law set-theory table.
+The [pointed-adjunction construction](research-notes/pointed-adjunction-20261128/README.md) fits in **191 working states**, with 193- and 196-state tables for comparison. EFA proves that an ordinary Q refutation would make the 191-state machine halt and that a halt would yield an ordinary EFA refutation. Whether EFA proves the converse of the first implication remains open. The [other Q and set-theory experiments](research-notes/q-calculus-update-20261128/README.md) include two 216-state complemented-adjunction tables and a 510-state six-law set-theory table.
 
 The [191-state independence paper](research-notes/bb191-independence-20261128/README.md) gives a paper proof in SEFA that neither EFA nor B proves an exact value for BB(191) or BB(199). The earlier [conditional PA184 argument](research-notes/bb199-update-20261128/conditional-bound.md) used Con(PA).
 
