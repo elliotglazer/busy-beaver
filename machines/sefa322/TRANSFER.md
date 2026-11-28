@@ -1,0 +1,16 @@
+# SEFA322
+
+The deterministic blank-tape machine has 322 working states, initial state 0 and halt state 322. The 644 printed transitions are in sefa322.tm (SHA-256 e1fa8155a2bd34533c2162a2375cdb09dc5e1d2dedebfbc725be91f86a3b75be). The proof calculus, source tree, 21 equations/schemas and ordinary-SEFA source transfer are those of the sibling sefa-sup-62/leaf and sefa360-internal-bridge-20261127 packets.
+
+## Physical transfer
+
+Start with the literal SEFA360 table c89414c3e40793235f2e4f70779193037335ee1aa7bb1125ee042a397b910b0e. The source SHA-256 is 936c58b9009b225ed4a24ffa8216be1d6454981a625f3bc4d6fd5ccc660e5080. All 8804 all-natural register-file and gap cases, all rows implementing the native register-box summaries, the exact 128704-step blank startup and the original full protected engine bank together use 650 distinct state/read pairs at 327 old controls. The supplied mask includes every one of these pairs. The symbolic executor's RUN compression only skips repeats of the very literal row checked for a self-loop. Its BOX operations are justified by the separate native-box bank, whose complete protected actions are checked on both sides. The source decoder is traversed inside each finite-site execution. The unchanged source invariant gives coverage on every reached step by induction on complete site simulations.
+
+For each covered old transition (q,b) ↦ (w,d,t), verify.py checks that the new action at (map(q),b) is exactly (w,d,map(t)). Every covered working control maps below 322; HALT maps separately to 322. The checked map sends the initial state to zero and has exactly 322 working images. A deterministic quotient search over 360 seed values found its best result at seed 2, after dropping the 33 never-covered states and identifying five more. This is a bounded improvement of 38 states.
+
+Induction on physical time gives identical tapes, heads and projected controls from blank. The first new AX frame has head -2 and projected control 75. Both traces halt on the same physical transition. In ordinary SEFA a supplied complete history can be transferred in either direction by bounded replay of the other deterministic table for exactly its duration. The resulting history has the original complete tape windows and one-hot head rows, with the appropriate actual controls. The predecessor's code bounds and slowdown estimates are unchanged. This composes with the predecessor's paper-level source and physical arguments for the ordinary consistency equivalence. The literal cross-table step equations and finite calibrations were verified computationally. Independent mathematical review of the SEFA source transfer is outstanding.
+
+## Reproduction
+
+In this directory pass the SEFA360 leaf packet and the k215-optimization/lanes source checkout as the two arguments to make-mask.py and verify.py. Run make-mask.py first, then `node merge.mjs search 360` and verify.py. The checker reconstructs the candidate comparison independently of the union search. Its runtime-replay.json reports startup as OPEN because the symbolic harness runs with skip-startup; verify.py checks startup on two literal tapes separately and records that result in verified.json. Adding --corrupt to verify.py changes the initial literal write; the checker must reject it.
+

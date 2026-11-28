@@ -1,0 +1,12 @@
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {solve,raw,mask} from './fuseq.mjs';
+import {startup,emits,returns,core} from './fusecal.mjs';
+const r=JSON.parse(readFileSync(new URL('fusedcandidate.json',import.meta.url)));
+const q=solve('raw',r.seed), map=JSON.parse(readFileSync(new URL('fusedcandidate-map.json',import.meta.url)));
+const stored=readFileSync(new URL('efa'+r.states+'.tm',import.meta.url),'ascii');
+const literal=Array.from(q.table,(a,i)=>[i>>1,i&1,a&1,a&2?'R':'L',a>>>2].join(' ')).join('\n')+'\n';
+const sha=createHash('sha256').update(literal).digest('hex');
+if(literal!==stored||r.sha256!==sha||JSON.stringify(map)!==JSON.stringify(q.remap)||q.stats.states!==r.states)throw Error('table reproduction');
+const marked=mask.reduce((a,b)=>a+b,0);
+console.log(JSON.stringify({states:r.states,sha256:sha,raw:raw.length/2,marked,emits,returns,core,startup:startup.steps,success:true}));

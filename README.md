@@ -19,6 +19,11 @@ This private repository archives the machines studied in this project, reproduci
 
 | Construction | Working states | Internal paper result |
 |---|---:|---|
+| [B / Q75734](machines/q75734/README.md) | 75,734 | B-internal ordinary Con(B) and Con(Q) with generic segmented halting certificates. |
+| [EFA1737](machines/efa1737/README.md) | 1,737 | EFA-internal ordinary consistency, using a predecessor-specific scratch-address invariant. |
+| [EFA1764](machines/efa1764/README.md) | 1,764 | EFA-internal ordinary consistency, using a fused address return. |
+| [SEFA322](machines/sefa322/README.md) | 322 | Step-preserving quotient of SEFA360. Ordinary EA-plus-superexponentiation comparison by a paper argument. |
+| [SEFA360](machines/sefa360/README.md) | 360 | Two additional tower equations, all 8,804 dispatch bounds verified and a full-history proof. |
 | [EFA1867](machines/efa1867/README.md) | 1,867 | Ordinary EFA1 consistency and full histories in EFA1. The new quotient of the covered physical machine saves 20 states. |
 | [EFA1887](machines/efa1887/RELEASE.md) | 1,887 | EFA1 proves ordinary Con(EFA1) iff full written blank-tape nonhalting; codeword exchange and complete state quotient independently reviewed. |
 | [EFA1922](machines/efa1922/RELEASE.md) | 1,922 | EFA1 proves ordinary Con(EFA1) iff literal blank-tape nonhalting; fixed goal initialization record and elementary witness bounds independently reviewed. |
