@@ -4,6 +4,8 @@ This repository archives binary Turing machines, their proof arguments and the f
 
 ## November 28 research update
 
+The [NF arithmetic conservation appendix](research-notes/nf-arithmetic-conservation/appendix.pdf) derives agreement of NF, BZ and Mac on first-order arithmetic from the manuscript's finite-height construction. The [review record](research-notes/nf-arithmetic-conservation/AUDIT.md) covers the use of internally finite supports in nonstandard ground models.
+
 | Construction | Previous public count | New working states | What was checked |
 |---|---:|---:|---|
 | [Zermelo set theory](research-notes/sat-z-update-20261128/README.md) | 222 | **219** | The 219-state table and two intermediate 220-state tables passed 9,682 execution windows each. |
@@ -14,9 +16,9 @@ This repository archives binary Turing machines, their proof arguments and the f
 
 These tables inherit their respective source programs' mathematical arguments. Each linked package states the scope of the executable checks and gives reproduction instructions.
 
-The [pointed-adjunction construction](research-notes/pointed-adjunction-20261128/README.md) fits in **191 working states**, with 193- and 196-state tables for comparison. EFA proves that an ordinary Q refutation would make the 191-state machine halt and that a halt would yield an ordinary EFA refutation. Whether EFA proves the converse of the first implication remains open. The [other Q and set-theory experiments](research-notes/q-calculus-update-20261128/README.md) include two 216-state complemented-adjunction tables and a 510-state six-law set-theory table.
+The [pointed-adjunction construction](research-notes/pointed-adjunction-20261128/README.md) fits in **187 working states**, down from 191. Both tables run the same six-head proof search. EFA proves that an ordinary Q refutation would make the new machine halt and that a halt would yield an ordinary EFA refutation. Whether EFA proves that a halt yields an ordinary Q refutation remains open. The [other Q and set-theory experiments](research-notes/q-calculus-update-20261128/README.md) include two 216-state complemented-adjunction tables and a 510-state six-law set-theory table.
 
-The [191-state independence paper](research-notes/bb191-independence-20261128/README.md) gives a paper proof in SEFA that neither EFA nor B proves an exact value for BB(191) or BB(199). The earlier [conditional PA184 argument](research-notes/bb199-update-20261128/conditional-bound.md) used Con(PA).
+The [191-state independence paper](research-notes/bb191-independence-20261128/README.md) gives a proof in SEFA that neither EFA nor B proves an exact value for BB(191) or BB(199). The new implementation transfers the same argument to **BB(187)**. The earlier [conditional PA184 argument](research-notes/bb199-update-20261128/conditional-bound.md) used Con(PA).
 
 The [Q75239 paper](research-notes/sefa-bb-determination-20261127/q/Q75239.pdf) proves the segmented-history result in IΔ₀ + Ω₁. The [EFA1732 paper](research-notes/sefa-bb-determination-20261127/efa/EFA1732.pdf) proves both the full-history calibration and the numerical determination result in EFA. [Protocol A release record](research-notes/sefa-bb-determination-20261127/RELEASE.md).
 

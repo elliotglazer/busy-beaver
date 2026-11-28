@@ -1,11 +1,12 @@
 # Pointed adjunction on the PA184 physical engine
 
-**Subsequent result.** The [191-state independence paper](../bb191-independence-20261128/README.md) supplies the two one-way reductions needed to prove numerical non-determination by EFA and B in SEFA. The earlier checkpoint below records the evidence available before that proof. An equivalence with ordinary Con(Q) in EFA remains open.
+**The smallest verified implementation here has 187 working states.** It runs the six-head register proof search used in the [191-state independence paper](../bb191-independence-20261128/README.md). Reusing two native decoder phrases saves three states. Reassigning the blank-tape startup transition saves one more.
 
-The smallest table here has **191 working states**. The three tables implement the same modified register program. In each one, state 0 starts on a blank two-way tape, the alphabet is binary, and the next label after the last working state halts. Each line gives the current state, scanned bit, written bit, move and destination.
+All four tables implement the same register program. State 0 starts on a blank two-way tape, the alphabet is binary, and the next label after the last working state halts. Each line gives the current state, scanned bit, written bit, move and destination.
 
 | Table | Working states | SHA-256 |
 |---|---:|---|
+| [Native phrases and shared startup](machine-187.tm) | 187 | `58241af4b9ce93fb5c01c47ecd6df519cf1fbdb6efd9b4f5d0195213efb2785f` |
 | [Packed graft](machine-191.tm) | 191 | `42877eb6cbc27d48a66cb11cab2166ed55d8975360398c72795f3f028f8bb224` |
 | [Comb graft with aliases](machine-193.tm) | 193 | `4fd7f2dc3c263a9988e197303a8c2d2e2942279ee4f144195c4876def4080a00` |
 | [Comb graft before aliases](machine-196.tm) | 196 | `032ed2f4f7053799f74c27cdc1a0b40b1642d037dcc62f7521bd13a6e4779a24` |
@@ -18,9 +19,11 @@ From the repository root, run the following command with Node.js. The verifier r
 node research-notes/pointed-adjunction-20261128/verify.cjs
 ```
 
-All three tables replay the 44,181-step blank initialization to the canonical head, tape and register frame. Each passes 7,050 literal phase cases and 3,964 comparisons between the source and physical control-flow successors. The 58 rows of the unbounded register engine agree under the state renaming. See the [validation results](validation.json).
+The 187-state layout divides the nine tokens into four phrases with address prefixes `0, 10, 110, 111` inside slot 34. Native state 149 decodes `58 55 65 inc1` and state 82 decodes `49 inc1 65`. The last two phrases are `70` and `65`. In the resulting 188-state intermediate table, the verifier checks that the zero arm corresponding to original state 123 is spare. That arm becomes the blank-start transition. Later entries to the former state zero go to the state corresponding to original state 24. The [layout and startup mapping](native187.cjs) specify the entire change.
 
-These results establish the physical implementation of the modified register program. An ordinary-Q consistency theorem additionally needs the translation between the gate calculus and ordinary proofs, with the bounds appropriate to the base theory. No such theorem follows from the state count or the physical checks alone.
+Each final table passes 7,050 literal phase cases and 3,964 comparisons between source and physical control-flow successors. All 58 rows of the unbounded register engine agree under the state renaming. On blank tape, the 187-state table reaches decoder state 148 at head position −121 after 44,181 steps. The tape has 186 ones, with registers initialized to `[2,0,0,0,0,0,0,0,0]`. All 187 working states are graph-reachable. Of its 374 transitions, one enters halt. [Validation results](validation.json)
+
+The 191-state paper proves in EFA that an ordinary Q refutation would make the search halt, and that a halt would yield an ordinary EFA refutation. The verifier checks the 187-state implementation against the same source, dispatch and return points, register kernel and initial frame. Its longest checked phase also takes 142 steps. These finite checks and the paper's register simulation induction carry both implications to the new table with the same elementary computation bounds. Substituting 187 in the paper's numerical Busy Beaver argument gives the SEFA conclusion that neither EFA nor B proves an exact value of BB(187), where B is IΔ₀ + Ω₁. The reverse implication from a halt to ordinary Q inconsistency over EFA remains open. [Paper and proof outline](../bb191-independence-20261128/README.md)
 
 ## Earlier wrapped-Q decoder
 

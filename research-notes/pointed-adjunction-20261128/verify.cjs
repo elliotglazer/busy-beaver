@@ -4,6 +4,7 @@ const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypt
 const {compileGate}=require('./gate.cjs');
 const digest=data=>crypto.createHash('sha256').update(data).digest('hex');
 const auditPA184 = function auditPA184(zftxt,source,patxt,target) {
+  const native = target === 187 ? require('./native187.cjs') : null;
   const check=(p,m)=>{if(!p)throw Error(m);};
   const eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
   const defs={};
@@ -41,7 +42,8 @@ const auditPA184 = function auditPA184(zftxt,source,patxt,target) {
   const tokens=[...oldTokens.slice(0,34),...graftTokens,...oldTokens.slice(35)];
   const comb=['0','10','110','1110','11110','111110','1111110','11111110','11111111'];
   const packed=['00','010','0110','0111','100','1010','1011','110','111'];
-  const graftSlots=(target===191 ? packed : comb).map(p=>oldSlots[34]+p);
+  const graftShape = native ? native.suffixes : target === 191 ? packed : comb;
+  const graftSlots=graftShape.map(p=>oldSlots[34]+p);
   const slots=[...oldSlots.slice(0,34),...graftSlots,...oldSlots.slice(35)];
   for(let k=0;k<tokens.length;k++){const d=donors[tokens[k]], sub=live.filter(s=>s.path.startsWith(d));check(sub.length>0,"empty donor");for(const s of sub)ctx.push({path:"101010011"+slots[k]+s.path.slice(d.length),op:s.op.slice()});}
   ctx.sort((a,b)=>a.path.localeCompare(b.path));check(ctx.length>0,"context size");
@@ -67,7 +69,9 @@ for(let i=0;i<oldSlots.length;i++){const f=P+oldSlots[i],key=oldTokens[i];if(key
 
 let fresh=260;const memo=new Map();const actkey=rs=>JSON.stringify(rs.map(x=>[x.w,x.d,x.n]));const pool=new Map(oo.flatMap((rs,q)=>rs&&q!==157&&q!==192?[[actkey(rs),q]]:[]));function intern(rs){const k=actkey(rs);if(pool.has(k))return pool.get(k);const q=fresh++;pre[q]=rs.map((x,b)=>({...x,q,b}));pool.set(k,q);return q;}
 function act(q,b,next){return {q,b,w:b,d:-1,n:next};}
-function synth(prex){let i=slots.indexOf(prex);if(i!==-1){if(tokens[i]==="inc1")return "CI";return routes[tokens[i]];}let child=[synth(prex+"1"),synth(prex+"0")];let key=JSON.stringify(child);if(memo.has(key))return memo.get(key);let q=intern(child.map((x,b)=>x==="CI"?inc[b]:act(0,b,x)));memo.set(key,q);return q;}
+function synth(prex){let i=slots.indexOf(prex);
+  if(native){const entry=native.entries.get(prex.slice(oldSlots[34].length));if(entry!==undefined)return entry;}
+  if(i!==-1){if(tokens[i]==="inc1")return "CI";return routes[tokens[i]];}let child=[synth(prex+"1"),synth(prex+"0")];let key=JSON.stringify(child);if(memo.has(key))return memo.get(key);let q=intern(child.map((x,b)=>x==="CI"?inc[b]:act(0,b,x)));memo.set(key,q);return q;}
 const roots={[P+oldSlots[34]]:synth(oldSlots[34])};
 function clone(p){if(p in roots)return roots[p];const q=p===""?157:fresh++;const orig=at(p);pre[q]=[0,1].map(b=>{const f=p+(1-b);if(Object.keys(roots).some(s=>s.startsWith(f)))return act(q,b,clone(f));return {...oo[orig][b],q,b};});return q;}
 clone("");
@@ -118,10 +122,19 @@ clone("");
   for(const q of engine)for(let b=0;b<2;b++){check(eq(pre[q][b],original[q][b]),"engine modified");used.add(q*2+b);}
   const alias=target===196?{}:{196:97,113:0,199:123,114:9},rep=q=>alias[q]??q;
   const order=[...new Set([...used].map(x=>rep(Math.floor(x/2))))].sort((a,b)=>a-b);
-  const count=order.length;check(count===target,"state count");const map=new Map(order.map((q,i)=>[q,i]));map.set(192,count);
-  const renamed=q=>map.get(rep(q)),dense=Array.from({length:count},()=>[]);
+  let count=order.length;if(native)check(count===188,"intermediate state count");const map=new Map(order.map((q,i)=>[q,i]));map.set(192,count);
+  let index=q=>q;
+  const renamed=q=>index(map.get(rep(q)));
+  let dense=Array.from({length:count},()=>[]);
   for(const a of used){const q=Math.floor(a/2),b=a%2,r=pre[q][b],d={q:renamed(q),b,w:r.w,d:r.d,n:renamed(r.n)};check(d.q!==undefined&&d.n!==undefined,"missing class");const old=dense[d.q][b];check(!old||eq(old,d),"quotient row conflict");dense[d.q][b]=d;}
   for(let q=0;q<count;q++) for(let b=0;b<2;b++) if(!dense[q][b]) dense[q][b]={q,b,w:b,d:1,n:target===196?count:q};
+  if(native){
+    const spare=renamed(123),partner=renamed(24);
+    check(![...used].some(a=>a%2===0&&renamed(a>>1)===spare),"startup arm in use");
+    const relocated=native.relocateStartup(dense,spare,partner);
+    dense=relocated.table;index=relocated.index;count=dense.length;
+  }
+  check(count===target,"state count");
   for(const c of cases){const r=execute(dense,c.t,renamed(c.q),c.h,c.stop,renamed(157),count);check(r.q===renamed(c.out.q)&&r.h===c.out.h&&eq(r.t,c.out.t)&&r.steps===c.out.steps,"dense replay");}
   for(const q of engine)for(let b=0;b<2;b++){const o=original[q][b],d=dense[renamed(q)][b];check(d.w===o.w&&d.d===o.d&&d.n===renamed(o.n),"dense engine mismatch");}
   const db=boot(dense,count);check(db.q===renamed(preBoot.q)&&db.h===preBoot.h&&eq(db.ones,preBoot.ones),"dense startup");
@@ -130,7 +143,7 @@ clone("");
   
   return {table:dense.flat().map(r=>`${r.q} ${r.b} ${r.w} ${r.d===-1?"L":"R"} ${r.n}`).join("\n")+"\n",
     report:{workingStates:count,rows:2*count,sourceSites:leaves.length,contextualSites:ctx.length,arithmeticHaltSites:arith.length,contractedEdges:edges,windowCases:cases.length,maxWindowSteps:Math.max(...cases.map(c=>c.out.steps)),maxSourceJumps,maxContextJumps,engineRows:58,prescribedSparseRows:used.size,rootState:renamed(157),haltState:count,startupSteps:44181,startupHead:db.h,startupOnes:db.ones.length,startupRegisters:vals,terminalTransitions:terminal,allStatesReachable:true,errors:[]},
-    mask:[...new Set([...used].map(x=>2*renamed(x>>1)+x%2))],order,map:[...map],alias};
+    ...(native?{}:{mask:[...new Set([...used].map(x=>2*renamed(x>>1)+x%2))],order,map:[...map],alias})};
 };
 
 
@@ -147,7 +160,7 @@ function load(name) {
 }
 const raw=load('zf192.tm'), source=JSON.parse(load('source.json')), program=load('Program.lean');
 const reports=[];
-for(const target of [196,193,191]) {
+for(const target of [196,193,191,187]) {
   const {table,report}=auditPA184(raw,source,program,target);
   const literal=fs.readFileSync(path.join(__dirname,'machine-'+target+'.tm'));
   if (!literal.equals(Buffer.from(table))) throw Error('literal output mismatch '+target);
