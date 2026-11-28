@@ -1,0 +1,89 @@
+\section{One further working state}
+Let \(M_{235}\) be the machine in \path{pra235/machine.tm}, whose digest is
+\nolinkurl{1fe712d15d70f49bf078e287975408f1b7feb65e75ba33e97cec60ab13534b31}.
+It uses the ordinary PRA proof checker defined in Section 1. We keep the
+binary zero blank, initial state zero and initial head at the origin.
+Exactly 470 rows define its two transitions at every working state
+\(0,\ldots,234\). Its halt is state 235.
+
+Two decoder rotations yield the final source address assignment.
+At sparse control 100 the left child 174 has a unique incoming edge.
+Reuse that child control to represent the right branch after rotation.
+At sparse control 92 rotate its right child 185 and share the existing
+state 507. Relative to the preceding 236-state construction, replace the
+six following sparse transitions. Every replacement preserves the bit
+read and moves right.
+\begin{center}
+\begin{tabular}{rrr}\toprule
+Native control & target on 0 & target on 1\\ \midrule
+92 & 507 & 98\\
+100 & 213 & 174\\
+174 & 28 & 164\\
+\bottomrule\end{tabular}
+\end{center}
+Recoding these two subtrees changes the path at exactly 95 of the
+3,954 ordinals. The complete new file \path{pra235/body-0.sites.json}
+has SHA-256
+\nolinkurl{9e40d29d8f624d33e0a7a32cfb0cb3f5e2dd6b2f9abf9e2b55415a9dc659f430}.
+The ordered interval resolver checks all new leaf intervals
+against the predecessor ordinal graph, and the separate binary
+carry/cut resolver computes the same register successors. The opcode
+and operand at each ordinal are identical. All 5,116 directed successor
+slots agree, including both outcomes of each test. The source computation
+on any given register vector therefore has the same labelled ordinal
+history. In particular, the ordinary proof and H11 witness constructions
+apply without changes to their syntax or command interpreter.
+
+From the new expanded start, 238 working sparse labels are graph
+reachable. Propagate \(74\mapsto0\) and \(254\mapsto235\) through
+both transition columns of every reached sparse working label:
+each row agrees with its image in written symbol, direction and mapped
+next state. The image reaches every dense working label. Only sparse
+254 maps to dense 235. This is a stepwise equivalence on each common
+tape, proved by quantifier-free induction on the checked finite trace.
+
+The blank startup duration changes. At the former stopping time
+128,704 the new computation is at sparse state 10, dense 13 and head
+64, with 144 one-cells. Continue for 108 literal steps. At time
+128,812 the machine first reaches the required complete entry, sparse
+84 and dense 24 at head \(-2\) with the same 133 relative one-cells
+as the 236-state machine's register frame. Both direct step readers
+check the full tape and head against the frame at source ordinal 50.
+This bounded calculation proves the initialization in PRA.
+
+For each updated leaf address the symbolic evaluator executes the new
+sparse rows with the previously proved 45-row unary file routines. Every
+branch uses its original source effect and its new target address
+including the complete gap, file values and reserve tail. All 5,117
+cases pass on these symbolic domains. The maximum symbolic length
+is 542, the exterior-span majorant is 86 and the duration coefficient
+vector maxima are again \((8,652,4,2,4,4,4,4,4,4,4,4,0)\). Each
+case has positive literal time. The new case transcript has SHA-256
+\nolinkurl{f14f7bcb4a1374fe9422ff53d02ce3623660f262e1319cc5dec5294632b245e6}.
+
+Consequently the forward flat-history builder can use the explicit bound
+\[
+128812+600T\big(86(T+14)+20(s_0+4T+20)+10\big)
+\]
+for \(T\) source transitions. It expands all unary scans into their
+single-tape rows and emits the extra 108 initial configurations.
+To recover a source witness from a flat \(t\)-step halting history,
+check the new blank prefix and run the deterministic source-boundary
+reader for at most \(t+1\) transitions. Positive durations exclude an
+infinite chain within the supplied finite prefix, and only source
+ordinal 10 can reach the distinguished halt. The same primitive-recursive
+witness functions with the indicated new address lookup, case durations
+and finite startup justify both proof implications by the bounded Boolean
+inductions above. This establishes the advertised theorem for
+\(M_{235}\).
+
+For the final finite applications run
+\begin{lstlisting}
+python -B pra235/check.py
+python -B pra235/binding.py
+\end{lstlisting}
+The latter checks the reachable transition square, the paired blank
+trace at every tick, the first full entry time, the interval graph,
+a corrupted dense accepting row and a corrupted source register.
+The former also tests a paired halt mutation which preserves the
+transition square yet fails the source halt-leaf contract.

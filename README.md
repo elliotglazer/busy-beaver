@@ -19,7 +19,13 @@ This private repository archives the machines studied in this project, reproduci
 
 | Construction | Working states | Internal paper result |
 |---|---:|---|
+| [Z1480](machines/z1480/README.md) | 1,480 | Ordinary Zermelo consistency with full histories; the new paper bounds give EFA for flat Hilbert codes. |
+| [Z1492](machines/z1492/README.md) | 1,492 | Direct Zermelo consistency in PRA, full histories, fused deterministic returns. |
+| [Z1613](machines/z1613/README.md) | 1,613 | PRA-internal ordinary Con(Z), full histories, checked quotient of the Z1618 proof checker. |
+| [PRA235](machines/pra235/REVIEW-STATUS.md) | 235 | Ordinary PRA consistency, complete author paper and independently reproduced implementation checks. |
+| [B / Q75325](machines/q75325/README.md) | 75,325 | B-internal ordinary consistency with segmented certificates, using a seven-cell tape invariant. |
 | [B / Q75734](machines/q75734/README.md) | 75,734 | B-internal ordinary Con(B) and Con(Q) with generic segmented halting certificates. |
+| [EFA1734](machines/efa1734/README.md) | 1,734 | EFA-internal ordinary consistency, full blank-tape histories, verified address permutation. |
 | [EFA1737](machines/efa1737/README.md) | 1,737 | EFA-internal ordinary consistency, using a predecessor-specific scratch-address invariant. |
 | [EFA1764](machines/efa1764/README.md) | 1,764 | EFA-internal ordinary consistency, using a fused address return. |
 | [SEFA322](machines/sefa322/README.md) | 322 | Step-preserving quotient of SEFA360. Ordinary EA-plus-superexponentiation comparison by a paper argument. |

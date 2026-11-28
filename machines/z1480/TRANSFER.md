@@ -1,0 +1,17 @@
+# Ordinary Zermelo consistency
+
+The direct starting point is the Z1618 release in the adjacent z1618-20261127 directory. Its manuscript fixes a classical first-order Hilbert calculus in equality and membership, with Extensionality, Empty Set, Pairing, Union, Power Set, Infinity, Foundation and full Separation with parameters. ZC adds Choice. Replacement is absent. The original project announcement explicitly specifies full Separation and Infinity and excludes Choice and Replacement. [Project announcement](https://github.com/wlad-svennik/notes/releases/tag/counting201-zermelo)
+
+The Z1618 paper constructs primitive recursive maps in both directions between ordinary Z refutations and blank-tape halting histories for the 1,618-state table. Its 46 clauses, program, ROM, initial stack file and codeword ordering are inherited here. The baseline table hash is 2938c8f1e30e95920f6846ec3988cdbd386d1e4a47c9a417e3ea81462975ea17.
+
+## Changing the quotient
+
+The raw table has 2,019 working controls. The baseline proves that every blank run uses only the allowed rows by checking the complete cold initialization, the local address-emission and return cases, and every permitted input and neighbor-bit pattern for the stack kernel. The two archived masks agree byte for byte. A permutation of control names fixes start and halt and changes the greedy quotient order. Each published quotient comes with a map from raw controls to literal controls.
+
+For every allowed raw row at control q on bit b, the two raw action fields for write and direction agree with the candidate action at (map(q), b). Its destination is the image of the raw destination. Start maps to zero, working controls have working images, and halt maps to the separate terminal label. Deterministic induction on time gives identical tape and head at every step of the projected blank run. A supplied candidate halting history can be lifted by running the raw machine for its stated duration. Before raw halt the projected control is working, and the projected run agrees with the supplied deterministic history. This proves equality of the first halt times in both directions.
+
+PRA can perform the finite table lookups, bounded blank replays and full-row history recodings. Both endpoints use the baseline packed rectangle convention, with control width determined by the number of labels. Composition with the Z1618 witness maps gives the ordinary internal equivalence. The quotient argument uses a paper proof and finite executable checks.
+
+## The inherited Busy Beaver bound
+
+The project's 187-state NF + AxCount table has a written one-way transfer from nonhalting to Con(Z). The later 182-state table comes with a written comparison to the same full internal AxCount theory. Composing the published machine calibration and the formalized proof translation for Z gives the corresponding 182-state upper bound subject to those written components. Hinnion proves a Z model and obtains Con(Zermelo) in NF + AxCount. These comparisons supply an upper bound for Z without providing a converse from Con(Z) to nonhalting of the NF machine. [187-state release](https://raw.githubusercontent.com/wlad-svennik/notes/main/nf-axcount-bb187/README.md) · [182-state release](https://raw.githubusercontent.com/wlad-svennik/notes/main/nf-axcount-bb182/README.md) · [Hinnion, Theorem 47 and Corollary 48](https://randall-holmes.github.io/Bibliography/hinnionthesis.pdf)

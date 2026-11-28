@@ -1,0 +1,622 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,geometry,booktabs,listings,xcolor,xurl,hyperref}
+\geometry{margin=1.04in}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue!45!black,pdftitle={A 236-state ordinary PRA consistency machine}}
+\setlength{\emergencystretch}{4em}
+\raggedright
+\setlength{\parindent}{1.2em}
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,breakatwhitespace=true,columns=fullflexible,keepspaces=true,showstringspaces=false}
+\newtheorem{theorem}{Theorem}
+\title{A 236-state ordinary PRA consistency machine}
+\author{Busy Beaver consistency-machine project}
+\date{27 November 2026\quad$\cdot$\quad research candidate 0.1}
+\begin{document}
+\maketitle
+\begin{abstract}
+Five decoder-tree rotations reassign the binary addresses of an integer-register proof search and give 236 binary working states. We give proof-producing reductions, formalizable in primitive
+recursive arithmetic, between ordinary first-order PRA refutations and
+flat halting computations of its literal table. The forward map uses
+finite first-order cut reduction, an equational induction witness and
+eleven numerical Horn axioms. The reverse map tracks actual Horn
+derivations through the searcher's raw numeric stack and interprets them
+as ordinary proofs. The receipt covers all 3,954 register instructions,
+5,117 physical dispatch cases and the 128,704-step initialization.
+This manuscript is submitted for independent mathematical review.
+\end{abstract}
+\begin{theorem}
+Let \(M\) have bi-infinite binary tape, blank symbol zero, initial head
+at the origin and initial state zero. Its table is \path{machine.tm},
+SHA-256 \nolinkurl{3e358857cf608c7f997aea3cd7f4383c588f115ab2d213e4d2e142fb85513668}.
+States zero through 235 are working states, and 236 is its halt.
+For the ordinary first-order proof predicate and flat transition checker
+defined below,
+\[
+\mathrm{PRA}\ \vdash\
+\neg\exists h\,\mathrm{FlatHalt}_{M}(h)
+\ \longleftrightarrow\
+\neg\exists p\,\mathrm{Prf}_{\mathrm{PRA}}(p,\bot).
+\]
+\end{theorem}
+A five-field literal row gives the working state, read bit, write bit,
+left or right unit move, and successor. All 472 working rows are defined.
+The right-hand sentence is ordinary syntactic consistency.
+The proof constructs primitive-recursive functions \(f,g\) with
+\(\mathrm{Prf}_{\mathrm{PRA}}(p,\bot)\Rightarrow\mathrm{FlatHalt}_{M}(f(p))\)
+and \(\mathrm{FlatHalt}_{M}(h)\Rightarrow\mathrm{Prf}_{\mathrm{PRA}}(g(h),\bot)\)
+inside PRA. Their inputs include the entire finite certificate.
+\section{Ordinary proof and flat history codes}
+We work in classical first-order primitive recursive arithmetic. A variable is a de Bruijn index. A function symbol is a finite description with an assigned arity. The zero function Z\_k is present at each arity k,\allowbreak{} S has arity one,\allowbreak{} and each projection pi\_\{k,\allowbreak{}i\} has arity k for i\textless{}k. Composition is a description (k,\allowbreak{}g,\allowbreak{}[f\_0,\allowbreak{}...,\allowbreak{}f\_\{m-1\}]) with g of arity m and all f\_i of arity k,\allowbreak{} including m=\allowbreak{}0. Recursion from g of arity k and h of arity k+2 has arity k+1 and satisfies
+
+\begin{lstlisting}
+R(0,a) = g(a)
+R(Sn,a) = h(n,R(n,a),a).
+\end{lstlisting}
+
+Here a is a k-tuple,\allowbreak{} which may be empty. Terms are variables and well-sorted applications. Formulas are falsity,\allowbreak{} equality,\allowbreak{} implication,\allowbreak{} and universal quantification. Negation abbreviates implication to falsity. The other classical connectives and the existential quantifier have their usual definitions. Quantifier-free formulas use all the indicated Boolean combinations by these definitions. The numeral zero is the nullary application Z\_0(). Function symbols for addition,\allowbreak{} multiplication,\allowbreak{} and every primitive-recursive description are thereby present. This is the usual primitive-recursive function presentation,\allowbreak{} with possibly several symbols computing the same function. No question of equal extensional indices is used by its proof checker.
+
+The ordinary proof is a finite list of formulas with an axiom tag and its syntax parameters at each axiom,\allowbreak{} or backward line pointers at a rule. All free variables of theorems are unrestricted. The logical axiom schemes are K and S for implication,\allowbreak{} double-negation elimination,\allowbreak{} universal instantiation,\allowbreak{} and
+
+\begin{lstlisting}
+(forall (A^+ -> B)) -> (A -> forall B),
+\end{lstlisting}
+
+where A\textasciicircum{}+ shifts the free indices of A by one. These are the standard Hilbert universal-quantifier axioms with the free-variable side condition implemented by shifting. Equality has reflexivity and replacement
+
+\begin{lstlisting}
+t=u -> (A[t] -> A[u])
+\end{lstlisting}
+
+for arbitrary formulas A with a distinguished free slot 0. Instantiation drops that slot and lowers old parameter indices; the insertion is capture free. The rules are modus ponens and generalization. A generalization wraps the premise in one universal binder,\allowbreak{} binding its previous free variable 0. Quantification of other named variables is expressed by choosing their indices in the derivation; the standard generalization-under-renaming construction is recorded below.
+
+The arithmetic axioms are every valid application of the defining equations for Z,\allowbreak{} projection,\allowbreak{} composition and recursion,\allowbreak{} S(t) distinct from zero,\allowbreak{} and injectivity of S. The induction axiom for every quantifier-free A is
+
+\begin{lstlisting}
+A[0] -> ((forall (A -> A[S(v0)/v0])) -> forall A).
+\end{lstlisting}
+
+In the step formula the old parameters retain their indices. In the base formula opening the slot lowers them. All parameter indices are admitted,\allowbreak{} including none. This distinguishes induction from an equational or parameter-free fragment. A refutation ends in the primitive falsity formula. The predicate Prf\_PRA(p,\allowbreak{}false) is the elementary finite-list checker for these ordinary axiom instances and backward references,\allowbreak{} with syntax operations performed by primitive recursion. The theorem uses exactly this presentation on both sides.
+
+For explicit comparison with named-variable Hilbert syntax,\allowbreak{} order the finite free variables occurring in a given ordinary proof,\allowbreak{} put the variable generalized on a line first,\allowbreak{} and put bound variables in front of that list as they are opened. A proof of a particular line may be required in a permuted free context. Translate its predecessor proof in that context; at a generalization whose desired free context is L,\allowbreak{} translate its premise with the generalized variable prepended to L,\allowbreak{} omitting its previous occurrence and retaining uniform indices for all genuinely free names after binding. For generalization of an absent variable,\allowbreak{} insert a new unused slot. More formally,\allowbreak{} translate a named subproof requested with any injective assignment rho of the names free in its conclusion to indices. At MP extend rho to the other free variables of both premises by disjoint indices beyond its range and use the same extension on the two premises. At forall-introduction with bound name x,\allowbreak{} set the old free x to 0 and set every other needed name y to rho(y)+1. At an axiom extend rho to the instance parameters,\allowbreak{} choosing fresh names for bound variables when opening. Induction on the annotated proof tree proves the requested translation. Conversely decode each line under an injective list of fresh names; a generalization consumes the head of an extended list. At modus ponens choose the same fresh list for both subtrees. Genuinely vacuous variables require no free occurrence. Both recodings may duplicate a referenced subproof,\allowbreak{} with size bounded by primitive recursion in the finite input list. They use no arithmetic theorem or reflection principle.
+
+For definiteness code binary word b0,\allowbreak{}...,\allowbreak{}b(k-1) by 2\textasciicircum{}k+sum\_i b\_i 2\textasciicircum{}i. A list is a leading unary length terminated by zero,\allowbreak{} followed by the length-prefixed bit fields of its entries; natural numbers use their minimal low-bit-first binary word (zero may be empty). Tagged term/formula/proof trees use fixed distinct natural tags with lists of fields in their displayed order,\allowbreak{} and ordinary proof lines with backward indices are a length-prefixed list. Raw Cantor proof-search integers later in the paper retain their own explicitly given pairing. A signed coordinate is its sign and magnitude,\allowbreak{} canonicalizing zero. A flat certificate consists of a time t,\allowbreak{} and exactly t+1 configurations giving state,\allowbreak{} signed head and binary tape vector on [-t,\allowbreak{}t],\allowbreak{} with the outside fixed zero. The first configuration is blank at state 0 and head 0,\allowbreak{} each adjacent pair obeys one literal row with every untouched cell equal,\allowbreak{} and the final control is halt. Checking these predicates,\allowbreak{} including well-formed length fields,\allowbreak{} is primitive recursive by bounded scans. Padded binary tapes can be recoded from the history at its eventual time,\allowbreak{} or by emitting the history at a supplied simulation bound then truncating and recoding its used prefix. Terms occurring under binders use the capture-free shift/substitution recursion. For a free variable j under d binders,\allowbreak{} the variables below d are fixed and the transformed free image of j-d is shifted by d; this is applied recursively to terms and formulas. At MP copy the same context assignment to both children. Every translated proof checks its line formulas and the original term/function arities.
+\section{Ground instances from unrestricted first-order proofs}
+An auxiliary extraction lemma. An annotated first-order refutation from a finite list of universal axioms with quantifier-free matrices and a zero constant can be transformed primitive recursively into a finite list of closed axiom instances whose joint truth table is contradictory. PRA proves the preservation implication for the two proof checkers. Equality is treated as a relation with the appropriate universal equality axioms (see below).
+
+Use classical one-sided sequent calculus on negation normal forms,\allowbreak{} with sequents finite sets understood disjunctively. A leaf contains complementary literals. The conjunction rule has two premises; disjunction has one premise containing both disjuncts; existential introduction has one witnessed instance; universal introduction uses a fresh eigenvariable. Each constructed conclusion has the same side context in all premises. Side contexts may already contain the principal,\allowbreak{} which expresses contraction without a separate inference. Weakening by a given side context is height-preserving by copying the proof with renamed eigenvariables. A dual formula interchanges conjunction/disjunction and universal/existential and complements literals. Substitution of a term for a free variable preserves proof height and cut ranks after fresh renaming. Each statement is proved by structural recursion on the annotated proof,\allowbreak{} with capture-free substitutions in its formulas and affected term annotations. Treat falsity as an empty disjunction: a sole extra falsity in every sequent can be erased by structural recursion.
+
+A conjunction in an end sequent can be replaced by either chosen conjunct without raising proof height or cut rank. A universal can be replaced by its instance at any term with the same bounds. To invert,\allowbreak{} recurse through inferences whose principal differs. At a matching conjunction retain the selected premise; if it also retains the principal,\allowbreak{} invert it recursively there. At a matching universal first rename its eigenvariable y fresh for the target term t and context. Invert a retained copy in its premise if present,\allowbreak{} then substitute y:=\allowbreak{}t in that proof. The substituted premise formula becomes exactly the desired instance. At a literal axiom the compound being inverted cannot be a member of its required complementary pair. If a lower cut formula coincides with the formula to be inverted,\allowbreak{} retain the cut using weakening to restore its two principal occurrences where needed; if the conclusion already contains the needed invertible instance it can be added by weakening. All assigned side sequents and alpha-renaming conditions are local finite proof-checker tests.
+
+Here is the single-cut reduction. Given proofs P of Gamma,\allowbreak{}A and Q of Delta,\allowbreak{}dual(A) whose own cuts have strictly lower rank than A,\allowbreak{} construct a proof of Gamma,\allowbreak{}Delta with only lower cuts. If A is composite,\allowbreak{} interchange P and Q if necessary so A is a disjunction or existential. Keep this orientation throughout this call. Recurse on height of P. If a complementary-literal leaf survives deletion of A,\allowbreak{} use it. If the essential leaf literal is A,\allowbreak{} its complement already belongs to Gamma,\allowbreak{} so weaken Q. Commute over any last inference of P not introducing A,\allowbreak{} reducing its premises with Q and rebuilding that inference. Rename eigenvariables of this inference fresh for Delta and Q before rebuilding. Previously existing cuts have lower rank and can be rebuilt. If necessary weaken a reduced premise to supply a required lower principal or side formula. When A is a literal,\allowbreak{} this exhausts all possibilities.
+
+Suppose the final P rule introduces A=\allowbreak{}B or C. Its premise has B,\allowbreak{}C and may also retain A. If it retains A,\allowbreak{} recursively reduce that premise against Q (the height of P has decreased); otherwise simply weaken the premise by Delta. This gives Gamma,\allowbreak{}Delta,\allowbreak{}B,\allowbreak{}C. Invert dual(A) in Q into dual(B) and into dual(C),\allowbreak{} and weaken both inverse proofs into the common side context. Cut first on B and then C,\allowbreak{} both lower rank. For A=\allowbreak{}exists x B(x),\allowbreak{} do the same with the sole P premise B(t). Invert the opposing universal in Q at that exact t,\allowbreak{} then cut on B(t). Equal subformulas,\allowbreak{} repeated side formulas and possible coincidences with cut principals need no distinctness assumption: perform the operation with a designated side context,\allowbreak{} retaining duplicates by weakening if necessary,\allowbreak{} then contract to the displayed finite set. The output rank bound follows in each case. For a fixed orientation one may take a height bound 3(h(P)+1)+h(Q)+3; alternatively use the terminating structural constructor directly.
+
+Eliminate all cuts of the present largest rank bottom-up through the original proof. First transform each premise. When its last rule was a cut of this rank,\allowbreak{} perform the single-cut reduction on the transformed premises. Other last rules are retained. Thus the new largest rank strictly decreases. Iterate over all initial ranks,\allowbreak{} taking atomic cuts as the last stage. These are PR algorithms: inversion is structural recursion; the mix constructor recurses on a proper left subproof with Q fixed,\allowbreak{} using inversion and substitution as lower-level routines; a one-rank pass recurses on the original proof tree and calls the already defined mix on its returned values. Iteration over the initial maximum rank is ordinary primitive recursion on a number. This argument constructs an explicit bound on output strings by these PR recurrences,\allowbreak{} so a generic termination principle for ordinal recursion is unnecessary. In particular,\allowbreak{} there is no claim of an elementary bound uniformly in quantifier rank.
+
+Convert the given annotated Hilbert proof into this calculus with the duals of the finitely many used universal axioms in the common side context. Each universal axiom leaf follows by identity on the axiom and weakening; identity for a nonliteral formula is derived by structural induction using its two dual introductions. Instance leaves use existential introductions on its side dual,\allowbreak{} or equivalently cut against ordinary universal elimination. MP is a cut with the elementary implication rule,\allowbreak{} and generalization is universal introduction after fresh renaming; the side context has no free variables. Fixed propositional basis axioms have finite sequent proofs. Universal instantiation has a one-instance identity proof; distribution with a shifted side formula is the two ordinary quantifier introductions and an implication proof on an eigenvariable fresh for it. With equality axioms universal reflexivity,\allowbreak{} symmetry,\allowbreak{} transitivity and congruence for every function used in the finite proof,\allowbreak{} arbitrary formula replacement follows by structural induction: congruence handles terms,\allowbreak{} symmetry/transitivity handle atomic equations,\allowbreak{} propositional rules lift equivalences,\allowbreak{} and a fresh eigenvariable handles a binder. Any function newly introduced by a witness axiom can be included in this finite list. These templates compile using only primitive-recursive syntax and finite proof concatenation. Eliminate cuts as above and erase falsity to obtain a cut-free proof of a sequent of existential prefixes over negated quantifier-free matrices.
+
+By inspecting each cut-free rule,\allowbreak{} every premise formula is a side formula or a substitution instance of a subformula of its conclusion. Consequently there are no universal introductions in this particular cut-free proof: the only remaining quantifiers lie in the initial existential prefixes. Substitute zero for every remaining free variable in the proof (there are no eigenvariables to preserve now). Collect every full closed instance of each axiom matrix reached when its last prefix quantifier is instantiated; include the initially quantifier-free end axioms too. Their joint truth-table conjunction is contradictory. For otherwise choose a Boolean assignment to the finite set of all ground atoms appearing in the proof satisfying each collected matrix. Extend any satisfying assignment on the collected atoms by zero on other ground atoms. Give every formula still having a nonempty existential prefix the provisional value false,\allowbreak{} and evaluate every quantifier-free formula by this assignment. Each complementary leaf has a true formula. The ordinary propositional rules preserve the property of a sequent having a true formula. At an existential rule the introduced formula is provisionally false; its displayed instance is also false,\allowbreak{} either because it still has an existential prefix or because it is the negation of a collected true matrix. Thus the property is preserved there as well. The end sequent has no true formula,\allowbreak{} a contradiction. Output the collected ground axiom instances and enumerate all assignments to their atoms to check the resulting finite tautology.
+
+For internalization,\allowbreak{} number original and output proof nodes in postorder. The domain predicates (well-formed finite strings,\allowbreak{} matching endpoints,\allowbreak{} eigenvariable tests,\allowbreak{} cut-rank bounds,\allowbreak{} subtree heights,\allowbreak{} ground variables,\allowbreak{} and Boolean local transition checks) are primitive recursive. Each structural argument above becomes quantifier-free induction on the prefix-check Boolean that is the product of all obligations on the first i nodes. In inversion and single-cut reduction,\allowbreak{} the available subproof records and their transformed outputs are the PR recursion witnesses; bound auxiliary context/term lists by the actual finite parameter lengths and output strings. In a one-rank pass include the previous rank bound and checker success for each completed branch. Iteration over ranks uses the same Boolean and the initial finite maximum as bound. In the final extraction the assignment ranges over at most 2\textasciicircum{}a choices for the counted atom list of size a; within each,\allowbreak{} use the product of local sequent checks through its postorder list. Every recursion invoked to compute the bounds was given independently of the desired contradiction predicate. Hence PRA proves that a valid input proof yields a finite contradictory set of ground instances.
+\section{Logical templates and occurrence labels}
+Use negation normal form with literals,\allowbreak{} falsity,\allowbreak{} truth,\allowbreak{} binary and/or,\allowbreak{} and the two quantifiers. Truth is an initial sequent and falsity has no introduction except weakening; one may instead treat them as empty conjunction/disjunction. At a cut on falsity or truth,\allowbreak{} erase the useless falsity from the proof on that side,\allowbreak{} and weaken by the other side context. Erasure preserves height by induction: a literal or truth axiom survives; reconstruct the last rule,\allowbreak{} weakening a premise to add falsity if it is itself the designated subformula of an introduced compound. Thus cuts on constants are eliminated in the atomic stage. A surviving initial truth sequent automatically has a true disjunct in the final truth-table argument.
+
+Let Gamma be the multiset or coded finite set of the duals of the finitely many actual universal premises,\allowbreak{} including the universal closures of the witness axioms. Their duals are closed. A logical identity A,\allowbreak{}dual(A) for a compound A has a uniform cut-free proof by induction on A. For a binary pair of dual connectives,\allowbreak{} introduce the existential choice or disjunction on the opposite side and combine the indicated premises by conjunction; for quantifiers use the same fresh variable as witness and eigenvariable,\allowbreak{} renaming it away from the context. Truth/falsity gives a truth leaf. Consequently an instance M[sigma] of a universal premise forall xs M has a proof with its dual closure in the side context: start with identity on M[sigma],\allowbreak{} then introduce the existential prefix of its dual by the actual tuple terms in reverse assembly order. Residual free parameters in terms are allowed. With de Bruijn coding the instantiated tuple follows the usual open-at-zero operation at each binder; shifting the outer components under remaining binders is proved by the standard structural substitution identity. Equivalently carry fresh binder names while constructing this finite derivation. At the end weaken to the fixed Gamma.
+
+For every propositional Hilbert schema one can use its finite truth table and finite atomic identity proofs,\allowbreak{} treating its metavariable formulas as atoms. Equivalently prove K,\allowbreak{} S and DNE explicitly by introducing NNF disjunctions and conjunctions; these fixed tautologies have closed templates,\allowbreak{} in which the identity nodes on metavariable formulas are filled by the preceding structural builder. To avoid appealing to a propositional completeness theorem,\allowbreak{} split the finitely many propositional metavariables into true/false assignments: from the complementary assumptions for a full truth assignment derive a satisfied formula by its connective evaluation (if false derive its dual). At an atom the corresponding assumption and its dual are an identity pair. At OR choose a true disjunct; at AND prove both; constants use the truth leaf. A cut on the last split atom joins the two branches and removes its assumptions. Iterating all the splits gives an actual proof. The subsequent general cut elimination removes these cuts as well.
+
+For forall-specification,\allowbreak{} derive A[t],\allowbreak{}dual(A[t]) by identity,\allowbreak{} introduce the existential dual of forall A using witness t,\allowbreak{} and form the implication by a disjunction. For (forall(A\textasciicircum{}+ implies B)) implies (A implies forall B) choose y fresh for Gamma and A. With side context dual(A),\allowbreak{}B[y],\allowbreak{} the two identity proofs on A and B[y] give a single conjunct A and dual(B[y]); introduce the existential dual of the left universal at y. Then introduce the universal on B[y] at y and form the two disjunctions. The shift A\textasciicircum{}+ is exactly what makes the left matrix instantiate to A implies B[y]. At generalization the dependency side Gamma is closed,\allowbreak{} so a fresh renaming of the generalized free variable is admissible. At MP combine proofs of Gamma,\allowbreak{}A and Gamma,\allowbreak{}dual(A) or B with the fixed valid sequent dual(A),\allowbreak{} dual(dual(A) or B),\allowbreak{} B. Its conjunction A and dual(B) is obtained by the two identity rules with side dual(A),\allowbreak{}B. Two cuts on the supplied formulas produce Gamma,\allowbreak{}B. Source substitutions at quantified variables are capture free under these translations.
+
+For an arbitrary replacement axiom t=\allowbreak{}u implies (A[t] implies A[u]),\allowbreak{} use ER,\allowbreak{}ES,\allowbreak{}ET and congruence of each actually used nonlogical function. Structural recursion on terms gives equalities of corresponding instances under the one assumption t=\allowbreak{}u. For an atomic formula s1=\allowbreak{}s2,\allowbreak{} use symmetry/transitivity to transport its two endpoints. At implication build both directions by the propositional tautologies and,\allowbreak{} if needed,\allowbreak{} symmetry of the initial t=\allowbreak{}u; at universal introduction choose a name fresh for t,\allowbreak{}u and the side assumptions. This gives a finite pure-LK proof from the universal equality premises at every ordinary use,\allowbreak{} without an added object-language substitution or reflection principle.
+
+After cut elimination trace each end occurrence labelled by its original universal premise j and an initially empty tuple. Carry side labels into premises while reading the finite proof backwards. Introducing an existential prefix at t transfers each compatible prefix label to its witnessed instance with the next tuple component t. When the final prefix is removed record (j,\allowbreak{}completed tuple). If a residual formula coincides with a side formula coding another occurrence,\allowbreak{} take the finite union of its labelled origins,\allowbreak{} or duplicate it using weakening/contraction before extraction. Any entirely quantifier-free universal premise contributes its own empty tuple initially; propositional decomposition lower down needs no new instantiation label. No rule can introduce a universal anywhere in this cut-free proof,\allowbreak{} since along every branch the logical descendants of these end formulas are only residual existential prefixes or quantifier-free matrix subformulas. All the remaining free parameters may therefore be set to zero throughout. Capture-free substitution of zero in each accumulated tuple produces a literal closed tuple for the same original j. This is a concrete way to preserve source occurrence data,\allowbreak{} rather than trying to recognize an unlabelled formula by semantic search.
+
+If any truth assignment makes all recorded ground ORIGINAL matrices true,\allowbreak{} extend it arbitrarily to the other finitely many atoms of the proof,\allowbreak{} assign false to every still nonempty residual existential prefix,\allowbreak{} and evaluate the quantifier-free formulas propositionally. At the final existential stripping at a given tuple the witnessed instance is the negation of precisely a recorded true matrix,\allowbreak{} hence false. Earlier existential stripping leaves another residual prefix,\allowbreak{} also false. All other steps are propositional truth preserving. Every leaf has a true disjunct,\allowbreak{} while the end has none,\allowbreak{} a contradiction. This proves the needed finite truth-table predicate,\allowbreak{} including duplicate tuples and empty closure lists.
+
+The finite Hilbert-to-LK constructors and origin labels are computed by primitive recursion on proof/syntax codes. Subtree copies and duplicated origin lists may be large but each is assembled from the previously computed PR strings. Quantifier-free induction on the product of local old-reference,\allowbreak{} eigenvariable,\allowbreak{} origin,\allowbreak{} substitution and checker-success tests gives the claimed correctness implication in PRA.
+\section{From ordinary refutations to equations}
+The auxiliary equational language has every PR description as in ordinary PRA and free terms in a nonempty context. Its derivation lines are reflexivity,\allowbreak{} symmetry,\allowbreak{} transitivity,\allowbreak{} finite-arity congruence,\allowbreak{} simultaneous term substitution,\allowbreak{} the zero/projection/composition defining equations,\allowbreak{} both primitive-recursion equations,\allowbreak{} and the Goodstein uniqueness rule. The latter,\allowbreak{} with n distinguished and parameters a,\allowbreak{} concludes F(n,\allowbreak{}a)=\allowbreak{}G(n,\allowbreak{}a) from the three ACTUAL preceding equations
+
+\begin{lstlisting}
+F(0,a)=G(0,a);
+F(Sn,a)=W(n,F(n,a),a);
+W(n,G(n,a),a)=G(Sn,a).
+\end{lstlisting}
+
+Its step W is an arbitrary term with the indicated variable slots. The three premises are proof objects,\allowbreak{} not a new local hypothesis rule. If the implementation requires a genuine parameter,\allowbreak{} add one unused variable in the construction and later substitute zero for it. A closed equation is handled in the one-variable unused context. The source checker \nolinkurl{equation_checker.py} prints precisely the nine tags and checks all function arities,\allowbreak{} terms,\allowbreak{} substitutions,\allowbreak{} old references and the three Goodstein premises.
+
+For an n-ary target function built by composition with a NULLARY outer g,\allowbreak{} normalize g to the old language first. A nullary normalized g is Zero(0),\allowbreak{} or Comp(0,\allowbreak{}h,\allowbreak{}[g\_i]) with h of positive arity and each g\_i nullary. Recursion has positive arity,\allowbreak{} so these cases are exhaustive. Lift\_k(Zero(0))=\allowbreak{}Zero(k) and Lift\_k(Comp(0,\allowbreak{}h,\allowbreak{}[g\_i]))=\allowbreak{}Comp(k,\allowbreak{}h,\allowbreak{}[Lift\_k(g\_i)]). Replace the nullary-outer composition by this Lift\_k. Structural induction on g constructs an ordinary/equational proof that Lift\_k(g)(xs)=\allowbreak{}g(),\allowbreak{} using the defining equations and component congruence. No closed value of g() is evaluated. All other constructor,\allowbreak{} term and formula translations are homomorphic. Thus a refutation in the broader language maps to a refutation in the normalized one and conversely by inclusion,\allowbreak{} primitive recursively with a verifier-preserving proof. Induction remains quantifier free under this substitution. This accounts also for k=\allowbreak{}0 and arbitrarily nested nullary compositions.
+
+A finite case split is DERIVED in the auxiliary calculus. If F(0,\allowbreak{}a)=\allowbreak{}G(0,\allowbreak{}a) and F(Sn,\allowbreak{}a)=\allowbreak{}G(Sn,\allowbreak{}a) have been proved,\allowbreak{} take W(n,\allowbreak{}u,\allowbreak{}a)=\allowbreak{}F(Sn,\allowbreak{}a) independent of u. The Goodstein premises are respectively the base,\allowbreak{} reflexivity,\allowbreak{} and the given step. This proves F(n,\allowbreak{}a)=\allowbreak{}G(n,\allowbreak{}a). Finite permutations of the variable context and simultaneous substitution place the split at any required variable. For a term context F in an arbitrary supplied function symbol or a large PR description,\allowbreak{} its mere well-formed syntax is sufficient for reflexivity and term congruence.
+
+Write N(0)=\allowbreak{}1,\allowbreak{} N(Sn)=\allowbreak{}0,\allowbreak{} and Sel(0,\allowbreak{}x,\allowbreak{}y)=\allowbreak{}x,\allowbreak{} Sel(Sn,\allowbreak{}x,\allowbreak{}y)=\allowbreak{}y. Let AND(x,\allowbreak{}y)=\allowbreak{}Sel(x,\allowbreak{}0,\allowbreak{}y),\allowbreak{} OR(x,\allowbreak{}y)=\allowbreak{}Sel(x,\allowbreak{}y,\allowbreak{}1),\allowbreak{} and IMP(x,\allowbreak{}y)=\allowbreak{}Sel(x,\allowbreak{}1,\allowbreak{}y). Truth and falsity are 1 and 0. Use addition ADD,\allowbreak{} truncated subtraction SUB(n,\allowbreak{}y)=\allowbreak{}y minus n,\allowbreak{} and MUL recursing on its first argument. Define
+
+\begin{lstlisting}
+E(x,y)=N(ADD(SUB(x,y),SUB(y,x))),     M_b(x)=MUL(b,x).
+\end{lstlisting}
+
+The exact description trees are assembled independently in \nolinkurl{check_seeds.py}. The following four finite free-variable EQUATION proofs have been computed,\allowbreak{} then checked at the stated conclusion from their individual old references:
+
+\begin{lstlisting}
+E(x,x)=1                                            73 lines
+SUB(Sx,Sy)=SUB(x,y)                                 43 lines
+E(x,0)=N(x)                                          34 lines
+M_{E(x,y)}(x)=M_{E(x,y)}(y)                         672 lines.
+\end{lstlisting}
+
+The whole 1,\allowbreak{}990-node shared string DAG is \nolinkurl{equation-seeds.json} (33,\allowbreak{}192 bytes),\allowbreak{} SHA-256 \nolinkurl{9c7f06eb86e730725ea37c35160929078c1a1e18b6a5a01dc6159f850c84a198}. Each row uses only one of the nine stated equation rules. The independent checker reconstructs all elementary function descriptions directly and rejects a changed mask conclusion. Reflection is unnecessary: each fixed certificate can be expanded literally into a proof template,\allowbreak{} and all uses below are ordinary substitutions in these 822 rows. These finite computations replace the unbounded specialized historical Booleanization constructors as theorem inputs.
+
+\subsection{Boolean compiler}
+
+For any quantifier-free formula A,\allowbreak{} recursively replace every equality by E(t,\allowbreak{}u),\allowbreak{} falsity by 0,\allowbreak{} and implication by IMP; use N,\allowbreak{} AND,\allowbreak{} OR for corresponding logical abbreviations when convenient. The Booleanizer ALWAYS uses E,\allowbreak{} including on literal zero,\allowbreak{} so substitution commutes exactly by a syntactic identity. The zero seed is needed only for arithmetic successor separation. For any term p produced by this Booleanizer the equation p=\allowbreak{}N(N(p)) has a uniform proof. More generally,\allowbreak{} any true finite Boolean identity in the terms of the indicated truth tables,\allowbreak{} with normalized inputs N(z\_i),\allowbreak{} has an equation proof: successively split each variable z\_i into zero or successor. At a leaf each normalized input reduces to a fixed 0 or 1 and only the connective defining equations are needed. When inputs are arbitrary already-normalized p\_i,\allowbreak{} substitute z\_i=\allowbreak{}N(p\_i) and use p\_i=\allowbreak{}N(N(p\_i)). For the normalization theorem itself use this case construction on a single N-term or the specified connective with already-normalized subterms. This handles any number of propositional atoms by finite recursion. For an atom E(t,\allowbreak{}u) its defining equation gives the N-term immediately. There is no experimental four-atom cap in this construction.
+
+If a split needs a term-valued identity rather than a Boolean one,\allowbreak{} the same derived case rule applies with extra unused parameter terms. For Boolean b,\allowbreak{} M\_b(v) has value 0 in the b=\allowbreak{}0 branch and v in the b=\allowbreak{}1 branch by the MUL recursion and the zero equation for ADD. Therefore for ANY supplied finite-arity function symbol F one can construct
+
+\begin{lstlisting}
+M_b(F(x1,...,xk))=M_b(F(M_b(x1),...,M_b(xk))).
+\end{lstlisting}
+
+First prove the equation with b=\allowbreak{}N(z) by the two cases z=\allowbreak{}0 and z=\allowbreak{}Su. Each case reduces masks,\allowbreak{} leaves F itself untouched,\allowbreak{} and uses reflexivity. Then substitute z=\allowbreak{}N(b) and use normalization. This operation does not inspect or run the code of F. Similarly M\_\{AND(b,\allowbreak{}c)\}(v)=\allowbreak{}M\_b(M\_c(v)) for Boolean b,\allowbreak{}c,\allowbreak{} by four cases. The case for k=\allowbreak{}0 is literal.
+
+To Booleanize an equality inference,\allowbreak{} put g equal to the conjunction of its Boolean equality antecedents (empty conjunction 1). For each antecedent e=\allowbreak{}E(x,\allowbreak{}y) the truth-table identity AND(g,\allowbreak{}e)=\allowbreak{}g and the mask-composition identity let us apply M\_g to the fixed equality-mask seed and conclude M\_g(x)=\allowbreak{}M\_g(y). Symmetry or transitivity of these masked equations supplies the masked endpoints of the corresponding equality axiom. In function congruence apply the displayed arbitrary-F identity,\allowbreak{} replace every M\_g(x\_i) by M\_g(y\_i) by ordinary equational congruence,\allowbreak{} then use its other direction at the y's. The result is M\_g(s)=\allowbreak{}M\_g(t). From this derive M\_g(E(s,\allowbreak{}t))=\allowbreak{}g by the same mask identity with F=\allowbreak{}E,\allowbreak{} replacement of one masked argument by the other,\allowbreak{} the diagonal seed,\allowbreak{} and M\_g(1)=\allowbreak{}g. Finally the Boolean identity IMP(g,\allowbreak{}e)=\allowbreak{}IMP(g,\allowbreak{}M\_g(e)) and IMP(g,\allowbreak{}g)=\allowbreak{}1 give IMP(g,\allowbreak{}E(s,\allowbreak{}t))=\allowbreak{}1. Truth-table currying yields the chain of implications for the original finite antecedent list. These operations handle predicate equality as reflexivity,\allowbreak{} symmetry,\allowbreak{} transitivity and all finite function congruence schemas. They preserve actual earlier proof references.
+
+For a defining axiom instance one has the literal source equation s=\allowbreak{}t directly from DEF,\allowbreak{} REC0 or RECS. Inside E(s,\allowbreak{}t) replace t by s by equational congruence and use the diagonal seed. For separation E(Sx,\allowbreak{}0)=\allowbreak{}N(Sx)=\allowbreak{}0 by the zero seed. For injectivity substitute (x,\allowbreak{}y) and (y,\allowbreak{}x) in the successor-subtraction seed and apply ADD,\allowbreak{} N and the E definition to obtain E(Sx,\allowbreak{}Sy)=\allowbreak{}E(x,\allowbreak{}y),\allowbreak{} then IMP(e,\allowbreak{}e)=\allowbreak{}1. Ordinary definitional axioms at all arities and successor axioms thus have uniform closed source proofs of their Booleanized matrices. These proofs may be specialized to ANY tuple of terms by the simultaneous substitution rule.
+
+\subsection{Induction with all quantifier-free formulas and arbitrary parameters}
+
+Represent an ordinary quantifier-free A(n,\allowbreak{}a) by p(n,\allowbreak{}a)=\allowbreak{}b(A). Abstract its expression into an actual PR function description using projections and composition. The defining equation that its application is the expression is obtained by structural induction on that expression. Define
+
+\begin{lstlisting}
+d(n,a)=AND(p(n,a),N(p(Sn,a))),
+w(0,a)=0,
+w(Sn,a)=Sel(d(n,a),w(n,a),n).
+\end{lstlisting}
+
+These are legal fixed descriptions constructed from A,\allowbreak{} with the recursion coordinate first. Set D(n,\allowbreak{}a)=\allowbreak{}d(w(n,\allowbreak{}a),\allowbreak{}a). For any given term context H(x,\allowbreak{}a),\allowbreak{} the identity H(Sel(c,\allowbreak{}x,\allowbreak{}y),\allowbreak{}a)=\allowbreak{}Sel(c,\allowbreak{}H(x,\allowbreak{}a),\allowbreak{}H(y,\allowbreak{}a)) has a proof by the two cases c=\allowbreak{}0 and c=\allowbreak{}Su,\allowbreak{} just the Sel equations and reflexivity. Applying this to d and the recurrence for w gives
+
+\begin{lstlisting}
+D(Sn,a)=OR(D(n,a),d(n,a)).
+\end{lstlisting}
+
+Indeed if d=\allowbreak{}0 the new D is its previous value; if d=\allowbreak{}1 the new D is d(n,\allowbreak{}a)=\allowbreak{}1. The conversion is a Boolean truth-table identity using normalization of d and D. This step does not assume d can be evaluated on arbitrary argument terms. For
+
+\begin{lstlisting}
+R(n,a)=AND(p(0,a),AND(N(p(n,a)),N(D(n,a))))
+\end{lstlisting}
+
+the Boolean tautologies give R(0,\allowbreak{}a)=\allowbreak{}0,\allowbreak{} and after the displayed D recurrence,\allowbreak{}
+
+\begin{lstlisting}
+R(Sn,a)=AND(R(n,a),N(p(Sn,a))).
+\end{lstlisting}
+
+At the step,\allowbreak{} both sides simplify as p(0) and not p(n) and not p(Sn) and not D(n); this is a finite truth table in the four normalized subterms. Apply Goodstein to the two functions R and 0 with W(n,\allowbreak{}u,\allowbreak{}a)=\allowbreak{}AND(u,\allowbreak{}N(p(Sn,\allowbreak{}a))). The base and step just obtained plus W(n,\allowbreak{}0,\allowbreak{}a)=\allowbreak{}0 are its actual preceding premises. Hence R(n,\allowbreak{}a)=\allowbreak{}0. This is exactly what is needed for the universal witness matrix
+
+\begin{lstlisting}
+U_A: (A(0,a) and not A(n,a)) implies
+     (A(w(n,a),a) and not A(Sw(n,a),a)).
+\end{lstlisting}
+
+Truth-table rearrangement converts R=\allowbreak{}0 into b(U\_A)=\allowbreak{}1; D(n,\allowbreak{}a) unfolds to the Booleanized right conjunction by literal substitution commutation. All displayed 'and',\allowbreak{} 'not' and 'implies' can be expanded into the selected Hilbert basis. Under Boolean evaluation their usual definitions agree with AND,\allowbreak{} N and IMP by the same finite cases. For no genuine parameter use a dummy variable in this construction and substitute zero at the end. No restriction on the formula or its parameters has been introduced.
+
+In ordinary first-order logic each instance of the actual induction schema follows from U\_A without using arithmetic. From A(0,\allowbreak{}a) and forall n(A(n,\allowbreak{}a) implies A(Sn,\allowbreak{}a)),\allowbreak{} if not A(n,\allowbreak{}a),\allowbreak{} specializing this universal step at w(n,\allowbreak{}a) contradicts the two conjuncts delivered by U\_A. Generalize the fresh n and discharge the hypotheses by ordinary propositional and universal rules. Under the de Bruijn conventions choose fresh indices for that n and shift parameters in the two premise universals. Unfolding the displayed capture-free substitutions gives exactly the original induction instance. This proof never assigns a Boolean meaning to a quantified intermediate formula.
+
+\subsection{Eliminate first-order logic and compile the ending}
+
+Take an annotated ordinary refutation. In its finite used signature,\allowbreak{} replace each induction axiom by the above pure first-order proof from a universal U\_A premise. Move the defining and successor axioms to their universal closures. Replace arbitrary logical equality replacement by a proof from universal equality reflexivity,\allowbreak{} symmetry,\allowbreak{} transitivity and the finitely many function congruence axioms for symbols in the refutation. The proof of equality replacement proceeds on the given term/formula,\allowbreak{} with symmetry supplying reverse implications in antecedents and a fresh eigenvariable in the universal case. The output is a pure first-order refutation from finitely many universal premises with quantifier-free matrices. Each premise class has just been supplied a uniform equation proof of its Booleanized matrix equal to one.
+
+Apply the PRA-internal cut-reduction and ground-extraction construction in the two preceding sections. It yields finitely many actual closed tuple instances of these SAME matrices with a joint contradictory truth table on their finitely many syntactic ground equality atoms. Keep a label and tuple for each existential-prefix origin; on stripping the last existential,\allowbreak{} record the completed tuple. Repeated premise occurrences can use separate labels; if identical formulas merge in a set sequent they can retain all their labels,\allowbreak{} copying a used occurrence into its universal closures if necessary. The final truth-table proof uses their ground formulas regardless of duplicate labels. There is no quantifier-free induction on an unbounded satisfaction predicate.
+
+Consequently A1 \(\to\) ... \(\to\) Am \(\to\) false is a propositional tautology on its ground atoms. The Boolean finite-case construction proves b(A1 \(\to\) ... \(\to\) Am \(\to\) false)=\allowbreak{}1 as an actual equation. For each j,\allowbreak{} specialize its already proved universal-matrix equation to the extracted ground tuple to get b(Aj)=\allowbreak{}1. From IMP(x,\allowbreak{}y)=\allowbreak{}1 and x=\allowbreak{}1,\allowbreak{} substitute the second equation into the first and reduce IMP(1,\allowbreak{}y)=\allowbreak{}y to obtain y=\allowbreak{}1. Iterating this yields the EQUATION 0=\allowbreak{}1. The case of zero instances is excluded by the same truth table (a false empty disjunction is not valid). No closed PR term value,\allowbreak{} semantic truth for the natural numbers,\allowbreak{} or consistency assumption is used.
+
+All transformations are bounded primitive-recursive syntax transformations. The four seed rows are fixed,\allowbreak{} term and formula abstraction walks the given finite syntax,\allowbreak{} case splitting builds at most two proof subtrees per split variable,\allowbreak{} and every property for a large F is a substitution of that supplied syntax into a finite two-case construction. Goodstein consumes only three previously generated proof objects; witness descriptions and argument substitutions are built structurally. Pure first-order rank reduction has its own explicit structural primitive recursions. Inspect the full finite proof list with the Boolean product of its local verifier tests,\allowbreak{} old-pointer inequalities and typed endpoint equalities. Each construction establishes that product for its new lines by the specified local rules. A bounded postorder induction on subexpressions,\allowbreak{} and a finite-list induction on the ordinary proof,\allowbreak{} are quantifier-free induction on these PR products. This proves in PRA that an ordinary refutation yields a checked equational proof of 0=\allowbreak{}1. The next section supplies the map into the eleven numerical Horn schemas.
+\section{Equational proofs and numerical Horn derivations}
+Let juxtaposition fg mean composition f after g. In symbolic terms the constants are Z,\allowbreak{}S,\allowbreak{}L,\allowbreak{}R,\allowbreak{} the constructors composition,\allowbreak{} pairing P(f,\allowbreak{}g) and iteration J(f,\allowbreak{}g). Put I=\allowbreak{}P(L,\allowbreak{}R),\allowbreak{} B=\allowbreak{}P(Z,\allowbreak{}I),\allowbreak{} T=\allowbreak{}P(SL,\allowbreak{}R). An equality f=\allowbreak{}g below abbreviates the relation head E(f,\allowbreak{}g). An implication is a syntactic formula,\allowbreak{} not an extra inference. The eleven ground schemas are the following,\allowbreak{} with arbitrary substituted terms,\allowbreak{} and the sole inference is ordinary modus ponens on the whole formula.
+
+\begin{lstlisting}
+(ab)c = a(bc)                         Za = Z
+L P(a,b) = a                          R P(a,b) = b
+J(a,b) B = a                          J(a,b) T = b J(a,b)
+c=a -> (c=b -> a=b)
+a=b -> ac=bc                          a=b -> ca=cb
+La=Lb -> (Ra=Rb -> a=b)
+aB=b -> (aT=ca -> a=J(b,c)).
+\end{lstlisting}
+
+The current literal numerical interpretation uses Cantor pair p,\allowbreak{} constants Z=\allowbreak{}0,\allowbreak{}S=\allowbreak{}5,\allowbreak{}L=\allowbreak{}1,\allowbreak{}R=\allowbreak{}9,\allowbreak{} operations C=\allowbreak{}4p,\allowbreak{} P=\allowbreak{}4p+3,\allowbreak{} J=\allowbreak{}4p+2,\allowbreak{} relation E=\allowbreak{}4p+2 and implication I\_code=\allowbreak{}4p; the roles of a number as a formula versus as a term depend on its syntactic position. Under this homomorphic encoding each symbolic AX instance becomes literally its corresponding raw numerical axiom at the encoded parameter values,\allowbreak{} and each symbolic MP becomes precisely a numerical MP. Completeness needs only this forward encoding. No historical deleted schema,\allowbreak{} atom swap or code is silently assumed.
+
+\subsection{Derived algebraic rules as finite proof constructors}
+
+Reflexivity at a follows from L P(a,\allowbreak{}Z)=\allowbreak{}a and the common-origin rule applied twice to that same proof. Symmetry and transitivity follow from common-origin and reflexivity. Both composition congruences are listed. Pairing congruence follows from the two projections and pair extensionality. The equation P(Lf,\allowbreak{}Rf)=\allowbreak{}f follows by the same projections and extensionality. For composition with a pair,\allowbreak{} compare the two projections,\allowbreak{} use associativity,\allowbreak{} and apply extensionality to obtain P(a,\allowbreak{}b)c=\allowbreak{}P(ac,\allowbreak{}bc).
+
+Here is a short source proof of both unit laws without right-identity as a primitive schema. Since LI=\allowbreak{}L and RI=\allowbreak{}R by projection,\allowbreak{} associativity and composition congruence give L(Ia)=\allowbreak{}La and R(Ia)=\allowbreak{}Ra. Thus Ia=\allowbreak{}a by extensionality. For the special B,\allowbreak{} L(BI)=\allowbreak{}(LB)I=\allowbreak{}ZI=\allowbreak{}Z=\allowbreak{}LB,\allowbreak{} and R(BI)=\allowbreak{}(RB)I=\allowbreak{}II=\allowbreak{}I=\allowbreak{}RB. Hence BI=\allowbreak{}B by extensionality. Since J(a,\allowbreak{}Z)B=\allowbreak{}a,\allowbreak{} right multiplication by I gives aI=\allowbreak{}(J(a,\allowbreak{}Z)B)I=\allowbreak{}J(a,\allowbreak{}Z)(BI)=\allowbreak{}J(a,\allowbreak{}Z)B=\allowbreak{}a. This proof works on every substituted input. Congruence of J in either argument,\allowbreak{} when needed,\allowbreak{} follows by applying iteration uniqueness: if a=\allowbreak{}a' and b=\allowbreak{}b',\allowbreak{} then u=\allowbreak{}J(a,\allowbreak{}b) satisfies uB=\allowbreak{}a' and uT=\allowbreak{}b'u by the two iteration equations and composition congruence; uniqueness gives u=\allowbreak{}J(a',\allowbreak{}b').
+
+All subsequent equation chains are abbreviations for actual AX/MP proof constructors: use a transitivity proof for each joined edge,\allowbreak{} a symmetry proof for reversed edges,\allowbreak{} and the specified congruence or extensionality proof for rewriting below a constructor. No replacement of a whole implication by an equivalent formula is required in this symbolic construction. At a displayed rule with premises,\allowbreak{} plug each ACTUAL preceding derivation into the indicated MP. Reusing a derived rule means copying/reindexing this finite proof template,\allowbreak{} with its parameters instantiated.
+
+\subsection{Ordinary primitive recursion and equational Goodstein}
+
+Write D(f)=\allowbreak{}P(L,\allowbreak{}P(f,\allowbreak{}R)). For given g,\allowbreak{}h define initial state A=\allowbreak{}P(Z,\allowbreak{}P(g,\allowbreak{}I)),\allowbreak{} update U=\allowbreak{}P(SL,\allowbreak{}P(h,\allowbreak{}RR)),\allowbreak{} state v=\allowbreak{}J(A,\allowbreak{}U),\allowbreak{} and result f=\allowbreak{}(LR)v. Its index component Lv has base (Lv)B=\allowbreak{}Z and step (Lv)T=\allowbreak{}S(Lv). The function L has the same two equations since LB=\allowbreak{}Z and LT=\allowbreak{}SL. Iteration uniqueness equates both to J(Z,\allowbreak{}S). Its parameter component (RR)v has base I and step I((RR)v),\allowbreak{} using vB=\allowbreak{}A,\allowbreak{} vT=\allowbreak{}Uv,\allowbreak{} projections,\allowbreak{} and the left unit law. The component R itself satisfies RB=\allowbreak{}I and RT=\allowbreak{}R=\allowbreak{}IR. Consequently (RR)v=\allowbreak{}R. With Lv=\allowbreak{}L,\allowbreak{} (LR)v=\allowbreak{}f,\allowbreak{} and (RR)v=\allowbreak{}R,\allowbreak{} pairing reconstruction twice gives v=\allowbreak{}D(f). Projecting the two equations of v's iterator now gives
+
+\begin{lstlisting}
+fB=g,       fT=hD(f).
+\end{lstlisting}
+
+These are the full primitive recursion equations with index first,\allowbreak{} previous value second,\allowbreak{} and every remaining parameter carried in a tuple.
+
+For the uniqueness rule suppose actual proofs of fB=\allowbreak{}gB,\allowbreak{} fT=\allowbreak{}wD(f),\allowbreak{} and wD(g)=\allowbreak{}gT. The two lifts D(f),\allowbreak{}D(g) share base P(Z,\allowbreak{}P(gB,\allowbreak{}I)) and update P(SL,\allowbreak{}P(w,\allowbreak{}RR)). To verify a step,\allowbreak{} their first projections at T are SL,\allowbreak{} their last are R,\allowbreak{} and their middle projections are fT or gT,\allowbreak{} respectively wD(f) or wD(g) by the supplied premises. The update has exactly these projections when applied to each lift. The base computation uses fB=\allowbreak{}gB in the middle coordinate,\allowbreak{} and the fixed first/last projections Z,\allowbreak{}I. Iteration uniqueness therefore equates both lifts to the same J; applying the middle projection LR gives f=\allowbreak{}g. This proves the three-premise Goodstein rule inside the eleven-schema theory. It introduces no premise constants.
+
+\subsection{Compiling all finite PR terms and equation lines}
+
+For a list of maps use pack([])=\allowbreak{}Z,\allowbreak{} pack([f])=\allowbreak{}f and pack(f::gs)=\allowbreak{}P(f,\allowbreak{}pack(gs)) for nonempty gs. For a nonempty context of size k let Q\_i select the ith coordinate of this tuple: at size one take I; in a pair the first is L; for i\textgreater{}0 use the appropriate tail projection composed with R. The projections of a packed tuple are its components by recursive use of the pair axioms. Pairing reconstruction gives pack(Q\_0,\allowbreak{}...,\allowbreak{}Q\_\{k-1\})=\allowbreak{}I. For every u,\allowbreak{} pack(a\_i)u=\allowbreak{}pack(a\_i u),\allowbreak{} including the empty case Zu=\allowbreak{}Z. Corresponding componentwise equalities yield equality of the packed terms by the pairing congruence constructor.
+
+Compile a function symbol structurally. A zero maps to Z,\allowbreak{} S to S,\allowbreak{} a projection to Q\_i. A composition of g with m\(\geq\)1 components maps to g* pack(f\_i*). If the resulting arity is zero,\allowbreak{} append right composition with Z. Every resulting nullary map c is constant under arbitrary right substitution: c u=\allowbreak{}c. For Z this is the zero schema; for a term ending in Z it is associativity and Zu=\allowbreak{}Z. Thus for nullary composition the appended Z also yields its actual defining equation using distribution of pack and constancy of each nullary component. Degenerate m=\allowbreak{}0 has already been normalized by the syntactic lifting construction in the preceding section.
+
+For recursion with one or more genuine parameters use the preceding f from g*,\allowbreak{}h*. Pack(index,\allowbreak{}parameters) is P(index,\allowbreak{}packed\_parameters) and the step's input is P(index,\allowbreak{}P(previous,\allowbreak{}packed\_parameters)),\allowbreak{} so fB=\allowbreak{}g* and fT=\allowbreak{}h*D(f) give precisely the source equations on substitution of arguments. For no parameters put e=\allowbreak{}P(I,\allowbreak{}Z),\allowbreak{} w=\allowbreak{}h* P(L,\allowbreak{}LR),\allowbreak{} x=\allowbreak{}the recursively constructed result for g*,\allowbreak{}w,\allowbreak{} and take f=\allowbreak{}xe. Then eZ=\allowbreak{}BZ,\allowbreak{} g*Z=\allowbreak{}g* by nullary constancy,\allowbreak{} and hence fZ=\allowbreak{}g*. Also eS=\allowbreak{}Te and P(L,\allowbreak{}LR)D(x)e=\allowbreak{}P(I,\allowbreak{}xe); hence fS=\allowbreak{}h*P(I,\allowbreak{}f). These are the unary recursion equations,\allowbreak{} with h* receiving exactly index and previous value.
+
+For a term t in context k\(\geq\)1 compile the variable as Q\_i,\allowbreak{} a nullary application as its nullary compiled map,\allowbreak{} and any other application F(t\_i) as F* pack(t\_i*). Given a simultaneous substitution sigma into a nonempty context let v=\allowbreak{}pack(sigma\_i*). Structural recursion on t produces the equation t[sigma]*=\allowbreak{}t* v: variables by projection,\allowbreak{} nullary application by the constancy lemma above,\allowbreak{} and other applications by componentwise congruence,\allowbreak{} distribution and associativity. In particular no normalization of an arbitrary closed PR description is performed.
+
+Now compile each nine-tag equational row in order. Reflexivity,\allowbreak{} symmetry and transitivity are the derived proof constructors. For a CONG line use pairing congruence then left composition by the compiled function; for a nullary CONG use reflexivity. For SUBST right-compose the actual earlier equation with v and apply the two structural substitution equations. DEF follows from zero,\allowbreak{} projection,\allowbreak{} or composition with the tuple identities. For REC0/RECS postcompose the just-proved recursion equations with the supplied actual index and parameter maps and simplify the projections; the zero-parameter case uses fZ,\allowbreak{}g*,\allowbreak{}fS as above. A Goodstein row in context (n,\allowbreak{}a) uses the three previously proved translated rows. By the substitution lemma those rows are its base at B,\allowbreak{} its successor at T,\allowbreak{} and its update on D(f),\allowbreak{}D(g); the tuples have exactly the shapes checked above. Apply the derived uniqueness rule to these three actual proofs. This compiles the entire checked auxiliary equation list into symbolic H11 proofs.
+
+The source conclusion 0=\allowbreak{}1 compiles to Z=\allowbreak{}SZ,\allowbreak{} not Z=\allowbreak{}S. To derive the precise latter target,\allowbreak{} use the former proof to see that ZB=\allowbreak{}Z and ZT=\allowbreak{}Z=\allowbreak{}SZ. Thus Z satisfies iteration with base Z and update S. L also satisfies LB=\allowbreak{}Z and LT=\allowbreak{}SL. Uniqueness equates L=\allowbreak{}Z through J(Z,\allowbreak{}S). Composing this equation on the right with P(I,\allowbreak{}Z),\allowbreak{} projection and the zero schema give I=\allowbreak{}Z. Hence S=\allowbreak{}SI=\allowbreak{}SZ=\allowbreak{}Z,\allowbreak{} and symmetry gives Z=\allowbreak{}S. Numerical encoding now yields a raw proof of E(0,\allowbreak{}5)=\allowbreak{}82. This completes the ordinary-refutation-to-numerical-H11 direction.
+
+\subsection{Numerical Horn refutations produce genuine ordinary refutations}
+
+In this direction raw term parameters need not be encodings of symbolic terms. Define a total raw-term decoder by strong primitive recursion on n. At zero return Z. At residue 1 return S,\allowbreak{}L,\allowbreak{}R for respectively 5,\allowbreak{}1,\allowbreak{}9,\allowbreak{} and Z for every unused atom. At a positive n in residues 0,\allowbreak{}2,\allowbreak{}3 decode p\textasciicircum{}\{-1\}(floor(n/4))=\allowbreak{}(a,\allowbreak{}b),\allowbreak{} recurse on a,\allowbreak{}b,\allowbreak{} and form composition,\allowbreak{} iteration,\allowbreak{} or pairing respectively. Each child \(\leq\)floor(n/4)\textless{}n. Decoding commutes literally with J,\allowbreak{}P and with C except C(0,\allowbreak{}0)=\allowbreak{}0,\allowbreak{} whose decoded value is Z rather than ZZ. In ordinary arithmetic the unary constant-zero function composed with itself is provably equal at every input to the unary constant-zero function. Thus every numerical term-template occurrence is provably equal pointwise to the syntactically instantiated interpreted expression. This is a structural source-proof builder on template expressions using the fixed collision lemma. No assertive equation encode(decode(n))=\allowbreak{}n and no typing property of unused atoms is needed.
+
+Interpret a symbolic term as the DESCRIPTION of an ordinary unary PR function. Z and S have their intended descriptions. For the pairing constructor use the ordinary PR pairing p(x,\allowbreak{}y)=\allowbreak{}Tri(x+y)+y and for L,\allowbreak{}R its projections. To spell out their elementary arithmetic proof,\allowbreak{} define Tri(0)=\allowbreak{}0,\allowbreak{} Tri(n+1)=\allowbreak{}Tri(n)+n+1. Let q(0)=\allowbreak{}0,\allowbreak{} q(z+1)=\allowbreak{}q(z)+1 if z+1=\allowbreak{}Tri(q(z)+1),\allowbreak{} otherwise q(z). QF induction proves Tri(q(z))\(\leq\)z\textless{}Tri(q(z)+1): at a successor advance exactly when the next boundary has been reached,\allowbreak{} and adjacent boundaries differ by q+1 or larger. Take r(z)=\allowbreak{}z-Tri(q(z)),\allowbreak{} l(z)=\allowbreak{}q(z)-r(z) with truncated subtraction. Then r\(\leq\)q,\allowbreak{} l+r=\allowbreak{}q and p(l,\allowbreak{}r)=\allowbreak{}z. Conversely Tri(x+y)\(\leq\)p(x,\allowbreak{}y)\textless{}Tri(x+y+1),\allowbreak{} and strict increase makes this interval unique,\allowbreak{} so l(p(x,\allowbreak{}y))=\allowbreak{}x and r(p(x,\allowbreak{}y))=\allowbreak{}y. The elementary order identities here admit fixed QF inductions with parameters: addition is recursive,\allowbreak{} monotonicity of Tri follows from positive successive differences,\allowbreak{} and x\(\leq\)y implies (y-x)+x=\allowbreak{}y by induction on the slack or by the defining truncated-subtraction identities. If order is encoded as a Boolean comparison,\allowbreak{} all these induction invariants are QF equations or their Boolean combinations. These are fixed ordinary proofs independent of the input Horn derivation.
+
+Composition and componentwise p give the interpretations of C,\allowbreak{}P. For J(a,\allowbreak{}b) at z define K(l(z),\allowbreak{}r(z)),\allowbreak{} with K(0,\allowbreak{}u)=\allowbreak{}a*(u),\allowbreak{} K(Sn,\allowbreak{}u)=\allowbreak{}b*(K(n,\allowbreak{}u)); this is an actual finite PR description. Interpret E(a,\allowbreak{}b) as the closed formula forall x (a*(x)=\allowbreak{}b*(x)),\allowbreak{} and interpret each implication spine by ordinary implication. Read the numeric derivation using its finite spine annotation constructed in the annotated-stack section below. Every conditional major then has a genuine equality minor. No raw formula requiring 1 or the recursive alias I\_code(0,\allowbreak{}0)=\allowbreak{}0 can occur in such a proof.
+
+Each of the eleven schemes gives an ordinary Hilbert proof of its interpretation. Associativity,\allowbreak{} zero,\allowbreak{} both projections and both iteration equations use the definitions and the three ordinary pairing identities. Common-origin uses ordinary equality symmetry/transitivity. Both composition congruences use specialization and function congruence. Equality of both projections yields equality of values by pairing reconstruction. For the final scheme take the given closed pointwise base/step equalities as implication assumptions. With arbitrary parameter u apply the genuine QF induction scheme to a*(p(n,\allowbreak{}u))=\allowbreak{}K(n,\allowbreak{}u). Its base follows by instantiating the first assumed pointwise equality. At n+1 use the second one and equality substitution into c* for the induction hypothesis. Generalize,\allowbreak{} then use n=\allowbreak{}l(z),\allowbreak{}u=\allowbreak{}r(z) and pairing reconstruction to obtain the required equality at arbitrary z. The assumptions are closed,\allowbreak{} so the ordinary Hilbert deduction/generalization derivation is valid with its standard freshness condition. Raw template collisions are handled by pointwise equality substitution in these ordinary logical proofs as described above,\allowbreak{} even inside an implication antecedent. This uses ordinary logic,\allowbreak{} not an unlisted symbolic rule for replacement in implications.
+
+Copy such a finite ordinary proof for each numeric AX line,\allowbreak{} and each literal MP gives an ordinary MP on the identical translated formula. At target E(0,\allowbreak{}5),\allowbreak{} specialize forall x(0=\allowbreak{}Sx) at zero and use successor separation and ordinary equality symmetry to obtain falsity. All translations construct finite syntax and proof rows by primitive recursion; decoding is bounded by the input number and neither normalization nor evaluation of arbitrary PR functions is used. The Boolean prefix invariant verifies all typed proof rows and their exact translated endpoints at each numbered source node. The only mathematical induction axiom inserted in the output calculus for iteration uniqueness is QF induction on the displayed ordinary equality with parameter u. Its capture-free instantiation and well-typedness are primitive-recursive syntactic tests. This supplies the numerical-H11-to-ordinary direction in the metatheory PRA.
+\section{Registers, commands and numerical proofs}
+\subsection{Command interface and literal rows}
+
+Write p(a,\allowbreak{}b)=\allowbreak{}(a+b)(a+b+1)/2+b. The inverse scans triangular bands,\allowbreak{} assigning to k=\allowbreak{}Tri(m)+j with j\(\leq\)m the pair (m-j,\allowbreak{}j). Successor increments j until the diagonal is exhausted,\allowbreak{} then starts the next band. These equations,\allowbreak{} proved by ordinary numerical induction on k,\allowbreak{} give both inverse identities and each component \(\leq\) k,\allowbreak{} including p(0,\allowbreak{}0)=\allowbreak{}0. Binary programs,\allowbreak{} syntax trees and the finite annotated proof stacks below can separately be encoded by ordinary length-prefixed finite strings,\allowbreak{} whose copying,\allowbreak{} simultaneous substitution,\allowbreak{} lookup,\allowbreak{} concatenation and bounded tests are primitive recursive.
+
+The physical source is a lexicographically ordered prefix-free tree with 3,\allowbreak{}954 leaves numbered from 0. At path u let cut(u,\allowbreak{}b,\allowbreak{}k) drop the suffix beginning at the kth occurrence of b from the right,\allowbreak{} with k=\allowbreak{}0 the identity. Locate(p) is the leaf whose path agrees with p up to omitted or added trailing zeros. Next(p) locates the path before the last zero with a one appended. CI r increments and takes Next(u). CD r on zero takes Next(cut(u,\allowbreak{}0,\allowbreak{}1)),\allowbreak{} and on positive decrements and takes Next(u). CB k takes Next(cut(u,\allowbreak{}0,\allowbreak{}k)); CC k takes Locate(cut(u,\allowbreak{}1,\allowbreak{}k)); CH enters an absorbing halted control for counting histories. The portable row binder verifies every application is defined and every instruction block below has its claimed individual edges; CH at 10 is its only source halt.
+
+Write B(n,\allowbreak{}l,\allowbreak{}(t,\allowbreak{}w,\allowbreak{}d,\allowbreak{}h)) for site25 with registers[n,\allowbreak{}t,\allowbreak{}w,\allowbreak{}0,\allowbreak{}d,\allowbreak{}h,\allowbreak{}0,\allowbreak{}0,\allowbreak{}l]. The zeros A=\allowbreak{}X=\allowbreak{}Y are the preserved boundary scratch invariant; none of the other six values is constrained or discarded.
+
+\begin{lstlisting}
+Command ::= Shift | MP(x) | AX(c,x,y).
+StepP uses the eleven f_i below and the natural Cantor pair and inverse.
+ SHIFT:
+   if t+h=1 return none;
+   otherwise return some(h,(decode w).2,d,(decode w).1).
+ MP(x):
+   put v=d+x;
+   if I(t,v)=h return some(v,pair(0,w),v,0);
+   otherwise return some(0,w,v,0).
+ AX(c,x,y):
+   put a=d+x,b=h+y,G=if c=a or c=b then0 else13948,
+       ws=foldr pair w [f11(a,b,c),...,f1(a,b,c),2,t];
+   return some(G,ws,0,0).
+Only Shift can return none.
+\end{lstlisting}
+
+Define runP([],\allowbreak{}s)=\allowbreak{}some s and runP(c::cs,\allowbreak{}s)=\allowbreak{}(StepP(c,\allowbreak{}s)).bind(runP(cs)). No decoder or execution rule is conditional on a store being a proof.
+
+\begin{lstlisting}
+Put a=d+x, b=h+y. Let f1,...,f11 be these exact current Horn constructors,
+with C=4pair, P=4pair+3, It=E=4pair+2, I=4pair, Z=0,Suc=5,Lft=1,Rgt=9,
+id=P(1,9), base=P(0,id), advance=P(C(5,1),9):
+  f1 = E(C(C(a,b),c), C(a,C(b,c)));
+  f2 = E(C(0,a),0);
+  f3 = E(C(1,P(a,b)),a);
+  f4 = E(C(9,P(a,b)),b);
+  f5 = E(C(It(a,b),base),a);
+  f6 = E(C(It(a,b),advance),C(b,It(a,b)));
+  f7 = I(E(c,a),I(E(c,b),E(a,b)));
+  f8 = I(E(a,b),E(C(a,c),C(b,c)));
+  f9 = I(E(a,b),E(C(c,a),C(c,b)));
+  f10= I(E(C(1,a),C(1,b)),I(E(C(9,a),C(9,b)),E(a,b)));
+  f11= I(E(C(a,base),b),
+          I(E(C(a,advance),C(c,a)),E(a,It(b,c)))).
+\end{lstlisting}
+
+The register file is [N,\allowbreak{}T,\allowbreak{}W,\allowbreak{}A,\allowbreak{}D,\allowbreak{}H,\allowbreak{}X,\allowbreak{}Y,\allowbreak{}L]. At 25 zero L moves N to L through X,\allowbreak{} restores N and increments N,\allowbreak{} taking 7N+4 instructions; positive L decrements once and takes two instructions. Both reach 34 with X=\allowbreak{}0. The reader at [34,\allowbreak{}48) splits this seed into (q,\allowbreak{}L) and adds q to initially zero A. Tests at 48 and 49 route 0 to 3942,\allowbreak{} 1 to 3835,\allowbreak{} and c+2 to 50 with A=\allowbreak{}c. All three return at site 25 with A=\allowbreak{}X=\allowbreak{}Y=\allowbreak{}0 or halt. The primitive loops and their fuel are given further below.
+
+At the AX entry the stream is p(y,\allowbreak{}p(x,\allowbreak{}L)),\allowbreak{} also for arbitrary numbers by the two inverse identities. The direct row partition [50,\allowbreak{}3800) gives 356 fixed macros. A push takes old T onto W and clears T. A cons removes a visible stack item k and sets T=\allowbreak{}4p(k,\allowbreak{}T). Copies add A,\allowbreak{}D,\allowbreak{}H respectively to T without changing the source register. The two readers add y to H then x to D,\allowbreak{} retaining the exact stream remainder. Interpret this fixed sequence as an expression calculation in independent variables T,\allowbreak{}c,\allowbreak{}d,\allowbreak{}h,\allowbreak{}x,\allowbreak{}y over an arbitrary old stack W. Every cons pops an explicitly pushed expression. The independent equation check at 3800 gives T=\allowbreak{}13948,\allowbreak{} with all eleven f\_i in reverse chronological order above the dummy 2,\allowbreak{} the saved T and the unchanged W. This calculation uses pair inverses on the explicitly annotated push entries,\allowbreak{} including zero pairs. The 35 rows at 3800 duplicate c,\allowbreak{} compare first b then a to c,\allowbreak{} clearing T on each match; they clear c,\allowbreak{}a,\allowbreak{}b,\allowbreak{}X,\allowbreak{}Y then jump by 3941 to 25. The guard therefore returns the stated G on both-equal,\allowbreak{} one-equal and both-unequal cases. The initial run enters 50 directly,\allowbreak{} with logical registers [4,\allowbreak{}0,\allowbreak{}0,\allowbreak{}0,\allowbreak{}0,\allowbreak{}0,\allowbreak{}0,\allowbreak{}0,\allowbreak{}0]. The same AX body yields the boundary with n=\allowbreak{}4,\allowbreak{}l=\allowbreak{}0,\allowbreak{}t=\allowbreak{}d=\allowbreak{}h=\allowbreak{}0 and stack [f11(0,\allowbreak{}0,\allowbreak{}0),\allowbreak{}...,\allowbreak{}f1(0,\allowbreak{}0,\allowbreak{}0),\allowbreak{}2,\allowbreak{}0] over zero.
+
+At MP sites 3835--3848 read the stream head into D,\allowbreak{} giving v=\allowbreak{}d+x. Sites 3849--3867 push T,\allowbreak{} 3868--3874 copy D into T,\allowbreak{} 3875--3901 cons the saved top into I(t,\allowbreak{}v),\allowbreak{} 3902--3904 drain T into X,\allowbreak{} and 3905--3914 compare H and X clearing both. Inequality jumps to 3941. Equality proceeds through 3915--3933 to push zero,\allowbreak{} then 3934--3940 copies v into T and also takes 3941. This proves the full MP contract even at zero. At Shift 3942--3951 drain T into X,\allowbreak{} H into T and X,\allowbreak{} then X into H; thus T=\allowbreak{}old h and H=\allowbreak{}old t+h. Sites 3952--3953 set X=\allowbreak{}1 and jump to 0. The compare at 0--9 clears H,\allowbreak{}X and reaches CH10 precisely when old t+h=\allowbreak{}1. Otherwise [11,\allowbreak{}25) splits the stack W into H and W,\allowbreak{} retaining T=\allowbreak{}old h. Every instruction is in one of these literal blocks or the identified 356-block sequence. The full row proof of the test,\allowbreak{} reader,\allowbreak{} pair and move circuits uses the elementary counter invariants below; these are common to all occurrences.
+
+\subsection{Generating any Horn proof as a command word}
+
+\begin{lstlisting}
+Define the finite words:
+ POP     = AX(0,0,0); Shift^14;
+ PUSH    = AX(0,0,0); Shift^12; MP(0);
+ DISCARD = MP(1); AX(1,0,0); Shift^13; MP(0).
+Then:
+ POP(t,pair(z,w),d,h) = (t,w,0,z);
+ PUSH(t,w,d,h)       = (0,pair(t,w),0,0);
+ DISCARD(t,w,0,0)    = (0,w,0,0).                           [STACK]
+Each equality asserts normal return, not "return or halt".
+\end{lstlisting}
+
+Here is the guard-sensitive calculation. After AX the top is G,\allowbreak{} Hcache0,\allowbreak{} Dcache0 and stack[r1,\allowbreak{}...,\allowbreak{}r12,\allowbreak{}t] over w,\allowbreak{} where r12=\allowbreak{}2. After j Shifts (1\(\leq\)j\(\leq\)12),\allowbreak{} the top is r\_(j-1),\allowbreak{} cacheH=\allowbreak{}r\_j and the stack starts r\_(j+1),\allowbreak{} using r0=\allowbreak{}0. Guard1 sees G+0; guard2 sees0+r1; later guards see two entries\(\geq\)2. Thus all are safe. After Shift13 top2,\allowbreak{}cacheH=\allowbreak{}t,\allowbreak{}stack w. Guard14 sees2+t,\allowbreak{} always safe; its endpoint has top t and cacheH=\allowbreak{}(decode w).1. For POP the old w is explicitly pair(z,\allowbreak{}tail),\allowbreak{} producing the first STACK line.
+
+For PUSH,\allowbreak{} after Shift12 the top r11\(\geq\)2,\allowbreak{} Hcache2,\allowbreak{} and stack pair(t,\allowbreak{}w). MP(0) fails because I(r11,\allowbreak{}0) has residue0 and cannot equal2. It returns top0 with the same stack and caches0,\allowbreak{}0,\allowbreak{} proving its line. For DISCARD,\allowbreak{} initial MP(1) fails since I(t,\allowbreak{}1)\textgreater{}0 but Hcache0,\allowbreak{} yielding (0,\allowbreak{}w,\allowbreak{}1,\allowbreak{}0). AX(1,\allowbreak{}0,\allowbreak{}0) then collides with D=\allowbreak{}1,\allowbreak{} so its gate0 is safe. After13 Shifts its top2,\allowbreak{}Hcache0,\allowbreak{}stack w; MP(0) again fails and clears top and Dcache. This gives the third line for every incoming top and stack.
+
+\begin{lstlisting}
+For j=1,...,11 define
+ SELECT_j(c,a,b)=
+   DISCARD; AX(c,a,b); Shift^(j+1); POP^(12-j).
+From any(t,w,0,0) this returns(f_(12-j)(a,b,c),w,0,0).
+Indeed DISCARD makes saved top0. After j+1 Shifts the selected head r_j
+is top; the remaining explicit stack consists of r_(j+2),...,r12,oldtop0.
+Exactly12-j POPs remove that list, preserving selected top and making the
+last popped cache0. Every intermediate guard is covered by STACK and the
+safe head calculation. The caches are0 before AX, so a,b,c are independent,
+unrestricted schema arguments; the source offsets do not restrict them.
+\end{lstlisting}
+
+Define BRIDGE=\allowbreak{}DISCARD;AX(1,\allowbreak{}0,\allowbreak{}0);POP\textasciicircum{}13. From(t,\allowbreak{}w,\allowbreak{}0,\allowbreak{}0) this returns(13948,\allowbreak{}w,\allowbreak{}0,\allowbreak{}0): here fresh D=\allowbreak{}H=\allowbreak{}0 differs from c=\allowbreak{}1,\allowbreak{} and13 POPs remove the12 heads and saved top0 while preserving the bridge.
+
+\begin{lstlisting}
+Finally define
+ APPLY(b)=Shift;Shift;MP(b);AX(b,0,0);Shift^14.
+From(0,pair(a,pair(I(a,b),w)),0,0):
+- first Shift returns top0,Hcache a and stack pair(I(a,b),w);
+- if a=1 the second Shift halts;
+- if a<>1 the second Shift returns top a,Hcache I(a,b),stack w;
+- MP(b) succeeds, giving(b,pair(0,w),b,0);
+- AX(b,0,0) collides with D=b and gives gate0,12 heads,saved b,then0 over w;
+-14 safe Shifts return(b,w,0,0).
+This covers a=0 including I(0,0)=0, and every a>=2. The final value b may
+be1; it is not tested by a Shift until a later command. This is the exact
+three-case MP word, not an appeal to a hidden substitution inference.
+\end{lstlisting}
+
+First,\allowbreak{} every H-derivable formula has a positive Horn formula shape. Define finite syntax G with constructors Eq(a,\allowbreak{}b) for raw natural operands and Imp(A,\allowbreak{}B) for G-formulas; encode by E and I respectively. Every such code is\(\geq\)2. Equation and implication roots have different residues2 and0; injectivity of pair identifies the two implication children. Every retained axiom has this shape. For an MP derivation from a and I(a,\allowbreak{}b),\allowbreak{} the major premise's shape must be an Imp with children encoded exactly a,\allowbreak{}b,\allowbreak{} so b has a G-shape too. This proves the claim by induction on the actual finite derivation. In particular no actual Horn proof antecedent is1.
+
+\begin{lstlisting}
+For every finite Horn proof p of f, construct a finite word Compile(p) with
+the uniform clean-cache contract
+  runP(Compile(p),(t,w,0,0))=some(f,w,0,0)
+for every raw t,w.
+\end{lstlisting}
+
+Axiom: if p is chronological schema k at(a,\allowbreak{}b,\allowbreak{}c),\allowbreak{} use SELECT\_(12-k)(c,\allowbreak{}a,\allowbreak{}b). This uses only the exact retained schema,\allowbreak{} including dummy arguments for a schema ignoring one or more parameters.
+
+\begin{lstlisting}
+MP: suppose p_major proves I(a,b) and p_minor proves a. Use
+  Compile(p_major); PUSH; Compile(p_minor); PUSH; APPLY(b).
+By induction the first proof returns the major over bottom w. PUSH saves it;
+the minor proof returns a over that exact saved-major stack. PUSH yields
+the input of APPLY(b). Since H(a) implies a>=2, APPLY returns normally with b
+and the ORIGINAL bottom w. Its caches are0. This composes actual finite
+words and reproduces only the given axiom/MP tree; no equality rule,
+substitution oracle, or derivability premise is added to the machine.
+\end{lstlisting}
+
+Any shared finite proof DAG may be unfolded finitely into this construction. That is a size consideration,\allowbreak{} not a requirement to generate huge explicit words in the present source check. The proof supplies a finite word and its complete store contract by structural induction.
+
+3. A universally halting word from H(82)
+
+\begin{lstlisting}
+For p proving F=82, define
+  W(p)= AX(0,0,0);
+        BRIDGE; PUSH; Compile(p); PUSH; APPLY(1); Shift.
+This word is nonempty and its tail after the initial AX is nonempty.
+\end{lstlisting}
+
+\begin{lstlisting}
+For EVERY incoming store(t,w,d,h), its first AX returns normally and clears
+the caches, although its produced top and stack may depend on d,h,t,w.
+Let that actual result be(t1,w1,0,0); it is not replaced by zeroStore.
+BRIDGE then returns I(F,1) over w1; PUSH saves it; Compile(p) returns F
+over the saved bridge; PUSH places F above that bridge. APPLY(1) is normal
+because its antecedent F=82, and returns(1,w1,0,0). The final Shift sees1+0
+and halts. Hence
+  for all s, runP(W(p),s)=none.                             [UNIVERSAL]
+This universal carried-store quantifier is essential: the scheduler retains
+the store between candidates. No reset of an earlier candidate is assumed.
+\end{lstlisting}
+
+\subsection{Enumerating command words without resetting the carried store}
+
+\begin{lstlisting}
+ parse(u) reads selector q first, then MP field x or AX fields y,x;
+ residual(0)=[];
+ residual(u+1)=parse(u).command::residual(parse(u).next);
+ word(n)=parse(n).command::residual(parse(n).next);
+ encodeCommand(Shift,L)=pair(0,L);
+ encodeCommand(MP(x),L)=pair(1,pair(x,L));
+ encodeCommand(AX(c,x,y),L)=pair(c+2,pair(y,pair(x,L)));
+ encodeWord([],L)=L;
+ encodeWord(c::cs,L)=1+encodeCommand(c,encodeWord(cs,L)).
+\end{lstlisting}
+
+Expanding pair/decode proves parse(encodeCommand(c,\allowbreak{}L))=\allowbreak{}(c,\allowbreak{}L) for every constructor and residual; each parsed next pointer is \(\leq\) the input by component bounds. Primitive recursion on a supplied pointer l computes residual(l): for l=\allowbreak{}u+1 the next pointer is \(\leq\)u,\allowbreak{} whence its rank decreases. Induction gives residual(encodeWord(cs,\allowbreak{}0))=\allowbreak{}cs. For a nonempty word W its number N=\allowbreak{}encodeWord(W,\allowbreak{}0)-1 satisfies word(N)=\allowbreak{}W. In this W the first command is AX(0,\allowbreak{}0,\allowbreak{}0),\allowbreak{} and its tail is nonempty. Hence N=\allowbreak{}p(2,\allowbreak{}p(0,\allowbreak{}p(0,\allowbreak{}u))) with u\(\geq\)1,\allowbreak{} giving N\(\geq\)p(2,\allowbreak{}5)=\allowbreak{}33. No required witness word lies below the actual counter start 4.
+
+From B(n,\allowbreak{}l,\allowbreak{}s) an actual positive fetch-command trace reaches the exact next boundary or CH10. At positive l the residual decreases strictly. At l=\allowbreak{}0 the seed is n and next N=\allowbreak{}n+1,\allowbreak{} so iterating the residual executes exactly word(n) and advances to the next counter carrying its actual final store. Search from the initial 4 through the computed N either stops early or executes W from an arbitrary reached store; the uniform compiler above then halts. In the reverse direction a supplied flat run has boundedly many complete positive command macros,\allowbreak{} and its final accepting Shift must consequently be reached by these very transitions from the tracked boot stack. The proof-producing annotation for this converse is given in the next section.
+\section{Extracting a Horn proof from the accepting command}
+Write p(a,\allowbreak{}b)=\allowbreak{}(a+b)(a+b+1)/2+b and decode for its inverse; I=\allowbreak{}4p,\allowbreak{} E=\allowbreak{}4p+2. The actual eleven axioms f\_i(a,\allowbreak{}b,\allowbreak{}c) are positive curried Horn spines: a finite list of equality antecedents followed by a single equality. Every such code is at least 2,\allowbreak{} each equality is 2 modulo 4,\allowbreak{} and an implication has residue 0 with Cantor-decodable children. Every finite H11 derivation carries a spine witness: for an axiom record its displayed spine; at MP,\allowbreak{} the major cannot be an equation because it is I(minor,\allowbreak{}result),\allowbreak{} and injectivity of p makes the minor the major's first equality antecedent. Retain the remaining spine as the result. This is a primitive-recursive postorder construction on a supplied proof,\allowbreak{} not a test for H11 theoremhood. In particular no H11 proof can conclude 0 or 1,\allowbreak{} and every major usable at MP has an equality as its left child. Derivability of an equality with raw ill-sorted term parameters is allowed: H11 does not require such sorting.
+
+Use exact F=\allowbreak{}E(0,\allowbreak{}5)=\allowbreak{}82,\allowbreak{} final native marker 1,\allowbreak{} and B=\allowbreak{}I(F,\allowbreak{}1)=\allowbreak{}13948. Each raw stored logical value receives one of three annotations:
+
+\begin{itemize}
+\item neutral,\allowbreak{} whose value must be 0;
+\item gate,\allowbreak{} whose value must be B;
+\item proof,\allowbreak{} containing an actual finite H11 proof and its spine,\allowbreak{} whose literal conclusion must equal the annotated raw value.
+\end{itemize}
+
+Permit a separate early-exit result carrying a checked H11 proof of F. A finite proof DAG can be shared between registers and stack entries,\allowbreak{} or copied if using a tree code. Give t and h such annotations. Give w an explicit annotated list whose right fold of p over 0 is the numerical stack value; d is an arbitrary offset register. Decoding an empty list with code 0 returns neutral head and empty tail,\allowbreak{} since decode(0)=\allowbreak{}(0,\allowbreak{}0). Decoding a nonempty list is exactly its first annotated value and remaining list by decode(p(a,\allowbreak{}b))=\allowbreak{}(a,\allowbreak{}b),\allowbreak{} including p(0,\allowbreak{}0)=\allowbreak{}0. No numerical stack length is recovered from its code.
+
+At a native AX(c,\allowbreak{}x,\allowbreak{}y),\allowbreak{} set a=\allowbreak{}d+x and b=\allowbreak{}h+y at the DATA level. Each f\_i(a,\allowbreak{}b,\allowbreak{}c) has its literal one-node H11 axiom proof. Dummy 2=\allowbreak{}E(0,\allowbreak{}0) also has a fixed proof: projection-left at a=\allowbreak{}b=\allowbreak{}0 gives E(u,\allowbreak{}0) for u=\allowbreak{}C(L,\allowbreak{}P(0,\allowbreak{}0)),\allowbreak{} and applying common-origin to two copies of this proof gives E(0,\allowbreak{}0). Preserve the annotated saved incoming top and complete bottom. The new top 0 or B receives its neutral or gate annotation. The new cache h=\allowbreak{}0 is neutral. No minimum,\allowbreak{} distinctness or well-formedness condition is imposed on a,\allowbreak{}b,\allowbreak{}c. The boot stack from the partial initial AX uses exactly this construction at all inputs zero.
+
+At MP(x),\allowbreak{} let v=\allowbreak{}d+x. On failure I(t,\allowbreak{}v) differs from h; the top and h become neutral and w is retained. On success,\allowbreak{} distinguish the annotation of h.
+
+1. Neutral h=\allowbreak{}0 implies p(t,\allowbreak{}v)=\allowbreak{}0,\allowbreak{} hence t=\allowbreak{}v=\allowbreak{}0. Return the neutral annotation for v. 2. Gate h=\allowbreak{}B implies t=\allowbreak{}F and v=\allowbreak{}1,\allowbreak{} by Cantor injectivity. Since F is neither 0 nor B,\allowbreak{} the annotation of t contains an actual H11 proof of F. Extract this as the early-exit witness. 3. If h has an actual proof,\allowbreak{} its certified Horn spine starts with the equality coded by t,\allowbreak{} and v is its tail. Thus t is 2 modulo 4,\allowbreak{} while both neutral and gate have residue 0. The annotation of t supplies a genuine minor proof. Append MP of these two actual proofs and give v its resulting proof annotation. This reasoning is valid even if the numerical t coincides with F. No situation requires a proof for the gate.
+
+In either nonexiting success case push one neutral 0 onto w,\allowbreak{} set h neutral,\allowbreak{} and retain the specified numeric d=\allowbreak{}v. In particular a raw malformed implication cannot masquerade as a valid major. At Shift,\allowbreak{} if the sum t+h were 1,\allowbreak{} either t=\allowbreak{}1 or h=\allowbreak{}1. None of the three annotations can have that value. Hence a still-annotated trace enters the normal branch; move the old h annotation to top,\allowbreak{} pop the annotated head/tail for the new h,\allowbreak{}w,\allowbreak{} and leave d unrestricted. Starting at the boot stack every actually halting finite trace therefore has an earlier gate success,\allowbreak{} with the exhibited H11 proof of F. This includes immediate failed/colliding gates and every possible carried stack across candidate boundaries.
+
+Formally process the list of commands of a finite extracted trace by primitive recursion. The result is either a persistent witness (then ignore remaining commands) or the new annotated store and proof-node array. Boolean correctness at prefix i verifies numerical stores,\allowbreak{} each local derivation row,\allowbreak{} its spine certificate,\allowbreak{} and the folded stack value. All row and stack tests are primitive recursive. For each operation the new Boolean factor follows from the specific cases above. Quantifier-free induction on i proves preservation in PRA; an actual Shift halt rules out the annotated final branch by the elementary sum-one test. This proves the reverse direction constructively,\allowbreak{} unlike the previous contradiction argument at an unbounded H-valued truth predicate.
+\section{Literal time bounds and proof in PRA}
+Use i(r,\allowbreak{}t),\allowbreak{} d(r,\allowbreak{}z,\allowbreak{}t),\allowbreak{} and j(t) for the primitive inc/conditional-decrement/jump register instructions. A transfer of r to a fixed list of k distinct-or-repeated destination occurrences consumes 1+(k+2)r\_old steps and adds the old r once to each occurrence,\allowbreak{} setting r=\allowbreak{}0. Here the source is disjoint from the destination list; all k\(\leq\)4. This follows by induction on the loop counter,\allowbreak{} retaining the full register vector. The fixed copying block transfers into T and X and restores from X. To form p(a,\allowbreak{}b),\allowbreak{} transfer T=\allowbreak{}b to Y,\allowbreak{}X,\allowbreak{} starting with X=\allowbreak{}a. At the main loop,\allowbreak{} with n=\allowbreak{}a+b,\allowbreak{} T=\allowbreak{}0,\allowbreak{} X=\allowbreak{}m,\allowbreak{} and Y=\allowbreak{}b+Tri(n)-Tri(m),\allowbreak{} decrement a positive X,\allowbreak{} add one to Y,\allowbreak{} move the remaining m-1 units into T,\allowbreak{} then transfer T into X,\allowbreak{}Y. This returns to the main loop with m-1 and Y increased by m. At m=\allowbreak{}0 the result is p(a,\allowbreak{}b) and the scratches are empty. There are n passes,\allowbreak{} each using at most 20(n+2) primitive instructions outside the initial/final transfers.
+
+The inverse reader starts with n in r,\allowbreak{} X=\allowbreak{}Y=\allowbreak{}0. At its m-th pass r=\allowbreak{}n-m and (X,\allowbreak{}Y)=\allowbreak{}decode(m). Increment Y; if X\textgreater{}0 decrement X,\allowbreak{} else move Y into X. The two cases are the diagonal successors (a-1,\allowbreak{}b+1) and (b+1,\allowbreak{}0). On exhausting r,\allowbreak{} move Y to r,\allowbreak{} leaving the first projection in X; a full reader transfers X to its designated destination. Each pass costs at most 20(n+2). All other registers are preserved. These identities include n=\allowbreak{}0. The equality comparison drains H and X together while both are positive,\allowbreak{} then empties their remainders and branches according to equality; its cost is at most 20(H+X+2). The fixed gate uses two such comparisons and transfer/clear blocks. All are literal decrement-loop invariants,\allowbreak{} so their bounded checker predicates admit quantifier-free induction in PRA.
+
+The AX sequence at sites [50,\allowbreak{}3800) has 77 push blocks (pair old T onto W),\allowbreak{} 64 cons blocks (pop W,\allowbreak{} put 4p(old head,\allowbreak{}T) in T),\allowbreak{} 53 copies among A,\allowbreak{}D,\allowbreak{}H,\allowbreak{} 160 single T increments and one full reader each into H,\allowbreak{}D. Each of its 356 blocks has the exact finite-state row binding in the fresh source receipt. The 35 gate sites [3800,\allowbreak{}3835),\allowbreak{} then jump 3941,\allowbreak{} yield the gate/dummy/eleven-head stack in the command note. The other cases use the same pieces and the fixed fetch/shift/MP circuits. Source site 10 is the sole halt. No instruction relies on register values being small.
+
+For a concrete common bound let x be 2 plus the sum of all nine registers at such a block entry. Transfers,\allowbreak{} loads,\allowbreak{} fresh-counter staging,\allowbreak{} and tests cost at most 100(x+2)\textasciicircum{}2 and every intermediate value is bounded by that quantity. A full reader has n\(\leq\)x passes each costing at most 20(x+2),\allowbreak{} and its final two transfers fit the same generous bound. Pair formation has at most x passes of cost 20(x+2) and output p(a,\allowbreak{}b)\textless{}(x+2)\textasciicircum{}2. A push/copy/cons/branch macro uses at most 20 successive elementary pieces (including transfer with multiplicity four),\allowbreak{} and their numeric input may increase. For a uniform easy majorant set A(x) =\allowbreak{} 1000 (x+10)\textasciicircum{}3. One elementary piece ends with full register sum plus two and duration both \(\leq\) A(x); the factor 1000 covers sum over nine registers and the fixed row moves. Treat every component piece separately. Fewer than 10,\allowbreak{}000 such pieces are needed from a source fetch boundary through one complete command or halt: at most 356 AX blocks of at most 20 pieces,\allowbreak{} plus the fixed gate,\allowbreak{} fetch,\allowbreak{} reader,\allowbreak{} shift and comparison rows. The boot partial AX fits the same bound. Thus store sum and source duration together are bounded by B(x)=\allowbreak{}(10001) times A iterated 10000 times at x. This is a single fixed primitive-recursive function. The bound remains valid for arbitrary raw unsuccessful MP,\allowbreak{} colliding AX and every offset value.
+
+Given a numerical H11 proof p,\allowbreak{} form its universally halting encoded command word as in the command note. Its rank M is primitive recursively computable from p,\allowbreak{} and M\(\geq\)4. At most (M+3)\textasciicircum{}2 command invocations,\allowbreak{} including the partial bootstrap,\allowbreak{} occur before candidate M ends: each candidate a\(\leq\)M has at most a+2 commands by the strict residual decrease. These invocations use the actual carried store and counter,\allowbreak{} both included in the nine-register bound. Starting with 2+sum[4,\allowbreak{}0,\allowbreak{}...,\allowbreak{}0]=\allowbreak{}6,\allowbreak{} iterate x \(\to\) (2B(x)+x+10) for (M+3)\textasciicircum{}2+2 iterations. The result bounds both the number of primitive source steps and all intermediate register sums through halt. This is ordinary PR iteration of a fixed function,\allowbreak{} even on nonstandard input proof codes. Build a primitive source history by bounded simulation truncated at its unique halt. Given a bounded source history in the other direction,\allowbreak{} extract successive whole command boundaries along it; each normal command has positive length and cannot contain an earlier halt. At most its length plus one commands are needed. Stop at the genuine site-10 shift halt and use the constructive annotated Horn proof extractor. These two witnesses replace a conventional appeal to termination on standard integers.
+
+\subsection{Native file engine}
+
+Native control 84 is the root. Its complete tape has a single 1 to the left,\allowbreak{} the specified length-at-most-40 path,\allowbreak{} zero padding to length 64+n,\allowbreak{} a delimiter 1,\allowbreak{} then a finite physical value file V=\allowbreak{}(v0,\allowbreak{}...,\allowbreak{}v\_\{l-1\}) encoded as a concatenation of 0 1\textasciicircum{}(v\_j+1). The right exterior is zero; V has at least ten entries. The rth logical register occupies physical position rho(r) in the permutation (6,\allowbreak{}2,\allowbreak{}0,\allowbreak{}4,\allowbreak{}3,\allowbreak{}7,\allowbreak{}8,\allowbreak{}5,\allowbreak{}1). Marking replaces the first 1 of that selected unary block by zero. In zipper notation zc is at the first right cell,\allowbreak{} zl one cell to its left. Exact bounds below use s=\allowbreak{}sum\_j (v\_j+2),\allowbreak{} the bit length of the unmarked file.
+
+The relevant literal selector states sk(0..8) are 51,\allowbreak{}36,\allowbreak{}25,\allowbreak{}48,\allowbreak{}32,\allowbreak{}33,\allowbreak{}22,\allowbreak{}55,\allowbreak{}60. Each preserves a 1 and moves right in the same state. On a 0 sk(i+1) moves right to sk(i). Thus crossing an initial list of register blocks takes exactly its encoded length and decrements the number of blocks to skip by exactly that count of blocks. On the selected first 0,\allowbreak{} the three fixed mark rows change the next 1 to 0 and turn left; if the prefix is nonempty the return states 2,\allowbreak{}3 cross the entire prefix. A prefixed file is traversed by a right scan with states qa,\allowbreak{}qb when qa on 1 preserves it and moves right,\allowbreak{} qa on 0 preserves it and moves right to qb,\allowbreak{} qb on 1 preserves it and moves right to qa. Each 0 1\textasciicircum{}(v+1) therefore requires v+2 steps. The leftward dual crosses the reversed runs with the same count,\allowbreak{} with the indicated one-cell exit. These equations are inductive on the number of prefix fields,\allowbreak{} then on an explicit unary length.
+
+The selected decrement begins at state 0 on the marked file. Its forward prefix pass transforms every earlier 0 1 1\textasciicircum{}u to 1 0 1\textasciicircum{}u while moving right,\allowbreak{} exactly u+2 steps per earlier field. When the selected value v is positive,\allowbreak{} four fixed rows inspect the marked 00 followed by one or more 1 bits,\allowbreak{} then the return pass restores the unmarked prefix shifted one cell and adds a 1 to the left tape. The resulting field has value v-1 and the other fields and spare suffix are retained. When v=\allowbreak{}0 the next unmodified field exists because r\textless{}9 and l\(\geq\)10. Seven fixed rows handle the two zeroes and the beginning of that next field. The rollback in state 97 restores each former prefix block by scanning u ones leftward and two fixed cells,\allowbreak{} again u+2 steps per block. The full original file and original left tape return unchanged. These are the positive and zero local contracts,\allowbreak{} respectively returning in states 40 and 97.
+
+The increment starts at 64. A forward scan using 64 and 74 crosses the unmodified prefix. Two fixed rows restore the selected mark,\allowbreak{} the v ones are scanned,\allowbreak{} and the same prefix-carry pass is now applied to the remaining suffix. At its right blank end four fixed steps include the 198/read0 write1,\allowbreak{}left,\allowbreak{}40 transition; two more fixed connectors enter the left return scan. Reversing the carried suffix restores the entire old suffix and constructs the new selected value v+1. At the end is one new field of value 1. The return in state 40 crosses the resulting finite file back to its left boundary. The file width changes from s to s+4 (one extra unary unit and a three-bit spare field). The exact zipper endpoints,\allowbreak{} with l the untouched finite left tape and U the complete file,\allowbreak{} are zc(sk(r),\allowbreak{}l,\allowbreak{}plain(U)) to zl(markExit(r),\allowbreak{}l,\allowbreak{}mark(r,\allowbreak{}U)); zc(64,\allowbreak{}l,\allowbreak{}mark(r,\allowbreak{}U)) to zl(40,\allowbreak{}l,\allowbreak{}plain(incr(r,\allowbreak{}U) ++ [1])); zc(0,\allowbreak{}l,\allowbreak{}mark(r,\allowbreak{}U)) to zl(97,\allowbreak{}l,\allowbreak{}plain(U)) on zero,\allowbreak{} and to zl(40,\allowbreak{}1::l,\allowbreak{}plain(decr(r,\allowbreak{}U))) on positive. Here markExit(0)=\allowbreak{}1 and markExit(r)=\allowbreak{}3 otherwise. All these transitions use the 45 literal rows included in the independent checker. Writing U as A ++ V with exactly nine initial entries in A and V nonempty,\allowbreak{} every step changes only the selected member of A and appends a final 1 precisely on increment. Thus even after arbitrarily many instructions the original spare list V is preserved,\allowbreak{} followed by one new spare per increment. This follows by induction on the prefix of the finite effect list. All necessary scopes above trace at most four full file lengths plus a fixed number of steps. Therefore the generous bound 20(s+10) applies to a single mark or arithmetic box,\allowbreak{} and each named routine takes positive literal time (its entry and exit controls differ). This is a flat-time strengthening of the file and spare invariant,\allowbreak{} without assuming an infinite register file.
+
+\subsection{Symbolic dispatch and literal histories}
+
+In the frozen symbolic interpreter a bit action is one literal TM step,\allowbreak{} zipper-side normalization is an equality of concrete tapes,\allowbreak{} an affine-run self-scan is the actual number a*n+c of identical literal steps on the matching bit,\allowbreak{} and a terminal file box expands into the preceding bounded file routine. The only remaining fallback at the guarded file edge is the checked write0/move-left literal step. For each of 5,\allowbreak{}117 verified cases,\allowbreak{} each symbolic intermediate record,\allowbreak{} affine coefficient and file-effect annotation is a finite object computable by exactly the recorded bounded symbolic trace (length \(\leq\)542). Let D be ten plus the maximum,\allowbreak{} over all those finitely many symbolic states and all contained run words,\allowbreak{} of the sums of their nonnegative coefficients and constants plus numbers of ordinary literal tokens. This definition by a fixed finite replay is primitive recursive; using the entire sum instead of the maximum is equally valid. Then every outside-file span touched in the case is \(\leq\)D(n+1) and every affine-run expansion is bounded by the same value. File effects are one of none,\allowbreak{} increment+append-one,\allowbreak{} positive decrement; intermediate annotations use at most the one selected file event,\allowbreak{} and post-increment gains only four bits. The total number of physical steps for one primitive source transition is hence \(\leq\)600(D(n+1)+20(s+20)+10). This estimate uses only a positive-length finite expansion and can be replaced by summing the separately computed durations of each of the \(\leq\)542 steps.
+
+Starting from the actually replayed 128,\allowbreak{}704-step startup,\allowbreak{} n=\allowbreak{}13 and the file consists of nine data fields plus 57 original 1-valued spare fields,\allowbreak{} with 66 entries in total. Root frame is site 50; the head is at -2 and exactly 133 cells are one. Among T primitive source transitions,\allowbreak{} positive decrement raises n by one,\allowbreak{} and no other primitive transition raises it. Each literal simulated increment lengthens the file by four,\allowbreak{} while no other effect increases its width. Hence at any boundary n\(\leq\)13+T and s\(\leq\)s0+4T,\allowbreak{} where s0 is the fixed initial file width. Thus a source history of length T has a flat literal simulation bounded by 128704+T*600(D(T+14)+20(s0+4T+20)+10),\allowbreak{} with every intervening whole tape reconstructible from its signed head and finite visited span. For a supplied physical halting history,\allowbreak{} each primitive simulation has positive length,\allowbreak{} so at most the input length plus one source transitions must be considered. A deterministic macro that returns to root cannot contain halt,\allowbreak{} and only the CH contract finishes at halt. Splitting the given trace at these actual positive boundaries therefore yields a valid source halt; the bounded source reader above then constructs a genuine H11 proof of F.
+
+All bounds,\allowbreak{} prefix comparisons,\allowbreak{} symbolically expanded times and table lookups are PR. A prefix invariant includes the literal file encoding,\allowbreak{} the affine padding,\allowbreak{} the complete finite spare suffix,\allowbreak{} the source registers,\allowbreak{} and a Boolean product of the local single-step checks on the already emitted flat history. Each of the unary scans,\allowbreak{} the finite symbolic cases and the bounded outer candidate recursion preserves its invariant by quantifier-free induction. The rooted simulation map below preserves every literal write, unit move, control image, and halt status between the expanded decoder and its dense quotient. Subject to the separately pinned finite bindings,\allowbreak{} this supplies both flat witness transformations between the 241-state table and the literal H11 proof predicate. Composing these translations with the preceding proof maps establishes the two witness implications in Theorem 1. Contraposition in each direction proves the stated equivalence.
+
+
+\section{The frozen 241-state predecessor}
+This section and its replay describe the intermediate 241-state table. Its ordinary theorem was released under \path{pra241-pra-v3.0}. The following address-reassignment section binds the final table in the first theorem.
+
+The inherited expanded sparse table has 243 working controls, root 84,
+start 74, and halt 254. Relative to the table with hash
+\nolinkurl{eafd9711fb2b8d4e281e10e3d738f56d303d970200c61e6618028baf759cb14d},
+exactly these six instructions are replaced:
+\begin{center}
+\begin{tabular}{rrrrr}
+\toprule
+State & Read & Write & Move & Successor\\
+\midrule
+519 &0&0&L&603\\
+1307&0&0&L&603\\
+577&0&0&L&554\\
+577&1&1&L&572\\
+578&0&0&L&554\\
+578&1&1&L&572\\
+\bottomrule
+\end{tabular}
+\end{center}
+The intermediate expanded table is \path{../pra241/edited-native.tm}, with hash
+\nolinkurl{f6322f0aa4ca6f86cbcec7f18c6fbb661fd90b7c72d3ace894361f558b2f89e0}.
+The pairs \(519,1307\) and \(577,578\) each have identical actions on both
+read bits in this table. The decoder proof uses the expanded table after
+these replacements. For each of the 5,117 cases it starts from the original
+full symbolic frame, allows every nonnegative affine padding and finite
+file in the stated domain, and checks the advertised next frame (or halt)
+by executing the altered literal control. The selection, carry, rollback,
+append-one and return lemmas use exactly the same 45 protected rows.
+This replay checks each individual register instruction. Every pure jump
+has its own case. No source reachability restriction is needed. Bare
+one-step equivalence with the original expanded table would not justify
+the six changes; the newly verified whole-frame endpoints justify them.
+
+To verify the quotient, start the map \(\pi\) with \(74\mapsto0\) and
+\(254\mapsto241\). For every reached expanded native control \(q\) and
+each read bit, require the dense row at \(\pi(q)\) to write the same bit
+and move in the same direction. Assign its next state as the image of
+the expanded successor, or check the assignment if already present.
+This reaches all 243 expanded working controls and all 241 dense working
+controls, and only expanded control 254 maps to dense halt. Thus on an
+arbitrary common tape and head, both records make exactly the compared
+step, and their new state labels are again related. Induction on the
+bounded history length, using the product of the local row checks,
+transfers both checks of a supplied flat history and the resulting
+halting controls inside PRA. A reverse history starting from the blank
+state uses the deterministic expanded start and the actual input bits,
+so it needs no choice of inverse to the many-to-one map.
+
+\section{Finite bindings for the 241-state predecessor}
+In the \path{research/pra241} directory execute:
+\begin{lstlisting}
+python -B ../pra243/check_seeds.py
+node ../pra243/register_check.cjs
+python -B check.py
+python -B negative.py
+\end{lstlisting}
+The first two checkers bind the common ordinary/equational source
+applications. They check the 822 seed rows, reject a wrong mask endpoint,
+match every primitive register row to its block, and compute all eleven
+emitted heads over arbitrary parameters. Their semantic negatives include
+a modified guard destination and a changed symbolic copy.
+The updated physical checker verifies every expanded and quotient row,
+every physical case from its full symbolic precondition, and every one
+of the 128,704 dense and expanded startup steps, including the final
+full spare suffix. Six controls perturb semantic frame or file effects.
+A seventh test redirects both corresponding accepting rows (expanded
+68/read1 and dense 27/read1) to their own working controls. After
+allowing exactly that input change, the actual CH computation fails its
+marked-file branch requirement while the quotient identities still hold.
+The case count is 2,326 decrement branches, 1,626 increments, 1,084
+continues, 80 breaks and one halt, at most 542 symbolic steps per case.
+The outside-span constant in the flat time proof is \(D=86\). The
+factor 600 still dominates every expanded symbolic length. The physical
+case transcript has SHA-256
+\nolinkurl{7f0e080972b3966b7467e973935e4f61dd5db939b5f35433b3e3ce3b5d12acca}.
+The literal source sites have SHA-256
+\nolinkurl{6d2d4d39ebfee6996ddc8a37c01748b3f27720a5f5c8ca229d146d888112ed6c}.
+The project ledgers and receipts identify the source files, computations
+and independent review scope. These finite checks bind the released 241-state intermediate.
+\section{The 236-state address decoder}
+The preceding ordinary proof maps, numerical axioms, register compiler and flat-time argument also apply to the following literal source-address reassignment. The ordinary proof checker and its witness domain are unchanged. We compare the two register programs by leaf ordinal while allowing different address words for that ordinal.
+
+Assign every binary tree prefix its inclusive interval of leaf ordinals, with the left and right child intervals consecutive. For an increment the successor is the next ordinal. For a test/decrement its positive branch likewise goes to the next ordinal. For its zero branch cut the path immediately before the final zero, and take one plus the upper end of the interval of the resulting prefix. A depth-\(k\) break uses one plus the upper end after cutting before the \(k\)-th zero from the right. A depth-\(k\) continue uses the lower end after cutting before the \(k\)-th one from the right. The unique halt leaf has no successor. These formulas follow from ordered binary-tree traversal: exiting a subtree goes to the first leaf after its interval, and returning to its prefix starts at the interval's first leaf. A conditional skip exits the parent subtree of the selected last left edge. The two independent implementations use interval endpoints and binary cut/carry respectively.
+
+In the new path file \path{beam-236.sites.json}, with SHA-256
+\nolinkurl{e88efba83fd675e7e62a1b135029f0b5b96764721a11322c2ebd167d7b85dea8},
+each binary branch has exactly two children and the leaves occur once in ordinal order. The associated complete vector of opcode, operand and ordered outgoing ordinals is exactly the predecessor vector. This comparison checks 3,954 leaves, all 5,116 directed successor slots, the sole halt at ordinal 10 and the cold-entry address at ordinal 50. Its canonical JSON SHA-256 is
+\nolinkurl{dbaa4160f78462f0ced85e9bbda706fc5123bd1a26d6042504db793f7ce64afd}.
+Thus a checked history over ordinal and full register vector is literally valid for both register programs. The desired source witness maps reuse the entire old command/list history.
+
+A right-associated pair of subtrees \((A,(B,C))\) can be replaced by \(((A,B),C)\). The local paths \(0,10,11\) become \(00,01,1\); the inverse rotation reverses these substitutions. The search performed five rotations starting at sparse controls \(540,537,535,535,528\) in that order. The direct ordinal-graph equality and the following physical checks bind the resulting leaf file and machine independently of the search.
+
+Retain the preceding 241-state construction's sparse table, with its six earlier changes and all 45 unary file-operation rows. Make the following further changes. In every row the symbol written equals the bit read and the move is right.
+\begin{center}
+\begin{tabular}{rrr}
+\toprule
+Sparse state & target on 0 & target on 1 \\
+\midrule
+528 & 510 & 595\\
+535 & 540 & 539\\
+537 & 99 & 539\\
+540 & 99 & 99\\
+\bottomrule
+\end{tabular}
+\end{center}
+Applying these eight rows leaves 239 graph-reachable working labels in the expanded machine. Start the state comparison from \(74\mapsto 0\) and \(254\mapsto236\). For both read bits of every reachable expanded state require identical writes and head movements and propagate the image of its successor. Require consistency for every previously assigned image. The range contains all 236 working states. Only 254 maps to halt. This checks the entire deterministic transition square. Quantifier-free induction on the literal trace proves preservation of the head and tape at each tick, in both directions from the blank start. In the reverse map the expanded state is computed from its previous expanded control and the tape bit.
+
+For each new source frame execute the expanded sparse rows with the proved unary-file boxes. The head starts on the first address bit at sparse 84. The left sentinel, arbitrary affine padding, guard and entire variable-length register file obey the same invariants as before. The verifier compares the full output zipper to the required new address and file. The positive decrement enlarges the padding gap by one and decreases the selected register by one. An increment increases that register and appends its indicated reserve block. A zero branch or pure jump preserves the file. As the file boxes only depend on the protected unary-engine rows, their literal realisation still holds for all gaps, register values and reserve suffixes in their domains. The finite symbolic runs establish all 5,117 contracts, including both outcomes of every decrement. Blank startup again runs 128,704 literal steps to head \(-2\) with exactly the 133-one complete initial frame. The case transcript SHA-256 is
+\nolinkurl{d24158c5758c58710e206672a4ce72bd13849c12141327d95b15830f1344fe14}.
+
+The longest symbolic trace has 542 ticks and its outside-span constant is \(D=86\). All coefficient vectors have nonnegative entries and strictly positive constant part. Their coordinatewise maxima are
+\[
+ (8,652,4,2,4,4,4,4,4,4,4,4,0).
+\]
+With \(s_0\) the literal width of the initial complete register file, a source history of length \(T\) therefore expands into a flat history of length bounded by
+\[
+ 128704+600T\big(86(T+14)+20(s_0+4T+20)+10\big).
+\]
+Indeed the extra gap starts at 13 and increases by at most one per source transition; the file width increases by at most four. Each affine scan has length at most \(86(n+1)\) for the current gap \(n\), and each boxed register operation costs at most \(20(s+20)\) at current file width \(s\), by the unary-loop proofs above. The factor 600 bounds the number of contracted steps per case. The forward primitive-recursive map emits each literal configuration, including configurations inside those scans. In the reverse direction at most \(t+1\) source cases need to be considered against a supplied flat \(t\)-step halting history. Positivity and determinism force each complete prefix to match, and an internal proper prefix cannot halt. Only the source halt case ends at the distinguished literal halt. Quantifier-free induction on the bounded finite-prefix comparison gives the promised predicate implications inside PRA. Composing them with the ordinary proof maps proved earlier establishes the stated 236-state theorem.
+
+\section{Portable reproduction of the final table}
+From the root of the independent packet run the following commands.
+\begin{lstlisting}
+python -B pra243/check_seeds.py
+node pra243/register_check.cjs
+python -B pra241/check.py
+python -B pra241/negative.py
+python -B pra236/check.py
+python -B pra236/binding.py
+\end{lstlisting}
+The final two commands compare the complete new table, file contracts and ordinal source graph to the frozen data. A target mutation redirects the sole dense accepting row (state 27, read 1) to start, and an independent control changes the increment register at ordinal 12. Each fails the corresponding transition or graph equality. A third control changes the accepting row in both representations together. Their transition square still commutes, while the symbolic halt-leaf contract rejects this common mutation. These controls test the semantic predicates independently of file checksums.
+
+\end{document}

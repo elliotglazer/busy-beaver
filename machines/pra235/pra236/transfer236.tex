@@ -1,0 +1,52 @@
+\section{The 236-state address decoder}
+The preceding ordinary proof maps, numerical axioms, register compiler and flat-time argument also apply to the following literal source-address reassignment. The ordinary proof checker and its witness domain are unchanged. We compare the two register programs by leaf ordinal while allowing different address words for that ordinal.
+
+Assign every binary tree prefix its inclusive interval of leaf ordinals, with the left and right child intervals consecutive. For an increment the successor is the next ordinal. For a test/decrement its positive branch likewise goes to the next ordinal. For its zero branch cut the path immediately before the final zero, and take one plus the upper end of the interval of the resulting prefix. A depth-\(k\) break uses one plus the upper end after cutting before the \(k\)-th zero from the right. A depth-\(k\) continue uses the lower end after cutting before the \(k\)-th one from the right. The unique halt leaf has no successor. These formulas follow from ordered binary-tree traversal: exiting a subtree goes to the first leaf after its interval, and returning to its prefix starts at the interval's first leaf. A conditional skip exits the parent subtree of the selected last left edge. The two independent implementations use interval endpoints and binary cut/carry respectively.
+
+In the new path file \path{beam-236.sites.json}, with SHA-256
+\nolinkurl{e88efba83fd675e7e62a1b135029f0b5b96764721a11322c2ebd167d7b85dea8},
+each binary branch has exactly two children and the leaves occur once in ordinal order. The associated complete vector of opcode, operand and ordered outgoing ordinals is exactly the predecessor vector. This comparison checks 3,954 leaves, all 5,116 directed successor slots, the sole halt at ordinal 10 and the cold-entry address at ordinal 50. Its canonical JSON SHA-256 is
+\nolinkurl{dbaa4160f78462f0ced85e9bbda706fc5123bd1a26d6042504db793f7ce64afd}.
+Thus a checked history over ordinal and full register vector is literally valid for both register programs. The desired source witness maps reuse the entire old command/list history.
+
+A right-associated pair of subtrees \((A,(B,C))\) can be replaced by \(((A,B),C)\). The local paths \(0,10,11\) become \(00,01,1\); the inverse rotation reverses these substitutions. The search performed five rotations starting at sparse controls \(540,537,535,535,528\) in that order. The direct ordinal-graph equality and the following physical checks bind the resulting leaf file and machine independently of the search.
+
+Retain the preceding 241-state construction's sparse table, with its six earlier changes and all 45 unary file-operation rows. Make the following further changes. In every row the symbol written equals the bit read and the move is right.
+\begin{center}
+\begin{tabular}{rrr}
+\toprule
+Sparse state & target on 0 & target on 1 \\
+\midrule
+528 & 510 & 595\\
+535 & 540 & 539\\
+537 & 99 & 539\\
+540 & 99 & 99\\
+\bottomrule
+\end{tabular}
+\end{center}
+Applying these eight rows leaves 239 graph-reachable working labels in the expanded machine. Start the state comparison from \(74\mapsto 0\) and \(254\mapsto236\). For both read bits of every reachable expanded state require identical writes and head movements and propagate the image of its successor. Require consistency for every previously assigned image. The range contains all 236 working states. Only 254 maps to halt. This checks the entire deterministic transition square. Quantifier-free induction on the literal trace proves preservation of the head and tape at each tick, in both directions from the blank start. In the reverse map the expanded state is computed from its previous expanded control and the tape bit.
+
+For each new source frame execute the expanded sparse rows with the proved unary-file boxes. The head starts on the first address bit at sparse 84. The left sentinel, arbitrary affine padding, guard and entire variable-length register file obey the same invariants as before. The verifier compares the full output zipper to the required new address and file. The positive decrement enlarges the padding gap by one and decreases the selected register by one. An increment increases that register and appends its indicated reserve block. A zero branch or pure jump preserves the file. As the file boxes only depend on the protected unary-engine rows, their literal realisation still holds for all gaps, register values and reserve suffixes in their domains. The finite symbolic runs establish all 5,117 contracts, including both outcomes of every decrement. Blank startup again runs 128,704 literal steps to head \(-2\) with exactly the 133-one complete initial frame. The case transcript SHA-256 is
+\nolinkurl{d24158c5758c58710e206672a4ce72bd13849c12141327d95b15830f1344fe14}.
+
+The longest symbolic trace has 542 ticks and its outside-span constant is \(D=86\). All coefficient vectors have nonnegative entries and strictly positive constant part. Their coordinatewise maxima are
+\[
+ (8,652,4,2,4,4,4,4,4,4,4,4,0).
+\]
+With \(s_0\) the literal width of the initial complete register file, a source history of length \(T\) therefore expands into a flat history of length bounded by
+\[
+ 128704+600T\big(86(T+14)+20(s_0+4T+20)+10\big).
+\]
+Indeed the extra gap starts at 13 and increases by at most one per source transition; the file width increases by at most four. Each affine scan has length at most \(86(n+1)\) for the current gap \(n\), and each boxed register operation costs at most \(20(s+20)\) at current file width \(s\), by the unary-loop proofs above. The factor 600 bounds the number of contracted steps per case. The forward primitive-recursive map emits each literal configuration, including configurations inside those scans. In the reverse direction at most \(t+1\) source cases need to be considered against a supplied flat \(t\)-step halting history. Positivity and determinism force each complete prefix to match, and an internal proper prefix cannot halt. Only the source halt case ends at the distinguished literal halt. Quantifier-free induction on the bounded finite-prefix comparison gives the promised predicate implications inside PRA. Composing them with the ordinary proof maps proved earlier establishes the stated 236-state theorem.
+
+\section{Portable reproduction of the final table}
+From the root of the independent packet run the following commands.
+\begin{lstlisting}
+python -B pra243/check_seeds.py
+node pra243/register_check.cjs
+python -B pra241/check.py
+python -B pra241/negative.py
+python -B pra236/check.py
+python -B pra236/binding.py
+\end{lstlisting}
+The final two commands compare the complete new table, file contracts and ordinal source graph to the frozen data. A target mutation redirects the sole dense accepting row (state 27, read 1) to start, and an independent control changes the increment register at ordinal 12. Each fails the corresponding transition or graph equality. A third control changes the accepting row in both representations together. Their transition square still commutes, while the symbolic halt-leaf contract rejects this common mutation. These controls test the semantic predicates independently of file checksums.

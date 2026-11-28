@@ -1,0 +1,5 @@
+# Z1480
+
+This direct [1,480-state machine](fused-hill.tm) searches for a contradiction in ordinary first-order Zermelo set theory with full Separation, Foundation and Infinity. It inherits its [ordinary proof checker](../z1618-20261127/z1618.pdf) and the [fused-return comparison](FUSED-TRANSFER.md). The three working reductions were 1,618 to 1,613 through quotient order, 1,618 to 1,492 through return fusion and restricted address inputs, and 1,492 to 1,480 by changing the merge order of the fused raw machine. The baseline and fused machines admit primitive-recursive full-history maps in both directions. The additional [metatheory note](METATHEORY.md) gives elementary bounds for the standard flat Hilbert coding. This strengthening is a paper argument.
+
+The coordinator independently reproduced 14 baseline files and the 384-order fused search. The 1,480-state verifier checked 3,022 marked rows of the 2,024-control raw table, accepted the printed candidate and rejected a changed first write. Run node compare.mjs, then python -B check_fused.py fused-hill. The comparators check both fused and parent physical windows and the instruction-level transfer.
