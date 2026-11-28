@@ -4,6 +4,8 @@ This private repository archives the machines studied in this project, reproduci
 
 The [Q75239 paper](research-notes/sefa-bb-determination-20261127/q/Q75239.pdf) proves the segmented-history result in IΔ₀ + Ω₁. The [EFA1732 paper](research-notes/sefa-bb-determination-20261127/efa/EFA1732.pdf) proves both the full-history calibration and the numerical determination result in EFA. [Protocol A release record](research-notes/sefa-bb-determination-20261127/RELEASE.md).
 
+The [weakened K checkpoint for Zermelo set theory](research-notes/z-diagonal-chang-20261127/README.md) contains the 352-state power-bounded candidate and the 381-state deletion-free diagonal K candidate, with literal tables, paper interpretations and replayable physical checks.
+
 The [compact-schema research checkpoint](research-notes/compact-set-schemata-20261127/README.md) contains rebuilt candidates for Zermelo set theory (1,333 states), KP with Infinity (1,677), and full second-order arithmetic (1,366), with proof translations, generators and independent transition checks.
 
 The [SEFA determination papers](research-notes/sefa-bb-determination-20261127/README.md) give theory-by-theory arguments about which numerical Busy Beaver values each theory can prove, with the machine tables, proof dependencies and review findings.
