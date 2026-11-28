@@ -1,6 +1,22 @@
 # Busy Beaver constructions and research evidence
 
-This private repository archives the machines studied in this project, reproducible implementation evidence, and saved research notes. The entries distinguish physical implementation checks, mathematical calibration and internal consistency equivalences. They are pinned research records, not a claim that every entry is the current global champion.
+This repository archives binary Turing machines, their proof arguments and the files needed to reproduce the implementation checks. State counts use working states and a separate halt state.
+
+## November 28 research update
+
+| Construction | Previous public count | New working states | What was checked |
+|---|---:|---:|---|
+| [Zermelo set theory](research-notes/sat-z-update-20261128/README.md) | 222 | **219** | The 219-state table and two intermediate 220-state tables passed 9,682 execution windows each. |
+| [Second-order arithmetic](research-notes/sat-z2-update-20261128/README.md) | 360 | **245** | The compiler replayed 9,234 windows and a 104-node native derivation. |
+| [SEFA](research-notes/sat-sefa-update-20261128/README.md) | 322 | **308** | The source audit, blank startup, 8,804 symbolic cases and their execution-time bounds reproduced. |
+| [PA](research-notes/sat-pa-update-20261128/README.md) | 184 | **184** | Ten transition edits shortened startup by 26 steps. The table passed all 6,776 boundary cases. |
+| [NF](research-notes/sat-nf-update-20261128/README.md) | 173 | **173** | Six edits shortened startup by 114 steps. The table passed all 3,932 symbolic phase checks. |
+
+These tables inherit their respective source programs' mathematical arguments. Each linked package states the scope of the executable checks and gives reproduction instructions.
+
+The [pointed-adjunction construction](research-notes/pointed-adjunction-20261128/README.md) fits in **191 working states**, with 193- and 196-state tables for comparison. Its ordinary-Q consistency calibration remains open. The [other Q and set-theory experiments](research-notes/q-calculus-update-20261128/README.md) include two 216-state complemented-adjunction tables and a 510-state six-law set-theory table.
+
+The [BB(199) paper argument](research-notes/bb199-update-20261128/README.md) proves in SEFA + Con(PA) that neither EFA nor B determines the numerical value. Whether SEFA alone proves either result remains open.
 
 The [Q75239 paper](research-notes/sefa-bb-determination-20261127/q/Q75239.pdf) proves the segmented-history result in IΔ₀ + Ω₁. The [EFA1732 paper](research-notes/sefa-bb-determination-20261127/efa/EFA1732.pdf) proves both the full-history calibration and the numerical determination result in EFA. [Protocol A release record](research-notes/sefa-bb-determination-20261127/RELEASE.md).
 
