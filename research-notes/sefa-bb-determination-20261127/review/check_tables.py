@@ -5,6 +5,8 @@ import json
 from pathlib import Path
 
 TABLES = (
+    ("Q", 75239, "research-notes/sefa-bb-determination-20261127/q/b-champion-radius4/q75239.tm", "0"),
+    ("EFA", 1732, "research-notes/sefa-bb-determination-20261127/efa/machine/efa1732.tm", "0"),
     ("SEFA", 322, "machines/sefa322/sefa322.tm", "0"),
     ("PRA", 235, "machines/pra235/pra235/machine.tm", "0"),
     ("PA", 184, "machines/pa184/pa184.tm", "0"),

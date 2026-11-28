@@ -1,0 +1,60 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=24mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,longtable,array,hyperref,xurl,listings}
+\hypersetup{hidelinks,pdftitle={Ordinary consistency of Robinson arithmetic in 75,239 states}}
+\emergencystretch=4em\tolerance=4000
+\newtheorem{theorem}{Theorem}
+\newcommand{\B}{\mathrm I\Delta_0+\Omega_1}
+\newcommand{\Con}{\operatorname{Con}}
+\newcommand{\QRef}{\operatorname{Ref}}
+\newcommand{\SH}{\operatorname{SH}}
+\newcommand{\FH}{\operatorname{FH}}
+\lstset{basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true}
+\title{Ordinary consistency of Robinson arithmetic\\in 75,239 states}
+\author{Integrated account of the Q construction and its finite verification}
+\date{27 November 2026}
+\begin{document}\maketitle
+\begin{abstract}
+A two-symbol blank-tape machine searches in increasing order for an ordinary first-order refutation of Robinson arithmetic. Over $B=\B$, the absence of a segmented halting diagram for its 75,239-state table is equivalent to ordinary consistency of Q. The proof uses a polynomial clock for each candidate and one pair of circuits for all blocks of a diagram. A nine-cell invariant reduces the compiled table while preserving whole configurations on every candidate trial. We specify the proof notation, the diagram predicate and the compiler, and separate the result from the problem of proving a numeral value of the ordinary Busy Beaver function.
+\end{abstract}
+\section{The machine and its theorem}
+Number working states from 0 to 75,238 and use 75,239 as terminal. Start in state 0 on a two-way zero tape with head at the origin. Each row of \path{b-champion-radius4/q75239.tm} gives state, scanned bit, written bit, direction and target. The 150,478 rows are in lexicographic order of state and scanned bit. Their file digest is
+\begin{center}\small\nolinkurl{4651035fa13d10c1c78c2c92989f5e2629ee4a633de9c8b7bc915b6eae70c8a5}.\end{center}
+\begin{theorem}
+For this literal table $M$,
+\[
+ B\vdash\quad \Con_{G_\gamma}(Q)\ \longleftrightarrow\ \neg\exists D\,\SH_M(D).
+\]
+With full rectangular histories $\FH$, elementary arithmetic proves
+$\exists D\,\SH_M(D)\leftrightarrow\exists h\,\FH_M(h)$.
+\end{theorem}
+A proof of Q may use unrestricted formulas. Its proof word ends with a line asserting falsity; it need not be cut-free. The segmented witness certifies the actual initial configuration, every individual step and the first terminal configuration. The predicate grants no transition at a compressed time scale. The implication from an available full history to a diagram holds already in $B$. Expanding every row of an arbitrary input diagram into one rectangular string uses the stronger exponentiation bound.
+
+\section{Compiling the candidate trials}
+The following sections give the complete ordinary calculus, folder of executable checks, generic history definition, source-verifier proof and its typed program lowering. In those sections a control count of 105,611, an old header, or a table named \path{q_ordinary_search.tm} refers to the reference implementation. Its checker and funded local proof are reused here. The successive identifications below specify which control and tape belong to the final table.
+
+The reference virtual program has 20,727 instructions on 279 logical stacks. Starting at boot and closing under every target leaves 20,723 instructions. Partition by the operation, preserving the stack index and push bit, and refine by the ordered tuple of target classes, treating halt separately. On stabilization after 67 rounds the 18,094 classes have identical stack effects for every branch. On any source step starting from the boot or the authentic phase return, the mapped state executes one instruction on the identical stacks. Bounded induction over a funded local trial therefore preserves the source operation and space bounds, including cleanup and binary increment.
+
+Reassemble this program with a grouped stack header and width-14 block loader. The physical header uses 15 bits. There are 93,121 working controls before physical compression; 93,070 of these occur in the reachability closure. On the closed domain the map to 91,384 states commutes with both read actions, preserving literal writes and directions. The map starts at the newly assembled raw table. Its SHA-256 output table is \nolinkurl{3972a11ae461797c603c98e3ce8df5eca83d298c3c3eaf9784f37df3c9731d0a}.
+
+The authentic entry has control 26,579, head $-561$, file origin $-559$, a left mask at $-615$ through $-577$, and the 15 bits of the address 2,293 at $-562-i$. Delimiters are 01 and data symbols are $1b$. The first stack represents the minimal binary expansion of the candidate, least significant bit first, and all other stacks are empty. Outside the specified file and fixed initializer data the tape is zero. Full entry recognition and the phase bound follow from the same stack representation throughout. On the final table only the entry control changes, to 26,270. The literal blank startup takes 8,683 steps.
+
+\section{A nine-cell invariant for the literal table}
+For each donor working control $q$ retain a subset $W_q$ of the 512 patterns on the interval of radius four about the head. Seed the blank pattern at start and every pattern at 26,579. For an admitted pair, use its middle bit, overwrite that cell, shift the pattern by one according to the move, and admit each of the two choices for the newly exposed cell at the successor. Stop at terminal. The least closure contains 6,292,079 pairs. In 18,607 donor states it admits only one scanned bit. A quotient signature uses just the admitted actions; a one-sided signature can attach to a compatible two-sided one or share a pair with a signature on the opposite bit. Refining targets through successive merges gives 82,265, 75,257, then 75,239 working states. The map on donor controls is supplied explicitly.
+
+Let $f$ be that map. For every admitted pair, the certified target transition agrees on write and direction, and its target is the image of the donor successor. Only the donor terminal maps to terminal. The seed at every phase entry is essential: no proof of a single path reaching all candidate indices inside $B$ is required. The listed finite checks are closed arithmetic facts, hence available in $B$. Induction over the local clock preserves the window membership, head and every tape bit, while changing only the control by $f$. Thus the literal target first halts from $L(k)$ on exactly the accepting trials. A rejecting trial reaches the entire $L(k+1)$ on the original clock.
+
+\paragraph{Constructing a witness.}
+Given a least refutation code $\mu$, use the initializer block and the $\mu+1$ trial blocks. Apply the row circuit construction below for the new compiled header and then compose its state port with $f$. Its two other physical observables, head and tape, and its segment lengths are preserved. The constant finite lookup for $f$ adds a fixed circuit, independent of $\mu$. The circuit recomputes a local polynomial-time run from an index of bit length $O(|\mu|+1)$. It avoids listing $\mu$ complete histories. The resulting diagrams are available under the smash bounds of $B$.
+
+\paragraph{Recovering a refutation.}
+Given an arbitrary diagram, including one split at unrelated boundaries, compare its rows with the fixed initializer. Determinism across each cut forces an occurrence of $L(0)$ or excludes a putative earlier halt. Choose the last occurrence of any full canonical configuration by bounded search on the diagram indices. Decode $k$ from its tape. If its genuine funded phase rejects, compare rows one step at a time across cuts up to its next canonical entry or the alleged final halt. Both endpoints are impossible: the later entry contradicts maximality and a premature terminal contradicts the phase proof. Hence the input code $k$ passes the ordinary refutation checker. This proof makes no choice of a donor preimage for an arbitrary target control.
+
+\section{What consistency of the base theory adds}
+Let $R$ present $B$ in the ordinary gamma notation by adding weak order, order congruence, its additive definition, a power-prefix formulation of $\Omega_1$, and bounded induction, leaving logical rules unrestricted. The precise forms and annotations are recorded in \path{b-bb100000-20261127/B-ORDINARY-PRESENTATIONS.md}. Q is a subtheory, giving $\Con_R\to\Con_{G_\gamma}(Q)$. For the other direction, use Buss, \emph{First-Order Proof Theory of Arithmetic}, Section 4.3.1, printed p.~139, on ordinary consistency of Q and full $S_2$, together with the proof-notation comparison below. Translate an ordinary $R$ proof to $S_2$ using the fixed arithmetic axioms and the bounded-induction schemes; retain shared earlier-line references under logical template insertion. This proves $B\vdash\Con_{G_\gamma}(Q)\to\Con_R$. The equivalent bounded language uses a fixed number of smash bounds per fixed formula; \path{COMMON-BOUND-INDUCTION.md} supplies the descent argument. Thus the same physical machine calibrates ordinary consistency of $B$ for segmented histories. Its checker accepts Q proofs.
+
+\paragraph{A separate numerical question.}
+For $N=100000$, let $V_N(k)$ assert that some padded $N$-working-state table has a full first halt at $k$ and that every such full halt has duration at most $k$. Let $D_N(B)$ assert an ordinary $R$ proof ending in $V_N$ at a literal unary successor numeral. The converse $B\vdash\neg D_N(B)\to\Con_R$ follows by explosion at the fixed numeral zero. A separate 9,213-state detector recognizes upper-bound certificates. A proof of the forward implication needs a feasible construction taking each valid proof to a proof of an existential full detector halt and a verified delay exceeding the numeral. An actual halting history yields a contradiction with its accepted upper bound. Conversely the hypothetical proof of a halt and a certified live prefix through $k$ contradict that same bound inside the proof calculus. These steps are the conditional argument in \path{CONVENTIONAL-RESOLUTION-ARGUMENT.md}; the frozen event upper-bound formula and detector appear in \path{EXPLICIT-EVENT-UPPER.md}. The direct Q theorem supplies only segmented witnesses inside $B$. For the full-history numeral equivalence these files leave a proof-construction obligation; the present paper claims the unconditional one-way implication above.
+
+\clearpage

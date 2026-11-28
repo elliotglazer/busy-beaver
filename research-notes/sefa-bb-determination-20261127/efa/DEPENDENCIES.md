@@ -1,0 +1,16 @@
+# Dependencies and verification
+
+The historical sources below are from [elliotglazer/busy-beaver, revision d8b282e25543c11af10296749d58edf0b1ea3eb0](https://github.com/elliotglazer/busy-beaver/tree/d8b282e25543c11af10296749d58edf0b1ea3eb0). The EFA and Z research lanes are credited in the integrated paper and original sources. Historical state counts and old time constants inside their chapters identify their respective stages.
+
+| Input | Where it enters | Original location and current status |
+| --- | --- | --- |
+| Ordinary named-variable calculus, de Bruijn compiler and ground clause grammar | Ordinary Hilbert proofs with arbitrary formulas and shared lines translate into scripts. Ground derivations print ordinary refutations. | machines/efa1922/ordinary-proof/efa9840.tex, clauses.tex and rules.py, reproduced here in inherited/ordinary-proof. The ordinary TeX also matches machines/efa9840/efa9840.tex by SHA-256 068167ccd007e6dadc01386d5e1c532dedf1b9d1ffc9987d9a8dda0a1941da36. Inherited paper. |
+| Pooled interpreter, parameter restoration, malformed candidate rejection, elementary shortlex and literal replay bounds | Elementary simulation over *all* finite candidates and complete physical histories | machines/efa1922/efa1922.tex, inherited here. Original physical review in machines/efa1922/independent-review. |
+| E/Q bytecode exchange | Same ordinary clause semantics with amended cold duration 106149059 | machines/efa1887/efa1887-supplement.tex and TRANSFER.md. Frozen clause image 68c9ea5307d243d81dd75496945ecfb73a73f3da39a35e46d0b09d7ecd690eaf. Selected image and ordinary fixtures replayed. |
+| Fused return | A nonterminal return shortens by two physical steps. The reverse comparison costs at most three times the supplied duration. | machines/efa1764/efa1764.tex and TRANSFER.md. Inherited comparison. |
+| Restricted emitter domains | The scratch high bits on a non-start body come from a genuine predecessor | machines/efa1737/efa1737.tex and EFA1737-TRANSFER.md. Phase families rerun for the selected layout. |
+| First address exchange | Swapping 25/26 gives EFA1734, with the same halting duration | machines/efa1734/efa1734.tex, efa1734.pdf, check1734.mjs and verify.mjs. Fresh temporary copy reproduced 1,734 states, 2,343 raw states, 3,530 marked rows, one marked halt, and table SHA 25e99fe74885fd86c73cbe170c5e5e1ccf64771c42295d6a91d98b11d3129b0c. |
+| Second address exchange | Swapping 51/52 gives the literal table in the theorem | Local efa-layout-hill experiment, its archived 120-trial ledger, map, verified winner and replay scripts in machine/. Both physical replay and semantic checks rerun here. |
+| Fixed-instance numeral proof printing, diagonal argument and bounded simulation proofs | Converts a proof of an asserted value into a refutation under ordinary consistency | New first four sections of EFA1732.tex. Uses elementary syntactic recursions and fixed EFA proofs. No stronger ambient arithmetic, cut elimination or reflection. |
+
+[Literal controls and constraints](machine/EFA1732-TRANSFER.md). No kernel replay of the unbounded inductions was performed. The checked finite data supply the exact constants and binding used by the paper proof.

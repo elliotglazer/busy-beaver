@@ -28,3 +28,14 @@
 | D23 | SEFA322 proof transfer | The final peer review accepts at paper level the local-old-language bounds, conversion of the finitely used induction instances to universal clauses, and formalized first-order cut elimination in EA plus total superexponentiation. The ordinary proof printers are described on paper. Their full implementation and internal checker proof, including all inherited guard uses, remain absent. This updates the review scope in D04. |
 
 Source revisions and the exact proof obligations are given in the individual papers. An unfinished uniform transfer is recorded as an open premise. An author proof awaiting review is identified separately.
+
+## Version 2.0
+
+| ID | Claim checked | Finding and disposition |
+|---|---|---|
+| D24 | Q state count and proof transfer | Q75325 used seven tape cells. Q75239 uses nine and saves 86 states. Both reductions compare directly with Q91384. The maps may identify distinct working controls. For a supplied terminal diagram the paper uses determinism, a canonical phase and the retained tape invariant. |
+| D25 | What B proves about Q | Ordinary Con(Q) concerns unrestricted first-order refutations. B verifies the equivalence using segmented diagrams. Converting every such internal diagram to a full written computation, or producing the requisite conventional BB proof in B, is a stronger claim. Both are excluded from the release theorem. The earlier Q218 paper in PRA does not discharge them. |
+| D26 | What EFA proves about its 1,732-state table | The direct construction accepts ordinary EFA proof words. Fixed-length loader and return phases permit a bounded full-history transfer from EFA1734. A complete history has an elementary size bound in its duration. The detector and proof predicate of EFA303 differ. The prior adverse finding for EFA303 is retained. |
+| D27 | Scope of the numerical conclusion | The EFA result uses a proof of an instance with a specific numeral. Neither consistency alone nor the mathematical existence of a maximum supplies an EFA proof of its numeral value. The forward argument uses a bounded prefix of the 1,732-state machine, its own ordinary consistency calibration, and the fixed diagonal argument. The Q result makes no corresponding numerical claim. |
+
+The paper-specific inventories record the new checker mutations, hypotheses and scope. [Q](q/README.md) · [EFA](efa/README.md) · [EFA303 separation](../efa303-separation-20261127/SEPARATION.md)

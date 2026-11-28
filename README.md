@@ -2,6 +2,8 @@
 
 This private repository archives the machines studied in this project, reproducible implementation evidence, and saved research notes. The entries distinguish physical implementation checks, mathematical calibration and internal consistency equivalences. They are pinned research records, not a claim that every entry is the current global champion.
 
+The [Q75239 paper](research-notes/sefa-bb-determination-20261127/q/Q75239.pdf) proves the segmented-history result in IΔ₀ + Ω₁. The [EFA1732 paper](research-notes/sefa-bb-determination-20261127/efa/EFA1732.pdf) proves both the full-history calibration and the numerical determination result in EFA. [Protocol A release record](research-notes/sefa-bb-determination-20261127/RELEASE.md).
+
 The [SEFA determination papers](research-notes/sefa-bb-determination-20261127/README.md) give theory-by-theory arguments about which numerical Busy Beaver values each theory can prove, with the machine tables, proof dependencies and review findings.
 
 | Construction | Working states | Evidence and present qualification |
@@ -25,8 +27,10 @@ The [SEFA determination papers](research-notes/sefa-bb-determination-20261127/RE
 | [Z1492](machines/z1492/README.md) | 1,492 | Direct Zermelo consistency in PRA, full histories, fused deterministic returns. |
 | [Z1613](machines/z1613/README.md) | 1,613 | PRA-internal ordinary Con(Z), full histories, checked quotient of the Z1618 proof checker. |
 | [PRA235](machines/pra235/REVIEW-STATUS.md) | 235 | Ordinary PRA consistency, complete author paper and independently reproduced implementation checks. |
+| [B / Q75239](research-notes/sefa-bb-determination-20261127/q/README.md) | 75,239 | Ordinary Con(Q) in B with generic segmented certificates and a nine-cell tape invariant. |
 | [B / Q75325](machines/q75325/README.md) | 75,325 | B-internal ordinary consistency with segmented certificates, using a seven-cell tape invariant. |
 | [B / Q75734](machines/q75734/README.md) | 75,734 | B-internal ordinary Con(B) and Con(Q) with generic segmented halting certificates. |
+| [EFA1732](research-notes/sefa-bb-determination-20261127/efa/README.md) | 1,732 | EFA proves ordinary consistency iff full-history nonhalting, and iff EFA proves no particular BB(1732) value. |
 | [EFA1734](machines/efa1734/README.md) | 1,734 | EFA-internal ordinary consistency, full blank-tape histories, verified address permutation. |
 | [EFA1737](machines/efa1737/README.md) | 1,737 | EFA-internal ordinary consistency, using a predecessor-specific scratch-address invariant. |
 | [EFA1764](machines/efa1764/README.md) | 1,764 | EFA-internal ordinary consistency, using a fused address return. |

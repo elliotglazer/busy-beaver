@@ -1,5 +1,9 @@
 # Q research status: 27 November 2026
 
+The [75,239-state Q paper](sefa-bb-determination-20261127/q/README.md) gives the current nine-cell construction and its verification in B. The halting certificates are generic segmented diagrams. The conventional full-history claim in B remains open.
+
+## Earlier reports
+
 The new construction is a deterministic binary blank-tape machine with **105,611 working states**. Independent paper review accepts
 
     B proves Con_Ggamma(Q) iff there is no segmented halting diagram for this machine.

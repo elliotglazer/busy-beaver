@@ -1,4 +1,18 @@
-# SEFA numerical determination papers, version 1.0
+# Busy Beaver determination and consistency papers, version 2.0
+
+**November 27, 2026.** Tag `sefa-bb-determination-v2.0`. This edition adds two complete manuscripts and their literal machines. The ten SEFA applications and their common proof retain the mathematical text of [version 1.0](https://github.com/elliotglazer/busy-beaver/tree/d8b282e25543c11af10296749d58edf0b1ea3eb0/research-notes/sefa-bb-determination-20261127). The tag binds the thirteen current TeX/PDF pairs, twelve distinct machine tables and the supporting records. ZF and ZFC use the same machine. C₀ has two independently named tables.
+
+| Entry | Theorem in this edition | Scope of author verification |
+|---|---|---|
+| S11, Q75239 | B proves ordinary Con(Q) iff the 75,239-state machine has no generic segmented halting diagram. | The nine-cell invariant and corruptions were checked on the literal table. The integrated paper derives the two implications in B using its specified diagram verifier. Full rectangular histories and conventional Busy Beaver determination in B remain open. [Paper and evidence](q/README.md) |
+| S12, EFA1732 | EFA proves ordinary Con(EFA) iff the 1,732-state machine has no full blank-tape halting history, and iff EFA proves no numeral value of BB(1732). | The ordinary syntax and calibration, elementary resource bounds, two address exchanges, fixed-table simulation, and proof of the numerical corollary are in the manuscript. The last parent and child checks and the corruption tests were rerun. [Paper and evidence](efa/README.md) |
+| S01–S10 | Common proof and existing SEFA results at the state counts in the [index](README.md). | Version 1.0's scoped reviews, receipts, corrections and qualifications carry forward. In particular S09 remains conditional on the stated v15 PRA reductions. |
+
+**Protocol A tracked author verification.** The [scope](PROJECT.md), [claim inventory](EVIDENCE.md), [source applications](SOURCE-APPLICATIONS.md), [findings](FINDINGS.md) and [reproduction record](REPRODUCTION.md) accompany the manuscripts. The [paper list](review/papers.json) distinguishes current manuscripts from earlier PDFs carried as proof sources. The [manifest](SHA256SUMS.json) binds all files below the release directory except itself. Machine-wide mathematical inductions have paper proofs. The finite replays check the computations specified in those proofs. No new kernel result or global state lower bound is claimed. Protocol A edition 2 at revision `9d4be56ed4955ad66a82db6ed1acdbaf4f4144cb` governs this release.
+
+## Prior release record
+
+### SEFA numerical determination papers, version 1.0
 
 The tag `sefa-bb-determination-v1.0` identifies the collection. The first repository checkpoint is commit `464531472c7d9cd9ccf4109686ca17890cee9fed`. It preserves the earlier conditional NF manuscripts and their review history. This version adds the native proof arguments, the final paper for each theory, and reproduction evidence. The index covers ten object theories, ten distinct machines, and eleven TeX/PDF pairs including the common theorem.
 

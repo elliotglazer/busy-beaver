@@ -1,5 +1,14 @@
 # Can a theory prove a numerical Busy Beaver value?
 
+The two additions to this edition are [the Q paper](q/Q75239.pdf) and [the EFA paper](efa/EFA1732.pdf).
+
+| Object theory | Metatheory | Working states | Result |
+|---|---|---:|---|
+| Robinson Q | B = IΔ₀ + Ω₁ | 75,239 | B proves ordinary Con(Q) iff the machine admits no generic segmented halting diagram. A conventional full-history equivalence in B remains open. [Proof and reproduction](q/README.md) |
+| EFA | EFA | 1,732 | Ordinary Con(EFA) is equivalent in EFA to full-history nonhalting and to the absence of an EFA proof of any numeral value for BB(1732). [Proof and reproduction](efa/README.md) |
+
+## Numerical determination in SEFA
+
 Fix a theory T, its ordinary proof predicate and its interpretation of arithmetic. For each row below, the question is whether SEFA proves
 
 > T is consistent if and only if there is no number b for which T proves BB(n) = b.
@@ -31,8 +40,8 @@ node machines/pa184/verify.cjs
 python -B machines/pra235/pra235/check.py
 ```
 
-The first command checks ten distinct transition tables, including two for C₀. ZF and ZFC use the same file. The check verifies the state and row counts, start and halt controls, and rejects a duplicate row in each file. Its output can be compared to the [recorded hashes and counts](review/table-bindings.json). The [Z replay](z/NOTES.md) checks all 3,022 covered raw transitions, and the [SEFA322 replay receipt](review/sefa322-runtime-replay.json) records the dispatch checks.
+The first command checks twelve distinct transition tables, including two for C₀. ZF and ZFC use the same file. The check verifies the state and row counts, start and halt controls, and rejects a duplicate row in each file. Its output can be compared to the [recorded hashes and counts](review/table-bindings.json). The [Z replay](z/NOTES.md) checks all 3,022 covered raw transitions, and the [SEFA322 replay receipt](review/sefa322-runtime-replay.json) records the dispatch checks.
 
-[Version 1.0 release record](RELEASE.md) · [Proof inventory](EVIDENCE.md) · [Findings and corrections](FINDINGS.md) · [Reproduction commands](REPRODUCTION.md) · [Scope and definitions](PROJECT.md) · [File hashes](SHA256SUMS.json)
+[Version 2.0 release record](RELEASE.md) · [Proof inventory](EVIDENCE.md) · [Source applications](SOURCE-APPLICATIONS.md) · [Findings and corrections](FINDINGS.md) · [Reproduction commands](REPRODUCTION.md) · [Scope and definitions](PROJECT.md) · [File hashes](SHA256SUMS.json)
 
-The [original author files](author-originals.zip) retain the submitted bytes of manuscripts and scripts whose relative links or data paths changed during archiving. All other source and paper files retain their submitted bytes.
+The [original author files](author-originals.zip) retain the submitted bytes of manuscripts and scripts whose relative links or data paths changed during archiving. The version 1.0 tag preserves the previously published manuscripts and reviews.

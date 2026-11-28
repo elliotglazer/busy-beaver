@@ -1,5 +1,9 @@
 # Current EFA results
 
+The [1,732-state EFA paper](sefa-bb-determination-20261127/efa/README.md) gives the current direct construction and both equivalences inside EFA with its ordinary first-order proof predicate. The EFA303 separation below still applies to its frozen predicates.
+
+## Earlier reports
+
 27 November 2026, updated during the continuing two-agent EFA303 investigation.
 
 The [1,867-state direct machine](../machines/efa1867/README.md) saves 20 states over EFA1887. The same ordinary EFA1 proof search and full written histories apply. A separate Python verifier checked both quotient maps on all 3,922 covered raw rows and rejected a changed write.

@@ -1,0 +1,1388 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}\usepackage[a4paper,margin=24mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,longtable,array,listings,xurl,hyperref}
+\hypersetup{hidelinks,hypertexnames=false,pdftitle={Ordinary EFA and the 1732-state busy beaver}}
+\emergencystretch=3em
+\newtheorem{theorem}{Theorem}\newtheorem{lemma}{Lemma}
+\newcommand{\EFA}{\mathsf{EFA}}\newcommand{\Con}{\operatorname{Con}}
+\newcommand{\Prf}{\operatorname{Prf}}\newcommand{\Hist}{\operatorname{Hist}}
+\newcommand{\D}{\mathsf D}\newcommand{\code}[1]{\texttt{#1}}\newcommand{\rev}{\operatorname{rev}}
+\lstset{basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible}
+\title{Ordinary EFA and the 1,732-state busy beaver}
+\author{Busy Beaver research archive\\\small EFA research lane, with inherited physical review by the Z research lane}
+\date{27 November 2026}
+\begin{document}\maketitle
+\begin{abstract}
+A fixed two-symbol machine with 1,732 working states enumerates certificates of ordinary first-order EFA refutations. Elementary function arithmetic proves that this machine never halts exactly when EFA is consistent. In the same metatheory, consistency is equivalent to the absence of an EFA proof of any specified numeral value for the 1,732-state runtime busy beaver. We give the elementary witness maps, the numerical independence argument and the finite relation between the winning address layout and its predecessor. The inherited ordinary proof, 61 clause templates and compiler arguments are included below.
+\end{abstract}
+
+\section{The two statements inside ordinary EFA}
+Throughout, $T=\EFA_1$ is the binary-power presentation specified in the ordinary-calculus chapter. Its object language contains zero, successor, addition, multiplication, binary power, equality and strict order. Its induction scheme permits arbitrary bounded formulas with parameters. Proofs are ordinary finite classical Hilbert lists with earlier-line references, unrestricted intermediate formulas, modus ponens and generalization. Let $P(p,a)$ be the elementary relation checking such a list concluding formula code $a$. The source gives the named-variable and de Bruijn syntactic conversions, including capture-avoiding substitution. Put $\mathrm{Inc}=\exists p\,P(p,\ulcorner\bot\urcorner)$ and $\Con(T)=\neg\mathrm{Inc}$.
+
+The literal file \path{machine/efa1732.tm} contains 3,464 rows, two per state, ordered by current state and scanned bit. Every row gives working control, read bit, written bit, direction and target. Control 0 starts at the origin of the blank two-way tape. Entering 1732 halts and consumes the final transition. The SHA-256 is
+\begin{center}\small\ttfamily bfcc756fe4109168dd190ba94c0afb0c\\e4f24b8fdb8e868ad78c177bbed2b74a.\end{center}
+Write $H$ for existence of a full history ending at the first halt. For $n=1732$, let $V_n(k)$ assert both that some $n$-working-state binary table first halts after $k$ transitions and that every such table's first halting time is at most $k$. Tables are all lists of $2n$ valid instructions in the model just defined. In $T$, $V_n(k)$ implies $H\to\mathrm{RunTo}_M(k)$ for this particular table, where $\mathrm{RunTo}_M(k)$ is the bounded deterministic simulation through $k$. Write $v(k)=\operatorname{numsub}(\ulcorner V_{1732}(x)\urcorner,k)$ for the code of the closed numeral instance. The two theorems are
+\begin{align}
+ T&\vdash\Con(T)\ \longleftrightarrow\ \neg H,\\
+ T&\vdash\Con(T)\ \longleftrightarrow\ \neg\exists k,p\,P(p,v(k)).
+\end{align}
+Their right sides concern different objects. The first refers to this table alone. The second quantifies over ordinary proofs of equalities for the maximum across the whole machine class.
+
+\section{Elementary witness transformations for the literal table}
+The ordinary proof chapter supplies both syntactic maps between $P$ and the ground rule system, for the same 61-clause image. It proves boundedness by unfolding earlier-line sharing, keeping syntax separate from evaluation. With numerical proof code $p$, a branch has at most $p+1$ input stages, and unfolding has at most $2^{p+1}$ branches. Unary de Bruijn indices have length at most $p+O(\log(p+2))$. Substitutions satisfy a recurrence $s_{i+1}\le C(s_i+1)^C$ for a fixed grammar constant. Iterating gives double exponential growth in the stage count. Copying and encoding the trees, annotations and script have fixed-height bounds. In particular write $E_0(x)=x$, $E_{j+1}(x)=2^{E_j(x)}$ for each \emph{fixed} $j$. The displayed $E_{10}((p+C+4)^{C+4})$ bound in the ordinary chapter is sufficient slack for the script. The physical compiler performs a shortlex search on blank input, so all earlier trials must finish, including malformed trials.
+
+For the final ROM and VM take $R=7252$, $N=121$, $K=366$, $B=106149059$. For a script of length $L$, set
+\begin{align*}
+ M(L)&=32(R+K+100)(L+2)^2,\\
+ T_0(L)&=100(N+1)^2(R+1)(L+4)(M(L)+3),\\
+ U(L)&=100(M(L)+40)(T_0(L)+1),\\
+ t(L)&=B+2+2^{L+1}U(L).
+\end{align*}
+The parameter-pool chapter bounds the logical file, VM instruction count and binary transport cost in that order. The E/Q code exchange preserves those estimates. The fused nonterminal return contracts three steps to one. All subsequent layouts preserve the duration. Hence $t(L)$ bounds time to the first halt on a supplied refutation. A duration-$t$ history prints the self-delimiting $t+1$ header and $t+1$ rectangular rows of $2t+1$ tape bits, $2t+1$ one-hot head bits and twelve control bits. The positive binary word code is below $2^{20(t+2)^2}$. These fixed compositions bound the forward witness printer.
+
+Conversely, for a supplied final history of duration $t$, undo the two address exchanges and the predecessor-aware quotient with duration unchanged. Undo the fused return at cost at most $3t$. In the E/Q-exchanged machine the bounded expansion for a duration $s$ has cost at most
+\[
+ D(s)=B+2+100(s+2)(7264+s+40).
+\]
+The physical proof reconstructs acceptance, since every simulated working step has a working literal image and the last supplied row is terminal. The pending-child annotations recover a finite ground derivation. Each step of its extraction uses only the bounded expanded trace and its finite file strings. For example, expanding the pending tree from a list of $d$ local events costs at most $2^{O(d+1)}$ nodes for fixed arity, and every reconstructed source label is read from its recorded finite strings. One may use $d=D(3t)+1$. Apply the ordinary proof compiler to that explicitly encoded derivation. Its finite-string recurrences above give a fixed-height elementary bound in the numerical history code. All inductions compare finite strings, annotations or trace prefixes bounded by the displayed elementary functions. The resulting $T$ proofs give $H\leftrightarrow\mathrm{Inc}$ and hence (1).
+
+\section{The final address exchange and finite checks}
+Layout 251 transposes addresses 51 and 52 after the predecessor exchange of 25 and 26. Sorting by operation and stack fixes the original order of the 121 instructions. At body entry require equal heads and stack files, and corresponding addresses for the same logical instruction. An identical push or feasible pop moves through the same core and selects corresponding successors. On working returns each decoder sets the successor's low bit, preserves its own predecessor's high bits and enters the suffix at relative position $-4$. Each suffix writes the remaining six bits and returns home. The complete guard and window checks include every predecessor of a nonstart address and every required start scratch pattern. Header width and phase lengths agree. Boot costs $B$ in both layouts. Halt is selected on corresponding terminal returns. Induction on these boundaries and their checked intermediate phase windows proves duration preservation.
+
+For each marked raw row, the quotient map preserves the write, direction and image of its successor, sends start to zero, sends all reached working states below 1732 and sends the unique marked terminal transition to 1732. Conversely, simulate the raw machine deterministically for the supplied literal duration and use the same row equation by bounded induction. The reached rows are covered by the phase invariant, independently of which other raw rows were freely completed. The packet regenerates the literal bytes and map at seed 32. It checks 345 emitter cases, 237 returns, 816 core windows, the cold initializer and 3,530 projected action equations; all 1,732 working images occur. Flipping a covered write or assigning start a terminal image fails. The 120 trials compare adjacent exchanges at this seed. They establish an attained index only.
+
+\section{Proofs of numeral values}
+Use $\Box A=\exists p\,P(p,\ulcorner A\urcorner)$, with the usual numeral representation of the code inside $T$. The following elementary proof operations give the needed internal form of the second incompleteness theorem. Concatenate proof lists and rebase earlier-line references to implement modus ponens. Given a proof code $p$, verify its fixed bounded checker on numerals and append existential introduction. For clarity, true closed instances of a fixed bounded formula and negations of false instances can be printed by induction on that fixed syntax. Expand bounded quantifiers using the finite initial segment and its elementary arithmetical proofs, sharing previous lines. For each fixed term, binary powers, unary numeral strings and all tuple bounds lie below a fixed-height exponential in the numerical inputs. The number of nested bounded loops is fixed by the checker. Multiplications, powers and comparisons on numerals can be proved by their defining recursions within these bounds. The output list and its numerical encoding add at most a fixed number of exponentials. Bounded induction verifies this printer in $T$. In particular it applies even when $p$ contains intermediate formulas of unbounded logical complexity, since the fixed checker tests their syntax. These operations prove closure under modus ponens and positive introspection for $\Box$ and implement necessitation of each supplied proof.
+
+Fix the diagonal sentence $G$ with $T\vdash G\leftrightarrow\neg\Box G$, using elementary substitution on the ordinary syntax. In $T$, $\Box G$ gives $\Box\neg\Box G$ by the fixed implication and $\Box\Box G$ by introspection. Combining gives $\Box\bot$. Thus $T$ has fixed proofs of $\Con(T)\to\neg\Box G$ and $\Con(T)\to G$. Given any proof of $\Con(T)$, append these implications to obtain a proof of $G$ and a proof of $\neg\Box G$. Verify the former on numerals to obtain a proof of $\Box G$. The contradiction printer therefore establishes
+\[
+ T\vdash \exists p\,P(p,\ulcorner\Con(T)\urcorner)\ \longrightarrow\ \mathrm{Inc}.
+\]
+
+Work now in $T$ under $\Con(T)$ and suppose $P(p,v(k))$. By (1) the machine has no history and its deterministic simulation through $k$ fails to halt. This fixed bounded simulation has at most $k+1$ rows, with a rectangle bounded as above. Its numeral verification prints a proof of $\neg\mathrm{RunTo}_M(\bar k)$. Instantiate the fixed proof of the upper-bound clause for $M$ and append $p$ to get a proof of $\neg H$. By the fixed proof of (1) this yields an ordinary proof of $\Con(T)$, then an ordinary refutation by the diagonal construction. This contradicts the hypothesis. Conversely any ordinary refutation yields a proof of $V_{1732}(\bar0)$ by explosion. All printers are elementary in $p,k$ and their given finite inputs. This establishes (2) in ordinary EFA, using consistency alone.
+
+\paragraph{Source and verification.}
+The following chapters retain the Busy Beaver research archive's original EFA syntax and compiler proofs and their historical constants. Their individual table names designate their respective stages. The fixed final constants and the two statements for EFA1732 are those on the preceding pages. The source snapshot is \href{https://github.com/elliotglazer/busy-beaver/tree/d8b282e25543c11af10296749d58edf0b1ea3eb0}{elliotglazer/busy-beaver at d8b282e}; the final comparison is the local EFA layout experiment. The dependency ledger identifies each component, the finite replay and its scope. These are paper proofs with executable finite checks. A kernel derivation of the two composite EFA theorems is not supplied.
+\clearpage\part*{The ordinary EFA calculus and 61 clauses}\setcounter{section}{0}\renewcommand{\thesection}{\arabic{section}}
+
+
+\begin{abstract}
+We specify a blank-tape deterministic two-symbol Turing machine with 9,840
+working states. Its proof-search grammar checks ordinary first-order proofs
+in elementary function arithmetic, including all parameterized bounded
+induction instances. We give direct proof and computation translations with
+elementary bounds. These avoid cut elimination and preserve the ordinary
+flat literal tape-history predicate. The claimed internal conclusion is
+$\EFA\vdash \Con(\EFA)\leftrightarrow\operatorname{Nonhalt}(M)$.
+This is an informal proof accompanied by executable finite verification,
+not a Lean theorem. The previously reproduced 303-state equational machine
+is a separate construction whose internal ordinary-EFA calibration remains
+open.
+\end{abstract}
+
+\section{Statement, objects and trust boundary}
+
+The machine $M$ is the literal ASCII table \code{rom/ordinary-rom.tm}.
+Its working states are $0,\ldots,9839$, its start state is $0$, and its
+terminal state is $9840$. The initial head is at integer position zero on
+the two-way all-zero tape. Each step reads and writes one bit and moves
+exactly one cell left or right. The table has 19,680 rows and SHA-256
+\begin{center}\small
+\code{73badcc9e8093869eaa094af2d407bf9d4bc72a5876e8ff3f9f2ba97522d8f47}.
+\end{center}
+All 9,840 working states are graph-reachable. The terminal state is not
+counted as a working state.
+
+A history is a finite list of literal configurations, with every single
+transition included. For a run of $t$ steps one may store each tape on
+$[-t,t]$, all bits outside being zero, together with the head and control.
+The history checker tests the blank initial row, all adjacent local steps,
+and a terminal last row. Neither a source-program trace nor an accelerated
+or compressed tape trace is substituted for this predicate.
+
+For definiteness $E$ is the binary-power EFA1 presentation in the archived file\par\noindent
+\path{evidence/theory-efa1.json}.\par\noindent It has symbols $0,S,+,\cdot,\operatorname{pow},<,=$;
+classical first-order Hilbert logic with equality; the nine axioms for
+successor, addition, multiplication, binary power and order displayed
+below; and induction for every bounded formula, with arbitrary parameters.
+Its proofs are unrestricted: intermediate formulas may have unbounded
+quantifiers of arbitrary depth. The ordinary numerical checker
+\code{evidence/efa\_search.py} fixes one named-variable proof encoding.
+
+\begin{theorem}[Internal endpoint claimed in this manuscript]
+There are elementary transformations, whose correctness is provable in
+$\EFA$, between ordinary $E$-refutations and checked flat halting histories
+of the displayed machine. Consequently
+\[
+ \EFA\vdash
+ \bigl(\exists p\,\Prf_E(p,\bot)\bigr)
+ \longleftrightarrow
+ \bigl(\exists h\,\Hist_M(h)\bigr),
+\]
+and $\EFA\vdash\Con(E)\leftrightarrow\operatorname{Nonhalt}(M)$.
+\end{theorem}
+
+No consistency assumption is a premise of this equivalence. We do not
+assert that $\EFA$ proves either side separately. We do not use the
+ultrafilter or Henkin arguments from the 303-state construction. The
+finite table-generation and checking programs are ordinary software;
+their mathematical specifications and local simulation arguments are
+given here. Independent review and proof-assistant verification have
+separate status.
+
+\section{Finite syntax and the ordinary theory}
+
+Every object of the machine grammar is a finite binary tree, with leaf
+$O$ and ordered pair $P$. A natural index is $O$ or $P(O,n)$.
+Distinct constructor tags are generated by the explicit \code{atom}
+function in \code{rules.py}. A tagged object is a pair of its tag and its
+arguments, right-associated, with the arity fixed by the tag. The argument
+tree is $O$ for a nullary constructor. Constructor injectivity and
+disjointness follow by inspecting these finite tags and then the pair
+constructor.
+
+Terms are $0$, $S(t)$, $t+u$, $t\cdot u$, $t^u$ and de Bruijn variables
+$v_i$. Formulas are $\bot$, $t=u$, $t<u$, $A\to B$ and $\forall A$.
+The latter binds index zero in its body; all other free indices decrease
+by one outside it. Negation, conjunction, equivalence and existence are
+the fixed classical abbreviations
+\[
+ \neg A=(A\to\bot),\quad A\wedge B=\neg(A\to\neg B),\quad
+ A\leftrightarrow B=(A\to B)\wedge(B\to A),\quad
+ \exists A=\neg\forall\neg A.
+\]
+These agree with the frozen named-variable presentation.
+
+The syntax predicates \code{Nat}, \code{Term} and \code{Form} are their
+literal inductive grammars. A bounded formula is $\bot$, an atomic
+equality or order formula, an implication of bounded formulas, or
+\[
+ \forall\bigl(v_0<u\to A\bigr),
+ \qquad u=\operatorname{shift}(t),
+ \quad \operatorname{Term}(t),\quad \operatorname{Bounded}(A).
+\]
+Shift adds one to every variable index in a term. Therefore its image
+contains exactly the terms with no occurrence of the new bound variable
+zero. The rule enforces that the quantifier's bound is independent of its
+own quantified variable. It permits arbitrary other parameters. For
+example, a bound involving $v_1$ is allowed, whereas a bound involving
+$v_0$ is not. Bounded existential quantifiers are covered by the stated
+negation abbreviation.
+
+The nine arithmetic families, with well-formed arbitrary terms $t,u$,
+are
+\[
+\begin{array}{ll}
+ S(t)\ne0,&S(t)=S(u)\to t=u,\\
+ t+0=t,&t+S(u)=S(t+u),\\
+ t\cdot0=0,&t\cdot S(u)=t\cdot u+t,\\
+ t^0=S(0),&t^{S(u)}=t^u\cdot t,\\
+ \multicolumn{2}{l}{t<u\leftrightarrow
+   \exists z\,(t+S(z)=u).}
+\end{array}
+\]
+The last formula uses shifted copies of both outer terms under the
+existential binder. Thus its $z$ is fresh for both terms. The convention
+$0^0=1$ is included. No order axiom or binary-power axiom is replaced by
+a standard-model interpretation.
+
+The ordinary Hilbert constructors are $K$, $S$, double-negation
+elimination, universal instantiation, quantifier distribution, equality
+reflexivity and Leibniz substitution, modus ponens and generalization.
+The induction constructor is
+\[
+ B\to\bigl(\forall(A\to C)\to\forall A\bigr),
+\]
+where $A$ is bounded, $B=A[0/v_0]$ with the outer binder removed, and
+$C=A[S(v_0)/v_0]$ with its free-index context retained. The following
+section gives the exact substitution algorithm. This is ordinary
+bounded induction, not an induction rule restricted to proof trees,
+closed formulas, or quantifier-free formulas.
+
+\section{Capture-avoiding actions and the 61 clauses}
+
+The complete finite list is \code{rules.py}; its mechanically exported
+prefix templates are \code{rom/spec.json}, SHA-256
+\begin{center}\small
+\code{68c9ea5307d243d81dd75496945ecfb73a73f3da39a35e46d0b09d7ecd690eaf}.
+\end{center}
+There are 61 clauses and at most five distinct metavariables in a clause.
+Each metavariable ranges over a whole finite binary tree; typing is
+supplied by the explicit premises, not by the physical matcher.
+
+An environment is one of the following finite syntactic instructions:
+\begin{itemize}
+\item \code{Shift}: $i\mapsto v_{i+1}$;
+\item \code{Plug}$(t)$: $0\mapsto t$, $i+1\mapsto v_i$;
+\item \code{Keep}$(t)$: $0\mapsto t$, $i+1\mapsto v_{i+1}$;
+\item \code{Under}$(e)$: $0\mapsto v_0$, and
+      $i+1\mapsto\operatorname{shift}(e(i))$.
+\end{itemize}
+\code{Eval} checks this action on an index. \code{ActT} extends it
+through each term constructor. \code{ActF} extends it through atomic
+formulas and implication; under a universal binder it uses
+\code{Under}$(e)$. These are the seven evaluation clauses, six term
+action clauses and five formula action clauses in the source.
+Structural induction proves the stated graph specifications. In
+particular, the variable inserted by a plug is shifted when crossing a
+binder; its free variables are not captured.
+
+Some auxiliary clauses, viewed in isolation on arbitrary malformed trees,
+are not typing assertions. For example \code{shift-var} has no
+\code{Nat} premise. The required theorem is on well-formed inputs.
+Every consuming proof constructor has the appropriate \code{Term},
+\code{Form} or \code{Bounded} premise, or inherits it from a previously
+derived formula. Mutual induction proves that every $\D(A)$ conclusion
+is well formed. Modus ponens and generalization preserve this property.
+This prevents malformed indices from becoming extra arithmetic axioms.
+
+The logical clauses are the following, with their typing premises and
+action premises as literally listed in the source:
+\[
+\begin{gathered}
+ \D(A\to(B\to A)),\\
+ \D((A\to(B\to C))\to((A\to B)\to(A\to C))),\\
+ \D(\neg\neg A\to A),\\
+ \D(\forall A\to B)\quad
+    [\,\operatorname{ActF}(\operatorname{Plug}(t),A,B)\,],\\
+ \D(\forall(C\to B)\to(A\to\forall B))\quad
+    [\,\operatorname{ActF}(\operatorname{Shift},A,C)\,],\\
+ \D(t=t),\\
+ \D(t=u\to(B\to C))\quad
+    [\,\operatorname{ActF}(\operatorname{Plug}(t),A,B),\
+       \operatorname{ActF}(\operatorname{Plug}(u),A,C)\,].
+\end{gathered}
+\]
+The last two inference clauses have premises
+$\D(A),\D(A\to B)$ and conclusion $\D(B)$, or premise $\D(A)$ and
+conclusion $\D(\forall A)$.
+
+\begin{lemma}[Grammar calibration]
+A finite ground clause-certificate tree rooted at $\D(\bot)$ exists if
+and only if an ordinary $E$-refutation exists. Both translations have
+elementary bounds and their correctness is provable in $\EFA$.
+\end{lemma}
+
+\begin{proof}
+Induction on the auxiliary certificate trees proves the exact syntax,
+shift and action specifications just described. Project a certificate's
+$\D$ nodes to the corresponding ordinary logical, arithmetic and
+induction steps. Auxiliary nodes verify syntactic side conditions; they
+are not additional axioms. Conversely, expand the ordinary proof's
+dependencies into a tree, retain its actual formulas and terms, and
+supply the syntax and action derivations by structural recursion.
+Every term and formula constructor has a clause; every action branch
+has a clause; and every bounded universal has the inverse shift of its
+bound. This gives all auxiliary certificates required by each ordinary
+step.
+
+For comparison with the frozen \emph{named-variable} presentation, choose
+fresh bound names beyond the finite free-name set. At a binder, occurrences
+of its name map to the new zero index; variables bound further out map
+to their binding depth; free variables map to their assigned outer
+indices. Descending through a binder raises those free indices once.
+The four environment instructions are exactly the resulting shift,
+binder removal and binder-preserving substitution operations. Partial
+free-for substitution in the named calculus therefore maps to the
+displayed action derivation. In the reverse direction choose fresh
+bound names before rendering a de Bruijn formula and its action proof.
+
+Here is an explicit context convention for the forward proof map.
+For a finite relevant set of named variables, let $\rho(j)$ be the
+outer free index assigned to name $j$. Extend it arbitrarily to the
+unused names. Define
+\[
+ \rho\uparrow_i(j)=
+ \begin{cases}0&j=i,\\ \rho(j)+1&j\ne i.\end{cases}
+\]
+Translate a named variable $j$ to $v_{\rho(j)}$, and translate a named
+binder $\forall i\,A$ to $\forall\tau_{\rho\uparrow_i}(A)$.
+The proof translator has arguments consisting of an ordinary proof
+node and its current $\rho$. At modus ponens it translates both
+premises with the \emph{same} $\rho$. Their middle formulas therefore
+agree literally. At generalization of $i$ it translates the premise
+with $\rho\uparrow_i$, then applies the grammar's generalization
+clause. Its output is precisely the required translated conclusion.
+The context need not identify source name $i$ with the old free
+index zero. At a universal-instantiation node, free-for substitution
+satisfies the structural identity
+\[
+ \tau_\rho(A[t/i])=
+ \operatorname{ActF}\bigl(\operatorname{Plug}(\tau_\rho(t)),
+                  \tau_{\rho\uparrow_i}(A)\bigr).
+\]
+This notation denotes the uniquely determined output of the action.
+The proof is induction on $A$, using \code{Under} at each binder;
+the free-for hypothesis is exactly what excludes capture. The
+quantifier-distribution and induction nodes satisfy the analogous
+shift and \code{Keep} identities. The arithmetic leaves are permitted
+term instances. Thus each input proof-node case has a specified
+output constructor and auxiliary syntax derivations. No admissibility
+of arbitrary target renaming is being assumed without a construction.
+
+For the reverse map, carry an injective assignment $\nu$ from the
+finitely occurring free indices to named variables. At a generalization
+node choose a name $z$ outside its finite relevant support, translate
+the premise with $\nu'(0)=z$, $\nu'(i+1)=\nu(i)$, and generalize $z$.
+At modus ponens use the same $\nu$ and canonical binder-renaming
+convention in both children. Internal binders are always fresh for
+the rendered terms. Because removing a binder can change those
+canonical fresh names, action output formulas can differ by alpha
+conversion from the literal named substitution output. The following
+explicit Hilbert templates supply that conversion.
+
+If $y$ is fresh for $A$ and $x\ne y$, put $B=A[y/x]$. The four rows
+\[
+\begin{array}{ll}
+1.&\forall x A\to B \quad(\mathrm{UI}),\\
+2.&\forall y(\forall x A\to B)\quad(\mathrm{GEN}_y),\\
+3.&\forall y(\forall x A\to B)\to
+        (\forall x A\to\forall y B)\quad(\mathrm{Dist}),\\
+4.&\forall x A\to\forall y B\quad(\mathrm{MP})
+\end{array}
+\]
+are valid because $y$ is not free in $\forall x A$. Interchanging the
+two quantified formulas gives the converse: instantiate $y$ with $x$,
+generalize $x$, and apply distribution, noting that $x$ is not free
+in $\forall y B$. Freshness makes both substitutions free-for.
+
+For completeness, the needed congruence operations have finite proof
+algorithms too. From proofs of $X\to Y$ and $Y\to Z$, apply $K$ to
+the second proof to get $X\to(Y\to Z)$, then $S$ and two modus
+ponens steps to obtain $X\to Z$. Implication congruence is obtained
+by this composition under the temporary hypothesis $X\to Y$, and
+then the elementary deduction algorithm. That algorithm replaces a
+row $Q$ already proved without the hypothesis $H$ by $H\to Q$ using
+$K$; replaces $H$ by the five-row $K,K,S,\mathrm{MP},\mathrm{MP}$
+proof of $H\to H$; and translates each modus ponens with $S$ and
+two modus ponens steps. It is applied here only to propositional
+sequences, with no generalization under an undischarged assumption.
+For universal congruence, compose $\forall x X\to X$ with a proved
+$X\to Y$, generalize $x$, and distribute with antecedent
+$\forall x X$ to derive $\forall x X\to\forall x Y$.
+Apply the converse construction as well. Structural recursion on a
+formula, using these operations and the displayed binder-renaming
+rows, prints alpha-equivalence implications in both directions.
+Composition corrects the literal outputs of instantiation, Leibniz,
+and induction templates. The number of rows at each congruence step
+is bounded by a fixed constant times the current printed strings.
+
+The grammar admits term instances of the nine arithmetic formulas,
+whereas the frozen checker lists fixed open variable instances.
+Here is their ordinary proof map. First alpha-rename the order axiom's
+existential witness, if present, to a name $w$ fresh for the desired
+terms. Using generalization and universal instantiation, rename its
+at most two free names to distinct fresh names $a,b$, outside the
+free names of those terms and distinct from $w$. Universally close
+$a,b$, then instantiate the outer binder followed by the inner one.
+All substitutions are free-for by the chosen freshness. The resulting
+formula is the desired term instance, with the order witness renamed
+back to the chosen canonical fresh name if needed. For one-variable
+axioms the same construction uses only $a$. Conversely every fixed
+open axiom is immediately a grammar term instance. Induction is stable
+under these capture-avoiding changes of names and binder rendering.
+This is an explicit syntactic proof map, not an appeal to arithmetic
+conservativity or model existence.
+
+Here are uniform bounds. Let $p$ be the numerical ordinary input proof
+code and $n$ its bit length. All source labels are at most $p$.
+Unary tree indices may therefore require $p+O(n)$ nodes; this expansion
+must be counted. A finite proof dependency graph with $n$ encoded
+nodes can be unfolded into at most $2^{O(n)}$ logical nodes; use the
+coarser $2^{p+1}$ bound if needed. The accompanying syntax and action
+proofs traverse their actual finite input trees. Under successive
+substitutions their lengths are bounded by a fixed polynomial in the
+current strings. Along any unfolded branch there are at most
+$p+1$ input-proof stages. The number of branches is separately bounded
+by $2^{p+1}$; it is not being identified with branch depth. A recurrence $s_{i+1}\leq C(s_i+1)^C$
+has fixed double-exponential growth in $i$, not a tower of height $i$.
+Thus a coarse fixed-height bound suffices for the complete certificate
+and script, including unary indices and fresh-name arithmetic.
+
+More economically, carry a substitution/renaming environment until
+an input axiom or formula occurrence is printed; all copied terms come
+from the finite proof data and bounded-depth shifts. Either
+implementation is elementary. The output ordinary proof in the reverse
+direction is obtained by the same finite rendering and local inference
+templates. The construction never performs cut elimination, invokes a
+truth predicate for the proof's unbounded formulas, or evaluates terms
+such as nested powers. With the displayed size bound, correctness of
+each parser and local output step is a bounded syntactic invariant;
+bounded induction in $\EFA$ proves the two proof-predicate implications.
+\end{proof}
+
+\section{ROM records and top-down proof search}
+
+The VM uses 13 bit stacks, before layout permutation numbered as counter,
+input, pending goals, expected, temporary, pending parse nodes, cursor,
+immutable ROM, and five variable slots. A trial begins with the current
+finite counter word copied to input and the single pending goal
+$\D(\bot)$. The latter has 23 prefix bits.
+
+A candidate requests clause number $k$ with $1^k0$, then supplies a
+complete prefix binary tree for each distinct metavariable in its
+first-occurrence order through the clause head and premises. Each tree
+uses bit zero for a leaf and bit one for a pair. The clause instance's
+head is compared bit for bit with the first pending goal and consumed.
+Its instantiated premises are prepended in their listed order.
+An empty pending stack causes halt. Failed comparison, an incomplete
+parameter, an out-of-range rule number or exhausted input rejects
+the trial and advances the counter.
+
+The 10,937-bit ROM is a concatenation of the 61 records. Its prefix
+instruction code is:
+\[
+\begin{array}{c|l}
+0b&\text{emit literal bit }b\\
+100iii&\text{copy variable slot }iii\\
+101iii&\text{parse a parameter tree into slot }iii\\
+110&\text{compare expected with the first pending goal}\\
+1110&\text{prepend expected to pending goals}\\
+1111&\text{end record}.
+\end{array}
+\]
+Three-bit indices are high-bit first. Preload variables in their stated
+order, render the head in reverse token order, compare, render premises
+last first and each in reverse order, prepend each, and end the record.
+An independent decoder in \code{verify-semantics.mjs} checks every
+record against the exported clause, including parameter order and
+premise order. It rejects a deliberately changed record.
+
+At a completed rule boundary the temporary, expected and parse-node
+stacks are empty. A variable slot is cleared before loading it; copying
+a slot restores its original order and contents through temporary.
+Prefix trees are prefix-free: parsing starts with one pending node,
+consumes one per input bit and adds two for a pair. A successful parse
+therefore stops after precisely one whole tree. Comparing the expected
+complete head cannot stop inside a different complete goal.
+
+For a finite certificate tree, emit its root rule and parameter trees
+and then its child scripts in premise order. Structural induction shows
+that this removes its one pending goal while preserving any following
+pending-goal suffix. Conversely, annotate pending goals with the open
+child positions in the partially constructed certificate. Each matched
+rule fills the first open position with that exact ground rule instance.
+The equality between the serialized position labels and the physical
+goal stack is a bounded syntactic invariant. Empty pending goals yield
+a completed certificate. Unused candidate suffix bits are harmless;
+completeness chooses the exact certificate script.
+
+On rejection all working stacks except counter and ROM are cleared.
+The counter enumerates words in shortlex order, with equal-length
+words ordered by their little-endian binary value. Carry removes low
+ones, turns the first zero into one and restores low zeros; overflow
+adjoins a zero high bit and restores the removed low zeros. This also
+takes the empty word to the one-bit zero word. A length-$l$ word of
+value $v$ has rank $2^l-1+v$. This is a bounded binary-arithmetic identity,
+not an assumption about an abstract fair scheduler.
+
+\section{The literal tape compiler}
+
+The physical compiler first uses symbols $E=0,D=1,b_0=2,b_1=3$.
+A frame is $D$, the top-first contents of the first stack, $D$,
+the second stack, and so on, ending with a final $D$. There is one
+guard $E$ immediately left of the opening $D$; the right exterior is
+all $E$. The left exterior beyond the guard may be arbitrary.
+At instruction entry the head is on the opening delimiter.
+
+The physical stack order, written as old logical indices, is
+\[
+ (4,2,6,5,3,1,8,9,10,11,12,0,7).
+\]
+The compiler applies the same permutation to instruction operands and
+initial stack contents. There are 188 VM instructions and 2,139
+four-symbol working controls.
+
+To reach a stack, count its delimiting symbols while moving right.
+To push, insert the new bit symbol and carry the displaced symbol right,
+cell by cell, until the first exterior $E$; then return left to the
+guard and right once to the opening delimiter. To pop an empty stack,
+take the delimiter branch and return unchanged. To pop a bit, select
+the branch from the actual bit and shift the remaining finite frame
+left by one. The carry and copy loops preserve the already-copied
+prefix, the uncopied suffix, and the exterior. Induction on the number
+of remaining frame cells proves each operation for arbitrary stack
+lengths. A frame with $S$ symbols costs at most $10(S+4)$ four-symbol
+steps per instruction, and each instruction costs at least one step.
+The arbitrary left exterior is preserved because return stops at the
+first guard, not at a more remote zero.
+
+Represent each four-symbol cell by high bit followed by low bit. A
+binary macro enters on the high bit of its source cell in control
+$3q$ and exits on the high bit of the adjacent destination cell, or
+terminal control, after writing the desired two bits. Preserving high
+and moving right takes two steps; other cases write low, restore/write
+high, and use an alignment step, for at most four steps. Locality limits
+access to those two bits and their immediate neighboring bits.
+
+The exhaustive check covers all 2,139 four-symbol controls, all four
+read symbols and both choices of each neighboring bit: 34,224 cases.
+For each it verifies exact written bits, unchanged neighboring bits,
+head offset and final control. This is an exhaustive finite locality
+argument for all tapes. The 940 stack examples are regression tests;
+the arbitrary-stack claim instead uses the carry/shift/return
+induction just given.
+
+The initial binary body has 8,755 controls. Sharing identifies only
+states with the same write, movement and successor class
+on both input bits, with halt separate. The row checker verifies every
+member against its quotient class, then breadth-first renumbers
+reachable classes. The quotient body has 8,016 controls. It simulates
+the original binary body step for step on every tape; this is exact
+identification of controls, not a sampled behavioral equivalence.
+
+\section{Blank initialization}
+
+The remaining 1,824 controls write the initial ROM frame from blank
+tape. Their block width is 16, with 1,369 blocks and two padding bits.
+The completely replayed startup has 1,946,757 steps and first enters
+body control 1,824 at head position $-21,903$. Its exact initial image
+has 10,951 four-symbol cells, including delimiters and 10,937 ROM bits.
+The two immediately preceding binary cells are zero, and the entire
+right exterior is zero. There are 1,385 one bits farther left; the
+frame theorem explicitly permits and preserves this exterior.
+
+The checker records all visited one bits throughout this fixed
+computation and compares the whole initial image and guard. Thus
+the proof does not assume a preloaded program tape. The block loader
+is itself an explicit finite generator in \code{stored.mjs}; its general
+optimality or a general unbounded loader theorem is not used. Only this
+exact checked blank prefix is a premise of the composition.
+
+The alternative packed image produces a larger 11,337-state table
+and is an intermediate only. The theorem concerns the uncompressed
+ROM table with the hash in Section 1.
+
+\section{Elementary trial and flat-history bounds}
+
+Put $R=10937$, $N=188$ and $K=366$. Here $K$ is one plus the maximum
+total number of template tokens in a clause head and its premises,
+enlarged to include the fixed goal. These constants are computable
+directly from the supplied finite specification.
+
+Consider a trial of candidate length $L$. At most $L$ records can be
+successfully requested, plus a possible final rejecting request,
+because each selector consumes at least one input bit. All parsed
+parameter bits, including a final partial parse, total at most $L$.
+A clause copies each parameter at most $K$ times and inserts at most
+$K$ explicit bits. Thus total generated head/premise material is
+bounded by $K(2L+2)$ plus the fixed goal. Stale variable slots hold only
+bits parsed during this trial; resets clear them. Temporary copies,
+ROM and cursor, pending parse nodes, and carry workspace are covered by
+\[
+ M(L)=20(R+K+100)(L+2)^2.
+\]
+The total stack content stays below $M(L)$, including transient states.
+
+A parse iteration consumes input; a copy or clear iteration consumes
+its source stack; a record decoder or skip consumes cursor bits;
+comparison consumes expected; prepending consumes expected through a
+temporary reversal. There are at most $L+2$ record decisions, at most
+$R+1$ ROM positions per record, and at most $M(L)+2$ iterations in a
+work loop. At most $N$ fixed instructions lie between loop tests.
+The following deliberately generous bound covers setup, the trial,
+reset and counter advance:
+\[
+ T(L)=100(N+1)^2(R+1)(L+3)(M(L)+3)
+\]
+VM instructions. With 13 stacks the frame has at most $M(L)+14$
+symbols. The physical cost is bounded by
+\[
+ U(L)=40(M(L)+20)T(L)+100.
+\]
+Both $M,T,U$ are fixed polynomials in $L$. These bounds also prove
+that a malformed candidate cannot trap the machine in an infinite
+trial.
+
+Let a refutation be translated into a certificate script of length
+$L$. Its rank is less than $2^{L+1}$. Every preceding trial has length
+at most $L$. A flat halting run therefore exists with step count at most
+\[
+ t(L)=1946757+2^{L+1}U(L).
+\]
+Simulate up to this bound, stopping at the first halt, and record every
+literal configuration. For example, use a header for $t$ followed by
+each full tape on $[-t,t]$, a head marker and the fixed-width control.
+A code below $2^{20(t+2)^2}$ suffices after harmless fixed delimiters
+are included. This is a fixed exponential in $t$, not a compressed
+run certificate.
+
+All proof recoding operations of Section 3 have an elementary bound.
+For a conservative numerical envelope, take an integer
+$C$ larger than the finite printed rule library, all machine
+constants and the ordinary logical recoding templates.
+Using $E_0(x)=x$ and $E_{j+1}(x)=2^{E_j(x)}$, the deliberately coarse
+bound
+\[
+    E_{10}\bigl((p+C+4)^{C+4}\bigr)
+\]
+bounds the forward witness printer on input proof code $p$.
+The height 10 is fixed. Its exact slack is unimportant; its fixed
+height, and the algorithms that it bounds, are what make the
+construction elementary. Unlike the unfinished 303-state transport,
+the input grammar here already contains arbitrary first-order proof
+steps, so no cut-rank-dependent normalization is hidden in this bound.
+
+Conversely, a checked literal halting history with $t$ transitions
+can contain at most $t$ completed VM instructions and rule applications,
+because each takes a positive number of literal steps. Replay its
+bounded logical/physical correspondence, preserving the pending-child
+annotations. Extract the successful finite rule certificate and project
+its $\D$ nodes to an ordinary proof. All strings and indices are bounded
+by a fixed elementary expression in the history code; in particular
+no truth value of an arbitrary arithmetic formula is computed.
+This gives an elementary reverse witness printer as well.
+
+\section{Internal verification and composition}
+
+The mathematical inductions used above are either on finite strings,
+bounded loop counters, certificate nodes, or the finite literal
+history. Each invariant can be expressed by a bounded formula after
+its arrays are bounded by the displayed elementary functions.
+Its content is syntactic equality, a finite clause match, a frame
+encoding, or a local transition check.
+
+For the proof translators, the invariant says that the generated
+prefix consists of valid ordinary inference rows or matching ground
+clause nodes with the intended formulas and environments. For the
+ROM it identifies pending syntactic goals with unfilled positions in
+the finite proof tree. For the tape compiler it identifies the entire
+finite frame, guard, exterior and current VM instruction with the
+literal tape. At a bounded induction step, the invariant follows from
+one of the explicitly listed clause/action cases, a ROM instruction,
+or a local tape operation. No induction on an unbounded semantic
+soundness statement is used.
+
+The finite startup and local binary checks are concrete finite
+computations and may be proved in $\EFA$ by their complete literal
+traces. The general carry and shift arguments use bounded induction.
+$\EFA$ proves the totality of the fixed-height exponentials used as
+bounds, so it can carry out all bounded constructions and verify their
+invariants. Combining the ordinary-proof/certificate maps, the
+certificate/trial maps, shortlex bound, and literal simulation gives
+the two existential implications of Theorem 1. Classical negation
+gives the displayed consistency/nonhalting equivalence.
+
+This argument concerns ordinary binary-power EFA. A unary-exponent
+presentation can be compared separately by a bounded graph for
+binary power and its elementary syntactic proof transformation.
+That additional presentation is not needed for the stated frozen
+endpoint and is not silently assumed.
+
+\section{Reproduction, evidence and limitations}
+
+Run, in this lane with Python 3.12 and Node 24:
+\begin{verbatim}
+python export_rom.py
+node rom/build.mjs
+python fixtures.py
+node rom/verify-semantics.mjs
+node rom/verify-mutations.mjs
+python verify_baseline.py
+\end{verbatim}
+The first five commands reconstruct and check the direct machine.
+The last independently replays the separate historical EFA303.
+No script writes to historical sources or another agent's lane.
+
+The 10 semantic fixtures cover binary-power terms and both power
+axioms; nested capture-avoiding substitution; a bounded formula with
+an outer parameter; the existential order axiom; parameterized bounded
+induction; modus ponens; generalization; and universal elimination.
+For each accepted fixture, replacing its goal by falsity and truncating
+its exact script are rejected. Unbounded universals and
+self-dependent quantifier bounds are rejected by the bounded grammar.
+The record decoder also rejects a bit mutation. The compiler checks
+also reject a flipped binary output bit, a premature halt, a reversed
+quotient move, an early body entry and a changed initial ROM bit;
+the loader mutations use this table's actual block width 16.
+These are targeted
+regressions, not substitutes for the structural grammar proof.
+
+The complete 61-clause list appears in Appendix A. All load-bearing claims and computations are recorded in
+\code{INVENTORY.md}; adverse or unresolved findings remain in
+\code{FINDINGS.md}. The claimed new endpoint is an author mathematical
+argument for independent review. A complete Hilbert proof-printer and
+a Lean formalization have not been implemented; the elementary maps
+are specified and proved at ordinary mathematical level here.
+A final tagged Protocol A release is the parent project's responsibility.
+
+The historical 303-state machine remains smaller. Its literal table
+and external ordinary-EFA equivalence are preserved, but this manuscript
+does not claim that the new internal proof transfers to it. Nor does
+it claim 9,840 is a minimal EFA state count.
+
+\setcounter{section}{0}\renewcommand{\thesection}{\Alph{section}}
+\section{Complete finite clause list}
+Here $O$ is the raw tree leaf and $i^+=P(O,i)$ is a unary-index
+successor; arithmetic zero is written $0$, and $v_i$ is an arithmetic
+variable. $\operatorname{ShiftT}$ increments every term variable
+index. All premises above a bar are required, in their displayed
+left-to-right order. A bar with no premises is an axiom of the grammar.
+The names and order match \code{rules.py} and the ROM records exactly.
+\par\begingroup\small\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\noindent\textbf{0. nat-zero}\par\nopagebreak
+\[\frac{\begin{gathered}\strut\end{gathered}}{\operatorname{Nat}(O)}\]
+\noindent\textbf{1. nat-succ}\par\nopagebreak
+\[\frac{\begin{gathered}\operatorname{Nat}(n)\end{gathered}}{\operatorname{Nat}({n}^{+})}\]
+\noindent\textbf{2. term-zero}\par\nopagebreak
+\[\frac{\begin{gathered}\strut\end{gathered}}{\operatorname{Term}(0)}\]
+\noindent\textbf{3. term-var}\par\nopagebreak
+\[\frac{\begin{gathered}\operatorname{Nat}(i)\end{gathered}}{\operatorname{Term}(v_{i})}\]
+\noindent\textbf{4. term-succ}\par\nopagebreak
+\[\frac{\begin{gathered}\operatorname{Term}(t)\end{gathered}}{\operatorname{Term}(S(t))}\]
+\noindent\textbf{5. term-add}\par\nopagebreak
+\[\frac{\begin{gathered}\operatorname{Term}(t)\quad \operatorname{Term}(u)\end{gathered}}{\operatorname{Term}((t+u))}\]
+\noindent\textbf{6. term-mul}\par\nopagebreak
+\[\frac{\begin{gathered}\operatorname{Term}(t)\quad \operatorname{Term}(u)\end{gathered}}{\operatorname{Term}((t\cdot u))}\]
+\noindent\textbf{7. term-pow}\par\nopagebreak
+\[\frac{\begin{gathered}\operatorname{Term}(t)\quad \operatorname{Term}(u)\end{gathered}}{\operatorname{Term}((t^{u}))}\]
+\noindent\textbf{8. form-bot}\par\nopagebreak
+\[\frac{\begin{gathered}\strut\end{gathered}}{\operatorname{Form}(\bot)}\]
+\noindent\textbf{9. form-eq}\par\nopagebreak
+\[\frac{\begin{gathered}\operatorname{Term}(t)\quad \operatorname{Term}(u)\end{gathered}}{\operatorname{Form}((t=u))}\]
+\noindent\textbf{10. form-lt}\par\nopagebreak
+\[\frac{\begin{gathered}\operatorname{Term}(t)\quad \operatorname{Term}(u)\end{gathered}}{\operatorname{Form}((t<u))}\]
+\noindent\textbf{11. form-imp}\par\nopagebreak
+\[\frac{\begin{gathered}\operatorname{Form}(a)\quad \operatorname{Form}(b)\end{gathered}}{\operatorname{Form}((a\to b))}\]
+\noindent\textbf{12. form-all}\par\nopagebreak
+\[\frac{\begin{gathered}\operatorname{Form}(a)\end{gathered}}{\operatorname{Form}(\forall(a))}\]
+\noindent\textbf{13. bounded-bot}\par\nopagebreak
+\[\frac{\begin{gathered}\strut\end{gathered}}{\operatorname{Bounded}(\bot)}\]
+\noindent\textbf{14. bounded-eq}\par\nopagebreak
+\[\frac{\begin{gathered}\operatorname{Term}(t)\quad \operatorname{Term}(u)\end{gathered}}{\operatorname{Bounded}((t=u))}\]
+\noindent\textbf{15. bounded-lt}\par\nopagebreak
+\[\frac{\begin{gathered}\operatorname{Term}(t)\quad \operatorname{Term}(u)\end{gathered}}{\operatorname{Bounded}((t<u))}\]
+\noindent\textbf{16. bounded-imp}\par\nopagebreak
+\[\frac{\begin{gathered}\operatorname{Bounded}(a)\quad \operatorname{Bounded}(b)\end{gathered}}{\operatorname{Bounded}((a\to b))}\]
+\noindent\textbf{17. bounded-all}\par\nopagebreak
+\[\frac{\begin{gathered}\operatorname{Term}(t)\quad \operatorname{ShiftT}(t,u)\quad \operatorname{Bounded}(a)\end{gathered}}{\operatorname{Bounded}(\forall(((v_{O}<u)\to a)))}\]
+\noindent\textbf{18. shift-zero}\par\nopagebreak
+\[\frac{\begin{gathered}\strut\end{gathered}}{\operatorname{ShiftT}(0,0)}\]
+\noindent\textbf{19. shift-var}\par\nopagebreak
+\[\frac{\begin{gathered}\strut\end{gathered}}{\operatorname{ShiftT}(v_{i},v_{{i}^{+}})}\]
+\noindent\textbf{20. shift-succ}\par\nopagebreak
+\[\frac{\begin{gathered}\operatorname{ShiftT}(t,u)\end{gathered}}{\operatorname{ShiftT}(S(t),S(u))}\]
+\noindent\textbf{21. shift-add}\par\nopagebreak
+\[\frac{\begin{gathered}\operatorname{ShiftT}(t,v)\quad \operatorname{ShiftT}(u,w)\end{gathered}}{\operatorname{ShiftT}((t+u),(v+w))}\]
+\noindent\textbf{22. shift-mul}\par\nopagebreak
+\[\frac{\begin{gathered}\operatorname{ShiftT}(t,v)\quad \operatorname{ShiftT}(u,w)\end{gathered}}{\operatorname{ShiftT}((t\cdot u),(v\cdot w))}\]
+\noindent\textbf{23. shift-pow}\par\nopagebreak
+\[\frac{\begin{gathered}\operatorname{ShiftT}(t,v)\quad \operatorname{ShiftT}(u,w)\end{gathered}}{\operatorname{ShiftT}((t^{u}),(v^{w}))}\]
+\noindent\textbf{24. eval-shift}\par\nopagebreak
+\[\frac{\begin{gathered}\strut\end{gathered}}{\operatorname{Eval}(\operatorname{Shift},i,v_{{i}^{+}})}\]
+\noindent\textbf{25. eval-plug-zero}\par\nopagebreak
+\[\frac{\begin{gathered}\strut\end{gathered}}{\operatorname{Eval}(\operatorname{Plug}(t),O,t)}\]
+\noindent\textbf{26. eval-plug-succ}\par\nopagebreak
+\[\frac{\begin{gathered}\strut\end{gathered}}{\operatorname{Eval}(\operatorname{Plug}(t),{i}^{+},v_{i})}\]
+\noindent\textbf{27. eval-keep-zero}\par\nopagebreak
+\[\frac{\begin{gathered}\strut\end{gathered}}{\operatorname{Eval}(\operatorname{Keep}(t),O,t)}\]
+\noindent\textbf{28. eval-keep-succ}\par\nopagebreak
+\[\frac{\begin{gathered}\strut\end{gathered}}{\operatorname{Eval}(\operatorname{Keep}(t),{i}^{+},v_{{i}^{+}})}\]
+\noindent\textbf{29. eval-under-zero}\par\nopagebreak
+\[\frac{\begin{gathered}\strut\end{gathered}}{\operatorname{Eval}(\operatorname{Under}(e),O,v_{O})}\]
+\noindent\textbf{30. eval-under-succ}\par\nopagebreak
+\[\frac{\begin{gathered}\operatorname{Eval}(e,i,t)\quad \operatorname{ShiftT}(t,u)\end{gathered}}{\operatorname{Eval}(\operatorname{Under}(e),{i}^{+},u)}\]
+\noindent\textbf{31. action-zero}\par\nopagebreak
+\[\frac{\begin{gathered}\strut\end{gathered}}{\operatorname{ActT}(e,0,0)}\]
+\noindent\textbf{32. action-var}\par\nopagebreak
+\[\frac{\begin{gathered}\operatorname{Eval}(e,i,t)\end{gathered}}{\operatorname{ActT}(e,v_{i},t)}\]
+\noindent\textbf{33. action-succ}\par\nopagebreak
+\[\frac{\begin{gathered}\operatorname{ActT}(e,t,u)\end{gathered}}{\operatorname{ActT}(e,S(t),S(u))}\]
+\noindent\textbf{34. action-add}\par\nopagebreak
+\[\frac{\begin{gathered}\operatorname{ActT}(e,t,v)\quad \operatorname{ActT}(e,u,w)\end{gathered}}{\operatorname{ActT}(e,(t+u),(v+w))}\]
+\noindent\textbf{35. action-mul}\par\nopagebreak
+\[\frac{\begin{gathered}\operatorname{ActT}(e,t,v)\quad \operatorname{ActT}(e,u,w)\end{gathered}}{\operatorname{ActT}(e,(t\cdot u),(v\cdot w))}\]
+\noindent\textbf{36. action-pow}\par\nopagebreak
+\[\frac{\begin{gathered}\operatorname{ActT}(e,t,v)\quad \operatorname{ActT}(e,u,w)\end{gathered}}{\operatorname{ActT}(e,(t^{u}),(v^{w}))}\]
+\noindent\textbf{37. actionf-bot}\par\nopagebreak
+\[\frac{\begin{gathered}\strut\end{gathered}}{\operatorname{ActF}(e,\bot,\bot)}\]
+\noindent\textbf{38. actionf-eq}\par\nopagebreak
+\[\frac{\begin{gathered}\operatorname{ActT}(e,t,v)\quad \operatorname{ActT}(e,u,w)\end{gathered}}{\operatorname{ActF}(e,(t=u),(v=w))}\]
+\noindent\textbf{39. actionf-lt}\par\nopagebreak
+\[\frac{\begin{gathered}\operatorname{ActT}(e,t,v)\quad \operatorname{ActT}(e,u,w)\end{gathered}}{\operatorname{ActF}(e,(t<u),(v<w))}\]
+\noindent\textbf{40. actionf-imp}\par\nopagebreak
+\[\frac{\begin{gathered}\operatorname{ActF}(e,a,c)\quad \operatorname{ActF}(e,b,d)\end{gathered}}{\operatorname{ActF}(e,(a\to b),(c\to d))}\]
+\noindent\textbf{41. actionf-all}\par\nopagebreak
+\[\frac{\begin{gathered}\operatorname{ActF}(\operatorname{Under}(e),a,b)\end{gathered}}{\operatorname{ActF}(e,\forall(a),\forall(b))}\]
+\noindent\textbf{42. hilbert-K}\par\nopagebreak
+\[\frac{\begin{gathered}\operatorname{Form}(a)\quad \operatorname{Form}(b)\end{gathered}}{\operatorname{D}((a\to (b\to a)))}\]
+\noindent\textbf{43. hilbert-S}\par\nopagebreak
+\[\frac{\begin{gathered}\operatorname{Form}(a)\quad \operatorname{Form}(b)\quad \operatorname{Form}(c)\end{gathered}}{\operatorname{D}(((a\to (b\to c))\to ((a\to b)\to (a\to c))))}\]
+\noindent\textbf{44. hilbert-DNE}\par\nopagebreak
+\[\frac{\begin{gathered}\operatorname{Form}(a)\end{gathered}}{\operatorname{D}((((a\to \bot)\to \bot)\to a))}\]
+\noindent\textbf{45. forall-elim}\par\nopagebreak
+\[\frac{\begin{gathered}\operatorname{Form}(a)\quad \operatorname{Term}(t)\quad \operatorname{ActF}(\operatorname{Plug}(t),a,b)\end{gathered}}{\operatorname{D}((\forall(a)\to b))}\]
+\noindent\textbf{46. forall-dist}\par\nopagebreak
+\[\frac{\begin{gathered}\operatorname{Form}(a)\quad \operatorname{Form}(b)\quad \operatorname{ActF}(\operatorname{Shift},a,c)\end{gathered}}{\operatorname{D}((\forall((c\to b))\to (a\to \forall(b))))}\]
+\noindent\textbf{47. eq-refl}\par\nopagebreak
+\[\frac{\begin{gathered}\operatorname{Term}(t)\end{gathered}}{\operatorname{D}((t=t))}\]
+\noindent\textbf{48. eq-subst}\par\nopagebreak
+\[\frac{\begin{gathered}\operatorname{Term}(t)\quad \operatorname{Term}(u)\quad \operatorname{Form}(a)\quad \operatorname{ActF}(\operatorname{Plug}(t),a,b)\quad \operatorname{ActF}(\operatorname{Plug}(u),a,c)\end{gathered}}{\operatorname{D}(((t=u)\to (b\to c)))}\]
+\noindent\textbf{49. succ-nonzero}\par\nopagebreak
+\[\frac{\begin{gathered}\operatorname{Term}(t)\end{gathered}}{\operatorname{D}(((S(t)=0)\to \bot))}\]
+\noindent\textbf{50. succ-inj}\par\nopagebreak
+\[\frac{\begin{gathered}\operatorname{Term}(t)\quad \operatorname{Term}(u)\end{gathered}}{\operatorname{D}(((S(t)=S(u))\to (t=u)))}\]
+\noindent\textbf{51. add-zero}\par\nopagebreak
+\[\frac{\begin{gathered}\operatorname{Term}(t)\end{gathered}}{\operatorname{D}(((t+0)=t))}\]
+\noindent\textbf{52. add-succ}\par\nopagebreak
+\[\frac{\begin{gathered}\operatorname{Term}(t)\quad \operatorname{Term}(u)\end{gathered}}{\operatorname{D}(((t+S(u))=S((t+u))))}\]
+\noindent\textbf{53. mul-zero}\par\nopagebreak
+\[\frac{\begin{gathered}\operatorname{Term}(t)\end{gathered}}{\operatorname{D}(((t\cdot 0)=0))}\]
+\noindent\textbf{54. mul-succ}\par\nopagebreak
+\[\frac{\begin{gathered}\operatorname{Term}(t)\quad \operatorname{Term}(u)\end{gathered}}{\operatorname{D}(((t\cdot S(u))=((t\cdot u)+t)))}\]
+\noindent\textbf{55. pow-zero}\par\nopagebreak
+\[\frac{\begin{gathered}\operatorname{Term}(t)\end{gathered}}{\operatorname{D}(((t^{0})=S(0)))}\]
+\noindent\textbf{56. pow-succ}\par\nopagebreak
+\[\frac{\begin{gathered}\operatorname{Term}(t)\quad \operatorname{Term}(u)\end{gathered}}{\operatorname{D}(((t^{S(u)})=((t^{u})\cdot t)))}\]
+\noindent\textbf{57. order-definition}\par\nopagebreak
+\[\frac{\begin{gathered}\operatorname{Term}(t)\quad \operatorname{Term}(u)\quad \operatorname{ShiftT}(t,v)\quad \operatorname{ShiftT}(u,w)\end{gathered}}{\operatorname{D}\bigl((t<u)\leftrightarrow\exists((v+S(v_O))=w)\bigr)}\]
+\noindent\textbf{58. bounded-induction}\par\nopagebreak
+\[\frac{\begin{gathered}\operatorname{Bounded}(a)\quad \operatorname{ActF}(\operatorname{Plug}(0),a,b)\quad \operatorname{ActF}(\operatorname{Keep}(S(v_{O})),a,c)\end{gathered}}{\operatorname{D}((b\to (\forall((a\to c))\to \forall(a))))}\]
+\noindent\textbf{59. modus-ponens}\par\nopagebreak
+\[\frac{\begin{gathered}\operatorname{D}(a)\quad \operatorname{D}((a\to b))\end{gathered}}{\operatorname{D}(b)}\]
+\noindent\textbf{60. generalize}\par\nopagebreak
+\[\frac{\begin{gathered}\operatorname{D}(a)\end{gathered}}{\operatorname{D}(\forall(a))}\]
+
+\endgroup
+\clearpage\part*{The parameter-pool implementation}\setcounter{section}{0}\renewcommand{\thesection}{\arabic{section}}
+
+
+\section{Exact statement and inherited ordinary calculus}
+This paper replaces the physical implementation of the frozen direct
+ordinary-EFA construction. The theory is the binary-power presentation
+$\EFA_1$ specified in the complete EFA9840 paper included as Part I of the
+bound volume: ordinary classical first-order logic, its explicit equality
+rules, the specified arithmetic defining axioms, and all parameterized
+bounded induction axioms. Its consistency predicate concerns unrestricted
+ordinary finite first-order proof lists. The 61 clauses, all term and
+formula encodings, the ordinary proof maps, and the certificate syntax
+are unchanged. In particular this construction is not the unfinished
+303-state Horn calibration.
+
+Let $M$ be the table \nolinkurl{efa1922.tm}. Its working controls are
+$0,\ldots,1921$, initial control is 0, and terminal control is 1922.
+There are exactly 3,844 rows, one for each working control and read bit.
+The tape alphabet is $\{0,1\}$; the initial tape is all zero with head
+at the origin. Each row writes one bit, moves left or right one cell,
+and enters its indicated control. The exact table SHA256 is
+\begin{center}\small
+\nolinkurl{e9de5aaa6217c1b21e9153453be2c3ec2ca777e1cb9c03b1700b140bd45fc6bf}.
+\end{center}
+The exact unchanged clause specification SHA256 is
+\begin{center}\small
+\nolinkurl{68c9ea5307d243d81dd75496945ecfb73a73f3da39a35e46d0b09d7ecd690eaf}.
+\end{center}
+The latter is the hash of the actual CRLF bytes of
+\nolinkurl{source/spec.json}, not a normalized-text hash.
+
+\begin{theorem}
+There are elementary witness transformations, with correctness provable
+in $\EFA_1$, between an ordinary $\EFA_1$ refutation and a full literal
+halting history of $M$. Consequently
+\[
+ \EFA_1\vdash \Con(\EFA_1)\ \longleftrightarrow\
+             \neg\exists h\,\operatorname{HaltHist}_{M}(h).
+\]
+\end{theorem}
+The proof uses the ordinary-proof/certificate correspondence from
+Part I and supplies its new physical realization below. All claims
+about 9,840-state or 2,779-state implementations are historical
+dependencies only. They do not define $M$ or its history predicate.
+
+\paragraph{Literal history convention.}
+For duration $t$, put $\ell=\lfloor\log_2(t+1)\rfloor+1$ and print
+$1^\ell0\operatorname{bin}_{\ell}(t+1)$, followed by $t+1$ rows.
+Each row prints the $2t+1$ tape bits on $[-t,t]$, a one-hot head
+marker of that length, and 12 control bits, all in the stated order.
+There are $4t+14$ bits per row. Twelve control bits are retained as a fixed convention, although eleven would suffice for this table. Initial, adjacent-transition,
+head-range, and terminal conditions are checked literally.
+Intermediate controls are less than 1922 and the final control is
+1922. Tape cells outside the rectangle are zero. A finite bit word
+$w$ denotes $2^{|w|}+\operatorname{value}_2(w)$ using most significant
+bit first. A valid history is therefore bounded by
+$2^{20(t+2)^2}$. This convention stores every tape row; no compressed
+run description is used.
+
+\section{Unchanged certificates and the fixed record image}
+A certificate node starts with $1^j0$ selecting clause $j$, then
+prints one complete binary tree for each distinct metavariable,
+in first-occurrence order through conclusion and ordered premises.
+A tree is a 0 leaf or a 1 followed by its two trees. Node scripts
+then follow in ordered preorder. During certificate checking, an empty pending-judgment list
+accepts even with unused trailing input. The initial pending judgment
+is exactly the frozen clause specification's goal.
+
+There are eleven bit stacks: persistent counter, candidate input,
+pending goals, expected template, temporary, outstanding tree
+positions, ROM cursor, unchanged ROM, parameter pool, stash, and
+field depth. A fixed bijection orders them on the tape; it changes
+no logical stack semantics. The VM has 121 push or three-way-pop
+instructions. Push prepends a bit. Pop branches separately on empty,
+zero and one. The emitted ROM has 7,252 bits: a 40-bit initialization record followed by the 61 clause records.
+
+\paragraph{The fixed initialization record.}
+Its primitive instructions are exactly the 23 bits of the original goal
+in reverse order, followed by $\mathsf G,\mathsf E$. It contains no
+parse, splice or comparison instruction. Independent decoding checks
+this literal sequence. Its purpose is to reuse the ordinary interpreter
+to construct the initial goal rather than hard-code 23 pushes in control.
+The user selector never addresses this record.
+
+For a clause record with $k$ metavariables, $0\leq k\leq5$, emit $k$ parse
+instructions $\mathsf P$, followed by the reversed conclusion
+template and $\mathsf Q$. Then emit reversed premise templates in
+reverse premise order, each followed by $\mathsf G$. End with
+$\mathsf E$. A template's $j$th variable uses
+$\mathsf C_{k-1-j}$. Its literal 0 or 1 tokens push that bit.
+Six additional symbols abbreviate fixed consecutive literal
+operations. A single splice opcode $\mathsf C$ is followed by the raw
+operand $0^d1$, where $d=k-1-j$ for the current variable.
+The exact prefix code is:
+\begin{center}
+\begin{tabular}{ll|ll|ll}
+operation&code&operation&code&operation&code\\\hline
+0&1001&1&010&01&011\\
+001&0000&0011&1011&00111&001\\
+1001&1010&001101&1101&$\mathsf P$&1100\\
+$\mathsf Q$&10000&$\mathsf G$&0001&$\mathsf E$&10001\\
+$\mathsf C$&111&&&&
+\end{tabular}
+\end{center}
+These are the leaves of a binary prefix tree. Run reads cursor
+bits to a leaf and calls its indicated routine. At $\mathsf C$ it
+temporarily stops decoding codewords and reads raw zeros, pushing one
+depth marker per zero, until the terminating raw one. It then invokes
+the shared splice routine. All operands in the fixed image satisfy
+$0\leq d<k\leq5$. An exhausted cursor rejects.
+The skip decoder reads the same codeword tree. At $\mathsf C$ it too
+consumes raw zeros until the raw one, without changing depth or pool,
+and then resumes codeword skipping. At $\mathsf E$ it returns to
+selector processing. Thus skip cannot mistake operand bits for a
+record boundary or another instruction.
+
+At every nonempty-goal dispatch, before reading a user selector,
+the skip decoder unconditionally skips the initialization record.
+A one selector bit then skips a complete clause record. Zero runs the selected
+record, preserving earlier pool fields as an unused suffix. Every
+new record parses its own $k$ fields before using any splice.
+A literal phrase executes its listed pushes in their listed order.
+Since individual pushes prepend, this is exactly the original
+reversed-template sequence. There is no raw-tree ROM opcode.
+Huffman optimality and the heuristic used to choose phrases are
+irrelevant: expanding the codewords and their raw operands gives
+the exact 61 original primitive operation lists, plus the separately checked fixed initialization sequence.
+
+\section{Parsing and restoration of every parameter}
+Words in this section are top-first. Moving a word $X$ bit by bit
+to $Y$ empties the source and changes the destination to $\rev(X)Y$.
+Two transfers prepend the source word in its original order and empty the intermediate. A copy additionally restores the source during the second pass. These facts follow by
+bounded induction on the number of transferred bits.
+
+A tree reader begins with one outstanding position. On consuming a
+bit it removes one position; a pair bit adds two new positions.
+Thus after a prefix its count is one plus the number of pair bits
+minus the number of leaf bits. Stop at the first zero count.
+Structural induction on a binary tree proves that this consumes
+exactly that tree. Conversely this finite prefix condition reconstructs
+a unique full tree by filling the first open position.
+Input exhaustion with a positive count rejects. The outstanding
+stack is empty on successful return.
+
+At the beginning of a trial the pool is empty. At the first parse
+of a later record it may contain an earlier-record suffix $W$.
+For each $\mathsf P$, read one tree $x_j$, pushing its bits onto
+temporary, then move temporary to pool. After $k$ such parses the pool is
+\[
+             x_{k-1}x_{k-2}\cdots x_0 W .
+\]
+Temporary and outstanding positions are empty. The parser treats
+the input as trees, with no assumption that they denote formulas
+or well-typed judgments.
+
+For $\mathsf C_d$, push $d$ zero markers on the empty depth stack.
+For each marker read one complete tree from pool and push every bit
+onto stash. Read the next complete tree $y$ into both stash and
+temporary. If initially pool was $AyB$, with $A$ consisting of
+the first $d$ trees, the simultaneous loop invariant at completion is
+\[
+ \text{pool}=B,\qquad
+ \text{stash}=\rev(Ay),\qquad
+ \text{temporary}=\rev(y).
+\]
+For an intermediate consumed prefix, replace $Ay$ by precisely that
+prefix and keep its unconsumed suffix on pool. Each pair/leaf step
+preserves this statement and the outstanding-position invariant.
+Now move temporary to expected, then stash back to pool. The resulting
+expected word is $y$ followed by its old contents; pool is exactly
+$AyB$. Depth, stash, temporary and outstanding positions are empty.
+The proof permits arbitrary finite field sizes, arbitrary tree shapes,
+and arbitrary old expected contents. Since $d<k$, the required field
+always lies among this record's new fields. No splice reads into the
+old suffix $W$, which is preserved even if treated as arbitrary data.
+The actual $W$ consists of prior successfully parsed fields. In particular $\mathsf C_0$
+does not discard any preliminary field.
+
+A reversed template now prepends precisely its substituted tree
+to expected. At $\mathsf Q$, matching bits are popped from expected
+and pending until expected is empty. Unequal or exhausted pending
+input rejects. Two complete tree words cannot be proper prefixes
+of one another, so success removes exactly the first pending tree.
+At $\mathsf G$, two transfers prepend expected in its original
+order to pending and empty expected. Reversed premise order puts
+the first premise on top. At $\mathsf E$, dispatch peeks pending:
+empty accepts; otherwise it restores the peeked bit, clears the old
+cursor and copies unchanged full ROM to cursor. It skips the fixed
+initialization record once, then reads a user selector. Skipping that
+record consumes only its ROM bits; its literal pushes and $\mathsf G$
+are not executed. Hence clause indices and candidate scripts remain
+exactly as before.
+
+At trial setup, input, goal, expected and all field scratch are empty. Copy
+the persistent counter to input, clear cursor, copy full ROM, and
+enter the execution decoder directly. Executing the initialization
+record builds precisely the original goal on expected, and $\mathsf G$
+transfers it to the empty pending stack. $\mathsf E$ enters dispatch
+with nonempty pending, so this setup cannot accept. It leaves input,
+counter, ROM, pool and field scratch unchanged; temporary and expected
+are empty. The following skip reaches exactly the first true clause.
+These claims hold for arbitrary finite candidate words. Each trial
+therefore begins at the same logical proof-search boundary as in Part I.
+
+All normal returns establish the empty scratch-stack preconditions
+just used. On rejection clear every stack except the persistent
+counter, unchanged ROM and old cursor, including a partially parsed
+pool and partially restored stash. Counter increment does not read
+cursor. It carries over leading ones, replaces the first zero by one,
+and restores carried bits as zeros; carry past the end appends a new
+zero digit. Setup clears the old cursor before its initialization copy
+and execution. Thus a rejected partial operation cannot leak state into
+a later trial. The reset and setup loops terminate on finite words.
+
+After initialization, induction over certificate nodes proves that a node script replaces
+its matching pending judgment by its children and then discharges
+them, leaving any previous pending suffix untouched. Conversely
+attach the ordered instantiated premises to the first pending proof
+position after each successful clause record. Empty pending gives a finite
+ground proof of the original goal in the unchanged 61-clause system.
+Both constructions use bounded finite trees and strings.
+
+\section{Binary realization and finite projection}
+A file consists of eleven top-first words separated and enclosed by
+delimiters. The four logical symbols blank, delimiter, bit-zero and
+bit-one are respectively $00,01,10,11$. The first delimiter is at
+relative binary cells 0 and 1. There is a $00$ guard at $-2,-1$;
+the right exterior is blank. To the left of the scratch interval
+contents may be arbitrary. A canonical instruction entry has head
+at $-2$.
+
+\paragraph{Cold startup.}
+The initializer prints the 7,252 ROM bits densely, then expands each
+bit $b$ into the represented pair $1b$. The greatest zero run in this
+fixed payload is five. It prints six zeros, a leading sentinel one,
+the payload, a trailing sentinel one, and eight zeros. This is a fixed
+7,268-bit word. The existing block printer uses width eight, 909 blocks,
+and four padding zeros, taking 852,665 steps.
+
+After finding the right six-zero marker the converter erases the
+trailing sentinel and works right to left. At a frontier $j$, the
+unprocessed prefix ends at $j$, the next two cells are zero, and the
+already expanded suffix starts at $j+3$. It erases the next source
+bit $b$, writes a high one at $j+2$, and shifts the expanded suffix
+right by one cell while carrying $b$. Each old high bit is one;
+the first zero high bit ends the carry. The reverse scan walks the
+new high bits back to the erased zero, establishing the same
+frontier invariant one position left. A zero source bit probes
+left to a one or the six-zero marker, then restores the frontier.
+The leading sentinel prevents source zeros from blending with the
+marker. Processing that sentinel creates a leading $11$ pair;
+detecting the left marker changes it to the last leading $01$
+delimiter. Fixed walks install the other delimiters and the two
+zero guard bits. The final scan appends the trailing delimiters and
+returns to the guard.
+
+For this theorem the initializer obligation is only its single,
+fixed blank run. Two implementations replay that entire run, using
+a byte array and a set of signed coordinates. After
+$B=106,149,051$ transitions the head is at $-7277$, at the first
+delimiter of precisely the required 7,264-symbol logical file.
+Both guard bits and the right exterior are zero, and 911 harmless
+ones remain left of the guard. No earlier transition halts or
+enters the file engine. The second replay checks the projected
+literal table on every one of those transitions. Thus bounded
+finite induction verifies this constant postcondition in EFA;
+no uniform decompression claim is needed. Two further boot moves
+enter the canonical first instruction. The raw initializer has
+1,179 printer states and 100 converter states.
+
+\paragraph{Addresses and stack operations.}
+The 121 addresses require seven scratch bits at $-3,\ldots,-9$.
+Entry refreshes the guard, overwrites the entire address, then decodes
+the operation and stack group on its rightward sweep. It reaches home
+in exactly 16 transitions regardless of previous scratch contents.
+The file core skips delimiters to its chosen operand. Push shifts
+the following suffix one logical cell right, carrying the displaced
+symbol until the final delimiter reaches a blank. A nonempty pop
+remembers its bit, shifts the remaining suffix one logical cell left,
+and clears the old last delimiter. An empty pop is detected at the
+delimiter itself. All operands are below eleven, so seeking a valid
+operand never reaches the exterior blank. In each shift the copied
+prefix agrees with the required new suffix and the remaining suffix
+is untouched. Induction on its finite length proves the
+file contract. Return scans left to the guard and reports empty/push,
+zero-pop or one-pop. The scratch address selects the right successor
+while the head returns to $-2$, also in 16 moves. It preserves both
+file and scratch.
+
+The four-symbol core is implemented with binary reads and writes
+that reach the next aligned logical control in at most four moves.
+The local proof checks every logical read symbol and both neighboring
+bits; its pre-read head bounds stay inside that four-cell window.
+The completed-outcome anchors are the only replacements in the raw
+relocated binary core. The other 596 action equations are checked
+literally. Only a completed aligned operation can enter an outcome.
+The full binary compiler has 1,408 checked local cases. Its arbitrary
+file-size proof is the preceding shift invariant, not a bound on
+tested file lengths.
+
+\paragraph{Projection to 1,922 controls.}
+The raw engine has 1,065 states; together with the loader it has
+2,344. Mark the actual blank startup and boot rows, all
+$121\cdot2^7=15,488$ instruction-entry windows, all 237 possible
+instruction/outcome returns, and all 816 live core windows.
+Home reads a delimiter only; operand seeking reads a delimiter or
+data bit. The trap cannot occur on a represented file, and completed
+anchors are treated by the return windows. All other live core
+controls admit all four read symbols and all neighboring bits.
+
+The supplied integer map sends the raw start to 0 and every covered raw working
+control to a working control of $M$, and sends raw halt to 1922.
+For every covered raw row $(q,b)\mapsto(w,d,u)$, the corresponding
+literal row of $M$ is
+\[
+             (f(q),b)\mapsto (w,d,f(u)).
+\]
+All 3,925 covered equations are checked against an independent
+text-table parser. An independent coordinate-set simulator obtains
+the same mask over all 4,688 raw state/bit positions. The row counts
+by phase are 2,212 startup/boot, 842 entry, 478 return, and 393 core.
+Every final working class appears and there is exactly one covered
+row entering halt. The full return-glue check also tests 363 choices,
+including irrelevant outcomes, and three corruptions are rejected.
+The valid-family checks use only the 237 feasible returns.
+
+The unbounded file and scratch invariants put every runtime step in
+one of these families. Induction on a raw run therefore preserves its
+whole tape, head and projected control in $M$. For the converse,
+compare an alleged literal halting rectangle to a sufficiently long
+valid raw expansion as bounded explicitly below. Determinism gives
+the same tape and control projection at each step. No working raw
+control has terminal image, so a terminal rectangle forces actual
+raw acceptance. No assertion is needed about unobserved row behavior.
+
+\section{Elementary bounds proved inside EFA}
+Put $R=7252$, $N=121$, $K=366$. The last constant exceeds the total
+number of literal and variable tokens in any clause conclusion and
+premises, and also the fixed goal length. These values are checked
+from the unchanged source and the new records.
+
+For a candidate of length $L$ there are at most $L+1$ record requests:
+each successful selector consumes a bit. The additional initialization executes once per trial and its fixed
+record is skipped before each selector. All parsed parameter bits,
+including a final partial tree, total at most $L$.
+Each field occurs at most $K$ times in its record. Total generated
+head/premise material is therefore bounded by $K(2L+2)$ plus the fixed
+goal. A current pool contains at most $L$ bits. During a splice stash
+holds a reversed pool prefix and temporary at most one selected
+field; these are restored rather than permanently accumulated.
+Outstanding positions are bounded by the consumed tree length plus
+one, and field depth by five. ROM and cursor contribute at most
+$2R$, and counter/input and clearing workspace are linear in $L$.
+Consequently the following ample bound covers total stack contents,
+including setup, the fixed initialization record, intermediate splices,
+rejection and carry:
+\[
+             M(L)=32(R+K+100)(L+2)^2.
+\]
+
+Every parse iteration consumes input or pool. The field-depth loop
+consumes at most five markers, and its scans consume the indicated
+disjoint pool prefixes. Move, copy, clear, and comparison loops
+consume their source words. Decoder and skip iterations consume
+cursor. There are at most $L+4$ decisions, including initialization, at most $R+1$
+decoded positions per decision, and at most $M(L)+3$ bit iterations
+in each work scan. The bounded field count and literal-phrase
+length are absorbed by the fixed instruction factor. Hence
+\[
+ T(L)=100(N+1)^2(R+1)(L+4)(M(L)+3)
+\]
+bounds all VM instructions for one candidate, including setup,
+rejection and counter increment. A malformed candidate cannot trap
+the machine forever.
+
+There are at most $M(L)+12$ logical file cells. The address sweeps,
+seek, shift and return cost fewer than $100(M(L)+40)$ binary steps
+per VM instruction. Thus
+\[
+             U(L)=100(M(L)+40)(T(L)+1)
+\]
+bounds the physical work of a complete trial and its administration
+after cold startup. All three bounds are fixed polynomials.
+
+A script of length $L$ has shortlex rank less than $2^{L+1}$.
+Every previous candidate has length at most $L$. The total duration
+up to acceptance is therefore at most
+\[
+             t(L)=106149051+2+2^{L+1}U(L).
+\]
+Simulate to this bound, stopping at first halt, and print the complete
+rectangle defined in Section 1. Its code is less than
+$2^{20(t(L)+2)^2}$. The unchanged ordinary-proof-to-script map is
+elementary by Part I. Its proof does not eliminate arbitrary logical
+cuts. Composing it with these fixed polynomials and exponentials is
+elementary. One can enlarge the finite constant in the previous
+fixed-height envelope, or use two further fixed exponentials as
+slack. No height depends on the input's quantifier depth.
+
+For the reverse, suppose a literal history has $t$ transitions.
+The initial file contains 7,264 cells and one VM instruction increases
+file size by at most one. Expand cold startup, the two boot moves, and at most $t+1$
+VM instructions, stopping early only at actual acceptance.
+The file size during this expansion is at most $7264+t+1$, and
+\[
+ D(t)=106149051+2+100(t+2)(7264+t+40)
+\]
+bounds its literal duration. If acceptance has not occurred, positive
+instruction cost ensures this expansion covers time $t$.
+Compare its full configurations against the proposed history by the
+row-projection equation. A final terminal control then contradicts
+the working image at time $t$. Thus actual acceptance occurs in
+the bounded expansion. Track the finite pending-child annotations
+to recover a ground clause proof, then apply Part I's reverse
+syntactic map to an ordinary refutation.
+
+All arrays in these constructions are bounded by the displayed
+elementary terms and the inherited elementary syntax bounds.
+Their invariants express equality of finite strings, matching clause
+instances, pending proof positions, stack contents, and literal rows.
+They are bounded formulas in $\EFA_1$; bounded induction proves
+preservation. Finite startup and row checks can be represented by
+their explicit finite traces. This proves the theorem in EFA itself.
+It imports no PRA consistency conversion and changes no consistency
+notion.
+
+\section{Evidence and reproducibility}
+The semantic verifier expands every codeword independently to its
+primitive operation sequence and checks all 61 records, containing
+4,422 primitive operations. It tests 366 complete record
+postconditions with arbitrary pending, input and old-pool suffixes, and rejects
+732 mismatched/truncated trials. Separate entry tests check 180 pool
+restorations at every valid distance and 24 parses that retain old
+pool and input suffixes. Thirty reset-to-selector tests verify complete reinitialization. Twenty additional cases execute and skip the initialization record with arbitrary retained input, counter and pool suffixes. A zero-parameter clause is also tested.
+All ten original EFA certificate fixtures pass: binary power terms,
+capture-avoiding substitution, a bounded formula with parameter,
+both power axioms, the order definition, parameterized bounded
+induction, MP, generalization, and universal instantiation.
+Each fails with its wrong goal and its truncated script.
+
+The independent physical replay enumerates windows without calling
+the coverage generator, then compares its complete mask and every
+projected action. Its local replay in this packet reproduces the
+same mask hash
+\begin{center}\small
+\nolinkurl{cfc354e16288db173b42e58678bea136bfde24bc951da7c23d2bf6849a70b343}.
+\end{center}
+These finite tests bind the physical constants and catch mistakes.
+The general parsing, restoration, file, and internal witness
+arguments above establish the unbounded claims.
+
+With Node 24 and no external packages, run:
+\begin{lstlisting}
+node build.mjs
+node semantic.mjs
+node independent.mjs
+node verify-corruptions.mjs
+\end{lstlisting}
+The build is fixed to six literal phrases, unary splice operands, retained trial fields, deferred cursor clearing and dense-printer width eight; it does not
+continue an open-ended search. The two partial-fold orders are
+recorded and the 1,922-state one is selected. The source, literal
+table, integer map, image, receipts, donor provenance, ordinary proof
+and complete volume are bound by the release manifest.
+
+The prior parameter-pool implementation was independently reviewed.
+The new fixed-goal record and exact physical binding are described
+above and included in the new review packet. The conclusion is a
+paper proof with finite replay evidence. It is not a Lean formalization. The historical
+303-state compact calibration remains outside this result.
+\clearpage\part*{The E/Q exchange}\setcounter{section}{0}\renewcommand{\thesection}{\arabic{section}}
+
+Date: 2026-11-27. This is an additive author proof and executable certificate. The inherited EFA1922 source proof was independently reviewed. The new 1887-state transfer below has passed a separately written literal startup/window checker; review of this new paper by another researcher is still pending.
+
+\section{Exact endpoint}
+Let EFA1 be the exact ordinary first-order binary-power presentation in the frozen EFA1922 manuscript and its included ordinary-proof/efa9840 source. Formulas and cuts are unrestricted, and proofs may cite earlier lines. Let Con(EFA1) be its ordinary proof-list consistency statement. The source specification is byte-for-byte unchanged, SHA256 \texttt{68c9ea53\allowbreak{}07d243d8\allowbreak{}1dd75496\allowbreak{}945ecfb7\allowbreak{}3a73f3da\allowbreak{}39a35e46\allowbreak{}d0b09d7e\allowbreak{}cd690eaf}, with the same 61 clauses and both ordinary proof conversions. No different consistency criterion is introduced.
+
+The proposed transferred theorem is
+
+\begin{quote}\small\ttfamily EFA1 proves Con(EFA1) iff there is no full literal halting history of M1887.\end{quote}
+M1887 is efa1887.tm, SHA256 \texttt{7811e5dd\allowbreak{}d9ae66db\allowbreak{}50d2a754\allowbreak{}4bcfb77a\allowbreak{}bab0a8d0\allowbreak{}462a93ae\allowbreak{}6abb3325\allowbreak{}622814d4}. It has 1887 working states, start 0, terminal 1887, two tape symbols, and 3774 printed transitions. The head starts at 0 on the all-zero two-way tape. The terminal has no outgoing transitions.
+
+This is a conventional written arithmetic proof, not a Lean theorem or a serialized formal derivation. It uses the conventional full-history predicate throughout. There are no circuit-compressed histories in this result.
+
+\section{Explicit relation to the reviewed baseline}
+The reviewed EFA1922 table hashes to \texttt{e9de5aaa\allowbreak{}6217c1b2\allowbreak{}1e915345\allowbreak{}3be2c3ec\allowbreak{}2ca777e1\allowbreak{}cb9c03b1\allowbreak{}700b140b\allowbreak{}d45fc6bf}; its source manifest is \texttt{a4b9e4e1\allowbreak{}76fd844c\allowbreak{}20ee6620\allowbreak{}9861deb3\allowbreak{}672fb478\allowbreak{}1fec3d56\allowbreak{}80aeeaae\allowbreak{}d1fa159c}. The complete implementation proof efa1922.tex hashes to \texttt{88445ac8\allowbreak{}fe3c074c\allowbreak{}a3bd5842\allowbreak{}a59e5ca6\allowbreak{}36523959\allowbreak{}9c18c15b\allowbreak{}5ed6fee4\allowbreak{}13411174}. Copies of that proof, the complete PDF, the original ordinary-proof manuscript, the prior review and exact compiler are under reviewed1922/.
+
+There are exactly two semantic source edits, printed in baseline-to-candidate.patch. The compiler can reverse selected children in the fixed prefix tree, and vm.mjs selects only bit 8 of that option. This exchanges the two leaves below prefix 1000: E changes from 10001 to 10000, and Q changes from 10000 to 10001. Every other leaf and every raw unary C operand is unchanged. The execution decoder and the skipping decoder are built from that same tree.
+
+verify-transfer.mjs imports the actual reviewed compiler, checks its hash and the source hash, and checks that the new compiler with option zero reproduces the exact old program, records, bootstrap, initial image, entry and code table. It then checks the sole E/Q exchange, equality of all primitive record images, all record lengths, and the fixed 121-instruction, 11-stack, 7252-ROM-bit and 40-bootstrap-bit parameters. The bytecode emitter also decodes every generated record and compares its primitive stream.
+
+For an arbitrary finite candidate, relate positions in the two fixed ROM streams by record number and codeword number. At related positions the decoded operation and unary operand are identical. Literal words push identical strings; C restores the identical chosen parameter field; Q compares the same trees; G adds the same goal; E dispatches under the same condition. The same relation holds while skipping because both skip trees use the exchanged leaves. All data stacks, remaining candidate bits and pending goals are equal at corresponding codeword boundaries. Induction over consumed codewords proves identical trial verdicts and identical proof annotations.
+
+The fixed 40-bit initialization still expands to the reversed 23 goal bits followed by G,E. Setup copies the counter to candidate input and runs that initialization. Every subsequent nonempty-goal dispatch skips it before selecting one of the same 61 true records. It is neither selectable as a clause nor recorded as a proof node. All rejection cleanup and retained-field arguments are unchanged. Thus this finite re-encoding preserves both directions of the ordinary consistency calibration, including malformed candidates and unused trailing input. This paragraph supplies the general argument; the finite fixtures are not a replacement for it.
+
+\section{New physical quotient certificate}
+The exchanged raw table has 2341 working controls. It uses the unchanged 1065-control raw engine, the 1176-control dense printer and the 100-control converter. Its exact observed-row mask is mask.bin, SHA256 \texttt{21f9ff50\allowbreak{}1945233d\allowbreak{}2dd672d7\allowbreak{}c9cca3cf\allowbreak{}65b441a1\allowbreak{}928cc96a\allowbreak{}55aa39af\allowbreak{}875f24df}. The raw action-array hash is \texttt{64a18f39\allowbreak{}8c72eb30\allowbreak{}535a29b9\allowbreak{}e6307de0\allowbreak{}ac84fd16\allowbreak{}0c7a38ac\allowbreak{}f4ec8c7f\allowbreak{}056074b3}, serialized as the native Int32 byte array recorded in receipt.json. The portable binding is the source reconstruction and literal map equations, not that platform-specific byte serialization alone.
+
+map.json, SHA256 \texttt{67bf3d73\allowbreak{}0792b39d\allowbreak{}e28f7f88\allowbreak{}3ce7067c\allowbreak{}6cfb124d\allowbreak{}77fcd24e\allowbreak{}094d9454\allowbreak{}098647d7}, gives a total class assignment on every covered raw working state. Uncovered states have -1. Every covered image is a working state below 1887, every final working state occurs, and raw halt is separately mapped to 1887. In particular the start maps to zero and no covered working state maps to halt.
+
+For each of the 3922 covered raw rows (q,b), let its raw action be (w,d,r). The literal candidate row (map(q),b) is checked to equal (w,d,map(r)), with the separate halt convention. The quotient finder uses reversible union operations: when two observed rows overlap it requires identical write/direction and recursively identifies their targets; any conflict with output bits, directions or terminal separation rolls the whole attempted union back. This search is only a way to find the map. Correctness uses the final finite equations, checked independently of the union algorithm.
+
+The earlier arbitrary-file proof places every raw execution row in the covered set: cold start/boot, all entry address overwrites, every feasible return, and the local four-symbol core windows. It applies to the exchanged raw compiler because its high-level source has the same fixed interface, and all finite entry/return/core instances are rechecked. Induction on physical transitions therefore preserves the complete tape and head exactly, replacing only the working control by its map. At any reached raw halt the final machine halts on the same step. Conversely, no image of a reached raw working state can be terminal. There is no slowdown or macrostep identification in this quotient.
+
+For clarity about the reverse implication inside EFA1: given a literal M1887 history of duration t, EFA1 can construct the elementary bounded raw simulation for t steps. Until either trace first halts, the covered-row equations force identical tapes, heads and related controls. A raw halt earlier than t would contradict the supplied history's nonterminal intermediate rows. A final M1887 halt cannot be the image of a covered raw working control. Thus the raw run halts at t. The frozen source extractor then yields an ordinary EFA1 refutation. This uses exponentiation to allocate full bounded traces, which is available in EFA1.
+
+\section{Full-history encoding and resource bounds}
+The encoding is exactly the EFA1922 convention, with only the literal final control and working-state bounds changed to 1887. For duration t, write 1\textasciicircum{}ell 0 and the ell-bit binary t+1, where ell=floor(log2(t+1))+1, followed by t+1 complete configuration rows. A row contains all 2t+1 tape bits at positions [-t,t], a one-hot head marker of length 2t+1, and twelve control bits. Its width remains 4t+14. The word w is encoded as 2\textasciicircum{}|w|+value\_2(w), MSB first. Check the blank initial row, every individual table transition, nonterminal intermediate controls, and the terminal final row. The complete code is below 2\textasciicircum{}\{20(t+2)\textasciicircum{}2\}. Twelve control bits are retained even though fewer would suffice.
+
+Set R=7252, N=121 and K=366. For script length L retain the reviewed bounds
+
+\begin{quote}\small\ttfamily M(L)=32(R+K+100)(L+2)\textasciicircum{}2,\\[0.3em]T(L)=100(N+1)\textasciicircum{}2(R+1)(L+4)(M(L)+3),\\[0.3em]U(L)=100(M(L)+40)(T(L)+1).\end{quote}
+Every record and bootstrap length is unchanged. The source's bounded trial and malformed-input invariants therefore retain those majorants after the E/Q re-encoding. The exact cold-start duration is now B=106149059. Use t(L)=B+2+2\textasciicircum{}\{L+1\}U(L). The fixed elementary ordinary-proof-to-script transformation from the reviewed source composes with this bound and the full-history encoding in EFA1. Enumeration remains the same actual deterministic blank search, not a machine taking a proof as extra input.
+
+For the converse retain D(t)=106149059+2+100(t+2)(7264+t+40). The initial logical file has 7264 symbols, and a supplied t-step physical history permits the same bounded replay/extraction argument from the frozen proof. The quotient changes neither physical duration nor tape contents. No formula rank, proof-tree-size restriction, witness compression assumption or change of proof sharing is used.
+
+\section{Reproduction and finite evidence}
+Run node verify-transfer.mjs, node rebuild.mjs, node semantic.mjs, node independent.mjs and node verify-corruptions.mjs, with no external modules or network. Rebuild reproduces the exact printed table and raw-state map from raw merge order seed 140. The separate signed-coordinate checker does not import quotient.mjs. It reconstructs the raw source, parses every printed transition, replays all 106149059 startup moves and two boot moves, and checks the projected action at every step. It independently reconstructs all 15488 emission cases, 237 feasible returns and 816 core windows, yielding exactly the stored mask. It confirms all 1887 working images and exactly one covered halt row. A deliberately corrupted initial write is rejected.
+
+The unchanged semantic checker passes all 61 clause images, 366 instantiated records, 732 malformed/truncated cases, 180 pool cases, 24 tree parses, 30 resets, 20 bootstrap cases and ten ordinary-EFA witness fixtures and controls. These checks bind the finite implementation; the unbounded source invariants above establish the theorem.
+
+The search was bounded: 512 deterministic raw merge orders for the exchanged source, and separately 512 for the exact reviewed source. The best exchanged-source result was 1887 at seed 140. The direct reviewed-source result was 1894 at seed 289; its sibling packet has no codeword change. Neither result is a minimality claim. The two legacy exact-target fold orders were also inspected, and the initial quick search was 12 trials. Those exploratory files remain outside this frozen candidate. 
+
+\clearpage\part*{Fusion of the nonterminal return}\setcounter{section}{0}\renewcommand{\thesection}{\arabic{section}}
+
+\paragraph{Statement.} In elementary function arithmetic (EFA1), the ordinary first-order consistency predicate of the appended manuscript is equivalent to absence of a full written blank-tape halting history of the binary table \texttt{efa1764.tm}. The start control is 0 and the separate halt label is 1764. No cut-rank restriction is imposed on ordinary proofs.
+\paragraph{Return fusion.} At the last address bit of each nonterminal return, the EFA1887 raw decoder preserves that bit, moves right to a zero guard, writes zero there and returns left, then writes the low bit of the successor address and moves left. The EFA1764 raw decoder writes the successor bit and moves left immediately. Both enter the same emission suffix at the same head and tape. The stack invariant ensures the guard was already zero. The next six address bits, all stack operations, the 7,252-bit ROM, startup and halt branches are unchanged.
+\paragraph{Finite coverage.} The new raw machine has 2,343 working controls. Calibration considered arbitrary input scratch patterns, each feasible pop, 15,488 emitter cases, 237 returns and 816 core windows. The finite 106,149,059-step blank startup was replayed. On each of the 3,562 covered control/read pairs, the printed quotient writes the same bit, moves in the same direction and enters the projected next control. The coverage proof extends by induction on completed VM instructions and the inspected prefixes within an instruction. Halt has a distinct image. An independent literal parser checked the row equations and rejected a changed first write.
+\paragraph{Time bounds.} Expand each fused nonterminal return into the three parent actions. This takes an entire new raw halting run of length $t$ to an old run of length at most $3t$. Contracting those triples takes an old run of length $s$ to one of length at most $s$. For either raw quotient, deterministic replay from blank for a supplied literal duration yields the reverse map, since every reached raw step is covered.
+\paragraph{History coding.} A \emph{full} history of duration $t$ prints $t+1$ consecutive rows, each with $2t+1$ tape bits, $2t+1$ one-hot head bits and 12 control bits. With the parent's self-delimiting duration the numerical code is bounded by $2^{20(t+2)^2}$. Thus EFA1 can reconstruct the other blank computation using the duration bounds above and check it by bounded induction. The inherited ordinary proof-to-history and history-to-proof transformations give both directions of the stated equivalence. The following pages supply the baseline construction and proof.
+\clearpage\part*{Predecessor-aware emission}\setcounter{section}{0}\renewcommand{\thesection}{\arabic{section}}
+
+\paragraph{Statement.} In elementary function arithmetic (EFA1), the ordinary first-order consistency predicate of the appended manuscript is equivalent to absence of a full written blank-tape halting history of the binary table \texttt{efa1737.tm}. The start control is 0 and the separate halt label is 1737. No cut-rank restriction is imposed on ordinary proofs.
+\paragraph{Reachable scratch addresses.} Keep the 2,343-state raw EFA1764 machine. When instruction $i$ returns to instruction $j$, the stack core has preserved the scratch address of $i$. The fused return replaces only its low bit by the low bit of $j$. Thus the emitter for $j$ needs only the higher bits of a predecessor of $j$. The start emitter still admits every scratch value at boot. The instruction table supplies all predecessors, including every feasible pop result. Each suffix re-establishes the full address of $j$ at the next boundary. This gives an induction on instructions starting at the blank bootstrap.
+\paragraph{Projection.} The new calibration checks 345 emitter patterns, 237 return cases and 816 core windows. On all 3,530 covered raw rows the quotient performs the same write and movement with the projected successor. A separate parser checked every equation and the single covered halt row. Every intermediate step of a blank execution is covered as part of its phase. Thus mapping a raw history to either quotient preserves its entire duration. Conversely simulate the raw table from blank for the duration of a supplied quotient history. Bounded induction identifies every head, tape and projected control. This recovers raw halting at the same time and handles many-to-one state classes without a choice of preimages. The EFA1764 paper follows.
+\paragraph{History coding.} A \emph{full} history of duration $t$ prints $t+1$ consecutive rows, each with $2t+1$ tape bits, $2t+1$ one-hot head bits and 12 control bits. With the parent's self-delimiting duration the numerical code is bounded by $2^{20(t+2)^2}$. Thus EFA1 can reconstruct the other blank computation using the duration bounds above and check it by bounded induction. The inherited ordinary proof-to-history and history-to-proof transformations give both directions of the stated equivalence. The following pages supply the baseline construction and proof.
+\clearpage\part*{The first address exchange}\setcounter{section}{0}\renewcommand{\thesection}{\arabic{section}}
+
+\paragraph{Statement.} For the ordinary first-order EFA proof predicate of the appended manuscript, EFA proves that its consistency is equivalent to full blank-tape nonhalting of \texttt{efa1734.tm}. This is a binary machine with initial label 0 and separate terminal label 1734.
+\paragraph{Address change.} Transpose the instructions at addresses 25 and 26 in the header of EFA1737. Apply the same permutation when emitting every push or pop successor. The two machines execute the same instruction on the same stack. Compare them after each emission. Their heads and stacks agree, and their scratch words name the same instruction in the respective address systems. Both return paths select the same VM successor or halt. For a working successor each fused return replaces its own low bit and the suffix writes the remaining six address bits. This reestablishes the relation. All intermediate scans have the same physical lengths because the layouts have equal width. Initial setup takes the same 106,149,059 moves. Thus the first halt times coincide whenever either run halts.
+\paragraph{Finite checks.} The new calibration covers 345 emitter cases, 237 return cases and 816 core windows. Of the raw transition rows, 3,530 are required by those phases and setup. The printed quotient preserves the projected action on all these rows, including the one leading to halt. The coordinator reproduced the table and map, and ran the independent row checker. An intentional write corruption fails. The new table was the best of 168 recorded trials.
+\paragraph{Internal comparison.} Given either complete history of duration $t$, EFA runs the other literal table for $t$ moves. Bounded induction applies the phase relation to prefixes, so its final control is terminal too. The intermediate tapes can differ in address bits. Each new full rectangular history has the bound $2^{20(t+2)^2}$ of the parent. Composing the two maps with the EFA1737 proof below preserves the ordinary unrestricted proof predicate.
+\end{document}

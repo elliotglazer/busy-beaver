@@ -15,3 +15,15 @@ The checks in this packet ran with Python 3.14.7 and Node.js 24.22.3 on Windows.
 | V09 | From the author's archived C₀ checkpoint, run `python3 -B replay.py --output-root <new directory>` on Linux and `python -B -X utf8 replay.py --direct-only --output-root <another new directory>` for the direct variant. | The full replay verified all 4,115 manifest files and regenerated the primary construction. Blank initialization took 65,181 steps for the primary and 65,209 for the direct variant. The full Windows attempt encountered a path-quoting error; the unmodified Linux run passed. The [receipt](c0/REPLAY.json) records the checkpoint hash and checker versions. |
 
 The ZF/ZFC paper checks the four gate-padding cases against the pinned source rather than claiming a fresh end-to-end Lean build of Chang's proof. Other inherited kernel receipts and published all-natural contracts are identified in the [proof inventory](EVIDENCE.md). These resource and syntax arguments are required to pass from a finite computation to the quantified SEFA theorem.
+
+## Version 2.0 checks
+
+| ID | Procedure | Assertion tested |
+|---|---|---|
+| V10 | Follow the [Q reproduction instructions](q/README.md). | The nine-cell quotient preserves write, direction and mapped successor on each admitted control/window pair. Both exterior bits are included. Check the phase seeds, halt image, literal table, and corrupted inputs. |
+| V11 | Follow the [EFA reproduction instructions](efa/README.md). | Bind the ordinary checker, stack code, layout permutations and feasible physical transitions to the literal 1,732-state table. The certificate rejects corrupt transition and quotient inputs. |
+| V12 | Run V01 and V02 at the tagged checkout, then compare V01 with the checked-in table bindings. | Twelve literal tables, thirteen active TeX/PDF pairs, and exact file coverage by the packet manifest. Additional PDFs used as historical sources are identified by the individual paper inventories. |
+
+The recorded V03–V09 runs apply to the v1.0 inputs at commit `d8b282e25543c11af10296749d58edf0b1ea3eb0`. Their scope and historical failures are preserved. Version 2.0 adds new receipts for Q and EFA. Hashes in the collection bind the exact documents and evidence to the release tree.
+
+The [edition 2 replay receipt](review/edition-2-replay.json) records the coordinator's isolated complete Q replay, selected EFA reproduction and corruption checks, and PDF page counts for all thirteen current papers.

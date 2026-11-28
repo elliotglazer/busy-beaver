@@ -1,0 +1,12 @@
+import {readFileSync,writeFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+const history=readFileSync('hill.ndjson','utf8').trimEnd().split('\n').map(s=>JSON.parse(s));
+if(history.length!==120||history.some((r,i)=>r.layout!==200+i||r.seed!==32))throw Error('trial completions');
+const winner=history.slice().sort((a,b)=>a.states-b.states||a.layout-b.layout)[0];
+if(winner.states>=1734)throw Error('no improvement');
+const tag='layout'+winner.layout+'-seed32',literal=readFileSync(tag+'.tm'),map=readFileSync(tag+'-map.json');
+const sha=x=>createHash('sha256').update(x).digest('hex');
+writeFileSync('efa'+winner.states+'.tm',literal);
+writeFileSync('hill-map.json',map);
+writeFileSync('hill-winner.json',JSON.stringify({...winner,sha256:sha(literal),mapSha256:sha(map),historySha256:sha(readFileSync('hill.ndjson')),trials:history.length})+'\n');
+console.log(readFileSync('hill-winner.json','utf8'));
