@@ -1,0 +1,41 @@
+# A one-predicate presentation to try for I0
+
+This is a proposed mathematical specification for a smaller search. The [two measured tables](i0-experiment/README.md) implement other presentations. There is no measured state count for this specification.
+
+## The theory to compile
+
+Use ambient ZFC with Separation and Replacement for formulas of the expanded language with a binary relation \(J\). Write \(W=\mathrm{dom}(J)\). The following additional requirements are first order and use a fixed finite vocabulary.
+
+* \(W\) is transitive and contains every ordinal. Every ambient set of members of \(W\) is included in a member of \(W\).
+* \(J\) is the graph of an injection \(j:W\to W\) preserving and reflecting membership. Every member of \(W\) belongs to some \(j(a)\). Close \(W\) under a fixed finite basis of rudimentary functions and the Gödel operations, and require \(j\) to commute with each operation on its arguments in \(W\).
+* Some ordinal \(\delta\) is fixed, some ordinal below \(\delta\) moves, and **every ambient subset of \(\delta\times\delta\) belongs to \(W\)**.
+
+Choice belongs to the ambient theory. All elementarity assertions below concern the pure membership language of \(W\). Including \(J\) in ambient Separation and Replacement lets us take its restriction to a set and form its critical sequence. In an implementation the first-order calculus must support substitution and equality congruence for the new graph predicate.
+
+By the inner model criterion (Jech, *Set Theory*, Theorem 13.9), the closure and covering hypotheses make \(W\) an inner model of ZF. For each fixed bounded formula its Boolean value is represented by a rudimentary function. Closure under composition and commutation with the basis give bounded elementarity. Gaifman's cofinality lemma in ZF then gives elementarity for each fixed formula. This suffices even for the use of coded satisfaction below. [Jensen, rudimentary functions and finite bases](https://www.math.cmu.edu/~laiken/papers/FineStructure.pdf) · [Schlutzenberg, use of cofinal bounded elementarity](https://arxiv.org/html/2006.01077v4#S3)
+
+## Interpreting this search in ordinary ZFC + I0
+
+Take a witness to the proper-ultrapower sentence in the [pinned I0 presentation](https://github.com/jamesyc/BusyBeaver/blob/88c1fdbbddb1f9759d9a12a6345acfecfbcdcbfc/I0-451/ProofSources/I0451/Logic/I0.lean). Use its definable constant-function map on \(W=L(V_{\lambda_0+1})\). The stage clause supplies membership preservation on any sufficiently large stage. For each fixed formula use reflection in \(W\) at a stage and its image (equivalently use bounded elementarity and cofinality first). The ordinals \(j(\alpha)\) are unbounded and \(j\) takes constructible stages to their corresponding stages. Thus the map is membership-cofinal.
+
+For the last clause take \(\delta=\sup_{n<\omega}j^n(\kappa)\), where \(\kappa\) is the critical point. All the iterates are below the original fixed \(\lambda_0\), so \(\delta\leq\lambda_0\). The sequence graph and every subset of \(\delta^2\) have rank at most \(\delta\), since \(\delta\) is a limit. They belong to \(V_{\lambda_0+1}\). The image of the sequence has the same supremum, whence \(j(\delta)=\delta\).
+
+This direction is relevant to EFA's bound on a proof printer. Replace \(J\) in each input proof line by its fixed ultrapower definition with fresh bound variables and the witness parameters. Instances of expanded Separation and Replacement translate to ordinary instances with these parameters. The finitely many extra axioms require fixed proof templates. Discharge the witness parameters by existential elimination. Once those templates are checked, the syntax transformation has an elementary bound regardless of the ranks of any sets mentioned in the proof.
+
+## Recovering the ambient rank required for I0
+
+Conversely take the least moved ordinal \(\kappa<\delta\). On ordinals \(j(\alpha)\geq\alpha\), by induction in the ambient expanded theory. The critical point is above \(\omega\). Inside \(W\) it is regular, since a cofinal map from a smaller ordinal would have the same pointwise values after application of \(j\) and would then have to be cofinal in \(j(\kappa)>\kappa\).
+
+For each \(\beta<\kappa\), \(W\) has no injection of \(\kappa\) into \(\mathcal P^W(\beta)\). Otherwise invert the injection on its range and use default value zero elsewhere. This surjects \(\mathcal P^W(\beta)\) onto \(\kappa\). Every subset of \(\beta\) in \(W\) is fixed and its powerset in \(W\) is fixed as a set. The image of the surjection would therefore miss \(\kappa\) while surjecting onto \(j(\kappa)\). This argument requires no well-order of the powerset in \(W\).
+
+By elementarity the same two properties hold in \(W\) for each \(\kappa_n=j^n(\kappa)\). The assertion holds throughout the ambient \(\omega\) by induction using the single formulas for regularity and the injection condition relativized to \(W\). Each \(\kappa_n<\delta\). Every ambient short cofinal map has a graph coded in \(\delta^2\), and every alleged injection of \(\kappa_n\) into the powerset of a smaller \(\beta\) is coded by its membership relation on \(\kappa_n\times\beta\). The indicated ordinal domains allow the empty rows to be reconstructed. These codes belong to \(W\), which reconstructs the same counterexample. Ambient Choice now makes each \(\kappa_n\) a regular strong-limit cardinal. For \(\lambda=\sup_n\kappa_n\), we have \(|V_\lambda|=\lambda\). The sequence is coded in \(W\) and \(j(\lambda)=\lambda\).
+
+Every member of ambient \(H_{\lambda^+}\) has a pointed well-founded extensional code on a subset of \(\lambda\). The ordinal domain, root and edge relation can all be supplied in \(W\). Well-foundedness is downward absolute and the transitive collapse in \(W\) gives the ambient object. This puts \(V_\lambda\) and **each subset** of \(V_\lambda\) in \(W\). Power Set *in \(W\)* now collects those subsets to give the correct \(X=V_{\lambda+1}\) as an element of \(W\). The hierarchy through \(\lambda+1\) agrees by transitivity and induction. In particular \(j(X)=X\).
+
+The two universes also compute the same \(L(X)\). They have the same ordinals, the same base and the same definable subsets at each successor stage by absoluteness of satisfaction for set structures. Relativizing pure formulas to \(L(X)\) restricts \(j\) to an elementary self-map there. Its restriction to \(V_\lambda\) has graph contained in \(V_\lambda\) and hence belongs to \(X\subseteq L(X)\). The limit \(\lambda\) is even and \(\kappa<\lambda\). This gives the relevant triple of Definition 2.5. Proposition 3.5 supplies the derived measure and an elementary ultrapower map onto \(L(X)\) that agrees on the required low ranks. [Schlutzenberg, Definitions 2.5 and 3.4 and Proposition 3.5](https://arxiv.org/html/2006.01077v4)
+
+Two details matter for the pinned first-order target. For a representative \(f\) use a transitive \(d\in L(X)\) containing every value of \(f\) and the empty set. Take the ambient set of all functions \(X\to d\) belonging to \(L(X)\). A predecessor modulo the measure of a member of this set has an equivalent representative in the set. Replace its values outside the constructible membership-agreement set by the empty set. The well-founded extensional quotient has a transitive collapse, giving the set-sized record in the pinned definition. For stage elementarity use the single ordinary formula for satisfaction in a **set** structure with a coded formula and assignment. The embedding fixes every natural formula code and maps each internally finite assignment pointwise. Applying elementarity to this fixed satisfaction formula handles all the host model's formula codes. It avoids any truth predicate for the proper class.
+
+## What remains
+
+The argument gives a candidate presentation and specifies the two proof translations that require independent audit. The finite rudimentary basis must be spelled out as actual instructions, and a native search must implement the expanded schemes. In particular, inserting the last displayed ordinal condition into a pure-membership decoder would omit the class predicate and its proof rules. The [published 451-state table](I0.md) searches a Berkeley calculus. Neither that table nor either generated generic table implements the present specification.

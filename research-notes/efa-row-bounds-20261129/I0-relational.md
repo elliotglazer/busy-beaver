@@ -1,0 +1,32 @@
+# Recovering elementarity from binary relations on a double powerset
+
+The [native source](i0-native/singleton_relation.py) replaces Chang's 651-operation elementarity formula. The new interpretation below is a paper argument. The 498-state [table](i0-native/singleton/candidate.tm) passed the native decoder checks. Independent review of the complete construction remains open.
+
+Take a transitive marker \(a\) closed under singletons, \(D=\mathcal P^2(a)\), and the [marked-choice axiom](I0-transitive-marker.md) for \(a\). The source writes transitivity as \(a\in D\) and singleton closure as \(\forall x\in a\,V(a,x,x)\). Chang's \(V(g,x,y)\) means that the Kuratowski pair of \(x,y\) belongs to \(g\). At equal coordinates the pair is the double singleton. On transitive \(a\) the written condition is equivalent to closure under singletons. A moved member rules out empty \(a\). Foundation gives \(\varnothing\in a\), so closure under singletons also rules out finite \(a\). [Pinned evaluation definition](https://github.com/jamesyc/BusyBeaver/blob/88c1fdbbddb1f9759d9a12a6345acfecfbcdcbfc/I0-451/ProofSources/I0451/AssignmentCode.lean)
+
+### The finite relation basis
+
+Each representative \(r\) gives a binary relation on \(D\) by \(V(r,x,y)\). The family must represent membership \(E\) and the full relation \(U=D^2\). In the smallest measured source the seed says that for every switch \(z\) some representative has trace \((z\in D\to x\in y)\). Switches inside and outside \(D\) supply both seeds. The one closure operation is
+\[
+G(R,S,T)=\neg((R^\smile;S)\cap T),
+\]
+where the complement is in \(D^2\) and the semicolon is relational composition.
+
+1. \(G(U,U,T)=\neg T\) since \(D\) is nonempty. Put \(P=G(E,\neg E,U)\) and \(Q=G(\neg E,E,U)\). By transitivity of \(D\) these are inclusion and reverse inclusion. Now \(Q^\smile;P=P\) by reflexivity and transitivity. Consequently \(\neg G(Q,P,Q)=P\cap Q\) gives identity \(I\) by Extensionality. Then \(G(I,S,T)\) gives pointwise NAND. Taking a full third argument supplies converse followed by composition up to complement. Using \(I\) gives separate converse and composition. Every finite expression in these operations has a representative.
+2. The proposed graph has at least one image in \(D\) for each point. Its edges preserve every represented relation. Preservation of \(I\) makes the image in \(D\) unique. Preservation of its complement makes the resulting map injective. All generated relations and their complements are preserved on edges in \(D^2\). The movement clause excludes an identity image for some member of \(a\).
+
+### Coding tuples inside \(D\)
+
+For \(b\subseteq a\) let \(t_0(b)=\{\{x\}:x\in b\}\) and \(t_1(b)=t_0(b)\cup\{\varnothing\}\). Both are subsets of \(a\). Their ranges are disjoint. The pair of any \(X,Y\in D\) has code \(t_0[X]\cup t_1[Y]\in D\). The projections must themselves be definable in the relation basis.
+
+1. Write \(M=E^\smile\) for the relation from a point to its members. The singleton relation from \(x\) to \(\{x\}\) is \(E\setminus((\neg I);E)\). This requires \(x\) to belong to the target and forbids any other member. The unary predicate for the empty set tests that the member row is empty.
+2. The relation comparing the \(A\)-row of \(x\) with the \(B\)-row of \(y\) for equality is the complement of \((A;(\neg B)^\smile)\cup((\neg A);B^\smile)\). To define the tag relation \(T_i(b,c)\), compare the member row of \(b\) to the elements obtained by going from \(c\) to a member and then taking the inverse singleton relation. For \(i=0\) require every member of \(c\) to be a singleton. For \(i=1\) also allow the empty set and require it to belong to \(c\). These unary restrictions use projection and Boolean operations. The tests give exactly the specified tags on subsets of \(a\).
+3. The \(i\)-th projection relates \(Z\) to \(X\) when the row of \(M;T_i^\smile\) at \(Z\) equals the member row of \(X\). Extensionality makes the answer unique whenever it exists. On the pair code above both projections exist, with values \(X,Y\). No tag of a set outside \(\mathcal P(a)\) can appear in a valid code. All its singleton elements would be in \(a\), so transitivity would put every original element in \(a\).
+4. Code tuples by iterated pairing. Unary predicates on codes are diagonal relations. Coordinate projections are finite compositions of the two projections. Atoms are obtained by composing with \(E\) or \(I\) and testing on the diagonal. Boolean operations are available. For an existential quantifier project the satisfying extended pair codes to their first coordinates, requiring the second projection to exist. Every pair has a code, and both projections are functional. Thus the computed truth predicates agree on all valid tuple codes. Equivalently, restrict each complement to the recursively defined set of valid codes. This is one induction in ZF on host formula codes. The map preserves both projections, so tuple images decode to the image coordinates. Preservation and reflection of each formula of \((D,\in)\) follow.
+
+### Ordinary consistency transfer
+
+For the forward interpretation take \(a=V_\lambda\) at the critical-sequence limit in Schlutzenberg's inner model. In the ambient ZFC model \(\lambda\) is a limit of inaccessible cardinals and \(|V_\lambda|=\lambda\). The graph of a bijection is a subset of \(V_\lambda\) since \(\lambda\) is limit, so it belongs to the shared \(V_{\lambda+1}\). The inner model has \(\lambda\)-DC. Transporting the order gives the [marked-choice axiom](i0-experiment/CHAIN-CHOICE.md) for \(V_\lambda\). The elementary self-map of \(V_{\lambda+2}=D\) preserves every relation generated from the two seeds by a finite expression: each has a parameter-free first-order definition over \(D\). Replacement on expression codes gives the family of traces. For the converse the preceding construction gives the full elementary map required in the [transitive-marker argument](I0-transitive-marker.md). The [ordinary proof translation](i0-native/INTERPRETATION-AUDIT.md) retains its fixed proper-ultrapower and forcing obligations. [Schlutzenberg, Corollary 4.3 and Theorem 8.5](https://arxiv.org/html/2006.01077v4#S4)
+
+The [finite regression](i0-native/check_relational.py) checks identity and NAND on four finite ranks and checks both tuple projections on 256 ordered pairs from a 16-point test domain. Tags for the finite test live in a larger finite set. No nonempty finite transitive set is closed under singletons.
+
