@@ -2,6 +2,10 @@
 
 This repository archives binary Turing machines, their proof arguments and the files needed to reproduce the implementation checks. State counts use working states and a separate halt state.
 
+## Numerical Busy Beaver bounds in weak arithmetic
+
+EFA + Con(EFA) rules out every EFA proof of an exact value for BB(187). For B = IΔ₀ + Ω₁, B + Con(B) rules out every B proof assigning a literal successor numeral to BB(217), and likewise to BB(218). These are paper proofs for the blank-tape step count. The [proofs, independent audit and 217-state table](research-notes/weak-bb-bounds-20261129/README.md) give the history and numeral conventions.
+
 ## November 28 research update
 
 The [NF arithmetic conservation appendix](research-notes/nf-arithmetic-conservation/appendix.pdf) derives agreement of NF, BZ and Mac on first-order arithmetic from the manuscript's finite-height construction. The [review record](research-notes/nf-arithmetic-conservation/AUDIT.md) covers the use of internally finite supports in nonstandard ground models.
