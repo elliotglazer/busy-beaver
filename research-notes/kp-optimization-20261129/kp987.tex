@@ -1,0 +1,57 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\KP}{\mathrm{KP}}
+\newcommand{\EFA}{\mathrm{EFA}}
+\newcommand{\Con}{\mathrm{Con}}
+\title{An elementary-arithmetic bound for KP at 987 states}
+\author{Busy Beaver constructions project}
+\date{29 November 2026 \quad Version 1.0}
+\begin{document}
+\maketitle
+\noindent\textbf{Theorem.} Let \(T\) be classical Kripke--Platek set theory with successor-closed Infinity, bounded Separation and Collection, and full first-order set induction with parameters. For ordinary proofs with cuts and the usual natural numbers of \(T\),
+\[
+ \EFA+\Con(T)\ \vdash\ \forall b\;\neg\mathrm{Prov}_T
+       (\ulcorner BB(987)=\dot b\urcorner).
+\]
+Here \(BB(k)\) is the maximum first-halting time for a binary blank, two-way tape with \(k\) working states and one separate halt. The dot inserts an actual numeral in the sentence whose proof is being tested. We prove the theorem for the accompanying literal table using the pooled-stack compiler and covered-execution invariant of the earlier KP construction. The proof and the finite checks have separate roles.
+
+\section{A smaller presentation of Infinity}
+Replace successor-closed Infinity by a nonempty set \(I\) such that every \(x\in I\) belongs to a \(y\in I\). Use exact bounded Collection, weak Union (an available set contains the union), Extensionality and full set induction. Ordinary KP proves the new Infinity axiom by taking an inductive set, and obtains exact Collection by filtering a collecting pool with bounded Separation.
+
+Conversely, set induction supplies an empty set and excludes self-membership. Thus \(I\) has at least two members. To form \(\{a,b\}\), strongly collect from \(I\) the values of the assignment taking one designated member to \(a\) and all others to \(b\). For bounded Separation on \(u\), send each satisfying member to itself and each remaining member to one fixed satisfying member, when there is one. Otherwise take the empty set. Filtering a weak union gives the exact union.
+
+Suppose ordinary Infinity fails. Call an ordinal finite if it and all its elements are zero or successors. This test is bounded. Every set \(S\) of finite ordinals has a finite upper bound: its union is an ordinal whose elements are finite, and a nonzero limit union would itself contain zero and be successor-closed. A nonempty bounded set of finite ordinals has a maximum by induction on its finite bound. This reasoning also applies to internally finite ordinals in a nonstandard model.
+
+By set induction, each \(x\) now has a transitive set containing it and a function on that set into finite ordinals, strictly increasing from a member to its containing set. A certificate packages domain, function and a set of permitted finite ordinals. Verifying transitivity, totality, range and strictness uses bounded tests on the supplied sets. Collect certificates for the children of \(x\). Take the union of their domains and the union of their graphs, extracting tuple components by bounded Separation from fixed iterates of union. At each vertex take the least rank it received. A certificate attaining that minimum for \(w\) contains every \(v\in w\), so the new rank of \(v\) is smaller. The union of the range bounds is a set of finite ordinals and hence bounded by one finite ordinal. Append \(x\), if absent, with the successor of the bound. The empty family is allowed. This establishes the induction step without choosing a certificate separately for every child. Apply the result to \(I\). A member of \(I\) attaining the largest assigned rank has a containing member of \(I\) of larger rank. Contradiction. This gives ordinary Infinity in the alternate calculus.
+
+\section{Removing the substitution checker}
+The 33 rules use falsity, implication, the universal quantifier, equality and membership. They retain classical propositional logic, generalization, distribution, weakening with verified freshness, and congruence for membership. Equality reflexivity and \(x=y\to(x=z\to y=z)\) give symmetry and transitivity. In place of an explicit substitution judgment use
+\[
+ \forall x\,A\to A,\qquad \exists x\,(x=y).
+\]
+For a free-for substitution \(C=A[y/x]\), structural induction proves \(x=y\to(A\leftrightarrow C)\). For atomic formulas use equality congruence, for implication use propositional logic, and under a distinct binder generalize the induction result and use distribution and freshness. A binder for \(x\) blocks substitution. Under a binder for \(y\), the free-for condition excludes a free occurrence requiring substitution there. If \(x\ne y\), self-instantiation and congruence give \(\forall x A\to(x=y\to C)\). With \(\forall x A\) and \(\neg C\) as assumptions one can generalize \(x\ne y\) on \(x\), since both assumptions are \(x\)-free, contradicting the witness axiom. The case \(x=y\) uses self-instantiation. This recovers ordinary variable instantiation.
+
+The induction rule takes an assumption-free proof of
+\[
+ [\forall y\in x\;\forall x\,(x=y\to A)]\ \to A
+\]
+and a certificate that \(y\) is fresh in \(A\), and concludes \(A\), using the designated distinct names \(x,y\). The inner quantifier evaluates \(A\) at the predecessor. Ordinary induction validates the rule. Conversely carry the progress hypothesis \(P\), closed over the induction coordinate, as the antecedent in \(P\to A\). Applying the rule to this formula and generalizing yields the induction axiom with its parameters. The two-inclusion Extensionality axiom is the usual one by propositional logic. This accounts for the logical and nonlogical changes to the earlier calculus.
+
+\section{Reading the literal proof search}
+A raw field is a prefix word for one binary tree, with \(0\) a leaf and \(1\) a binary node. In name position take the \emph{entire} word with a leading one as a binary variable index. Different raw trees then have different names. In formula position decode the appropriate constructor header and recursively decode its arguments, using closed falsity for an unrecognized root. Each sort has incomparable constructor prefixes. Starting with one slot, each 1 adds a slot and each 0 removes one. Every proper header prefix leaves a positive number of slots and its final count is exactly the constructor arity. Each argument therefore ends at a unique binary-tree boundary. Wrapping arbitrary fields commutes with decoding at their declared sorts, including malformed fields. Each metavariable has one sort throughout its rule. These finite header and sort conditions are checked against the actual rule file.
+
+The disequality clauses certify distinct canonical unary names and every successful raw comparison is sound by injectivity of the name and successor encodings. The nonfreeness clauses treat atoms by comparing both names, implication by its two premises, and universal quantification by a matching binder or absence in the body. Falsity has no free variables. Boundedness has the atomic, falsity and implication cases and the guarded universal with distinct binder and bound. These clauses justify the side conditions even on raw fields outside the usual syntax.
+
+The stack program enumerates finite words in shortlex order. Each successful selector matches a rule head and places its premises on the stack; a successful complete trial supplies a preorder derivation. Conversely the fields and selectors of a finite proof tree specify a successful trial. The stack layout, delimiter scans and covered raw transitions use the fused compiler invariant documented in the release inventory. The final quotient maps initial state to initial state. At every covered raw transition the quotient has the same write, direction and mapped successor, including the halt edge. Induction on a blank execution gives equal heads and tapes through each move and simultaneous first halts. The separate executable checks bind all 33 records, 2,170 covered rows and the 9,966,192-step startup to the supplied table.
+
+\section{Why EFA suffices}
+Given an actual halting history of length \(t\), lift the covered path using raw control as a running variable. Read the successful trial from its completed stack instructions. The tape interval has width \(2t+1\). There are at most \(t+1\) completed positive-duration instructions. Snapshots, selector fields and premise slots therefore have elementary storage bounds. Unfolding references in a bounded-branching tree of \(O(t+1)\) records costs at most one exponential. For fields of length \(L\), names use at most \(L+1\) binary digits, even unary printing costs at most \(2^{L+1}\), and component boundaries and free occurrences can be tested on the written syntax. Print ordinary proof lines in postorder, referencing earlier lines. Logical templates and the bounded Collection, induction and Infinity translations have fixed overhead apart from copies of the supplied syntax and elementary variable renamings. In particular the direction needed here uses the fixed easy derivation of seriality from an inductive set. EFA verifies these constructions by bounded induction under fixed-height elementary bounds. Hence a supplied halt yields an ordinary \(T\)-refutation.
+
+Write \(U\) for nonhalting of this table. Inside \(T\), the reverse proof translation uses the fixed proof recovering ordinary Infinity in the alternate theory. Represent ordinary names by distinct canonical words, print the native proof tree, and use induction in the arithmetic of \(T\) to show that the enumerator reaches its word. This gives a fixed \(T\)-proof of \(U\to\Con(T)\).
+
+Work now in \(\EFA+\Con(T)\). The first transformation gives \(U\). For any \(b\), simulation through \(b\) moves has an elementary-size history and an elementary constructor for its \(T\)-proof of survival. A \(T\)-proof of \(BB(987)=\dot b\) supplies the matching upper bound, hence a proof of \(U\), hence a proof of \(\Con(T)\). To see the final contradiction at the level of proof codes, fix a diagonal sentence \(G\leftrightarrow\neg\Box_T G\). The ordinary derivability conditions give a fixed \(T\)-proof of \(\Con(T)\to G\). Append it to get a proof of \(G\) and then of \(\neg\Box_T G\). Checking that very proof of \(G\) gives a proof of \(\Box_T G\). Joining them gives a \(T\)-refutation by elementary operations. This contradicts the stated ordinary consistency hypothesis and proves the theorem for all numerals.
+
+\paragraph{Release inputs.} The accompanying inventory fixes the rule file, table, quotient, inherited compiler proof, verification commands and independent paper audit. The code checks finite bindings. The arguments above and the cited compiler contract supply the unbounded assertions.
+\end{document}

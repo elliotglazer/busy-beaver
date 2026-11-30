@@ -1,0 +1,35 @@
+# Independent audit of the 33-rule KP construction
+
+I checked the statement for classical Kripke–Platek set theory with ordinary successor-closed Infinity, bounded Separation and Collection, and full first-order set induction with parameters. The [33 actual rules](schema/rules.json) have SHA-256 `7eb62bc306e7696e9ef0847fc63df018cc293c563867f546cd2ed2da93e88df8`. The frozen [987-state table](sat/kp987.tm) has SHA-256 `8838378b0ea015e9351efa4464cd31a8a3497bfba60cd1e54325ee30f08b51a8`.
+
+**Verdict.** The ordinary-calculus calibration and the EFA numerical deduction pass at the paper-proof level, using the stated upstream VM execution and coverage theorems. The independent finite replays below check the bindings of those arguments to this table.
+
+## Infinity
+
+The decoded axiom asserts the existence of a nonempty set I serial under membership. In the alternate theory full set induction gives an empty set and excludes self-membership. Thus I contains at least two distinct elements. Strong bounded Collection on I gives Pairing via a two-valued assignment; on a domain with a satisfying element it gives bounded Separation by sending failures to that element. The case with no satisfying element uses the empty set. Weak Union and this Separation give exact Union.
+
+Work under the temporary negation of ordinary Infinity. The predicate N of finite ordinals used in the [proof](schema/PROOF.md) is bounded: its input is an ordinal and the input and each of its elements are zero or a successor. These definitions use transitivity tests and quantification over the proposed ordinal and its elements. For a set S consisting of such ordinals, its union is an ordinal with all elements finite in this internal sense. If the union were a nonzero limit it would itself be inductive, contradicting the temporary hypothesis. Its union therefore bounds S by an N-ordinal even for a nonstandard S. Induction on that bound gives a maximum for nonempty S. No statement here relies on externally standard finiteness.
+
+For the rank-certificate induction, package a transitive domain D, a graph f, and a bounding set R all of whose elements satisfy N. The graph is total on D into R, the domain contains the proposed root, and membership edges strictly decrease. Test all clauses using bounded quantifiers over the supplied fields and pair components, so Collection can actually be used on the assumed certificates for the children. Extract the domains, graphs and bounds by bounded Separation on finitely iterated unions of the collected tuples. For each node in the union domain take its *least assigned* ordinal. If w has minimum k, a single old graph attaining k at w also ranks every child v of w below k. Taking the global minimum for v preserves strict decrease. Union of the range bounds is a set of finite ordinals and the preceding argument gives a single finite upper bound. If the current root is missing, append it with rank the successor of that upper bound; every child is already present. The empty input works with empty graph and zero bound. Applying this certificate to I contradicts a greatest rank on its members. The argument uses neither Power Set, simultaneous choices, a previously existing omega, nor a previously established transitive closure theorem.
+
+## Proof syntax
+
+I inspected the 33 expanded heads and premises. In particular the diagonal witness really is the existential assertion of x=y, the induction premise uses the fixed outer and inner coordinate as stated, Collection demands boundedness and absence of the collecting variable, and bounded universal formation demands distinctness of the quantified and bounding names.
+
+For distinct x,y and free-for C=A[y/x], equality substitution under an unrelated z follows by generalizing the induction hypothesis, distributing, and removing the z quantifier on x=y using freshness. A binder on x blocks the substitution. A binder on y can contain no free occurrence requiring replacement. Atomic equality in both coordinates follows from reflexivity, the three-variable equality-left axiom, and propositional logic; the two membership axioms cover both argument positions. From self-instantiation and this substitution theorem, under the assumptions of universal A and negated C, obtain x unequal to y, then universally quantify x since both assumptions are x-free. This contradicts the diagonal witness. All these are first-order derivations. Converting the theorem-only induction rule to the usual induction implication uses a closed-over-coordinate progress premise carried as antecedent; its free parameters can be renamed away from the reserved auxiliary variable.
+
+Forest constructor prefixes are uniquely parsed within each sort; a raw name receives the injective leading-one code of its *entire* word. At formula positions decoding recurses below recognized outer connectives even when a child defaults to falsum. NF for a matching binder is sound without inspecting the body, and NF for a different binder follows from absence in its body. D needs to certify all distinct canonical unary names used for the inverse translation and only sound positive distinctions on garbage. The ROM verifier checks metavariable sort consistency across every actual head and premise.
+
+## Arithmetic and physical bindings
+
+An actual halt history bounds its own number of selectors and the literal lengths recoverable from its tape. Transcribe the successful trial postorder and emit Hilbert lines referencing earlier lines. Parsing arbitrary names and inserting an ordinary variable, even with unary-printed indices, has a fixed-height elementary bound in that history. The external EFA printer uses only the simple ordinary-Infinity-to-serial direction. KP's *internal* proof that nonhalting implies its own ordinary consistency uses the reverse syntactic compiler, including the fixed serial-to-Infinity derivation. Keeping these directions distinct avoids requiring EFA to show totality of an unbounded proof search. EFA with Con(KP) certifies survival through any supplied numeral b, combines its finite KP proof with a purported KP proof of the numerical bound, and uses the fixed internal implication and ordinary proof-code form of Gödel's second incompleteness theorem. This yields the required uniform exclusion of KP proofs of numerical BB(987) values without a soundness assumption.
+
+I reran both commands from this packet:
+
+```sh
+node encoding/serial33/verify.mjs
+node sat/cross-replay.mjs encoding/serial33 kp987
+```
+
+The first checked 1,154 expanded operations, 66 accepted and 66 rejected substitutions, 2,170 marked rows, and the 9,966,192-step blank prefix. The frozen 987-state map passed the independent cross-replay on all 2,170 marked rows, including one halt edge, and the blank prefix to head -2242. The inductive assertion that all future blank execution reads lie in the coverage mask uses the [published file-shape and VM contract](../kp-fused-20261128/TRANSFER.md). This audit did not independently rederive every donor compiler routine or perform kernel verification.
+

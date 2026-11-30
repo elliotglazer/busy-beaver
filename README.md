@@ -4,6 +4,8 @@ This repository archives binary Turing machines, their proof arguments and the f
 
 ## Numerical Busy Beaver bounds in weak arithmetic
 
+For classical Kripke–Platek set theory, EFA + Con(KP) rules out every KP proof of a numerical value for **BB(987)**. The 987-state table, 33-rule calculus, ordinary-Infinity argument and independent paper audit are in the [KP987 release](research-notes/kp-optimization-20261129/README.md).
+
 For every theory T in the updated Logical Independence table, EFA + Con(T) suffices for the listed numerical bound under the stated numeral and arithmetic conventions. The new I0-specific construction gives 491 states. Chang's 451-state Berkeley search supplies the Berkeley row. [Theory-by-theory sources](research-notes/efa-row-bounds-20261129/README.md) · [I0 machine and paper proof](research-notes/efa-row-bounds-20261129/I0-491.md)
 
 EFA + Con(EFA) rules out every EFA proof of an exact value for BB(187). For B = IΔ₀ + Ω₁, B + Con(B) rules out every B proof assigning a literal successor numeral to BB(217), and likewise to BB(218). These are paper proofs for the blank-tape step count. The [proofs, independent audit and 217-state table](research-notes/weak-bb-bounds-20261129/README.md) give the history and numeral conventions.
