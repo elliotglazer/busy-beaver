@@ -1,0 +1,7 @@
+# R325 release scope
+
+Version 2.0, 30 November 2026. The release is tagged `reinhardt325-v2.0` in elliotglazer/busy-beaver. Version 1.0 published the 332-state predecessor at commit `d6103d26f5d59a9e9bfc27f26b485d25dc732bda`. The manuscript, proofs, table, executable checks and review notes accompany the 325-state result. [Protocol A, edition 2](https://github.com/elliotglazer/protocols/blob/9d4be56ed4955ad66a82db6ed1acdbaf4f4144cb/Protocol_A.md)
+
+Let T be ordinary choiceless ZF with a unary function j, the full pure first-order elementarity schema with parameters, a moved set, and Separation and Collection in the expanded language. As in version 1, use a classical, cut-admitting first-order proof predicate. EFA means elementary function arithmetic. H is the existence of a finite blank-tape computation entering state 325 for the binary table pinned in the [receipt](receipt.json). BB counts transitions up to and including first entry into the halt state, with 325 working states.
+
+The first claim is EFA ⊢ H ↔ ¬Con(T). The numerical claim is EFA + Con(T) ⊢ ∀b ¬Pr_T(“BB(325) = b̄”), with the numeral substituted inside the proof predicate. Both are uniform statements about the chosen coding. The numerical claim requires ordinary consistency. Neither result presupposes the existence of an elementary self-embedding in the ambient universe. The bound is an upper bound. Minimality and Lean formalization of the equivalence are outside the result. [Full manuscript](paper.md) · [Audit and dependencies](AUDIT.md)

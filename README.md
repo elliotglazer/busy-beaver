@@ -4,7 +4,7 @@ This repository archives binary Turing machines, their proof arguments and the f
 
 ## Numerical Busy Beaver bounds in weak arithmetic
 
-For choiceless ZF with a Reinhardt embedding and full expanded Separation and Collection, EFA + Con(ZFR) rules out every ZFR proof assigning a numeral to **BB(332)**. The release includes the ordinary consistency proof, the exact 332-state table, independent audits and a portable replay. [R332 paper and evidence](machines/reinhardt332/README.md)
+For choiceless ZF with a Reinhardt embedding and full expanded Separation and Collection, EFA + Con(ZFR) rules out every ZFR proof assigning a numeral to **BB(325)**. EFA proves that the 325-state machine halts exactly when ZFR has an ordinary refutation. [R325 paper, table and independent audits](machines/reinhardt325/README.md) · [Earlier R332 construction](machines/reinhardt332/README.md)
 
 For classical Kripke–Platek set theory, EFA + Con(KP) rules out every KP proof of a numerical value for **BB(987)**. The 987-state table, 33-rule calculus, ordinary-Infinity argument and independent paper audit are in the [KP987 release](research-notes/kp-optimization-20261129/README.md).
 
