@@ -1,0 +1,79 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,urlcolor=blue]{hyperref}
+\setlength{\parindent}{0pt}\setlength{\parskip}{.5em}
+\raggedbottom\emergencystretch=2em
+\newcommand{\Con}{\operatorname{Con}}
+\newcommand{\BB}{\operatorname{BB}}
+\newcommand{\Prov}{\operatorname{Prov}}
+\newcommand{\up}{https://github.com/FireflySentinel/busy-beaver-llm-experiment/blob/13e4190f8a56988f248bc95ecd2fc4a3958e7996/ZF187}
+\newcommand{\old}{https://github.com/elliotglazer/busy-beaver/blob/d1775aa26d0802049d155f333eba729f93a26e27}
+\begin{document}
+\begin{center}{\Large\bfseries The 187-state ZF machine}\\[3pt]
+The unpointed hull axiom and the numerical Busy Beaver bound\\[3pt]
+1 December 2026\end{center}
+
+\textbf{Theorem.} Let $M$ be FireflySentinel's \href{\up/data/zf187.tm}{ZF187 table}, and $H$ its blank-tape halting sentence on the natural numbers of set theory. If ZF is consistent, $M$ runs forever and ZF cannot prove $\neg H$. If ZF is arithmetically $\Sigma^0_1$-sound, it can prove neither $H$ nor $\neg H$. For each $T$ equal to ZF, ZFC or predicative NBG with global choice,
+\[
+ \mathrm{EFA}+\Con(T)\ \vdash\
+ \forall b\;\neg\Prov_T\bigl(\ulcorner\BB(187)=\underline b\urcorner\bigr).
+\]
+Here $\BB$ counts moves through first entry into the halt label, $\underline b$ denotes effective numeral substitution, and $\Con$ uses ordinary proofs with unrestricted cuts. The first assertions are the two upstream Lean theorems. The last display is the paper result proved below. The construction is credited by FireflySentinel to Gemini 4 Neon, with James Chang's ZF192 as its predecessor. The unpointed formula and entry-state reuse draw respectively on Elliot Glazer's K215 notes and PA184 table.
+
+\section*{1. Machine and proof search}
+Start in state 0 on a two-sided all-zero binary tape. Labels 0 through 186 are working states. The sole halting arm is $(161,0)\mapsto(0,L,187)$. State 0 doubles as an ordinary decoder state. Fusing a clear-register leaf and resynthesizing the decoder saves two states over ZF189. The abstract calculus and nine-register source are identical to ZF189. The change from ZF191 to ZF189, by contrast, replaced an axiom of the calculus.
+
+The following independent literal replay gives the state and entire tape at two boundaries. The left word starts at the nearest strictly left cell; the right word starts at the scanned cell. The nearest bit has weight one. Digits in the last two columns are hexadecimal.
+\begin{center}\small\begin{tabular}{rrll}\hline
+Moves & State & Left word & Right word\\\hline
+7,954 & 31 & \texttt{abd567ffffffff} & \texttt{fc8bf2a25}\\
+15,908 & 106 & \texttt{555573ffffffffffffffff} & \texttt{3f22fc}\\\hline
+\end{tabular}\end{center}
+The \href{\up/ProofSources/ZF187/Machine/Startup/Frame.lean}{frame identity} at the second checkpoint gives program counter 22, logical register 0 equal to 2, other registers zero, padding 28 and a fixed 13-bit tail. In physical order the logical registers are $(6,3,2,7,8,0,1,5,4)$. The finite comparison relates the 4,363 compiler sites to the 3,393 decoder sites. Both skip tests use fuel four, hence traverse at most three successive unconditional jumps. Each arithmetic site implements the increment or both cases of decrement on the encoded registers, and the final site reaches the terminal label. Jump-only segments can take zero moves under alignment; the next nonjump instruction makes positive progress. These universal contracts handle arbitrary unary register lengths and padding. They also check the fused decoder. Merely visiting the two startup boundaries would leave this simulation unproved. \href{\up/ProofSources/ZF187/Machine/Control/Checks.lean}{Alignment checks}; \href{\up/ProofSources/ZF187/Simulation/Frames/Contracts.lean}{frame contracts}.
+
+Write $C$ for the raw calculus used here, with falsity code 1. The source enumerates derivations. A refutation compiles to a successful search and a physical history. Conversely, in the absence of a raw refutation the scheduler continues and cannot enter halt. Thus $H$ is equivalent in the standard naturals to derivability of 1 in $C$. The Lean solution constructs a closed sentence representing histories on the internal naturals of every ZF model. In such a model the rules preserve truth and code 1 is false. Completeness gives actual nonhalting under ZF consistency. The calibration of the auxiliary arithmetic theory turns a ZF proof of nonhalting into a self-consistency proof in that auxiliary theory, which is consistent if ZF is. Arithmetic $\Sigma^0_1$-soundness rules out proving the false assertion of a witnessed halt. These are proved for the literal table in the \href{\up/ProofSources/ZF187/Proof/Nonhalting.lean}{raw equivalence} and \href{\up/ProofSources/ZF187/Solution.lean}{closed-sentence theorem}.
+
+\section*{2. An ordinary ZF proof template for the new gate}
+We need an elementary procedure taking a raw proof of 1 to an ordinary ZF refutation. The earlier \href{\old/research-notes/sefa-bb-determination-20261127/zfc/SEFA-ZFC192.md}{ZF192 printer, section 2} supplies the logical heads, decoding and fixed proof of the negation of the falsity marker. We give the replacement for its gate template. This avoids any demand that EFA find proofs by semantic completeness.
+
+Let $a$ be the matrix code, also used as the hull-variable label. The guard requires $a\ne d,h$. The decoder's self-independence lemma lets us vary label $a$ without affecting its matrix; the two initial vacuity guards for equality and membership follow from the label inequalities. For distinct $h,d$, define $R(u,v)$ to be the \emph{negation} of the decoded matrix with label $h$ set to $u$ and $d$ to $v$. Other free variables stay as parameters. Write
+\[
+ B_R(u,C):=(\exists v\,R(u,v))\ \longrightarrow
+             \exists w\in C\,R(u,w).
+\]
+With $u_0$ the old value of label $h$, the positive reading of the \href{\up/Support/ZF192Support/Calculus/Gate/Code.lean}{literal gate} requires some $C$ such that
+\[
+ B_R(u_0,C)\quad\land\quad
+ \forall z\in C\;\big[(\exists p\,R(p,z))\land
+                       \forall u\subseteq z\ B_R(u,C)\big].                 \tag{1}
+\]
+Indeed \texttt{allC} says there is no $R$-witness in $C$ for the current subject. The universal implication \texttt{reqS} is then $B_R$. In \texttt{step} the subset guard restricts the universally quantified subject. For a member $z$ the contrapositive in \texttt{clos} produces a predecessor together with this closure condition, which is independent of that predecessor. The outer negation turns the quantified failure of the body into existence of $C$. This identifies both the polarity and the swapped argument order.
+
+Here is one finite first-order derivation scheme for (1). Work in ZF with a fresh predicate $R$ allowed in the schemas. If there is no witness at $u_0$, take $C=\varnothing$. Otherwise choose one witness $v_0$ existentially and start with $\{v_0\}$. From a stage $S$, consider all $u\subseteq z$ for $z\in S$. For each such $u$ having a witness, adjoin \emph{all} its witnesses of least rank. The possible $u$ form a set. The least rank exists by bounding the search using any one witness. Each least-rank family is a set by Separation in a rank level, and Replacement and Union collect these families. Iterate this definable operation over $\omega$ and take the union of the increasing stages. Every adjoined element has a predecessor, and every request made by an element at one stage is answered at the next. No simultaneous choice of witnesses is needed.
+
+If $d=h=j$, the inner assignment shadows the outer one. Write $P(v)$ for the negated matrix at $j=v$. Now \texttt{reqS} reads $(\exists v\,P(v))\to\exists w\in C\,P(w)$, independently of the subject. The subset test compares an object with itself. If $P$ has a witness $v_0$, take $C=\{v_0\}$. The request holds, and for every member the predecessor clause of \texttt{clos} is witnessed by $v_0$ with that same request. If $P$ has no witness, the empty set works. This gives a second fixed template for the allowed coincidence. It can also be read directly from the two branches of \href{\up/Support/ZF192Support/SetTheory/GateValidity.lean}{the ZF gate-validity proof}.
+
+Use capture-free substitution for the fresh predicate in these two fixed proofs, renaming binders and eigenvariables before substitution. Each expanded schema line becomes an ordinary Separation or Replacement instance with parameters. A failed numerical gate guard gives the default proof of code 0. Decode each raw line and keep a pointer to the corresponding ordinary proof line. The earlier printer's local repairs for folded constructors apply at each node of the new fixed gate expression. For maximum numerical operand $m$, an unfolded decoded tree has depth at most $m+1$ and at most $2^{m+2}$ nodes. Fixed-template expansion, renaming and line references have elementary cost. Bounded induction verifies the result in EFA for arbitrary input proof codes. An end line for 1 supplies a ZF contradiction.
+
+\section*{3. Recovering the pointed interpretation inside the host}
+Work now \emph{inside} $T$. A refutation in $C$ compiles on the host naturals to a finite halting history. Hence $\neg H$ implies $\Con(C)$. The companion padded theory $U$ carries derivations of the translations of its axioms. Translating its proof lines gives $\Con(C)\to\Con(U)$. Countable Henkin completeness supplies a set model of $U$. Applying its new gate to the negation of a given formula provides (1) for every coded definable relation, with its finite parameters bound. The earlier marked interpretation asks for a \emph{specified} witness $v_0$ in the hull whenever $R(u_0,v_0)$.
+
+If $R(u_0,v_0)$, apply (1) instead to
+\[
+ R'(u,v):=(u=u_0\land v=v_0)\ \lor\ (u\ne u_0\land R(u,v)).
+\]
+The start request forces $v_0\in C$. An $R'$-predecessor is an $R$-predecessor. Closure for a request at $u_0$ uses $v_0$, and at any other subject uses the same witness as for $R'$. If $R(u_0,v_0)$ fails, apply (1) to the false relation. The predecessor condition gives a memberless hull, which satisfies the conditional pointed requirement and closure. This argument works in the source model before taking the quotient, without presupposing its version of extensionality or the existence of its empty set. Substitution of $R'$ into a coded formula and binding its two extra parameters are uniform syntactic operations. \href{\up/Support/ZF192Support/Independence/Gate/Hull.lean}{Unpointed and pointed hull theorems}.
+
+We have recovered the exact pointed hull interface on the membership-indiscernibility quotient and an empty marker. Apply the \href{\old/machines/zf191-firefly/paper.md}{previous model argument, section 3}: take the marked subdomain, its bisimulation quotient, and the internally defined well-founded part. Host satisfaction on this set structure verifies Separation and Replacement for each host formula code with all its parameters. The construction needs no external well-foundedness or assumption that host naturals are standard. Least term representatives suffice in the choiceless Henkin construction. This yields a set model of ZF. Its relative constructible universe yields ZFC, and the classes definable there with set parameters give the predicative NBG model with global choice. As in the \href{\old/research-notes/efa-row-bounds-20261129/NBG192-audit.md}{NBG audit}, the relative schema proofs and class substitutions range over host syntax. In each case host soundness of the resulting set structure yields the fixed theorem $T\vdash\neg H\to\Con(T)$.
+
+\section*{4. Extracting proofs within EFA}
+From a given first halt at step $t$, compare at most $t+1$ complete search commands. Commands advance the enumerator by at most one candidate and fetch by bounded unpairing. The changed AX command builds a fixed expression from a fixed number of Cantor pairs, arithmetic operations and conditional tests. All other stack operations have fixed stencils. A shifted upper bound $m$ on the operands changes in one command to at most $m^D$, with fixed $D$. After $t+1$ commands the bit length is bounded by $aD^{t+1}$ for a constant $a$. The unary drains, pair and unpair loops take polynomial time in the \emph{numerical values} of their operands: transfer drains one counter, pairing sums triangular increments, and unpairing moves one diagonal step per input unit with at most linear transfer cost at a boundary. The new AX body composes finitely many of these loops. Thus the number $N(t)$ of register instructions in the finite comparison has a fixed elementary bound.
+
+After $i$ arithmetic instructions the register contents sum to at most $2+i$ and padding is at most $28+i$. Increment and positive decrement increase padding by one; zero decrement and jump preserve it. The fixed-width decoder window and a fixed number of marker sweeps through the unary file cost $O(i+1)$ moves at a site, with unchanged right tail. Jump skipping has fixed fuel on both sides. Thus $15908+c(N(t)+1)^2$ moves suffice after allowing a constant $c$ for alignment and the terminal exit. A flat history of $R$ moves uses $O((R+1)^2)$ bits. Pair-list conversion adds at most a fixed number of exponentials (each cons at most doubles the bit length plus a term linear in $R$). These bounds license bounded induction in EFA. If all $t+1$ commands were live, each would include positive physical progress, contradicting the first halt by determinism. A successful SHIFT therefore occurs within the comparison.
+
+Keep indices of derivation rows with the stack. AX appends its guarded heads, GEN records its premise, successful MP records both premises, and omitted zero entries and failed tests use the initial axiom for 0. SHIFT moves indices with the values. The successful test supplies an index for raw 1. Applying section 2 produces an ordinary ZF contradiction, usable in ZFC and by set-syntax translation in NBG. This argument needs only the halt-to-refutation direction in EFA.
+
+Finally, suppose $p$ is a $T$-proof of $\BB(187)=\underline b$. EFA computes the first $b$ moves of $M$, stopping at a halt. A halt yields a $T$ refutation as just proved. In the other branch, print a $T$ proof verifying the finite live prefix and instantiate the upper bound in $p$ at this table. Determinism gives a $T$ proof of $\neg H$. Appending the fixed theorem of section 3 gives a $T$ proof of $\Con(T)$. The arithmetized L\"ob implication $\Box_T(\Box_T\bot\to\bot)\to\Box_T\bot$ now gives a $T$ refutation in EFA. The finite prefix, numeral substitutions and proof concatenations have elementary bounds in the inputs. Quantifying over $p,b$ gives the displayed theorem. This proves an upper bound; the least such state count remains open.
+\end{document}

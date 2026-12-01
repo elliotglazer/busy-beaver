@@ -4,7 +4,7 @@ This repository archives binary Turing machines, their proof arguments and the f
 
 ## Numerical Busy Beaver bounds in weak arithmetic
 
-FireflySentinel’s **ZF191** lowers the ZF / ZFC / NBG bound to 191. The Lean proof covers the literal machine and ZF. The paper derives the numerical bound for each theory in EFA with its ordinary consistency assumption. [Paper proof](machines/zf191-firefly/paper.md) · [Machine and audit](machines/zf191-firefly/README.md)
+FireflySentinel’s **ZF187** lowers the ZF / ZFC / NBG bound to 187. The Lean proof covers the literal machine and ZF. The paper derives the numerical bound for each theory in EFA with its ordinary consistency assumption. [Paper proof (PDF)](machines/zf187-firefly/paper.pdf) · [Machine and audit](machines/zf187-firefly/README.md) · [Earlier ZF191 proof](machines/zf191-firefly/paper.md)
 
 For choiceless ZF with a Reinhardt embedding and full expanded Separation and Collection, EFA + Con(ZFR) rules out every ZFR proof assigning a numeral to **BB(325)**. EFA proves that the 325-state machine halts exactly when ZFR has an ordinary refutation. [R325 paper, table and independent audits](machines/reinhardt325/README.md) · [Earlier R332 construction](machines/reinhardt332/README.md)
 
