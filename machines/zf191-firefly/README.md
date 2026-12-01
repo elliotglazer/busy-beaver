@@ -19,6 +19,8 @@
 
 ## Reproduction
 
+[Local nanoda replay: 25,462 declarations checked with no errors](external-checks.md) · [Upstream verifier report excerpt](upstream-preflight-excerpt.json) · [Typesetting source](paper.tex)
+
 The [fresh Lean build and axiom receipt](lean-receipt.txt) covers 1,722 build jobs and ten checked declarations. Both exported theorem proofs use only `propext`, `Classical.choice` and `Quot.sound`. The independent comparison of the five definitions occurring in the two theorem types matched all 24,434 export records after resolving names and ignoring names of bound variables. `compare-exports.py` retains de Bruijn variable indices, expression types and definition bodies.
 
 FireflySentinel’s [Palomar preflight run](https://github.com/FireflySentinel/busy-beaver-llm-experiment/actions/runs/46560426318) also passed at the audited commit. Its [mechanical report](https://github.com/FireflySentinel/busy-beaver-llm-experiment/actions/runs/46560426318/artifacts/15446928990) records acceptance by nanoda and the default Lean kernel, plus a successful con-ron check. It reports zero errors and one review-size warning for the standalone Challenge file. SHA-256 of the uncompressed report is `9e68274a9303c6083dca8a59ed2a7736ee01a4aa9e885b67cf6f5c31992d2375`. The [wiki revision](https://wiki.bbchallenge.org/w/index.php?title=Logical_independence&oldid=11967) cites the original table and proof.
