@@ -1,0 +1,89 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=0.92in]{geometry}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}\setlength{\emergencystretch}{3em}
+\newcommand{\KP}{\mathsf{KP}}
+\newcommand{\EFA}{\mathsf{EFA}}
+\newcommand{\Con}{\operatorname{Con}}
+\newcommand{\Halt}{\operatorname{Halt}}
+\newcommand{\BB}{\operatorname{BB}}
+\title{\textbf{KP350}\\[4pt]\large A binary Turing machine for the consistency of ordinary KP with Infinity}
+\author{Independent source-calibration audit}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+KP350 searches for a refutation in a numerical calculus for Kripke--Platek set theory. The calculus has a primitive equality channel and a syntactic certificate for bounded Collection. We explain how its fourteen-clause axiom reproduces ordinary KP with Infinity, including bounded Separation and full set induction. The ordinary-proof translation is internal to KP. The opposite translation, which begins with a supplied halting history, is elementary and verifiable in EFA. Together they give the numerical Busy Beaver bound in EFA with the ordinary consistency of KP.
+\end{abstract}
+
+\section{Statement and machine}
+Let $M$ be the accompanying 350-working-state, two-symbol machine, started on a blank two-way tape, with a separate halt state. Let $\BB(k)$ denote maximum first-halting time. Throughout, $\KP$ has Extensionality, Pairing, Union, ordinary successor-closed Infinity, bounded Separation and Collection, and set induction for all first-order formulas with parameters. $\Con(\KP)$ refers to finite ordinary first-order proofs with unrestricted cuts.
+
+\textbf{Theorem.} For this particular table, the two internal deductions are
+\[
+ \EFA\vdash\Halt(M)\to\neg\Con(\KP),\qquad
+ \KP\vdash\neg\Halt(M)\to\Con(\KP).
+\]
+In consequence $\EFA+\Con(\KP)$ proves that for every $n$, $\KP$ has no proof of $\BB(350)=\bar n$. In the standard model $M$ halts exactly if ordinary $\KP$ is inconsistent.
+
+\textbf{Machine identification.} The SHA-256 digest of the KP350 literal is\\
+{\small\texttt{c556dd77c88f99e1a28b834ca1973fbf7ab15da861036cdc965c6b36ba13dd04}}.\par Its grammar assembler emits the same fourteen-clause numerical gate as KP407. The SHA-256 digest of the audited KP407 source file \texttt{short-0/program.json} is\\
+{\small\texttt{059fbb7d7a2f0cd6dc2e72f5bd242eb624af61a4877f08936204142e0be2f3dd}}.\par
+The implementation authors report 433 raw working states, 16,258 register windows at 7,152 sites, 731 covered transitions, and a 44,269-step startup replay. The accompanying replay materials document these checks and the symbolic assembly. This paper audits the mathematical interpretation of that gate and uses those engineering results to identify its blank search with $M$. The checks of finite windows alone do not prove consistency calibration.
+
+\section{A total interpretation of the arithmetic syntax}
+Write $\pi$ for Cantor pairing, $I(i,j)=4\pi(i,j)$, $P(i,j)=I(i,j)+1$, $A(v,a)=I(a,v)+2$, and $L(i,j)=I(i,j)+3$. Positive implication and the universal constructor decode compositionally. Zero denotes closed truth; its exceptional identity $I(0,0)=0$ is harmless. $P(i,j)$ denotes $v_i\in v_j$. The numerical false constant $F=1$ therefore denotes $v_0\in v_0$. KP proves $\forall x\,(x\notin x)$ by set induction, so $F$ can play the role of false even within the scope of a quantifier on name 0.
+
+Genuine equality has code $e(i,j)=L(i,I(1,j))$. The certificate atom $B(a)=L(a,1)$ occupies a disjoint part of the same channel. Treat each remaining $L$ atom as closed false. Test boundedness $D$ structurally on raw numbers: truth, membership and canonical equality pass, implication requires both children, and a quantified formula passes precisely when it has shape
+\[
+ A(v,I(P(v,d),t)) \quad\text{with }D(t).
+\]
+Auxiliary and malformed atoms fail. Interpret $B(a)$ as closed true or false according to $D(a)$. Its payload contains no free variable of the decoded formula. All recursive tests descend strictly on positive raw numerals. Thus they are uniform for arbitrary substitutions in the Horn clauses.
+
+If $D(a)$ holds, the ordinary decoding has a bounded representative with a proof of equivalence. For a guard with $v\ne d$, put the bounded representative of the child below an ordinary bounded universal. A self-bound guard $\forall v(v\in v\to t)$ is true by set irreflexivity. Boolean connectives preserve provable equivalence. If literal bounded true and false are needed, use $u=u$ and its negation with a fresh parameter $u$ and prove the equivalences uniformly. The labels of a positive raw formula are smaller than its code by unpairing, and zero is closed. Hence $a+4$ is fresh for $a$ and exceeds all three fixed names $1,2,3$.
+
+\section{Native derivations give ordinary refutations}
+The gate provides vacuity for equality and membership in an unrelated name, equality symmetry, reflexivity and a congruence implication, and four boundedness Horn clauses. Its set-theoretic conclusions are Extensionality, serial Infinity, weak Union, restricted strong Collection and unrestricted set induction. The actual gate is the negation of a right-associated implication list ending in $F$. In classical logic it asserts the conjunction of all fourteen clauses. Failed guards return numerical zero, which denotes true.
+
+The boundedness clauses are valid at every raw input by the definition of $D$. Write $\theta(x,y)$ for the negation of the decoding of $a$. The Collection clause says, conditional on $B(a)$, that totality of $\theta$ on a domain $d$ implies the existence of a covering set $u$, each of whose elements realizes $\theta$ for some $x\in d$. The three scopes respectively read
+\[
+ \forall x\in d\,\exists y\,\theta,\quad
+ \forall x\in d\,\exists y\in u\,\theta,\quad
+ \forall y\in u\,\exists x\in d\,\theta.
+\]
+If $D(a)$ fails, the antecedent is false. If it passes, apply ordinary bounded Collection to the bounded representative, then bounded Separation to the output set with test $\exists x\in d\,\theta(x,y)$. The equivalence with the original matrix transports these three quantified clauses. The output binder $u=a+4$ cannot capture a parameter. For induction the native predecessor premise at $x$ is $\forall u\in x\,\forall x(e(x,u)\to a)$. The inner binder places $u$ in the selected free argument by ordinary equality, preserving shadowed occurrences. Ordinary set induction proves the resulting instance for any decoded $a$. Other gate clauses and the retained logical heads are ordinary theorems. MP and GEN on already-proved theorem lines preserve this property. A native proof of 1 therefore gives an ordinary KP refutation.
+
+\section{Ordinary logic and bounded certificates inside the search}
+Use positive native names for ordinary variables. Native explosion follows by deriving $\exists d\,\forall d\,p$ from $F$ by propositional weakening and applying the donor's quantifier head. No generalization under a hypothesis enters that derivation. All fourteen conjuncts thus have fixed native projection proofs. The two membership-transport heads, symmetry, reflexivity and the congruence clause give equality transport in both slots of membership and equality. When a name occurs in both membership slots, transport them successively. The guarded congruence theorem at its missing diagonals follows separately by symmetry or reflexivity.
+
+For a capture-free substitution from $i$ to a distinct $j$, prove under $e(j,i)$ the equivalence between the matrix and its substituted form by structural induction. Below a distinct binder, the equality premise is vacuous and contextual generalization is valid. If the binder is $i$, the subformula is unchanged. Use a fresh rename beforehand if a proposed $j$ would be captured.
+
+Vacuity $p\to\forall v\,p$ when $v$ is not free follows by induction on formula height. The implication and different-binder steps use the donor's vacuity lemmas. The coincident-binder step is the one that could introduce circular reasoning. For $p=\forall v\,r$ choose $z$ entirely fresh and put $r'=r[z/v]$. Equality-specialization, using only the lower-height vacuities of $r'$ in $v$ and $r$ in $z$, gives $\forall v\,r\to r'$ and $\forall z\,r'\to r$. Lift the respective consequents in $z$ and $v$. Their antecedents have the requisite vacuities by the different-binder lemma from those same lower-height matrix facts. This gives $\forall v\,r\leftrightarrow\forall z\,r'$. The right side is vacuous in $v$; universal lifting and equivalence transfer give the assertion for the left side. Ordinary specialization at the same name is obtained by first renaming the outer binder. At no point does the proof require vacuity of an auxiliary $B$ atom.
+
+Translate any ordinary bounded matrix recursively and construct its $B$ certificate as a theorem. The $F$ case uses the membership certificate at $(0,0)$. At a bounded universal on $h,d$, replace an already certified child $p$ by $(P(h,d)\to P(h,d))\to p$. This has a certificate, is equivalent to $p$, and has code greater than both $h,d$, so the guarded universal Horn instance is admitted. For an ordinary bounded relation $\theta$, feed the certified representative of $\neg\theta$ to the gate. Renaming puts the distinguished variables at $1,2,3$, and double negation recovers $\theta$ throughout the Collection instance. Detach $B$ by MP \emph{before} generalizing the ordinary parameters. This accounts for the deletion of the auxiliary vacuity clause from KP431. Full induction comes from the diagonal formula of the preceding section by the same ordinary substitution logic.
+
+\section{Recovering Separation and Infinity}
+Set induction gives an empty set: if every set had a member, false would be progressive. Serial Infinity provides a nonempty $D$ such that each $x\in D$ has $y\in D$ with $x\in y$. It contains two distinct members by set irreflexivity. Strong bounded Collection gives Pairing by mapping one distinguished member of $D$ to $p$ and all other members to $q$. It gives bounded Separation on $a$ as follows. If nothing satisfies $\phi$ use the empty set. Otherwise fix $w\in a$ satisfying $\phi$. The bounded total graph on $a$ given by
+\[
+ (\phi(x)\wedge y=x)\ \vee\ (\neg\phi(x)\wedge y=w)
+\]
+has precisely the desired subset as its strong Collection output. Bounded Separation on a weak union with test $\exists z\in a\,(t\in z)$ gives exact Union.
+
+To derive ordinary Infinity without presupposing $\omega$, use set induction to produce a rank certificate for every $x$. A certificate consists of a transitive domain containing $x$, an ordinal-valued graph $f$, and bounds for its coordinates. The graph equation
+\[
+ f(z)=\bigcup_{b\in z}\bigl(f(b)+1\bigr)
+\]
+is bounded on the supplied package: each member of $f(z)$ must be at most some $f(b)$, and each $f(b)$ and all its members must belong to $f(z)$. Graph lookup, finite tuple projections, transitivity and ordinal tests are bounded. Collect child packages for $b\in x$ by bounded Collection and extract their domains and graphs using finitely many unions and bounded Separation. Two graphs agree on their common domain by set induction and the rank equation. Unite them and, if it is missing, adjoin $x$ with the supremum of the successors of its child ranks. This supplies the next package. The construction uses no prior transitive-closure or rank theorem.
+
+Collect such packages for members of $D$ and extract their ranks $R$ by bounded graph lookup and Separation. This is a nonempty set of ordinals without a greatest member, since each serial successor has larger rank. Its union is a nonzero limit ordinal, itself an ordinary inductive set. Conversely ordinary Infinity provides a serial set. This finishes the internal translation of the ordinary axiom instances.
+
+\section{Resources and the numerical Busy Beaver bound}
+Start the external translation with a \emph{supplied} complete physical halting history of length $t$. The unary frame operands are bounded by the visited interval up to fixed startup allowances. The reader compares one complete command at each encountered boundary; the gate has fixed instruction length, and each constituent arithmetic operation has a polynomial one-command bound. Retain line references for stack shifts and for the two premises of a successful MP. This gives a fixed-height elementary bound on the input to the ordinary proof printer. If $N$ bounds an exposed raw numeral, each binary unfolding has depth at most $N$ and at most $2^{N+1}$ nodes. A bounded representative, its equivalence proof, or an instantiated gate proof uses fixed templates with bounded branching. Printing all duplications costs at most $C^{N+1}$ times the elementary label-printing cost, for a fixed $C$. Proof-word encoding adds only a fixed number of exponentials. Bounded induction verifies these written traces and ordinary proof lines in EFA.
+
+Inside KP the opposite translation runs on its natural numbers. The recursions on formula height and on a given ordinary proof are primitive recursive. Ordinary KP with Infinity verifies them, as well as the donor's enumeration of the resulting finite numerical derivation. Thus KP has a fixed proof of $\neg\Halt(M)\to\Con(\KP)$. An elementary upper bound on this reciprocal search is unnecessary here.
+
+Finally work in $\EFA+\Con(\KP)$. A first halt would give a KP refutation by the elementary printer, so every supplied finite bound $b$ has a surviving prefix. EFA prints a KP proof of that finite computation. If KP also proved $\BB(350)=\bar b$, append the finite prefix proof and the determinism argument to obtain a KP proof of $\neg\Halt(M)$. Append the fixed interior implication. The formalized second incompleteness theorem for the ordinary KP checker now gives a contradiction to $\Con(\KP)$. The argument is uniform in $b$.
+
+{\raggedright\small\paragraph{Supporting materials.} The release gives the source calculus in \texttt{calibration/CALCULUS.md}, the ordinary set-theoretic derivations in \texttt{calibration/SET-BASIS.md}, and the internal Busy Beaver argument in \texttt{calibration/THEOREM.md}. The separate audit is \texttt{calibration/independent-review.md}. The table, producer and replay checks are documented in \texttt{physical/README-PHYSICAL.md}. The donor's \texttt{Calculus/Generic/Logic.lean} supplies the contextual generalization, universal vacuity and equality-specialization interfaces used above.\par}
+\end{document}
