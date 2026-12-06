@@ -1,0 +1,46 @@
+# A 360-state candidate for a weakly compact cardinal
+
+The binary table has 360 working states and 720 transitions. Its SHA-256 is `0dd9c5f1e6c408ca801ca93c02605504af748565da91703d532bb6bd6d32645d`. The input is the blank tape with initial state 0. The compiler checked 419 decoder configurations, the complete table quotient and 127 startup frames. Build receipt.
+
+## What the emitter says
+
+It retains the donor's Foundation output and emits one new sentence, S. Write E(F,x,y,c) if some element of F contains x, y and c. Then S says that there are sets I and K satisfying these conditions.
+
+1. K is nonempty and belongs to I. For every u in I there is v in I with u in v.
+2. For every set F, assume that each x,y in K satisfies E(F,x,y,c) for some c in I. There are then a single c in I and a set H such that
+   * every x in K belongs to some y in H intersect K;
+   * E(F,x,y,c) holds for every x,y in H.
+
+The pair quantifiers include x=y. There is no requirement that K be an ordinal, that K be wellorderable, or that different witnesses in I be chosen simultaneously. The new sentence uses only membership. Source and de Bruijn check.
+
+## From an ordinary weakly compact cardinal to S
+
+Work in ZFC with a weakly compact cardinal κ. Set K=κ and let I consist of K and its iterated singletons. I is countably infinite. For any F as above, color each distinct pair x,y in K by the least index of a tag c in this list with E(F,x,y,c). Weak compactness gives a homogeneous H of size κ for this countable coloring. It is unbounded in κ. For the diagonal x=x in H, take y in H different from x. Every edge containing x,y and c also contains x,x and c. Thus H witnesses S. The same countable-color characterization appears in Jech's Theorem 9.26(iv). [Jech, chapter 9](https://fa.ewi.tudelft.nl/~hart/37/onderwijs/set_theory/Jech/09-combinatorial_set_theory.pdf).
+
+## From S to a weakly compact cardinal in L
+
+Work in ZF + S. Apply clause 2 to the singleton family whose only edge is K union I. All pairs are covered using the tag K. Consequently each x in K belongs to some y in K. The set of ordinals rank[K] is nonempty and has no greatest element. Let θ be its supremum and μ the cofinality of θ. This is an infinite regular initial ordinal. A strictly increasing cofinal map from μ to θ exists by the definition of ordinal cofinality in ZF. Let π(x) be the first index whose value is at least rank(x). Whenever H satisfies the first bullet of clause 2, the ranks in H intersect K are unbounded in θ, since membership strictly increases rank. Hence π[H intersect K] is unbounded in μ.
+
+We next construct a countable list of nonempty *sets of tags* without Choice. Start with ρ₀=rank(K). Given ρₙ in rank[I], let ρₙ₊₁ be the least member of rank[I] exceeding ρₙ. It exists by clause 1 and strict rank increase. Let Cₙ consist of every member of I of rank ρₙ. All Cₙ are nonempty, pairwise disjoint and disjoint from K. The ranks and all the Cₙ are defined by ordinary recursion and Replacement in ZF.
+
+Fix any countable coloring d of distinct pairs of μ and set d(α,α)=0. Form F out of all triples {x,y,t} with x,y in K and t in Cₙ, where n=d(π(x),π(y)). Include x=y here as well. Every pair of K is covered since Cₙ is nonempty. Clause 2 produces H and a common tag c. Let H'=H intersect K. Its image under π is unbounded. In particular H' has at least three members. A tag c in K cannot cover the pair of two distinct elements of H' different from c: no edge contains three distinct members of K. The tag therefore lies in exactly one Cₙ. For distinct x,y in H' the edge witnessing E(F,x,y,c) has exactly those two vertices in K. The definition of F forces d(π(x),π(y))=n. It follows that π[H'] is homogeneous for d on distinct coordinates and has cardinality μ. This proof uses no choice of representatives of the sets Cₙ or of fibers of π.
+
+We have proved μ → (μ)²_ω. The coloring on ω that sends each distinct pair to its smaller member rules out μ=ω. In particular μ is an uncountable aleph with μ → (μ)²₂. Jech states precisely this choiceless definition and the theorem that such a cardinal is weakly compact in the constructible universe in *The Axiom of Choice*, chapter 12, §2 and problem 4. We use the published downward theorem here. We do not assume that a particular homogeneous set we found belongs to L. Since ZF proves L satisfies ZFC, the relativized first-order interpretation in L gives the desired weakly compact theory. [Jech, ch. 12, pp. 172 and 181](https://gwern.net/doc/math/1973-jech-theaxiomofchoice.pdf#page=186).
+
+### Audit of the downward theorem's hypotheses
+
+Jech's §12.2, printed p. 172, equation (12.5), takes ordered pairs α < β of ordinals. His two-color partition condition quantifies over every partition into two sets and requires a homogeneous subset of the specified cardinality. Given any such ambient partition, its characteristic function on increasing pairs gives our d with values 0 and 1. Sorting the two elements identifies ordered and unordered pairs in ZF. This applies to partitions outside L as well. Our construction quantifies over each ambient d individually; it never enumerates the collection of colorings. The image π[H'] is a subset of the wellordered ordinal μ. If it had cardinality less than μ, its increasing enumeration would contradict regularity of μ. Thus it meets Jech's cardinality requirement. [Jech, §12.2, p. 172](https://gwern.net/doc/math/1973-jech-theaxiomofchoice.pdf#page=177).
+
+The candidate cardinal is μ = cf(θ), where both ordinals are computed in the ambient ZF universe. The least order type of a cofinal subset of a limit ordinal is a regular initial ordinal in ZF: replacing a shorter equinumerous indexing ordinal by an increasing cofinal enumeration, or composing with a shorter cofinal map into μ, contradicts minimality. The minimum coloring above makes μ uncountable. This proves precisely the required uncountable-aleph hypothesis without any claim about the size of the original K or about wellorderability of power sets.
+
+Scott's result, stated by Jech in §12.4, problem 4, printed p. 181, transfers that same ordinal μ to L. Its statement has no Choice or Dependent Choices hypothesis; the preceding chapter defines the partition property in ZF and explicitly flags extra choice hypotheses where they apply. Jech attributes problem 4 to Scott in §12.5, printed p. 182. The book states it as an exercise. We use it as an external classical result. [Problem 4](https://gwern.net/doc/math/1973-jech-theaxiomofchoice.pdf#page=186) · [Attribution](https://gwern.net/doc/math/1973-jech-theaxiomofchoice.pdf#page=187).
+
+Regularity and cardinality of the fixed ordinal μ also descend directly: a cofinal map from any α < μ into μ, or a bijection of μ with a smaller ordinal in L, would be the same map in the ambient universe. We do not identify μ with cf computed in L of the rank supremum θ. The part for which Scott is needed is that every constructible two-coloring has a homogeneous set of size μ **in L**. Applying the ambient partition property alone supplies an ambient homogeneous set and does not furnish that last witness.
+
+## Scope of the proof
+
+Let T be ordinary ZFC with a weakly compact cardinal. The displayed arguments give interpretations both ways between T and ZF+S. The interpretation from ZF+S into T uses the identity language and the fixed T-proof of S. The other interpretation relativizes each formula to L, using the fixed ZF+S proof of weak compactness there. This supplies uniform ordinary proof translations: replace each axiom or schema instance by its corresponding derivation, and relativize logical steps in the reverse translation. Each formula acquires a fixed guard at each quantifier. The ordinary proof-level use of L only needs these syntactic interpretations, and does not posit a truth predicate for the proper class L.
+
+The paper numerical argument of the [443-state audit](readme-proof.md) carries over with one change. Inside T, nonhalting excludes native refutations and the donor's Henkin construction produces a set model N of ZF+S. The set of its elements satisfying the fixed constructibility formula, with inherited membership, is a set structure externally to N. Alternatively use the syntactic interpretation above directly on any purported T-refutation in the host. This gives the fixed T-proof that nonhalting implies ordinary Con(T). From a literal halt the EFA printer generates an ordinary T-contradiction using the fixed T-proof of S. The donor's proof-code argument therefore yields in EFA+Con(T) that T proves no numeral for BB(360). The stronger single EFA theorem identifying halting with ordinary inconsistency in both directions is open on this audit. A fresh kernel proof and independent mathematical audit of this candidate remain outstanding.
+
+Run `python -B lc-weakly-compact/build.py` at the project root to rebuild the 360-state bytes and `python -B lc-weakly-compact/check.py` to verify the archived tables. The earlier 443-state machine with explicit Choice remains available. Tests of the intermediate presentations produced 386 states with a membership chain, 373 with tests for distinct vertices, and 369 after applying full classical Boolean normalization to the 360 source.

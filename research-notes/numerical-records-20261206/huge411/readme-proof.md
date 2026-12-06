@@ -1,0 +1,54 @@
+# A machine for ZFC plus a huge cardinal
+
+The regressive-coloring construction has **411 working states**, 822 binary transitions and SHA-256 `98a2c653d9a6233ab59fe71720b44ed7d466cbcaf6f078b76545fd52242671bc`. The two existential parameters are a set of colors and a family of cells. Normality forces almost every seed to be a subset of the colors. The sentence recovers the critical point from a failed coloring and countable completeness from normality and fineness. The physical checks and the independent state-map replay passed. [Proof of the new axiom and the numerical bound](regressive-proof.md) · [411-state table](machine.tm) · Receipt · Independent replay
+
+The earlier bounded-tail table has **498 working states**, 996 binary transitions and SHA-256 `dfd81791c288a459bab758f19155c6c82d54d50320e8643973075af465ce7bcb`. The legacy and window decoders yielded identical bytes after quotienting. The physical checker decoded 1,023 operations, checked 603 decoder contexts, and matched 127 startup frames. Both Choice and the huge axiom occur in the added sentence, and the machine retains Foundation. A paper proof gives the EFA+Con(T) bound for exact BB values, using T for the reverse consistency implication. The endpoint has no proof-assistant verification for this table. [Numerical independence proof](efa498-proof.md) · 498-state table · Legacy receipt · Window receipt · Source of both axioms
+
+The first native version used **515 working states** and more general relation codes. Its compiled formula and physical checks are also available. 515-state table · Receipt · Native generator
+
+An independent compilation path using the guarded Wade compiler gives **769 states** and one halt instruction. An initial filter formula using cardinality gave 1,099 states. An order-type formula using ordinary pair codes gave 883. Encoding relations over the relevant ordinals by marked pairs reduced the count to 769. Wade transition table · Wade generator · Counts and hashes
+
+## The axiom
+
+Let λ be an ordinal, and let κ belong to λ and have a nonzero limit ordinal as a member. In particular, ω < κ < λ. The axiom asks for a family F satisfying these conditions.
+
+1. Each A in F is nonempty. Each s in A is a subset of λ of order type κ.
+2. For any A,B in F some C in F is contained in their intersection.
+3. For each i < λ some A in F consists entirely of seeds s containing i.
+4. Fix A in F, ν < κ, and any binary relation R between seeds and ordinals below λ. If every s in A has an R-value in s ∪ ν, then some B in F is contained in A, and some i < λ satisfies R(s,i) for every s in B.
+
+Clause 3 implies F is nonempty. Clause 4 is a single first-order sentence about set relations. To encode (x,y), store {{x,λ},y}, where x is a seed or an ordinal less than κ, and y < λ. The decoder asks for an entry p with y in p and some t in p containing both λ and x. In a canonical entry the only member containing λ is {x,λ}. This set cannot be an ordinal less than λ. The other member is therefore the only possible decoded value. Each admissible x differs from λ, since a seed has order type κ < λ. Thus the encoding realizes every desired relation exactly on the domain in which clause 4 uses it. Arbitrary input sets still define relations by the same formula.
+
+The same decoder expresses that κ and s are order-isomorphic. The relation is total and onto, and two related pairs preserve and reflect strict order. Linearity then gives uniqueness and injectivity. The ordinal test in the source is transitivity together with transitivity of every member. Foundation makes that test equivalent to being a von Neumann ordinal. The generator checks that its variable reuse preserves the formula up to renaming.
+
+An earlier draft permuted the graph, source and target arguments. The builder now uses keyword-only arguments. A separate evaluator reads the quantified subformula out of the saved axiom. On domain 2 and seed {1,3}, it accepts the increasing graph and rejects the reversed graph, the empty graph, and the former argument rotation. The corrected Wade table has SHA-256 `f84cfb9edd8628f0389ce50d1fbfcbb4ccbb41e12776ac58bbcb83237deae0ee`.
+
+## Equivalence over ZFC
+
+Let D be the subsets of λ of order type κ. Given F, form U from the subsets of D containing some A in F. Clauses 1 and 2 give a proper filter, and clause 3 gives fineness. For any X ⊆ D, apply clause 4 to the graph of its two-color indicator, taking ν = 2. A monochromatic member of F witnesses that U decides X. More generally every coloring of a member of U by ν < κ is constant on a member of U. To see κ-completeness, suppose fewer than κ many U-sets have intersection outside U. On a filter-base member of its complement, assign to each seed the first failed set. A constant fiber in U is disjoint from one of the original U-sets. Normality follows by taking ν = 0 in clause 4 and applying it to the graph of any regressive selector.
+
+In the ultrapower by U, countable completeness gives well-foundedness. Write j for its embedding. Fineness and normality give [id] = j“λ. By Łoś's theorem the order type of [id] is j(κ); externally its order type is λ. The transitive ultrapower computes the same order type. Thus j(κ) = λ. Every map into an ordinal below κ is constant modulo U. By induction j fixes all such ordinals, so the critical point is exactly κ. In particular κ is a cardinal. For closure, choose representatives f_i for any sequence of members of the ultrapower indexed by i < λ. The function sending s to the family (f_i(s) : i in s), with domain s, represents in the ultrapower the function on j“λ taking j(i) to [f_i]. Its composition with the increasing enumeration of j“λ belongs to the ultrapower and is the given λ-sequence. Thus j witnesses hugeness.
+
+Conversely suppose j is a huge embedding, κ its critical point and λ = j(κ). Closure under λ-sequences puts j“λ in the target model, where it has order type λ. The measure derived from this seed is fine, normal, κ-complete and concentrated on D. Take F to be the measure on D. For clause 4, choose one allowed output per seed on A. The ultrafilter decides whether the outputs belong to ν on a measure-one subset. In that case completeness gives a constant value. In the other case normality gives a constant value from s. The remaining clauses follow from the filter and its fineness. Equivalently one can use the usual first-order measure characterization as the definition of hugeness. [Asaf Karagila, *Large cardinals*, Theorem 7.8](https://karagila.org/files/LC-2025.pdf)
+
+## The 498-state formula
+
+Take X = [κ,λ) with λ any ordinal above κ. Require every seed s to be a bounded subset of X of order type κ. Require fineness at each i in X. The homogeneous-output clause still uses s ∪ ν for ν < κ. Now x in κ and y in s belong to disjoint sorts. A set of unordered pairs codes any prescribed order-isomorphism graph on those sorts. Also every seed is nonempty and lacks 0, so it is not an ordinal. Thus unordered pairs code every relation between seeds and ordinal colors below λ. In each use, the formula for R(x,y) is simply that some p in R contains both x and y. The different coordinate sorts recover exactly the prescribed relation from the canonical unordered-pair code.
+
+The preceding filter argument gives [id] = j“X. Write θ for the order type of X. The seed equation yields j(κ)=θ and the ultrapower is closed under θ-sequences by the same representative argument. To check θ > κ, take any seed s and a bound t < λ with s ⊆ t. Since s is nonempty and contained in X, t belongs to X. Appending t to s embeds κ+1 into X. Conversely, for a huge embedding choose λ=j(κ). This λ is regular in the universe: the target regards it as regular by elementarity and target closure under λ-sequences makes every shorter cofinal sequence from the universe belong to the target. Its tail X has order type λ. Transport the usual measure along the order isomorphism λ → X. Every size-κ seed is bounded since λ is regular. The transported measure meets the modified clauses.
+
+The 498-state version states Choice as “every family of sets has an inclusion-maximal pairwise disjoint subfamily.” Zorn proves this from AC. In the converse direction, given inhabited sets indexed by i, make one candidate set for each pair (i,y) with y in the ith set. Its two members are a marker for i and a separately tagged marker for (i,y). Distinct candidates intersect exactly when they share their index. A maximal disjoint subfamily chooses exactly one candidate at every index. All tags and their decoding exist in ZF. The displayed axiom is therefore equivalent to ordinary AC over the emitted ZF base.
+
+## What the machine check covers
+
+The finite axiom is equivalent in ZFC to existence of a huge cardinal. Replacing one axiom by the other therefore preserves ordinary inconsistency, by fixed proof substitution in either direction. Choice is in the emitted source as the transversal axiom for pairwise disjoint inhabited sets. The ZF prefix includes Foundation, Separation and Replacement.
+
+The Wade machine uses the guarded-distinction proof-search construction from the Berkeley1399 package. Its input list replaces the Berkeley axiom with Choice and the huge axiom. The selector still checks unequal variable names for the distinction rule. The original Berkeley1399 Rocq endpoint covers its own transition table. For the Wade table the generator and a separate verifier check the state map for every transition. Independent replay of the changed Wade dispatch, formula grammar and blank bootstrap against the proof-search invariant remains open.
+
+The 515-state version uses Chang's I0-451 physical decoder and a context-sensitive transition quotient. Its independent reading of the emitted formula agrees with the source up to bound-variable names. The physical checks cover the changed decoder and the boot frames. The [arithmetical audit](efa498-proof.md) specializes the numerical argument to the smaller 498-state table.
+
+Run `python -B build_huge.py PATH_TO_BERKELEY_ROCQ_CONSTRUCTION` to regenerate the table and `python -B verify.py` to check its saved state map. The emitted syntax includes all axioms. The receipt records compiler hashes and SHA-256 of the literal table.
+
+From this checkout, run `python -B native.py PATH_TO_CHANG_CHECKOUT shared cached` for the 515-state table. The native backend expects the upstream I0-451 artifacts at commit `88c1fdbbddb1f9759d9a12a6345acfecfbcdcbfc`. [Upstream artifacts](https://github.com/jamesyc/BusyBeaver/tree/88c1fdbbddb1f9759d9a12a6345acfecfbcdcbfc/I0-451)
+
+For 498, run `python -B tail.py PATH_TO_BERKELEY_ROCQ_CONSTRUCTION` and then `python -B native.py PATH_TO_CHANG_CHECKOUT legacy cached packing`. Replacing `legacy` with `window` gives the same table through a different quotient. The serialized order check uses domain 2 and seed {2,4}, so it exercises the disjoint-sort condition.
