@@ -2,6 +2,20 @@
 
 This repository archives binary Turing machines, their proof arguments and the files needed to reproduce the implementation checks. State counts use working states and a separate halt state.
 
+## December 10 constructions under review
+
+Each proposal gives a blank-tape machine and a paper argument that, assuming the theory is consistent, it cannot prove any particular numeral upper bound on BB(n) for each fixed n at or above the listed size. The move into halt counts.
+
+| Theory | Working states | Argument |
+|---|---:|---|
+| Pure New Foundations | [132](research-notes/nf132-20261210/machine.tm) | [NF proof search and review questions](research-notes/nf132-20261210/REVIEW.md) |
+| First-order ZF with Foundation | [159](research-notes/zf159-20261210/machine.tm) | [Construction](research-notes/zf159-20261210/DRAFT.md) and [comparison with ordinary ZF proofs](research-notes/zf159-20261210/IMPORTS.md) |
+| Peano arithmetic | [141](research-notes/pa141-20261210/machine141.tm) | [Direct proof search](research-notes/pa141-20261210/DIRECT.md) and [proposed equivalence in PRA between halting and a PA refutation](research-notes/pa141-20261210/REVIEW.md) |
+
+The [132-state PA argument](research-notes/nf132-20261210/PA-COROLLARY.md) uses the NF machine. Alongside Con(PA), it invokes the Holmes–Wilshaw model theorem for pure NF or assumes Con(NF) separately. The direct 141-state construction uses PA proofs alone.
+
+Run `python -B check_all.py` with Python 3.11 or later in each package ([NF132](research-notes/nf132-20261210/), [ZF159](research-notes/zf159-20261210/), [PA141](research-notes/pa141-20261210/)). The checks cover file hashes, blank-tape configurations and finite program tests. The unbounded simulations and proof translations still require mathematical review.
+
 ## Numerical Busy Beaver bounds in weak arithmetic
 
 FireflySentinel’s **ZF187** lowers the ZF / ZFC / NBG bound to 187. The Lean proof covers the literal machine and ZF. The paper derives the numerical bound for each theory in EFA with its ordinary consistency assumption. [Paper proof (PDF)](machines/zf187-firefly/paper.pdf) · [Machine and audit](machines/zf187-firefly/README.md) · [Earlier ZF191 proof](machines/zf191-firefly/paper.md)

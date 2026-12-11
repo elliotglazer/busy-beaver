@@ -1,0 +1,3 @@
+# Register machine dependencies
+
+These seven support modules descend from the MIT-licensed ZF192 sources of James Chang, revision bd3f7575b2277addb6c043201b0404d6016564be, via Google LLC's changes in Cryptids. The original paths are recorded in the individual file headers. The inherited METADATA describes the historical 173-state distribution. The files here include additional adaptations of the register map and tree data and a supporting 170-state machine.txt. The candidate for review is the separate table.tm at the Lean project root. See [credits and notices](../../../CREDITS.md) and the [MIT license](LICENSE).
