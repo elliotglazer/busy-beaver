@@ -1,5 +1,7 @@
 # Numerical Busy Beaver bounds over EFA, 29 November 2026
 
+See the [11 December proof index](../ordinary-bounds-12674.md) for the later counts and the separate consistency assumptions for italicized entries.
+
 For later records see the [6 December review of the ordinary halting-time column](December-6.md). The counts and scope below belong to the November review.
 
 For every theory \(T\) in the Results by Theory table, \(\mathrm{EFA}+\mathrm{Con}(T)\) suffices to prove that no ordinary \(T\)-proof assigns a numeral value to the maximum first-halting time \(BB(k)\) at the count in the evidence column. These are paper deductions. Each row uses the arithmetic interpretation, numeral convention and published mathematical inputs identified in its source. The reference column preserves the counts in [wiki revision 11889](https://wiki.bbchallenge.org/w/index.php?title=Logical_independence&oldid=11889). [Common proof criterion](../sefa-bb-determination-20261127/NUMERICAL-DETERMINATION.md)

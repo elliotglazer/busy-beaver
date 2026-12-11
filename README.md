@@ -2,6 +2,8 @@
 
 This repository archives binary Turing machines, their proof arguments and the files needed to reproduce the implementation checks. State counts use working states and a separate halt state.
 
+The [ordinary BB proof index](research-notes/ordinary-bounds-12674.md) gives the EFA + Con(T) arguments for all 23 rows from EFA upward in wiki revision 12674. It separates the results using each theory's own consistency from the conditional improvements and links the [table checks](research-notes/ordinary-tables-12674.md).
+
 ## December 10 constructions
 
 Each proposal gives a blank-tape machine and a paper argument that, assuming the theory is consistent, it cannot prove any particular numeral upper bound on BB(n) for each fixed n at or above the listed size. The move into halt counts.
