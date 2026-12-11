@@ -24,7 +24,7 @@ Here $\dot b$ means substitution of a numeral. Use ordinary finite proofs with c
 | ZFC + $0^\#$ | 339 | [Sharp and constructible embedding](contextual-287-336-339.md#339) |
 | ZFC + subtle cardinal | 315 | [Factored formula](numerical-records-20261206/subtle315/factored-proof.md) and [one subtle cardinal](numerical-records-20261206/subtle315/foundation-free-proof.md) |
 | ZFC + weakly compact cardinal | 354 | [Decoder and formula](numerical-records-20261206/weak354/wc354-proof.md) and [calibration](numerical-records-20261206/weak354/wc360-proof.md) |
-| NF + Cantorian Sets / ZFC + separate $n$-Mahlo axioms | 181 | [Full CS](counting170-cs181.md#full-cs) and [finite Mahlo proof transformation](counting170-cs181.md#the-finite-mahlo-printer) |
+| NF + Cantorian Sets / ZFC + separate $n$-Mahlo axioms | 181 | [Full CS](counting170-cs181.md#full-cs) and [finite Mahlo proof transformation](counting170-cs181.md#the-finite-mahlo-printer), [three reviews](finite-mahlo-181-review.md) and [NF manuscript audit](nf-manuscript-audit-181.md) |
 | ZFC + Mahlo cardinal | 352 | [Decoder](numerical-records-20261206/mahlo352/sat352-proof.md) and [ordinary Mahlo comparison](numerical-records-20261206/mahlo352/audit358-proof.md) |
 | ZF / ZFC / predicative NBG with global choice | 159 | [ZF159 and two extensions](December-11-bounds.md#zf159) |
 | NF + AxCount | 170 | [Full Counting](counting170-cs181.md#full-counting) |
