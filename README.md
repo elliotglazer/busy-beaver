@@ -2,7 +2,7 @@
 
 This repository archives binary Turing machines, their proof arguments and the files needed to reproduce the implementation checks. State counts use working states and a separate halt state.
 
-## December 10 constructions under review
+## December 10 constructions
 
 Each proposal gives a blank-tape machine and a paper argument that, assuming the theory is consistent, it cannot prove any particular numeral upper bound on BB(n) for each fixed n at or above the listed size. The move into halt counts.
 
@@ -14,7 +14,9 @@ Each proposal gives a blank-tape machine and a paper argument that, assuming the
 
 The [132-state PA argument](research-notes/nf132-20261210/PA-COROLLARY.md) uses the NF machine. Alongside Con(PA), it invokes the Holmes–Wilshaw model theorem for pure NF or assumes Con(NF) separately. The direct 141-state construction uses PA proofs alone.
 
-Run `python -B check_all.py` with Python 3.11 or later in each package ([NF132](research-notes/nf132-20261210/), [ZF159](research-notes/zf159-20261210/), [PA141](research-notes/pa141-20261210/)). The checks cover file hashes, blank-tape configurations and finite program tests. The unbounded simulations and proof translations still require mathematical review.
+The [December 11 paper audit](research-notes/December-11-bounds.md) derives the numerical bounds in EFA plus each theory’s ordinary consistency. It includes the [missing PA141 gate argument](research-notes/PA141-probes.md) and explains the manuscript dependencies of the Mac, BZ and BZC transfer.
+
+Run `python -B check_all.py` with Python 3.11 or later in each package ([NF132](research-notes/nf132-20261210/), [ZF159](research-notes/zf159-20261210/), [PA141](research-notes/pa141-20261210/)). The checks cover file hashes, blank-tape configurations and finite program tests. The unbounded simulations and proof translations are paper arguments.
 
 ## Numerical Busy Beaver bounds in weak arithmetic
 
