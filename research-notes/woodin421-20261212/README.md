@@ -47,3 +47,5 @@ With Python 3.10 or newer, pass the [native compiler directory](https://github.c
 ```sh
 python -B path/to/make.py path/to/i0-native path/to/BusyBeaver
 ```
+
+The [independent review](review.md) checks the direction of the comparison, the cofinal subchain and the transport of homomorphisms. It also records a second regeneration of the table.

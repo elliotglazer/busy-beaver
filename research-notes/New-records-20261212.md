@@ -15,16 +15,21 @@ The [earlier index for all rows](ordinary-bounds-12674.md) and the [first releas
 |---|---:|---:|---|
 | ZF + a limit club Berkeley cardinal | 516 | [511](lcb511-20261212/machine.tm) | [Proof and replay](lcb511-20261212/README.md) |
 | ZF + DC + a Reinhardt cardinal | 336 | [333](reinhardt-dc333-20261212/machine.tbl) | [Proof and replay](reinhardt-dc333-20261212/PROOF.md) |
-| Second-order arithmetic $Z_2$ | 245 | [242](z2-242-20261212/g27-l58000283-242.tm) | [Proof and replay](z2-242-20261212/README.md) |
-| SEFA | 305 | [297](sefa297-20261212/machine.tm) | [Proof and replay](sefa297-20261212/README.md) |
-| ZFC + $0^{\#}$ | 339 | [337](zero-sharp337-20261212/machine.tbl) | [Proof and replay](zero-sharp337-20261212/PROOF.md) |
-| ZFC + a weakly compact cardinal | 354 | [351](weak351-20261212/machine.tm) | [Proof and replay](weak351-20261212/README.md) |
-| ZFC + a Woodin cardinal | 450 | [421](woodin421-20261212/replay-shared-candidate.tm) | [Proof and replay](woodin421-20261212/README.md) |
 | ZFC + $I_0$ | 469 | [468](i0-468-20261212/I0-468.tm) | [Proof and replay](i0-468-20261212/PROOF.md) |
+| ZFC + a huge cardinal | 411 | [371](huge371-20261212/replay-shared-candidate.tm) | [Proof and replay](huge371-20261212/README.md) |
+| ZFC + a Woodin cardinal | 450 | [421](woodin421-20261212/replay-shared-candidate.tm) | [Proof and replay](woodin421-20261212/README.md) |
+| ZFC + $0^{\#}$ | 339 | [337](zero-sharp337-20261212/machine.tbl) | [Proof and replay](zero-sharp337-20261212/PROOF.md) |
 | ZFC + one subtle cardinal | 315 | [309](subtle309-20261212/replay-shared-candidate.tm) | [Paper and replay](subtle309-20261212/README.md) |
+| ZFC + a weakly compact cardinal | 354 | [351](weak351-20261212/machine.tm) | [Proof and replay](weak351-20261212/README.md) |
+| ZFC + a Mahlo cardinal | 352 | [348](mahlo348-20261212/machine.tm) | [Proof and replay](mahlo348-20261212/README.md) |
+| Second-order arithmetic $Z_2$ | 245 | [242](z2-242-20261212/g27-l58000283-242.tm) | [Proof and replay](z2-242-20261212/README.md) |
+| KP with Infinity | 350 | [338](kp338-20261212/machine.tm) | [Proof and replay](kp338-20261212/README.md) |
 | PRA, $I\Sigma_1$, $\mathrm{RCA}_0$, $\mathrm{WKL}_0$ | 235 | [166](pra166-20261212/machine.tm) | [Direct PRA proof and transfers](pra166-20261212/proof.md) |
+| SEFA | 305 | [297](sefa297-20261212/machine.tm) | [Proof and replay](sefa297-20261212/README.md) |
 | EFA | 187 | [146](pointed-adjunction-20261212/efa/round-efa/release146/machine.tm) | [EFA proof](pointed-adjunction-20261212/efa/round-efa/release146/PROOF.md) |
 | $B$ | 217 | [146](pointed-adjunction-20261212/efa/round-efa/release146/machine.tm) | [Proof for B including binary numerals](pointed-adjunction-20261212/b/round-B147/Transfer146.md) |
+
+The [full 24-row search report](Search-20261212.md) includes the unchanged bounds, rejected variants and a faster startup for the 159-state ZF machine.
 
 ## What changed
 

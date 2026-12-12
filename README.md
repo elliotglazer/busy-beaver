@@ -10,16 +10,21 @@ The [new proof index](research-notes/New-records-20261212.md) links the machines
 |---|---:|---|
 | ZF + a limit club Berkeley cardinal | [511](research-notes/lcb511-20261212/machine.tm) | [Proof and replay](research-notes/lcb511-20261212/README.md) |
 | ZF + DC + a Reinhardt cardinal | [333](research-notes/reinhardt-dc333-20261212/machine.tbl) | [Proof and replay](research-notes/reinhardt-dc333-20261212/PROOF.md) |
-| Second-order arithmetic $Z_2$ | [242](research-notes/z2-242-20261212/g27-l58000283-242.tm) | [Proof and replay](research-notes/z2-242-20261212/README.md) |
-| SEFA | [297](research-notes/sefa297-20261212/machine.tm) | [Proof and replay](research-notes/sefa297-20261212/README.md) |
-| ZFC + $0^{\#}$ | [337](research-notes/zero-sharp337-20261212/machine.tbl) | [Proof and replay](research-notes/zero-sharp337-20261212/PROOF.md) |
-| ZFC + a weakly compact cardinal | [351](research-notes/weak351-20261212/machine.tm) | [Proof and replay](research-notes/weak351-20261212/README.md) |
-| ZFC + a Woodin cardinal | [421](research-notes/woodin421-20261212/replay-shared-candidate.tm) | [Proof and replay](research-notes/woodin421-20261212/README.md) |
 | ZFC + $I_0$ | [468](research-notes/i0-468-20261212/I0-468.tm) | [Proof and replay](research-notes/i0-468-20261212/PROOF.md) |
+| ZFC + a huge cardinal | [371](research-notes/huge371-20261212/replay-shared-candidate.tm) | [Proof and replay](research-notes/huge371-20261212/README.md) |
+| ZFC + a Woodin cardinal | [421](research-notes/woodin421-20261212/replay-shared-candidate.tm) | [Proof and replay](research-notes/woodin421-20261212/README.md) |
+| ZFC + $0^{\#}$ | [337](research-notes/zero-sharp337-20261212/machine.tbl) | [Proof and replay](research-notes/zero-sharp337-20261212/PROOF.md) |
 | ZFC + a subtle cardinal | [309](research-notes/subtle309-20261212/replay-shared-candidate.tm) | [Axiom and decoder](research-notes/subtle309-20261212/README.md) |
+| ZFC + a weakly compact cardinal | [351](research-notes/weak351-20261212/machine.tm) | [Proof and replay](research-notes/weak351-20261212/README.md) |
+| ZFC + a Mahlo cardinal | [348](research-notes/mahlo348-20261212/machine.tm) | [Proof and replay](research-notes/mahlo348-20261212/README.md) |
+| Second-order arithmetic $Z_2$ | [242](research-notes/z2-242-20261212/g27-l58000283-242.tm) | [Proof and replay](research-notes/z2-242-20261212/README.md) |
+| KP with Infinity | [338](research-notes/kp338-20261212/machine.tm) | [Proof and replay](research-notes/kp338-20261212/README.md) |
 | PRA / $I\Sigma_1$ / $\mathrm{RCA}_0$ / $\mathrm{WKL}_0$ | [166](research-notes/pra166-20261212/machine.tm) | [PRA construction and transfers](research-notes/pra166-20261212/proof.md) |
+| SEFA | [297](research-notes/sefa297-20261212/machine.tm) | [Proof and replay](research-notes/sefa297-20261212/README.md) |
 | EFA | [146](research-notes/pointed-adjunction-20261212/efa/round-efa/release146/machine.tm) | [Ordinary numeral bounds](research-notes/pointed-adjunction-20261212/efa/round-efa/release146/PROOF.md) |
 | $B=I\Delta_0+\Omega_1$ | [146](research-notes/pointed-adjunction-20261212/efa/round-efa/release146/machine.tm) | [Bounded arithmetic proof](research-notes/pointed-adjunction-20261212/b/round-B147/Transfer146.md) |
+
+The [full 24-row search report](research-notes/Search-20261212.md) includes the unchanged bounds, rejected variants and a faster startup for the 159-state ZF machine.
 
 The two 146 entries use the same table. EFA proves nonhalting equivalent to ordinary $\mathrm{Con}(Q)$. In B the implication from nonhalting to $\mathrm{Con}(Q)$ is unprovable, but a restriction to a definable cut suffices for the numerical result.
 
