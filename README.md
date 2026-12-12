@@ -8,6 +8,14 @@ The [new proof index](research-notes/New-records-20261212.md) links the machines
 
 | Theory | Working states | Paper proof |
 |---|---:|---|
+| ZF + a limit club Berkeley cardinal | [511](research-notes/lcb511-20261212/machine.tm) | [Proof and replay](research-notes/lcb511-20261212/README.md) |
+| ZF + DC + a Reinhardt cardinal | [333](research-notes/reinhardt-dc333-20261212/machine.tbl) | [Proof and replay](research-notes/reinhardt-dc333-20261212/PROOF.md) |
+| Second-order arithmetic $Z_2$ | [242](research-notes/z2-242-20261212/g27-l58000283-242.tm) | [Proof and replay](research-notes/z2-242-20261212/README.md) |
+| SEFA | [297](research-notes/sefa297-20261212/machine.tm) | [Proof and replay](research-notes/sefa297-20261212/README.md) |
+| ZFC + $0^{\#}$ | [337](research-notes/zero-sharp337-20261212/machine.tbl) | [Proof and replay](research-notes/zero-sharp337-20261212/PROOF.md) |
+| ZFC + a weakly compact cardinal | [351](research-notes/weak351-20261212/machine.tm) | [Proof and replay](research-notes/weak351-20261212/README.md) |
+| ZFC + a Woodin cardinal | [421](research-notes/woodin421-20261212/replay-shared-candidate.tm) | [Proof and replay](research-notes/woodin421-20261212/README.md) |
+| ZFC + $I_0$ | [468](research-notes/i0-468-20261212/I0-468.tm) | [Proof and replay](research-notes/i0-468-20261212/PROOF.md) |
 | ZFC + a subtle cardinal | [309](research-notes/subtle309-20261212/replay-shared-candidate.tm) | [Axiom and decoder](research-notes/subtle309-20261212/README.md) |
 | PRA / $I\Sigma_1$ / $\mathrm{RCA}_0$ / $\mathrm{WKL}_0$ | [166](research-notes/pra166-20261212/machine.tm) | [PRA construction and transfers](research-notes/pra166-20261212/proof.md) |
 | EFA | [146](research-notes/pointed-adjunction-20261212/efa/round-efa/release146/machine.tm) | [Ordinary numeral bounds](research-notes/pointed-adjunction-20261212/efa/round-efa/release146/PROOF.md) |
