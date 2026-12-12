@@ -2,17 +2,18 @@
 
 This repository archives binary Turing machines, their proof arguments and the files needed to reproduce the implementation checks. State counts use working states and a separate halt state.
 
-## December 12 arithmetic records
+## December 12 records
 
-The [updated proof index](research-notes/December-12-bounds.md) covers the new numerical bounds and the earlier unaffected rows. These are paper results with executable checks.
+The [new proof index](research-notes/New-records-20261212.md) links the machines, paper arguments and executable checks. See also the [first release of the day](research-notes/December-12-bounds.md) for the 147-state and 172-state predecessors.
 
 | Theory | Working states | Paper proof |
 |---|---:|---|
-| PRA / $I\Sigma_1$ / $\mathrm{RCA}_0$ / $\mathrm{WKL}_0$ | [172](research-notes/pra172-20261212/machine.tm) | [PRA construction and transfers](research-notes/pra172-20261212/proof.md) |
-| EFA | [147](research-notes/pointed-adjunction-20261212/efa/release147/machine.tm) | [Ordinary numeral bounds](research-notes/pointed-adjunction-20261212/efa/release147/PROOF.md) |
-| $B=I\Delta_0+\Omega_1$ | [147](research-notes/pointed-adjunction-20261212/efa/release147/machine.tm) | [Successor numerals](research-notes/pointed-adjunction-20261212/b/README.md) and [binary numerals](research-notes/pointed-adjunction-20261212/b/Binary-numerals.md) |
+| ZFC + a subtle cardinal | [309](research-notes/subtle309-20261212/replay-shared-candidate.tm) | [Axiom and decoder](research-notes/subtle309-20261212/README.md) |
+| PRA / $I\Sigma_1$ / $\mathrm{RCA}_0$ / $\mathrm{WKL}_0$ | [166](research-notes/pra166-20261212/machine.tm) | [PRA construction and transfers](research-notes/pra166-20261212/proof.md) |
+| EFA | [146](research-notes/pointed-adjunction-20261212/efa/round-efa/release146/machine.tm) | [Ordinary numeral bounds](research-notes/pointed-adjunction-20261212/efa/round-efa/release146/PROOF.md) |
+| $B=I\Delta_0+\Omega_1$ | [146](research-notes/pointed-adjunction-20261212/efa/round-efa/release146/machine.tm) | [Bounded arithmetic proof](research-notes/pointed-adjunction-20261212/b/round-B147/Transfer146.md) |
 
-The [same 147-state machine](research-notes/pointed-adjunction-20261212/README.md) serves two metatheories. EFA proves its nonhalting equivalent to ordinary $\mathrm{Con}(Q)$. In B, the implication from nonhalting to $\mathrm{Con}(Q)$ fails to be provable, but a restriction to a definable cut suffices for the numerical result.
+The two 146 entries use the same table. EFA proves nonhalting equivalent to ordinary $\mathrm{Con}(Q)$. In B the implication from nonhalting to $\mathrm{Con}(Q)$ is unprovable, but a restriction to a definable cut suffices for the numerical result.
 
 The [ordinary BB proof index](research-notes/ordinary-bounds-12674.md) gives the EFA + Con(T) arguments for all 23 rows from EFA upward in wiki revision 12674. It separates the results using each theory's own consistency from the conditional improvements and links the [table checks](research-notes/ordinary-tables-12674.md).
 
