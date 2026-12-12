@@ -9,20 +9,28 @@ The [new proof index](research-notes/New-records-20261212.md) links the machines
 | Theory | Working states | Paper proof |
 |---|---:|---|
 | ZF + a limit club Berkeley cardinal | [511](research-notes/lcb511-20261212/machine.tm) | [Proof and replay](research-notes/lcb511-20261212/README.md) |
+| ZF + a Berkeley cardinal | [450](research-notes/six-20261212/Berkeley450/machine.tm) | [Proof and replay](research-notes/six-20261212/Berkeley450/README.md) |
 | ZF + DC + a Reinhardt cardinal | [333](research-notes/reinhardt-dc333-20261212/machine.tbl) | [Proof and replay](research-notes/reinhardt-dc333-20261212/PROOF.md) |
+| ZF + a Reinhardt cardinal | [285](research-notes/six-20261212/Reinhardt285/machine.tbl) | [Proof and replay](research-notes/six-20261212/Reinhardt285/PROOF.md) |
 | ZFC + $I_0$ | [468](research-notes/i0-468-20261212/I0-468.tm) | [Proof and replay](research-notes/i0-468-20261212/PROOF.md) |
+| ZFC + $I_3$ | [275](research-notes/six-20261212/I3-275/machine.tm) | [Proof and replay](research-notes/six-20261212/I3-275/PROOF.md) |
 | ZFC + a huge cardinal | [371](research-notes/huge371-20261212/replay-shared-candidate.tm) | [Proof and replay](research-notes/huge371-20261212/README.md) |
 | ZFC + a Woodin cardinal | [421](research-notes/woodin421-20261212/replay-shared-candidate.tm) | [Proof and replay](research-notes/woodin421-20261212/README.md) |
 | ZFC + $0^{\#}$ | [337](research-notes/zero-sharp337-20261212/machine.tbl) | [Proof and replay](research-notes/zero-sharp337-20261212/PROOF.md) |
 | ZFC + a subtle cardinal | [309](research-notes/subtle309-20261212/replay-shared-candidate.tm) | [Axiom and decoder](research-notes/subtle309-20261212/README.md) |
 | ZFC + a weakly compact cardinal | [351](research-notes/weak351-20261212/machine.tm) | [Proof and replay](research-notes/weak351-20261212/README.md) |
+| NF + CS / ZFC with the finite Mahlo scheme | [180](research-notes/six-20261212/CS180/machine.tm) | [Proof and replay](research-notes/six-20261212/CS180/proof.md) |
 | ZFC + a Mahlo cardinal | [348](research-notes/mahlo348-20261212/machine.tm) | [Proof and replay](research-notes/mahlo348-20261212/README.md) |
+| NF + AxCount | [169](research-notes/six-20261212/AxCount169/machine.tm) | [Proof and replay](research-notes/six-20261212/AxCount169/proof.md) · [Numerical argument](research-notes/six-20261212/AxCount169/LOGIC.md) |
+| Zermelo set theory | [212](research-notes/six-20261212/Z212/Z212.tm) | [Proof and replay](research-notes/six-20261212/Z212/README.md) |
 | Second-order arithmetic $Z_2$ | [242](research-notes/z2-242-20261212/g27-l58000283-242.tm) | [Proof and replay](research-notes/z2-242-20261212/README.md) |
 | KP with Infinity | [338](research-notes/kp338-20261212/machine.tm) | [Proof and replay](research-notes/kp338-20261212/README.md) |
 | PRA / $I\Sigma_1$ / $\mathrm{RCA}_0$ / $\mathrm{WKL}_0$ | [166](research-notes/pra166-20261212/machine.tm) | [PRA construction and transfers](research-notes/pra166-20261212/proof.md) |
 | SEFA | [297](research-notes/sefa297-20261212/machine.tm) | [Proof and replay](research-notes/sefa297-20261212/README.md) |
 | EFA | [146](research-notes/pointed-adjunction-20261212/efa/round-efa/release146/machine.tm) | [Ordinary numeral bounds](research-notes/pointed-adjunction-20261212/efa/round-efa/release146/PROOF.md) |
 | $B=I\Delta_0+\Omega_1$ | [146](research-notes/pointed-adjunction-20261212/efa/round-efa/release146/machine.tm) | [Bounded arithmetic proof](research-notes/pointed-adjunction-20261212/b/round-B147/Transfer146.md) |
+
+The [six latest reductions](research-notes/six-20261212/README.md) bring the total to 21 improved rows out of 24. The [audit](research-notes/six-20261212/AUDIT.md) and [replay instructions](research-notes/six-20261212/INPUTS.md) cover all six. The ordinary Zermelo bound is 212. The [conditional bound of 169](research-notes/six-20261212/AxCount169/LOGIC.md#numerical-consequence) assumes consistency of NF + AxCount.
 
 The [full 24-row search report](research-notes/Search-20261212.md) includes the unchanged bounds, rejected variants and a faster startup for the 159-state ZF machine.
 
