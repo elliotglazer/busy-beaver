@@ -2,6 +2,10 @@
 
 This repository archives binary Turing machines, their proof arguments and the files needed to reproduce the implementation checks. State counts use working states and a separate halt state.
 
+## December 17 · A Reinhardt cardinal in 273 states
+
+For choiceless ZF with a Reinhardt cardinal, the [273-state machine](research-notes/reinhardt273-20261217/R273/machine.tbl) lowers the direct bound from 285. The [paper and verification files](research-notes/reinhardt273-20261217/README.md) include the EFA argument and seven conditional bounds under the same Reinhardt consistency assumption.
+
 ## December 12 records
 
 The [new proof index](research-notes/New-records-20261212.md) links the machines, paper arguments and executable checks. See also the [first release of the day](research-notes/December-12-bounds.md) for the 147-state and 172-state predecessors.

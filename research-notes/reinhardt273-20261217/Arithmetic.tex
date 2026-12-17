@@ -1,0 +1,259 @@
+\documentclass[11pt,reqno,letterpaper]{amsart}
+\usepackage[margin=1.06in,headheight=14pt,headsep=14pt,footskip=26pt]{geometry}
+\usepackage{amsmath,amssymb,xcolor}
+\definecolor{ink}{RGB}{18,66,108}
+\usepackage[colorlinks,linkcolor=ink,urlcolor=ink,citecolor=ink]{hyperref}
+\hypersetup{pdftitle={What EFA proves about R273},pdfauthor={Research note}}
+\newcommand{\EA}{\mathsf{EFA}}
+\newcommand{\Con}{\operatorname{Con}}
+\newcommand{\BB}{\mathrm{BB}}
+\newcommand{\Prv}{\operatorname{Prov}}
+\newcommand{\Pf}{\operatorname{Prf}}
+\newcommand{\BoxT}{\Box_T}
+\newcommand{\Bbd}[1]{\ulcorner\BB(273)#1\dot b\urcorner}
+\newcommand{\code}[1]{\ulcorner #1\urcorner}
+\newtheorem{prop}{Proposition}
+\setlength{\parskip}{2pt}
+\raggedbottom
+\begin{document}
+\title[What EFA proves about R273]{What EFA proves about R273}
+\date{17 December 2026}
+\maketitle
+\noindent
+Let $T$ be $\mathsf{ZF}$ with a total nonidentity elementary self-embedding
+of the universe, given by its graph. Elementarity is a scheme for pure
+formulas. Separation and Collection admit the graph. There is no choice
+axiom. Let $H$ assert existence of a finite first-halting history of
+the blank-tape machine R273, counting the transition into halt. Write
+$\BoxT A$ for $\Prv_T(\code A)$, using ordinary proofs with cuts and
+the finite-ordinal interpretation of arithmetic in $T$. A dot in a
+quotation denotes numeral substitution. The particular table is identified
+by the following SHA-256 of \texttt{machine.tbl}.
+\begin{center}\small\ttfamily
+b9284514f0a66fca7a961554b35a0e42fe7bfafa7275838d280ac6c283918995
+\end{center}
+
+\begin{prop}
+For this proof predicate the paper argument gives the following chain
+of equivalences in $\EA$.
+\begin{align*}
+\Con(T)
+ &\ \longleftrightarrow\ \neg\BoxT\neg H\\
+ &\ \longleftrightarrow\ \forall b\,\neg\Prv_T(\Bbd{\le})\\
+ &\ \longleftrightarrow\ \forall b\,\neg\Prv_T(\Bbd{=}).
+\end{align*}
+In addition $\EA+\Con(T)\vdash\neg H$.
+\end{prop}
+\noindent
+This note spells out the formalized reasoning from the two
+machine-specific implications in the accompanying paper
+\emph{A 273-state Busy Beaver bound for a Reinhardt cardinal}.
+The results depend on the paper proofs there, including the cited
+interpretation of the predecessor. No consistency assumption is made
+in proving the displayed equivalences in $\EA$.
+
+\section{The two implications have different proof costs}
+The facts used are
+\begin{equation}\label{hyp}
+ \EA\vdash H\to\neg\Con(T),
+ \qquad T\vdash\neg H\to\Con(T).
+\end{equation}
+For the first, a given history of length $t$ already supplies the
+completed machine commands. Its unary counters, stack projections and
+number of boundaries are bounded linearly in $t+1$. Read off a proof
+with pointers to previous lines. Expand the formula codes and print
+instances of the fixed logical and set-theoretic templates. In a
+completed elementarity command the long prefix is charged to the
+computation that wrote it. There is no need to finish a pending
+command or search for the next proof. The
+\href{https://github.com/elliotglazer/busy-beaver/blob/77450d821cd2cfb3ef25f144534ccd460480517b/research-notes/contextual-287-336-339.md}{predecessor analysis}
+bounds these operations, including the expansion of proof pointers,
+by a fixed-height tower. The new gates change only the fixed
+templates. Bounded induction checks the resulting printer.
+
+For the second, $T$ itself analyzes the enumeration, builds the
+extensional quotient and recovers the missing functionality clause
+from preservation of inclusion. Its marked-set interpretation then
+gives a set model of $T$ under the assumption $\neg H$. Only the
+\emph{fixed proof} of this implication is needed in the outer argument.
+In particular $\EA$ never has to compute the time at which an arbitrary
+$T$-refutation would be found.
+
+\clearpage
+\section{Turning a bound proof into a contradiction}
+All proof encodings here allow elementary verification, substitution,
+concatenation, and instantiation. In particular the statements concern
+all proof codes of the ambient model, including nonstandard ones.
+The proof follows the
+\href{https://github.com/elliotglazer/busy-beaver/blob/77450d821cd2cfb3ef25f144534ccd460480517b/research-notes/December-11-bounds.md\#the-two-proof-transformations}{ordinary numerical argument}.
+
+First, $\EA$ verifies that a $T$-proof of $\neg H$ can be extended by
+the second proof in \eqref{hyp} to a $T$-proof of $\Con(T)$. Here is the
+formalized second-incompleteness step. Fix a diagonal sentence $G$ with
+$T\vdash G\leftrightarrow\neg\BoxT G$. Distribution and positive
+introspection give in $T$ the implication $\BoxT G\to\BoxT\bot$.
+Consequently $T$ proves $\Con(T)\to G$. Append these fixed lines to
+obtain a proof of $G$. Verify its code by a numeral calculation inside
+$T$ to obtain a proof of $\BoxT G$. The diagonal biconditional supplies
+the contradiction. This transformation is elementary, since it appends
+fixed deductions and a certificate of a syntactic check. Thus
+\[
+ \EA\vdash\BoxT\neg H\ \to\ \BoxT\bot.
+\]
+Conversely a contradiction proves $\neg H$.
+
+Now suppose $p$ proves $\BB(273)\le\dot b$ in $T$. In $\EA$ run
+the given table through $b$ steps, freezing after a halt. This uses
+a rectangle of at most $(b+1)(2b+3)$ tape cells plus head and state
+data. Its code is bounded by an exponential in a polynomial in $b+1$.
+If the machine halts, the first implication of \eqref{hyp} applies.
+Otherwise print in $T$ the calculation through $b$, with fixed local
+transition proofs for the entries. The number of entries is polynomial
+in $b+1$. Even writing the numerals in unary and expanding the fixed
+arithmetic templates costs elementary size in $b+1$. The case $b=0$
+uses just the initial live state. Specialize the bound to the fixed
+table. Determinism gives a proof of $\neg H$, so the preceding
+transformation again gives a contradiction in $T$.
+
+A proof of an exact value supplies the upper bound by a fixed
+deduction. Conversely a contradiction gives a proof of any fixed
+value, say zero. This proves the proposition. In particular the
+conditional statement already has a proof in $\EA$.
+
+\subsection*{Two limits of the result}
+Equation \eqref{hyp} gives $T\vdash H\leftrightarrow\neg\Con(T)$,
+since $T$ interprets $\EA$. We have not established the reverse
+implication $\neg\Con(T)\to H$ in $\EA$. Also, ruling out a proof
+of $H$ itself is a different assertion. The fixed biconditional
+and the formalized deduction theorem give
+\[
+ \EA\vdash\neg\BoxT H\ \longleftrightarrow\
+       \Con\bigl(T+\Con(T)\bigr).
+\]
+Indeed a $T$-proof of $H$ is interchangeable with one of
+$\neg\Con(T)$. If $T+\Con(T)$ is consistent, $\EA+\Con(T)$ cannot
+prove the last consistency statement, since its interpretation would
+give $T+\Con(T)$ a proof of its own consistency.
+
+\clearpage
+\section{The seven conditional entries}
+For $U$ any of
+\[
+\begin{gathered}
+ \mathsf{ZFC}+I_0,\quad\mathsf{ZFC}+I_3,\quad
+ \mathsf{ZFC}+\text{a huge cardinal},\quad
+ \mathsf{ZFC}+\text{a Woodin cardinal},\\
+ \mathsf{ZFC}+0^\#,\quad\mathsf{ZFC}+\text{a subtle cardinal},\quad
+ \mathsf{ZFC}+\text{a weakly compact cardinal},
+\end{gathered}
+\]
+the additional conclusion, using the conservation manuscript below, is
+\begin{equation}\label{transfer}
+ \EA+\Con(T)\vdash
+     \forall b\,\neg\Prv_U(\Bbd{\le}).
+\end{equation}
+These are conditional improvements. They use consistency of the
+Reinhardt theory, leaving the direct bounds under $\Con(U)$ intact.
+
+\subsection*{What is needed inside the stronger theory}
+Let $B(b)$ express that every halting 273-state machine halts by $b$,
+using the fixed table convention. The key is a single arithmetic
+sentence for each $U$,
+\[
+ R_U:\quad\forall b\,(\Prv_U(\code{B(\dot b)})\to B(b)).
+\]
+It suffices that $T\vdash\Con(U)$. In fact, if $B(b)$ fails, a
+particular finite history demonstrates a first halt later than $b$.
+Its entries give a $U$-proof of $\neg B(\dot b)$ by direct arithmetic
+verification. This is uniform formalized completeness for the fixed
+existential counterexample predicate. Thus $T$ proves $R_U$.
+This uses an \emph{internal theorem} of $T$, beyond a comparison of
+consistency strengths in an external metatheory.
+
+Fix that one $T$-proof of $R_U$. Given a $U$-proof of the numeral
+bound, certify its proof check by a $T$-proof and specialize $R_U$.
+This gives a $T$-proof of the same bound by an elementary operation
+on proof codes in $\EA$. The proposition now gives \eqref{transfer}.
+An exact value entails this upper bound. No uniform translation of
+all applications of the conservation theorem is required in $\EA$.
+
+\subsection*{Why the theories qualify}
+We use Theorem A and the construction in Appendix G of
+\href{https://github.com/elliotglazer/astra-6-3-math/tree/d290e0f2a78e527d6469440616fd3d61fc9b0606/reinhardt-dc}{\emph{Dependent choice and Reinhardt embeddings}}.
+This is an AI-assisted research manuscript with an author audit.
+Its use is a paper-proof dependency. The graph and function presentations
+of $T$ translate by replacing a term with its unique graph value,
+using expanded Separation and Collection. Theorem A conserves arithmetic
+when ordinary dependent choice is added to $T$. Work first in
+$T+\mathsf{DC}$. For the global embedding the supremum of its critical
+sequence is fixed, so restricting three ranks above it gives the
+rank hypothesis of
+\href{https://arxiv.org/pdf/2006.01084\#page=54}{Goldberg, \emph{Even ordinals and the Kunen inconsistency}, Theorem 6.19}.
+The manuscript gives the needed global case directly. In its set
+forcing extension the transitive set $D=V_\delta^{U^*[G_\delta]}$
+satisfies ZFC. Here $U^*$ denotes the rank ground called $U$ in that
+appendix. The forcing extension, $D$ and the starting universe have
+the same arithmetic. The embedding on $L^D(V_{\mu+1}^D)$ fixes the
+limit $\mu$ and moves an ordinal below it. We check the two
+particular formulations on the following page.
+
+\clearpage
+\subsection*{The proper ultrapower sentence}
+The \href{https://github.com/jamesyc/OpenTuring/blob/a7c69d95ed063587a2d5d934a70c5a40b7faa0a6/I0-387/formalization/I0_387/Compatibility/Axiom.lean}{I0-387 statement}
+uses \href{https://github.com/jamesyc/OpenTuring/blob/a7c69d95ed063587a2d5d934a70c5a40b7faa0a6/OpenTuring/Theory/I0/Axiom.lean}{\texttt{properUltrapowerSentence}}.
+Write $X=V_{\mu+1}^D$, $M=L^D(X)$, and let $\ell$ be the lifted
+map restricted to $M$. In Appendix G, \emph{A single seed}, put
+\[
+ d=\ell\mathbin{\upharpoonright}V_\mu^D,\qquad
+ W=\{A\in M:A\subseteq X,\ d\in\ell(A)\}.
+\]
+The graph $d$ has rank at most $\mu$ since $\mu$ is limit and
+ordered pairs of elements of $V_\mu$ belong to $V_\mu$. Thus
+$d\in X\subset M$, and $W\in D$ by rank. Evaluation at $d$ preserves
+intersections and relative complements of lifted sets, giving just the
+ultrafilter on constructible subsets required by the sentence.
+
+For a constructible function $f$ on $X$ evaluate its term at
+$\ell(f)(d)$. Equality and membership of term values agree with the
+two tests modulo $W$. The appendix proves that the elementary hull of
+these terms collapses onto $M$, fixing the base $X$ pointwise in the
+collapse. For the local representative clause, bound the values of
+$f$ in a transitive relative constructible stage containing the empty
+set. Use all constructible functions on $X$ taking values there.
+For any predecessor term of one of these, truncate its function to
+the stage with default empty set. The truncated function agrees on
+a $W$-large set. This gives predecessor closure modulo $W$ and a
+transitive range after collapse. Uniqueness follows by well-founded
+induction on the collapsed predecessor relation. Constants induce
+the map that agrees with $\ell$ on $X$. It fixes $X$ as a set and
+fixes $\mu$, an even ordinal in the convention of the sentence.
+Its lower graph is $d$. By definability of relative stages from $X$
+and their index, it maps each stage to the stage indexed by the image
+ordinal. Relativizing set satisfaction gives the required elementarity
+of the restriction. The graphs exist in $D$ by the local definition
+and Replacement. This verifies the extra first-order requirements.
+
+\subsection*{The rank embedding and lower rows}
+Restriction to $V_\mu^D$ gives a nonidentity elementary self-map of
+this rank, since the rank is fixed and satisfaction there is absolute.
+This gives $I_3$. For a direct check of hugeness write $i$ for that
+restriction, $\kappa=\operatorname{crit}(i)$ and $\eta=i(\kappa)$.
+On $[\eta]^\kappa$ use the measure testing $i[\eta]\in i(A)$.
+All required sets and finite rank increments lie below $\mu$.
+The seed has size $\eta=i(\kappa)$ and lies in $[i(\eta)]^\eta$.
+It contains every $i(\alpha)$ for $\alpha<\eta$, giving fineness.
+A regressive choice at the seed is one such $i(\alpha)$, giving
+normality. Completeness follows by fixing sequence lengths below
+$\kappa$. This is the usual huge measure. A huge embedding is
+superstrong by closure under image-critical-point sequences, hence
+its critical point is Woodin. Measurability gives $0^\#$, weak
+compactness and subtlety (for the last use a normal measure to make
+each initial segment agree on a diagonal intersection).
+
+Thus $D$ supplies set models for each row. Set satisfaction proves
+their consistency in the ambient extension. Arithmetic
+absoluteness returns each $\Con(U)$ to $T+\mathsf{DC}$, and Theorem A
+returns it to $T$. The same argument applied to any fixed arithmetic
+theorem of a row gives arithmetic inclusion, in particular the
+$\Delta^0_2$ inclusion relevant to the table.
+\end{document}

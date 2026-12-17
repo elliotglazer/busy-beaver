@@ -1,0 +1,324 @@
+\documentclass{amsart}
+\usepackage[OT1]{fontenc}
+\renewcommand{\rmdefault}{cmr}
+\renewcommand{\ttdefault}{cmtt}
+\renewcommand{\sfdefault}{cmss}
+\usepackage{amssymb}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{1em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\Con}{\operatorname{Con}}
+\newcommand{\Prov}{\operatorname{Prov}}
+\newcommand{\BB}{\operatorname{BB}}
+\newcommand{\EFA}{\mathsf{EFA}}
+\newcommand{\ZF}{\mathsf{ZF}}
+\newcommand{\Pure}{\operatorname{Pure}}
+\newcommand{\pair}[2]{\langle #1,#2\rangle}
+\newcommand{\vphi}{\varphi}
+\newcommand{\BBnum}[1]{\ulcorner\BB(#1)=\dot b\urcorner}
+\title[Reinhardt consistency in 273 states]{A 273-state Busy Beaver bound for a Reinhardt cardinal}
+\date{December 17, 2026}
+\begin{document}
+\begin{abstract}
+A two-symbol Turing machine with 273 working states searches for
+refutations of choiceless set theory with a nontrivial elementary
+self-embedding. One instance of preservation of inclusion supplies
+functionality of the graph. This permits a shorter axiom list.
+Reordering the list and sharing subexpressions reduces the decoder
+further. We give finite checks for the literal table and a paper proof
+of the numerical bound from ordinary consistency, using the prior
+287-state calculus and its arithmetic analysis.
+\end{abstract}
+\maketitle
+
+\section{Statement}
+Let $T$ be first-order $\ZF$ with a binary predicate $J$ for the
+graph of a total function $j$ from the universe to itself. Require
+$j$ to move a set and to preserve every pure membership formula on
+tuples, by a scheme. Separation and Collection allow $J$.
+Neither Choice nor Dependent Choice is assumed. Fix the ordinary
+proof predicate and numeral convention of \cite{arith}. The function
+$\BB$ counts time up to and including the first halt on an initially
+blank, two-way infinite binary tape.
+
+\begin{theorem}
+For the machine of \texttt{machine.tbl}, with state $0$ initial and the
+single halt at $(44,0)$, write $H$ for existence of a finite halting
+history. We have
+\begin{align*}
+  \EFA &\vdash H\longrightarrow \neg\Con(T),\\
+  T &\vdash \neg H\longrightarrow\Con(T),\\
+  \EFA+\Con(T)&\vdash
+      \forall b\,\neg\Prov_T(\BBnum{273}).
+\end{align*}
+\end{theorem}
+
+Our starting point is the refutation calculus of maxilism \cite{r287}.
+We use its arithmetic analysis \cite{context} and the decoder
+technique of \cite{r285}. We detail the
+changes to both the calculus and the physical implementation. Only
+the finite checks are executable here. In particular the second
+implication is internal to $T$. No claim of an elementary bound on
+the duration of a successful proof search is needed.
+
+\section{The emitted formulas}
+Write $M(x,y)$ for $v_y\notin v_x$ and $E(x,y)$ for $v_x\ne v_y$.
+For numeric codes put
+\[
+ \pair{x}{y}=(x+y)(x+y+1)/2+y .
+\]
+The six constructors in residue order are implication, universal
+quantification, $M,E,J$ and the purity certificate $P$.
+Their codes are $6\pair{y}{x}+6+i$ for $0\le i<6$.
+At $i=1$ the result binds $v_y$ in the formula coded by $x$.
+At $i=5$ we use $y=0$. Negation is implication to code $2$.
+The halt target $1$ also denotes falsity.
+
+Keep the unguarded logical heads, the special elementarity command
+and both remaining commands of \cite{r287}. For the main command
+use the original guard $a\ne d$, $a\ne h$ on \emph{labels}.
+The guarded body is
+\[
+ \neg(G_1\to G_2\to\cdots\to G_{11}\to
+          \operatorname{CoreQ}(a,d,h)),
+\]
+with implications associated to the right. The names in the following
+list refer to \texttt{sG\_map} in \texttt{calculus\_rdc\_v8.py} of
+\cite{r287}. The order is
+\[
+\begin{gathered}
+ \mathrm{JTot}',\quad P\text{-}\mathrm{Imp}',\quad
+ \mathrm{VMQ},\quad \mathrm{Found},\quad \mathrm{A34Q},\quad \mathrm{Ext}',\\
+ P\text{-}\mathrm{Mem},\quad P\text{-}\mathrm{All}',\quad
+ \mathrm{JNontriv}',\quad \mathrm{A34J}',\quad \mathrm{VMJ}.
+\end{gathered}
+\]
+Here $\vphi_h$ denotes the formula coded by $h$. The revised clauses are
+\begin{align*}
+ \mathrm{JTot}'&=\neg\forall v_h\,\neg J(v_a,v_h),\\
+ P\text{-}\mathrm{Imp}'&=P(d,0)\to P(h,0)
+                   \to P(\ulcorner\vphi_h\to\vphi_d\urcorner,0),\\
+ P\text{-}\mathrm{All}'&=P(h,0)\to P(\ulcorner\forall v_d\,\vphi_h\urcorner,0),\\
+ \mathrm{JNontriv}'&=\neg\forall v_h\forall v_a
+                 (\neg J(v_a,v_h)\to E(a,h)).
+\end{align*}
+For $\mathrm{Ext}'$ interchange the two subset hypotheses of
+extensionality. Put
+\[
+ X=(J(v_d,v_a)\to J(v_h,v_a)),\qquad
+ Y=(J(v_a,v_d)\to J(v_a,v_h)).
+\]
+Use $\mathrm{A34J}'=(Y\to\neg X)\to E(d,h)$ in place of
+$(X\to\neg Y)\to E(d,h)$. Omit the separate functionality clause.
+The printed gates are reconstructed independently of the optimizer
+in \texttt{verify.py}.
+
+\begin{lemma}
+The revised guarded lines admit the same interpretation in $T$.
+In the converse interpretation, the native calculus supplies a
+total nonidentity function with the original elementarity scheme.
+\end{lemma}
+\begin{proof}
+In $T$, nonidentity of the function means that some $x$ has
+$\neg J(x,x)$. Use that $x$ for both assignments to the distinct
+labels $h,a$. Thus the new nonidentity clause holds. Totality and
+the permuted clauses are immediate. The case $d=h$ is allowed since
+the two graph labels in each new graph clause remain distinct.
+All other soundness arguments, including the hull for
+$\neg\operatorname{CoreQ}$, are those of \cite{context}.
+
+For the converse, use the native propositional recovery of
+\cite{r287,context} to extract individual conjuncts and the
+negated hull formula. Swapping the two antecedents in Ext is
+propositional. So is interchanging $X$ and $Y$ in the antecedent
+of $\mathrm{A34J}$. The purity rules cover all their previous
+instances by interchanging $d,h$ in the quantifier and implication
+rules and swapping the first two premises of the latter. Given distinct
+input and output labels $i,k$, take $a=i$ and $d=h=k$ to obtain
+totality on those labels. The equality, congruence and vacuity
+schemes $\mathrm{A34Q},\mathrm{A34J},\mathrm{VMQ},\mathrm{VMJ}$ are
+therefore available in their original forms. In particular $\mathrm{A34J}$ supplies substitution in
+\emph{both} places of $J$ when $\neg E$ holds. The logical
+interpretation and passage to equality classes in \cite{r287}
+therefore apply with $J$ still a binary relation. They require
+substitution for this relation, independently of functionality.
+All statements here use fresh distinct names before assigning
+values. On the extensional quotient $N$, $\neg E$ is equality.
+The new nonidentity clause gives an actual missing pair $(x,x)$ in
+the quotient because the graph is saturated in both coordinates.
+
+It remains to verify uniqueness of outputs. In the native calculus
+take the pure formula
+\[
+ \theta=\forall v_2\bigl(M(1,2)\to M(0,2)\bigr).
+\]
+It says $v_0\subseteq v_1$. The atoms have codes $50$ and $26$.
+The implication has code $17862$, and the quantified formula has
+code $m=957528259$.
+The two $P$-Mem instances use $(a,d,h)=(0,1,2),(1,0,2)$.
+Use $(0,26,50)$ for $P$-Imp$'$ and $(0,2,17862)$ for $P$-All$'$.
+All four guards hold. Three detachments give $P(m,0)$, and the
+special command supplies the instance at $m$ of
+$\mathrm{PElem2}^*$. The symbolic proof printer in the verifier
+performs these steps with the actual new bundle.
+
+Writing $W$ for $\theta$ wrapped by the old universal prefix on
+slots $2$ through $m+1$, the result after detachment is
+\[
+\begin{gathered}
+ W\ \to\ J(v_0,v_m)\ \to\ J(v_1,v_{m+1})\ \to {}\\
+ \forall v_0\forall v_1
+       (\neg W\to\neg E(m,0)\to E(1,m+1)).
+\end{gathered}
+\]
+The prefix is vacuous, as only slots $0,1$ are free in $\theta$.
+Take $J(x,y)$ and $J(x,z)$ in $N$. Assign $x$ to both input
+slots and $y,z$ independently to slots $m,m+1$. The input inclusion
+holds. Instantiate the last two quantifiers at $y,z$ respectively.
+Reflexivity of equality gives $y\subseteq z$. Interchange the two
+output assignments to get $z\subseteq y$. Extensionality gives $y=z$.
+This argument uses distinct variable labels even when two
+assignments coincide. It proves the missing functionality assertion
+in the interpreted theory, before using preservation for arbitrary
+tuples. Totality now gives a function, and the missing pair makes
+it nonidentity.
+\end{proof}
+
+For completeness, the remaining model construction uses the
+\emph{same} hull for every formula with the graph parameter.
+The original two-slot argument recovers preservation of membership,
+singletons, pairs and then tuples. For a pure false formula one may
+use the statement that membership is empty, since the hull supplies
+the empty set and its singleton. The marked-set interpretation of
+\cite{context} uses the raw empty set as marker and bisimulation
+of marked children as quotient equality. Selection on bounded marked
+domains gives Separation and Collection with the graph. The pure
+copy relation on raw objects commutes with the elementary map and is
+injective modulo that quotient. Thus a moved raw object gives a moved
+copy. This step uses the marked interpretation, with no appeal to
+Separation on the raw extensional structure.
+
+\section{Verification of the machine}
+Use the no-DC trial 61 in \cite{r287}. The ordered pairs of
+\texttt{layout.json} give new internal nodes numbered $300$ through
+$414$, using old labels below $300$. Replace the two emitter roots
+$228,271$ by $396,414$. For each new internal node, keep the scanned
+bit and move left, choosing the right child on zero and the left
+child on one. The two bare increment leaves use the original
+instruction arms. Reuse the indicated old decoder states and redirect
+the zero arms of old states $234,274$ to the replacement roots.
+Renumber reachable states in increasing order.
+This gives 158 surviving old states and 115 new ones. Both
+encodings are regenerated byte for byte.
+
+The search varied the gate order, formula choices and dictionary of
+reusable phrases. For a fixed dictionary, shortest-path parsing costs
+one binary node per join. Parenthesization then limits left descents.
+The finite certificate works directly with the selected pairs.
+No optimality result for the dictionary or the automaton is asserted.
+
+\begin{lemma}
+From a clean command boundary the table implements the program of
+\cite{r287} with exactly the revised main formula.
+\end{lemma}
+\begin{proof}
+Both literal blank runs have the expected entire tape after 7,263
+steps at site 12, width 40. At step 71,879 both are at site 21,
+width 181, with registers $(2,0,0,0,0,0,0,0,0)$, root state 36
+and head position $-3$.
+
+The new logical tree has 237 internal nodes, depth 30 and 5,968
+sites. Check every decoder window at widths 30, 40 and 181.
+An independent traversal at width 64 decodes 3,524 increments,
+2,422 decrements, 21 direct jumps and one halt. It checks the
+actual selected register and complete return window for both
+decrement outcomes. All seven clear-loop bypasses agree with the
+inlined instruction program. Inserting extra ones immediately inside
+the gate extends only selector and return self-loops. Direct jumps
+and the halt never touch that boundary. The exterior rows agree with
+the predecessor. In the nine unary blocks the selected test and
+copy routines change exactly the addressed value, extending the
+padding by one on success and retaining its width on a zero test,
+as in \cite{context,r285}. Hence the traversal applies at every
+width reached after the clean command.
+
+Number instruction sites from zero. The old interval $[967,5449)$
+is replaced by $[967,5189)$. The remaining 1,746 instructions agree
+after shifting every destination in the suffix by $-260$. The
+only entry to either interval is from 966 to 967. For the new
+interval the verifier decodes the required formula to 393 operations
+and checks every one of the 4,222 instruction records against six
+fixed local routines. Each routine has just its end as a possible
+external destination. This also checks the old body independently.
+
+Here is the arithmetic of these routines. Write $t,w$ for the top and
+stack and $s_1,s_2$ for the zero scratch registers. Pushing zero first
+transfers $w$ to $s_1$. The first sweep leaves $t+w+1$ at the top
+and $w$ in $s_2$. The subsequent sweeps decrease the top by one and
+add the decreased top to $s_2$, down to zero. Transferring the result
+to the stack gives $\pair{t}{w}$. The three variable pushes append
+a copy of their register to this operation, restoring it from scratch.
+A bare increment adds one to the top.
+
+For implication, consume the stack counter a unit at a time while
+the scratch pair advances from $(0,0)$ by
+$(x+1,y)\mapsto(x,y+1)$ and $(0,y)\mapsto(y+1,0)$.
+These are exactly the successor steps for the displayed pairing.
+If $w=\pair{x}{y}$, restore $y$ to the stack. The same triangular
+sweeps on $x,t$ leave $\pair{t}{x}$ in $s_2$ and the top zero.
+A final loop of six increments before each test of $s_2$ produces
+$6\pair{t}{x}+6$. Subsequent unit increments select the constructor.
+The scratch registers finish at zero. Thus the checked interval
+pushes the old top, emits the required formula and falls through
+to the original comparison and guard.
+\end{proof}
+
+\section{Arithmetic transfer}
+Use the two directions of \cite{context} separately. For a supplied
+halt of length $t$ there are at most $t+1$ instruction boundaries,
+and all observed register values are bounded by $O(t+1)$. The
+fixed templates above allow the same proof extraction at completed
+commands. At a failed guard preserve the predecessor's fall-through
+and discard the failed value. No unfinished computation is extended
+in this extraction. All newly printed lines are instances of fixed
+logical schemes or the guarded conjunction just justified.
+Expanded code trees have size at most exponential in the unary
+bound, and duplicating proof lists with backward references costs
+at most a further exponential in their size. The fixed rank and
+Collection templates for the hull and the pure-formula printer
+are unchanged. Consequently a fixed-height exponential tower bounds
+the proof translation, and bounded induction verifies it in $\EFA$.
+
+In $T$, nonhalting excludes a native refutation by the predecessor's
+stack-word construction and enumeration of all finite words.
+The changed body still saves exactly one old top and leaves all
+other live inputs to the guard unchanged. The arguments above
+produce the same ordinary model inside $T$ by the countable
+completeness construction and the marked interpretation. In
+particular the very long universal prefix used for $\theta$ presents
+no bound problem in this direction. Soundness in the resulting set
+model proves $\Con(T)$ internally.
+
+Finally, working in $\EFA+\Con(T)$, the first transformation
+excludes a halt. For any given numeral $b$, a continuing history
+through step $b$ has an elementary proof printer in $T$. A purported
+$T$-proof of $\BB(273)=\dot b$ supplies an upper bound for this
+very machine. Together these proofs imply $\neg H$ in $T$.
+Appending the second implication yields a proof of $\Con(T)$,
+contrary to formalized second incompleteness \cite{arith}.
+This excludes numeral proofs under ordinary consistency alone.
+
+\begin{thebibliography}{9}
+\bibitem{r287} maxilism, \href{https://github.com/maxilism/busy-beaver-research/tree/105a508ab3e6a1fd0402020d864da0129cb0f91c/support/verification/bb-x-2/reinhardt-287-336-milestones}{\emph{Reinhardt 287 and 336 milestones}}, revision
+\texttt{105a508ab}, 2026. The present table and checks adapt that
+work under \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+\bibitem{context} \href{https://github.com/elliotglazer/busy-beaver/blob/77450d821cd2cfb3ef25f144534ccd460480517b/research-notes/contextual-287-336-339.md}{\emph{Reinhardt, Reinhardt with DC and zero sharp}},
+ordinary-consistency supplement, 2026.
+\bibitem{arith} \href{https://github.com/elliotglazer/busy-beaver/blob/77450d821cd2cfb3ef25f144534ccd460480517b/research-notes/December-11-bounds.md}{\emph{December 11 bounds}}, proof and numeral conventions, 2026.
+\bibitem{r285} \href{https://github.com/elliotglazer/busy-beaver/tree/main/research-notes/six-20261212/Reinhardt285}{\emph{ZF with a Reinhardt cardinal in 285 states}},
+decoder and transfer argument, 2026.
+\end{thebibliography}
+\end{document}
+
+
