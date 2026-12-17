@@ -1,0 +1,820 @@
+\documentclass[11pt,reqno,letterpaper]{amsart}
+\usepackage[OT1]{fontenc}
+\renewcommand{\rmdefault}{cmr}
+\renewcommand{\ttdefault}{cmtt}
+\renewcommand{\sfdefault}{cmss}
+\usepackage[margin=1.08in,headheight=14pt,headsep=15pt,footskip=26pt]{geometry}
+\usepackage{amssymb}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={A 326-state Busy Beaver bound for a limit club Berkeley cardinal}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Con}{\operatorname{Con}}
+\newcommand{\Prv}{\operatorname{Prov}}
+\newcommand{\Crit}{\operatorname{crit}}
+\newcommand{\BB}{\mathrm{BB}}
+\newcommand{\EA}{\mathsf{EFA}}
+\newcommand{\ZF}{\mathsf{ZF}}
+\newcommand{\Ord}{\operatorname{Ord}}
+\newcommand{\Hal}{\mathsf{Halt}_{326}}
+\newcommand{\BoxT}{\Box_T}
+\newcommand{\Bbd}[1]{\ulcorner\BB(326)#1\dot b\urcorner}
+\newcommand{\code}[1]{\ulcorner #1\urcorner}
+\newcommand{\donor}[2]{\href{https://github.com/jamesyc/OpenTuring/blob/a7c69d95ed063587a2d5d934a70c5a40b7faa0a6/B279/formalization/Berkeley_279/#1.lean}{\texttt{#2}}}
+\newcommand{\lib}[2]{\href{https://github.com/jamesyc/OpenTuring/blob/a7c69d95ed063587a2d5d934a70c5a40b7faa0a6/OpenTuring/#1.lean}{\texttt{#2}}}
+\setlength{\emergencystretch}{1.5em}
+\raggedbottom
+\begin{document}
+\title[Limit club Berkeley in 326 states]{A 326-state Busy Beaver bound\\ for a limit club Berkeley cardinal}
+\date{17 December 2026}
+\begin{abstract}
+One test set serves two purposes. An unbounded test set asks for a critical
+point in its closure, while a bounded test set requires a uniform upper
+bound on the critical points that answer the test. We prove over ZF that
+the resulting graph sentence expresses the existence of a limit club
+Berkeley cardinal. Replacing one axiom emitter in James Chang's Berkeley
+machine gives a 326-state binary machine. We give a paper proof of the
+numerical independence bound in elementary function arithmetic with the
+consistency of the target theory, and a finite replay for the literal table.
+\end{abstract}
+\maketitle
+
+\section{Statement}
+Let $T$ be $\ZF$ plus the existence of a limit club Berkeley cardinal,
+in the sense of Bagaria, Koellner and Woodin~\cite[Definitions 3.8--3.9]{bkw}.
+Use ordinary first-order proofs allowing cuts, with arithmetic interpreted
+on the finite ordinals. The formula $\Hal$ asserts that the machine in
+\texttt{machine.tbl}, started on the blank tape, has a finite first-halting
+history. The SHA-256 of the table with LF line ends is
+\begin{center}\small\ttfamily
+1081850823e05ac04e431493b0a4bf2891e4171c34e2b2b7ecbe4ae209289940
+\end{center}
+There are two symbols and 326 working states. The stopping action counts
+as one step. Write $\BoxT A$ for $\Prv_T(\code A)$ and use a dot for
+numeral substitution.
+
+\begin{theorem}\label{main}
+For this machine the following implications hold.
+\begin{align}
+ \EA &\vdash \Hal\ \longrightarrow\ \neg\Con(T), \label{outward}\\
+ \ZF &\vdash \neg\Hal\ \longrightarrow\ \Con(T). \label{inward}
+\end{align}
+In particular, $\EA$ proves the equivalences
+\begin{align*}
+\Con(T) &\ \longleftrightarrow\ \neg\BoxT\neg\Hal\\
+ &\ \longleftrightarrow\ \forall b\,\neg\Prv_T(\Bbd{\le})\\
+ &\ \longleftrightarrow\ \forall b\,\neg\Prv_T(\Bbd{=}).
+\end{align*}
+\end{theorem}
+
+Thus $\EA+\Con(T)$ proves both nonhalting and the absence of a
+$T$-proof of any numerical value of $\BB(326)$. The same bound applies
+at every larger standard state count by padding. Ruling out a $T$-proof
+of halting as well would require a further argument, for example
+arithmetic $\Sigma^0_1$-soundness. The proof below uses parts of the
+formal development for B279~\cite{chang}. The new machine and the
+metatheory argument are paper results.
+
+\section{A single set parameter}
+Write $B(\lambda,\eta)$ if $\eta<\lambda$ and for each transitive set
+$M$ with $\lambda\in M$ there is an elementary $j:M\to M$ with
+$\eta<\Crit(j)<\lambda$. Here $\Crit(j)$ is the least moved ordinal.
+Elementarity refers to the membership language and is expressed by
+the uniform satisfaction predicate for set structures. A Berkeley
+cardinal $\lambda$ has $B(\lambda,\eta)$ for every $\eta<\lambda$.
+A club Berkeley cardinal is a regular uncountable cardinal $d$ such
+that for every club $C\subseteq d$ and every such $M$ containing $d$
+one can take $\Crit(j)\in C$. We require also that Berkeley cardinals
+be unbounded in $d$. All the set theory in this section takes place in
+$\ZF$ without Choice.
+
+For arbitrary sets $G,P,H$, abbreviate
+\[
+ R(a,z)\ \equiv\ \exists p\in H\ \exists t\in p\
+     (t\notin G\ \land\ z\in t\ \land\ a\in p).
+\]
+The predicate $P$ will mark some vertices of $G$. Define
+\begin{align*}
+ \mathsf{Good}\ \equiv\ \forall x\in G\ \exists u\in G\ \big[&
+ R(x,u)\land(x\in P\to u\in P)\\
+ &{}\land \forall v\in G\ \forall y\
+     (R(y,v)\to(y\in x\to v\in u))\big].
+\end{align*}
+In particular $y$ ranges over all sets. For $i,c,d,U,k$ put
+\begin{align*}
+ L(i,c,U)&\ \equiv\ \exists r\in U\ (r\in c\land i\in r),\\
+ D(c,d,U,k)&\ \equiv\ c\in k\land k\in d\land
+            \forall b\in U\ (b\in d\to b\in c),\\
+ \mathsf{Test}&\ \equiv\ \exists c\in d\ \big[\neg R(c,c)\land
+    \forall i\in c\ \big((i\in G\to R(i,i))\\
+ &\hspace{130pt}{}\land(L(i,c,U)\lor D(c,d,U,k))\big)\big].
+\end{align*}
+Adapting the single-parameter approach of~\cite{old}, our fourth matrix is
+\begin{equation}\label{four}
+ \exists d\,\big[\Ord(d)\land
+ \forall U\,\exists k\,\forall G\,\forall P\,\exists H\,
+             (\mathsf{Test}\land\mathsf{Good})\big].
+\end{equation}
+Here $\Ord(d)$ is $\forall j\in d\,\forall l\in j\,
+(l\in d\land\forall m\in l\, (m\in j))$, which says that $d$ is
+a transitive set of transitive sets. The membership tests in $R$
+avoid an equality symbol even in $R(i,i)$. The existential $k$ must
+precede both graph parameters. In particular the upper bound used
+for a singleton $U$ is independent of the transitive set to be tested.
+
+\begin{lemma}\label{pack}
+An application of the elementary embedding property to a sufficiently
+large transitive envelope can fix any given finite tuple of parameters.
+\end{lemma}
+\begin{proof}
+Code the tuple by $b$ and take a limit rank $V_\theta=L$ containing
+$b$ and all objects under consideration. Use
+$W=L\cup\{L,\{L,b\}\}$. This is transitive. Its unique element with
+no membership parent in $W$ is $\{L,b\}$. Of its two members $b$
+belongs to $L$. These descriptions distinguish both, so any elementary
+self-map fixes $b$ and its components. If a transitive set $M$ is one
+of them, restriction is elementary on $M$ by relativizing formulas
+to $M$. If the critical point belongs to $M$, it is preserved as a
+critical point of the restriction.
+\end{proof}
+
+\begin{lemma}\label{forward}
+A limit club Berkeley cardinal witnesses \eqref{four}.
+\end{lemma}
+\begin{proof}
+Fix such a $d$. When $U\cap d$ is bounded, choose $\eta<d$ bounding
+all its members and a Berkeley $k$ strictly between $\eta$ and $d$.
+For any $G,P$, apply $B(k,\eta)$ on the envelope of Lemma~\ref{pack}
+fixing $G,P$ and containing $d$. Then $c=\Crit(j)$ satisfies $D$.
+When $U\cap d$ is unbounded take $k=d$ and use club Berkeleyness
+on the envelope with the club of nonzero limit points of $U\cap d$.
+It is closed, and above any starting point one can take the supremum
+of the first $\omega$ strictly increasing successive choices of least
+larger elements of $U\cap d$. Regularity puts this supremum below $d$.
+Thus $L(i,c,U)$ holds for every $i<c$.
+
+In either case, using the transitive envelope $W$ as a marker, set
+\[
+ H=\big\{\{x,\{j(x),W\}\}:x\in G\big\}.
+\]
+On $W\times W$ the resulting $R$ is exactly the graph of $j$ on $G$.
+Indeed the inner $t$ cannot be $x$, the tag containing $W$ lies outside
+$W$, and $W\notin W$. Taking $u=j(x)$ proves $\mathsf{Good}$, since
+$y\in x\in G$ implies $y\in W$. All ordinals below $c$ in $G$ are
+fixed. Either $c\notin G$ or $j(c)\ne c$, giving $\neg R(c,c)$.
+\end{proof}
+
+\begin{lemma}\label{graph}
+Suppose \eqref{four} holds. Fix $d,U,k$ as there. For every directed
+graph $(K,E)$ with $d\subseteq K$ there is an endomorphism $f$ and a
+$c<d$ with $f(c)\ne c$, $f(i)=i$ for all $i<c$, and
+$\forall i<c\,(L(i,c,U)\lor D(c,d,U,k))$.
+\end{lemma}
+\begin{proof}
+Take a transitive rank $L$ containing $K$. Let
+\[
+ t_x=\{L,x\},\quad p_{xy}=\{t_x,y\},\quad
+ P=\{t_x:x\in K\},\quad G=K\cup P\cup\{p_{xy}:x E y\}.
+\]
+The three kinds of objects are disjoint. A tag contains $L$, an edge
+record contains a tag outside $L$ and a vertex in $L$, and $L\notin G$.
+For $x\in K$ there is some $v\in G$ with $R(x,v)$. Apply
+$\mathsf{Good}$ also to $t_x$. Its chosen image is a tag $t_b$,
+and every such $v$ must belong to $G\cap t_b=\{b\}$. This defines
+$f(x)=b$ uniquely without making simultaneous choices. In particular
+$R(t_x,t_{f(x)})$ holds. An image of $p_{xy}$ must contain both
+$t_{f(x)}$ and $f(y)$. Only $p_{f(x)f(y)}$ can do this, so the edge
+is preserved. The conclusion now follows from $\mathsf{Test}$ since
+all the relevant ordinals belong to $K$.
+\end{proof}
+
+\begin{lemma}\label{elementary}
+For any sufficiently large transitive rank $A$ containing $d$ and
+any transitive $M\in A$ the map in Lemma~\ref{graph} can be required
+to restrict to elementary self-maps of $A$ and $M$. Any specified
+finite list of elements of $A$ can be fixed.
+\end{lemma}
+\begin{proof}
+Use the elements of $A$ themselves as vertices of one color. Represent
+the predicate $x\in M$ and each requested singleton by unary facts.
+For both structures include every true instance of every formula with
+a finite list of arguments. Use a vertex for each fact, colored by
+the predicate or by the structure, formula and arity. For each position
+add a distinct slot vertex colored by position, with edges from the fact
+to the slot and from the slot to the actual argument. Use disjoint
+tagged copies outside $A$ for all added objects. This is a set by
+set satisfaction and Replacement. There is an explicit injection of
+the colors into $\omega$, using finite formula codes.
+
+Here are details removing colors. Adjoin disjoint directed cycles of
+distinct prime lengths, one common cycle and one per color. Each data
+vertex, including facts and slots, points to a designated vertex on
+the common cycle and on its own color cycle. There are no other added
+edges. All closed directed walks lie inside individual marker cycles,
+since the data edges decrease from facts to slots to arguments and no
+edge returns from the markers. A cycle of prime length $p$ can map only
+to a cycle of length dividing $p$, hence only to itself. A data vertex
+has to reach two distinct cycles in one step, so its image is a data
+vertex of the same color. The images of a fact and its slots now
+certify that the image tuple satisfies the same formula. Include
+negated formulas too. The unary facts ensure that $M$ is mapped into
+$M$ and that each designated parameter is fixed. This is elementarity
+in both structures, including injectivity. All formula codes and finite
+assignments in this construction are those of the ambient $\ZF$.
+\end{proof}
+
+\begin{lemma}\label{least}
+If $B(k,\eta)$ holds, there is a Berkeley cardinal $\lambda$ with
+$\eta<\lambda\le k$.
+\end{lemma}
+\begin{proof}
+Choose the least such bound $\lambda$ for $B(\lambda,\eta)$. Suppose
+a transitive $M_0$ containing $\lambda$ defeats a threshold
+$\eta\le\beta<\lambda$. For an arbitrary transitive $N$ containing
+$\beta$, use Lemma~\ref{pack} to fix $M_0,N,\beta$ in an envelope
+containing $\lambda$. The critical point $c$ satisfies
+$\eta<c<\lambda$. Restriction to $M_0$ gives $c\le\beta$, and
+fixing $\beta$ gives $c<\beta$. If $\beta=\eta$ this is impossible.
+Otherwise restriction to $N$ proves $B(\beta,\eta)$ as $N$ was arbitrary.
+This contradicts minimality. Lower thresholds follow immediately.
+
+For completeness $\lambda$ is an uncountable cardinal. Use arbitrarily
+large ranks containing $\lambda$, $\omega$ and all maps between ordinals
+below $\lambda$. A critical point there exceeds $\omega$ and is a
+cardinal. Otherwise a surjection from a smaller ordinal onto it would
+have image under the embedding with unchanged domain and unchanged
+values, yet surject onto a different ordinal. Such critical points are
+unbounded in $\lambda$, proving the assertion.
+\end{proof}
+
+\begin{proposition}\label{equiv}
+Over $\ZF$, sentence \eqref{four} is equivalent to the additional
+axiom of $T$.
+\end{proposition}
+\begin{proof}
+Only the reverse implication remains. The test gives $d\ne0$.
+Lemma~\ref{elementary} gives $c\ne0$ since $0$ is definable. For
+$\eta<d$ take $U=\{\eta\}$. The first alternative $L(i,c,U)$ cannot
+hold for all $i<c$. If $\eta<c$ use $i=\eta$, and otherwise use $i=0$.
+Consequently $\eta<c<k<d$. For each transitive $M$ containing this
+same $k$, Lemma~\ref{elementary} supplies a self-map of $M$ with
+critical point $c$, because $c<k\in M$. Thus $B(k,\eta)$ holds,
+and Lemma~\ref{least} puts a Berkeley cardinal between $\eta$ and $d$.
+In particular $d$ is an uncountable limit cardinal.
+
+For each club $U\subseteq d$, the second alternative $D$ is impossible.
+Hence $c$ is a nonzero limit point of $U$ and belongs to $U$.
+This gives the required maps for all transitive $M$ containing $d$.
+To see regularity, suppose $\mu=\operatorname{cf}(d)<d$. Take a continuous
+strictly increasing cofinal $g:\mu\to d$ with $g(0)>\mu$, by recursion
+from a cofinal map, taking suprema at limits. The range is club.
+Apply Lemma~\ref{elementary} with this range as $U$ and fix $g$ in $A$.
+Now $c=g(i)>\mu$ for some $i<\mu$. Since $i$ and $g$ are fixed,
+so is $c$, a contradiction. This also proves regularity in the absence
+of Choice.
+\end{proof}
+
+\section{From the binary table to the four matrices}
+We use Chang's B279 table and nine-register search~\cite{chang}. The
+compression method from R273~\cite{r273} is useful because a repeated
+instruction fragment can share a decoding subtree. The labels of
+bound variables, the locations of single skips and the binary bracketing
+of fragments affect that sharing. Only a finite layout is needed to
+reconstruct the result. There is no minimality claim.
+
+\subsection{Literal reconstruction}
+Number working states from 0. Columns in \texttt{machine.tbl} are
+the actions on 0 and 1 in that order. The initial state is 0.
+An action gives write, move and next state. The sole stop, at
+$(157,0)$, is represented by \texttt{---}, or by \texttt{0RZ} in
+the compact export. All 326 states are reachable in the directed
+transition graph. The first 172 rows retain B279 with the single
+change $(170,1)\mapsto\texttt{1L325}$. The other 154 rows are
+reconstructed in child-before-parent order from \texttt{layout.json}
+by \texttt{verify.py}. These files and the two pinned donor inputs
+give a reproducible finite certificate.
+
+The address book is the left-to-right leaf list of the donor
+\donor{Machine/DecoderData}{DecoderData} tree with node 176 replaced
+by the layout root. Preserve the five special addresses of
+\donor{Machine/Decoder}{Decoder} at sites $22,23,24,25,27$.
+Address bits are complemented on tape. At a boundary the head is in
+state 141 and the tape, read from the head to the left, has the form
+\[
+  \overline{\text{address}}\ 1^{\text{padding}}\ 00\
+      1^{r_0+1}0\,1^{r_1+1}0\cdots 0\,1^{r_8+1}
+\]
+followed by zeros. The eight cells to the right in outward order
+are $01111110$ followed by zeros. The address width includes padding.
+Logical registers $0,\ldots,8$ occupy physical runs
+$(6,2,0,4,5,7,8,1,3)$, respectively. Direct blank execution for
+$72\,604$ steps gives width 181, head at $-8$, site 21 with address
+$100000$, and logical registers $(2,0,\ldots,0)$.
+The longest new address uses 104 bits.
+
+\begin{lemma}\label{bank}
+For all nonnegative register values, an increment and a successful
+decrement return via state 41, adding one cell to the address width.
+A decrement on zero returns via state 37 with the old width.
+Exactly the specified register operation is performed.
+\end{lemma}
+\begin{proof}
+Read in printed order, so a left move advances. The selector lists in
+physical order for increments and decrements are respectively
+\[
+ (19,9,113,89,63,66,40,44,90),\qquad
+ (61,36,20,10,75,96,70,45,26).
+\]
+Each state skips ones and moves to the preceding selector on zero.
+The first selector goes through 35 or 88, respectively, before 60 or
+112. Thus starting at the first of the two zeros brings 60 or 112 to
+the first one in the chosen run.
+
+We record a common return rule. After 111 reads a one it leaves a
+zero and moves back one cell in 126. For any word $X$ made from
+blocks $1$ and $10$, the transformation at this moment is
+\[
+                00\,X\,\underline{0}\ \longmapsto\ 1\,00\,X .
+\]
+The underline marks the zero just written. Read blocks from the end.
+For a last block $1$, states $126,126,64,87,111$ change
+$1\underline{0}$ to $\underline{0}1$. For $10$ the states
+$126,64,87,111$ change $10\underline{0}$ to $\underline{0}10$.
+At $00\underline{0}$ the states $126,64$ give $100$ and move back
+in 41. This proves the rule by induction, with all following cells
+untouched.
+
+For a decrement, 112 passes the first one. If the next cell is a one,
+111 replaces it by the marked zero. The rule applies with $X$ ending
+at the first one of that run, removing the second one and increasing
+the padding. If the next cell is zero, 111 starts 125 going back
+through the run. After each separator, 112 on the previous last one
+visits that separator with 111, repeating the scan. At the leading
+double zero, 112 on zero returns in 37. No symbols change.
+
+For an increment, 60 scans ones, changes the next zero to one and
+advances in 87. If a further run follows, 87 changes its first one
+to zero and advances in 60. Thus all remaining internal separators
+move forward one place. At the first two zeros beyond the bank,
+60 and 87 write two ones, then 111 marks the first of these with
+zero. The word $X$ before the mark begins with a one and has no
+adjacent zeros, hence is made of the required blocks. The rule gives
+$1\,00\,X1$ including the last new one. Relative to the original
+bank, $X1$ lengthens the chosen run by one and preserves all others,
+even when the last run originally had length one. The selector and
+return identities are checked from the literal rows by the verifier.
+\end{proof}
+
+\subsection{Checking every control path}
+For each address, \texttt{transcript} runs the actual table from
+the root. It either stops, returns to a recognized root frame, or
+arrives at offset 112 in a selector with the last two checked cells
+both one. No path in this check reads past the window or the right
+guard. In the selector case, all further padding is one and each
+selector loops to the left on one. By Lemma~\ref{bank}, the appropriate
+return state scans right on ones up to offset 111, where the verifier
+resumes with the saved cells and checks the entire return to the root.
+Both decrement branches are tested. Thus the check is valid for
+every width at least 181. A second cut at 180 gives identical results.
+A direct jump is checked without a bank operation. Every returned frame
+includes the correct guard. This calculation uses the donor tree only
+for addresses, without trusting its instruction annotations.
+
+There are $7\,332$ old and $9\,461$ new sites. The following counts are
+obtained directly from the latter table.
+\[
+\begin{array}{c|rrrr}
+ &\text{increment}&\text{decrement}&\text{jump}&\text{halt}\\ \hline
+ \text{sites}&5\,464&3\,824&172&1
+\end{array}
+\]
+The entire difference is the interval $[40,4746)$ replaced by
+$[40,6875)$. At each of the other $2\,626$ sites, the opcode, register
+and all destinations match after adding $2\,129$ to addresses at or
+above $4\,746$. The only entry from outside is 40. This can be checked
+without running a proof search. The additional three full-bank runs
+per site in \texttt{replay.txt} are regression tests.
+
+\subsection{Exact emitter}
+Write $\pi(x,y)=(x+y)(x+y+1)/2+y$. The two data registers are
+$t,w$ in logical positions 1 and 2, with temporary registers 6 and 7
+zero on entry and exit. The new interval factors exactly as follows.
+Each block has a single exit at its end.
+\[
+\begin{array}{c|rrl}
+ \text{block}&\text{copies}&\text{sites each}&\text{effect}\\ \hline
+ p &209&10 &(t,w)\mapsto(0,\pi(t,w))\\
+ i &205&19 &(y,\pi(x,w))\mapsto(4\pi(y,x)+4,w)\\
+ + &700&1 &(t,w)\mapsto(t+1,w)\\
+ \text{skip}&150&1 &(t,w)\mapsto(t,w)
+\end{array}
+\]
+For $p$ first move $w$ to register 6. The initial pass from 6 to 7
+increments $t$ once per transfer and once more at the last test,
+leaving $t+w+1$. Transfer that to 6, removing one. The subsequent
+passes start at the test of 6 and accumulate $t+w,t+w-1,\ldots,1$
+in 7 in addition to the initial $w$. Transfer the total to the
+stack. For $i$ the first loop consumes the stack one unit at a time.
+The pair in registers 6 and 7 goes from $(a,b)$ to $(a-1,b+1)$ if
+$a>0$ and to $(b+1,0)$ otherwise. These are exactly the next Cantor
+coordinates. Return the second coordinate to the stack. The same
+triangular loop on the first coordinate $x$ and top $y$ computes
+$\pi(y,x)$, after which the final loop adds four per unit and four
+more. These identities include zero inputs.
+
+With $I$ for implication, $Q$ for universal quantification, $N$ for
+nonmembership and $E$ for inequality, the literal conventions are
+\[
+\begin{array}{ll}
+ I(a,b)=4\pi(b,a)+4,&Q(x,a)=4\pi(x,a)+5,\\
+ N(x,y)=4\pi(x,y)+6,&E(x,y)=4\pi(x,y)+7.
+\end{array}
+\]
+Codes 1 and 2 decode as false, 0 and 3 as true. The emitter uses
+$F=2$. Symbolic execution of the $1\,114$ operations after dropping
+skips yields, from the new top down,
+\[
+                       A_4,A_3,A_2,A_1,t
+\]
+above the original tail $w$. This is a symbolic calculation because
+the pairing values themselves are large. The verifier checks every
+constructor, every tag increment, the intact input tail and top, and
+the following four results.
+\begin{enumerate}
+\item $A_1$ is extensionality, comparing incoming membership and
+concluding equality. Its free labels are $0,1$.
+\item $A_2$ is Foundation, with free labels $0,1$. For a set $a$,
+if every $b$ disjoint from $a$ is outside $a$, then the arbitrary
+element in position 1 is outside $a$.
+\item $A_3$ gives a binary intersection for the sets in positions $0,2$.
+\item $A_4$ is \eqref{four}. The verifier compares the emitted syntax
+to a separately written specification by replacing each variable by
+its distance to its binder. All labels are below 8, there is no free
+variable or equality atom, and every membership atom uses distinct
+labels.
+\end{enumerate}
+The first three syntax trees agree exactly with B279. The last check
+uses implication and $F$ to expand the Boolean abbreviations, including
+$L\lor D$ as $\neg L\to D$. It tests binding even for repeated labels.
+
+\section{Halting histories and proofs}
+We give the details of the transfer because the two implications
+in Theorem~\ref{main} use different resources. The glued program is
+the before-AX enumerator with finite prefix
+$\mathcal A=[A_4,A_3,A_2,A_1]$. In this section a formula name
+in a numerical operation stands for its code.
+
+\subsection{Interface to the existing search}
+We use the AX simulation in
+\donor{Search/Simulation}{Simulation} and the initial frame in
+\donor{Search/Correctness}{Correctness}. At entry the nine logical
+registers hold $(np,t,w,a,d,h,0,0,pl)$. The verified interval replaces
+just $(t,w)$ by
+\[
+ \left(A_4,\ \pi\big(A_3,\pi(A_2,\pi(A_1,\pi(t,w)))\big)\right).
+\]
+It returns the two scratch registers to zero. Thus the second part of
+the donor's AX calculation, which takes arbitrary data, is unchanged.
+The external instruction comparison above transports every other
+calculation by the indicated relocation. One can contract the entire
+interval to this total operation in the register program. Expanding
+it back takes positive finite time on every input, and there is no
+internal halt. This uses the donor's instruction-level simulation,
+independently of its conclusions about the Berkeley axiom.
+
+For clarity the native calculus has axioms 0, the four entries,
+and the five families in
+\lib{Calculus/CGB2/Codes}{CGB2/Codes}, with modus ponens and
+generalization. Refutation means deriving 1. The following is the
+invariant of \lib{Calculus/CGB2/BeforeAX/Core}{BeforeAX/Core}.
+At command boundaries the top $t$, auxiliary formula $h$ and every
+formula on the Cantor stack $w$ have derivations. The initial data
+are zero. Popping zero returns two zeros. A shift stops when $t+h=1$,
+exhibiting a derivation of 1. Otherwise it shifts $h$ to the top
+and pops the next $h$. An MP command with operand $x$ tests
+$h=I(t,d+x)$. Success supplies $d+x$ by modus ponens, and all
+filler positions or failed tests use 0. On AX the new entries
+are available before the original operations, which save the old top,
+generalize $h$ at $d$ and issue the five families with their numerical
+side conditions. A failed gate condition supplies 0. These facts give
+the invariant by induction, including across restarts of the parser.
+
+\subsection{From a halting history to an ordinary refutation}
+Decode every numerical formula as in
+\lib{Calculus/CGB2/Semantics/Decoder}{Semantics/Decoder}. In the
+library's convention $\mathtt{cM}(b,a)$ denotes $N(a,b)$.
+The four entries have fixed ordinary $T$-proofs, by the three
+ZF axioms or consequences and Lemma~\ref{forward}. Open formulas
+are read with their free variables arbitrary. The first four logical
+families are A16, exchange of universal quantifiers, existence of
+an equal element, and the propositional A7. To spell out the first
+and last, their formulas, writing $\neg B$ for $B\to F$, are
+\begin{align*}
+ &\forall h\,(\neg\forall h\,a\to d)
+             \ \to\ (\neg\forall h\,d\to a),\\
+ &((a\to u)\to d)\ \to\ ((d\to a)\to(h\to a)).
+\end{align*}
+In the first formula a counterexample to $d$ forces $\forall h\,a$
+by the premise, since this last formula is independent of the current
+value of $h$. These are fixed classical derivations with substitution.
+The restriction $u\le d$ on A7 has no semantic cost.
+
+Here is the set-theoretic part of the fifth family, the gate.
+Say that $C$ covers $x$ for a relation $S$ if
+\[
+ (\exists y\,S(x,y))\ \to\ \exists y\in C\ S(x,y).
+\]
+For a seed $z$ require $C$ to cover $z$, and for all $y\in C$ require
+\begin{equation}\label{hull}
+ (\exists x\,S(x,y))\ \land\
+ \forall x\subseteq y\ (C\text{ covers }x).
+\end{equation}
+In ZF let $W(x)$ consist of all witnesses of least rank, or the empty
+set if there are none. If there is a witness, its rank bounds the
+search for the least rank, and Separation in the next rank gives
+$W(x)$. Start with $C_0=W(z)$ and put
+\[
+ C_{n+1}=C_n\cup\bigcup\{W(x):x\in\bigcup_{y\in C_n}\mathcal P(y)\}.
+\]
+Replacement and Union along $\omega$ give $C=\bigcup_n C_n$.
+This construction is uniform in the defining formula of $S$, allows
+parameters and requires no choice function.
+
+For the connection to the literal gate, the numerical code $a$ of
+the input formula is also the variable name of the hull. Every label
+in the decoding of $a$ is strictly less than $a$, by induction on the
+Cantor decoding. The gate is issued only if $a\ne d$ and $a\ne h$.
+Hence the hull variable is fresh for the relation and distinct from
+the two argument labels. For distinct $d,h$, use the decoding of $a$
+with those two arguments as $S$. In the notation of the linked
+\lib{Calculus/CGB2/Semantics/GateValidity}{gate proof},
+$\mathtt{cHB}$ expresses seed coverage, $\mathtt{cSubQ}$ expresses
+inclusion, and $\mathtt{cHP}$ excludes a member failing
+\eqref{hull}. The two other conjuncts of the gate follow from
+vacuous quantification of a membership atom and substitution of
+equals in both membership positions. When $d=h$, the inner value
+overwrites the outer one. Use $S(x,y)$ independent of $x$, with
+$y$ substituted for that one label. A singleton of any witness,
+or the empty set in the absence of witnesses, suffices. Indeed
+the inner inclusion test is then reflexive and every source
+has the same witness condition. This handles both label cases by
+fixed first-order proof patterns.
+
+\begin{lemma}\label{efa}
+The operation taking a first-halting history to a $T$-refutation is
+elementary and verified by bounded induction in $\EA$.
+\end{lemma}
+\begin{proof}
+Let the given history have $s$ steps. Scan its supplied rows, recording
+the completed visits to the root and to the parser and command boundaries.
+There are at most $s+1$ visits of each kind. Each stored unary value
+is at most $2s+O(1)$ by the visited interval bound. The same applies
+to coordinates obtained by unpairing. Register loops are checked on
+the supplied segments by counting transfers, using the local invariants
+above and those of the unchanged parser. No extension of a partial
+search is required. In particular every iteration charged to the
+history takes a positive number of physical steps. A segment cannot
+reach the stopping arm inside a transfer loop. This last assertion
+also follows by applying the loop invariants to all its prefixes.
+The only stopping command is the shift test.
+
+Here are more explicit bounds on the syntax involved. At a nonempty
+stack pop the right coordinate is smaller than the stack, so its
+list of nonzero-tail projections has linear length. Keep proof line
+numbers for the two formula registers and stack entries, assigning
+the zero proof to the empty stack. Each new command adds only a fixed
+number of records with references to old ones. Inverse pairing is
+bounded search. Each constructor has two or fewer recursive children,
+both strictly smaller than its code. Temporary codes in the statement
+of a single rule are bounded by a fixed polynomial in $s+2$ because
+the depth of the rule template is fixed and pairing is quadratic.
+The four fixed entries contribute a constant. Thus for some fixed
+polynomial $p$ each expanded formula has at most $2^{p(s+2)}$
+symbols, allowing also for written names.
+
+Use ordinary proofs with references, fresh variable renaming, and
+universal closure when required. In the gate argument first write
+the fixed derivation with a binary predicate letter in the relevant
+ZF schemes. Substitute the decoded formula at its occurrences, renaming
+bound variables, retaining its other free arguments as parameters.
+Each resulting scheme line is an ordinary ZF instance. This is a
+fixed number of substitutions per template. Checking equality of
+labels, traversing formulas, choosing fresh indices above their
+maxima and instantiating closures cost polynomial size in the
+written expressions. With references the whole list fits, for
+example, in $2^{2^{p_1(s+2)}}$ symbols for a fixed polynomial
+$p_1$ after increasing constants. Even duplicating previous lines
+in a proof tree of polynomially many reference levels keeps a
+fixed-height bound. Coding strings and the arrays of intermediate
+results adds a fixed number of exponentials.
+
+All these computations can use bounded tables. Bounded induction
+on tape rows checks the recorded transitions, on code verifies the
+decoding and substitution tables, and on commands verifies the
+proof references. The last command gives a proof of decoded 1,
+that is, falsity. This proves \eqref{outward}. No assertion about
+the size of the run needed to discover a prescribed proof has
+entered the bound.
+\end{proof}
+
+\subsection{Nonhalting gives a model, inside ZF}
+We now work in $\ZF$, including for finite syntax and recursion on
+$\omega$. Assume $\neg\Hal$.
+
+\begin{lemma}\label{consist}
+There is no native refutation from the four entries.
+\end{lemma}
+\begin{proof}
+The reset needed in
+\lib{Calculus/CGB2/BeforeAX/Completeness}{BeforeAX/Completeness}
+uses only the length of the prefix and $A_1\ne I(A_2,0)$.
+The latter holds because the consequent of $A_1$ has positive code.
+Consequently the calculation of
+\donor{Source/Verified}{Source/Verified} applies unchanged.
+The word AX$(0,0,0)$ followed by nine shifts and MP$(0)$ takes
+$(t,w,d,h)$ to $(0,\pi(t,w),0,0)$ or stops earlier. Two more shifts
+recover a saved formula as the auxiliary one while restoring the
+current top. Stopping early already gives the desired contradiction.
+
+For detail on the compilation invariant, a word for a formula, started
+with zero top, zero auxiliaries and arbitrary stack $W$, leaves the
+formula on top, $d=0$, and a stack extending $W$ by a known number
+of entries. The empty word gives 0. AX with suitable operands and
+shifts extracts any entry, including any of the four extra axioms.
+For modus ponens produce the implication, save it by reset, then
+produce the antecedent. Pop past the known extra entries and recover
+the saved implication, then test the consequent by MP. For
+generalization move the proved body to the auxiliary position,
+set the index and select the generalization output of AX. These
+are the word identities in
+\lib{Calculus/CGB2/BeforeAX/ProofWords}{BeforeAX/ProofWords}.
+Induction on a derivation of 1 gives a word for 1. Reset followed by
+two shifts then forces the stop test.
+
+The enumerator starts at $np=2$ with empty pending list. At an empty
+list it parses $\pi(0,np)$ and advances $np$. Otherwise it parses
+the pending code minus one, so unpairing gives a strictly smaller
+remaining list. Thus every outer index is reached unless a halt
+occurs first. The inverse command encoding in
+\lib{Calculus/CGB2/BeforeAX/Completeness}{BeforeAX/Completeness}
+wraps a leading AX and reset around the required continuation.
+Reset accepts arbitrary old memory, so the preceding searches cannot
+spoil it. This contradicts nonhalting by the physical simulation.
+\end{proof}
+
+\begin{lemma}\label{model}
+The consistency in Lemma~\ref{consist} supplies a set model of $T$.
+\end{lemma}
+\begin{proof}
+We specify the syntactic bridge, since interpreting a numerical
+inequality atom as genuine inequality in an arbitrary model without
+a bridge would leave a gap. Follow
+\donor{Interpretation/NamedTheory}{Interpretation/NamedTheory}
+with the new fourth matrix. The named theory has the definable hull
+scheme, equality defined by agreement in both membership positions,
+and the closures of the following four pure matrices. Replace
+$A_1$ by the implication from incoming membership agreement to
+outgoing membership inclusion. Use $A_2,A_3,A_4$ literally.
+The first replacement follows syntactically from $A_1$ and the
+base rules by
+\donor{Interpretation/ExtensionalityProof}{ExtensionalityProof}.
+Applying the implication also with the arguments exchanged makes
+incoming agreement suffice for equality in the named theory.
+
+Close the matrices by generalization over labels 0 through 8.
+The conversion \texttt{raw\_compilation} of
+\lib{Calculus/CGB2/Named/Compilation}{Named/Compilation} is by
+induction on the formula with the two hypotheses of purity and
+distinct arguments at each membership atom. Both hold here.
+The atom step uses the membership wrapper, implication uses
+congruence and the quantifier step generalizes the equivalence.
+The involution \texttt{sw} reconciles the two coding conventions.
+This gives native derivations of the translated closed matrices.
+The hull instances and the equality definition have the base
+translations in the same compiler. Induction on a named classical
+natural deduction derivation now translates each rule using the
+base logic, MP and generalization, discharging the temporary
+hypotheses. A contradiction gives code 2 and hence 1 by explosion.
+Lemma~\ref{consist} therefore implies ordinary consistency of this
+countable named theory.
+
+For clarity about the metatheory, these applications of syntactic
+lemmas are recursions on finite trees and finite words. They use
+the displayed derivations and their uniform substitution rules.
+Inside $\ZF$ one takes all codes in its own $\omega$, including
+for the hull instances with arbitrary finite parameter lists.
+No satisfaction predicate for the universe is invoked. Enumerate
+sentences and fresh Henkin witnesses by natural numbers, taking
+the first consistent option at each finite stage. A contradiction
+in the union would occur at a finite stage. The term structure
+modulo provable equality is a set, and the truth lemma by induction
+gives a model. This countable construction does not require a
+choice principle.
+
+Here are the details of the ZF recovery in that structure, following
+\lib{SetTheory/GateModel/DirectZF}{GateModel/DirectZF}.
+Use coverage and \eqref{hull} for definable relations with parameters.
+We shall need a specified first witness only when it is unique.
+\begin{itemize}
+\item The empty relation gives an empty set, by the predecessor
+condition. A constant output $a$ gives $\{a\}$. For $\{a,b\}$ start
+with a nonempty input, output $a$ on nonempty inputs and $b$ on
+empty ones. The empty set is a subset of $a$, and the predecessor
+condition excludes anything else. Foundation on singletons gives
+$a\notin a$.
+\item A hull started at the empty set, with output $A$ there and
+output $x$ on input $\{x\}$, contains $A$ and is transitive.
+Indeed if $x\in y$ and $y$ is in the hull, $\{x\}\subseteq y$.
+For Power Set use identity restricted to subsets of $A$, starting
+at $A$. The hull contains every subset of $A$ and nothing else.
+\item To separate $P$ on $A$, again output $A$ on the empty input
+and allow $\{x\}\mapsto x$ exactly when $x\in A$ and $P(x)$.
+Intersect the hull with $A$ by $A_3$. This removes the seed since
+$A\notin A$, and every required singleton is a subset of $A$.
+Union follows by separation in a transitive hull.
+\item For Collection, use the same seed and allow $\{x\}\mapsto y$
+for $x\in A$ satisfying the prescribed relation with $y$.
+Coverage collects a witness for each input having one.
+Separation gives Replacement in the functional case. Finally
+pairing and union give successors. Use the successor relation at
+the empty seed, then adjoin the empty set to the hull. Each member
+is a subset of itself, so this gives an inductive set.
+\end{itemize}
+All parameters and formulas in this argument can be treated uniformly
+by forming the indicated new formula codes and using satisfaction
+in the set model. The model thus satisfies ZF, including every scheme
+instance. It satisfies \eqref{four} by the fourth matrix, and hence
+$T$ by Proposition~\ref{equiv}. Soundness for ordinary finite proofs
+in the set model proves $\Con(T)$ in the ambient $\ZF$, as required
+in \eqref{inward}.
+\end{proof}
+
+\section{The numerical independence argument in EFA}
+Return to $\EA$. Use an elementary coding of strings and proof
+lists with elementary substitution, proof checking and concatenation.
+For the numerical assertion it suffices that the usual definition
+of $\BB(326)\le b$ says that every halting run of a 326-state machine
+stops by step $b$. Equality implies this bound by a fixed deduction.
+
+First we have a fixed $T$-proof of $\neg\Hal\to\Con(T)$ by
+\eqref{inward}. A proof of $\neg\Hal$ can therefore be extended to
+one of $\Con(T)$. To see uniformly why this yields a contradiction,
+fix a diagonal sentence $J$ with $T\vdash J\leftrightarrow\neg\BoxT J$.
+Distribution and positive introspection give
+$T\vdash\BoxT J\to\BoxT\bot$, so $T\vdash\Con(T)\to J$.
+Append this fixed derivation to obtain a proof of $J$. Certify
+the code of that very proof by its numeral calculation in $T$,
+giving a proof of $\BoxT J$ as well. The biconditional now gives
+a contradiction. This construction uses only fixed derivations
+and elementary verification of a supplied proof code. Bounded
+induction checks it uniformly in $\EA$. Hence
+\[
+ \EA\vdash\Con(T)\to\neg\BoxT\neg\Hal .
+\]
+
+Next suppose given a $T$-proof of $\BB(326)\le\dot b$. Simulate the
+table for $b$ steps, stopping early on a halt. The rectangular tape
+history needs only $O((b+1)^2)$ cells. If there is a halt, apply
+Lemma~\ref{efa}. Otherwise write a $T$-proof of survival through
+step $b$. To do this print finite rows on the interval $[-b,b]$,
+with their state and head, and the local verification of each
+successive pair of rows. Use the fixed $T$-proof of determinism and
+of the head displacement bound to conclude that no first-halting
+history has length at most $b$. Row and cell indices, their numeral
+calculations and proof references have elementary bounds in $b$.
+Bounded induction on the printed rows verifies this proof printer
+in $\EA$, also for nonstandard inputs. The supplied upper bound,
+instantiated with the literal table, gives a $T$-proof of $\neg\Hal$.
+The preceding paragraph converts it to a refutation.
+This proves the forward implications from consistency to both
+numerical statements. Conversely a refutation supplies a proof of
+any fixed sentence, including $\neg\Hal$, the bound at 0 and the
+equality at 0. These are elementary proof transformations. This
+completes the proof of Theorem~\ref{main}.
+
+The distinction in the hypotheses matters. The proof verifies in
+$\EA$ the conditional numerical statement. It uses a single fixed
+proof in $T$ for the more expensive direction. Although $\ZF$
+proves $\neg\Hal\leftrightarrow\Con(T)$ by the two implications,
+we make no claim here that $\EA$ proves that biconditional.
+
+\begin{thebibliography}{4}
+\bibitem{bkw}
+J.~Bagaria, P.~Koellner and W.~H.~Woodin,
+\href{https://par.nsf.gov/servlets/purl/10149501}{\emph{Large cardinals beyond choice}},
+especially Definitions 3.8 and 3.9.
+\bibitem{chang}
+J.~Chang,
+\href{https://github.com/jamesyc/OpenTuring/tree/a7c69d95ed063587a2d5d934a70c5a40b7faa0a6/B279}{\emph{B279}}
+and the shared OpenTuring library, revision
+\texttt{a7c69d95ed063587a2d5d934a70c5a40b7faa0a6}.
+The file references in the text link to this revision.
+\bibitem{r273}
+\href{https://github.com/elliotglazer/busy-beaver/blob/a27657cb4407a8a9df2791f6def86830a2875be3/research-notes/reinhardt273-20261217/README.md}{\emph{A Reinhardt cardinal in 273 states}},
+Busy Beaver research archive, 17 December 2026.
+\bibitem{old}
+\href{https://github.com/elliotglazer/busy-beaver/blob/8263b906f9d1e445e74d833da4bb0e21b48c8865/research-notes/lcb511-20261212/README.md}{\emph{The earlier 511-state limit club Berkeley construction}},
+Busy Beaver research archive, 12 December 2026.
+\end{thebibliography}
+\end{document}
