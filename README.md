@@ -2,6 +2,10 @@
 
 This repository archives binary Turing machines, their proof arguments and the files needed to reproduce the implementation checks. State counts use working states and a separate halt state.
 
+## December 17 · BB(5) in bounded arithmetic
+
+[The hard cases of BB(5) in bounded arithmetic](research-notes/bb5-bounded-20261217/bb5-bounded.pdf) studies the induction needed for the hardest nonhalting cases. The [source and replay files](research-notes/bb5-bounded-20261217/README.md) include a four-stage check of Skelet #17. A full derivation in B or EFA remains open here.
+
 ## December 17 · A Reinhardt cardinal in 273 states
 
 For choiceless ZF with a Reinhardt cardinal, the [273-state machine](research-notes/reinhardt273-20261217/R273/machine.tbl) lowers the direct bound from 285. The [paper and verification files](research-notes/reinhardt273-20261217/README.md) include the EFA argument and seven conditional bounds under the same Reinhardt consistency assumption.

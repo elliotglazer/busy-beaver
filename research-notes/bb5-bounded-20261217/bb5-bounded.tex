@@ -1,0 +1,284 @@
+\documentclass[11pt,reqno,letterpaper]{amsart}
+\usepackage[margin=1.02in,headheight=14pt,headsep=13pt,footskip=24pt]{geometry}
+\usepackage{amsmath,amssymb,booktabs,xcolor}
+\definecolor{ink}{RGB}{18,66,108}
+\usepackage[colorlinks,linkcolor=ink,urlcolor=ink,citecolor=ink]{hyperref}
+\hypersetup{pdftitle={The hard cases of BB(5) in bounded arithmetic},pdfauthor={Research note}}
+\newcommand{\BB}{\mathrm{BB}}
+\newcommand{\EFA}{\mathsf{EFA}}
+\newcommand{\B}{\mathsf{B}}
+\newcommand{\len}[1]{\lvert #1\rvert}
+\newcommand{\pos}[1]{\mathbf{1}_{#1}}
+\newcommand{\roc}[2]{\href{https://github.com/ccz181078/Coq-BB5/blob/v1.0.0/#1}{#2}}
+\newcommand{\sk}[1]{\roc{BusyCoq/Skelet#1.v}{\##1}}
+\newcommand{\seventeen}[2]{\href{https://github.com/ccz181078/Coq-BB5/blob/v1.0.0/CoqBB5/BB5/BB5_Skelet17.v\#L#1}{#2}}
+\newtheorem{lemma}{Lemma}
+\newtheorem{prop}[lemma]{Proposition}
+\setlength{\parskip}{2pt}
+\setlength{\parindent}{1.25em}
+\allowdisplaybreaks
+\raggedbottom
+\begin{document}
+\title[The hard cases of BB(5)]{The hard cases of $\BB(5)$ in bounded arithmetic}
+\date{17 December 2026}
+\maketitle
+\noindent\textbf{Question.} How much arithmetic is needed to establish that the longest halting run of any blank-tape, two-symbol, five-state Turing machine lasts $47\,176\,870$ steps? Count entry into the halt state, as in the \roc{CoqBB5/BB5/BB5_Statement.v}{formal statement}. Interpret halting by existence of a complete, explicitly written, first-halting computation.
+
+\smallskip
+\noindent\textbf{Assessment.} I expect $\B=I\Delta_0+\Omega_1$ to suffice, hence also $\EFA=I\Delta_0+\exp$. The strongest evidence is the resource analysis of Skelet \#17 below. The other place to check carefully is the shift-overflow family. A proof in $\B$ need not construct a full counter cycle. This note gives a paper argument for the main reductions and a translation plan for the finite classification. The published formal theorem is in Coq/Rocq. No formal derivation in $\B$ or $\EFA$ is claimed here.
+
+\section{Where the work went}
+The \roc{CoqBB5/BB5/README.md}{release} enumerates $181\,385\,789$ tree-normal-form nodes. Its \roc{CoqBB5/BB5/BB5_Sporadic_Machines.v}{thirteen individual cases} all run forever. The following counts measure the source through its last nonblank line, including comments and excluding shared libraries. They indicate formalization effort only.
+\begin{center}\small
+\begin{tabular}{@{}llr@{}}
+\toprule
+Machine & Main issue & Lines\\
+\midrule
+\seventeen{9}{Skelet \#17} & Gray counter, two halvings and exceptional overflow & 6,859\\
+Skelet \sk{1} & Very long transient before a translated cycle & 1,687\\
+Skelet \sk{26}, \sk{15} & Two kinds of reset, then a symmetry reduction & $516+44$\\
+Skelet \sk{33}, \sk{34}, \sk{35} & Other shift-overflow reset invariants & $397+284+285$\\
+Skelet \sk{10} & Synchronized Fibonacci words & 132\\
+\roc{BusyCoq/Finned1.v}{Finned 1--5} & Fixed tape patterns with linear constraints & 65--66 each\\
+\bottomrule
+\end{tabular}
+\end{center}
+The historical last case was \#17 \cite[\S5]{bb}. The transient in \#1 is about $5.42\cdot10^{51}$ steps. Its repeated part has period $8\,468\,569\,863$. That enormous constant affects the cost of verification much more than the induction needed for the final argument.
+
+\section{A bounded progress argument}
+Fix an alleged halting tableau $H$ with rows $0,\ldots,T$ of live configurations. The last row has an undefined outgoing instruction, so the halt time is $T+1$. Put $N=\len{H}+2$ using binary length. Then $T<N$, and a nonblank cell in row $i$ lies within distance $i$ of the origin. The range claim follows by bounded induction on rows. Interpret cells beyond the written rectangle as blank.
+
+Use full bounded induction with length, halving and smash $x\mathbin{\#}y=2^{\len{x}\len{y}}$ as in \cite[\S1.3]{buss}. A fixed nesting of smash on $H$ and constants bounds codes with $N^c$ bits for any fixed $c$. To construct a string, fix a bound for its final length and induct on the length of a partial string, appending its next bit. The same argument builds a polynomial-size computation table with a bounded local rule. No total exponentiation on arbitrary numbers is used.
+
+
+\begin{lemma}[Last occurrence]\label{last}
+Suppose a bounded predicate on rows of $H$ holds somewhere and, at each such row, a positive sequence of defined moves leads to another such configuration. It suffices to prove the move assertion with polynomial-size auxiliary data relative to $H$, or to prove directly that the next occurrence must lie in $H$. Then $H$ is impossible.
+\end{lemma}
+\begin{proof}
+Bounded induction gives a last such row $i$. In the first version compare the proposed segment to the suffix of $H$ for as long as both continue. Determinism gives equality row by row, using head-relative tapes with blank padding. If the segment went beyond $T$, it would supply a defined transition at $T$. Thus it ends by $T$, contrary to maximality. The second version already yields that contradiction.
+\end{proof}
+
+\section{Skelet \#17}
+The machine is \texttt{1RB---\_0LC1RE\_0LD1LC\_1RA1LB\_0RB0RA}. We use Xu's analysis \cite{xu} and the \seventeen{460}{released rules}. The calculation below reorganizes the return map to make the bounds explicit.
+
+\subsection*{Vectors and physical moves}
+Write $a=(x,a_1,\ldots,a_\ell)$, numbering $x$ as coordinate $0$. With $P=\texttt{10}$ and $x>0$ the tape from left to right is
+\[
+ P^{a_\ell}\,\texttt{1}\,P^{a_{\ell-1}}\cdots\texttt{1}\,P^{a_1}\,\texttt{1}\,P^{x-1}.
+\]
+The head in state C scans the rightmost cell. Both exterior tails are blank. Use the following operations where indicated. During a search through $a_1,\ldots,a_\ell$, every skipped even entry before the last entry must be positive.
+\begin{itemize}
+\item If $x>0$ is even, an increment $I$ decreases $x$ and increases $a_1$ by one. If $x$ is odd and the first odd digit is $a_j$ with $j<\ell$, it decreases $x$ and increases $a_{j+1}$ by one.
+\item If $x$ is odd and all digits are even, $Z$ decreases $x$ by one, increases $a_\ell$ by one and appends $0,0$.
+\item If $x$ is odd and the first odd digit is $a_\ell$, $O$ increases $a_\ell$ by one and appends a zero. Leave $x$ alone.
+\item If $x=0$, $H_*$ deletes $a_1$ and sets $x$ to its former value plus one. We write $H_*$ for the operation called \texttt{Halve}.
+\end{itemize}
+A physical return is $I$, $Z$ or $OZ$, absorbing an immediately required $H_*$. Neither $O$ alone nor a vector with $x=0$ needs a physical checkpoint. For clarity, the raw scans suffice to verify these rules. Moving left, C passes \texttt{1} and \texttt{1010} in one and four moves. It turns on \texttt{110}, leaving \texttt{101} in five moves with B facing right. The two turns at the blank end are $\texttt{00}\mapsto\texttt{11}$ and $\texttt{0000010}\mapsto\texttt{1110110}$ in three and seventeen moves. Here C starts on the last symbol and B finishes just beyond the output. Moving right, B passes \texttt{10} in two moves and changes \texttt{110} to \texttt{101} in three. On a final blank it returns left in C. A final lone \texttt{1} followed by blanks is processed as \texttt{100}, ending on its middle cell in C. These scans give the cases of \seventeen{232}{the tape lemmas} by induction on the blocks crossed.
+
+
+\subsection*{Gray arithmetic}
+Let $n$ be the integer whose bit $i-1$ is the parity of $a_i+\cdots+a_\ell$ for $1\le i\le\ell$. Thus digit parities encode the reflected Gray code of $n$. A run of increments counts upwards if $x$ and $n$ have the same parity and downwards otherwise. Indeed $I$ flips Gray digit $1$ when $x$ is even, and the digit after the first odd digit when $x$ is odd. Binary carry or borrow gives exactly these changes. Both parities alternate, so the direction persists. $H_*$ maps $n$ to $\lfloor n/2\rfloor$ and reverses the direction, since the parity of the deleted digit is the exclusive-or of the lowest two bits.
+
+In a monotone run from $p$ to $q$ the increase of $a_i$ is $|D_i(q)-D_i(p)|$, where
+\[
+ D_i(s)=\left\lfloor\frac{s+2^{i-1}}{2^i}\right\rfloor .
+\]
+Indeed, on the edge from $s-1$ to $s$, precisely digit $1+\nu_2(s)$ changes. Here $\nu_2(s)$ counts trailing zeros in a positive integer. All digit calculations below have bounded index ranges.
+
+\subsection*{A return formula}
+Start with odd $x$, all digits even, and all except possibly the last positive. Assume $\ell\ge3$, write $M=2^{\ell-1}$ and require
+\[
+ x<2M-1,\qquad a_1<3M,\qquad
+ u=M-(x+1)/2,\qquad v=M/2+a_1/2.
+\]
+An ordinary block is $Z I^* H_* I^* H_* I^*$, ending just before the next $Z$. The successive counter values at the indicated boundaries are
+\[
+ 0\xrightarrow{Z}2M-1\xrightarrow{I^*}2u+1
+ \xrightarrow{H_*}u\xrightarrow{I^*}2v
+ \xrightarrow{H_*}v\xrightarrow{I^*}0 .
+\]
+The first down-run spends $x-1$ increments, leaving $2u+1\ge3$. After the first halving the available count is $a_1+M-u=2v-u$. The two appended zeros require care. Before halving, the preceding positive prefix still has a nonzero Gray digit, and after halving $u\ge1$. On the up-run, crossing from $M-1$ to $M$ fills the first appended zero. The run reaches $2v\ge M$ with $2v<4M$. Thus no search has to skip an interior zero. After the second halving only the last digit can be zero.
+
+With missing digits taken as zero, put $c_i=2^{\ell-i-2}+\pos{i=\ell-2}$ for $i\le\ell-2$ and $c_i=0$ otherwise. The return vector $F(a)$ is
+\begin{align}
+ F_0(a)&=a_2+M/2+1-2D_1(u),\label{fzero}\\
+ F_i(a)&=a_{i+2}+c_i+2D_i(v)-2D_{i+1}(u)
+                    \qquad (1\le i\le\ell).\label{fi}
+\end{align}
+Use this formula when $F_0(a)>0$. Indeed the second halving supplies $F_0(a)+v$ units, so the last down-run is possible. To obtain \eqref{fi}, the three runs add
+\[
+ D_{i+2}(2M-1)-D_{i+2}(2u+1),\quad
+ D_{i+1}(2v)-D_{i+1}(u),\quad D_i(v)
+\]
+to the original $a_{i+2}$, with the extra unit from $Z$ at $i=\ell-2$. For \eqref{fzero} use the same count on the digit removed by the second halving and subtract $v$. This also checks the positivity guard without presupposing that the last run finishes.
+
+
+\subsection*{The schedule of ordinary blocks}
+Let $e_i$ be a coordinate unit vector, including $e_0$ for $x$. If $F(a)=a+2e_j$, subtracting \eqref{fzero}--\eqref{fi} for the two inputs gives the index of the next addition, provided the new input meets the two size guards:
+\[
+ j_{\rm next}=\begin{cases}
+ j-2& j\ge2,\\
+ \nu_2(u)&j=0,\\
+ 1+\nu_2(v+1)&j=1 .
+ \end{cases}
+\]
+Here $u,v$ belong to $a$. In the last two cases only $u$ decreases by one or only $v$ increases by one, respectively. The identity for the single changing $D_i$ gives the result, including the carry into coordinate zero. In particular the new output coordinate zero stays positive. Group the additions $j,j-2,\ldots,j\bmod 2$ into a \emph{batch} of index $j$. Only its final addition changes either of the two size guards.
+
+For $k\ge1$, put $\ell=2k+1$, $M=4^k$ and
+\[
+ S_k=(1,M,M/2,\ldots,2,0).
+\]
+Thus $S_k$ is \seventeen{4281}{\texttt{Base} $k$}. At $S_k$, $u=M-1$ and $v=M$. Substituting in \eqref{fzero}--\eqref{fi} gives $F(S_k)=S_k+2e_\ell$. After the first batch of index $\ell$, denote the vector by $A$. Each odd coordinate has gained two.
+
+Call an even index $m$ synchronized if it is zero or $\nu_2(m)$ is odd. At the synchronized indices $0\le m\le M-2$ the vector following an odd batch is
+\[
+ a_0=1+2m,\qquad
+ a_i=A_i+2\lfloor m/2^{i-1}\rfloor\quad(1\le i\le\ell).
+\]
+To see this, let $m+d$ be the next synchronized index. The gap $d$ is 2 or 4, since every integer congruent to $2$ modulo $4$ has valuation one. Also $M-2$ is synchronized. Put $z_t=\nu_2(m+t)$ for $1\le t\le d$. The next $2d$ batch indices in order are
+\[
+ 1+z_1,\ldots,1+z_d,\quad z_1,\ldots,z_d .
+\]
+Indeed $z_t$ is even until $z_d$, which is odd. The preceding odd batch had $u=M-1-m,\ v=M+m$ before its last addition. The first group uses $\nu_2(M+m+t)$ and the second uses $\nu_2(M-m-t)$, both equal to $z_t$. There are $d$ additions to each of coordinates zero and one, so both guards hold throughout. Pairing batches $1+z_t$ and $z_t$ adds two to precisely coordinates $0,\ldots,1+z_t$. Counting multiples of $2^{i-1}$ proves the displayed formula at $m+d$.
+
+After $m=M-2$, one more batch, of index one, gives a vector $a$ with
+\[
+ a_0=2M-3,\quad a_1=3M,\quad
+ a_i=3\cdot 2^{\ell-i}-2\pos{i\ {\rm even}}\ (2\le i<\ell),\quad a_\ell=2.
+\]
+The up-run now encounters the top of the counter. This is the exceptional case.
+
+
+\subsection*{Overflow and the next stage}
+The exceptional block is $ZI^*H_* I^* O$. Its counter goes from $2M-1$ after $Z$ to $3$, then to $1$ after halving. With $4M-1$ units available it counts up to $4M-1$ using $4M-2$ increments, leaving $x=1$. At this maximum the only odd digit is the last. Apply $O$. The first appended zero was filled on crossing $M$ as before. For $1\le i\le\ell+1$ the resulting digit is
+\[
+ b_i=a_{i+1}+\pos{i+1=\ell}+D_{i+1}(2M-1)-D_{i+1}(3)
+          +D_i(4M-1)-D_i(1)+\pos{i=\ell+1}.
+\]
+The new length is $\ell+2$. Equivalently
+\[
+ b=S_{k+1}-4e_1-2\sum_{\substack{3\le i\le\ell\\i\ {\rm odd}}}e_i .
+\]
+At this length $M$ in the return formula is replaced by $4M$. Compared to $S_{k+1}$, $u$ is unchanged and $v$ decreases from $4M$ to $4M-2$. Only $D_1$ and $D_{\ell+2}$ decrease, each by one. Substitution gives $F(b)=b+2e_\ell$. A batch of index $\ell$ leaves $S_{k+1}-2e_1$ and a batch of index one gives $S_{k+1}$. The $O$ and the immediately following $Z$ form a single physical return. This proves the transition used by \seventeen{6662}{\texttt{Sk\_closed}}.
+
+\begin{prop}\label{cost}
+A stage starting at $S_k$ comprises $3M-1$ ordinary blocks and one exceptional block. It takes at most $3072M^3$ raw steps.
+\end{prop}
+\begin{proof}
+Let $W=x+\sum a_i$. Both $I$ and $Z$ preserve $W$, while $H_*$ and $O$ each increase it by one. Every block adds exactly two. The masses at the endpoints are $2M-1$ and $8M-1$. The schedule therefore contains $3M$ blocks and exactly $6M-1$ halvings. Between halvings, each $I$ and $Z$ spends one unit of $x$. This bounds the number of physical returns by $6M\cdot8M$. The word has length $2(W-1)+\ell_{\rm current}\le18M$, since $\ell_{\rm current}\le2k+5$. A left scan, a right scan and the fixed turns above cost at most $64M$ per return.
+\end{proof}
+There is no circular size assumption here. Before using the endpoint count, the schedule has $1+2(M-2)+1+2=2M$ batches, each of length at most $\ell+2$, and one exceptional block. This already supplies a polynomial bound on every intermediate mass, run and partial construction. The endpoint calculation sharpens it.
+
+The \seventeen{6706}{initial $205$ steps} reach $S_1$. A row realizing $S_k$ already contains $M$ copies of \texttt{10} in a single block. Hence $M\le T+1$. In $\B$ quantify only over such $M$ and express $M=4^k$ by a bounded witness, or check its binary digits and the parity of its leading bit position. The needed powers are shifts with indices bounded by $2k+O(1)$. All arrays, the schedule, and even the next raw rectangular segment of $O(M^6)$ bits fit fixed smash bounds. Induct on the synchronized indices using the two possible gaps, on the bounded batch indices, and on the individual scans. The intermediate predicates only quantify over the indicated bounds. This gives a positive segment to $S_{k+1}$ from a proposed last base row. Lemma~\ref{last} applies without asserting that every $k$ has a corresponding history.
+
+
+\subsection*{Independent finite test}
+The accompanying \texttt{check-skelet17.js} runs the raw table. At every physical return it checks all represented cells and counts all ones to exclude extra marks. It separately checks \eqref{fzero}--\eqref{fi} at each ordinary block and the formula for $b$ at each overflow. Running \texttt{node check-skelet17.js 4} gave the following values. These tests check the transcription and indexing only.
+\begin{center}\small
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$k$ & $M$ & Starting step & Ending step & Ordinary blocks & Overflows\\
+\midrule
+1&4&205&11,924&11&1\\
+2&16&11,924&723,451&47&1\\
+3&64&723,451&45,202,082&191&1\\
+4&256&45,202,082&2,871,178,953&767&1\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Shift overflow and the other individual cases}
+\subsection*{Why the shift-overflow family merits a separate argument}
+The right counter $m>0$ has $d=\len m$ bits and headroom
+\[
+ b(m)=2^d-1-m.
+\]
+In $\B$ compute this as the bit complement at the current width. The \roc{BusyCoq/ShiftOverflowBins.v}{tape encodings} use two cells per right digit and at most four per left digit, up to constant offsets. The leading digit leaves a visible mark. At an actual checkpoint in $H$, canonical counter widths are therefore $O(T+1)$. A prescribed count of $b(m)$ increments could be exponential in $d$. A list of all those increments is unnecessary.
+
+Here is the translation of \texttt{D\_run}. Suppress a fixed flag when present. If row $i$ represents $D(n,m)$, use induction up to $b(m)$ on the formula
+\[
+ \exists j\in[i,T]\quad \operatorname{row}_H(j)=D(n+s,m+s).
+\]
+For $s<b(m)$ the right counter has a zero. The single-increment proof scans the carry strings in the two binary words. Its local moves are verified by induction on the number of digits crossed, with polynomial-size tape and step records. Compare to $H$ as in Lemma~\ref{last}. An attempted halt in the middle contradicts a defined move. This supplies the row for $s+1$. Every counter in the displayed induction fits $O(\len n+d+1)$ bits. Even when the endpoint is large, the induction formula is bounded. Equivalently, stop after $T+1$ increments if there would be that many, since each genuine counter increase consumes time.
+
+The same substitution handles \texttt{LaR\_incs} during reset. If $r$ is the width of the affected low block, start at all zeros, increment it to $2^r-1$, and add either one or two per increment on the right according to the machine. The source preconditions give the necessary headroom. The following are the particular constraints that have to survive the translation.
+
+
+
+\begin{itemize}
+\item In \sk{34} and \sk{35}, entering reset from $D(0,w)$ gives
+$(n,m)=(b(w)+1,2^{\len w})$, suppressing the flag. Thus $n\le b(m)$.
+For $n>0$ write $n=u(2n'+1)$, $u=2^r$, by counting trailing zeros.
+There is room for $u-1$ increments. With flag $a\in\{0,1\}$, put
+$z=m+u-1$ and $g=b(m)-(u-1)\ge1$. The reset gives
+\[
+ m'=u^2(4z+2a+1),\qquad b(m')+1=u^2(4g+3-2a).
+\]
+Indeed $z$ still has $d$ bits. This implies $b(m')\ge b(m)\ge n'$,
+using $b(m)+1=g+u$. The new left value has lost $r+1$ bits.
+\item \sk{26} uses this same calculation for \texttt{step\_reset0}.
+The certificate for entry with flag one is $w\ge2$ and
+$b(w)+1=2^k(2q+1)$ with $q\ge2$. Here the entry is
+\[
+ (n,m)=\big(2(b(w)+1),2^{\len w-1}\big).
+\]
+Since $b(w)+1\le m$ and $m\ge2$, we have $n\le4b(m)$.
+Also $u=2^{k+1}\le 2m/5\le b(m)$, so $g\ge1$. In
+\texttt{step\_reset1} replace $u^2$ by $u^2/2$ in both displayed
+reset formulas. This factor is still at least $u$, hence
+$b(m')\ge b(m)\ge n'$ since $u\ge2$. In both cases $m'\ge2$ and
+$4g+3-2a$ is odd and at least five. These give precisely the next
+certificate. The exceptional step returns to ordinary reset.
+\sk{15} uses reflection, relabeling and a different initial checkpoint.
+\item \sk{33} advances the right counter twice per low-block increment.
+The invariant requires $n=1$ or binary prefix $11$ for $n$, and
+\[
+ b(m)=3\cdot2^q+s,\qquad 2n\le s<2^q.
+\]
+Start at $E(1,w)$ with $b(w)$ positive and satisfying that leading-bit
+test. The initial run and one odd step give $n=b(w)$,
+$m=16\cdot2^{\len w}+6$, $q=\len w+2$, $s=2^q-7$.
+For $n>1$ set $z=m+2(u-1)$. The invariant ensures room for this
+increase. Removing $r$ zeros and the preceding one leaves a positive
+$n'$ with the same leading-bit test. The new values are
+\[
+ m'=u^2(4z+1)+1,\quad q'=q+2r+2,\quad
+ s'=4u^2(s-2u+2)+3u^2-2 .
+\]
+As $s-2u+2\ge4un'+2$ and $s\le2^q-1$, we have
+$2n'\le s'<2^{q'}$. At $n=1$ the right headroom starts with $11$,
+as required for the next round.
+\end{itemize}
+In each case a reset reduction drops $r+1$ bits on the left and adds
+at most $2r+O(1)$ bits on the right. Even the auxiliary numbers
+in a full reset have linear width in the entry widths. The calls
+to \texttt{eat\_bin\_max} and its variants are inductions on a word width,
+using only shifts, short scans and carries after the counted loop.
+The initial all-ones overflow and final changes of representation are
+also scans of represented words. Induct on the remaining left width
+with a bounded row witness. The next principal checkpoint is strictly
+later by the reset entry move or, for \#33, the departure from $E(1,m)$.
+Lemma~\ref{last} applies without encoding the entire exponential-length run.
+
+\subsection*{The other seven}
+For \sk{1}, the release uses a fixed accelerated computation with fuel $88\,000\,000$ in \texttt{doit}. Its \texttt{infinite\_cycle} maps a boundary with an arbitrary left context $l$ to the same boundary with a fixed nonempty block prepended to $l$. The rule leaves the untouched tail unrestricted. A finite calculation on the active cells and then Lemma~\ref{last} suffice. Even expanding the entire standard transient gives a finite proof in principle, though its cost would be prohibitive.
+For \sk{10}, the code proves the word rule $D(w)\to^+D(\operatorname{incr}w)$ by local carries. Each digit transformation increases the word length by at most a constant overall per increment. Starting from the empty word, maintain an occurrence with word length at most a constant times the elapsed steps plus one. The numerical Fibonacci valuation is dispensable. Each of the five \roc{BusyCoq/Finned.v}{finned} proofs uses a finite list of patterns with linear constraints on run lengths. The repeated pieces contain a one, so the counters are bounded by the row width. The local successor proof is a finite case split and linear arithmetic.
+
+
+\clearpage
+\section{From the individual cases to the numerical bound}
+There is one further logical obligation. Thirteen nonhalting proofs alone do not establish the maximum. Here is how I would transfer the \roc{CoqBB5/BB5/BB5_Deciders_Pipeline.v}{remaining classification} for this fixed size.
+\begin{enumerate}
+\item Specialize the finite enumeration tree and all successful searches to their actual outputs. A closed calculation on standard numerals can be expanded into a finite arithmetic proof. This is a metamathematical existence argument, with no reasonable proof-size bound implied. No reflection principle for Rocq is involved.
+\item A loop or translated loop gives a fixed positive return with a checked untouched side. For $n$-gram closed sets, test the head window and all allowed windows on each represented side, plus the finite blank boundary cases. For repeated words, the certificate specifies a fixed list of exact or lower-bounded repetition counts. On a finite support, excess copies in the all-blank tail can be dropped to the required minimum. Popping one word and running its fixed successful exit calculation gives a positive transition into the closed set.
+\item For ordinary finite automata reduction use the backwards-closed set containing all halting rows. Induct backwards through $H$ to contradict rejection of the initial row. For the weighted meet-in-the-middle verifier use the two finite word scans, with signed sums bounded in absolute value by a certificate constant times the represented length. A match to an offset or a one-sided ray is just a bounded arithmetic comparison. The zero-padding loops leave the initial automaton data unchanged. The local closure implications are the fixed verifier conditions. These facts put the invariants within bounded induction.
+\item For a partial transition table, all its extensions agree up to the first undefined instruction. That branch either halts there or fills the entry and continues to a child, allowing state permutations and reflection. There are only ten instruction slots. All positive halting computations needed for the upper bound, and the matching \roc{CoqBB5/BB5/BB5_Theorem.v}{lower-bound example}, are fixed finite instances.
+\end{enumerate}
+The resource argument is specific to this classification and this halting predicate. The remaining work for a certified arithmetic result is to encode and check these translations and the ground certificates. I have not rerun the enumeration or produced such an arithmetic proof object. In particular, nothing here automatically covers an arithmetization allowing compressed run certificates that $\B$ cannot expand.
+
+\begin{thebibliography}{9}
+\bibitem{bb} The bbchallenge Collaboration, \href{https://arxiv.org/abs/2509.12337v2}{\emph{Determination of the fifth Busy Beaver value}}, arXiv:2509.12337v2, especially \S\S4--6. \href{https://github.com/ccz181078/Coq-BB5/tree/b295161e830cfb0698e6eff667afce8917ca1423}{Coq-BB5 release v1.0.0}. All linked source files use this release.
+\bibitem{xu} C. Xu, \href{https://arxiv.org/abs/2407.02426}{\emph{Skelet \#17 and the fifth Busy Beaver number}}, arXiv:2407.02426, \S\S2--4. See also \roc{CoqBB5/BB5/BB5_Skelet17.md}{the formalizer's explanation}.
+\bibitem{buss} S. R. Buss, \href{https://mathweb.ucsd.edu/~sbuss/ResearchWeb/handbookII/ChapterII.pdf}{\emph{First-order proof theory of arithmetic}}, Handbook of Proof Theory (1998), \S1.3.
+\end{thebibliography}
+\end{document}
