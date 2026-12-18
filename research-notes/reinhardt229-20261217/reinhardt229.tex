@@ -1,0 +1,1392 @@
+\documentclass[11pt]{amsart}
+\usepackage[OT1]{fontenc}
+\renewcommand{\rmdefault}{cmr}
+\renewcommand{\ttdefault}{cmtt}
+\renewcommand{\sfdefault}{cmss}
+\usepackage{amssymb}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\hypersetup{pdftitle={A 229-state Busy Beaver bound for a Reinhardt cardinal},pdfauthor={}}
+\setlength{\emergencystretch}{1.5em}
+\setlength{\textwidth}{5.65in}
+\setlength{\oddsidemargin}{.425in}
+\setlength{\evensidemargin}{.425in}
+\setlength{\textheight}{8.65in}
+\setlength{\topmargin}{-.15in}
+\allowdisplaybreaks
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Con}{\operatorname{Con}}
+\newcommand{\Prov}{\operatorname{Prov}}
+\newcommand{\BB}{\operatorname{BB}}
+\newcommand{\EA}{\mathsf{EFA}}
+\newcommand{\ZF}{\mathsf{ZF}}
+\newcommand{\ZFR}{\mathsf{ZFR}}
+\newcommand{\ZFC}{\mathsf{ZFC}}
+\newcommand{\N}{\mathcal N}
+\newcommand{\W}{\mathcal W}
+\newcommand{\code}[1]{\ulcorner #1\urcorner}
+\newcommand{\pair}[2]{\langle #1,#2\rangle}
+\newcommand{\eqv}{\simeq}
+\newcommand{\co}{\operatorname{copy}}
+\newcommand{\di}[1]{\langle #1\rangle}
+\newcommand{\B}[1]{[#1]}
+\newcommand{\core}{\mathrm{Core}}
+\newcommand{\prv}[2]{\Prov_{#1}(\code{#2})}
+\newcommand{\bodyof}[1]{\varphi_{#1}}
+\title[Reinhardt consistency in 229 states]{A 229-state Busy Beaver bound\\ for a Reinhardt cardinal}
+\date{December 17, 2026}
+\begin{document}
+\begin{abstract}
+We give a binary machine with 229 working states and a paper proof
+that elementary function arithmetic, assuming consistency of ZF with
+a Reinhardt cardinal, rules out proofs in that theory of any numerical
+upper bound for $\BB(n)$ when $n\ge229$. A syntactic certificate keeps
+track of the free variable names of a formula. This allows the main
+axiom command to handle elementarity. Two fixed graph atoms suffice,
+even before extensionality has been recovered. We also describe the
+finite checks of the machine and give the transfer to seven other
+theories under the same consistency assumption.
+\end{abstract}
+\maketitle
+
+\section{Statement and dependencies}
+Put $T=\ZFR$. Use choiceless $\ZF$ with a graph for a total nonidentity
+map $j:V\to V$. Include the elementarity scheme for every formula of
+the pure language of set theory, with arbitrary finite tuples.
+Separation and Collection allow the graph. There is no assumption of
+dependent choice. Write $\Con(S)$ for the absence of an ordinary
+first-order proof of contradiction in $S$, with unrestricted cuts.
+Use elementary proof checking, with scheme instances carrying their
+syntactic data, and the numeral convention of \cite{bounds}.
+
+Let $H$ mean that the machine in \texttt{machine.tbl} halts from
+the blank tape. It has two symbols, a two-way infinite tape, initial
+state 0 and one undefined transition, at state 44 on zero. Count the
+transition to the separate halt state as a step. Write $B(n,b)$ for
+the statement that every halting $n$-state machine of this kind
+halts by step $b$. A dot in a proof predicate denotes insertion of
+a numeral.
+\begin{theorem}\label{main}
+For the given table we have
+\[
+ \EA\vdash H\to\neg\Con(T),\qquad
+ T\vdash\neg H\to\Con(T).
+\]
+Consequently $T\vdash H\leftrightarrow\neg\Con(T)$ and
+\begin{equation}\label{mainbound}
+ \EA\vdash\Con(T)\ \longleftrightarrow\
+   \forall n\ge229\,\forall b\,\neg\prv{T}{B(\dot n,\dot b)}.
+\end{equation}
+The same equivalence holds with $\BB(\dot n)=\dot b$ in the
+proof predicate.
+\end{theorem}
+
+For the seven conditional entries in Section~\ref{seven} the assumption
+remains $\Con(T)$. Only that section uses the Reinhardt conservation
+manuscript. In particular the direct bound needs neither a comparison
+with a choice theory nor a soundness hypothesis on $T$.
+We make no claim that $\EA$ proves $\neg\Con(T)\to H$, that ordinary
+consistency alone rules out a proof of $H$ in $T$, or that 229 is
+minimal.
+
+The starting points are the full no-DC trial 61 of maxilism
+\cite{r287}, its consistency analysis \cite{context}, the earlier
+273-state table \cite{r273}, and the pure logical derivations of
+\cite{core}. The new proof has three parts. First we check the
+program, down to the tape operations. Then we give two interpretations,
+paying attention to the different size bounds in the two directions.
+Finally we give the proof transformations for the numerical statement.
+This is a paper proof with executable finite checks. The general
+proof has not been formalized in a proof assistant.
+
+\section{The literal calculus}\label{calc}
+For $x,y\ge0$ let $\pair{x}{y}=(x+y)(x+y+1)/2+y$.
+Write $I(x,y)$ for implication and $[i]x=Q(i,x)$ for universal
+quantification at name $i$. The numbers
+\[
+ 6\pair{y}{x}+6+r,\qquad 0\le r<6,
+\]
+stand in order for $I(x,y),Q(y,x),M(x,y),E(x,y),J(x,y),P(x,y)$.
+We write $X\to Y$ for $I(X,Y)$ and $\neg X$ for $I(X,2)$.
+Implication associates to the right. At a formula position a number
+$d$ means the expression $\bodyof d$ with that code. At a name
+position it denotes the variable $v_d$. At either position the
+construction uses the number itself. Every compound code exceeds
+both its operands.
+
+For ordinary soundness read $M(x,y)$ as $v_y\notin v_x$,
+$E(x,y)$ as $v_x\ne v_y$ and $J(x,y)$ as $v_x=j(v_y)$.
+Thus the \emph{output comes first} in the graph. Interpret $1,2$
+as false and $0,3,4,5$ as true. The closed Boolean $P(f,n)$ is true
+exactly when $f$ is built from $M$ by $I,Q$ and all its free names
+are strictly below $n$. $P$ inspects syntax only. Its two numerical
+arguments need not be small.
+
+The native system has the axiom $0$, detachment and unrestricted
+generalization. The four logical heads are
+\begin{align*}
+ A_{16}&=[h](\neg[h]a\to d)\to(\neg[h]d\to a),\\
+ A'_5&=[d][a]h\to[a][d]h,\\
+ A_2&=\neg[h]E(d,h),\\
+ A_7&=((a\to u)\to d)\to((d\to a)\to(h\to a))\qquad(u\le d).
+\end{align*}
+The order restriction is numerical. For the remaining head the
+guard on the labels is $a\ne d,\ a\ne h$. In particular $d=h$ is
+allowed. Define
+\begin{align*}
+ D&=P(h,a+1)\to P(d,a+1)\to P([a](d\to h),a),\\
+ V_J&=J(d,h)\to[a]J(d,h),\qquad V_M=M(d,h)\to[a]M(d,h),\\
+ L&=\big([a](M(a,h)\to M(a,d))\to
+                 \neg[a](M(h,a)\to M(d,a))\big)\to E(d,h),\\
+ C&=[3][1](J(3,1)\to M(3,1)),\qquad U=[a](J(a,h)\to C),\\
+ K&=\neg(D\to V_J\to L\to V_M\to U),\\
+ F&=\neg[h]M(d,h)\to
+ \neg[h]\big([a](\neg M(h,a)\to M(d,a))\to M(d,h)\big),\\
+ S&=P(M(d,h),M(d,h)),\\
+ R&=P(d,2)\to d\to J(2,0)\to J(3,1)\\
+   &\hspace{46mm}{}\to[1](\neg E(3,1)\to[0](\neg E(2,0)\to d)).
+\end{align*}
+Here $[a](d\to h)$ in the argument of $P$ means its formula
+number. The repeated argument of $S$ serves as an initial bound.
+The last clause uses the hull matrix $a$ and its own code as the
+name of the hull in the following definitions.
+\begin{align*}
+ B_*&=[h](a\to\neg[h](a\to M(a,h))),\\
+ S_*&=[a](M(h,a)\to M(d,a)),\\
+ D_*&=[d](a\to\neg[d](S_*\to B_*)),\qquad
+ P_*=[h](D_*\to M(a,h)),\\
+ \core&=[a](B_*\to\neg P_*),\\
+ G&=\neg(K\to F\to S\to R\to \core).
+\end{align*}
+The single extra head is $G$. Throughout the derivations a group
+$\neg(X_1\to\cdots\to X_m\to Y)$ supplies its $X_i$ and $\neg Y$ by
+classical logic. Thus $K$ supplies the joint clause $\neg U$.
+The denial $C$ is closed in the ordinary interpretation. In the
+native proof we take care about its bound names.
+
+\section{From bits to register instructions}\label{vm}
+The SHA-256 digest of the LF-terminated table, split for display, is
+\[
+ \begin{gathered}
+ \texttt{d16cf84ac81efef5d87dd8169f9d4b8e}\\[-2pt]
+ \texttt{8df630b18b6b7d9a6b96200fb993ae8a}.
+ \end{gathered}
+\]
+The files \texttt{machine.tbl} and \texttt{machine.tm} encode the same
+machine, with the single halt written as \texttt{---} and \texttt{0RZ},
+respectively. Both are regenerated by \texttt{verify.py}.
+
+\subsection*{How to reconstruct the machine}
+The no-DC predecessor has 287 states. In its address tree replace
+node 272 by 233, removing the separate elementarity command, and
+node 228 by 424. Nodes 300 through 424 are the successive pairs of
+\texttt{layout.json}. Old references inside the pairs use the original
+subtrees. Number the leaves from left to right with multiplicity.
+Addresses have bit 0 for a left edge, bit 1 for a right edge.
+There are 202 distinct internal nodes in the resulting compact
+directed acyclic graph, 4,823 leaves with multiplicity, and maximum
+depth 32.
+
+For the physical decoder the register permutation is
+$(6,2,0,4,5,7,8,1,3)$, giving the slot of each logical register in
+order. An appended node on bit $b$ writes $b$, moves left and uses
+the right child for 0 or the left child for 1. For leaf 52 use the direct
+increment arms $1R79$ on 0 and $0L10$ on 1. The other old-state
+references are given by the reuse map in the layout.
+Redirect the zero arm of old 234 to the new root, the one arm of
+275 to \texttt{1L238}, and the zero arm of 85 to \texttt{1R79}.
+Prune from the start state, retaining the reachable states in their
+old order. This gives 240 states.
+
+For each of nine disjoint pairs $(p_0,p_1)$ in the certificate,
+every incoming edge to $p_s$ writes $s$ and moves left. Hence the
+cell immediately to the right records the choice $s$. A common
+action on bit $b$ can be used unchanged. For a differing action,
+write $b$ and move right to a router. On $s$ this router preserves
+$s$ and moves left to a state whose action on $b$ is the required
+old action of $p_s$. This adds two steps and restores both bits.
+The checked routers and children are outside the pairs. Quotienting
+therefore saves nine states. A one-state launch reuses an existing
+path to replace the old three-state startup. In coordinates relative
+to the head the old step 16 and new step 19 both have state 10
+and exactly six marks at positions 1 to 6. The two discarded startup
+states are inaccessible from the common continuation. This gives
+$240-9-2=229$. The SAT search and a small check of its chosen folds
+are described in \texttt{SEARCH.md}. The validity test uses the
+resulting table directly.
+
+\subsection*{The decoder boundary}
+Write $k=H_0-x$ for the cell coordinate increasing to the left from
+the frame head $H_0$. At entry, state 36 scans $k=0$. From $-8$
+to $-1$ the guard is $01111110$. In cells $0,\ldots,W-1$ put the
+complemented leaf address followed by ones. From $W$ on, put two
+zeros followed by nine blocks $1^{v+1}0$ in slot order. All remaining
+cells are zero. Literal simulation gives the following entire frames
+from the blank tape. The register columns are in logical order.
+\[
+\begin{array}{r|r|r|r|l}
+\text{step}&H_0&\text{site}&W&\text{registers}\\\hline
+ 7266&-8&12&40&(0,2,3,0,0,0,0,6,0)\\
+ 71882&-8&21&181&(2,0,0,0,0,0,0,0,0)
+\end{array}
+\]
+We start the proof search analysis at the second frame.
+
+\begin{lemma}\label{tape}
+At any frame of width $W\ge32$, the table implements the stated
+register instruction. An increment or a successful decrement adds
+one padding cell. A zero test and a direct jump preserve the width.
+\end{lemma}
+\begin{proof}
+Here is a finite calculation with explicit stopping conditions.
+For each address start with the window $-8\le k<32$ only.
+Simulate to a halt, a return to $(36,0)$ in state-coordinate notation,
+or arrival at $k=32$ \emph{before reading that cell}. In the last
+case the state must be $8+j$ or $18+j$, $0\le j\le8$. Record the
+entire changed window. Restart separately from it at $k=31$ in
+state 27 and, for a decrement, also in 28. Compare each returned
+window including guard and padding to the unique expected address.
+Reject any other window exit. The independent script
+\texttt{check\_229.py} performs precisely this calculation.
+\[
+ \begin{array}{c|r|l}
+ \text{operation}&\text{sites}&\text{return tests}\\\hline
+ \text{increment}&2852&2852\\
+ \text{decrement}&1952&3904\\
+ \text{jump}&18&\text{direct}\\
+ \text{halt}&1&\text{site 10}
+ \end{array}
+\]
+There are at most 84 steps outbound and 97 or 95 steps on the two
+return branches. The inlined clear jumps at sites 6, 4722, 4737 and
+4795 perform the preceding decrement directly. The compared program
+includes these bypasses.
+
+For arbitrary width, a selector traverses the $W-32$ extra ones by
+self-loops. Across zeros it decreases its index. States 7 and 17
+on zero enter 112 and 2 respectively. Thus a selector crosses two
+gate zeros and $j$ preceding blocks to the selected first mark.
+We give the remaining induction since fixed-width tests alone do
+not prove the lemma. In increasing $k$ order write the data
+$00\,P\,X\,0\,0\cdots$ where $P$ consists of the earlier blocks
+and $X$ runs from the chosen first mark to the last mark of the
+ninth block. Rows governing the arithmetic are
+\[
+\begin{array}{c|cc@{\qquad}c|cc}
+ &0&1&&0&1\\\hline
+1&1R3&0L112&2&0R28&1L3\\
+3&0R6&0R5&4&1R27&1L1\\
+5&0R4&1L5&6&0R2&1R6\\
+112&1L1&1L112&&&
+\end{array}
+\]
+
+First consider $00\,U\,0\,R$ beginning at $W$, with $U$ empty
+or starting in 1 and having no adjacent zeros. State 5 immediately
+before the indicated zero after $U$ produces $100\,U\,R$ and exits
+in state 27 at $W-1$. Indeed if $U$ ends in 1, states $5,5,4,1,3$
+change $10$ to $01$. If it ends in 0 its suffix is $10$, and states
+$5,4,1,3$ change $100$ to $010$. The residual instance drops that
+suffix from $U$ and prefixes it to $R$. For empty $U$ states 5
+and 4 give the claimed exit. This takes at most $5|U|+2$ steps.
+
+For an increment, 112 traverses marks and replaces internal $01$
+by $10$ using state 1. These pairs are disjoint. At the terminal
+zero, 112 writes one and state 1 on the exterior zero writes one.
+State 3 erases the previous mark and enters 5. Writing $X=X'1$,
+we have $00\,P\,1\,X'\,0\,1\,0\cdots$. The preceding calculation
+with $U=P\,1\,X'$ gives $100\,P\,1\,X\,0\cdots$.
+
+For a positive decrement, states 2 and 3 erase the second of two
+marks and return to the first in state 5. Use $U=P\,1$.
+For zero, state 3 instead sees the separator and returns to the
+single mark in state 6. This state crosses marks, and states
+$6,2,3$ cross an isolated separator without changing it. At the
+double zero, 6 and 2 exit in state 28 at $W-1$ without a write
+changing the tape. Both return states cross the added ones by
+self-loops to reach $k=31$. On success the new padding mark lies
+behind the return sweep. This proves the restart conditions and
+the induction for all $W$.
+\end{proof}
+
+\section{The three commands}\label{commands}
+Write the logical registers as $(n,t,w,a,d,h,x,y,p)$.
+At fetch site 21 the scratch $a,x,y$ vanish. The proof values are
+$t,h$ and the entries of $w$, read as a stack by
+$z::w'=\pair{z}{w'}$ with zero supplying an endless zero tail.
+The register $d$ is a number with no proof invariant.
+For $p>0$ unpair $p-1$ as tag and residual program. At $p=0$
+set $p$ to the old $n$, increment $n$, and execute a shift without
+taking a symbol of this new payload.
+
+\begin{lemma}\label{rm}
+The following are the effects at successive fetches, except for
+the stated halt.
+\begin{enumerate}
+\item Tag 0, $\mathrm{SHIFT}$, halts if $t+h=1$. Otherwise
+it puts $h$ into $t$ and pops the stack into $h$.
+\item Tag 1, $\mathrm{MP}(b)$, takes the next raw operand $b$
+by unpairing the residual payload. Set $d'=d+b$. If
+$h=I(t,d')$, push 0 and set $t'=d'$. Otherwise keep the stack and
+set $t'=0$. Both cases give $h'=0$.
+\item Tag $a+2$, $\mathrm{MAIN}(a,b,c)$, takes raw operands
+$c,b$ in that order. Write $u,h_0,t_0$ for the old $d,h,t$ and
+$D_0=u+b$, $H_1=h_0+c$. With the logical parameters
+$(a,d,h)=(a,D_0,H_1)$ the new stack, top first, is
+\[
+  A_{16}::A'_5::A_2::A_7::Q(u,h_0)::t_0::w.
+\]
+If both guards pass, the new top register is $G$. Otherwise it is
+0. The cache $h$ clears. The register $d$ clears except when
+$a=D_0$, in which case a further raw operand is consumed into $d$.
+\end{enumerate}
+Every return has $a=x=y=0$.
+\end{lemma}
+\begin{proof}
+The checks \texttt{rmcheck.py} and \texttt{verify.py} compare
+each literal instruction with the local register routines, including
+both successors of every decrement. We give the loop invariants
+and the complete division into intervals. Sites start at zero.
+\[
+\begin{array}{r@{\ }l}
+{}[0,21)&\text{shift comparison, halt, and pop}\\
+{}[21,40)&\text{refill, fetch, and two tag decrements}\\
+{}[40,966)&\text{logical heads and the two operands}\\
+{}[966,4713)&\text{the formula }G\\
+{}[4713,4741)&\text{guard tests}\\
+{}[4741,4815)&\text{detachment and the common jump to 21}\\
+{}[4815,4823)&\text{shift preparation, with final edge to 0.}
+\end{array}
+\]
+Here site 4814 itself is the common jump. The interval ending
+just before it computes the detachment result.
+
+In an unpairing loop, consuming one unit advances the scratch
+pair from $(x+1,y)$ to $(x,y+1)$ or from $(0,y)$ to $(y+1,0)$.
+These are precisely successive Cantor indices. At exit restore the
+second projection to the source and add the first to the destination.
+Refill enters this loop on zero with the old $n$ already in $y$.
+A comparison consumes equal portions from two registers and clears
+any remainder on the unequal branch. Shift preparation transfers
+$t+h$ to the comparison register while copying $h$ to $t$ and
+sets up comparison with one.
+
+For a push, transfer $w$ to $x$. Starting with $t=T_0$, $x=X$,
+$y=0$, the pairing loop adds $X$ and then
+$T_0+X,T_0+X-1,\ldots,1$ into $y$, clearing $t,x$. Restore
+$\pair{T_0}{X}$ to $w$ and optionally copy a parameter into $t$,
+restoring the source. The binary operation first pops $X$ from $w$
+to $x$ and uses the same loop, followed by six increments of $t$
+for each of $y+1$ rounds. This gives $I(X,T_0)$. Further unit
+increments select the other constructors. In particular one gives
+$Q(T_0,X)$.
+
+The prefix makes $Q(u,h_0)$ before either parameter update. It
+makes $I(a,u)$ after updating $h$ and before updating $d$.
+The rest builds the four displayed heads by the same pushes and
+binary operations. The body consists of 376 such postfix operations
+covering 3,747 register instructions. Its only entry is $965\to966$,
+and its only external destination is 4713. It saves the previous
+top and leaves $G$ in $t$. Both the tag arithmetic and the two
+arguments of $P$ are checked symbolically.
+
+The first comparison consumes $a,H_1$, with a copy of $a$ kept,
+clearing $t$ on equality. The second compares the saved value to
+$D_0$ and jumps to 4814 on inequality. On equality it enters 4741
+with $d=h=0$. The extra detachment necessarily fails since an
+implication code is at least six. The detachment block constructs
+$I(t,d')$ and compares with $h$, having restored the stack. Only
+success pushes the current zero and copies $d'$ into $t$.
+This also explains why a failed guard cannot leave a spurious formula.
+\end{proof}
+
+\begin{lemma}\label{words}
+Inside $T$, nonhalting implies that the native calculus has no proof
+of a false code. A completed halting history gives a native proof
+of 1 by an elementary operation.
+\end{lemma}
+\begin{proof}
+For the second assertion, maintain a reference to a proof for every
+live proof value. Zero is available. For $\mathrm{MAIN}$ the
+quantified entry follows by generalizing the incoming $h$, the four
+heads are licensed since $u\le u+b$, and only a passed guard can
+supply $G$. A successful $\mathrm{MP}$ is literal detachment.
+A halting shift has a proof of 1 in one of its two registers.
+This reads only completed commands.
+
+Conversely the following word compiler is carried out in $T$.
+Use the three encodings for a prescribed suffix $r$,
+\[
+ 1+\pair{0}{r},\qquad 1+\pair{1}{\pair{b}{r}},\qquad
+ 1+\pair{a+2}{\pair{c}{\pair{b}{r^*}}}.
+\]
+For $\mathrm{MAIN}$ let $r^*=\pair{0}{r}$ when $a=d+b$ and $r^*=r$
+otherwise. Each program step strictly decreases a positive payload.
+For the reset prefix use $\mathrm{MAIN}(0,1,0)$, five shifts and
+$\mathrm{MP}(0)$. The extra operand is never needed in this prefix
+since $d+1>0$. After five shifts $t=A_7$ and $h=Q(u,h_0)$, so
+$\mathrm{MP}(0)$ misses by distinct residues. Thus $t=d=h=0$
+regardless of the input, unless a halt has already occurred.
+Thereafter raw operands can be planned by following the finite word
+forward before encoding it backward. The refill tries every numerical
+payload from 2 onwards unless there is an earlier halt.
+
+Here are details of the induction for a proof starting with
+$t=d=h=0$ above an arbitrary tail. The result is the goal in $t$,
+with a known number $k$ of extra stack entries. For a guarded head
+take the matching main command. For $A_{16},A'_5,A_2,A_7$ use
+two, three, four or five following shifts respectively. To load $u$
+for $A_7$, first use $\mathrm{MP}(u)$ against the zero cache and take
+$b=d_{\rm desired}-u$. For the axiom 0 the empty word works.
+
+Let $\mathrm{PA}$ be the reset sequence with $\mathrm{MAIN}(0,0,0)$
+instead, inserting the extra raw zero when needed. It pushes the
+old $t$ and clears $t,d,h$. Then $\mathrm{LA}$, consisting of
+$\mathrm{PA}$ and two shifts, restores the old $t$ and pops one
+old stack entry into $h$, with $d=0$.
+After compiling the implication in a detachment, save it by
+$\mathrm{PA}$ and compile the antecedent. If its surplus is $k$,
+apply $\mathrm{LA}$ exactly $k+1$ times. The antecedent is now
+in $t$ and the implication in $h$. A detachment using the desired
+consequent as raw operand succeeds and pushes zero.
+
+To generalize a result $X$ at $v$, apply $\mathrm{PA}$, then
+$\mathrm{MP}(v)$, then one shift. The middle command misses against
+the empty cache and leaves $d=v$. Thus $t=0,h=X$. Use
+$\mathrm{MAIN}(0,0,0)$ and six shifts. This exposes $Q(v,X)$
+in $t$ and 0 in $h$. In particular the load of a nonzero $v$
+must occur \emph{before} the shift that retrieves $X$.
+All surplus counts are obtained by the indicated pushes and pops.
+
+A native contradiction supplies 1 by ex falso. If necessary, expose
+1 in a clean register pair by the save operation and one shift
+followed by another shift. More explicitly, after $\mathrm{PA}$
+the stack starts with 1, so one shift gives $(t,h)=(0,1)$ and the
+next halts. With the reset prefix this is a complete payload above
+1. The argument makes no elementary time estimate for finding it.
+\end{proof}
+
+\section{The elementary direction}\label{forward}
+\begin{lemma}
+$\EA$ proves that a halting history gives an ordinary $T$-refutation.
+\end{lemma}
+\begin{proof}
+Interpret the native proof supplied by Lemma~\ref{words} as in
+Section~\ref{calc}. Use formulas for true and false with no free
+variables and rename bound variables in them away from the data.
+The logical heads are valid in classical first-order logic. For
+$A_{16}$, if $a$ is false, then $\neg[h]a$ holds and remains true
+under reassignments at $h$, so the premise entails $[h]d$.
+For $A_2$ choose the object at $d$ or use reflexivity when $d=h$.
+For $A_7$, falsity of $a$ would make the first premise give $d$
+and the second give $a$. These are fixed deductions with formula
+parameters. Detachment and generalization translate directly.
+
+Here are the ordinary proofs used for the clauses of $G$.
+\begin{enumerate}
+\item $V_M,V_J$ are vacuous quantifications, and equality gives
+both inclusions required by $L$. The clause $F$ applies Foundation
+to the set at $d$ when $d\ne h$. If $d=h$, its antecedent would
+give self-membership.
+\item The seed $S$ holds since the code of an atom dominates
+its two labels. In $D$ the binder removes the only possible
+offending free label. In $R$ either the test fails or we have
+the pure formula with at most the free variables $v_0,v_1$.
+Use its elementarity instance with the two indicated images.
+First take an arbitrary value of $v_1$ equal to $v_3$, then a value
+of $v_0$ equal to $v_2$. The conclusion follows by equality.
+Fresh renaming before substitution handles rebinding of any of
+the four names and formulas omitting either free variable.
+\item There is an ordinal moved upwards. Indeed take the least
+rank of a moved set, using expanded Separation below the rank of
+one example. If this ordinal were fixed, the image set would have
+the same rank. All possible members would be fixed, and preservation
+and reflection of membership would force equality. An elementary
+map of the ordinals is increasing and never moves an ordinal down,
+by induction. Thus $x\in j(x)$ for some $x$, proving $\neg C$.
+The latter is closed, so totality gives $\neg U$ even when $a$ or
+$h$ is 1 or 3.
+\item For $\neg\core$ take first $d\ne h$. Regard $a$ as the
+matrix $R_0(t,y)$ with input at $d$, output at $h$, and remaining
+parameters fixed. Its code cannot occur as a name in the matrix,
+by strict growth of codes. Expanding the negations, $B_*$ says
+that the hull meets the fiber at the initial input whenever it
+is nonempty. $P_*$ says of each member $y$ of the hull that
+it is an output for some input and that $B_*$ holds at
+\emph{every} subset of $y$. Indeed $S_*$ says the new input is
+such a subset. The outer box of $D_*$ tests genuineness and the
+inner one rebinds the input. We call this the hull property.
+
+For each input take the set of all witnesses of least rank, empty
+for an empty fiber. For a nonempty fiber a single witness bounds
+the rank search. The assignment is definable using the graph,
+and exists by the expanded schemes. Start at the seed with this
+set. At each finite stage adjoin the union of the assigned sets
+for the subsets of members already present. Expanded Collection
+and Separation give all stages and their union at $\omega$.
+The union has the hull property. The construction requires no choice.
+
+If $d=h$ the subset test is tautological, $B_*$ is independent of
+the argument, and $D_*$ reduces to
+$(\exists t\,R_0(t))\to\neg B_*$ with a single varying slot.
+Use an empty hull if there is no witness, and otherwise a singleton
+of a witness. In either case $B_*\land P_*$ holds.
+\end{enumerate}
+
+We detail the resource bound, since individual checks for standard
+proofs would not justify the assertion in $\EA$. For a history of
+length $s$ the whole visited interval has size at most $2s+3$.
+Record all complete command boundaries and all register values,
+bounded by $O(s+1)$ in unary. The finite window checks in
+Lemma~\ref{tape} are constant calculations. Its inductions on
+strings, and the transfer, comparison and triangular sums of
+Lemma~\ref{rm}, are bounded inductions on the recorded segments.
+For a partial segment only the legal exits matter. The only
+instruction capable of using the halt transition is the shift
+test. No induction up to the time needed to finish an unknown
+future computation is involved. Keep pointers to the usable
+proof lines for the two registers and the stack, storing only the
+finite prefix pushed so far. A zero tail supplies the axiom 0.
+All stack projections are bounded by the stack code. Alternatively
+keep the stack as a list of at most $6s+O(1)$ references. Thus the
+numerical native lines and their parameters are polynomially
+bounded in $s+1$.
+
+For a numerical code $c$, its syntax tree has $O(c+1)$ nodes since
+every constructor dominates the sum of its operands by at least
+six. This also bounds the total work space needed for one traversal
+up to polynomial factors for labels and positions. Test purity by
+scanning the tree, recording for each occurrence of a label whether
+a matching binder is above it. Only closed Boolean constants are
+printed for $P$. Fresh labels may be chosen consecutively above
+the old maximum. Renaming and equality substitution proofs traverse
+the written tree using local congruence and quantifier deductions.
+The other derivations just given have fixed templates, using the
+written subformulas in their Separation, Collection and elementarity
+instances. In particular the proof of recursion on $\omega$ for
+the stage construction is a fixed proof with a relation parameter.
+The printer never computes ranks or stages.
+
+With proof lines and references this uses polynomially many
+symbols up to the choice of numeral notation and fixed syntactic
+macros. Even taking an exponential for sharing removal in formula
+templates, an exponential for unfolding references in the proof
+and one for coding the result gives a fixed-height tower over a
+polynomial in $s+1$. Each traversal admits bounded induction on
+these lists, checking the immediate subexpressions or earlier
+lines. This is an elementary proof printer, verifiable with
+exponentiation and bounded induction. Its final line interprets
+1 as false.
+\end{proof}
+
+\section{Logic recovered in the host theory}\label{recovery}
+For the rest of the converse work in $T$ under $\neg H$.
+By Lemma~\ref{words} we have no native refutation. All the
+derivations below concern the host's natural numbers. The code
+growth in this direction is unrestricted.
+
+\subsection*{The propositional basis}
+We use the finite ordered-implication proof in \cite{core},
+\texttt{gb2\_luk1} through \texttt{gb2\_luk32}, and the ensuing
+classical deductions with falsity 2. To specify the reuse precisely,
+evaluate each code expression afresh with the constructors of
+Section~\ref{calc}, instantiating its letters by arbitrary numbers.
+Each application of the propositional head is an $A_7$ instance.
+Its comparison uses reflexivity, $0\le n$, transitivity, or the
+two subterm inequalities for implication. These inequalities still
+hold with the new argument order and factor six. Detachments remain
+literal, and 0 is a theorem. The explosion derivation
+\texttt{gb2\_cExFalso} also uses $A_{16}$. Thus we can use classical
+propositional reasoning with numerical formulas. This argument
+requires no order-preserving translation between the two sets of
+formula numbers. For the old pure three-part head one may project
+$V_M,L,\neg\core$ from $G$ and reassemble it propositionally.
+
+\subsection*{Boxes and supported expressions}
+Write $\di i X$ for $\neg[i]\neg X$ and use the usual Boolean
+abbreviations. A formula $X$ is stable at $i$ if $X\to[i]X$
+is a native theorem. We give the box arguments because restrictions
+on vacuity and instantiation matter here.
+
+\begin{enumerate}
+\item For arbitrary numerical codes the ordered propositional head
+supplies classical reasoning as in the source. $A_{16}$ reads
+\[
+ [i](\neg[i]X\to Y)\to(\neg[i]Y\to X).
+\]
+Taking $Y=\neg[i]X$ gives symmetry
+$\langle i\rangle[i]X\to X$. For a theorem $X\to Y$, symmetry
+gives $\neg[i]\neg[i]X\to Y$. Generalize this theorem and use $A_{16}$
+at $\neg[i]X,Y$ to obtain $\neg[i]Y\to\neg[i]X$.
+This proves monotonicity. To see distribution set
+$D=\neg([i]X\land[i](X\to Y))$. By symmetry and monotonicity,
+each of $\neg X$ and $\neg(X\to Y)$ implies $[i]D$.
+Hence $\neg[i]D\to Y$. After generalization $A_{16}$ at $D,Y$
+gives $\neg[i]Y\to D$, as desired. $A_2$ and monotonicity give
+$\neg[i]\bot$. $A'_5$ in both orders exchanges boxes and hence
+also exchanges diamonds. These arguments apply even to codes
+containing $E$ or $P$.
+\item Distribution permits generalization under stable hypotheses
+by first discharging them. Symmetry and monotonicity give
+$\langle i\rangle X\to X$ whenever $X$ is stable at $i$.
+For negation, $\neg X$ implies
+$[i]\neg[i]X$ by symmetry, and this implies $[i]\neg X$
+by stability of $X$. Stability is closed under Boolean operations.
+It passes through a different box by monotonicity and exchange.
+The usual distribution rules therefore give both
+$X\land\langle i\rangle Y\to\langle i\rangle(X\land Y)$
+and the converse when $X$ is stable at $i$.
+\item Call an expression supported here if it is built from
+codes $0,2$, $M,J$, implication and boxes. The property is
+metasyntactic and is independent of the machine's predicate $P$.
+If $i$ occurs nowhere in such an expression, \emph{including
+as a bound name}, stability at $i$ follows by structural induction
+using $V_M$ and $V_J$ at atoms. This is exactly
+the proof of \texttt{gb2\_vacQuant\_form} with one extra atomic case.
+\item Self-instantiation $[i]X\to X$ holds for supported expressions.
+For precision, here is the argument of \texttt{gb2\_cT\_aux}.
+Let $f$ code $F=\neg X$, using triple negation instead if needed
+to make $f\ne i$. Assume $F,[i]\neg F$. Set
+\[
+ b=[i](F\to M(f,i)),\qquad
+ Z=(F\to\neg b),\qquad B=[i]Z.
+\]
+Then $b,\neg Z$ follow. Symmetry gives $[i]\neg B$, hence
+$[i](B\to\neg D)$ where $D$ is the literal
+$P_*(f,f+1,i)$ part of the hull. Both hypotheses
+are stable at $f$, since $f$ occurs nowhere in its own expression
+and $f\ne i$. Generalizing there and exchanging gives
+$[i]\core(f,f+1,i)$. This contradicts the generalized
+hull clause by distribution and $\neg[i]\bot$. Thus
+$[i]\neg F\to\neg F$, proving the assertion.
+The only extra ingredient for $J$ in this argument is the preceding
+vacuity case. There is no invocation of self-instantiation or
+vacuity on an arbitrary raw $E$ or $P$.
+\end{enumerate}
+
+We never assume $[i]X\to[i][i]X$ on all codes. Even for a
+supported formula one cannot cite the preceding vacuity lemma
+merely because every occurrence of $i$ is bound.
+\subsection*{Substitution and equality}
+On names write $x\in y$ for $\neg M(y,x)$. For a fresh $w$ use
+\[
+ x\eqv y\quad:=\quad
+ [w]\big((w\in x\leftrightarrow w\in y)
+           \land(x\in w\leftrightarrow y\in w)\big).
+\]
+We derive the needed equality rules without substituting into
+the numerical tags $E,P$ or $J$. A positive test $R(t)$ has either form
+$t\in p$ or $p\in t$, with a fixed parameter $p$. Take comparison
+slots $w,t$ distinct from each other and from all test parameters.
+By $L$ with $a$ the test parameter and pure self-instantiation,
+\[
+        \neg E(t,w)\longrightarrow (R(t)\longrightarrow R(w)).
+\]
+For two such tests $R,S$ this gives the negative substitution
+\[
+ \B w(R(w)\to\neg S(w))\ \longrightarrow\
+                  (R(t)\to\neg S(t)).
+\]
+Indeed, $R(t),S(t)$ persist through $\B w$, so the contrary
+assumption forces $\B w E(t,w)$, contradicting $A_2$. The result can
+also be generalized at $t$ under the boxed premise, since $t$
+is wholly absent from it.
+
+We use the hull with an unused input $c+1$, output $t$, and pure
+formula $\phi$ of code $c$. Pad the chosen expression with an
+antecedent $\B N 0$ for $N$ larger than every name in the data.
+The padded expression has the same provable meaning, and $c>N$.
+The hull asserts $\di c(B_*\land P_*)$. Two useful consequences are
+\[
+ P_*\to\B t(t\in c\to\phi),\qquad
+ B_*\to\bigl(\phi\to\neg\B t(\phi\to M(c,t))\bigr).
+\]
+For the first, $\neg\phi$ is stable at $c+1$ and so implies
+$D_*$. For the second, self-instantiate the pure outer box.
+We may reason under $B_*,P_*$ to refute assumptions stable at $c$,
+by discharging $B_*,P_*$ and generalizing the resulting implication
+at $c$.
+
+Now let $Q=\B w(R(w)\to S(w))$. Suppose $Q,R(t),\neg S(t)$
+and choose $\phi$ equivalent to $R(t)\land\neg S(t)$. From $P_*$
+we get $\B t(S(t)\to\neg(t\in c))$. Rename this negative statement
+to the slot $w$ by the preceding substitution, compose with $Q$
+under $\B w$, and rename back. This gives
+$\B t(R(t)\to\neg(t\in c))$, contradicting $B_*$ since $\phi$ holds.
+All three initial assumptions are stable at $c$. We have proved
+\[
+ \B w(R(w)\to S(w))\longrightarrow (R(t)\to S(t)).
+\]
+The case $t=w$ is just pure self-instantiation.
+
+For distinct $x,y$ let $F$ assert both one-sided neighborhood
+inclusions from $x$ to $y$ tested under $\B w$, with $w$ distinct
+from $x,y$. Then $\neg E(x,y)$ implies $F$ by $L$ and monotonicity.
+By the positive substitution just proved, $F$ gives
+$R(x)\to R(y)$ for each positive test with parameter outside
+$x,y$. Suppose $F,R(y),\neg R(x)$. Use the same hull argument
+with output $x$ and $\phi$ equivalent to $F\land\neg R(x)$.
+Now $P_*$ gives $\B x(x\in c\to\neg R(x))$. Negative substitution
+at $y$ implies $\neg(y\in c)$ since $R(y)$ holds.
+Positive substitution with test slot $c$ gives the theorem
+$\phi\to(x\in c\to y\in c)$. Consequently
+\[
+       \neg(y\in c)\longrightarrow\B x(\phi\to M(c,x)).
+\]
+Only the hypothesis $\neg(y\in c)$ is carried through $\B x$ here.
+Again $B_*$ contradicts $\phi$. Hence the reverse tests also hold.
+Generalizing the four directions at a fresh test name gives
+$F\to x\eqv y$. $A_2$ and monotonicity therefore give
+$\di y(x\eqv y)$. This derives equality copies without assuming any
+substitution rule for the tags $E$ or $J$.
+
+We record the consequences for fresh testers.
+Two choices of the bound test name in $\eqv$ give equivalent
+formulas by the boxed positive substitution in both directions,
+generalizing at the new name. Reflexivity and symmetry are immediate,
+and transitivity follows under a common tester. Define
+\[
+ m(x,y):=\di w(w\eqv x\land w\in y)
+\]
+with a new $w$. If $x,y$ are distinct names, $m(x,y)$ is equivalent
+to $x\in y$ by copy existence and transport tested at $y$. For
+the implication from $m(x,y)$ discharge the diamond using absence of $w$ in
+$x\in y$. For arbitrary names, transport in the first argument
+uses transitivity under the diamond, and transport in the second
+uses the fresh $w$ as test. To change $w$ introduce a further
+fresh copy of its value, transport the matrix, and discharge the
+old diamond since the new formula omits the old name. This proves
+congruence also when the two ordinary arguments coincide. These
+are the pure membership steps corresponding to
+\texttt{t\_eqm\_rename}, \texttt{t\_memW\_cong\_s},
+\texttt{t\_memW\_cong\_t}, \texttt{t\_mt\_to\_memW} and
+\texttt{t\_memW\_to\_mt} of \cite{core}.
+
+\section{A single raw first-order theory}\label{raw}
+Let $\mathcal U$ be a single ordinary
+theory in the relational language $\in,A,B$ with equality. Its
+axioms are universal closures of the following requested properties.
+\begin{enumerate}
+\item Foundation and the hull property of Section~\ref{forward}, with every
+formula of this language and all parameters.
+\item Totality of each relation and
+$\exists x\,\exists y\,(B(x,y)\land x\in y)$.
+\item For each $p$ built from
+membership, implication and universal quantification, with no
+diagonal membership atoms and free labels among $0,1$, for which
+a native proof of $P(p,2)$ exists, include
+\[
+ A(x,y)\land B(z,t)\land W_p(x,z)\longrightarrow W_p(y,t).
+\]
+Here $W_p$ is the ordinary formula decoded from $p$, with input
+slots renamed without capture. A schema index may include the
+certificate proof itself. This definition makes no claim that a
+native certificate alone establishes syntactic purity.
+\end{enumerate}
+The axiom set exists by Separation in the host. We first prove
+$\Con(\mathcal U)$ there. Only afterwards do we use the semantics
+of the certified formulas in a model of $\mathcal U$.
+\subsection*{Translation with parameters}
+Represent ordinary free variables by arbitrary ordinary native names
+outside $0,1,2,3$. These assignments may identify variables.
+Allocate bound names freshly, separately for every quantifier. Each
+ordinary equality uses the pure two-sided neighborhood test
+$x\eqv y$ from the preceding section. For membership use
+$\di  w(w\eqv x\land w\in y)$ with new probes, even if $x=y$.
+For $A,B$ use respectively
+\[
+\begin{aligned}
+ &\di 0\di 2(x\eqv v_0\land y\eqv v_2\land J(2,0)),\\
+ &\di 1\di 3(x\eqv v_1\land y\eqv v_3\land J(3,1)).
+\end{aligned}
+\]
+Each probe in a comparison may be chosen outside both finite name
+pools. Conversion between literal and witnessed membership requires
+distinct literal argument names. Congruence of witnessed membership
+allows arbitrary ordinary assignments. Thus one can compare
+a literal off-diagonal native atom with the ordinary interpretation,
+including when the latter identifies its arguments.
+For $A,B$ transitivity of the pure test under the two diamonds gives
+congruence. The equalities between ordinary arguments are stable at
+both anchors. No congruence for raw $J$ is used.
+
+Induct on the formula to compare two translations under the pure
+equalities of the corresponding free names. Take disjoint bound
+pools avoiding all free names. The preceding facts handle atoms,
+and the implication case is propositional. For corresponding boxes
+$\B i Y,\B k Z$ let $\Gamma$ be the comparisons for the free names
+of the boxed formulas. The induction hypothesis gives, after
+generalization under $\Gamma$,
+\[
+  \Gamma\ \vdash\ \B i(i\eqv k\to(Y\to Z)).
+\]
+With $\B i Y$, distribution and copy existence yield $\di  i Z$,
+and hence $Z$ since $i$ occurs nowhere in $Z$. Generalize at $k$
+under $\Gamma,\B iY$. Interchanging the roles proves the converse.
+Compare two overlapping choices of bound pools by way of a third
+disjoint pool. In the instance comparing a literal native formula
+to a fresh ordinary translation, the literal side can shadow names.
+At a box work only with comparisons for its own free slots and
+insert the new comparison for its body. Reintroduce irrelevant
+outer hypotheses by weakening after the box step. The fresh side
+never uses that old label. The argument applies even to a repeated
+binder. For a mixed formula treat $A,B$ as the displayed atomic
+macros, keeping ordinary binders away from their four internal names.
+For a literal certified formula the fresh copy is pure, so all four
+names can be absent there.
+
+\subsection*{Axiom instances}
+Apply the Foundation gate with distinct ordinary names, using the
+comparison to pass from the literal membership atoms to the chosen
+translation. For the hull take distinct ordinary input and output
+names $d,h$ fresh for the parameters. Use an expanded translation
+$Y$ of the requested relation and take as $a$ the code of
+$(M(d,h)\to M(d,h))\to Y$. This exceeds $d,h$ and all names
+occurring in the padded expression. The literal hull is therefore
+available. Its repeated quantifiers are covered by the comparison
+above. Remove the tautology inside the boxes by monotonicity.
+The Boolean reading of $\neg\core$ is precisely the requested
+property, as seen by negating the two successive universal
+implications in $P_*$ and $D_*$. This derivation first uses distinct
+ordinary parameters. Its universal closure gives every assignment.
+
+For totality of $A$, copy the input at 0. Use $\neg U$ at
+$a=2,h=0,d=0$, which implies $\di2 J(2,0)$ without a separate
+movement assumption. Copy the output at a fresh ordinary $y$.
+Stability at the unused names gives
+\[
+ \di0\di2\di y(x\eqv v_0\land y\eqv v_2\land J(2,0)).
+\]
+Exchange diamonds to obtain $\di y A(x,y)$. Use the same proof
+for $B$ at 1 and 3. For movement take $a=4,d=h=0$. Since $C$ is
+supported and 4 is wholly absent, $C$ would give $U$. Hence
+$\neg C$, or $\di3\di1(J(3,1)\land v_1\in v_3)$. Introduce
+two fresh ordinary copies, carrying the existing data at the new
+names. Move their diamonds to the front and take ordinary
+membership outside the remaining diamonds by stability. This
+gives the required moved pair.
+
+For a cross instance start with distinct ordinary names outside
+all names of $p$, taking its universal closure at the end. Detach
+$P(p,2)$ using its proof. The gate
+$R$ is available at $d=p$ by choosing $a$ away from $p,h$.
+Assume $A(x,y), B(z,t)$ and the fresh pure translation of
+$W_p(x,z)$. Introduce the two pairs of witnesses successively.
+The pairs of anchors are disjoint, so each expanded graph
+atom with its comparisons persists through the opposite pair.
+Choose all probes away from those four names. Inside the diamonds
+both graph atoms and the four comparisons now hold. Pure comparison
+gives the literal formula of code $p$ at 0 and 1. By $R$ we have
+two nested guarded boxes. Use the pair $(o,i)=(3,1)$ first and
+then $(2,0)$. Each time
+\[
+ \neg[i]E(o,i),\qquad [i](\neg E(o,i)\to Z),\qquad
+ \vdash\neg E(o,i)\to v_o\eqv v_i
+\]
+yield $\di i(v_o\eqv v_i\land Z)$ by distribution, for denial
+of this diamond would force $[i]E(o,i)$. The first equality
+persists at the next input. The output comparisons persist
+through both changes. Thus pure comparison now gives $W_p(y,t)$.
+Its fresh translation contains none of the four anchors, so the
+witness diamonds discharge. In particular no step requires
+stability of a graph projection at its own bound anchors.
+\subsection*{Proof lines}
+Use a relational Hilbert calculus with classical implication and
+falsity, universal instantiation, distribution, quantification of
+a consequent under the usual side condition, equality reflexivity
+and atomic congruence, modus ponens and generalization.
+For each line prove the existence of a native derivation for
+\emph{every} assignment of its free names, with every hygienic
+choice of bound names. Instantiation from $\B iY$ to the body
+at an ordinary name $k$ uses
+$\B i(i\eqv k\to(Y\to Z))$, copy existence, and complete absence
+of $i$ from $Z$, exactly as in the preceding comparison.
+The side condition for quantifying a consequent is realized by
+choosing a name completely absent from the antecedent. Equality
+axioms were covered by the atomic facts. For modus ponens align
+both copies of its antecedent using the comparison, extending the
+free assignment if necessary. For generalization apply the induction
+hypothesis with the quantified variable assigned a new name, then
+use native generalization. This also justifies instantiating a closed
+axiom proved initially with distinct parameters. If two occurrences
+in a logical axiom need different fresh binders, the comparison
+under reflexive free equalities identifies the translations.
+
+All these are inductions on natural codes, lengths or finite syntax
+trees. A finite supply of fresh names above the maximum of the
+names in the current data suffices at each step. Finite lists of
+premise derivations can be joined by recursion, choosing least
+codes when necessary. The pure native templates are fixed
+derivations parametrized by natural numbers. The case for a new
+$J$ atom merely adds the $V_J$ vacuity clause to the induction on
+supported expressions. The constructions can be made by recursion
+on the host's natural numbers with no bound on code growth.
+A refutation of $\mathcal U$ would give a native proof of code $2$
+and hence of the halt target $1$ by explosion. Thus
+$\Con(\mathcal U)$ holds in the host.
+
+\section{Certification of arbitrary pure formulas}
+In $T$ use countable completeness on $\mathcal U$. The language
+and all added witness constants have natural number indices. Add
+Henkin witnesses with least unused indices and decide each sentence
+in number order by consistency of the corresponding extension.
+The consistency test here is a definable predicate, with no
+computability requirement. Finite proofs use only bounded stages,
+so the union is consistent. The closed terms modulo provable
+equality form a set model $\N$. No countable choice is needed.
+The truth lemma and subsequent arguments use satisfaction for a
+\emph{set} structure, defined by recursion for all formulas of
+the host. No truth predicate for the host is being used.
+
+For the moment work in this raw model $\N$. Its equality is actual
+identity, and it may have different objects with identical members.
+The hull for the false relation gives an empty object. Constant
+output gives singletons. To pair $x,y$, take a nonempty seed, ask
+for $x$ exactly there, and ask for $y$ at empty inputs. Such an
+input is a subset of $x$ and has to be served. Genuineness excludes
+all other outputs. In particular we may use the description of
+a pair by its members without assuming uniqueness.
+
+\begin{lemma}
+The cross implication of Section~\ref{raw} holds in $\N$ for every
+pure formula in at most the two displayed free slots.
+\end{lemma}
+\begin{proof}
+The following simultaneous construction on syntax takes place in
+the host. At level $n$ and with the free slots assigned names
+less than $n$, produce a formula $f$ of the allowed off-diagonal
+syntax, $f\ge n$, a native proof of $P(f,n)$, and semantic
+equivalence at all assignments in $\N$. In particular the
+certificate always concerns the \emph{actual} code.
+
+For any off-diagonal leaf $M(i,j)$ with code $c$, choose the spare
+label away from $i,j$ and project $S$ to get $P(c,c)$. Given
+certified operands $d,h\ge k+1$ at level $k+1$, use $D$ with
+$a=k$ to certify $[k](d\to h)$ at level $k$. The two inequalities
+give both guards, even for $d=h$. The resulting code exceeds $k$.
+At every desired level one can thus certify a tautology, by taking
+a seed of larger code and combining the current formula with
+itself at each descent. To lower a leaf of sufficiently large code
+to a level above both its labels, use such a tautology on the left
+at each descent. The resulting formula has the leaf's truth value,
+since the new binder is absent from the leaf.
+
+A small leaf need not start at a high enough level. For $i,j<n$
+use instead the following pattern for $M(i,j)$, including $i=j$,
+\[
+ [n]\big([n+1](M(n+1,n)\to M(n+1,j))\to M(i,n)\big).
+\]
+The inner universal says every container of $v_j$ contains $v_n$.
+A singleton of $v_j$ makes this equivalent to $v_n=v_j$.
+Each leaf is off the diagonal and has a label at least $n$, so
+its code is at least $8+3n(n+1)>n+2$. Lower the first two leaves
+to $n+2$ and the last to $n+1$. Use the resulting codes to form
+the two actual binder nodes. Thus no rule for replacing equivalent
+expressions inside $P$ is needed.
+
+First express equality by the one-sided container test, and false
+by the sentence denying all membership, which is false by movement.
+Express remaining Boolean operations and quantifiers using
+implication and universals with these replacements. For an implication
+use the two children at level $n+1$ with vacuous new binder $n$.
+For a universal quantifier rename the bound variable to $n$ with
+capture avoidance, certify the body at level $n+1$ and combine it
+with a tautology on the left at that level. This proves the induction.
+Its use at level 2 gives the lemma.
+\end{proof}
+
+Apply the cross implication to equality with identical inputs.
+By totality every $A$-output agrees with every $B$-output at the
+same point. This gives one function $j$ on $\N$, and $x\in j(x)$
+for some $x$. The implications for formulas and their negations
+give preservation and reflection in at most two free slots.
+
+To pass to arbitrary arity, code $(x,y)$ by an object having as
+members a singleton of $x$ and a doubleton of $x,y$, with no other
+members. Components of any such code are unique. The elements
+common to all members identify $x$ and the elements occurring in
+some member identify $\{x,y\}$ at the level of extensions. Thus
+the first and second projections are definable by pure binary
+formulas. Repeated pairs, with an arbitrary tail, encode finite
+tuples. Every fixed position is recovered by a binary formula
+composing these partial projections. They commute with $j$.
+Given a formula in the tuple, form the unary formula of a tuple
+code which quantifies the projected entries and asserts that
+formula of them. Preservation and reflection of this unary
+formula prove pure elementarity. The constructions use induction
+on the host's finite lists and formula codes. In particular they
+apply to every arity of an internally coded proof.
+
+\section{Marking without a distinguished empty}
+We describe the interpretation inside the raw structure. All
+objects used here, including the codes for relations, are raw
+objects unless we specify the quotient. A marked object will
+represent one set by its marked children. Raw membership itself
+need not be well-founded externally. We first establish the
+definable induction and coding facts that the interpretation uses.
+
+\subsection*{Bounds and selection}
+A transitive bound for $x$ containing $x$ is obtained by outputting
+$x$ at empty inputs and $y$ at any singleton of $y$. The identity
+relation at seed $x$ bounds \emph{all} subsets of $x$, including
+all duplicate representatives. Together with pairing these give
+common bounds, iterated subset bounds for pair codes and bounded
+tag constructions. To collect witnesses over a set $x$, output
+$x$ at empty inputs and request the desired witnesses over each
+singleton of a member of $x$. Extra elements in this bound are
+harmless. For any formula with the two predicates, a counterexample
+$x$ gives a hull outputting $x$ at empty inputs and each counterexample
+$y$ at its singleton. Foundation on that hull gives a minimal
+counterexample. This is full definable induction in the raw model. In detail, any
+counterexample child of a member would be requested at its
+singleton, a subset of that member. Genuineness ensures every
+element tested by Foundation is a counterexample.
+
+Mark $m$ when \emph{some} raw empty belongs to $m$. This is
+parameter-free. Every empty is unmarked. For selection of any
+definable family of marked objects within $x$, bound the members
+of $x$ in a set $b$ having at least two members. For example, take a transitive
+bound containing a pair of $x$ and any other object. Form $D$ by
+outputting $b$ at empty inputs and the input itself when it is
+a singleton of an element of $b$. Thus $D$ contains $b$ and
+all these singleton codes. It is unmarked and has at least two
+members. Choose an empty $e$. In a second hull output $D$ at
+empty inputs, $e$ at $D$, and each desired marked $y\in x$ at
+singleton-of-singleton inputs coding $y$. These three kinds of
+inputs are disjoint, and every required input is a subset of $D$.
+The result is marked, has exactly the selected marked children,
+and has only $D,e$ as extras. For fixed $x,b,D,e$ these extras
+are independent of the predicate. The argument also codes
+definable subrelations on bounded domains by selecting marked
+tags of the form $\{e,\{\langle u,v\rangle\}\}$. The two
+components can be recovered from every such tag. One may
+select all eligible codes within iterated subset bounds. More explicitly, a bound for
+$u,v,e$ and its first two successive subset bounds cover the
+singleton and doubleton constituents and the ordered pairs.
+Two more subset bounds cover their singleton wrappers and the
+tags, retaining the empty marker in the bounds by taking common
+bounds as necessary. Read only members that are valid tags.
+Neither of the two extra unmarked objects can be read as a tag.
+
+\subsection*{The quotient}
+Use marked children as edges and identify marked roots by existence
+of a coded bisimulation, with a marker for the coding quantified
+inside the definition. On a common transitive bound, selection
+codes identity, converse and composition. Two roots are equivalent
+exactly when their marked children match in both directions up to
+equivalence. For the converse code the relation of all equivalent
+pairs on that bound and insert the root pair. Indeed each existing witness restricts to a bisimulation in
+the sense that any pair in it has the same witness. In the other
+direction the bound contains all successors of each related pair,
+so the selected relation satisfies the local tests even after the
+new pair is inserted. In constructing a composition one first
+bounds all entries of both coded relations and reads just the
+valid tags. Hence the quotient
+$\W$ is extensional. Induction descends by declaring the predicate
+true off the marked domain. Pairing, Union, Separation and
+Collection follow by bounding representatives and selecting the
+requested marked children. For Union use a transitive bound,
+and for Collection request at each singleton input a marked
+representative satisfying the translated relation for that
+child, then discard the extraneous outputs by selection.
+For Foundation apply raw induction to the assertion that a
+marked representative does not belong modulo equivalence to a
+fixed nonempty family. If the family had no minimal member,
+any exception would have an actual marked child which was also
+an exception, by the matching property. Induction gives a contradiction. For Power Set normalize each subset
+of the class of $x$ by selecting the marked children of $x$ that
+belong to that subset modulo equivalence. The two fixed extras
+and the members of $x$ have a common bound. A subset bound on
+it therefore contains all these representatives, and another
+selection gives the power set. All these operations allow the
+two graph predicates.
+
+\subsection*{Copies and the induced map}
+For each raw $x$ use a coded relation between its downward closure
+and marked roots, matching all raw children on the left to the
+marked children on the right in both directions. Such a witness
+is a bounded coded relation containing the designated pair and
+satisfying these local tests at every pair. Any two roots at $x$
+are equivalent by induction on $x$. Existence follows by the
+same induction. Collect bounds on witnesses for the children,
+take transitive bounds on their entries, then select the union of
+the relations of all genuine child witnesses in the bound. Add
+the parent paired to a selection of the child roots. For example, the bound at a child
+can collect one witness package consisting of a root and a
+relation. It suffices to keep all valid such packages in the
+bound. Their union supplies every selected root, and each
+selected root came from such a package. No simultaneous choice
+of one root per child is needed. All bounds
+on tags may be enlarged by finitely many subset bounds. This
+works for the empty case too. Thus $\co(x)$ is a uniquely defined
+\emph{class} of $\W$, given by a parameter-free pure definition,
+and its members are precisely the copies of members of $x$.
+
+To see Infinity, a raw successor of $x$ exists by outputting $x$
+at empty inputs and each member $y$ of $x$ at its singleton.
+Run the hull for this successor relation at one empty $e$.
+It includes a successor of $e$ and of every member of the hull,
+since each is a subset of itself. Collect representatives of
+copies on the hull together with $e$, and use selection to keep
+genuine representatives. This yields an inductive set of $\W$.
+
+Finally pure elementarity preserves markedness, equivalence and
+the copy relation. Consequently $j$ induces an elementary
+self-map $\hat j$ of $\W$ by relativizing pure formulas. The raw
+graph gives its graph on representatives, so the expanded
+Separation and Collection just proved apply. At the membership
+witness $x\in j(x)$ we have
+\[
+   \co(x)\in_{\W}\co(j(x))=\hat j(\co(x)).
+\]
+By Foundation the displayed point moves. No injectivity of the
+raw copy map was assumed.
+
+For precision about the metatheory, $\W$ is a set structure in
+the host, obtained by taking actual classes in the quotient of the
+set of marked elements of $\N$. On marked representatives the
+induced graph is
+$\exists z\,(A(x,z)\land z\sim y)$, with $\sim$ the pure
+bisimulation formula. Replace equality by $\sim$, membership by
+existence of an equivalent marked child, and restrict quantifiers
+to marked elements. Induction on formula codes proves commutation
+with satisfaction. Pure formulas translate to pure formulas, and
+every translated expanded formula is eligible for the mixed hull
+scheme. Thus the Separation, Collection and elementarity arguments
+are uniform for the host's axiom codes. We have proved internally
+$\W\models T$. Soundness for ordinary finite derivations gives
+\[
+ T\vdash\neg H\to\Con(T).
+\]
+Only set satisfaction is used in the host.
+
+\section{The numerical bound}\label{numbers}
+\begin{proof}[Conclusion of the proof of Theorem~\ref{main}]
+Write $\Box_T X$ for $\prv{T}{X}$ under the finite-ordinal
+interpretation of arithmetic. Since $T$ contains this arithmetic,
+the two directions just proved give $T\vdash H\leftrightarrow
+\neg\Con(T)$.
+
+There is an elementary operation taking a $T$-proof of $\neg H$
+to a $T$-proof of contradiction. First append the fixed proof of
+$\neg H\to\Con(T)$. For completeness choose a fixed diagonal
+sentence $G_0$ with
+$T\vdash G_0\leftrightarrow\neg\Box_T G_0$. Distribution and
+positive introspection inside $T$ give
+$\Box_T G_0\to\Box_T\bot$. Hence $T$ proves $\Con(T)\to G_0$.
+Append these fixed lines and detach. For the resulting proof of
+$G_0$, print the numeral verification of its proof code to obtain
+a proof of $\Box_T G_0$. The diagonal equivalence now gives a
+contradiction. The syntactic operations of \cite{bounds} check
+proof lines, insert numerals and concatenate proofs by elementary
+functions, including the certificate of success for a supplied
+proof check. Thus
+\[
+ \EA\vdash\Box_T\neg H\to\Box_T\bot.
+\]
+This step uses a fixed ordinary $T$-proof of the internal
+implication. $\EA$ need not run the entire witness construction
+from a variable refutation.
+
+Now in $\EA$ suppose $n\ge229$ and a code proves
+$B(\dot n,\dot b)$ in $T$. Run the table through $b$ steps, freezing
+after a halt. At most $(b+1)(2b+3)$ tape bits plus head and state
+data suffice. The code of this rectangle is bounded by one
+exponential in a polynomial in $b+1$. If a halt occurs, the
+elementary direction of Section~\ref{forward} supplies a
+$T$-refutation.
+
+Otherwise construct a $T$-proof that the given table survives
+through $b$, using fixed local transition proofs for the rectangle.
+The case $b=0$ just checks that the start state is live.
+Pad the table to $n$ working states by appending unreachable
+self-loops. Every successor from an old working state is old or
+halting. An induction in $T$ on the time gives identical histories
+on the original and padded machines. The proof uses a fixed
+padding lemma together with the numeral check of $n\ge229$.
+Specialization of the supplied bound, the finite survival
+calculation and determinism now give a $T$-proof of $\neg H$.
+The rectangle, padding and proof templates have elementary
+bounds even with unary numerals. The preceding operation gives a
+$T$-refutation again. Bounded induction verifies both branches
+uniformly in $n,b$ and the proof code.
+
+A numerical equality entails the upper bound by a fixed deduction.
+Conversely a contradiction proves any particular numerical upper
+bound and any particular equality. This proves \eqref{mainbound}
+and its equality version.
+\end{proof}
+
+There is a distinction between ruling out a numerical proof and
+ruling out a proof of halting. The ordinary formalized deduction
+theorem and the fixed biconditional in $T$ give
+\[
+ \EA\vdash\neg\Box_T H\leftrightarrow\Con(T+\Con(T)).
+\]
+Indeed a proof of $H$ in $T$ is interchangeable with a proof of
+$\neg\Con(T)$ there. The extra consistency assertion is not
+used for the numerical result.
+
+\section{The seven conditional entries}\label{seven}
+For $U$ any of
+\[
+\begin{gathered}
+ \mathsf{ZFC}+I_0,\quad\mathsf{ZFC}+I_3,\quad
+ \mathsf{ZFC}+\text{a huge cardinal},\quad
+ \mathsf{ZFC}+\text{a Woodin cardinal},\\
+ \mathsf{ZFC}+0^\#,\quad\mathsf{ZFC}+\text{a subtle cardinal},\quad
+ \mathsf{ZFC}+\text{a weakly compact cardinal},
+\end{gathered}
+\]
+the additional conclusion, using the conservation manuscript below, is
+\begin{equation}\label{transfer}
+ \EA+\Con(T)\vdash
+   \forall n\ge229\,\forall b\,\neg\prv{U}{B(\dot n,\dot b)}.
+\end{equation}
+Again this rules out exact values. Here $\Con(T)$ always means
+consistency of the Reinhardt theory. The direct bounds obtained
+from the individual $\Con(U)$ remain separate.
+
+\subsection*{The required reflection}
+For each fixed $U$ it suffices to have the internal theorem
+$T\vdash\Con(U)$. Namely $T$ then proves
+\[
+ \forall n,b\ \bigl(\prv{U}{B(\dot n,\dot b)}\to B(n,b)\bigr).
+\]
+If $B(n,b)$ fails, an actual finite table and a history with
+first halt later than $b$ witness failure. Verification of that
+history prints a $U$-proof of $\neg B(\dot n,\dot b)$. This is
+formalized existential completeness for a fixed arithmetic test.
+A $U$-proof of the bound would contradict $\Con(U)$.
+
+Fix this one $T$-proof of reflection for $U$. Given an arbitrary
+numeral bound proof in $U$, certify its proof check by a $T$-proof,
+specialize reflection and detach. This operation is elementary,
+so \eqref{mainbound} gives \eqref{transfer} inside the indicated
+arithmetic. The elementary operation uses a fixed proof. It need
+not translate arbitrary conservation arguments. An external
+comparison of consistency strengths by itself would be insufficient.
+
+\subsection*{Why the theories qualify}
+We use Theorem A and the construction in Appendix G of
+\href{https://github.com/elliotglazer/astra-6-3-math/tree/d290e0f2a78e527d6469440616fd3d61fc9b0606/reinhardt-dc}{\emph{Dependent choice and Reinhardt embeddings}}.
+This is an AI-assisted research manuscript with an author audit.
+Its use is a paper-proof dependency. The graph and function presentations
+of $T$ translate by replacing a term with its unique graph value,
+using expanded Separation and Collection. Theorem A conserves arithmetic
+when ordinary dependent choice is added to $T$. Work first in
+$T+\mathsf{DC}$. Use the global case of Appendix G. In its set
+forcing extension the transitive set $D=V_\delta^{U^*[G_\delta]}$
+satisfies ZFC. Here $U^*$ denotes the rank ground called $U$ in that
+appendix. The forcing extension, $D$ and the starting universe have
+the same arithmetic. The embedding on $L^D(V_{\mu+1}^D)$ fixes the
+limit $\mu$ and moves an ordinal below it. We check the two
+particular formulations below.
+\subsection*{The proper ultrapower sentence}
+For the first row the \href{https://github.com/jamesyc/OpenTuring/blob/a7c69d95ed063587a2d5d934a70c5a40b7faa0a6/I0-387/formalization/I0_387/Compatibility/Axiom.lean}{I0-387 statement}
+is formulated using the first-order predicate
+\href{https://github.com/jamesyc/OpenTuring/blob/a7c69d95ed063587a2d5d934a70c5a40b7faa0a6/OpenTuring/Theory/I0/Axiom.lean}{\texttt{properUltrapowerSentence}}.
+Write $X=V_{\mu+1}^D$, $M=L^D(X)$, and let $\ell$ be the lifted
+map restricted to $M$. In Appendix G, \emph{A single seed}, put
+\[
+ d=\ell\mathbin{\upharpoonright}V_\mu^D,\qquad
+ W=\{A\in M:A\subseteq X,\ d\in\ell(A)\}.
+\]
+The graph $d$ has rank at most $\mu$ since $\mu$ is limit and
+ordered pairs of elements of $V_\mu$ belong to $V_\mu$. Thus
+$d\in X\subset M$, and $W\in D$ by rank. Evaluation at $d$ preserves
+intersections and relative complements of lifted sets, giving just the
+ultrafilter on constructible subsets required by the sentence.
+
+For a constructible function $f$ on $X$ evaluate its term at
+$\ell(f)(d)$. Equality and membership of term values agree with the
+two tests modulo $W$. The appendix proves that the elementary hull of
+these terms collapses onto $M$, fixing the base $X$ pointwise in the
+collapse. For the local representative clause, bound the values of
+$f$ in a transitive relative constructible stage containing the empty
+set. Use all constructible functions on $X$ taking values there.
+For any predecessor term of one of these, truncate its function to
+the stage with default empty set. The truncated function agrees on
+a $W$-large set. This gives predecessor closure modulo $W$ and a
+transitive range after collapse. Uniqueness follows by induction on
+the actual collapsed ranks. The bounded collapses agree on
+overlaps, and all terms together have collapsed range $M$.
+The constant terms induce $k=\pi\circ\ell$, where $\pi$ is the
+hull collapse. This elementary map agrees with $\ell$ on $X$
+and has critical point $\rho_0<\mu$. No equality of these maps
+above $X$ is required. The map $k$ fixes $X$ as a set and
+fixes $\mu$, an even ordinal in the convention of the sentence.
+Its lower graph is $d$. By definability of relative stages from $X$
+and their index, it maps each stage to the stage indexed by the image
+ordinal. Relativizing set satisfaction gives the required elementarity
+of the restriction. The graphs exist in $D$ by the local definition
+and Replacement. This verifies the extra first-order requirements.
+
+\subsection*{The rank embedding and the five lower rows}
+Restriction to $V_\mu^D$ gives a nonidentity elementary self-map
+$i$ of this rank. The rank is fixed, satisfaction there is
+absolute, and the graph belongs to $D$. This gives $I_3$.
+Inside $D$ put $\kappa=\operatorname{crit}(i)$ and
+$\eta=i(\kappa)$. On $S=\{x\subseteq\eta:\operatorname{otp}(x)=
+\kappa\}$ take the measure
+\[
+ A\in U_* \quad\Longleftrightarrow\quad i[\eta]\in i(A)
+ \qquad(A\subseteq S).
+\]
+All the required finite rank increments are below $\mu$. The
+seed has order type $\eta=i(\kappa)$. It contains every
+$i(\alpha)$ for $\alpha<\eta$, giving fineness. A regressive choice
+at the seed equals such an $i(\alpha)$, giving normality.
+Completeness follows by fixing sequence lengths below $\kappa$.
+The critical point is measurable by the ordinary derived measure
+on $\kappa$ with seed $\kappa$. In particular both $\kappa$ and,
+by elementarity at these ranks, $\eta$ are inaccessible.
+
+For the ultrapower $J_*$ by $U_*$, fineness and normality give
+$[\mathrm{id}]=J_*[\eta]$. Its order type gives
+$J_*(\kappa)=\eta$, and completeness fixes all smaller ordinals.
+The ultrapower is closed under $\eta$-sequences. Indeed apply $J_*$
+to a sequence of representative functions, restrict to the
+increasing enumeration of $[\mathrm{id}]$ and evaluate at
+$[\mathrm{id}]$. This is the huge embedding. By inaccessibility of
+$\eta$ and this closure, its target contains $V_\eta$, giving
+superstrength and hence a Woodin cardinal \cite{kan}. These
+embedding arguments can equivalently be expressed by derived
+set measures and extenders.
+
+The normal measure on $\kappa$ supplies weak compactness by the
+homogeneous-set argument, and $0^\#$ by indiscernibles for
+$L_\kappa$ \cite{silver}. For subtlety, given $a_\alpha\subseteq
+\alpha$ for $\alpha<\kappa$, choose for each $\xi$ the measure-one
+answer to $\xi\in a_\alpha$ on the tail above $\xi$. On the
+diagonal intersection all initial segments agree. Intersect with
+the prescribed club and take two points.
+
+Thus the same transitive set $D$ supplies the row theories.
+Set satisfaction yields their consistency in the ambient
+extension. Arithmetic absoluteness returns each $\Con(U)$ to
+$T+\mathsf{DC}$ and Theorem A returns it to $T$. For each fixed
+arithmetic theorem of a row the same argument gives arithmetic
+inclusion, in particular the $\Delta^0_2$ inclusion used for the
+table. This completes the seven transfers.
+
+\begin{thebibliography}{9}
+\bibitem{r287} maxilism, \href{https://github.com/maxilism/busy-beaver-research/tree/105a508ab3e6a1fd0402020d864da0129cb0f91c/support/verification/bb-x-2/reinhardt-287-336-milestones}{\emph{Reinhardt 287 and 336 milestones}}, revision
+\texttt{105a508ab}, 2026. The present table and checks adapt that
+work under \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+\bibitem{context} \href{https://github.com/elliotglazer/busy-beaver/blob/77450d821cd2cfb3ef25f144534ccd460480517b/research-notes/contextual-287-336-339.md}{\emph{Reinhardt, Reinhardt with DC and zero sharp}},
+ordinary-consistency supplement, 2026.
+\bibitem{bounds} \href{https://github.com/elliotglazer/busy-beaver/blob/77450d821cd2cfb3ef25f144534ccd460480517b/research-notes/December-11-bounds.md}{\emph{December 11 bounds}}, proof and numeral conventions, 2026.
+\bibitem{r273} \href{https://github.com/elliotglazer/busy-beaver/tree/7c504be1bb8061f89e69de578065f0439ead8ec8/research-notes/reinhardt273-20261217}{\emph{A 273-state upper bound for ZF with a Reinhardt cardinal}},
+earlier table, proof and arithmetic supplement, 2026.
+\bibitem{core} Google DeepMind, \href{https://github.com/google-deepmind/cryptids/blob/b4d84c3c5a9561a5b5eaac611262014a367e8446/Cryptids/Semantics/Zf173/CGB2Core.lean}{\emph{Cryptids}, ZF173, \texttt{CGB2Core.lean}},
+revision \texttt{b4d84c3c5}. Used for the pure logical templates.
+\bibitem{kan} A. Kanamori, \emph{The Higher Infinite}, second edition,
+Springer, Proposition 26.12.
+\bibitem{silver} D. A. Martin, \href{https://www.math.ucla.edu/~dam/booketc/D.A._Martin\%2C_Determinacy_of_Infinitely_Long_Games.pdf\#page=167}{\emph{Determinacy of Infinitely Long Games}},
+Section 3.4, in particular the Rowbottom indiscernibles argument and
+Silver's Theorem 3.4.8.
+\end{thebibliography}
+\end{document}

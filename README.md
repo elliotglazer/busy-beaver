@@ -2,6 +2,10 @@
 
 This repository archives binary Turing machines, their proof arguments and the files needed to reproduce the implementation checks. State counts use working states and a separate halt state.
 
+## December 17 · A Reinhardt cardinal in 229 states
+
+The [229-state table](research-notes/reinhardt229-20261217/machine.tbl) lowers the direct bound for choiceless ZF with a Reinhardt cardinal from 273. The [paper](research-notes/reinhardt229-20261217/reinhardt229.pdf) proves in EFA plus Con(ZFR) that ZFR cannot prove any numerical upper bound for BB(n) when n ≥ 229. Section 11 gives the seven conditional transfers under that same assumption. The [release](research-notes/reinhardt229-20261217/README.md) includes the proof source, decoder checks and mathematical handoff.
+
 ## December 17 · A limit club Berkeley cardinal in 326 states
 
 For ZF with a limit club Berkeley cardinal, the [326-state machine](research-notes/lcb326-20261217/machine.tbl) lowers the direct bound from 511. The [paper](research-notes/lcb326-20261217/LCB326.pdf) proves the numerical bound in EFA with the consistency of the stated theory. The [replay package](research-notes/lcb326-20261217/README.md) reconstructs the table and checks all four emitted formulas.
