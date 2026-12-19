@@ -2,6 +2,10 @@
 
 This repository archives binary Turing machines, their proof arguments and the files needed to reproduce the implementation checks. State counts use working states and a separate halt state.
 
+## December 19 · Unbounded Laver periods in 164 states
+
+Let T be IΣ₁ + LT, where LT asserts that the first-row periods of the classical Laver tables are unbounded. The [164-state machine](research-notes/lt164-20261219/machine.tm) gives a [paper proof](research-notes/lt164-20261219/LT164.pdf) in EFA plus Con(T) that T cannot prove any numerical upper bound for BB(n) when n ≥ 164. Section 8 gives the conditional transfers to ZFC with a huge cardinal, a Woodin cardinal, zero sharp, a subtle cardinal or a weakly compact cardinal. The [release](research-notes/lt164-20261219/README.md) includes the source, research notes, companion proofs and replay archive.
+
 ## December 17 · A Reinhardt cardinal in 229 states
 
 The [229-state table](research-notes/reinhardt229-20261217/machine.tbl) lowers the direct bound for choiceless ZF with a Reinhardt cardinal from 273. The [paper](research-notes/reinhardt229-20261217/reinhardt229.pdf) proves in EFA plus Con(ZFR) that ZFR cannot prove any numerical upper bound for BB(n) when n ≥ 229. Section 11 gives the seven conditional transfers under that same assumption. The [release](research-notes/reinhardt229-20261217/README.md) includes the proof source, decoder checks and mathematical handoff.
