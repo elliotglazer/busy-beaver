@@ -15,6 +15,10 @@ Each row gives a direct bound verified by a paper argument in EFA plus the ordin
 
 The [release notes and evidence](research-notes/records-20261220/README.md) include proof sources, reproduction commands and finite implementation checks. For ZFC + I0 and ZFC + I3 the 225 bound additionally follows assuming Con(ZFR), as explained in Section 4 of the Reinhardt paper.
 
+## December 20 · Finite and uniform reflection
+
+The [two arithmetic constructions](research-notes/relative-recursion-20261220/README.md) study the effect of adding a recursion to the numerical proof search. The [158-state machine](research-notes/relative-recursion-20261220/Jump158/machine.tm) treats the union of the finite iterations of 1-consistency over IΣ₁. The [171-state machine](research-notes/relative-recursion-20261220/Tri171/machine.tm) treats one further reflection step over that union. Both numerical bounds use EFA plus the corresponding consistency assumption. For 171 the full consistency equivalence in the ordinary arithmetic language needs a stronger metatheory.
+
 ## December 19 · Unbounded Laver periods in 164 states
 
 Let T be IΣ₁ + LT, where LT asserts that the first-row periods of the classical Laver tables are unbounded. The [164-state machine](research-notes/lt164-20261219/machine.tm) gives a [paper proof](research-notes/lt164-20261219/LT164.pdf) in EFA plus Con(T) that T cannot prove any numerical upper bound for BB(n) when n ≥ 164. Section 8 gives the conditional transfers to ZFC with a huge cardinal, a Woodin cardinal, zero sharp, a subtle cardinal or a weakly compact cardinal. The [release](research-notes/lt164-20261219/README.md) includes the source, research notes, companion proofs and replay archive.

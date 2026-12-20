@@ -1,0 +1,169 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage[a4paper,top=24mm,bottom=25mm,left=28mm,right=28mm,headheight=14pt]{geometry}
+\usepackage{xcolor}
+\definecolor{ink}{RGB}{30,63,110}
+\usepackage[colorlinks=true,allcolors=ink,pdfdisplaydoctitle=true]{hyperref}
+\setlength\emergencystretch{1.6em}
+\raggedbottom
+\newcommand{\E}{\mathsf{EFA}}
+\newcommand{\R}{\mathsf{PRA}}
+\newcommand{\Con}{\operatorname{Con}}
+\newcommand{\Div}{\mathsf{Div}}
+\newcommand{\Prv}{\operatorname{Pr}}
+\newcommand{\Al}{\mathsf{Alarm}}
+\newcommand{\A}{\mathcal A}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\pp}{\widehat P}
+\newcommand{\same}{\mathrel{\asymp}}
+\newcommand{\ub}{\operatorname{UB}}
+\newcommand{\refbase}{https://github.com/elliotglazer/busy-beaver/blob/2c0f7ee79d7db21385360dde2bff2daa8ef43c1f/research-notes/lt164-20261219}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\rr}{R_\omega}
+\newcommand{\Tot}{\operatorname{Tot}}
+\title[Finite iterations of reflection in 158 states]{A 158-state Busy Beaver bound for the union of finite iterations of arithmetic reflection}
+\date{20 December 2026}
+\begin{document}
+\begin{abstract}
+A single extra rule applied to every represented function allows an arbitrary finite number of relative Ackermann recursions. The rule has no conditions on the two axes of a table. We give the binary implementation and its elementary equivalence to numerical proof search. With the arithmetic argument of the companion paper, nonhalting is equivalent in elementary arithmetic to ordinary consistency of the union of the finite iterations of $1$-consistency over $I\Sigma_1$.
+\end{abstract}
+\maketitle
+
+\section{Result and its scope}
+Let $R_0=I\Sigma_1$ and let $R_{m+1}$ add to $R_m$ the single assertion of uniform $\Sigma_1$ reflection for $R_m$. Put $\rr=\bigcup_{m<\omega}R_m$. Use the single indexed fixed point for the axiom enumeration of \cite[\S8]{jump}. In detail, for a fixed universal halting predicate $H$, reflection for $S$ means
+\[
+  \forall e\big(\Prv_S(\ulcorner H(\dot e)\urcorner)\to H(e)\big).
+\]
+The proof check at stage $m$ admits the extra axioms $\tau(\overline i)$ for $i<m$, where the parameterized diagonal lemma gives a single $\tau(m)$ provably equivalent to this reflection assertion at stage $m$. Use first-order proofs with equality, unrestricted cuts and explicit numerical indices.
+
+Let $\Div$ denote divergence of the supplied binary table \texttt{machine.tm} in state zero from a blank two-way infinite tape, with $158$ working states and separate halt. Write $\ub(n,b)$ for the assertion that every halting $n$-state machine on the blank tape halts within $b$ steps, including the last move.
+\begin{theorem}\label{main}
+With the arithmetic reduction in \cite{jump},
+\[
+\begin{aligned}
+ \E&\vdash\Div\leftrightarrow\Con(\rr),\\
+ \E+\Con(\rr)&\vdash
+ \forall n\ge158\ \forall b\
+  \neg\Prv_{\rr}(\ulcorner\ub(\dot n,\dot b)\urcorner).
+\end{aligned}
+\]
+\end{theorem}
+Here $\E=I\Delta_0+\exp$. This excludes proofs of numerical values of $\mathrm{BB}(n)$ in $\rr$. To use soundness to exclude a proof of the existential statement of halting requires a further assumption. We make no independence claim for $I\Sigma_2$, which already proves divergence by \cite{jump}. This is a paper construction. The executable checks handle the finite implementation.
+
+\section{One rule at every label}
+For numerical names and formula positions put
+\[
+ I(x,y)=(x+y)(x+y+1)+2x,\qquad E(x,y)=I(x,y)+1 .
+\]
+A derivation starts with zero, inserts an instance of one of the following rows, or detaches $y$ from $x,E(x,y)$. Its target is $2=I(0,1)$. Write $\Al$ for existence of such a derivation. In formula position use $x\doteq y$ for $I(x,y)$ and $x\to y$ for $E(x,y)$. The syntax of the labels and points is
+\[
+\begin{aligned}
+ f[x]&=I(x,f),& P(x,y)&=E(x,y),& Sx&=1[x],\\
+ C(c,a)&=I(a,c),& H_c&=E(0,c),& Z(a,c)&=E(a,c),\\
+ T_c&=I(c,0),& J_c&=E(c,0),& h_c&=J_c[0],\\
+ L(x)&=c[x],& N(x)&=T_c[P(b,x)],& B_c(i,j)&=J_c[P(j,i)].
+\end{aligned}
+\]
+The discriminator is $D(x,y,z)=0[P(x,P(y,z))]$. Write $h=h_c$.
+Require raw $c>0$ always and raw $a>0$ only in row 10.
+\begin{equation*}
+\begin{array}{r@{\quad}l}
+1&L(h)\doteq D(L(0),L(Sh),L(b))\\
+2&c\doteq b\to a[c]\doteq a[b]\\
+3&T_a[P(b,0)]\doteq b\\
+4&c\doteq a\to P(b,a)\doteq H_c[b]\\
+5&B_c(Sb,Sa)\doteq c[P(a,B_c(b,B_c(Sb,a)))]\\
+6&N(Sa)\doteq L(N(a))\\
+7&b\doteq D(a,a,b)\\
+8&c\doteq b\to(c\doteq a\to b\doteq a)\\
+9&C(c,a)[b]\doteq L(a[b])\\
+10&P(a[b],c[b])\doteq Z(a,c)[b].
+\end{array}
+\end{equation*}
+
+The positive label $J_c$ has two disjoint jobs. At input zero it supplies the witness for row 1. At input $P(j,i)$, always odd, it supplies the $(i,j)$ entry of a table attached to $c$. All these names were already available in the grammar inherited from \cite{nf,lt}. The extra law in row 5 has just 41 letters,
+\begin{center}
+\texttt{AZ+*BZ+**+CZ*+*AABZ+**+CZ*+*B*+CZ*+**+C**}.
+\end{center}
+Here \texttt{A,B,C,Z} push $a,b,c,0$, \texttt{+} increments and \texttt{*} applies $I$ in written order. The ten expression lengths in order are $32,12,10,16,41,22,11,13,11,15$. The new row can be used again with a label built from its previous use. There is no uniform evaluation map on label codes among the actions.
+
+\subsection*{What the law buys}
+Given any represented function $h(e,i,j,t,v)$ let $W$ have zero on each axis, with a parameter $e$ suppressed and
+\[
+ W(i+1,j+1)=h(e,i,j,t,W(i,t)),\qquad t=W(i+1,j).
+\]
+Dependencies of $W$ are lexicographically smaller. The law supplies enough resources to implement this entire recursion, even though it prescribes neither axis and the displayed row uses only two of the five arguments.
+
+Here is the key comparison from \cite[Lemma 3]{jump}. The preceding arithmetic core supplies primitive recursion relative to any fixed list of actions. Choose $c$ representing on pairs the operation
+\[
+ g(x,y)=2+x+y+\max_{e',i,j,t,v\le x+y}h(e',i,j,t,v).
+\]
+Write $Q(i,j)=B_c(i,j)$ in the interpreted arithmetic. Now
+\[
+ Q(i+1,j+1)=g(j,Q(i,Q(i+1,j))).
+\]
+Every positive row dominates its input. From the second positive row onward each row increases by at least two per step. Row one may decrease. Therefore use
+$M(i,j)=Q(i+1,e+i+j)$ for $i>0$. For a target $(a,b)$ with $a>0$, scan in lexicographic order the cells $1\le i\le a$, $0\le j\le K=M(a,b)$ for which $M(i,j)\le K$. Set the axes separately to zero. At retained cells the invariant is $e+i+W(i,j)\le M(i,j)$.
+
+Indeed at $(i+1,j+1)$ let $x=e+i+1+j$, $T=M(i+1,j)$ and $Y=Q(i+1,T)$. Then $M(i+1,j+1)=g(x,Y)$ and $Y\ge T$. The preceding cell is retained, so $T\ge e+i+1+t$. If $i>0$, then $M(i,t)\le Y$ by monotonicity of row $i+1$. If $i=0$, take the value on the axis. The five arguments of $h$ are at most $x+Y$, proving the invariant. No missing cell is read. Two scans agree on their common retained cells by the same induction. The result is a primitive recursive construction relative to $Q,h$. The offset by one row is essential to this comparison.
+
+\subsection*{The strength of the finite stages}
+Start with $f_0(n)=n+2$. In each $D_k$ use the preceding zero axes and step $f_k(\max(t,v))$. Put $f_{k+1}(n)=D_k(n+1,n+1)$. Let $\Tot(D_k)$ say that the explicit finite evaluation with earlier-line references exists at every input. Set $T=I\Sigma_1+\{\Tot(D_{\bar k}):k\in\mathbb N\}$, with a separate numeral instance for each $k$. Theorems 1 and 17 of \cite{jump} prove
+\[
+ \E\vdash\neg\Al\longleftrightarrow\Con(T)
+                         \longleftrightarrow\Con(\rr).
+\]
+The proof first translates ordinary refutations with cuts to finite diagrams using a relative evaluator. The maximum stage in a finite list bounds the oracle symbols required. Lemma 16 of that paper shows that the next stage supplies reflection for the preceding stage. Conversely, a given row can be proved total at the preceding stage by printing finitely many row steps, so reflection supplies the missing evaluation. The indexed axiom translation in Theorem 17 avoids iterating proof quotations in the elementary metatheory. The single stronger statement $\forall k\,\Tot(D_k)$ implies $\Con(T)$ and therefore already proves divergence over $I\Sigma_1$. The two statements must be distinguished when interpreting the machine.
+
+\section{Literal implementation}
+\begin{lemma}\label{controller}
+$\E\vdash \neg\Div\leftrightarrow \Al$.
+\end{lemma}
+\begin{proof}
+This is the 10-row specialization of the controller argument of \cite{evidence}. We specify the finite data, changes of constants and both unbounded implications. The SHA-256 digest of the table with the supplied line endings is
+\begin{center}\small
+\texttt{dda92d2ea36343af5e979bb176eb89895133e122c3391c1c354e509c006deaa6}.
+\end{center}
+The only halt entry is $(44,0,0,L,158)$. Running \texttt{python -B -S check.py} reconstructs the table from its grammar and identifications, checks all $10$ expression trees and replays the launch. At time $429138$ the state is $98$ and the head is $-10$ from the start. Padding is $443$, the registers $(O,T,R,B,C,L,S)$ are $(0,0,9,0,30,0,49)$, and the cursor is still missing. The file tiles are unchanged. The test of the instruction windows at entry $2472$ in the numbering of \texttt{physical.py} and all reachable sites covers $2521$ sites, $3703$ phase cases in \texttt{physical.py}, and span at most $333$. The independent traversal also checks all $2521$ windows. It partitions them into $3459$ phase cases. These fixed numeral checks supply the hypotheses of the file induction and the local window argument of the unary companion in \cite{evidence}. The file induction uses the thirteen local tape identities for scans, stripping, carrying, returning and testing the unary blocks. It proves one request for arbitrary register lengths. Sample requests alone would be insufficient.
+
+Write $p(x,y)=(x+y)(x+y+1)/2+y$, $H(x)=E(0,x)$. At launch the header is $931$. Ten blocks give $100$ values. The first $98$ have minimum $28$. The exceptional first cursor test at $2504$ installs cursor one at the cost of one unit of the packed list. Since $p(x,y)-1=p(x+1,y-1)$ for $y>0$, the $98$ values and header increase by one, leaving $48=p(6,p(2,0))$. The initial mode observes zero. The $100$ nips observe the shifted items and six. Reset hides the two. Thus the first regular epoch begins at cursor two with hidden bottom three, empty ordinary list and zero top, cache and parameter.
+
+One command consumes cursor $p(u,p(e,w))$ leaving $w$. Let $t,h,v$ denote entering top, cache and parameter plus $e$, respectively. Tag $0$ observes $h$ (halting at two), keeps $t,v$ and pops to the cache. Tag $1$ compares $h$ with $E(t,v)$, sets top to $v$ on success and zero otherwise, clears the parameter, observes zero and pops. Denote these commands by nip and mode. Tag $k+2$ executes $\mathrm{AX}(k,e)$, emitting $m=10(k+1)$ values $F_1,\ldots,F_m$ at
+\[
+ (a,b,c)=(k-j,v,h+j+1),\qquad 0\le j\le k.
+\]
+The final value is at least $h+k+1$ because it contains $c$. The forced comparison fails and discards precisely the output with a possibly invalid last-row guard. Top and parameter become zero, cache becomes $F_{m-1}$, and the list gains $F_{m-2},\ldots,F_1,H(h),t$ in that order. Popping the hidden bottom resets top and cache before observation, advances the cursor by the old bottom and increments the bottom.
+
+Inductively annotate every live item except the hidden bottom by a proof pointer or an $H$-wrapper of another annotated value. A successful comparison with a wrapper unwraps its argument. Otherwise the implication has even antecedent, as is checked on the three implication rows and preserved by detachment. The top therefore has a proof pointer, yielding a new line. An observed two is even, so the pointer supplies an alarm proof. As in \cite{evidence}, a run to time $t$ needs at most $t+1$ proof lines with fields at most $t+2$.
+
+Conversely a sweep is $\mathrm{AX}(0,0)$ and $9$ zero nips. Two sweeps and mode zero clear the registers and save the old top. One sweep and mode $h$ promote cache $h$ and leave the old top in cache. Compile a line to leave its result in top with zero cache and parameter, saving the incoming top. For the seed clear. For row $r$ clear, use $\mathrm{AX}(a+c-1,b)$, let $m=10(a+c)$ and $i=10(c-1)+r$, nip $m-1-i$ times, promote the desired output and nip $i+1$ times. The guard ensures $i<m$. For a detachment clear, compile $E(x,y)$ and $x$ in that order, nip and use mode $y$. A final sweep and two nips observe the result.
+
+Enlarging the constants in \textit{ControllerTransfer}, \S\S2--4 of the file in \cite{evidence}, suffices. With eight delimited unary fields per proof line and leading one let $d$ be the proof code. Put
+\[
+\begin{aligned}
+ L&=128(d+2)2^{d+1},& K&=2^{2^{d+6+6L}},& N&=8K^4,\\
+ J&=2^{16}(N+1)^2,& Z_*&=2^{2^{10+80J}},& T_*&=Z_*^{12}.
+\end{aligned}
+\]
+The unfolding uses at most $L$ commands, since clearing and promotion now cost $21$ and $11$. Reverse packing over residual three gives cursor $k\le K$. The residual in each fetch is at most a quarter of its input. An epoch with cursor $x$ therefore creates at most $20x$ ordinary items and uses at most $21x+1$ commands. The occurrence argument uses the diagonal of $p$ beginning at triangular index $k+3+p(0,k)$, ending at $p(k+3,p(0,k))$. Throughout the relevant interval the initial command creates at least $10(k+2)>k$ items while its residual is at most $k$. Thus the argument forcing this endpoint by epoch $N$ is unchanged.
+
+At the endpoint that command leaves $k$ and sufficient stack. The bounds of $185$ stages per block and $8192$ initial stages hold with $183$ letters and $100$ initial nips. The same comparison retries restore the packed stack. Hence $J$ bounds the number of stages, $z\mapsto z^{2^{80}}$ bounds the growth per stage and $T_*$ bounds the binary time through the first alarm. These fixed-height bounds permit bounded inductions on prefixes in $\E$, including occurrences of subwords in the one bounded history. An alarm earlier than the designated observation already suffices.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Lemma~\ref{controller} supplies premise (C) of \cite[\S9]{jump}. Together with the arithmetic equivalences of Section 2 this gives the first conclusion. For the second work in $\E+\Con(\rr)$. Pad the machine to size $n\ge158$ with unused states. The computation survives $b$ moves. The prefix is an elementary witness of this fact on the given numerals. Join its $\rr$-proof and the fixed padding argument to any proposed $\rr$-proof of $\ub(\dot n,\dot b)$. Determinism gives a proof of $\Div$, and the first conclusion inside $\rr$ then gives a proof of $\Con(\rr)$. Join that proof to its numeral verification and to the fixed internal second incompleteness proof. This produces a refutation of $\rr$ by elementary operations, as in \cite[\S2]{lt}. This contradicts consistency. The argument is uniform in $n,b$.
+\end{proof}
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{jump}
+\emph{A single additional row for successive relative Ackermann recursions}, 20 December 2026. Companion paper \texttt{AckermannClosure.pdf} with \texttt{PRA148.pdf} for the base calculus.
+\bibitem{nf}
+R. Gutin, \href{https://github.com/wlad-svennik/notes/tree/main/nf-bb130}{\emph{Pure NF in 130 states}}, numerical proof search and binary controller.
+\bibitem{lt}
+\href{\refbase/LT164.pdf}{\emph{A 164-state Busy Beaver bound from unbounded Laver periods}}, 19 December 2026, \S\S2--6. Repository revision \texttt{2c0f7ee79d7d}.
+\bibitem{evidence}
+\href{\refbase/LT164-evidence.zip}{\emph{Evidence archive for the 164-state machine}}, same revision. See \texttt{micro/challenge/qc0-164/companion.pdf} and \texttt{transfer/ControllerTransfer.pdf}.
+\end{thebibliography}
+\end{document}

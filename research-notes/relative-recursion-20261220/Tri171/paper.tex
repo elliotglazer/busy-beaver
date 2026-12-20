@@ -1,0 +1,252 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage[a4paper,top=22mm,bottom=22mm,left=26mm,right=26mm,headheight=14pt]{geometry}
+\usepackage{xcolor}
+\definecolor{ink}{RGB}{30,63,110}
+\usepackage[colorlinks=true,allcolors=ink,pdfdisplaydoctitle=true]{hyperref}
+\setlength\emergencystretch{1.6em}
+\raggedbottom
+\newcommand{\E}{\mathsf{EFA}}
+\newcommand{\R}{\mathsf{PRA}}
+\newcommand{\Con}{\operatorname{Con}}
+\newcommand{\Div}{\mathsf{Div}}
+\newcommand{\Prv}{\operatorname{Pr}}
+\newcommand{\Al}{\mathsf{Alarm}}
+\newcommand{\A}{\mathcal A}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\pp}{\widehat P}
+\newcommand{\same}{\mathrel{\asymp}}
+\newcommand{\ub}{\operatorname{UB}}
+\newcommand{\refbase}{https://github.com/elliotglazer/busy-beaver/blob/2c0f7ee79d7db21385360dde2bff2daa8ef43c1f/research-notes/lt164-20261219}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\rr}{R_\omega}
+\newcommand{\Tot}{\operatorname{Tot}}
+\title[Uniform reflection in 171 states]{A 171-state Busy Beaver bound for reflection\\ over a union of finite stages}
+\date{20 December 2026}
+\begin{document}
+\begin{abstract}
+A ternary recursion makes the stage of a hierarchy an ordinary input. We implement this change by two equations for a single label. The resulting theory proves consistency of the finite-stage union targeted by a 158-state construction. For the new theory we give a proof in elementary arithmetic plus consistency excluding proofs of any numerical Busy Beaver upper bound from 171 states onward. The full equivalence between divergence and consistency in the ordinary arithmetic language uses primitive recursive arithmetic in one direction.
+\end{abstract}
+\maketitle
+
+\section{The distinction between the two programs}
+Use ordinary first-order proofs with cuts, explicit description trees, and the fixed indexed presentation of \cite[\S8]{jump}. Let $Q$ be the universal $\Sigma_1$ predicate used there, with tags for ordinary computations and for traces of the hierarchy. Write
+\[
+ \rho(A)=\forall e\big(\Prv_A(\ulcorner Q(\dot e)\urcorner)\to Q(e)\big).
+\]
+Let $R_0=I\Sigma_1$, $R_{m+1}=R_m+\rho(R_m)$, and $\rr=\bigcup_{m<\omega}R_m$. The axiom for index $m$ is a numeral instance $\tau(\bar m)$ of one fixed formula given by diagonalization. Put
+\[
+ S_*=I\Sigma_1+\rho(\rr).
+\]
+Equivalently use $R_{\omega+1}=\rr+\rho(\rr)$. Inside $I\Sigma_1$ every $R_m$ proof is an $\rr$ proof, uniformly in $m$. Thus $\rho(\rr)$ gives every $\tau(\bar m)$ by the fixed point. Printing those instances gives elementary proof translations between the two presentations. The 158-state machine of \cite{finite} addresses $\rr$ itself. In particular $S_*$ proves that this earlier machine never halts.
+
+Write $\Div$ for divergence of \texttt{machine.tm} from state zero on a blank two-way infinite tape with a separate halt state. Write $\ub(n,b)$ for the assertion that every halting blank-tape machine with $n$ working states and two symbols halts within $b$ moves, counting the last move. Set $\E=I\Delta_0+\exp$.
+\begin{theorem}\label{main}
+With the proof presentations just specified,
+\[
+\begin{aligned}
+ \E &\vdash \Con(S_*)\to\Div,\\
+ \R &\vdash \Div\leftrightarrow\Con(S_*),\\
+ \E+\Con(S_*) &\vdash
+ \forall n\ge171\ \forall b\
+ \neg\Prv_{S_*}(\ulcorner\ub(\dot n,\dot b)\urcorner).
+\end{aligned}
+\]
+\end{theorem}
+The last conclusion excludes proofs of numerical values as well. Excluding a proof of the halting sentence by soundness would need a further assumption. This is a paper argument using finite implementation certificates. It gives no bound for $I\Sigma_2$, which proves consistency of $S_*$ by \cite[\S6]{tri}.
+
+\section{The literal clauses and arithmetic}
+Following the numerical proof search of \cite{nf}, use the raw numberings $I(x,y)=(x+y)(x+y+1)+2x$ and $E(x,y)=I(x,y)+1$. A derivation begins with $0$, admits instances of the rows below, and can infer $y$ from $x,E(x,y)$. Write $\Al$ for derivability of $2=I(0,1)$. In formula position $x\doteq y$ means $I(x,y)$ and $x\to y$ means $E(x,y)$. In point and label positions use
+\[
+\begin{aligned}
+ f[x]&=I(x,f),& P(x,y)&=E(x,y),& Sx&=1[x],\\
+ C(c,a)&=I(c,a),& Z(a,c)&=E(a,c),& H_c&=E(0,c),\\
+ T_c&=I(0,c),& h&=T_c[0],& L(x)&=c[x],\\
+ N(x)&=T_c[P(b,x)],& D(x,y,z)&=0[P(y,P(x,z))].
+\end{aligned}
+\]
+The extra label is $\gamma=5=E(1,0)$. Write $G(n,i,j)=\gamma[P(j,P(i,n))]$.
+Require raw $c>0$ throughout and raw $a>0$ only in the last row.
+\[
+\begin{array}{r@{\quad}l}
+1&T_a[P(b,0)]\doteq b\\
+2&G(Sa,Sc,Sb)\doteq G(a,Sb,S(S(G(Sa,c,G(Sa,Sc,b)))))\\
+3&N(Sa)\doteq L(N(a))\\
+4&T_1[P(b,a)]\doteq G(0,a,b)\\
+5&b\doteq D(a,a,b)\\
+6&c\doteq b\to(c\doteq a\to b\doteq a)\\
+7&L(h)\doteq D(L(0),L(Sh),L(b))\\
+8&c\doteq b\to a[c]\doteq a[b]\\
+9&c\doteq a\to H_c[b]\doteq P(b,a)\\
+10&C(c,a)[b]\doteq c[a[b]]\\
+11&Z(a,c)[b]\doteq P(a[b],c[b]).
+\end{array}
+\]
+In \texttt{word.txt} the letters \texttt{A,B,C,Z} push $a,b,c,0$, \texttt{+} increments, and \texttt{*} applies $I$ in written order. The lengths are $10,78,22,23,11,13,30,12,16,11,15$, totalling $241$. The only new arithmetic laws are rows 2 and 4. The arithmetic argument must also account for the other changes in encoding.
+
+Write $P_G$ for $\R$ with a ternary operation $G$, primitive recursion relative to it, quantifier-free induction in this language and the universal equations
+\begin{equation}\label{G}
+ \begin{aligned}
+ G(0,a,b)&=a+b,\\
+ G(n+1,a+1,b+1)&=G(n,b+1,2+G(n+1,a,G(n+1,a+1,b))).
+ \end{aligned}
+\end{equation}
+The axes at positive stages are free. $P_H$ imposes zero on both these axes and uses the name $H$ for the resulting function. We distinguish the arithmetic symbols from the raw abbreviations above.
+
+
+\begin{lemma}\label{program}
+$\E\vdash\neg\Al\leftrightarrow\Con(P_G)$.
+\end{lemma}
+\begin{proof}
+We give the changes to the nine-row proof of \cite[\S\S3--5]{base}, using the ordinary ground-list dispatcher of \cite{evidence}.
+
+\emph{Reading an alarm.}
+Interpret point $0$ by zero, odd points by the positive numerical pair $\pp=E$ of the interpreted children, and $I(x,f)>0$ by application of the map of $f$ to the value of $x$. The formula readings are equality and implication. Label $1$ acts as successor. For map zero use
+\[
+ g(\pp(y,0))=y,\qquad
+ g(\pp(y,\pp(x,z)))=
+ \begin{cases}z & x=y,\\ x & x\ne y,\end{cases}
+\]
+with zero elsewhere, so $g(0)=0$. This realizes the swapped arguments in $D$ and covers row 1 even at $a=0$. The positive even labels partition into $I(c,a)$ for $c>0$, denoting composition, and $I(0,c)$ for $c>0$, denoting the iterator. The odd labels $E(0,c)$ for $c>0$ supply sections, and $E(a,c)$ for $a,c>0$ give pointwise pairs. Among $E(a,0)$ with $a>0$ use $\gamma$ for the operation returning $G(n,i,j)$ on $\pp(j,\pp(i,n))$. Set it to zero elsewhere and set the unused maps to zero. These choices are disjoint.
+
+On $\pp(b,a)$ the iterator $T_c$ iterates $L$ from $b$ for $a$ steps. In particular $T_1$ computes $b+a$, equal to $a+b$ by quantifier-free induction, so row 4 holds. At zero choose a witness $h$ for row 7. If $L$ is constant take zero. Otherwise induction on $L(x)=L(0)$ gives a point where this equality holds and fails at the next point. Such an $h$ works for every $b$. Pair inputs are positive, so this choice leaves iteration intact. The remaining values can be zero. The smaller raw dependencies and the fixed $G$ operation allow the finite witness parameters to be discharged in reverse order. Row 2 is exactly \eqref{G}. An alarm gives $0=\pp(0,0)$. The proof printer uses primitive recursive descriptions with the extra fixed leaf $G$. It never evaluates that leaf. The bounded copying estimates of \cite[\S4]{lt} are unchanged.
+
+\emph{Recovering a diagram.}
+Write $x\,R\,y$ for derivability of $I(x,y)$. A certificate for $x\same y$ has a common positive source $u$ with $u\,R\,x,u\,R\,y$. Row 6 turns this into an edge. Write $V(x)=T_1[P(x,0)]$. Then $V(x)>0$ and $V(x)\,R\,x$. Thus reflexive edges exist for all $x$ and an edge with positive source can be reversed. In particular the two sides of row 9 are positive, so its orientation does not matter. For $e=V(0)$ and $\eta(x)=T_1[H_e[x]]$ the section law, row 8 and row 1 give $\eta(x)\,R\,V(x)$ and $\eta(x)\,R\,x$. Applying row 8 to both arms of a certificate, first with the section and then the iterator, lifts it to an edge between the positive $\eta$-names. Transport back by row 6. This implements transitivity through raw zero.
+
+Row 8 gives application congruence at any fixed label. Section and application give pair congruence as in \cite[\S4]{base}. Rows 10 and 11 have positive sides. In row 5 first use $V(b)$, then transport. Crucially, $c$ in row 2 occurs only as a point. Instantiating at $V(c)$ and transporting through fixed $S,P,\gamma$ supplies even the case of raw zero. The restriction on $c$ therefore does not delete the first positive row of the arithmetic recursion.
+
+Set $i=C(T_1,H_e)$ and $d=C(i,0)$. Then $i$ acts as identity and $d$ as map zero. For constants and projections use
+\[
+ K_y=C(d,Z(i,H_{V(y)})),\qquad
+ \ell=T_i,\qquad r=C(d,Z(\ell,i)).
+\]
+Both uses of $d$ in these formulas are on a diagonal $P(x,P(x,z))$ when the indicated projections are taken. The swap in $D$ preserves these diagonals. For general pointwise $D(A,B,C)$ feed $d$ the pair of $B$ with the pair of $A,C$. Thus the binary choice, discriminator and induction arguments in \cite[\S\S4--5]{base} have exactly their original hypotheses. In particular $0=S0$ still gives an alarm, and represented induction recovers both successor injectivity and recursion with parameters.
+
+For the new operation the label $\gamma$ applied to the displayed triple represents an arbitrary call to $G$. For input $P(P(P(0,n),a),b)$ the requisite reordering is explicit. Take
+\[
+ C\big(\gamma,Z(r,Z(C(r,\ell),C(r,C(\ell,\ell))))\big).
+\]
+It feeds $P(b,P(a,n))$ to $\gamma$. Thus this extra leaf compiles by composition and pairing, with precisely the same induction gate. Addition computed by $T_1$ satisfies its recursive equations. Its two orders agree by represented induction. Hence every requested instance of \eqref{G} follows from the two new rows. These are fixed templates, taking the arguments as point parameters. They add a constant number of nodes at each oracle occurrence before unfolding. Include them with the universal defining equations and last-true witnesses for induction in the finite diagram construction of \cite[\S5]{base}. A failed diagram still folds to the alarm using the very same binary choices. Finally number all symbols including $G$ in the ordinary dispatcher. Its case selector is primitive recursive relative to $G$, which is available in $P_G$. Thus an ordinary refutation with cuts would yield a contradictory ground list. Only the fixed dispatcher proof is instantiated. Syntax and the finite truth checks have elementary bounds, proving the converse in $\E$.
+\end{proof}
+
+
+\section{From a free table to uniform reflection}
+Let $T_H=I\Sigma_1+\Tot(H)$, with one finite-trace sentence with $n,a,b$ all variable. A positive cell in \eqref{G} lists references to the preceding column, the preceding row at that output, and the preceding stage at the prescribed pair. Even the first positive row must supply all three references.
+
+\begin{lemma}\label{arith}
+\[
+\begin{aligned}
+ \E&\vdash\Con(S_*)\leftrightarrow\Con(T_H),\\
+ \E&\vdash\Con(T_H)\to\Con(P_H),\qquad
+ \E\vdash\Con(P_H)\leftrightarrow\Con(P_G),\\
+ \R&\vdash\Con(P_H)\to\Con(T_H).
+\end{aligned}
+\]
+\end{lemma}
+\begin{proof}
+We outline the comparison. See \cite[\S\S2--5]{tri} for the detailed table argument and \cite{review} for an independent derivation of the transfer. With zero axes, let
+\[
+\begin{aligned}
+ F_0(x)&=x+2,& F_{k+1}(x)&=D_k(x+1,x+1),\\
+ D_k(i+1,j+1)&=F_k(\max(t,D_k(i,t))),& t&=D_k(i+1,j).
+\end{aligned}
+\]
+Here $D_k$ is the hierarchy of \cite{jump}, distinct from the discriminator. For a cap $K\ge2$, scan each square of side $K+1$ in stage, row and column order, clipping inputs and entries by $[x]=\min(x,K)$. Denote these tables by $h,d$. Projection from a larger cap clips entries to the smaller cap. A cell has a completed trace exactly when it is unsaturated at a cap covering the arguments. In particular, at a positive unsaturated $h$ cell all three children are unsaturated by column monotonicity and the preceding stage bound at second argument at least two.
+
+Put $L(x)=2x+2$. Bounded induction gives
+\[
+ [L(d_k(a,b))]\le h_{k+1}(a+1,L(b)),\qquad
+ [L(h_{k+1}(a,b))]\le d_k(L(a),L(b)).
+\]
+The first comparison uses two new columns to dominate the maximum and reach the diagonal at the preceding stage. The second uses an extra row of $d$ and its growth by at least $2p-2$ on increasing the positive row index at column $p\ge2$, up to the cap. See \cite[\S4]{tri} for the inequalities including the $k=0$ cases. Enlarge a supplied cap to cover the shifted arguments. If the right side is unsaturated the desired left entry has a trace. Therefore $\E$ proves $\Tot(H)\leftrightarrow\forall k\,\Tot(D_k)$. Corollary 18 of \cite{jump} equates the latter assertion to $\rho(\rr)$ in $I\Sigma_1$. A fixed pair of proofs gives the first consistency equivalence by elementary substitution.
+
+For the free axes the useful comparison, inside $P_G$, is
+\[
+ h_n(x,y)\le G(n,a,b)\quad
+ \text{for }x\le[a],\ y\le[b].
+\]
+At a failure, descend to the first failing child comparison, allowing smaller coordinates on the capped side. On the first row or column use the shortcut $h_n(x,y)=h_{n-1}(y,2)$ for positive $n$ and $x,y>0$ with $x=1$ or $y=1$. The triple $(n,a,b)$ strictly decreases lexicographically. This is a quantifier-free descent. After $b+1$ steps the pair $(n,a)$ must have decreased lexicographically. Repeat that block $a+1$ times with each new starting last coordinate, then repeat these longer blocks $n+1$ times with fresh inner bounds. All three loops are primitive recursive relative to $G$. Consequently the cap $\max(2,a,b,G(n,a,b)+1)$ yields an unsaturated canonical answer. Projection gives agreement with the answers computed independently at the children. This defines the canonical table in $P_G$. Conversely $H$ is an allowed $G$. Replacing leaves in explicit descriptors gives elementary proof translations in both directions.
+
+Finally in $T_H$ use existential computation graphs, with traces of $H$ at the leaves and induction on existence of prefixes at a primitive recursion. This prints proofs of all $P_H$ axioms, with elementary bounds on the syntax. Conversely $P_H$ supplies a relative primitive recursive trace witness by the preceding cap argument. Thus adding existential induction on quantifier-free matrices to $P_H$ interprets $T_H$. Eliminate this added induction by the primitive recursive proof transformation of \textit{RelativeHerbrand}, \S\S2--4 in \cite{evidence}, retaining the finitely many universal equations of $H$. A tuple can be packed into one number. This last verification takes place in $\R$.
+\end{proof}
+
+
+\section{Why the two metatheories differ}
+\begin{theorem}\label{cut}
+Assume $S_*$ consistent. Then $\E\nvdash\Div\to\Con(S_*)$.
+\end{theorem}
+\begin{proof}
+Apply the proof-length argument of \cite[\S7]{lt} to $T_H$, a consistent extension of Robinson arithmetic with polynomial-time recognizable axioms in explicit syntax. We spell out why the change in the oracle is harmless. In $T_H$ let $J(d)$ assert totality on all arguments of every primitive recursive description relative to $H$ of written tree size at most $d$. The leaf $H$ is a single total $\Sigma_1$ graph with deterministic outputs. $J$ is downward closed and includes zero. Given $J(d)$, collect traces of proper components of a description of size $d+1$. Composition uses induction on the length of the collected argument list. Recursion uses induction on the length of the history. Each induction is on existence of a prefix, a $\Sigma_1$ formula in which $J(d)$ does not occur. Thus $J$ is a successor cut.
+
+Let $P_H^\forall$ be the universal presentation using last-true witnesses for quantifier-free induction. In $T_H$, $J(d)$ entails satisfiability of all its finite ground lists of code at most $d$, with the descriptors and instance data printed explicitly. Collect term and truth traces in postorder by $\Sigma_1$ induction. Witness laws hold by induction on existence of the evaluation with truth bit one, using the last-true update. The $H$ equations hold by the trace checks. No bound $d$ is imposed on computed values. The final assignment needs at most one bit per atom.
+
+For a successor cut $I$ the predicate $I^+(x)=\forall y(I(y)\to I(y+x))$ gives an additive subcut. Then $I^+(2^x)$ is a successor cut implying $I(2^x)$. Write $e_0(x)=x$ and $e_{h+1}(x)=2^{e_h(x)}$. For each fixed $h$ shorten $J$ finitely often so a $T_H$ refutation of length in this shorter cut has code $p$ satisfying $J(e_h(p+2))$. The written length to code change costs only fixed exponentials. By \cite[Corollary 6.4.1(1)]{pud} a model of $T_H$ has such a refutation. Compactness gives one model and one $p$ satisfying the requirements for every standard $h$.
+
+The external initial segment consisting of numbers bounded by some such $e_h(p+2)$ is closed under exponentiation, addition and multiplication, hence satisfies $\E$ by bounded absoluteness and least counterexamples. It still sees the refutation $p$. Each ground list in this segment has a satisfying assignment in the ambient model, and the elementary bound on its bits places an assignment in the segment. By the ordinary dispatcher and Lemmas~\ref{arith} and \ref{program} the segment satisfies $\Con(P_H)$ and $\neg\Al$. By Lemma~\ref{controller} below it satisfies $\Div$, whereas Lemma~\ref{arith} gives $\neg\Con(S_*)$ there.
+\end{proof}
+
+\section{Literal implementation}
+\begin{lemma}\label{controller}
+$\E\vdash \neg\Div\leftrightarrow \Al$.
+\end{lemma}
+\begin{proof}
+This is the 11-row specialization of the controller argument of \cite{evidence}. We specify the finite data, changes of constants and both unbounded implications. The SHA-256 digest of the table with the supplied line endings is
+\begin{center}\small
+\texttt{8cba05485050a3a73a3dd6a37fd7c6a8c00d7ebf5c839f87d3a0c514d5c12c48}.
+\end{center}
+The only halt entry is $(44,0,0,L,171)$. Running \texttt{python -B -S check.py} reconstructs the table from its grammar and identifications, checks all $11$ expression trees and replays the launch. At time $429138$ the state is $99$ and the head is $-10$ from the start. Padding is $443$, the registers $(O,T,R,B,C,L,S)$ are $(0,0,9,0,30,0,49)$, and the cursor is still missing. The file tiles are unchanged. The test of the instruction windows at entry $3034$ in the numbering of \texttt{physical.py} and all reachable sites covers $3083$ sites, $4525$ phase cases in \texttt{physical.py}, and span at most $333$. The independent traversal also checks all $3083$ windows. It partitions them into $4223$ phase cases. These fixed numeral checks supply the hypotheses of the file induction and the local window argument of the unary companion in \cite{evidence}. The file induction uses the thirteen local tape identities for scans, stripping, carrying, returning and testing the unary blocks. It proves one request for arbitrary register lengths. Sample requests alone would be insufficient.
+
+Write $p(x,y)=(x+y)(x+y+1)/2+y$, $H(x)=E(0,x)$. At launch the header is $931$. Ten blocks give $110$ values. The first $108$ have minimum $28$. The exceptional first cursor test at $3066$ installs cursor one at the cost of one unit of the packed list. Since $p(x,y)-1=p(x+1,y-1)$ for $y>0$, the $108$ values and header increase by one, leaving $48=p(6,p(2,0))$. The initial mode observes zero. The $110$ nips observe the shifted items and six. Reset hides the two. Thus the first regular epoch begins at cursor two with hidden bottom three, empty ordinary list and zero top, cache and parameter.
+
+One command consumes cursor $p(u,p(e,w))$ leaving $w$. Let $t,h,v$ denote entering top, cache and parameter plus $e$, respectively. Tag $0$ observes $h$ (halting at two), keeps $t,v$ and pops to the cache. Tag $1$ compares $h$ with $E(t,v)$, sets top to $v$ on success and zero otherwise, clears the parameter, observes zero and pops. Denote these commands by nip and mode. Tag $k+2$ executes $\mathrm{AX}(k,e)$, emitting $m=11(k+1)$ values $F_1,\ldots,F_m$ at
+\[
+ (a,b,c)=(k-j,v,h+j+1),\qquad 0\le j\le k.
+\]
+The final value is at least $h+k+1$ because it contains $c$. The forced comparison fails and discards precisely the output with a possibly invalid last-row guard. Top and parameter become zero, cache becomes $F_{m-1}$, and the list gains $F_{m-2},\ldots,F_1,H(h),t$ in that order. Popping the hidden bottom resets top and cache before observation, advances the cursor by the old bottom and increments the bottom.
+
+Inductively annotate every live item except the hidden bottom by a proof pointer or an $H$-wrapper of another annotated value. A successful comparison with a wrapper unwraps its argument. Otherwise the implication has even antecedent, as is checked on the three implication rows and preserved by detachment. The top therefore has a proof pointer, yielding a new line. An observed two is even, so the pointer supplies an alarm proof. As in \cite{evidence}, a run to time $t$ needs at most $t+1$ proof lines with fields at most $t+2$.
+
+Conversely a sweep is $\mathrm{AX}(0,0)$ and $10$ zero nips. Two sweeps and mode zero clear the registers and save the old top. One sweep and mode $h$ promote cache $h$ and leave the old top in cache. Compile a line to leave its result in top with zero cache and parameter, saving the incoming top. For the seed clear. For row $r$ clear, use $\mathrm{AX}(a+c-1,b)$, let $m=11(a+c)$ and $i=11(c-1)+r$, nip $m-1-i$ times, promote the desired output and nip $i+1$ times. The guard ensures $i<m$. For a detachment clear, compile $E(x,y)$ and $x$ in that order, nip and use mode $y$. A final sweep and two nips observe the result.
+
+Enlarging the constants in \textit{ControllerTransfer}, \S\S2--4 of the file in \cite{evidence}, suffices. With eight delimited unary fields per proof line and leading one let $d$ be the proof code. Put
+\[
+\begin{aligned}
+ L&=128(d+2)2^{d+1},& K&=2^{2^{d+6+6L}},& N&=8K^4,\\
+ J&=2^{16}(N+1)^2,& Z_*&=2^{2^{10+80J}},& T_*&=Z_*^{12}.
+\end{aligned}
+\]
+The unfolding uses at most $L$ commands, since clearing and promotion now cost $23$ and $12$. Reverse packing over residual three gives cursor $k\le K$. The residual in each fetch is at most a quarter of its input. An epoch with cursor $x$ therefore creates at most $22x$ ordinary items and uses at most $23x+1$ commands. The occurrence argument uses the diagonal of $p$ beginning at triangular index $k+3+p(0,k)$, ending at $p(k+3,p(0,k))$. Throughout the relevant interval the initial command creates at least $11(k+2)>k$ items while its residual is at most $k$. Thus the argument forcing this endpoint by epoch $N$ is unchanged.
+
+At the endpoint that command leaves $k$ and sufficient stack. The bounds of $243$ stages per block and $8192$ initial stages hold with $241$ letters and $110$ initial nips. Allow $241$ auxiliary stack slots per postfix block. In particular $7(23x+1)+243(2x)=647x+7$ bounds the ordinary stages at cursor $x$. The same comparison retries restore the packed stack. Hence $J$ bounds the number of stages, $z\mapsto z^{2^{80}}$ bounds the growth per stage and $T_*$ bounds the binary time through the first alarm. These fixed-height bounds permit bounded inductions on prefixes in $\E$, including occurrences of subwords in the one bounded history. An alarm earlier than the designated observation already suffices.
+\end{proof}
+
+
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Lemmas~\ref{program}, \ref{arith} and \ref{controller} prove the first two assertions. For the third, work in $\E+\Con(S_*)$. Since the machine diverges, the run of its $n$-state padding survives $b$ moves. Produce a numeral proof of this finite survival in $S_*$. Combining it with a proposed $S_*$ proof of $\ub(\dot n,\dot b)$, determinism and the padding theorem yields an $S_*$ proof of $\Div$. The preceding $\R$ derivation of $\Div\to\Con(S_*)$ has a fixed translation into $I\Sigma_1$ by computation graphs. Append this fixed proof to derive $\Con(S_*)$ in $S_*$. As in \cite[\S2]{lt}, append the verification of this proof on numerals and the fixed internal second incompleteness implication $\Con(S_*)\to\neg\Prv_{S_*}(\ulcorner\Con(S_*)\urcorner)$. The result is a refutation, contradicting consistency. Only elementary operations on the proposed proof, $n$ and $b$ occur on the outside. Theorem~\ref{cut} explains why this fixed-proof step matters.
+\end{proof}
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{base}
+\emph{Primitive recursive arithmetic in 148 states}, \texttt{PRA148.pdf}, 20 December 2026.
+\bibitem{jump}
+\emph{A single additional row for successive relative Ackermann recursions}, \texttt{AckermannClosure.pdf}, 20 December 2026.
+\bibitem{finite}
+\emph{A 158-state Busy Beaver bound for the union of finite iterations of arithmetic reflection}, \texttt{Jump158.pdf}, 20 December 2026.
+\bibitem{tri}
+\emph{A ternary recursion for the uniform relative Ackermann hierarchy}, \texttt{Tri.md} and \texttt{TriCheck.py}, 20 December 2026.
+\bibitem{review}
+\emph{Uniform relative Ackermann recursion and the limit of elementary proof transfer}, \texttt{TriReview.pdf}, 20 December 2026.
+\bibitem{pud}
+P.~Pudl\'ak, \href{https://users.math.cas.cz/~pudlak/length.pdf#page=38}{\emph{The lengths of proofs}}, Corollary 6.4.1(1), p.~584.
+\bibitem{nf}
+R. Gutin, \href{https://github.com/wlad-svennik/notes/tree/main/nf-bb130}{\emph{Pure NF in 130 states}}, numerical proof search and binary controller.
+\bibitem{lt}
+\href{\refbase/LT164.pdf}{\emph{A 164-state Busy Beaver bound from unbounded Laver periods}}, 19 December 2026, \S\S2--7. Repository revision \texttt{2c0f7ee79d7d}.
+\bibitem{evidence}
+\href{\refbase/LT164-evidence.zip}{\emph{Evidence archive for the 164-state machine}}, same revision. See \texttt{micro/challenge/qc0-164/companion.pdf} and the files \texttt{ControllerTransfer.pdf}, \texttt{Dispatcher.pdf} and \texttt{RelativeHerbrand.pdf} in \texttt{transfer/}.
+\end{thebibliography}
+\end{document}

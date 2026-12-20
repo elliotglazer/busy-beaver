@@ -1,0 +1,492 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb}
+\usepackage[a4paper,top=24mm,bottom=25mm,left=28mm,right=28mm,headheight=14pt]{geometry}
+\usepackage{xcolor}
+\definecolor{ink}{RGB}{30,63,110}
+\usepackage[colorlinks=true,allcolors=ink,pdfdisplaydoctitle=true]{hyperref}
+\setlength\emergencystretch{1.6em}
+\raggedbottom
+\newcommand{\EFA}{\mathsf{EFA}}
+\newcommand{\PRA}{\mathsf{PRA}}
+\newcommand{\Con}{\operatorname{Con}}
+\newcommand{\HCon}{\operatorname{HCon}}
+\newcommand{\Tot}{\operatorname{Tot}}
+\newcommand{\Prv}{\operatorname{Pr}}
+\newcommand{\ub}{\operatorname{UB}}
+\newcommand{\tf}{T_{\rm fin}}
+\newcommand{\divg}{\mathsf{Div}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\title[Uniform relative Ackermann recursion]{Uniform relative Ackermann recursion\\
+and the limit of elementary proof transfer}
+\date{20 December 2026}
+\begin{document}
+\begin{abstract}
+We check the comparison in \emph{Tri} between a ternary recursion
+and the uniform sequence of relative Ackermann functions. Its
+arithmetic totality axiom is equivalent over $I\Sigma_1$ to one
+more uniform $\Sigma_1$ reflection principle after the finite
+iterations. For the theory with one function symbol, the
+consistency transfer to ordinary arithmetic holds in primitive
+recursive arithmetic and, assuming consistency, fails in
+elementary arithmetic. We give the resulting conditional
+application to numerical Busy Beaver bounds.
+\end{abstract}
+\maketitle
+
+\section{Conventions and results}
+Use \cite{tri} with $H_0(a,b)=a+b$, zero axes for $n>0$, and
+\begin{equation}\label{ternary}
+ H_n(a,b)=H_{n-1}(b,2+u),\quad
+ t=H_n(a,b-1),\quad u=H_n(a-1,t)\qquad(n,a,b>0).
+\end{equation}
+Let $P_H$ have the primitive recursive functions relative to this
+one ternary oracle, their equations, the successor axioms,
+quantifier-free induction with parameters and the stated laws of
+$H$. In $P_G$ the positive-stage axes are free. Write
+$T_H=I\Sigma_1+\Tot(H)$ with one axiom for existence of finite
+computations at all triples. A computation certifies \emph{all}
+required children, including those whose value does not affect a
+particular answer.
+
+In the notation of \cite{ack} let $D_k$ have zero axes and
+\[
+ D_k(a,b)=F_k(\max(s,D_k(a-1,s))),\quad s=D_k(a,b-1)
+ \qquad (a,b>0),
+\]
+where $F_0(x)=x+2$ and $F_{k+1}(x)=D_k(x+1,x+1)$.
+Set $\tf=I\Sigma_1+\{\Tot(D_j):j\in\mathbb N\}$. Use the indexed
+presentation of the reflection progression in \cite[\S8]{ack},
+with $R_0=I\Sigma_1$, $R_{m+1}=R_m+\rho(R_m)$ and
+$R_\omega=\bigcup_{m<\omega}R_m$. Here $\rho$ is uniform reflection
+for one universal $\Sigma_1$ computation predicate. Set
+$R_{\omega+1}=R_\omega+\rho(R_\omega)$. Proofs in every theory
+are ordinary classical proofs with unrestricted cuts. In particular
+the consistency predicates concern all finite proof codes.
+
+\begin{theorem}\label{main}
+The following comparisons hold.
+\begin{align*}
+ \EFA&\vdash\Tot(H)\longleftrightarrow\forall k\,\Tot(D_k),\\
+ I\Sigma_1&\vdash\Tot(H)\longleftrightarrow\rho(R_\omega),\\
+ \EFA&\vdash\Con(T_H)\longleftrightarrow\Con(R_{\omega+1}),\\
+ \EFA&\vdash\Con(T_H)\longrightarrow\Con(P_H),\\
+ \EFA&\vdash\Con(P_H)\longleftrightarrow\Con(P_G),\\
+ \PRA&\vdash\Con(P_H)\longrightarrow\Con(T_H).
+\end{align*}
+If $T_H$ is consistent, then
+$\EFA\nvdash\Con(P_H)\to\Con(T_H)$.
+\end{theorem}
+Here $\EFA=I\Delta_0+\exp$.
+
+\section{Audit of the bounded comparison}
+
+Let $K\ge2$ and $[x]=\min(K,x)$. Use the tables $h,d$ at cap $K$
+from \cite[\S2]{tri}, including clipping of argument positions.
+For a largest stage $N$ both tables take $O((N+1)(K+1)^3)$ bits
+even with fixed unary blocks. The following checks are bounded
+inductions in $\EFA$.
+
+\subsection*{Growth and projection}
+For $n,a,b>0$, $h_n(a,b)\ge[b+2]$ and for $b\ge2$ one also has
+$h_n(a,b)\ge[a+b]$. Indeed, in \eqref{ternary} the preceding
+stage receives second argument $[u+2]\ge2$, so it supplies
+$[b+u+2]$ by its second bound, or by addition. For $a,b\ge2$,
+$t\ge[b+1]$ and $u\ge\max([a-1+t],[t+2])$. Thus in this range
+\begin{equation}\label{hg}
+ h_n(a,b)\ge[b+u+2]\ge[t+b+4].
+\end{equation}
+These are comparisons in table order. For column monotonicity,
+at row one use $h_n(1,b)=h_{n-1}(b,2)$ for $b>0$. For higher
+positive rows use \eqref{hg}. At column one all positive rows
+agree. At later columns $t\ge b$, so $u\ge h_n(a-1,b)$ by
+monotonicity of the preceding row. This proves both monotonicities.
+In particular for $3\le q\le K$,
+\[
+ h_n(q,2)\ge h_n(q-1,3)\ge h_n(q-2,q+1),
+\]
+where the second inequality uses $h_n(q-1,2)\ge[q+1]$.
+
+The clipped $f_k$ are nondecreasing with $f_k(v)\ge[v+2]$ by
+induction on stages. Indeed each positive $d$ row then gains two
+per column up to saturation. At consecutive rows, for $i\ge1$,
+$p\ge2$,
+\begin{equation}\label{dg}
+ d_k(i+1,p)\ge[d_k(i,p)+2p-2].
+\end{equation}
+For $p\le K$ the first child is at least $[2p-2]$. The preceding
+row at this argument is saturated if $2p-2\ge K$, and otherwise
+gains at least $2(p-2)$ over column $p$, up to saturation.
+The final application adds at least two. For $p>K$ saturation
+already holds. At column one every positive row gives two.
+This proves row monotonicity and the extra lower bound
+$[2a+2]$ on $d_k(a,b)$ for $a>0,b\ge2$, as required for the
+diagonal at the next stage.
+
+For $K\le M$, the cap $K$ table agrees on the smaller rectangle
+with the corresponding cap $M$ values clipped to $K$. At an
+$h$ cell the only issue is a child argument crossing the lower
+cap. If the first value $t$ reaches $K$, positive row $a-1$
+forces its result to reach $K$ and so does the parent. At $a=1$
+use the row-one formula instead. If $u+2$ reaches $K$, the
+preceding stage forces saturation. For $d$ the maximum retains
+a large child, and the diagonal with argument reaching $K$
+saturates. All other comparisons use preceding cells.
+
+A supplied trace fits strictly below a cap exceeding its fields
+by three, as one checks by traversal. Conversely the unsaturated
+cells give a trace in table order. At an unsaturated positive
+$h$ cell, column monotonicity gives $t<K$ even at row one.
+The preceding-stage bound gives $u+2<K$, so the second and
+third calls have their exact arguments. For $d$, a final
+unsaturated result forces both children and the diagonal argument
+below the cap. This verifies the full trace convention.
+
+\subsection*{The two linear changes of argument}
+Set $L(v)=2v+2$. The simultaneous bounded claims are
+\begin{equation}\label{both}
+ [L(d_k(a,b))]\le h_{k+1}(a+1,L(b)),\qquad
+ [L(h_{k+1}(a,b))]\le d_k(L(a),L(b)).
+\end{equation}
+Use induction in stage, row, column order. On either axis the
+left side is two and the right side is at least two. In each
+remaining comparison we can assume its right side unsaturated.
+The growth bounds force its displayed row and column indices
+strictly below $K$. Write $n=k+1$.
+
+For the first comparison put
+\[
+ t=d_k(a,b-1),\quad v=\max(t,d_k(a-1,t)),\quad
+ p=h_n(a+1,L(b-1)),\quad q=h_n(a+1,L(b-1)+1).
+\]
+The preceding column comparison gives $p\ge L(t)$. Both $p,q$
+are unsaturated. By the preceding row comparison
+$h_n(a,p)\ge[L(d_k(a-1,t))]$, and also $h_n(a,p)\ge[p+2]$.
+The middle column is at least three, so \eqref{hg} gives
+$q\ge h_n(a,p)+5\ge L(v)+5$. Clipping would force $q=K$.
+The final column dominates $h_n(a,q)\ge h_n(1,q)=h_k(q,2)$.
+At $k=0$ this is $[q+2]\ge[L(v+2)]$. Otherwise
+\[
+ h_k(q,2)\ge h_k(q-2,q+1)\ge h_k(v+2,L(v+1))
+                \ge[L(d_{k-1}(v+1,v+1))].
+\]
+The middle inequality uses $q\ge 2v+7$, so both coordinates fit
+even when $q+1$ itself reaches the cap.
+
+For the second comparison put
+\[
+ t=h_n(a,b-1),\quad u=h_n(a-1,t),\quad
+ p=d_k(L(a),L(b)-1),\quad v=d_k(L(a)-1,p).
+\]
+The last maximum equals $v$ since $v\ge p$. Unsaturation gives
+$v+2<K$. The preceding column comparison gives $p\ge L(t)$ and
+growth gives $p\ge4b+2$. Applying \eqref{dg} to the row
+$L(a)-2=L(a-1)$ and using the preceding row comparison yields
+\[
+ v\ge d_k(L(a-1),p)+2p-2\ge L(u)+2p-2.
+\]
+In particular $v+1$ covers both $L(b)$ and $L(u+2)$. At $k>0$
+compare the preceding diagonal at $v+1$ to the position
+$(L(b),L(u+2))$ and use the preceding stage comparison.
+At $k=0$ the required $v+2\ge L(b+u+2)$ follows from the same
+slack. This proves \eqref{both}.
+
+Starting with a trace at either right-hand target, enlarge the cap
+to cover the arguments in question. Projection keeps that target
+unsaturated, hence the left side yields a trace. Stage zero of $H$
+is addition. All operations are elementary on the given data.
+This gives the first assertion of Theorem~\ref{main}.
+
+\subsection*{The free axes}
+No monotonicity of $G$ is available. For arbitrary $K\ge2$,
+$P_G$ nevertheless proves
+\[
+ h_n(x,y)\le G_n(a,b)\quad
+ (x\le\min(K,a),\ y\le\min(K,b)).
+\]
+A failure on a small-table axis or at stage zero is impossible.
+For $x=1$ or $y=1$, descend to $h_{n-1}(y,2)$ against the
+preceding-stage call of $G$. Otherwise compare the first children.
+If they fail, descend to them. If they agree in the required
+direction, the small second input is no larger than the actual
+one, so compare the second children and descend on failure.
+In the remaining case descend to the preceding stage with the
+small arguments $(y,[u'+2])$, where $u'$ is the small second
+child. This preserves the restrictions and decreases the raw
+triple $(n,a,b)$ lexicographically.
+
+This is a fixed primitive recursive operation relative to $G$.
+Under persistent failure a block of $b+1$ steps decreases $(n,a)$.
+A block of $a+1$ such blocks, refreshing the inner length,
+decreases $n$. Iterating the latter $n+1$ times is impossible.
+All invariants concern the finitely computed states. Thus
+quantifier-free induction suffices. Choosing
+$K=\max(2,a,b,G_n(a,b)+1)$ supplies an unsaturated value and
+a full trace. Projection to a common cap proves the equations at
+the resulting function, including when child calls have been
+computed at their own caps. One fixed description therefore
+interprets $P_H$ in $P_G$. The opposite interpretation takes
+$G=H$. These are elementary translations on descriptor trees,
+verified in $\EFA$.
+
+\section{The arithmetic calibration}
+
+By \cite[Corollary~18]{ack} the uniform axiom for $D$ is equivalent
+over $I\Sigma_1$ to $\rho(\tf)$ and to $\rho(R_\omega)$. In that
+corollary the symbol for a universal computation predicate plays
+a different role from the ternary oracle here. The equivalence
+just proved in $\EFA$ identifies $T_H$ with
+$I\Sigma_1+\rho(R_\omega)$. Moreover the latter theory proves
+every axiom of $R_\omega$ by a single uniform argument. Each
+finite-stage proof is a proof in the union, so reflection for the
+union gives reflection for every earlier stage, uniformly in its
+index. The fixed point for the indexed axioms then gives all their
+numeral instances.
+
+Consequently $T_H$ and $R_{\omega+1}$ have elementary proof
+translations in both directions. Use the fixed $I\Sigma_1$ proofs
+of the equivalences and universal implication, instantiated at
+the written numeral indices for individual extra axioms. In the
+other direction replace the one totality axiom by its fixed
+derivation. These proof-code constructions are verified in $\EFA$.
+This gives the next two assertions of Theorem~\ref{main}.
+
+For the direction $\Con(T_H)\to\Con(P_H)$, interpret $H$ by its
+total $\Sigma_1$ graph. Uniqueness follows by comparing pairs
+of trace nodes in order of the sum of their positions. Assemble
+and decompose the three calls to verify the equations. For each
+relative primitive recursion use $\Sigma_1$ induction on existence
+of a computation prefix. A quantifier-free induction matrix has
+an existential truth test by recording term evaluations. These
+fixed templates generate ordinary arithmetic proofs at the nodes
+of the written descriptions, with elementary copying bounds.
+This proves the implication in $\EFA$.
+
+Conversely, $P_H$ supplies the full trace witnesses by the
+free-axis argument, specialized at $G=H$. Add existential induction
+to $P_H$, for existential blocks over quantifier-free matrices.
+The enlarged theory interprets $T_H$ by primitive recursive tests
+of bounded formulas. Eliminate the added inductions by the
+primitive recursive proof transformation in
+\cite[\S\S2--4]{herbrand}. The equations for $H$ are retained
+as universal hypotheses throughout. Each new selector and each
+substitution term is primitive recursive relative to the same
+oracle. The verification is in ordinary $\PRA$. This proves
+$\Con(P_H)\to\Con(T_H)$ there.
+
+For a direct check on the separation from finite stages, $P_G$
+has a uniform relative primitive recursive description of $D$
+by \eqref{both} and the preceding normalization. Given a ground
+list of the finite-description theory for the separate $D_j$,
+let $m$ bound every displayed index. Then $F_{m+1}(x)$ dominates
+all the oracle calls in this list on arguments at most $x$,
+by the stage comparison of \cite[\S2]{tri}. The rows of
+$D_{m+1}$ provide the uniform evaluator of \cite[Lemma~6]{ack}
+for these restricted descriptors. Its table construction is
+primitive recursive in the uniform $D$. It proves truth of all
+the requested universal equations and last-true laws. The
+ordinary dispatcher \cite{dispatcher} and \cite[Theorem~1]{ack}
+give $P_G\vdash\Con(\tf)$. This use of a spare level applies
+only to a bounded list of \emph{separate} stage symbols. A single
+call of the ternary oracle on an unrestricted argument can
+access arbitrarily high stages.
+
+\begin{corollary}
+In fact $P_G\vdash\rho(\tf)$ for the fixed computation predicate
+of \cite[\S8]{ack}.
+\end{corollary}
+\begin{proof}
+This uses the direct evaluator argument, since the comparison in
+\cite[Corollary~18]{ack} was stated over $I\Sigma_1$.
+Let $\exists w\,C(e,w)$ be the fixed universal computation
+predicate. Given a $\tf$ proof of this sentence at a numeral,
+bound all the stage axioms it uses by $m$. Translate to the
+function theory with symbols $D_j$ for $j\le m$ and existential
+induction as in \cite[Lemma~16]{ack}. Adjoin the universal
+negation of the purported computation using the fixed test
+for $C$. Eliminate the existential inductions and then all
+remaining cuts by \cite[\S\S2--4]{herbrand}. These operations
+are on syntax, with primitive recursive proof checks verified
+already in ordinary $\PRA$. The universal oracle equations
+are carried along and no larger stage is introduced.
+
+Use the preceding $P_G$ evaluator on the resulting contradictory
+ground list. All instances other than those of the extra negation
+are true by the same finite test argument. Thus a false instance
+of the negation occurs. Its evaluated argument supplies the
+desired witness, since the fixed computation test agrees with
+its arithmetic meaning. Searching this finite list is primitive
+recursive relative to $G$. This proves the claimed reflection
+without an application of existential induction inside $P_G$.
+\end{proof}
+
+\section{Why the elementary converse fails}
+
+\begin{lemma}\label{cut}
+If $T_H$ is consistent, there is a model of
+\[
+ \EFA+\Con(P_H)+\neg\Con(T_H).
+\]
+\end{lemma}
+\begin{proof}
+We spell out the specialization of the cut argument of
+\cite[\S7]{lt}. Let $P_H^\forall$ replace quantifier-free
+induction by the universal law
+\[
+ \theta(0)\land\neg\theta(n)\ \longrightarrow\
+ \theta(w_n)\land\neg\theta(w_n+1),\qquad
+ w_0=0,\quad w_{i+1}=
+ \begin{cases}i&\theta(i),\\ w_i&\text{otherwise}.\end{cases}
+\]
+Use the ordinary primitive recursive indicator of the matrix
+relative to the functions in it. Include the universal equality
+axioms. Write $\HCon$ for propositional satisfiability of every
+finite list of ground instances of these axioms and the other
+universal laws. The ordinary dispatcher \cite{dispatcher} gives
+$\EFA\vdash\HCon(P_H^\forall)\to\Con(P_H)$. A ternary oracle
+is just one more numbered symbol in that proof.
+
+Inside $T_H$ let $J(d)$ assert that every relative primitive
+recursive description of size at most $d$ has a completed
+computation on every tuple of matching arity. Use written
+description trees, counting all children, and deterministic
+computation records with an ordinary $H$ trace at each oracle
+leaf. Agreement of two completed computations follows by bounded
+comparison. $J$ contains zero and is downward closed. It is
+successor closed. For a description of size $d+1$ the hypothesis
+$J(d)$ supplies all proper children on arbitrary arguments.
+For composition use $\Sigma_1$ induction on existence of a
+prefix of component traces, then apply the outer program.
+For primitive recursion use $\Sigma_1$ induction on existence
+of a history through the input counter. A call to $H$ uses the
+single totality axiom on its three arguments. In these inductions
+$J(d)$ is used to prove the step and does not occur in the
+induction formula.
+
+Use explicit ground lists with their descriptions, instance
+certificates and substitutions present, so the code bounds all
+descriptor sizes, including the witness indicator subdescriptions.
+In $T_H$ we have
+\begin{equation}\label{small}
+ J(d)\ \to\ \forall l\le d\
+ \big(\operatorname{List}_{P_H^\forall}(l)\to
+                       \operatorname{SatList}(l)\big).
+\end{equation}
+Indeed every required function is total on arbitrary inputs.
+Collect evaluations of terms and truth bits by $\Sigma_1$
+induction on existence of a prefix of the traversal. Compare
+these records for substitution, the defining equations and
+congruence. For the witness law use $\Sigma_1$ induction on
+existence of an evaluation giving the displayed implication
+truth bit one. The successor step splits on the bit at $i$.
+This works with a varying matrix code. Finally collect the
+truth assignment for the list. No computation value and no
+trace length is bounded by $d$ in this argument.
+
+Use Pudl\'ak's short-refutation theorem
+\cite[Corollary~6.4.1(1)]{pud}. Its hypotheses apply to $T_H$,
+a consistent extension of Robinson arithmetic with polynomial-time
+recognition of its axioms in explicit syntax. For any definable
+cut provably containing zero, downward closed and successor
+closed in this theory, there is a model of $T_H$ with a
+$T_H$ refutation of \emph{length} in that cut.
+
+Here is the length-to-code step. For any such cut $I$ put
+\[
+ I^+(x)=\forall y\,(I(y)\to I(y+x)),\qquad L(I)(x)=I^+(2^x).
+\]
+The first cut is closed under addition. Doubling proves successor
+closure of the second, and $L(I)(x)$ implies $I(2^x)$.
+Write $e_0(x)=x$, $e_{h+1}(x)=2^{e_h(x)}$. For each fixed
+standard $h$ a finite number of these shortenings gives a cut
+such that any proof of length in it has code $p$ satisfying
+$J(e_h(p+2))$. The overhead of fixed finite-alphabet coding and
+conversion of the chosen ordinary calculus is elementary.
+By Pudl\'ak's theorem and compactness there is one model
+$\mathcal M\models T_H$ containing a code $p$ of a $T_H$
+refutation with $J(e_h(p+2))$ for every standard $h$.
+
+Take the external initial segment
+\[
+ I_*=\{x\in\mathcal M:x\le e_h(p+2)
+                       \text{ for some standard }h\}.
+\]
+It is closed under addition, multiplication and exponentiation.
+Bounded formulas are absolute, and bounded induction follows by
+taking a least counterexample below any proposed failure in
+$\mathcal M$. Hence $I_*\models\EFA$, and the proof $p$ is
+still recognized. For any list code in $I_*$, \eqref{small}
+applies in $\mathcal M$. A satisfying assignment uses only one
+bit per atom, so an assignment code and its elementary check
+belong to the segment. Therefore
+$I_*\models\HCon(P_H^\forall)$, proving the lemma.
+\end{proof}
+
+This concludes Theorem~\ref{main}. The strengthened dispatcher
+of \cite[Lemmas~6--9]{ack} requires a uniform evaluator for
+primitive recursive descriptions relative to the specialized
+dispatcher function. Closure under the parameterized extra
+recursion there provides it. In $P_H$ the cut obstruction above
+rules out the desired elementary implication itself.
+
+\newpage
+\section{The numerical consequence}
+
+Assume a separate machine argument gives
+$\EFA\vdash\divg\leftrightarrow\Con(P_G)$ for a fixed binary
+machine with $s$ working states. Then
+\[
+ \EFA\vdash\Con(T_H)\to\divg,\qquad
+ T_H\vdash\divg\to\Con(T_H).
+\]
+The second assertion uses the primitive recursive reduction
+inside $I\Sigma_1$. The outer argument needs only this single
+proof. The same pair of assertions holds with $R_{\omega+1}$
+in place of $T_H$, by the elementary consistency translations.
+
+For $S=T_H$ or $R_{\omega+1}$ it follows that
+\[
+ \EFA+\Con(S)\vdash\forall n\ge s\;\forall m\
+    \neg\Prv_S(\ulcorner\ub(\dot n,\dot m)\urcorner),
+\]
+where $\ub(n,m)$ bounds the running times of all halting binary
+blank-tape machines with $n$ working states. Under $\Con(S)$
+obtain the nonhalting prefix through $m$ and print its numeral
+verification for the padded machine. A proposed proof of the
+bound gives an $S$ proof of $\divg$, hence of $\Con(S)$.
+Join that proof, its numeral verification and the fixed
+formalized second incompleteness implication to get a refutation
+as in \cite[\S2]{lt}. The outside proof operations are elementary.
+Excluding an $S$ proof of the false halting sentence also follows
+if $S$ is $\Sigma_1$ sound. This note assumes no particular
+state count or controller implementation.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{tri}
+\emph{A ternary recursion for the uniform relative Ackermann
+hierarchy}, \texttt{lt-weak/Tri.md}, 20 December 2026.
+Reviewed revision with SHA-256 prefix \texttt{97e4fa63083d}.
+\bibitem{ack}
+\emph{A single additional row for successive relative Ackermann
+recursions}, \texttt{lt-pa/AckermannClosure.tex}, 20 December 2026.
+Reviewed revision with SHA-256 prefix \texttt{53b3bb9a66c6}.
+\bibitem{lt}
+\href{https://github.com/elliotglazer/busy-beaver/blob/2c0f7ee79d7db21385360dde2bff2daa8ef43c1f/research-notes/lt164-20261219/LT164.pdf}
+{\emph{A 164-state Busy Beaver bound from unbounded Laver periods}},
+19 December 2026. The next two references are from the
+\href{https://github.com/elliotglazer/busy-beaver/blob/2c0f7ee79d7db21385360dde2bff2daa8ef43c1f/research-notes/lt164-20261219/LT164-evidence.zip}
+{evidence archive} at the same revision.
+\bibitem{dispatcher}
+\emph{From ground instances to ordinary consistency in elementary
+arithmetic}, \texttt{transfer/Dispatcher.pdf}.
+\bibitem{herbrand}
+\emph{Eliminating the first-level function from a Laver consistency
+test}, \texttt{transfer/RelativeHerbrand.pdf}.
+\bibitem{pud}
+P.~Pudl\'ak, \href{https://users.math.cas.cz/~pudlak/length.pdf#page=38}
+{\emph{The lengths of proofs}}, in \emph{Handbook of Proof Theory},
+North-Holland, 1998, pp.~547--637, \S3.4 and p.~584.
+\end{thebibliography}
+\end{document}
