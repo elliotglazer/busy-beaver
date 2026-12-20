@@ -1,0 +1,926 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb}
+\usepackage[a4paper,margin=29mm,headheight=14pt]{geometry}
+\usepackage[hidelinks,pdfdisplaydoctitle]{hyperref}
+\setlength\emergencystretch{1.5em}
+\raggedbottom
+\newcommand{\EFA}{\mathsf{EFA}}
+\newcommand{\SEFA}{\mathsf{SEFA}}
+\newcommand{\Con}{\operatorname{Con}}
+\newcommand{\Prv}{\operatorname{Pr}}
+\newcommand{\Halt}{\operatorname{Halt}}
+\newcommand{\BB}{\operatorname{BB}}
+\newcommand{\Alarm}{\mathsf{Alarm}}
+\newcommand{\Div}{\mathsf{Div}}
+\newcommand{\UB}{\mathsf{UB}}
+\newcommand{\A}{\mathcal A}
+\newcommand{\one}{\overline{1}}
+\newcommand{\point}{\mathrel{\simeq}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\title[Scaled doubling and SEFA]{A 181-state machine for superexponential arithmetic}
+\date{20 December 2026}
+\begin{document}
+\begin{abstract}
+One case operation handles shifted sums by specializing its label.
+These sums yield projection, multiplication, order and bounded
+truth. A sum counting multiples removes an unknown scale from a
+doubling law. The resulting numerical proof search has thirteen
+rows and a blank-start binary implementation with 181 working states.
+In elementary arithmetic, consistency of superexponential arithmetic
+suffices to exclude every numerical upper bound on $\BB(181)$
+provable in superexponential arithmetic.
+\end{abstract}
+\maketitle
+
+\section{The theories and the result}
+Write $E=\EFA=I\Delta_0+\exp$, with bounded induction in the
+exponential language. Set $U=\SEFA=E+\mathsf{Tower}$, where
+$\mathsf{Tower}$ asserts that for every $n$ there is a coded list
+$v_0,\ldots,v_n$ with $v_0=1$ and $v_{i+1}=2^{v_i}$ for $i<n$.
+One may pack a list using blocks of a fixed bit width supplied with
+the list. All comparisons and digit tests are bounded. Use ordinary
+classical first-order consistency, with unrestricted cuts and elementary
+proof checkers on explicit strings. Write $\Div=\neg\Halt(M)$ and
+$\UB(n,m)$ for the assertion that every blank halter with $n$ working
+states halts within $m$ moves, including the last move.
+
+\begin{theorem}\label{main}
+For the table $M$ below,
+\begin{align*}
+ E&\vdash \Con(U)\longrightarrow\Div,\\
+ U&\vdash \Div\longleftrightarrow\Con(U),\\
+ E+\Con(U)&\vdash
+ \forall n\ge181\ \forall m\
+ \neg\Prv_U(\ulcorner\UB(\dot n,\dot m)\urcorner).
+\end{align*}
+The last line excludes exact numerical answers as well. Under arithmetic
+$1$-consistency, $U$ proves neither outcome of $M$.
+\end{theorem}
+
+The previous SEFA search \cite{seed} contributes the observation that
+the tower recurrence needs no initial condition. We adapt the finite
+diagram method of \cite{LT}. Its full iterator would introduce
+unrestricted primitive recursion. The replacements below have bounded
+graphs once finitely many tower bounds have been supplied.
+
+\section{The exact rows}
+For raw indices use
+\[
+ I(x,y)=(x+y)(x+y+1)+2x,\quad P(x,y)=I(x,y)+1,\quad f[x]=I(x,f).
+\]
+In formula position write $x\doteq y$ for $I(x,y)$ and $x\to y$ for
+$P(x,y)$. Start with $0$ and the following rows, allowing detachment
+from $x$ and $x\to y$ to $y$. Write $\Alarm$ for a finite derivation
+of $2=I(0,1)$. Put
+\[
+\begin{aligned}
+ Sx&=1[x],& Gx&=2[x],& Bx&=3[x],\\
+ F(x,y)&=0[P(y,x)],& D(x,y,z)&=0[S(P(y,P(x,z)))],\\
+ H_c&=P(0,c+1),& J_c&=P(c,0),& T_c&=I(c,0),\\
+ C(c,a)&=I(a+1,c),& Z(a,c)&=P(a,c),\\
+ R_c&=I(0,c+1),& V_c&=T_{J_c},& h_c&=R_c[0].
+\end{aligned}
+\]
+The increments in $H,C,R$ are on raw numbers. Write
+$L(v)=c[v]$ and $h=h_c$.
+Use $a,b\ge0$, $c>0$, with $a>0$ also in the last row.
+In execution order the rows are
+\[
+\renewcommand{\arraystretch}{1.16}
+\begin{array}{r|l}
+1&L(h)\doteq D(L(0),L(Sh),L(b))\\
+2&c\doteq b\to a[c]\doteq a[b]\\
+3&F(Sa,b)\doteq S(F(a,b))\\
+4&b\doteq D(a,a,b)\\
+5&c\doteq b\to(c\doteq a\to b\doteq a)\\
+6&T_a[P(b,0)]\doteq b\\
+7&c\doteq a\to P(b,a)\doteq H_c[b]\\
+8&T_c[P(b,Sa)]\doteq c[P(b,a)]\\
+9&B(S(Ga))\doteq G(Sa)\\
+10&F(V_c[b],c[b])\doteq J_c[b]\\
+11&C(c,a)[b]\doteq c[a[b]]\\
+12&B(Sa)\doteq S(F(Ba,Ba))\\
+13&Z(a,c)[b]\doteq P(a[b],c[b]).
+\end{array}
+\]
+The ranges $T_j$ for $j>0$, $C(c,a)$, $R_c$, $H_c$, $J_c$ and
+$Z(a,c)$ are pairwise disjoint and omit $0,1,2,3$. The last two
+small labels are $2=I(0,1)$ and $3=P(0,1)$. The base applies also
+to $T_0=0$, giving $F(0,b)=b$. At $J_c$ in place of $c$,
+row 8 becomes the shifted sum rule by row 10. Explicitly,
+\[
+ V_c[P(b,0)]=b,\qquad
+ V_c[P(b,Sa)]=F(V_c[P(b,a)],c[P(b,a)]).
+\]
+Here and below such equalities use the point calculus proved in
+Section~4. The sum step shares the case rule.
+
+\section{Interpreting alarms in ordinary proofs}
+\begin{lemma}\label{upper}
+$E\vdash\Alarm\to\neg\Con(U)$.
+\end{lemma}
+\begin{proof}
+Use temporarily $U'$ with a unary tower symbol $Q$, the axioms
+$Q(0)=1$, $Q(Sx)=2^{Q(x)}$ and bounded induction in this language
+over $E$. Its finite proofs translate into ordinary $U$-proofs with
+elementary bounds, as justified below.
+
+Interpret the point constructor by the positive odd pairing
+$\pi(x,y)=(x+y)(x+y+1)+2x+1$, with inverse coordinates by bounded
+search. Interpret $S,B,G$ by successor, $2^x-1$ and $Q(x)-1$,
+respectively. Thus $B(Sx)=2B(x)+1$ and $B(S(Gx))=Q(Sx)-1=G(Sx)$.
+Label zero decodes $\pi(y,x)$ as $x+y$ and
+$1+\pi(y,\pi(x,z))$ as the discriminator, giving $z$ if $x=y$
+and $x$ otherwise. The input domains are disjoint by parity. Use
+zero elsewhere, in particular at zero.
+
+Read raw zero as the point zero. A positive even point $I(x,f)$ is
+the value of the function for $f$ at the point for $x$. An odd
+point is the corresponding $\pi$-pair. Define sections, composition
+and pairing of maps by the indicated operations, interpreting $H_c$
+with the point for $c$, and $C(c,a)$ with the two maps for $c,a$.
+For every $c>0$ define $V_c^*$ directly from $c^*$ by
+\[
+ V_c^*(\pi(b,n))=b+\sum_{v<n} c^*(\pi(b,v)),
+ \qquad V_c^*(x)=0\ \text{off the pair domain}.
+\]
+During the definition of $J_c^*$ use this very formula and put
+$J_c^*(x)=V_c^*(x)+c^*(x)$ on every input. At the later index
+$T_{J_c}$ use the same direct definition of $V_c^*$. At all
+other $T_j$, $j>0$, use zero off pairs, the value $b$ on
+$\pi(b,0)$, and the value $j^*(\pi(b,v))$ on $\pi(b,Sv)$.
+The partial sum identity gives this last rule also at $j=J_c$.
+In particular no definition needs an action at a later raw index.
+
+All unused labels are zero. For $R_c$ use a constant fresh parameter
+$w_c$. The already defined function $c^*$ either is constant or has
+$w$ with $c^*(w)=c^*(0)$ and $c^*(Sw)\ne c^*(0)$ by bounded
+induction on equality to the initial value. Choose zero in the constant
+case. This verifies the gate for every $b$.
+
+Order the definitions by raw index. All dependencies are earlier,
+apart from the zero loop already handled. The formula reading of
+$I(x,y)$ is equality of the points for $x,y$, and that of $P(x,y)$
+is material implication. These readings prove every row and preserve
+detachment. The alarm asserts $0=\pi(0,0)$, since the point named
+by raw $1$ is a pair. Discharge the assumptions on the fresh $w_c$
+in reverse order by existential elimination and cut, as in
+\cite[\S3]{ordinary}.
+
+We give proof-size details for the two additional operations.
+For each fixed action print a bounded graph, a monotone term majorant
+in the input and earlier parameters, and proofs of functionality,
+totality and the bound. A common bound $u$ on input and parameters
+can be used, increasing all majorants to dominate $u+1$. Composition
+uses composition of majorants. Pairing, sections and the three initial
+arithmetic maps have immediate bounds, and all coordinates of an
+input pair are below the input. For a sum, if $b,n\le u$, then
+$\pi(b,v)\le\pi(u,u)$ for $v<n$. For a majorant $A$ of $c^*$ take
+\[
+              B=u+(u+1)A(\pi(u,u)+u+1).
+\]
+All partial sums including the initial $b$ are at most $B$.
+Use blocks of $B+1$ bits and code the entire prefix below
+$2^{(B+1)(u+1)}$. The induction at length $i\le n$ keeps the last
+entry at most $b+iA(\pi(u,u)+u+1)$. Append the next summand by
+the old totality theorem. Compare two histories by bounded induction
+on the positions. The graph checks each old action by its bounded
+graph with variables for the entries. This supplies the advertised
+action proofs. All hypotheses of the induction selecting $w_c$
+therefore have bounded formulas in $U'$.
+
+To eliminate $Q$, totality and uniqueness of the canonical tower graph
+are proved in $U$ by the axiom and bounded comparison of supplied
+lists. Monotonicity follows by comparison of prefixes. For a bounded
+formula of the expanded language with parameters bounded by $u$,
+supply a chain beginning at $u+2$, long enough for all term operations
+along a path, including the bounds of the quantified variables.
+Each next value may be $Q(2^{(x+3)^2})+2^{(x+3)^2}$ from the old
+value $x$. Print a separate existential introduction and totality
+instance for each link. At the last bound $Y$ every needed value is
+at most $Y$. A tower computation at such a call has at most $Y+1$
+entries, each at most $Y$, and can be repacked within
+$2^{(Y+1)^2}$. This gives bounded equivalents under the input bounds
+by a traversal of the formula. For an induction conclusion at $n$,
+include $n$ in $u$ and apply bounded induction through $n$ to that
+bounded equivalent with the chain fixed. All other logical rules
+use the ordinary graph translation and uniqueness. No claim of
+uniform totality for chains of unbounded length is needed in $U$.
+
+Here the strings and the intermediate proof lists have elementary
+bounds in the input. More explicitly, for input bit length $s$ take
+$m=2^{s+2}$ as bound for the required raw indices, including the
+parameters recorded with row applications. Use variables for the
+arguments of an old graph and an equality linking each variable to
+the supplied term. Majorants for compositions can likewise be
+presented as straight-line lists of intermediate values with a
+bound proof per link. A table entry copies at most $(m+2)^d$ earlier
+strings of the largest current length for a fixed $d$ before
+unfolding these lists. There are at most $m+1$ entries. Thus the
+lists have elementary length. Unfolding terms from a graph of
+length $r$ costs at most $(r+1)^{r+1}$ nodes. To avoid iterating
+this unfolding, first form all majorant lists, unfold them once,
+then form the bounded graphs and proof blocks. Each new graph
+uses earlier graphs with variables as arguments and a polynomial
+number of copies of the already expanded bounds. The same linear
+recurrence with a fixed enlarged inhomogeneous term applies.
+The translation out of $U'$ uses chains of length at most the
+written formula size plus a constant and proofs by traversal with
+earlier lines reused. It has the same elementary estimates.
+All arithmetic inductions on trace length or on graph functionality
+in this construction are lines of the output proof. The external
+checks only inspect strings, local inferences, contexts and
+renamings. Bounded induction on arrays of the indicated elementary
+sizes verifies the two printers in $E$.
+\end{proof}
+
+\section{Finite diagrams from the new case operation}
+Let $R(x,y)$ mean a numerical derivation of $I(x,y)$. As in
+\cite[\S5]{LT}, an old certificate of $x\point y$ consists of two
+derivations from a common source $r>0$, namely $R(r,x),R(r,y)$.
+Over a finite list $L$ of extra point equations allow these leaves,
+the marked assumptions, equivalence, congruence for $P$, and action
+of each fixed positive label. Write $=$ in such calculations. A point
+equation never changes a label.
+
+\begin{lemma}\label{old}
+An empty-context certificate of $0=S0$ gives an alarm. The
+translations use a fixed number of new proof nodes per inference.
+\end{lemma}
+\begin{proof}
+For clarity, $U(x)=T_1[P(x,0)]>0$ satisfies $R(U(x),x)$.
+Row 5 yields reflexivity of $R$, containment of old certificates in
+$R$, and reversal of any positive-source edge. For $e=U(0)$ use
+row 7 and reversal to obtain $R(H_e[x],P(x,0))$. Then row 2
+gives $R(\eta(x),U(x))$ for $\eta(x)=T_1[H_e[x]]>0$, hence
+$R(\eta(x),x)$ by chaining at positive names. A common source
+yields $R(\eta(x),\eta(y))$ by acting on both arms by $H_e,T_1$
+and applying row 5. Conversely reverse that edge and use row 5
+at $\eta(y)$ to get $R(\eta(x),y)$. Thus transitivity needs only
+chaining on positive names. Acting on a common source preserves
+positivity even for label zero. For pairing use its second
+coordinate's common source as the section parameter of row 7,
+then act by that fixed section for the first coordinate.
+
+Unconditional positive-source equations are old certificates.
+Use $U(b)$ and transport for row 4 at $b=0$. A positive identity
+is $i=C(T_1,H_e)$, a positive alias of zero is $u=C(i,0)$, and
+$d=C(u,1)$ gives the action $x\mapsto 0[Sx]$. A constant label
+is $K_y=C(d,Z(i,H_{U(y)}))$, by the diagonal law.
+Composition and zip give the pointwise discriminator expression.
+For fixed $x$ form the positive label $r_x=C(d,Z(K_x,i))$.
+It satisfies $r_x[P(x,v)]=D(x,x,v)=v$ before any use of
+the discriminator law away from the diagonal. The jump
+\[
+         B_{xy}(v)=T_{K_y}[P(x,v)]
+\]
+has value $x$ at zero and $y$ on every successor by rows 6 and 8.
+It is represented by $C(T_{K_y},Z(K_x,i))$. Applying $B_{0,1}$
+to $0=S0$ gives the equality of the raw points $0,1$, hence the
+alarm by the preceding common-source conversion. Raw point $1$
+and $\one=S0$ play different roles.
+\end{proof}
+
+\begin{lemma}\label{bits}
+Put $\beta=B_{0,\one}$. A binary choice $\beta(t)=0$ or
+$\beta(t)=\one$ can be discharged from two proofs of the same
+equation. With shared earlier lines the cost is at most a fixed
+constant times the combined sizes plus a constant. The first branch
+gives $t=0$, and the second gives $t=S p(t)$, where
+$p(t)=r_0[T_i[P(0,t)]]$. Row 8 gives $p(Sv)=v$.
+At this stage no value of $p(0)$ is prescribed.
+\end{lemma}
+\begin{proof}
+The gate for a positive label $f$ has fixed witness $h_f=R_f[0]$
+and asserts
+\[
+          D(f(0),f(Sh_f),f(v))=f(h_f).
+\]
+Its two instances on a jump give $D(a,b,a)=D(a,b,b)$.
+If represented maps $A,B$ agree at zero and on successors, they
+agree at a requested $v$. Indeed for each $w=A(v),B(v)$ take
+$L_w(t)=D(A(t),B(t),w)$. Agreement at zero and $Sh_{L_w}$ makes
+the first two gate arguments $w$. The gates at zero and $v$ give
+$L_w(v)=w$. The jump identity equates the two outputs. This
+equalizer needs just two successor specializations.
+
+Put $Q_t(x,y)=B_{xy}(\beta(t))$. Agreement at zero and successors
+as maps of $t$ gives
+\[
+\begin{aligned}
+ Q_t(x,x)&=x,&Q_t(0,\one)&=\beta(t),\\
+ f(Q_t(x,y))&=Q_t(f(x),f(y)),&
+ Q_t(Q_t(x,y),z)&=Q_t(x,z).
+\end{aligned}
+\]
+For the last use the same fixed $K_z$ on both sides. This is
+congruence in the first slot with second slot fixed. Transform
+each line $x=y$ under the first branch to $Q_t(x,y)=y$. Old
+edges use that congruence and idempotence. The marked assumption
+uses $Q_t(\beta(t),0)=0$ by absorption. From $Q_t(x,y)=y$ one
+gets $Q_t(x,r)=Q_t(y,r)$ for any specified $r$ by absorption.
+This gives symmetry and transitivity. The mapping law handles
+application. Two represented sections handle the two coordinates
+of $P$.
+
+For $s(t)=B_{\one,0}(\beta(t))$ the equalizer gives
+$Q_{s(t)}(x,y)=Q_t(y,x)$, so $Q_{s(t)}(\beta(t),\one)=\one$
+by absorption. Transform the second proof by the same method using
+$s(t)$. For an end equation $a=b$, symmetry of the second
+induced relation gives $Q_{s(t)}(b,a)=a$, while the first gives
+$Q_t(a,b)=b$. This proves $a=b$ before the split. Each use of
+the equalizer is a fixed certificate, with earlier lines retained
+by index.
+
+For exhaustion use two further equalizers,
+\[
+ Q_t(t,0)=0,\qquad
+ Q_{s(t)}(t,0)=Q_{s(t)}(S p(t),0).
+\]
+In the first, both sides vanish at zero and all successors. In
+the second the selector uses the zero second slot at zero, and
+uses the first slots on successors, where $p(Sv)=v$. Each map
+is represented because the second slot is fixed. The two branch
+conclusions now follow by evaluating at the assigned bit.
+\end{proof}
+
+\begin{lemma}\label{dis}
+There is a constant-size proof of $D(x,y,y)=x$ without assumptions.
+For any $x,y,z$ two successive bit choices suffice for proving one
+of $x=y$ and $D(x,y,z)=x$ on each branch.
+\end{lemma}
+\begin{proof}
+Form a positive label for
+\[
+        n(v)=T_{C(B_{yz},r_x)}[P(x,v)].
+\]
+The subscript uses the positive label of the jump. For a
+successor the result is $B_{yz}(r_x[P(x,v)])=B_{yz}(v)$ by
+row 8. Thus the values at $0,\one,S(Sv)$ are $x,y,z$.
+First specialize $z=x$ and split on $\beta(h_n)$. If $h_n=0$,
+the gate at $\one$ proves $D(x,y,y)=x$. If $h_n$ is a successor,
+$n(Sh_n)=x$, and the gates at zero and $\one$ force $x=y$ by the
+diagonal. Fold this split.
+
+Now the gate at $Sh_f$ implies $f(h_f)=f(0)$ for every represented
+$f$. For general $z$ split on $\beta(h_n)$ and, in the successor
+branch, on $\beta(p(h_n))$. At $h_n=0$ the gate at $S\one$ gives
+$D(x,y,z)=x$. At $h_n=\one$ we have $x=n(h_n)=y$. At a double
+successor, $n(h_n)=n(Sh_n)=z=x$, and the gate at $\one$ forces
+$y=x$. These arguments apply even if some point names coincide.
+\end{proof}
+
+Use a fixed two-sorted language of point names and positive labels,
+with the single predicate $\point$ on points and no built-in equality.
+Require equivalence on points, preserved by $P$ and by each fixed
+label. Include application, $0,i,u,S,B,G,K,C,Z,T,J$ and
+$c\mapsto h_c$, with $S,B,G$ here positive label constants acting
+on points. Abbreviate $D,F$ by their expressions using $u$, and
+$V_c$ by $T_{J_c}$. Let $\A$ consist of the defining equations
+for identity, constants, composition and zip, the gate, diagonal,
+$0\ne S0$, $x=y\lor D(x,y,z)=x$, $F(0,b)=b$, the base
+$T_c[P(b,0)]=b$ and rows 3, 8, 9, 10, 12. Equalities
+abbreviate $\point$.
+Use the same raw operations on names as in the rows. There is
+no axiom identifying labels for equivalent constant parameters.
+
+\begin{lemma}\label{finite}
+In $E+\neg\Alarm$ every finite ground list from $\A$ admits
+a propositional satisfying assignment identifying equal ordered
+pairs of raw values. Additional constants have arbitrary given
+names in their sorts. Each fixed quantifier-free universal
+consequence of $\A$ can be used by a fixed finite ground template.
+\end{lemma}
+\begin{proof}
+Split each discriminator disjunction by Lemma~\ref{dis}.
+Mark its chosen conclusion and all requested old equalities.
+Saturate only the Horn clauses of equivalence and congruence
+that were requested. Record an equational proof at each first
+marking. Include the separation of $0,\one$. If the forbidden
+pair remains unmarked the marked atoms give the desired valuation.
+Otherwise the branch has a collapse proof. If all branches fail,
+fold the bit choices by Lemma~\ref{bits}, then use
+Lemma~\ref{old}.
+
+For $m$ ground nodes and clauses the depth of the tree is at most
+$2m$ and a leaf needs polynomially many records. Each fold obeys
+$s_{j+1}\le C(2s_j+1)$ for a fixed $C$. Counting all nodes therefore
+keeps the number of records and raw constructor operations below an
+elementary bound $K$. Each $I$ or $P$ at most doubles bit lengths
+plus a constant. For initial names of at most $b$ bits all raw values
+are below $2^{2^{K+1}(b+10)}$. Flat arrays for the marked lists,
+proofs, pointers and numerical lines have elementary bounds even
+with unary fields. Bounded induction on these arrays checks the
+construction without a decision predicate for arbitrary derivability.
+
+For the last assertion replace the free variables by fresh constants.
+If no finite ground list sufficed, propositional compactness would
+give a model on the two sorts of ground terms violating the
+conclusion. This external argument chooses a fixed finite list
+for each of finitely many fixed consequences. Each propositional
+check on that list is a closed finite calculation in $E$.
+Assignments to specialized atoms pull back along substitution
+even when the resulting raw pairs coincide.
+\end{proof}
+
+\section{Arithmetic from shifted sums}
+In the external argument take any model of $\A$ and quotient
+only its points by $\point$. Each fixed label acts on this quotient.
+Fix raw representatives for parameters appearing inside label
+constructors. By the gate and discriminator, $f(h_f)=f(0)$.
+If $f(0)=0$ and $f(v)=0$ implies $f(Sv)=0$ for all $v$, then
+$f(h_f)=f(Sh_f)=0$, and the gate shows $f$ vanishes everywhere.
+Jump maps exclude zero from the range of $S$. The predecessor
+$p$ proves successor injective. In particular $\one=S0\ne0$.
+
+The zero-true equality test and the conditional with value $a$
+if $x=y$ and $b$ otherwise are respectively
+\[
+ D(D(x,y,0),D(x,y,\one),\one),\qquad
+ D(D(x,y,a),D(x,y,b),b).
+\]
+Use $D(0,v,\one)$ for negation and $D(v,0,w)$ for conjunction on
+Boolean inputs. These tests need only pointwise operations on
+represented maps. In particular adjust $p(0)$ to zero using the
+conditional, retaining $p(Sv)=v$, and use $p$ for this adjusted map.
+
+Induction on the equality $F(v,0)=v$ uses $F(0,0)=0$ and row 3.
+The label $\ell=V_{K_0}$ now gives the first projection. For
+fixed $a$ the represented map $v\mapsto\ell[P(a,v)]$ initially
+has value $a$, and each step replaces its old value $w$ by
+$F(w,0)=w$. Its gate makes it constant. Then $r=C(d,Z(\ell,i))$
+gives the second projection since $r[P(a,b)]=D(a,a,b)=b$.
+Use tuples $[\,]=0$ and $[\vec x,v]=P([\vec x],v)$. Constants,
+projections, composition and zip represent all term functions on
+such tuples. We have induction on all quantifier-free tests with
+fixed parameters, including $v=0\lor Sp(v)=v$.
+
+Define $x+y=F(y,x)$. The base and step give $x+0=x$ and
+$x+Sy=S(x+y)$. Induction on $y$ gives $0+y=y$ and
+$Sx+y=S(x+y)$, then $x+y=y+x$. In particular the sum law
+in Section~2 now adds a summand on the right. Define
+\[
+ x\cdot y =
+ \begin{cases}
+ 0&y=0,\\
+ V_{\ell}[P(x,p(y))]&y\ne0 .
+ \end{cases}
+\]
+The shifted sum starts at $x$ and adds $x$ at each step.
+At $y=0$ the product recurrence uses $0+x=x$. At $y=Sv$
+the recurrence follows from the sum law.
+
+Let $d_{=}$ be a label taking $P(a,j)$ to $\one$ if $a=j$ and to
+zero otherwise. Define
+\[
+           a<n\quad\Longleftrightarrow\quad V_{d_{=}}[P(a,n)]\ne a .
+\]
+Write $Y(a,n)=V_{d_{=}}[P(a,n)]$. Induct on $n$ at fixed $a$
+to get
+\[
+               Y(Sa,Sn)=S Y(a,n).
+\]
+The base uses $Sa\ne0$. For the step the two hit tests agree by
+injectivity. Thus induction on $a$ gives $Y(a,a)=a$.
+Injectivity and exclusion of zero give $Sa\ne a$ by induction.
+The accumulator stays unchanged except at the hit, where the old
+value is $a$ and the new value $Sa\ne a$. This proves
+\[
+ a\not<0,\quad a<Sn\ \longleftrightarrow\
+ (a<n\lor a=n),\qquad Sa<Sn\ \longleftrightarrow\ a<n .
+\]
+Define $a\le n$ by $a<Sn$. In particular $a\not<a$,
+$a\le a$ and $Sa\le Sn$ iff $a\le n$.
+If $i<n$ and $n\le k$, then $i<k$ by induction on $k$ with
+$i,n$ fixed, using the successor rule. These are sufficient
+for the next bounded induction calculations.
+
+\begin{lemma}\label{witness}
+For any label $c$, parameter $a$ and bound $n$,
+\[
+       V_c[P(a,n)]=a\ \longleftrightarrow\
+             \forall j<n\ (c[P(a,j)]=0).
+\]
+In case of failure there is a fixed point term in $c,a,n$, using
+the gate, giving a counterexample $j<n$.
+\end{lemma}
+\begin{proof}
+Write $W(v)=V_c[P(a,v)]$. For any $x$ the inequality
+$x\le x+y$ follows by induction on $y$. For $y\ne0$, predecessor
+exhaustion gives $x<x+y$. Thus $W(v)\le W(Sv)$, with strict
+inequality at a failed test. Induction gives $a\le W(v)$ since
+transitivity of $\le$ follows from that of $<$ and the successor
+rule. For any failed index $j$, induction on $v$ gives
+$j<v\to a<W(v)$. At $v=Sj$ use strict increase at $j$,
+and at each later step preserve the strict inequality.
+This proves the forward implication.
+
+For the reverse implication take the represented zero-true test
+of
+\[
+                v\le n\ \longrightarrow\ W(v)=a
+\]
+with $c,a,n$ fixed. Let $h$ be its gate point. The assertion holds
+at zero and hence at $h$. If $W(n)\ne a$, the gate at $n$ implies
+it fails at $Sh$. Consequently $h<n$, $W(h)=a$ and $W(Sh)\ne a$,
+so $c[P(a,h)]\ne0$. This gives the required point term.
+\end{proof}
+
+These constructions yield bounded induction in the point language,
+including $B,G$. Quantifiers $\forall j<n$ use the lemma, and
+existentials use negation. In particular the ordinary order axiom
+$x\le y\leftrightarrow\exists z\,(x+z=y)$ follows. For its
+forward direction induct on $y$ with witness bounded by $y$, taking
+zero at equality and incrementing the old witness otherwise.
+The converse uses $x\le x+z$. This also shows that one can use
+the displayed recursive order laws as the basic order axioms in
+$E$ with the usual induction scheme. Each fixed axiom in either
+of these familiar presentations has a fixed proof in the other.
+
+\subsection*{Recovering binary exponential}
+Before using any exponential axiom, we have bounded induction
+for the indicated operations, the recursive equations of addition
+and multiplication, and the order laws. We use the ordinary
+discretely ordered semiring rules. For clarity, associativity and
+distributivity follow by induction on the last factor or summand.
+Cancellation of $+z$ follows by induction on $z$ using injectivity.
+Order is linear by induction on a common bound $m$ for the two
+numbers, since a number below $Sm$ is at most $m$. One can use
+their sum as the bound. For $d>0$ the rule $d(Su)=du+d$
+then gives strict increase, by the difference characterization
+of order and distributivity.
+
+Write $A(x)=S(Bx)$ and $d=A(0)$. Row 12 says $A(Sx)=2A(x)$.
+The unknown $d$ is positive. Take the represented test $f$ with
+value $\one$ on $P(0,j)$ precisely when
+\[
+                \exists u\le j\ \ d(Su)=Sj
+\]
+and zero otherwise on such pairs. Its label comes from the bounded
+truth construction, with $d$ fixed. Put $H(n)=V_f[P(0,n)]$.
+We claim $H(dn)=n$ for all $n$. In the block of inputs
+$j=dn+r$, $0\le r<d$, the single hit is at $Sr=d$.
+Indeed $dn<Sj\le d(Sn)$, and strict increase implies any
+witness has $u=n$. Conversely $n\le dn\le j$, since $d>0$.
+At the last input $n$ is therefore an allowed witness.
+Induction on $r\le d$ gives $H(dn+r)=H(dn)$ for $r<d$
+and $H(dn+d)=S H(dn)$. Induction on $n$ proves the claim.
+
+Define the represented exponential $X(x)=H(A(x))$.
+Since $A(0)=d$, we have $X(0)=1$ and $dX(0)=A(0)$.
+If $dX(x)=A(x)$, then $A(Sx)=d(2X(x))$, so
+$X(Sx)=2X(x)$ by the claim. This proves $dX(x)=A(x)$
+by induction and yields both ordinary exponential axioms.
+In particular $X(x)\ge1$. Row 9 gives
+\[
+             S(G(Sx))=A(S(Gx))=2dX(Gx),
+\]
+so $G(Sx)\ge X(Gx)$. This derivation uses no seed for $G$.
+All the maps defining $X$ are fixed terms of the two-sorted
+language after expansion of their finitely many tests.
+
+\section{A finite ground translation}
+Let $U^-$ add to $E$ a function $G$ with
+$G(Sx)\ge2^{G(x)}$ and bounded induction in the expanded language.
+There is a fixed $U^-$-proof of $\mathsf{Tower}$ as in \cite{seed}.
+In detail, $G$ is increasing because $v<2^v$. For arbitrary $n$
+take $B=G(n+1)+1$. Through position $i\le n$, store a canonical
+tower prefix with digit $j$ at most $G(j+1)$ in blocks of $B$
+bits. Start with $1\le G(1)$, and append $2^{v_i}\le G(i+2)$
+when $i<n$. The common bound on prefix codes is $2^{B(n+1)}$.
+This is bounded induction in $U^-$. The upper interpretation
+used $G(0)=0$ by choice. The lower implication needs only the
+successor inequality.
+
+\begin{lemma}\label{ground}
+An ordinary $U$-refutation can be converted elementarily into a
+pure logical refutation with universal hypotheses, all of whose
+finite ground instance lists have propositional satisfying
+assignments in $E+\neg\Alarm$.
+\end{lemma}
+\begin{proof}
+Replace the tower axiom by the fixed proof in $U^-$. Use the
+recursive order axioms above and add predecessor with
+$p(0)=0$, $p(Sx)=x$, $x=0\lor Sp(x)=x$. Treat equality as a
+binary predicate with the equivalence and congruence laws for
+the original symbols, including predecessor, order and $G$.
+Ordinary substitution in formulas is proved from those laws by
+a traversal of the original term and formula syntax. Put the
+bounded matrices of the induction instances in a language with
+negation, conjunction and strict bounded universal quantification.
+Renaming and replacing the other bounded quantifiers are elementary
+proof operations with cuts retained.
+
+For each such matrix introduce a new predicate per occurrence
+of a subformula. Use the whole tuple of current slots, including
+unused ones. At an atom or Boolean connective impose its obvious
+quantifier-free equivalence with the atom or the corresponding
+combination of immediate predicates. At a bounded universal
+occurrence with new predicate $R$, body predicate $B$ and bound
+term $t=t(\vec a)$ use the universal closures of
+\begin{align*}
+ R(\vec a)\land j<t&\ \longrightarrow\ B(\vec a,j),\\
+ \neg R(\vec a)&\ \longrightarrow\ k(\vec a)<t\land
+                                \neg B(\vec a,k(\vec a)).
+\end{align*}
+Here $k$ is a fresh function for this occurrence. These clauses
+prove the equivalence with the bounded universal by first-order
+logic. Traverse the syntax to obtain the equivalence of the top
+predicate $A(\vec a,x)$ with the original induction matrix.
+Use the additional universal law, with a separate fresh function $l$,
+\[
+ A(\vec a,0)\land\neg A(\vec a,z)\ \longrightarrow\
+             A(\vec a,l(\vec a,z))\land\neg A(\vec a,Sl(\vec a,z)).
+\]
+This implies the required induction instance by logic, and no
+other use of the fresh symbols is needed in the translation.
+In particular no congruence for a fresh witness function is added.
+The language of the pure logical refutation has no built-in equality.
+The logical equivalence proofs use instantiation, generalization and
+propositional rules, without equality substitution for the new symbols.
+
+For a ground list, translate the arithmetic functions on the
+displayed tuples by the labels of the preceding section. Close
+parameter-free terms with the empty tuple $0$. Compile each new
+predicate as a zero-true test by the same Boolean constructions.
+On a bounded universal, first compile its body as a label $c$
+on $P(e,j)$ with $e=[\vec a]$, then test
+$V_c[P(e,t)]=e$. The bound is a term on the same tuple $e$.
+Use as $k(\vec a)$ exactly the raw point of Lemma~\ref{witness}.
+Concretely, pass the literal raw value of the ground term
+$t(\vec a)$ to that template. The bound computed by the compiled
+tuple map is equivalent to this value by term induction. Join the
+two at the input of $V_c$ by point congruence. They are never
+interchanged inside a label constructor or the gate-point operation.
+For $l(\vec a,z)$ take the gate point $h$ of the represented
+test of $A(\vec a,v)$ with $\vec a$ fixed. Under the premise
+$A(\vec a,0)\land\neg A(\vec a,z)$ the head equation gives
+$A(\vec a,h)$, and the gate at $z$ forces $\neg A(\vec a,Sh)$.
+These witness operations are terms in the two-sorted raw
+language, and may depend on the particular representative.
+They need no label for selection as a function of the parameters.
+The body test has already been compiled before forming the
+witness, since no fresh witness occurs in a defining matrix.
+
+For explicit uniformity, each basic arithmetic axiom, each Boolean
+test rule and the two implications of Lemma~\ref{witness} with
+its displayed witness are fixed universal quantifier-free
+consequences of $\A$. In the forward implication keep $j$ as a
+free slot before universal closure. The same applies to the
+last gate implication for an arbitrary test label. Take their
+templates by Lemma~\ref{finite}. At a variable occurrence use
+one right projection after the required left projections.
+At a function call form its tuple by zip and use composition.
+A pass up the expression tree on any supplied assignment thus
+proves that the compiled action gives the assigned interpretation.
+Use point equivalence and congruence of the fixed labels at
+all intermediate names. A pass up the Boolean syntax gives the
+truth clauses. Use the fixed bounded-quantifier template at the
+bound and body label for each requested instance. Identical
+applications of a fresh symbol are evaluated by the same raw
+expression on their syntactic arguments.
+
+Collect all these ground clauses, including both branches of
+every conditional calculation, before applying Lemma~\ref{finite}
+once. A single propositional assignment to the raw atoms
+therefore yields a satisfying assignment of the given ground
+list. There is no invocation of a choice of a maximal quotient
+inside $E$.
+
+The proof operations to form the new universal hypotheses and to
+insert their proofs are traversals of explicit strings with cuts
+retained. The ground compiler uses one constant-size template per
+operation, apart from projection paths and the linear formation
+of tuples. Store terms and substitutions as acyclic graphs.
+If the explicit input has length $n$, arities and sparse slot
+numbers in binary are at most $2^n$, or one may first renumber
+used slots consecutively. Each graph pass introduces polynomially
+many nodes in the expanded input length. With backward references
+each ground term node needs only its own local template and
+references to its children. A graph of $d$ nodes and fan-in at
+most $d$ unfolds to at most $(d+1)^{d+1}$ nodes. A fixed number
+of such expansions suffices. The proof arrays and truth assignments
+are consequently elementary by the bounds of Lemma~\ref{finite}.
+All checks are bounded inductions on the indicated finite scripts,
+also for nonstandard input lengths.
+\end{proof}
+
+\section{Where superexponentiation is used}
+\begin{lemma}\label{ordinary}
+$U\vdash \neg\Alarm\to\Con(U)$.
+\end{lemma}
+\begin{proof}
+From a putative refutation take the universal hypotheses of
+Lemma~\ref{ground}. Use the pure retained-context trees of
+\cite[\S3]{herbrand}. A context asserts all listed formulas in
+negation normal form. Keep the context in each child. A conjunction
+adds both conjuncts, a disjunction branches, a universal adds a
+term instance and an existential adds an instance at a fresh
+variable. Cut branches on opposite formulas. A complementary
+literal pair closes a branch. Conversion with cuts retained has
+elementary bounds by decomposition of identity, substitution and
+unfolding earlier references.
+
+We specify why the cut removal here fits the weaker theory $U$.
+Rank counts logical symbols, excluding terms. In merging trees
+for opposite cut sides with only lower cuts, a nonprincipal
+step takes a child against the other tree. For a principal
+conjunction, merge the conjunction child with the opposite tree,
+and the conjunction tree with each disjunction child. Assemble
+with two lower cuts. For a universal against an existential use
+the corresponding two calls, freshening the eigenvariable away
+from the joint context and the instantiating term. Substitute
+that term for the fresh variable in the second result and cut
+on the matrix. Dual cases interchange the trees. A surviving
+initial pair or a cut side already in the joint context needs
+only weakening. Thus each call takes a child on at least one
+side, with at most three calls made, as in
+\cite[Lemma 3]{herbrand}. The sum of premise heights strictly
+decreases. Calls can be generated first and assembled afterwards.
+Substitution is made on return and introduces no increase in
+logical rank or proof height.
+
+Here are size estimates for \emph{one} pass removing all cuts
+of maximal rank in an input tree of size $s\ge2$.
+Measure formulas and terms in tokens with variable names treated
+as single tokens temporarily. In a merge of trees of heights
+$h_1,h_2$, the height of the result is at most
+$3(h_1+h_2+2)$, by induction on the sum. This allows the two
+lower cuts, and weakening and renaming add no node. The bottom-up
+pass therefore keeps heights below $H=10^{s+3}$ by induction on
+the original subtree height. Suppose the largest individual
+formula or term at the inputs of a merge has length $L\ge2$.
+Before return, subsidiary calls see subtrees of these same
+inputs, up to renamings. Every substitution on return uses a
+term already there, of length at most $L$. Its effect on an
+individual formula is multiplication by at most $L+1$.
+There are at most $2H+2$ levels on any path through the merge.
+Hence $(2L+2)^{2H+5}$ bounds the new maximum length.
+After at most $s$ passes through individual original nodes,
+a common bound is
+\[
+                  (2s+2)^{(4H+12)^{s+2}} .
+\]
+This is elementary in $s$. The branching lists have at most
+$3^{2H+4}$ entries per merge. The contexts can be kept as sets,
+or as occurrence lists with old duplications shared and with only
+the two original contexts and the extensions on each branch.
+There are at most $2^{H+1}$ output tree nodes. Even bounding the
+number of retained occurrences by repeated doubling per level
+of a merge, iterated through at most $s$ nodes, is elementary.
+A fresh variable can be numbered beyond all input variables
+using the next unallocated number at a renaming. The number of
+renamings is bounded by scans of these same lists. Reinstating
+the variable indices, recording the intermediate trees, and
+checking the local inference rules therefore have elementary
+bounds for one rank pass.
+
+Put $E_0(x)=x$, $E_{j+1}(x)=2^{E_j(x)}$. Increase the fixed
+integer $d$ so that one pass with history fits $E_d(s+d)$, or
+$E_{d+1}(s)$ after increasing the height for small $s$.
+At most $s+1$ rank passes, including terminal literal cuts,
+fit a tower with height linear in $s$ plus a constant. In
+$U$ supply one coded tower with this enlarged height, taking
+an extra $s+2$ levels to dominate the starting size.
+Use bounded induction on the passes below its last value.
+This proves cut removal for the stated input in $U$.
+It uses no induction on an unbounded derivability predicate.
+
+In the cut-free result every quantified formula descends from
+a universal prefix of a hypothesis. Track these occurrences
+and their substitutions. There is no existential step.
+Collect the completed matrices, including roots with empty
+prefix, replacing unused free variables by zero. If their list
+were propositionally satisfiable one could follow a branch
+retaining all true quantifier-free formulas to a complementary
+literal pair. All these final operations are elementary in the
+cut-free tree. Lemma~\ref{ground} excludes this failure under
+$\neg\Alarm$, giving the assertion.
+\end{proof}
+
+\section{Controller and numerical inference}
+For the literal \textnormal{machine.tm} count states $0$ through
+$180$ as working and $181$ as halt. Its SHA-256 is
+\begin{center}\small
+\textnormal{b7065eefaa410b734e30380d0225fd2213799b3c248465281c1704511696d13f}.
+\end{center}
+The row file \textnormal{word.txt} has 238 letters. Its digits
+$\mathrm{Z,A,B,C}$ push $0,a,b,c$, $\mathrm{+}$ increments
+a raw integer, and $\mathrm{*}$ takes the two preceding values
+in order to $I$. The independent \textnormal{verify.py} checks the
+thirteen expressions in the displayed order, reads the table
+directly, compares the complete launch tape and runs two
+finite controller checks. One tracks all 202816 reachable
+positivity tuples of the abstract register analysis. The other
+uses merged upper bounds and checks 4398 phases on
+2998 sites. The largest window span is 333 moves.
+The initial cut at 430128 moves has 579 marks, head
+at $-10$ and state $99$.
+
+\begin{lemma}\label{literal}
+$E\vdash\Halt(M)\leftrightarrow\Alarm$.
+\end{lemma}
+\begin{proof}
+Use the file and window proof of \cite[\S\S2--4]{controller}
+and the bounded simulation in \cite{bounds}. The finite
+hypotheses on the given table are checked by the preceding
+replays. We detail the changes in the program-dependent
+parameters. Each row has shape $I(x,y)$ or an implication
+whose antecedent is an $I$-atom and whose consequent has the
+same recursive shape. The last row contains $\mathrm C$.
+These give the same detachment invariant, including the harmless
+extra headers $P(0,v)$, and the forced miss at rank zero.
+In the register file let $D(x,y)=(x+y)(x+y+1)/2+y$ temporarily
+denote list pairing, independently of the logical discriminator.
+
+At the cut the register values in order $O,T,R,B,C,L,S$ are
+$0,0,9,0,30,0,49$. The header is $931$. The ten blocks with
+$(a,b,c)=(k,0,40-k)$ for $k$ from $9$ down to $0$ give
+$130$ expressions. The first $128$ have minimum $28$.
+The largest term uses $1377$ bits. The first missing-register
+test has the effect of incoming cursor one and a stack debit.
+Since $D(x,y)-1=D(x+1,y-1)$ for $y>0$, this increases the
+$128$ retained expressions and header by one and changes the
+tail to $48=D(6,D(2,0))$. After the comparison the $130$ nips
+observe the shifted entries and $6$. The next $2$ is cleared
+before observation. Thus the regular epochs start at cursor two.
+
+For $d=13$ rows a command of tag $k+2$ produces $d(k+1)$
+ordinary entries as in \cite[\S1]{bounds}. The epoch cursor
+$x$ has residual at most $x/4$ after one fetch. Up to $2x$ blocks
+give at most $26x$ ordinary entries and hence at most $27x+1$
+commands through the bottom pop. For an epoch horizon $N$
+we may retain
+\[
+ J=2^{14}(N+1)^2,\qquad Z_j=2^{2^{10+80j}},\qquad T(N)=Z_J^{12}.
+\]
+Indeed the launch after the cut takes fewer than $4096$ stages
+and a regular epoch takes at most $7(27x+1)+240(2x)$, with
+$x\le 2N$. A block has $238$ letters and two overhead stages.
+The one-stage bound $z\mapsto z^{2^{80}}$, the file bound
+and the bound of $333$ moves per window phase remain unchanged.
+Store up to $26x+1$ ordinary entries at command boundaries
+and $238$ more during a postfix block. The same elementary
+array bounds verify all prefixes. Conversely a halting prefix
+of length $t$ needs at most $t+1$ epochs of this simulation.
+The derivations on the live entries can be stored by earlier
+line indices, as in \cite[\S4]{bounds}.
+
+In the detecting word a sweep now uses one row command at
+rank zero and twelve zero nips. Clearing and promotion cost
+$27$ and $14$ commands. A row with $m=13(a+c)$ chronological
+outputs costs $m+42$ commands. Indeed, following the clearing
+word and row command there are $m-1-i$ nips to the requested
+output $i$, promotion, and $i+1$ further nips. A detachment
+contributes $29$ commands besides its two premise words,
+and the final detection costs fifteen. The last-row guard
+ensures $i\le m-1$. For proof code $r$ with all fields at
+most $r$, one can thus keep the bounds
+\[
+ L=64(r+2)2^{r+1},\qquad K=2^{2^{r+6+6L}},\qquad N_*=8K^4
+\]
+on word length, serialized cursor and detecting epoch.
+The occurrence proof of \cite[\S3]{bounds} uses only cursor
+pairing and sufficient stack depth. Its initial row command
+now supplies $13(k+2)$ entries at residual cursor $k$.
+These substitutions give bounded induction on the words,
+epoch lists and tapes exactly as in that proof.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Use Lemmas~\ref{upper}, \ref{ordinary} and \ref{literal}.
+For the numerical statement work in $E+\Con(U)$.
+We have $\Div$. Given any $n\ge181$ and $m$, pad the machine
+with unused states and rename its halt destination. Compute the
+first $m$ steps. The surviving rectangular history provides an
+elementarily printable $U$-proof of survival on the supplied
+numerals. A $U$-proof of $\UB(n,m)$ would give a $U$-proof of
+$\Div$, then of $\Con(U)$ by the fixed implication proved
+\emph{in $U$}. A fixed formalized second incompleteness proof
+in $U$ gives $\Con(U)\to\neg\Prv_U(\ulcorner\Con(U)\urcorner)$.
+Verification of a supplied proof on numerals and cuts with
+these fixed proofs therefore give a $U$-refutation by elementary
+proof operations, as in \cite[\S2]{LT}. This contradicts $\Con(U)$.
+Under arithmetic $1$-consistency the false $\Sigma_1$ assertion
+$\Halt(M)$ is also unprovable. The numerical argument alone
+uses ordinary consistency.
+\end{proof}
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{LT} \emph{A 164-state Busy Beaver bound from unbounded
+Laver periods}, \textnormal{LT164.tex}.
+\bibitem{ordinary} \emph{Ordinary consistency and the numerical
+alarm of the 164-state program}, \textnormal{Ordinary.tex}.
+\bibitem{herbrand} \emph{Eliminating the first-level function from
+a Laver consistency test}, \textnormal{RelativeHerbrand.tex}.
+\bibitem{controller} The 164-state numerical-controller companion,
+\textnormal{qc0-164/companion.tex}.
+\bibitem{bounds} \emph{Elementary bounds for two binary
+proof-search controllers}, \textnormal{ControllerTransfer.tex}.
+\bibitem{seed} \emph{Ordinary SEFA in 305 working states},
+\textnormal{sefa305/readme-proof.md}, section on dropping the initial
+condition.
+\end{thebibliography}
+\end{document}

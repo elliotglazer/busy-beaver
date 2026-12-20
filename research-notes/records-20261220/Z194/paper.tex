@@ -1,0 +1,312 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage[a4paper,top=24mm,bottom=25mm,left=28mm,right=28mm,headheight=14pt]{geometry}
+\usepackage{xcolor}
+\definecolor{ink}{RGB}{30,63,110}
+\usepackage[colorlinks=true,allcolors=ink,pdfdisplaydoctitle=true]{hyperref}
+\setlength\emergencystretch{1.6em}
+\raggedbottom
+\newcommand{\E}{\mathsf{EFA}}
+\newcommand{\R}{\mathsf{PRA}}
+\newcommand{\Con}{\operatorname{Con}}
+\newcommand{\Div}{\mathsf{Div}}
+\newcommand{\Prv}{\operatorname{Pr}}
+\newcommand{\Al}{\mathsf{Alarm}}
+\newcommand{\A}{\mathcal A}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\pp}{\widehat P}
+\newcommand{\same}{\mathrel{\asymp}}
+\newcommand{\ub}{\operatorname{UB}}
+\newcommand{\refbase}{https://github.com/elliotglazer/busy-beaver/blob/2c0f7ee79d7db21385360dde2bff2daa8ef43c1f/research-notes/lt164-20261219}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\Z}{\mathsf{Z}}
+\newcommand{\mem}{\mathrel{\epsilon}}
+\newcommand{\bis}{\mathrel{\sim}}
+\newcommand{\ax}{\mathsf{AX}}
+\newcommand{\tagged}{\mathcal H}
+\newcommand{\gph}{\mathsf{G}}
+\newcommand{\cmp}{\mathsf C}
+\newcommand{\zipp}{\mathsf J}
+\newcommand{\secc}{\mathsf L}
+\newcommand{\qq}{\mathsf Q}
+\newcommand{\ii}{\iota}
+\title[Zermelo set theory in 194 states]{A product construction for Zermelo set theory in 194 states}
+\date{20 December 2026}
+\begin{document}
+\begin{abstract}
+We give a binary machine and a paper proof that elementary arithmetic with the consistency of Zermelo set theory excludes any numerical upper bound on the 194-state Busy Beaver value provable in that set theory. Two features of a small proof language make the construction work. First, the operation for quantification gives a truth test, while a separate numerical name supplies a witness only for a particular argument. Second, products suffice to combine the carriers of two pointed graphs. One special instance of the product law supplies Infinity. The interpretation uses no choice of witnesses indexed by a set and no Replacement.
+\end{abstract}
+\maketitle
+
+\section{Result and conventions}
+Write $\Z$ for first-order set theory with Extensionality, Empty Set, Pairing, Union, Power Set, Infinity in the inductive-set form, Foundation and full Separation with parameters. Write $\E=I\Delta_0+\exp$. All consistency statements use ordinary first-order proofs with cuts and elementary syntactic checking. We allow explicit earlier-line references. For the table \texttt{machine.tm} in the accompanying folder let $\Div$ be absence of a finite halting computation on the blank tape. Let $\ub(n,m)$ assert that every halting binary $n$-state blank-tape machine halts within $m$ moves, counting the last move.
+\begin{theorem}\label{main}
+The machine with $194$ working states satisfies
+\[
+\begin{aligned}
+ \E &\vdash \Con(\Z)\longrightarrow\Div,\\
+ \Z &\vdash \Div\longleftrightarrow\Con(\Z),\\
+ \E+\Con(\Z) &\vdash
+ \forall n\ge194\ \forall m\ \neg\Prv_{\Z}
+       (\ulcorner\ub(\dot n,\dot m)\urcorner).
+\end{aligned}
+\]
+\end{theorem}
+The third assertion excludes a proof of any numerical value of $\mathrm{BB}(n)$ in $\Z$. Under arithmetic $1$-consistency the particular machine is also undecidable there. We do not claim the second assertion over $\E$. Its reverse-model argument takes place inside $\Z$.
+
+The architecture uses an equality calculus with unary actions derived from the NF controller \cite{nf}. The target is ordinary $\Z$. A point may carry a membership column without being identified with its extension. We obtain extensional sets by pointed graphs twice, in opposite directions. In one direction their vertices are ordinary sets. In the other they are points of an algebra constructed from the absence of a derivation.
+
+\section{The fifteen rows}
+For numerical names let
+\[
+ I(x,y)=(x+y)(x+y+1)+2x,\qquad E(x,y)=I(x,y)+1 .
+\]
+These enumerate even and odd numbers respectively, with unique ordered coordinates. Both arguments of a positive code are strictly smaller. In formula position write $x\doteq y$ for $I(x,y)$ and $x\to y$ for $E(x,y)$. A derivation begins with $0$, may enter any row instance, and may detach $y$ from $x$ and $E(x,y)$. Write $\Al$ for the existence of a derivation ending in $2=I(0,1)$.
+A name can independently denote a point and, if positive, a unary action. The numerical definitions in these positions are
+\[
+\begin{aligned}
+ f[x]&=I(x,f), &P(x,y)&=E(y,x), &N(x)&=I(x,0),\\
+ \ell&=2, &r&=10, &\ii&=N(1)=4,\\
+ \cmp(c,k)&=I(k,c), &\zipp(c,k)&=E(k,c),&
+ \secc_c&=E(c,0),\\
+ D(x,y)&=1[P(x,y)], &M(x,y)&=4[P(x,y)],&
+ \qq_c&=E(0,c),\\
+ w(c,a)&=N(I(a,c)), &v(c,a)&=N(E(a,c)),&
+ h_c&=N(E(c,0)),\\
+ S_c(b)&=N(I(I(c,b),0)).
+\end{aligned}
+\]
+$N$ forms a point name. There is no action of label zero. In particular $\ii$ as a point and $4$ as an action have separate interpretations. For the following table let $w=w(c,a)$, $v=v(c,a)$ and $k=a+1$. Take $a,b\ge0$, $c>0$ in all rows and $a>0$ additionally in the last.
+\begin{center}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}rl@{}}
+1&$M(D(M(a,\ell[c]),D(M(b,r[c]),P(a,b))),h_c)\doteq0$\\
+2&$r[P(a,b)]\doteq b$\\
+3&$h_{P(\ii,\ii)}\doteq\ii$\\
+4&$D(0,c)\doteq c$\\
+5&$c\doteq b\to\secc_c[a]\doteq P(a,b)$\\
+6&$D(D(M(a,b),c[a]),1)\doteq M(a,S_c(b))$\\
+7&$D(c[P(a,b)],\qq_c[a])\doteq0$\\
+8&$D(a,c[a])\doteq D(a,c[0])$\\
+9&$b\doteq a\to c[b]\doteq c[a]$\\
+10&$c\doteq b\to(c\doteq a\to b\doteq a)$\\
+11&$M(D(D(M(v,a),M(v,c)),a),h_c)\doteq0$\\
+12&$\ell[P(a,b)]\doteq a$\\
+13&$\qq_c[a]\doteq c[P(a,w)]$\\
+14&$\cmp(c,k)[b]\doteq c[k[b]]$\\
+15&$\zipp(c,a)[b]\doteq P(c[b],a[b])$
+\end{tabular}
+\end{center}
+The postfix encoding uses \texttt{A,B,C,Z} to push $a,b,c,0$, \texttt{+} for successor and \texttt{*} for $I$ in written order. The constants $1,2,4,10$ are written \texttt{Z+}, \texttt{Z++}, \texttt{Z+Z*}, \texttt{Z++Z*}. The independent expansion in \texttt{check.py} compares each letter, not just the numerical values.
+
+\section{From a derivation to a refutation of set theory}
+\begin{lemma}\label{upper}
+$\E\vdash\Al\to\neg\Con(\Z)$.
+\end{lemma}
+\begin{proof}
+We describe a proof transformation. The graph arguments that supply its templates are in $\Z$.
+
+\smallskip\noindent
+\emph{Objects.} Use the definable class of pointed directed graphs with set carriers. Edges go from child to parent. Require every nonempty subset of the carrier to have an element with no child in that subset. There is no reachability requirement.
+For two such graphs let equivalence, denoted by $\sim$, mean that some relation containing the root pair matches children in both directions at every related pair. This is bisimulation, an equivalence by identity, converse and composition. Interpret $X\mem Y$ by saying that some child of the root of $Y$, made the new root of that graph, is equivalent to $X$. This respects equivalence. Conversely, equality of all child classes is sufficient for equivalence. In the product of carriers separate the pairs with equivalent repointings and add the root pair. Each old pair matches by its own witnessing relation and the root pair by hypothesis. This proves extensionality in this reading. No quotient of a proper class is needed.
+
+Write $z$ for the empty object, realized by an isolated vertex. To pair two objects take disjoint copies and a new root over the two designated points. To separate some members, add a root over precisely the selected children of an old root. The selected property can be any invariant formula on repointings. These constructions preserve well-foundedness. Iterated pairing gives the usual injective Kuratowski operation $K$.
+
+\smallskip\noindent
+\emph{A set bound for graph presentations.} Let $W=\omega$ or $W=(D\sqcup\{*\})\times\omega$ with a tagged extra point. It admits injections of two disjoint copies of itself and finitely many extra vertices into itself by using the numerical coordinate $2n+j+k$ for copy $j<2$ and reserving the first $k$ levels. A graph with a carrier embedding in $W$ can be copied using Separation on $W$ and its square. All pointed graphs on subsets of $W$ form a set, using power sets and finite products. Take disjoint copies indexed by the codes of these graphs and place a root above all indicated vertices. The new carrier is a subset of a tagged product with a singleton adjoined. Every nonempty subset meeting a copy has a minimal member there, and the remaining case is a singleton. Denote this graph by $\tagged_W$.
+
+The members of $\tagged_W$ are exactly the objects admitting a presentation on a subset of $W$. This class includes $z$ and is closed under repointing, unordered pairing and $K$. If $B\subseteq_* A$ means that every $\mem$-member of $B$ is a member of $A$, and $A\mem\tagged_W$, then $B\mem\tagged_W$. Indeed separate the children of a small presentation of $A$ whose repointings belong to $B$. The new root realizes $B$ by extensionality and still fits in $W$. This reasoning bounds \emph{some} presentation even for objects initially given on very large carriers.
+
+\smallskip\noindent
+\emph{The exceptional pair.} Fix $J=\tagged_\omega$ before interpreting any numerical name, and put
+\[
+ p_*(X,Y)=
+ \begin{cases}
+ z& X\sim J\text{ and }Y\sim J,\\
+ K(X,Y)&\text{otherwise}.
+ \end{cases}
+\]
+Since Kuratowski pairs are nonempty, $p_*$ is injective modulo $\sim$. Decode $z$ as $(J,J)$. Off the whole image take both projections to be $z$. As $z\mem J$, $J\not\sim z$ and $o=p_*(z,z)\not\sim z$. On point values read $0,1$ as $z,o$ respectively. Read $P$ as $p_*$. The special choice makes it possible for one numerical hull name to serve both rows 1 and 11. Its index represents the empty object, although its projections are both $J$.
+
+\smallskip\noindent
+\emph{Interpreting finite lists.} Use graph variables $V_j$ for points. A positive label $j$ specifies an invariant formula giving a total operation $F_j$ on graphs up to $\sim$. Only a finite initial segment will be introduced. The four primitive actions are $\ell,r$ as above and the uncurried forms of
+\[
+ D(X,Y)=
+ \begin{cases}Y& X\sim z,\\ z& X\not\sim z,\end{cases}
+ \qquad
+ M(X,Y)=
+ \begin{cases}z& X\mem Y,\\ o& X\not\mem Y.\end{cases}
+\]
+Both binary actions use the same $p_*$ decoding on pair inputs and may simply return $z$ outside its range. A code with two positive fields is composition as in row 14 if even and pointwise pairing as in row 15 if odd. The two odd cases with one zero field for $c>0$ give the section $X\mapsto p_*(X,V_c)$ and the operation
+\[
+ F_{\qq_c}(X)=
+ \begin{cases}
+ z&\exists Y\ F_c(p_*(X,Y))\sim z,\\
+ F_c(p_*(X,z))&\text{otherwise}.
+ \end{cases}
+\]
+The quantifier ranges over graph codes. Neither case requires a choice function. The four primitive labels do not overlap these cases. Every remaining positive label returns $z$.
+
+Give $V_0$ value $z$, $V_{P(a,b)}$ value $p_*(V_a,V_b)$ and $V_{c[a]}$ value $F_c(V_a)$ for positive $c$. For the remaining positive names $N(u)$ use the following prescriptions.
+\begin{enumerate}
+\item Interpret $\ii=N(1)$ as $J$. For $h_c$ use $J$ when the raw number $c$ is $s=P(\ii,\ii)=81$. Otherwise use $\tagged_W$ with $D$ the disjoint union of the carriers of $V_c$ and $J$ in the definition of $W$.
+\item For $w(c,a)$ use any witness in the first case for $F_{\qq_c}(V_a)$ if it holds, and $z$ otherwise. This single value realizes row 13. The definition of $F_{\qq_c}$ already gives row 7 for every $b$.
+\item For $v(c,a)$ use a member of $V_a$ outside $V_c$ if one exists, and $z$ otherwise. For $S_c(b)$ separate those members $U$ of $V_b$ with $F_c(U)\not\sim z$. Unused point names receive $z$.
+\end{enumerate}
+The arguments of $N$ in this list are $1$, $E(c,0)$, $I(a,c)$, $E(a,c)$ and $I(I(c,b),0)$. They are positive and disjoint for $c>0$, by parity and which field vanishes. The selected witnesses are associated to raw names. Even when $V_a\sim V_b$ there is no demand for agreement between choices made under distinct names. The same name at separate occurrences always has one value. Each definition refers only to earlier names and fixed graph parameters.
+
+For row 1 the gated point is either $z$ or the pair of two members of the respective projections of $V_c$. At $c\ne s$ the hull contains $V_c,J$ and their members at every fixed finite depth. Ordinary pair components occur at depth two. If $V_c\sim z$ the projections are $J$. Thus the required point belongs to the hull in all cases. At $c=s$ we have $V_c\sim z$ with projections $J,J$. Pairs of members of $J$ still have countable presentations, as does $z$. This proves row 1 there too, and row 3 holds by construction.
+
+In row 11 the inner gate returns $o$ when a counterexample to $V_a\subseteq_* V_c$ was chosen. The next gate then returns $z$. Otherwise the inner gate returns $z$ and membership of $V_a$ follows from the subset property of the hull. At $c=s$ the only subset of $z$ up to equivalence is $z$, which belongs to $J$. Thus the exceptional assignment is legitimate for both purposes. Row 6 follows by considering membership and then whether $F_c$ gives $z$. Rows 2 and 12 use injectivity. The remaining assertions follow from equality, invariance and the definitions, with row 8 split according to $V_a\sim z$.
+
+\smallskip\noindent
+\emph{Printing without evaluating.} For an input proof of code $d$ choose $B$ bounding all raw names in its definitions, also including the interpreted labels and all fields needed to unfold the formulas. With explicit parameter fields and a fixed number of constructors per row one may take $B$ to be a fixed polynomial in $d+2$ of sufficiently high degree. Decomposition of a numerical formula strictly decreases except at the atomic formula $0$, which is not decomposed as an implication.
+
+Maintain one conjunction $\Gamma_j$ for the graph variables through index $j$. Using the preceding definitions, prove in $\Z$ that each $\Gamma_{j-1}$ extends to $\Gamma_j$ and that the new map formula is total and invariant up to equivalence. Interleave these steps by index. A witness provision is an existential extension under the previous context. It uses classical cases on a single formula. No function assigning witnesses to an arbitrary family is needed. Eliminate the existential extensions in reverse order, retaining earlier lines by cut. Equivalently, first prove the existential closure of $\Gamma_B$. Under this context translate even formulas as graph equivalences and odd ones as implications. Insert the instances proved above and copy detachments. The last line says $z\sim o$, a contradiction.
+
+For the size bound write the maps relationally, using fresh intermediate variables for composition. The formulas at an index have a fixed number of copies of earlier formulas with variables as arguments. Their tree sizes are bounded by $2^{\mathrm{poly}(B+d+2)}$, first counting nodes and then allowing variable numbers of polynomial bit length. The context adds only $B+1$ conjuncts. The proofs of the carrier facts and all rule cases are fixed templates, including instances of Separation in which a displayed predicate is inserted. Concatenation with references, instantiation and propositional reasoning on these strings take at most an exponential in a polynomial of their total size. Even tree expansion and coding add just a fixed number of exponentials. Bounded induction verifies the strings, hypotheses and line references at every prefix inside these bounds. This is a syntactic construction in $\E$ and uses no truth predicate for $\Z$.
+\end{proof}
+
+\section{The quotient and its sets}
+Work in $\Z$ and assume $\neg\Al$. Let $x\,R\,y$ mean derivability of $I(x,y)$. By Separation this is a relation on $\omega$ with $0\mathrel{\not R}1$.
+\begin{lemma}
+$R$ is an equivalence respecting pairing and each fixed positive action. Every point has a positive name.
+\end{lemma}
+\begin{proof}
+The positive source $\ell[P(x,0)]$ is related to $x$. Row 10 with this source twice gives $x\,R\,x$. An edge with positive source therefore reverses. This gives transitivity among positive names. Put $\eta(x)=\ell[\secc_1[x]]$. By rows 5 and 9 it is related to $\ell[P(x,1)]$, with both names positive. Reversing and applying rows 12 and 10 gives $\eta(x)\,R\,x$.
+Row 9 twice lifts $x\,R\,y$ to $\eta(x)\,R\,\eta(y)$. Conversely reverse the latter and combine it with $\eta(y)\,R\,y$ to get $\eta(x)\,R\,y$. With $\eta(x)\,R\,x$ this implies $x\,R\,y$. This proves equivalence. In row 5 take a common positive representative for equivalent second coordinates. Row 9 handles the variable first coordinate.
+\end{proof}
+Projecting sections gives the identity and every constant action. Rows 14 and 15 supply composition and pointwise pairing. Hence any further equivalence stable under the positive actions respects pairing in both coordinates.
+
+Maximize such an equivalence extending $R$ subject to keeping $0,1$ apart. Enumerate raw pairs. At each step include the next pair and close under equivalence and the actions if the resulting relation still separates $0,1$. Form the closure by intersection in $\mathcal P(\omega^2)$. The increasing union is stable and maximal, since any admissible enlargement would have allowed its extra pair at the earlier stage. Realize the quotient $X$ by least names in $\omega$. All labels retain their individual actions. Every point has a positive name, so row 4 gives $D(0,x)=x$ for every point. Rows 5, 9 and 10 have already served their purpose before enlargement. We do not pass implications to an arbitrary quotient or infer that $h,S,w,v$ are functions on point values.
+
+\begin{lemma}
+With truth coded by zero, the actions represent Boolean operations and quantification over points. Every point occurs in some membership column. Equality of points is represented.
+\end{lemma}
+\begin{proof}
+Apply rows 7 and 13 to a constant $p$ to get $D(p,p)=0$. Row 8 at the identity gives $D(p,0)=0$. If $p\ne0$, the equivalence
+\[
+ x\equiv y\ \Longleftrightarrow\ \forall f\ D(p,f[x])=D(p,f[y])
+\]
+
+is stable by composition. Row 8 identifies $p$ with $0$ in it. Hence by maximality this equivalence identifies $0,1$. Taking the identity for $f$ gives $D(p,1)=0$. Thus $D(u,1)$ negates the zero test and double negation gives its bit. On bits $D$ is implication. These facts require no general evaluation rule for $D(p,t)$ when $t$ is outside the bits.
+
+Rows 7 and 13 give
+\[
+ \qq_c[e]=0\quad\Longleftrightarrow\quad
+          \exists b\ c[P(e,b)]=0 .
+\]
+Indeed, the forward implication uses the point named by $w(c,e)$, and the reverse uses $D(0,t)=t$. The action $\qq_c$ can therefore be used for a quantifier. Only the truth test needs to be represented. Projections, sections, composition and pointwise pairing produce the other operations on tuples.
+
+Write $x\mem A$ for $M(x,A)=0$ on the quotient. Call a point used in this way a column. By row 6 one can retain, inside any column $A$, exactly those members passing a given represented test. Use the negated bit of that test for $c[a]$. In particular the constant $1$ makes a copy $A'$ with the same members as $A$ and with $M(x,A')$ always a bit. For any column $b\subseteq A$ choose a fixed positive name $c$ of $A'$. We have $D(M(v,b),M(v,c))=0$ for every $v$, by the two bit cases. Row 11 gives $b\mem h_c$. The same $h_c$ works for all these $b$, including $A$.
+
+Agreement of the zero tests under every represented action is a stable equivalence separating $0,1$, hence is identity. Given $x\ne y$, orient a distinguishing test to keep $x$ and discard $y$ in some column containing $x$. It follows that
+\[
+ x=y\quad\Longleftrightarrow\quad \forall A\ (x\mem A\leftrightarrow y\mem A).
+\]
+This formula uses occurrence in columns. The columns themselves need not be extensional. Quantification and the Boolean operations now represent equality, and by induction every fixed first-order point predicate with parameters.
+\end{proof}
+
+Thus we have Separation inside columns. Separating in $h_c$ as above gives the exact power column of $A$, whose members are all the \emph{literal} subsets. By row 1 at $c=P(A,B)$ all pairs of members of $A,B$ occur in $h_c$. Separate to get the exact product $A\times B$. For the one raw name $s=P(\ii,\ii)$ the value of $h_s$ is $\ii$. Row 11 at $b=0$ implies $0\mem h_s$ since $D(p,0)=0$ for every $p$. The product bound gives closure of $\ii$ under $P$, and therefore $1=P(0,0)\mem\ii$.
+
+\section{The reverse graph construction}
+Use pointed graphs $G[p]=P(A,P(R,p))$ with a column $A$, a literal relation $R\subseteq A\times A$ and $p\mem A$. Write $xRy$ for $P(x,y)\mem R$. Require that every nonempty literal subset of $A$ have an $R$-minimal vertex. Validity $\Gamma$ is a fixed first-order point predicate. Use bisimulation again, now requiring a literal relation in the product of the vertex columns. It is an equivalence by separating the identity, converse and relational composite in products.
+
+Give the class of $G[p]$ as members the classes of the $G[x]$ with $xRp$. Matching of children makes this well-defined. If two roots have the same member classes, separate in the product of vertex columns all pairs of bisimilar repointings together with the root pair. Each old pair matches within the new relation by its own witness, and the root pair matches by the hypothesis. Thus the relation is a bisimulation and Extensionality holds. Write $\operatorname{Mem}$ for the fixed formula saying a graph is bisimilar to a repointing to some child of the other root.
+
+To combine nonempty carriers $A,B$, take anchors $a\mem A,b\mem B$ and $t\mem\ii$ distinct from $0,1$. Such $t$ exists since $P(0,1),P(1,0)$ are distinct and both differ from $1$. Separate inside $\ii\times(A\times B)$ the copies and new root
+\[
+ j_0(x)=P(0,P(x,b)),\qquad j_1(y)=P(1,P(a,y)),\qquad
+ \rho=P(t,P(a,b)).
+\]
+For a single copy take $B=A$ and omit the second image. For a resulting vertex column $V$, separate the desired edges inside $V\times V$. Copy old internal edges and put any new layer above the old copies, with the fresh root last. A nonempty literal subset meeting an old copy pulls back to a literal subset of the old carrier, so has a minimal point. Otherwise take a member of the new layer if possible and the root if necessary. Tagging bisimulations separated in products preserve the classes of the old vertices.
+
+A one-vertex graph with no edges gives the empty set. Put a root above the two old roots for Pairing and above all grandchildren of a root for Union. For Foundation in a nonempty graph object use a minimal vertex in
+\[
+ \{u\mem A:\exists x\mem A\ (xRp\ \land\ G[u]\bis G[x])\}.
+\]
+
+Its class is a member with no member in common with the given object.
+
+For Power Set take the child column $C$ of the given root, and for the second carrier take its literal power column $B$, which contains an empty column. Give $j_1(b')$ as children all $j_0(x)$ with $x\mem b'$, and give the fresh root all of these layer vertices $j_1(b')$ as children. Any subset represented by $F[q]$ occurs. Indeed, separate in $C$ just the $x$ for which $\operatorname{Mem}(G[x],F[q])$. The resulting column occurs in $B$, and Extensionality identifies its layer vertex with the proposed subset. No choice of representatives indexed by the subsets is used.
+
+For Infinity choose $k$ from $0,1$ different from $r[0]$. On $\ii$ the map $s(x)=P(x,k)$ is injective and misses $0$ by projection. Intersect all literal subsets of $\ii$ containing $0$ and closed under $s$ by Separation to get $U$. In $U\times U$ put $m<n$ just when every $s$-closed literal subset of $U$ containing $s(m)$ contains $n$. There are no predecessors of $0$ by the example $U\setminus\{0\}$, and
+\[
+ m<s(n)\quad\Longleftrightarrow\quad m<n\ \lor\ m=n.
+\]
+Indeed, if $m\ne n$ and $m\nless n$, remove $s(n)$ from a witnessing subset. This preserves closure by injectivity and the absence of $n$. The converse follows by closure. If a nonempty literal subset had no minimal member, the points with no predecessor in it would form an $s$-closed column containing $0$ and disjoint from that subset, contradicting minimality of $U$. Add a root above all vertices of this graph. Vertex zero represents the empty set and $s(n)$ represents the von Neumann successor of the set at $n$.
+
+\section{Uniform Separation and internal soundness}
+All constructions in this section take place inside the host $\Z$. They cover arbitrary codes that the host regards as finite.
+
+For recursion into a fixed host set $B$, use finite histories in $\mathcal P(\omega\times B)$. By induction a uniquely specified total step gives a unique history of each finite length. Separate its outputs in $\omega\times B$ to obtain the sequence. The argument covers the maximal quotient above with $B=\mathcal P(\omega^2)$ and the following tuple and truth recursions. Host binary products use Kuratowski pairs in a double power set of a binary union.
+
+The valid graph codes form a host subset of $X\subseteq\omega$. Pass to least valid codes for bisimulation classes, giving a projection $\pi$ to a host set $Y$ carrying the relation $\operatorname{Mem}$. Assignments in $Y^\omega$ form a subset of $\mathcal P(\omega\times Y)$. Build truth tables by formula depth with
+$B=\mathcal P(\omega\times Y^\omega)$, starting with the empty table. At depth $d+1$ evaluate formulas of depth at most $d$ by the atomic clauses and the previous table for immediate constituents. By induction the tables agree on common entries, so the union gives satisfaction for the set structure on $Y$.
+
+For an assignment $\alpha$ of valid graph codes put $t_0=0$ and $t_{j+1}=P(t_j,\alpha(j))$. Projections retrieve the entries of $t_n$. For every $i<n$ there is a represented map on $P(t_n,v)$ updating coordinate $i$ to $v$, by rebuilding the tuple with projections and pointwise pairing. The existence of these labels follows by induction on the lengths of the lists of projections and appends.
+
+By host induction on formula depth, for any code $\varphi$ and $n$ exceeding all variable indices, including bound ones, there is a single positive label $d$ taking bit values on all such tuples with
+\[
+ d[t_n(\alpha)]=0\ \Longleftrightarrow\
+ \operatorname{Sat}_Y(\varphi,\pi\circ\alpha).
+\]
+Atomic formulas use the fixed point predicates for bisimulation and membership. Boolean operations act on bits. For $\exists v_i\,\psi$ conjoin validity of $v$ with the normalized bit of the subformula test at the updated tuple, normalizing even when $v$ is invalid. Apply the represented existential operation to the resulting test of $P(t_n,v)$. Every representative is a valid code. This proves the clause without requiring a simultaneous choice of labels for all formulas.
+
+For a coded Separation instance at $G[p]$ fix the parameter codes, and use the represented map $x\mapsto P(A,P(R,x))$ to insert the repointing at the free element variable. Restrict the child column of $p$ by the resulting truth test. Place a new root above the copies of exactly these children by the single-copy construction. This realizes the required subset because truth depends only on the projected assignment. We have verified the entire axiom predicate in one host proof. Soundness by induction on a coded derivation, with unrestricted cuts, now proves
+\[
+                  \Z\vdash\neg\Al\to\Con(\Z).
+\]
+
+\section{Literal implementation}
+\begin{lemma}\label{controller}
+$\E\vdash \neg\Div\leftrightarrow \Al$.
+\end{lemma}
+\begin{proof}
+This is the 15-row specialization of the controller argument of \cite{evidence}. We specify the finite data, changes of constants and both unbounded implications. The SHA-256 digest of the table with the supplied line endings is
+\begin{center}\small
+\texttt{4bcac70d7f94a4604d01d22bf5331456624650968f076c358cdb256a635ff91e}.
+\end{center}
+The only halt entry is $(44,0,0,L,194)$. Running \texttt{python -B -S check.py} reconstructs the table from its grammar and identifications, checks all $15$ expression trees and replays the launch. At time $431118$ the state is $99$ and the head is $-10$ from the start. Padding is $443$, the registers $(O,T,R,B,C,L,S)$ are $(0,0,9,0,30,0,49)$, and the cursor is still missing. The file tiles are unchanged. The test of the instruction windows at entry $3935$ in the numbering of \texttt{physical.py} and all reachable sites covers $3984$ sites, $5845$ phase cases in \texttt{physical.py}, and span at most $333$. The independent traversal also checks all $3984$ windows. It partitions them into $5452$ phase cases. These fixed numeral checks supply the hypotheses of the file induction and the local window argument of the unary companion in \cite{evidence}. The file induction uses the thirteen local tape identities for scans, stripping, carrying, returning and testing the unary blocks. It proves one request for arbitrary register lengths. Sample requests alone would be insufficient.
+
+Write $p(x,y)=(x+y)(x+y+1)/2+y$, $H(x)=E(0,x)$. At launch the header is $931$. Ten blocks give $150$ values. The first $148$ have minimum $238$. The exceptional first cursor test at $3967$ installs cursor one at the cost of one unit of the packed list. Since $p(x,y)-1=p(x+1,y-1)$ for $y>0$, the $148$ values and header increase by one, leaving $48=p(6,p(2,0))$. The initial mode observes zero. The $150$ nips observe the shifted items and six. Reset hides the two. Thus the first regular epoch begins at cursor two with hidden bottom three, empty ordinary list and zero top, cache and parameter.
+
+One command consumes cursor $p(u,p(e,w))$ leaving $w$. Let $t,h,v$ denote entering top, cache and parameter plus $e$, respectively. Tag $0$ observes $h$ (halting at two), keeps $t,v$ and pops to the cache. Tag $1$ compares $h$ with $E(t,v)$, sets top to $v$ on success and zero otherwise, clears the parameter, observes zero and pops. Denote these commands by nip and mode. Tag $k+2$ executes $\mathrm{AX}(k,e)$, emitting $m=15(k+1)$ values $F_1,\ldots,F_m$ at
+\[
+ (a,b,c)=(k-j,v,h+j+1),\qquad 0\le j\le k.
+\]
+The final value is at least $h+k+1$ because it contains $c$. The forced comparison fails and discards precisely the output with a possibly invalid last-row guard. Top and parameter become zero, cache becomes $F_{m-1}$, and the list gains $F_{m-2},\ldots,F_1,H(h),t$ in that order. Popping the hidden bottom resets top and cache before observation, advances the cursor by the old bottom and increments the bottom.
+
+Inductively annotate every live item except the hidden bottom by a proof pointer or an $H$-wrapper of another annotated value. A successful comparison with a wrapper unwraps its argument. Otherwise the implication has even antecedent, as is checked on the three implication rows and preserved by detachment. The top therefore has a proof pointer, yielding a new line. An observed two is even, so the pointer supplies an alarm proof. As in \cite{evidence}, a run to time $t$ needs at most $t+1$ proof lines with fields at most $t+2$.
+
+Conversely a sweep is $\mathrm{AX}(0,0)$ and $14$ zero nips. Two sweeps and mode zero clear the registers and save the old top. One sweep and mode $h$ promote cache $h$ and leave the old top in cache. Compile a line to leave its result in top with zero cache and parameter, saving the incoming top. For the seed clear. For row $r$ clear, use $\mathrm{AX}(a+c-1,b)$, let $m=15(a+c)$ and $i=15(c-1)+r$, nip $m-1-i$ times, promote the desired output and nip $i+1$ times. The guard ensures $i<m$. For a detachment clear, compile $E(x,y)$ and $x$ in that order, nip and use mode $y$. A final sweep and two nips observe the result.
+
+Enlarging the constants in \textit{ControllerTransfer}, \S\S2--4 of the file in \cite{evidence}, suffices. With eight delimited unary fields per proof line and leading one let $d$ be the proof code. Put
+\[
+\begin{aligned}
+ L&=128(d+2)2^{d+1},& K&=2^{2^{d+6+6L}},& N&=8K^4,\\
+ J&=2^{16}(N+1)^2,& Z_*&=2^{2^{10+80J}},& T_*&=Z_*^{12}.
+\end{aligned}
+\]
+The unfolding uses at most $L$ commands, since clearing and promotion now cost $31$ and $16$. Reverse packing over residual three gives cursor $k\le K$. The residual in each fetch is at most a quarter of its input. An epoch with cursor $x$ therefore creates at most $30x$ ordinary items and uses at most $31x+1$ commands. The occurrence argument uses the diagonal of $p$ beginning at triangular index $k+3+p(0,k)$, ending at $p(k+3,p(0,k))$. Throughout the relevant interval the initial command creates at least $15(k+2)>k$ items while its residual is at most $k$. Thus the argument forcing this endpoint by epoch $N$ is unchanged.
+
+At the endpoint that command leaves $k$ and sufficient stack. The bounds of $328$ stages per block and $8192$ initial stages hold with $326$ letters and $150$ initial nips. The same comparison retries restore the packed stack. Hence $J$ bounds the number of stages, $z\mapsto z^{2^{80}}$ bounds the growth per stage and $T_*$ bounds the binary time through the first alarm. These fixed-height bounds permit bounded inductions on prefixes in $\E$, including occurrences of subwords in the one bounded history. An alarm earlier than the designated observation already suffices.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Lemma~\ref{upper} and Lemma~\ref{controller} give the first implication. The graph construction gives the converse within $\Z$, which also verifies the elementary reasoning under its arithmetic interpretation. For the last assertion work in $\E+\Con(\Z)$. Pad the table with unused states to size $n\ge194$. By the first implication the first $m$ steps contain no halt. This fact has a $\Z$-proof obtained by writing out the numeral calculation. If $\Z$ proved the proposed bound at those numerals, add the finite prefix proof and the fixed proof for padding and determinism. This gives a $\Z$-proof of $\Div$, hence of $\Con(\Z)$.
+
+There is a fixed proof in $\Z$ of $\Prv_{\Z}(\ulcorner\Con(\Z)\urcorner)\to\neg\Con(\Z)$ by formalized second incompleteness. Join it to the numeral verification of the proof just constructed and to that proof itself. The result is a refutation. Writing the prefix needs only $m+1$ configurations of width at most $2m+1$ with explicit state codes. Proof concatenation, numeral verification and substitution add only a fixed number of exponential levels to the size of these data and the given proof code, as in \cite[\S2]{lt}. Thus bounded induction in $\E$ verifies the transformation uniformly in $n,m$ and the proposed proof. This contradicts the hypothesis and proves the last assertion.
+\end{proof}
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{nf}
+R. Gutin, \href{https://github.com/wlad-svennik/notes/tree/main/nf-bb130}{\emph{Pure NF in 130 states}}, numerical proof search and binary controller.
+\bibitem{lt}
+\href{\refbase/LT164.pdf}{\emph{A 164-state Busy Beaver bound from unbounded Laver periods}}, 19 December 2026, \S\S2--6. Repository revision \texttt{2c0f7ee79d7d}.
+\bibitem{evidence}
+\href{\refbase/LT164-evidence.zip}{\emph{Evidence archive for the 164-state machine}}, same revision. See \texttt{micro/challenge/qc0-164/companion.pdf} and \texttt{transfer/ControllerTransfer.pdf}.
+\end{thebibliography}
+\end{document}

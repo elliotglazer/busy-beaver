@@ -2,6 +2,19 @@
 
 This repository archives binary Turing machines, their proof arguments and the files needed to reproduce the implementation checks. State counts use working states and a separate halt state.
 
+## December 20 · Four shorter proof searches
+
+Each row gives a direct bound verified by a paper argument in EFA plus the ordinary consistency of the indicated theory. For the PRA group the consistency assumption is taken separately for each theory.
+
+| Theory | Previous | Working states | Proof |
+| --- | ---: | ---: | --- |
+| ZF + a Reinhardt cardinal | 229 | [225](research-notes/records-20261220/R225/machine.tbl) | [Decoder comparison and conditional transfers](research-notes/records-20261220/R225/transfer.pdf) |
+| Zermelo set theory | 212 | [194](research-notes/records-20261220/Z194/machine.tm) | [Products and pointed graphs](research-notes/records-20261220/Z194/Z194.pdf) |
+| PRA / IΣ₁ / RCA₀ / WKL₀ | 166 | [147](research-notes/records-20261220/PRA147/machine.tm) | [Primitive recursive arithmetic](research-notes/records-20261220/PRA147/PRA147.pdf) |
+| Superexponential arithmetic | 297 | [181](research-notes/records-20261220/SEFA181/machine.tm) | [Scaled doubling](research-notes/records-20261220/SEFA181/Scaled.pdf) |
+
+The [release notes and evidence](research-notes/records-20261220/README.md) include proof sources, reproduction commands and finite implementation checks. For ZFC + I0 and ZFC + I3 the 225 bound additionally follows assuming Con(ZFR), as explained in Section 4 of the Reinhardt paper.
+
 ## December 19 · Unbounded Laver periods in 164 states
 
 Let T be IΣ₁ + LT, where LT asserts that the first-row periods of the classical Laver tables are unbounded. The [164-state machine](research-notes/lt164-20261219/machine.tm) gives a [paper proof](research-notes/lt164-20261219/LT164.pdf) in EFA plus Con(T) that T cannot prove any numerical upper bound for BB(n) when n ≥ 164. Section 8 gives the conditional transfers to ZFC with a huge cardinal, a Woodin cardinal, zero sharp, a subtle cardinal or a weakly compact cardinal. The [release](research-notes/lt164-20261219/README.md) includes the source, research notes, companion proofs and replay archive.

@@ -1,0 +1,238 @@
+\documentclass[11pt]{amsart}
+\usepackage{amssymb}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Shortening the address decoder for Reinhardt consistency},pdfauthor={}}
+\newcommand{\EFA}{\mathsf{EFA}}
+\newcommand{\Con}{\operatorname{Con}}
+\newcommand{\Prov}{\operatorname{Prov}}
+\newcommand{\BB}{\operatorname{BB}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\setlength{\emergencystretch}{2em}
+\title{Shortening the address decoder for Reinhardt consistency}
+\date{December 20, 2026}
+\begin{document}
+\begin{abstract}
+We compare a binary table with 225 working states to the 229-state
+table for Reinhardt consistency.  Both tables implement the same
+register program.  Each computation from blank to halt gives, by
+an elementary operation, a computation from blank to halt for the
+other table.  We give the finite checks and the corresponding
+transfer of the numerical bound.
+\end{abstract}
+\maketitle
+
+\section{Scope of the comparison}
+Let $T$ denote choiceless ZF with a graph for a total nonidentity map
+$j\colon V\to V$, elementary for pure formulas with parameters.
+Separation and Collection permit the graph. Dependent choice is
+not assumed. We use ordinary first-order proofs with unrestricted cuts,
+elementary proof checking, and the numeral conventions of \cite{r229}.
+Let $H_s$ assert that the specified $s$-state binary machine halts
+from state 0 on the all-zero two-way infinite tape. The
+transition on zero in state 44 enters the separate halt and counts
+as one step.
+
+\begin{theorem}
+The register comparison gives
+$\EFA\vdash H_{225}\leftrightarrow H_{229}$.
+With the two proof implications of \cite[Theorem 1]{r229}, it gives
+\[
+ \EFA\vdash H_{225}\to\neg\Con(T),\qquad
+ T\vdash\neg H_{225}\to\Con(T).
+\]
+Consequently $T\vdash H_{225}\leftrightarrow\neg\Con(T)$, and
+$\EFA+\Con(T)$ proves that for all $n\ge225$ and $b$
+there is no $T$-proof of $\BB(\dot n)\le\dot b$ or of
+$\BB(\dot n)=\dot b$, with numerals inserted.
+\end{theorem}
+
+\section{The finite data}
+The new table is \texttt{machine.tbl} in the R225 packet, with read columns
+zero and one. Its SHA-256 digest, split for display, is
+\[
+\begin{gathered}
+\texttt{9219e3154ec213ed85e0ac459a577d46}\\
+\texttt{83d433f697feff5d93c849c4aec051c8}.
+\end{gathered}
+\]
+The alternate \texttt{machine.tm} string writes the undefined entry
+as \texttt{0RZ}. The compact tree is given by \texttt{layout.json}.
+In the original no-DC trial 61 of \cite{r287}, substitute node 233
+for 272 and the displayed root for 228. References inside the
+root's expression refer to original nodes or earlier pairs numbered
+from 300. In each case the two children extend the address by
+zero and one respectively. The ordered instructions, with repetitions
+and all jumps resolved, agree with the 229-state program at
+all 4,823 positions before and after inlining the four clear loops.
+This comparison includes all 3,747 body instructions and all
+1,076 remaining instructions. In particular the order of the two
+graph atoms and the scopes of the binders are unchanged.
+
+\subsection*{Reconstructing the transition table}
+The verifier reconstructs the three-command decoder with this new
+tree, using the inherited direct increment at state 85 and then
+the helper substitution in \texttt{postfold.py}. After removing
+unreachable states and identifying the two helpers there are
+242 working states. The file \texttt{derive.json} records fifteen
+pairwise disjoint pairs of states to merge. Each member of such
+a pair is entered by moving left and leaving its side bit
+$s\in\{0,1\}$ on the right. If their transitions on $d$ agree,
+use that transition. Otherwise preserve $d$, move right to the
+specified router, preserve $s$ and return left to a state whose
+old transition on $d$ is the required one. A router itself cannot
+belong to a merged pair. The child may belong to another such
+pair. The verifier checks that the resulting chain of calls is
+acyclic for each $d$, so repeated lookups return the prescribed
+action. In particular these detours preserve both relevant bits.
+
+This leaves 227 states. Before the final renumbering, replace
+the row of state 0 by \texttt{1L156 1L10} and delete states
+112 and 113. The old blank computation at step 16 and the new
+one at step 21 are both in state 10 with just the six cells
+immediately to the right marked. Their head positions are $-2$
+and $-7$ respectively. No state reachable from 10 requires any
+of the three original launch states. Thus renumbering the
+remaining states in increasing order gives the claimed count.
+The direct checks below do not depend on the search method.
+
+To specify the physical check, use increasing coordinates to the
+left of the head. The guard at coordinates $-8$ through $-1$ is
+$01111110$. At coordinates $0$ through $W-1$ write the complemented
+leaf address followed by ones. Starting at $W$ write two zeros,
+then nine blocks $1^{v+1}0$, with all other cells blank.
+Use slot permutation $(6,2,0,4,5,7,8,1,3)$ for the logical registers.
+Both tables enter the frame in state 36 with head at $-8$ in ordinary
+right-increasing blank-tape coordinates. The two entry clocks are
+\[
+\begin{array}{c|rr|r|l}
+\text{site}&229&225&W&\text{logical registers}\\\hline
+12&7266&7268&40 &(0,2,3,0,0,0,0,6,0)\\
+21&71882&71878&181&(2,0,0,0,0,0,0,0,0).
+\end{array}
+\]
+In particular the computation before the second clock has no halt.
+
+For the new machine take $W=33$, the maximum address length.
+At each site simulate from state 36 at coordinate zero, stopping
+at the first subsequent return there, the halt, or the first
+arrival at coordinate 33 before reading it. At that boundary
+require state $8+k$ for increment of physical slot $k$, or $18+k$
+for decrement. Keeping the entire modified window, restart at
+coordinate 32 in state 27 for the success exit and, for a decrement,
+also in state 28 for the zero exit. Require the exact successor
+window in every case, including guard and padding. No leg can leave
+the window except at the stated boundary. There are 2,852 increments,
+1,952 decrements, 18 jumps, and one halt. Maximum lengths are
+84 outbound, 96 for return 27 and 94 for return 28.
+The script \texttt{check.py} performs these tests, the two blank
+checks and the literal equality tests of the ordered register
+instructions. It reads the table directly. The separate
+\texttt{frames.py} compares whole tapes for sample register values.
+
+\begin{lemma}
+For all $W\ge33$, the new table realizes the prescribed register
+step. A successful arithmetic operation increases $W$ by one.
+A zero exit or jump leaves it unchanged. From a frame with $m$
+occupied positions, counting the intervening zeros as well, the
+step takes at most $C(m+1)$ moves for an absolute constant $C$.
+\end{lemma}
+\begin{proof}
+The selector states and both return states traverse extra padding
+by their self-loops on one. The two return tests therefore describe
+the suffix of any return across the padding. The arithmetic rows
+$1$ through $26$ agree literally with the old table with 112
+renamed to 111, including the two actions of the renamed state.
+The file calculation of \cite[\S3]{r229} applies directly. In
+particular each selected block has its compulsory mark, successful
+updates restore the two separators one cell farther left, and the
+zero branch leaves the file unchanged. Each scan crosses the file a
+bounded number of times. The restoring scan removes a suffix of
+one or two symbols from its outstanding string in at most five
+moves. These bounds, the padding scans, and the fixed window
+bounds give the linear estimate. Induction on finite substrings
+suffices for the scan identities.
+\end{proof}
+
+\section{Proof of the transfer}
+\begin{proof}[Proof of the theorem]
+Start both machines at site 21 using the two fixed computations.
+At every subsequent register boundary the site number, width and
+nine values agree. The physical words at the sites can differ.
+The lemma and its counterpart for the older machine give the same
+instruction and the same branch. The halt case occurs precisely
+at site 10. A decrease or increase in a register changes the
+total length of the file by at most one, and each boundary adds
+at most one padding symbol. Thus after $k$ instructions the
+occupied interval has length at most $C_0+2k$ for a fixed $C_0$.
+The sum of the bounds for $k$ instructions is quadratic in $k+1$.
+
+A supplied halting history of length $s$ contains at most $s$
+register steps. Replaying the other machine for $C_1(s+1)^2$
+moves, freezing after a halt, suffices in either direction, with
+$C_1$ also allowing for both launches. A rectangle encoding such a
+history has code bounded by an exponential in a polynomial in
+$s+1$. All finite window comparisons concern fixed strings.
+Bounded induction on the recorded frames, using bounded induction
+on the intervening scans, proves the two simulations in $\EFA$.
+The fixed implication inside $T$ follows as well since $T$
+interprets this arithmetic. Now apply the two implications
+of \cite[Theorem 1]{r229}. In particular the ordinary forward
+interpretation of the purity certificates, and the internal
+construction of a marked model with an elementary embedding,
+are exactly the earlier proof obligations.
+
+For clarity, from a supplied $T$-proof of a numeral upper bound
+for $n\ge225$, inspect the first $b$ moves. A halt yields a
+$T$-refutation by the forward implication. Otherwise print a
+$T$-proof of survival through $b$, use the fixed padding proof
+for $n-225$ unreachable states and specialize the supplied bound.
+This proves $\neg H_{225}$ in $T$. Append the fixed internal proof
+to obtain a $T$-proof of $\Con(T)$. The elementary proof
+transformation of \cite[\S10]{r229}, using a fixed diagonal
+sentence, turns this into a $T$-refutation. The survival rectangle
+and the printing of the fixed proofs are elementary in the data.
+An equality implies the corresponding upper bound. This argument
+makes no assertion about excluding $T$-proofs of halting under
+ordinary consistency alone.
+\end{proof}
+
+\section{Conditional bounds for other theories}
+For $U$ equal to $\mathsf{ZFC}+I_0$ or $\mathsf{ZFC}+I_3$, the new
+bound also gives
+\[
+ \EFA+\Con(T)\vdash\forall n\ge225\ \forall b\
+ \neg\Prov_U(\ulcorner\BB(\dot n)\le\dot b\urcorner).
+\]
+The formula in the proof predicate says every halting machine of
+the given size halts by step $b$. This use of the Reinhardt
+consistency assumption is separate from a bound using $\Con(U)$.
+
+Indeed \cite[\S11]{r229}, using Theorem A and Appendix G of
+\href{https://github.com/elliotglazer/astra-6-3-math/tree/d290e0f2a78e527d6469440616fd3d61fc9b0606/reinhardt-dc}{\emph{Dependent choice and Reinhardt embeddings}},
+supplies a fixed $T$-proof of $\Con(U)$. For these upper bounds $T$
+therefore proves reflection for $U$. A counterexample is witnessed
+by a finite computation with its first halt later than $b$. Verifying
+the computation would give a $U$-proof refuting the bound. Thus a
+supplied $U$-proof can be converted to a $T$-proof of the same bound
+by certifying its code and specializing this fixed reflection proof.
+That elementary operation is verified in $\EFA$, so Section 3
+applies. The same argument works for the five other theories of
+\cite[\S11]{r229}. It transfers the new numerical theorem directly,
+without changing the number in an old unprovability statement.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{r229}
+\emph{A 229-state Busy Beaver bound for a Reinhardt cardinal},
+December 17, 2026, included as
+\texttt{support/R229/reinhardt229.tex}, especially
+\S\S 3, 5--10.
+\bibitem{r287}
+maxilism, \emph{Reinhardt 287--336 milestones}, no-DC trial 61,
+repository \href{https://github.com/maxilism/busy-beaver-research/tree/105a508ab3e6a1fd0402020d864da0129cb0f91c/support/verification/bb-x-2/reinhardt-287-336-milestones}{\texttt{maxilism/busy-beaver-research}}, revision
+\texttt{105a508ab3e6a1fd0402020d864da0129cb0f91c},
+\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}. The finite address and tape checks here adapt that
+work and the 229-state construction.
+\end{thebibliography}
+\end{document}
