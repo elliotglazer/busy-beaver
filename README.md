@@ -2,6 +2,10 @@
 
 This repository archives binary Turing machines, their proof arguments and the files needed to reproduce the implementation checks. State counts use working states and a separate halt state.
 
+## December 21 · SEFA178
+
+The [178-state SEFA machine](research-notes/sefa178-20261221/machine.tm) merges two decoder states and reroutes two callers. The [paper](research-notes/sefa178-20261221/SEFA178.pdf) proves the numerical exclusion in EFA + Con(SEFA) for every size from 178 on. The [independent replay](research-notes/sefa178-20261221/README.md) accounts for the extra 1,988 startup moves and checks every phase against the preceding table.
+
 ## December 21 · SEFA179
 
 The [179-state SEFA machine](research-notes/sefa179-20261221/machine.tm) shares a comparison state with the decoder while keeping all thirteen numerical rules of the 181-state search. The [paper](research-notes/sefa179-20261221/SEFA179.pdf) proves the numerical exclusion in EFA + Con(SEFA) for all sizes from 179 on. The [release](research-notes/sefa179-20261221/README.md) includes both finite checks and the independent audit.

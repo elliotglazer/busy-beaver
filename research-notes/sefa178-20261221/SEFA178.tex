@@ -1,0 +1,245 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb}
+\usepackage[a4paper,margin=28mm,headheight=14pt]{geometry}
+\usepackage[hidelinks,pdfdisplaydoctitle]{hyperref}
+\setlength\emergencystretch{1.7em}
+\raggedbottom
+\newcommand{\EA}{\mathsf{EFA}}
+\newcommand{\SE}{\mathsf{SEFA}}
+\newcommand{\ZZ}{\mathsf{Z}}
+\newcommand{\Con}{\operatorname{Con}}
+\newcommand{\Prv}{\operatorname{Pr}}
+\newcommand{\BB}{\operatorname{BB}}
+\newcommand{\Halt}{\operatorname{Halt}}
+\newcommand{\Alarm}{\operatorname{Alarm}}
+\newcommand{\Div}{\operatorname{Div}}
+\newcommand{\UB}{\operatorname{UB}}
+\newcommand{\cons}{\mathbin{::}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title[A decoder for superexponential arithmetic]{Merging two decoder states in a search for contradictions in superexponential arithmetic}
+\date{21 December 2026}
+\begin{document}
+\begin{abstract}
+We give a $178$-state blank-start binary machine for superexponential
+arithmetic. One state can serve two branches when an adjacent bit
+identifies the caller. We prove the required distinction for the
+reachable windows, correct two callers for which it fails and compute
+the change in the simulation clock. The numerical Busy Beaver bound
+uses ordinary consistency.
+\end{abstract}
+\maketitle
+
+\section{Statement and method}
+
+Write $E=I\Delta_0+\exp$ and $U=E+\mathsf{Tower}$, where
+$\mathsf{Tower}$ asserts that for each $n$ there is a coded sequence
+$v_0,\ldots,v_n$ with $v_0=1$ and $v_{i+1}=2^{v_i}$. Use the ordinary
+first-order proof predicate with unrestricted cuts of \cite{scaled}.
+Let $\UB(n,b)$ say that each blank-start binary machine with $n$
+working states that halts does so in at most $b$ steps, counting the
+last transition. We use a two-way infinite tape initially filled with
+zeroes. Write $\Div(M)$ for the absence of a halting history.
+
+\begin{theorem}\label{result}
+Let $M$ be the accompanying \texttt{machine.tm}, with initial state
+$0$, working states $0,\ldots,177$, and halt label $178$. Then
+\begin{align}
+ E &\vdash \Con(U)\longrightarrow\Div(M), \label{safe}\\
+ U &\vdash \Div(M)\longleftrightarrow\Con(U), \label{equiv}\\
+ E+\Con(U)&\vdash
+ \forall n\ge178\ \forall b\
+ \neg\Prv_U(\ulcorner\UB(\dot n,\dot b)\urcorner). \label{bound}
+\end{align}
+Thus no exact numerical value of $\BB(n)$ for $n\ge178$ has a proof
+in $U$, under the hypothesis of \eqref{bound}.
+\end{theorem}
+
+We prove the result by a local simulation of the $179$-state machine
+of \cite{old}. We reuse its arithmetic proof and register identities.
+This reduces the new verification to finite checks on the transitions.
+The SHA-256 of the new table with LF line endings is the concatenation of
+\[
+\begin{gathered}
+\texttt{21e7111d092d6f505f6871a4ac620e86}\\
+\texttt{6e0b423b8dd2e6a2558f4214d810ec39}.
+\end{gathered}
+\]
+
+\section{Sharing by inspecting the preceding bit}
+
+Use the signed layout of \cite{old}, numbering decoder vertices
+from $6$. A positive edge moves left in consumption order and a
+negative edge backs up one cell to the right. We write $q/b$ for a
+visit to vertex $q$ reading bit $b$. All the paths below leave the
+visited symbols intact. The vertices $21=(20,40)$ and $77=(20,18)$
+agree on zero. Replace them by $21=(20,-24)$. At vertices $39$ and
+$59$ change the edge on one from $-77$ to $-12$. Map all remaining
+references to $77$ to $21$, preserving signs, and decrease each
+label above $77$ by one. Entry, header, reset and comparison are now
+$90,59,16,68$. The $93$ fixed states of the Fusion template
+\cite{fusion} and $85$ decoder states give the claimed count.
+
+In physical numbering let $\pi(164)=87$, $\pi(q)=q-1$ for $q>164$,
+and $\pi(q)=q$ otherwise. This includes renaming the halt. Direct
+comparison shows that each old transition commutes with $\pi$
+except on one at the four states $87,164,107,146$.
+The sole halt transition of $M$ is $(44,0)\mapsto(0,L,178)$.
+
+\begin{lemma}\label{finite}
+The new control reaches the old launch configuration after $435488$
+steps. Every register request, return and terminal branch at the
+reachable control windows has the same effect as before. The largest
+number of local moves in a phase is $333$.
+\end{lemma}
+\begin{proof}
+Write $yx1$ for the suffix in consumption order, so that $x$ is just
+to the right of the scanned one. At an ordinary visit to old $21$
+on one we have $x=0$, and at a corresponding visit to old $77$
+we have $x=1$. The replacement paths are respectively
+\[
+21/1,\ 24/0,\ 23/1\ \longrightarrow40,\qquad
+21/1,\ 24/1,\ 16/1\ \longrightarrow18.
+\]
+Both paths advance by one cell. The backup from $22/1$ is safe.
+If $x=0$ the common zero branch applies, and if $x=1$ the verified
+contexts have $y=1$, giving the branch to $18$.
+
+There are two exceptional callers $j=39,59$ of old $77$. In their
+actual contexts $y=0$. When $x=1$ backing up directly to the merged
+vertex would therefore give the wrong destination. Instead we
+replace each whole excursion by a path through $12$. The following
+lists include the initial move and omit the exit state.
+\[
+\begin{array}{c|l|c}
+ x&\text{old path followed by its replacement}&\text{exit}\\ \hline
+0&j/1,\ 77/0,\ 20/1&4\\
+ & j/1,\ 12/0,\ 11/1,\ 27/0,\ 22/1,\ 21/0,\ 20/1&4\\[2pt]
+1&j/1,\ 77/1,\ 18/1&3\\
+ & j/1,\ 12/1,\ 30/0,\ 7/1,\ C/1,\ 16/1,\ 18/1&3
+\end{array}
+\]
+Here $C/1$ is the reset at physical state $61$. Each new excursion
+ends in the corresponding state at the same cell as its predecessor.
+
+We detail how the hypotheses on $x,y$ are checked. Run the old
+startup and, at an exceptional caller, treat the three old moves as
+one excursion. Check symbols and outputs of both paths before
+resuming after that block. There are exactly $497$ such excursions,
+all from $59$ with $x=1$, and no isolated one branches of $21,77$.
+Hence the new startup costs $433500+4\cdot497=435488$.
+Direct execution gives state $127$ at position $-10$, address $342$,
+padding $444$ and $581$ marks. The entire tape is the file encoding
+of $(O,T,R,B,C,L,S)=(0,0,9,0,31,0,49)$ with $W$ absent.
+
+For the control windows run the finite closure of
+\cite[\S3]{joint} on the same thirteen words. At every instruction
+propagate the issued window and the set of registers allowed to be
+positive. On a join require equal windows and take the union of the
+sets. Execute both possible returns where allowed, verifying each
+extra test of a register known to be zero, and include the special first
+installation of $W$. On each old phase make the same comparison
+of excursions as in startup. Counts of the ordinary one branches
+of $21,77$ are $21,47$. For $39,59$ the counts with $x=0,1$ are
+$(25,15)$ and $(125,15)$. Thus the sum over the tested phases rises
+from $577867$ to $578723$, by
+\[
+              2(21+47)+4(25+15+125+15)=856.
+\]
+The check compares individual lengths as well. It finds $2998$
+sites, $2707$ distinct issued windows, $4398$ phases, $2998$ success
+returns, $1399$ failure returns and one terminal route. The maximum
+is $333$ moves, with at most two extra tests.
+A separate traversal
+keeping the sets apart checks $202816$ triples of site, window and
+set. The script \texttt{check\_sefa178.py} performs both traversals,
+reconstructs the old table and checks the file identities. The
+closure covers the computation by induction, since every allowed
+file return preserves the inclusion of the register support in the
+propagated set. No claim about arbitrary windows is needed.
+\end{proof}
+
+\section{Transfer of the proof search}
+
+Let $\Alarm$ assert that the numerical system of \cite[\S2]{scaled}
+derives $2$ from $0$ and the thirteen row schemes by detachment.
+The guards are $c>0$ throughout and $a>0$ on the last row.
+The printed rows in \texttt{word.txt} have $238$ letters. The
+checker builds them from the equations and compares them literally.
+We justify in $E$ the equivalence of $\Alarm$ and halting.
+
+First check the initialization. The partial header gives $993$
+over tail $49$. The ten blocks use $a=9,\ldots,0$,
+$b=0$ and $c=41-a$. The first $128$ outputs have minimum $28$ and
+maximum bit length $1385$. Output $129$ is
+$23733932849941405763900$ and the discarded output $130$ is
+$35253431255044$. As in \cite[\S4]{joint}, the first use of $W$
+debits the list by one. For the list pairing
+$P(x,y)=(x+y)(x+y+1)/2+y$,
+\[
+             P(x,y)-1=P(x+1,y-1)\quad(y>0).
+\]
+The saved entries rise by one and the tail becomes
+$48=P(6,P(2,0))$. The first comparison observes zero. The next
+$130$ observations see the shifted entries and six. Reset consumes
+the two before it can be observed. The regular search thus starts at
+cursor two and bottom three.
+
+For arbitrary proof codes, the sweep and placement argument of
+\cite[\S5]{joint} is unchanged. In particular a code $p$ yields a
+command word of length at most $L=128(p+2)2^{p+1}$. With
+$K=2^{2^{p+6+6L}}$ the word is reached by epoch $8K^4$ unless the
+alarm has already occurred. Conversely the extraction induction
+there associates to every observed two its numerical derivation.
+Neither argument depends on the internal paths in
+Lemma~\ref{finite}.
+
+To check the clock, the epoch at cursor $x$ costs at most
+$7(27x+1)+2x(238+2)=669x+7$ stages. Up to epoch $N\ge2$ take
+$J=2^{16}(N+1)^2$ and $Z=2^{2^{10+80J}}$.
+The register and stage estimates of \cite[\S5]{joint} and \cite{controller} apply with
+the same inputs. Substituting the new phase maximum into the file
+bound gives
+\[
+ 435488+(Z^2+1)(333+192Z^2)\le Z^6\le Z^{12}.
+\]
+All these bounds have fixed exponential height in the input code.
+Consequently bounded history induction in $E$ suffices in both
+directions.
+
+The proof printers of \cite[\S\S3--7]{scaled} give
+$E\vdash\Alarm\to\neg\Con(U)$ and
+$U\vdash\neg\Alarm\to\Con(U)$. The first procedure writes terms for
+towers inside a proof without evaluating the towers. The second
+uses the tower bounds available in $U$ for cut elimination.
+Combining them with the controller equivalence gives
+\eqref{safe} and \eqref{equiv}.
+
+Finally work in $E+\Con(U)$. For $n\ge178$ pad the table with unused
+states, renaming its halt. A purported $U$-proof of a numerical
+upper bound $b$ now yields a $U$-proof of divergence. Indeed
+\eqref{safe} permits printing the literal proof of the first $b$
+safe steps, and the upper bound and determinism suffice thereafter.
+By \eqref{equiv} this gives a $U$-proof $q$ of $\Con(U)$.
+Use the formalized second incompleteness theorem in $U$ to infer
+$\neg\Prv_U(\ulcorner\Con(U)\urcorner)$ from that proof. Verifying
+$q$ as a numeral gives the opposite assertion in $U$. The finite
+rectangle of $b+1$ rows and $2b+1$ cells per row, the padding
+proof and these proof operations all have elementary bounds.
+This contradicts $\Con(U)$ and proves \eqref{bound}. Exclusion of
+a proof of the false halting assertion itself would require a
+further argument or a soundness assumption.
+
+\begin{thebibliography}{9}
+\bibitem{old}
+\href{https://github.com/elliotglazer/busy-beaver/blob/8f00289bda64defa0111835a1a401a78283c3367/research-notes/sefa179-20261221/SEFA179.pdf}{\emph{A shared comparison state for superexponential arithmetic}}, 21 December 2026.
+\bibitem{joint}
+\href{https://github.com/elliotglazer/busy-beaver/blob/f2312bb4cddcb9105d2bb888a2662761ca3ef452/research-notes/joint-routing-20261221/JointRouting.pdf}{\emph{Sharing decoder states in proof searches for superexponential arithmetic and Zermelo set theory}}, 21 December 2026.
+\bibitem{fusion}
+R.~Gutin, \emph{Fusion}, \href{https://github.com/wlad-svennik/notes/tree/149f332fb84dfb1ba59ae2cac7aed308d2e6c690/fusion}{source, controllers and search programs}, revision \texttt{149f332f}.
+\bibitem{controller}
+\href{https://github.com/elliotglazer/busy-beaver/blob/dd11d06009448125fd3fcaaf51a7d1befcbb5cb6/research-notes/fusion-audits-20261221/FusionController.pdf}{\emph{Elementary bounds for three Fusion proof searches}}, 21 December 2026.
+\bibitem{scaled}
+\href{https://github.com/elliotglazer/busy-beaver/blob/dd11d06009448125fd3fcaaf51a7d1befcbb5cb6/research-notes/records-20261220/SEFA181/Scaled.pdf}{\emph{A 181-state machine for superexponential arithmetic}}, 20 December 2026.
+\end{thebibliography}
+\end{document}
