@@ -2,6 +2,10 @@
 
 This repository archives binary Turing machines, their proof arguments and the files needed to reproduce the implementation checks. State counts use working states and a separate halt state.
 
+## December 21 · SEFA180 and Z191
+
+The new [180-state SEFA table](research-notes/joint-routing-20261221/SEFA180.tm) and [191-state Zermelo table](research-notes/joint-routing-20261221/Z191.tm) shorten the 181- and 194-state searches while preserving their numerical rules. The [paper](research-notes/joint-routing-20261221/JointRouting.pdf) gives the direct numerical exclusions in EFA plus ordinary consistency of the respective theory. The [release](research-notes/joint-routing-20261221/README.md) contains the programs, signed layouts, finite checks and audit notes.
+
 ## December 21 · Five machines and six numerical bounds
 
 | Theory | States | Paper proof in EFA plus the indicated theory’s consistency |

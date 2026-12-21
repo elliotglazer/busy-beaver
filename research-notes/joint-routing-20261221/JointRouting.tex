@@ -1,0 +1,508 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb}
+\usepackage[a4paper,margin=28mm,headheight=14pt]{geometry}
+\usepackage[hidelinks,pdfdisplaydoctitle]{hyperref}
+\setlength\emergencystretch{1.7em}
+\raggedbottom
+\newcommand{\EA}{\mathsf{EFA}}
+\newcommand{\SE}{\mathsf{SEFA}}
+\newcommand{\ZZ}{\mathsf{Z}}
+\newcommand{\Con}{\operatorname{Con}}
+\newcommand{\Prv}{\operatorname{Pr}}
+\newcommand{\BB}{\operatorname{BB}}
+\newcommand{\Halt}{\operatorname{Halt}}
+\newcommand{\Alarm}{\operatorname{Alarm}}
+\newcommand{\Div}{\operatorname{Div}}
+\newcommand{\UB}{\operatorname{UB}}
+\newcommand{\cons}{\mathbin{::}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title[Two shorter proof searches]{Sharing decoder states in proof searches for\\superexponential arithmetic and Zermelo set theory}
+\date{21 December 2026}
+\begin{document}
+\begin{abstract}
+We give two blank-tape binary machines with 180 and 191 working states.
+They shorten the respective 181- and 194-state searches without changing
+any numerical rule. The shared controller can return across previously
+read bits to distinguish different uses of a state. The resulting
+programs have new launch tapes and timing bounds. We verify their
+implementations, including the first access to an absent register,
+and give the transfer to ordinary consistency in weak arithmetic.
+\end{abstract}
+\maketitle
+
+\section{Statements}
+
+Let $\EA=I\Delta_0+\exp$. Let $\SE$ add the assertion that for each $n$
+there is a code for $v_0,\ldots,v_n$ with $v_0=1$ and
+$v_{i+1}=2^{v_i}$ for $i<n$. Let $\ZZ$ have Extensionality, Empty Set,
+Pairing, Union, Power Set, Infinity in the inductive-set form, Foundation
+and full Separation with parameters. Use ordinary first-order proofs
+with unrestricted cuts. Fix the elementary string checkers of
+\cite{scaled,product}. For $T=\ZZ$ use its standard arithmetic of
+finite ordinals.
+
+All tables use two symbols and a two-way infinite blank tape. The
+initial state is 0. Labels $0,\ldots,k-1$ work, and $k$ halts. We count
+the last transition. Write $\UB(n,b)$ for the assertion that every
+halting $n$-state machine of this kind halts within $b$ moves.
+Put $\Div(M)=\neg\Halt(M)$, with $\Halt$ asserting existence of a finite
+trace.
+
+\begin{theorem}\label{thm}
+For each of the triples
+\[
+ (T,M,k)=(\SE,\text{\rm SEFA180},180),\quad
+          (\ZZ,\text{\rm Z191},191)
+\]
+we have
+\begin{align}
+ \EA&\vdash\Con(T)\longrightarrow\Div(M),\label{forward}\\
+ T&\vdash\Div(M)\longleftrightarrow\Con(T),\label{inside}\\
+ \EA+\Con(T)&\vdash
+ \forall n\ge k\ \forall b\
+ \neg\Prv_T(\ulcorner\UB(\dot n,\dot b)\urcorner).\label{num}
+\end{align}
+In particular the same bound holds for provability of
+$\BB(\dot n)=\dot b$.
+\end{theorem}
+
+Consistency suffices for \eqref{num}. Excluding a proof of the
+individual machine's halting from its actual divergence would in
+general require more, for instance arithmetic $1$-consistency.
+
+\section{What is preserved}
+
+Set
+\[
+ D(s)=s(s+1)/2,\quad P(x,y)=D(x+y)+y,\quad I(x,y)=2P(y,x),
+ \quad E(x,y)=I(x,y)+1 .
+\]
+The two coordinates of $D(s)+j$, $j\le s$, are $V=s-j$ and $U=j$.
+Thus $2U(x)\le x$. The alphabet $\mathtt{A,B,C,Z}$ pushes
+$a,b,c,0$, respectively. A star replaces the last two entries
+$x,y$, with $y$ on top, by $I(x,y)$. A plus increments the top.
+The $d$ lines in a word file are postfix terms
+$f_1,\ldots,f_d$. Write $\Alarm$ for the existence of a derivation of
+$2$ using the following rules.
+\begin{itemize}
+\item Write $0$.
+\item Write $f_r(a,b,c)$ when $c>0$ and, for $r=d$, also $a>0$.
+\item From $E(x,y)$ and $x$ write $y$.
+\end{itemize}
+Use the eight-field derivation coding of \cite[\S1]{controller}.
+The file \texttt{SEFA180.word} has the thirteen rows of
+\cite[\S2]{scaled} in their original order. The file
+\texttt{Z191.word} has the fifteen rows of \cite[\S2]{product}
+in their original order. The accompanying checker constructs each
+term from those equations, prints it in postfix order and compares
+the literal letters. This checks the guard on the last row as well
+as the identities of the terms. In each case every right-associated
+implication has even antecedent and ends in an even atom. The numbers
+of antecedents by row are
+\[
+\begin{array}{rl}
+\SE&0,1,0,0,2,0,1,0,0,0,0,0,0,\\
+\ZZ&0,0,0,0,1,0,0,0,1,2,0,0,0,0,0 .
+\end{array}
+\]
+Also the last term contains $\mathtt C$.
+
+The logical inputs from \cite[\S\S3--7]{scaled} and
+\cite[\S\S3--6]{product} are, separately for the corresponding rows,
+\begin{equation}\label{logical}
+  \EA\vdash\Alarm\longrightarrow\neg\Con(T),
+  \qquad T\vdash\neg\Alarm\longrightarrow\Con(T).
+\end{equation}
+We briefly identify the scope of these inputs, since only the first
+proof must be elementary. For $\SE$ the forward printer uses the
+shifted sums and the operations $x+1$, $2^x-1$ and $v_x-1$. It writes
+instances of tower totality inside the target proof. It bounds the
+size of the written expressions without evaluating their tower
+subterms. The converse constructs ground instances after rank
+reduction in $\SE$, where the bound depending on the input rank is
+available. For $\ZZ$ the forward printer uses the small presentations
+of pointed graphs, with the exceptional hull handled separately.
+The graph construction for the converse forms products and obtains
+Infinity from the special product law. The satisfaction recursion
+for coded Separation in \cite[\S6]{product} is in $\ZZ$. Its finite
+histories lie in fixed power sets. Thus \eqref{logical} refers to
+the ordinary internal proof predicates, including codes of
+nonstandard length. There is no transfer through consistency of
+a cut-free subsystem. We shall prove in $\EA$ the remaining assertion
+\begin{equation}\label{alarm}
+                \Halt(M)\longleftrightarrow\Alarm .
+\end{equation}
+
+\section{The two physical implementations}
+
+\subsection{Routing}
+We use R.~Gutin's Fusion controller design \cite{fusion}. A binary
+tree with the printed letters as leaves, in order, supplies a starting
+decoder. A branch on 1 selects its left child. At any occurrence one
+knows the last bit that brought the head to the current cell.
+Separate occurrences of a common subtree by that bit. If two forks
+have different incoming bits, a shared state may read the current
+bit $b$ and move right to re-read the preceding bit $s$. A relay at
+that cell can return left into a state whose $b$ edge continues the
+required computation for side $s$. This requires no mark on the tape.
+A second return can use an earlier bit that is constant on the
+relevant occurrences. For example the Z191 layout uses decoder
+label 8 on input 0 to move right to 86. A preceding 0 or 1
+returns via 83 or 85 respectively. Reading the original 0 then
+selects 7 or 46. These are the signed layout's labels, before
+assignment to physical states.
+
+We searched tree rotations and used Boolean constraints to select
+disjoint pairs, compatible relay choices, and the reuse of auxiliary
+states. Dependencies through a cycle of returns were rejected.
+For the chosen words no change of variables or of row order was needed.
+The correctness argument below uses the resulting transitions directly.
+In particular a score assigned to a proposed packing is never used
+as a certificate.
+
+\[
+\begin{array}{c|r|r|r|r|r}
+ &\text{letters}&\text{retained}&\text{decoder}&
+     \text{extra comparator}&\text{total}\\\hline
+ \SE&238&93&86&1&180\\
+ \ZZ&326&93&97&1&191
+\end{array}
+\]
+The separate halt label has no outgoing transitions.
+In each accompanying \texttt{.tm} file line $2q+b+1$ gives state,
+input, output, direction and successor. The only edge to halt is
+$(44,0)\mapsto(0,L,k)$. The \texttt{.layout} files also give a
+construction. The first two fields give row choices and the tree.
+Then come the cost beyond 93, the main entry, the header, the reset,
+the comparator index ($-1$ for a dedicated state), and signed
+successors in pairs. A negative successor changes a left move to a
+right move. The precise ports, leaf actions and exceptional plus
+action are in the short function \texttt{connect} of the verifier.
+It recreates both tables byte for byte on canonical serialization.
+
+\subsection{File and window checks}
+Use the file lemma and the instruction listings in
+\cite[\S\S2--3]{controller}. To make the finite instantiations
+reproducible we give their tests explicitly. With the initial head
+at 49 the cut has head 39, state 127, and a window at cells 0 through
+49. Put
+\[
+ L=1^{444}00\prod_{x\in(0,0,9,0,31,0,49)}(1^{x+1}0).
+\]
+The product denotes concatenation in order. Immediately left of
+cell zero the tape read from left to right is the reversal of $L$.
+The window consists of the forty complemented bits of $342$,
+most significant first, followed by $1000101011$. To its right
+is $001$. All other cells are blank. The tapes have 581 ones.
+Direct blank-tape execution gives the following cuts and subsequent
+closure counts.
+\[
+\begin{array}{c|r|r|r|r|r}
+ &\text{moves to cut}&\text{sites}&\text{issued windows}&
+   \text{phases}&\text{extra }L,C,O\\\hline
+ \SE&433500&2998&2707&4398&58,2,3\\
+ \ZZ&432506&3984&3592&5845&78,2,3
+\end{array}
+\]
+
+The seven present slots $O,T,R,B,C,L,S$ hold $0,0,9,0,31,0,49$.
+The eighth slot $W$ is absent. One must check both the initial cut
+and the local induction for unbounded slot lengths. On both tables
+the one-scans and zero exits of the selector agree with the file
+lemma. The thirteen finite rewrites of that lemma, repeated by the
+function \texttt{local}, give its induction steps for all unary
+lengths, including the operation that installs $W$.
+
+For clarity, the instruction graph is the one in
+\cite[\S3]{controller} with the whole word list substituted in
+the block, repeating each of its letter operations in order. It has
+$138$ fixed sites and costs $15$ per variable, $10$ per zero, $17$ per
+star and one per plus. A site includes its own operation and successors.
+With the numbering of \texttt{listing} the entry site is 32 and
+fetch is 0. To each site assign a set of possibly positive
+registers. Start at entry with $\{R,C,S,W\}$, using a virtual $W$.
+Propagate by union at joins. An increment inserts its register, a
+successful decrement requires membership and preserves the upper
+set, and a failure removes its register. The latter rule is always
+available. This gives an overestimate, also when installation
+decreases $S$.
+
+From the cut run the controller on the 50 bits. An exit to the left
+must have a set cap and request the prescribed operation, or be an
+extra test of a register known zero on this edge. In the latter case
+continue in state 26 at the cap with the same bits. On a true request
+record the issued window. Every subsequent visit to this site must
+give the identical bits. On its first visit process both enabled
+outcomes, using state 25 for a success and 26 for a failure,
+starting from that window and the propagated upper set. The only
+termination of a phase without a request must be a halt at the stop
+site. Each check uses at most 351 window moves and at most two extra
+tests. There is one halt route in each traversal. The total numbers
+of phases in the table are respectively
+$1+2998+1399$ and $1+3984+1860$.
+For example, in the latter machine the return in 25 from address 246
+can test $L$ at move 113, then $C$ at 236 and finally $B$ at 351.
+The first two tests fail by the upper sets on this edge. These are
+window moves, with the file operations charged separately.
+
+Induction on requests now gives a simulation for arbitrary file
+lengths. As a separate finite check, retaining each possible
+positive-register mask instead of taking unions gives respectively
+$202816$ and $270272$ triples of site, issued window and mask.
+The number of distinct cached phase inputs for that traversal is
+$4106$ and $5452$ respectively. These different counts are compatible
+because a phase can issue more than one test and several predecessors
+can produce the same input to a phase.
+
+\section{Launch and regular commands}
+
+A list with head $x$ and tail code $y$ has code $P(x,y)$. Use a
+hidden positive bottom to distinguish a zero entry from the empty
+list. Let $H(h)=E(0,h)$. In the notation of \cite[\S4]{controller}
+a cursor $P(u,P(e,w))$ supplies a tag $u$, immediate $e$ and residual
+$w$. At fetch let top and cache be $t,h$ and put $v=B+e$.
+The comparison, transfer and observation instructions are unchanged.
+The only differences in the block are its number $d$ of terms and
+its particular letter operations. The command identities of that
+section therefore read as follows.
+\begin{enumerate}
+\item For $u=0$ the command $M_e$ observes $h$ and pops, leaving
+top $t$ and parameter $v$. An observation of two halts.
+\item For $u=1$ the command $D_e$ sets the top to $v$ if
+$h=E(t,v)$ and to zero otherwise, clears $B$, observes zero and pops.
+\item For $u=j+2$ the command $A_{j,e}$ produces $m=d(j+1)$
+values $F_i$, in the order of the rows at
+\[
+  (a,b,c)=(j-i',v,h+i'+1),\qquad i'=0,\ldots,j .
+\]
+The final expression dominates its $c$ input. Consequently
+$h+j+1\le F_m<E(F_m,v)$, so the terminal comparison fails.
+The command observes zero, clears top and parameter, caches
+$F_{m-1}$ and prepends $F_{m-2},\ldots,F_1,H(h),t$ to the list.
+Only the discarded $F_m$ could violate the final-row guard.
+\end{enumerate}
+A pop of the hidden bottom triggers reset before any further
+observation. It clears top and cache, adds the bottom to the residual
+and installs a bottom one larger. The entering parameter in the next
+epoch may be nonzero.
+
+\begin{lemma}
+In both machines the first regular epoch starts with cursor 2,
+bottom 3, an empty ordinary list, zero top, cache and parameter,
+and no earlier alarm.
+\end{lemma}
+\begin{proof}
+The cut begins part way through a header. The suffix
+$\mathtt{C*+}$ gives $H(31)=993$ over tail 49, with no saved zero
+beneath the header. The ten blocks start at $a=9$ and end at $a=0$,
+using $b=0$ and $c=41-a$. Number these outputs $F_1,\ldots,F_{10d}$.
+Direct evaluation of the individual expressions gives
+\[
+\begin{array}{c|r|r|r}
+ &\min_{i\le10d-2}F_i& F_{10d-1}& F_{10d}\\\hline
+ \SE&28&23733932849941405763900&35253431255044\\
+ \ZZ&238&10709711128536&35253431255044
+\end{array}
+\]
+The largest bit lengths are $1385$ and $11154$. We need no
+evaluation of the entire nested stack as one integer.
+The forced miss observes zero and the pop loads $F_{10d-1}$ into
+the cache. The packed list contains $F_{10d-2},\ldots,F_1,993$
+over tail 49. Its positivity test restores the list.
+
+The first request on $W$ returns success, consumes one unit of $S$
+and installs a physical zero. Thus it acts as a successful decrement
+on a virtual one, with the list already debited. For $y>0$,
+\[
+             P(x,y)-1=P(x+1,y-1).
+\]
+The $10d-1$ entries therefore rise by one and the tail becomes
+$48=P(6,P(2,0))$. Since $1=P(1,P(0,0))$, the first command is
+$D_0$. It observes zero and pops. Exactly $10d$ commands $M_0$
+observe the shifted entries and then six. The last pop loads two
+with an empty remainder, so reset consumes the two before it can be
+observed. This gives the stated configuration.
+\end{proof}
+
+\section{Uniform bounds and numerical proofs}
+
+For a bounded simulation we can record a flag on observing two and
+continue arithmetically through the clear instruction. The physical
+simulation realizes the prefix ending at the first flag, or the entire
+bounded run when no flag appears. Number regular epochs from $2$.
+If $X(n)$ is the incoming cursor, $r(x)$ the unspent cursor at a
+reset, then
+\[
+ X(2)=2,\qquad X(n+1)=n+1+r(X(n)),\qquad
+ r(x)\le U(U(x))\le x/4,\quad n\le X(n)\le 2n .
+\]
+These relations follow by induction since the tag alone determines
+the change of ordinary list length up to reset. At cursor $x$
+the sum of positive cursors during the epoch is at most $2x$.
+There are at most $2x$ blocks and $2dx$ new ordinary items.
+Counting positive fetches and the remaining pops gives at most
+$(2d+1)x+1$ commands.
+
+For either case and horizon $N\ge2$ take
+\[
+ J=2^{16}(N+1)^2,\quad Z_i=2^{2^{10+80i}},\quad
+ Z_*=Z_J,\quad \tau(N)=Z_*^{12}.
+\]
+Each stage is a fetch, letter, block boundary operation, comparison
+or observation as in \cite[\S5]{controller}. If the word length is
+$\ell$, an epoch takes at most
+\[
+       7\big((2d+1)x+1\big)+2x(\ell+2)
+\]
+stages. From the cut the initial part costs less than $8192$ stages,
+allowing ten blocks, the header suffix, forced miss, comparison
+and $10d$ zero commands. Thus $J$ suffices. For size $z$ at stage
+entry the bound $z^{2^{80}}$ on size and number of instructions
+follows from the local stage estimates of \cite[\S5]{controller},
+which are independent of the number of letters. In particular a
+comparison retry restores the packed list and takes
+$(t,h,v)$ to $(v,h-I(t,v)-2,0)$ with strictly smaller sum.
+No intermediate increase is iterated across retries.
+Since $Z_{i+1}=Z_i^{2^{80}}$, the number of register instructions
+is at most $JZ_*\le Z_*^2$. The padding is at most $444+Z_*^2$
+and the file size parameter $64+p+\sum_r(x_r+2)$ is at most $2Z_*^2$.
+The file lemma charges at most 32 times this parameter for each of
+at most three requests per phase. Thus
+\[
+   433500+(Z_*^2+1)(351+192Z_*^2)\le Z_*^6\le\tau(N).
+\]
+Registers, partial lists, tape histories on $[-\tau(N),\tau(N)]$
+and auxiliary indices fit within $2^{\tau(N)^8}$ using explicit
+arrays. A list at a word boundary needs at most $60N+330$ entries,
+including intermediate pushes and the bottom. These bounds permit
+bounded induction on all the indicated prefixes in $\EA$.
+
+\subsection{Soundness of the alarm}
+Given a halting trace of length $t$, use $N=t+2$.
+The first flag must occur by that time by determinism, since
+$t+1$ complete epochs already require more than $t$ moves. At
+regular command boundaries annotate each ordinary entry, top and
+cache by a derivation pointer or an application of $H$ to an older
+pointer. Begin with the seed. A row command appends the $m-1$
+licensed outputs and records the auxiliary header. Every even
+annotated value has a derivation, since headers are odd.
+On a comparison success with $h=E(t',v)$ a header points back to
+the argument $v$ by injectivity. Otherwise $h$ has a proof and
+its even antecedent $t'$ has a proof, so detachment gives $v$.
+Bottom pops reinstall the seed pointers. These rules are closed
+under the other commands and prove that an observation of two has
+a derivation. This construction is elementary in the bounded
+history. In particular the number of new derivation lines is at
+most the number of completed instructions.
+
+
+\subsection{Compiling and placing a proof}
+We give the constants for arbitrary derivation codes, since checking
+the launch alone would leave an essential uniformity issue.
+Use a sweep $Q=A_{0,0}M_0^{d-1}$. At a boundary with ordinary stack
+$s$ and entering data $(t,h,p,s)$ it gives
+$(0,H(h),0,t\cons s)$. Consequently $QQD_0$ clears the three
+registers, leaving $t\cons s$, and $QD_h$ promotes the old cache to
+the top with cache $t$, parameter zero and list $s$.
+
+In derivation order construct a word for each proof line $y$ that
+gives $(y,0,0,t\cons s)$ on this input. Clear for zero. For the
+row $r$ clear and issue $A_{a+c-1,b}$. Of its $m=d(a+c)$ outputs,
+the desired one has index $i=d(c-1)+r<m$ by the guard.
+Execute $m-1-i$ copies of $M_0$, promote, and execute $i+1$ copies
+of $M_0$ to remove the older outputs, header and saved zero.
+For detachment clear, execute the two words for $E(x,y)$ and $x$
+in order, then $M_0D_y$. This works because the implication and
+a saved zero are on the list beneath top $x$. For the last line
+append $QM_0M_0$ to expose and observe two.
+The costs of clearing, promotion, a row, detachment overhead and
+the final suffix are respectively
+\[
+         2d+1,\quad d+1,\quad m+3d+3,\quad 2d+3,\quad d+2 .
+\]
+For code $p$ there are at most $p$ lines with fields at most $p$,
+and fewer than $2^{p+1}$ nodes after unfolding references. Set
+\[
+ L_*=128(p+2)2^{p+1},\qquad K=2^{2^{p+6+6L_*}},\qquad N_*=8K^4.
+\]
+The length is at most $L_*$ and each tag and immediate is at most
+$2p+3$. Serialize the word backwards over residual 3, replacing $w$
+by $P(u,P(e,w))$. Since $P(x,y)\le z^4$ for $x,y\le z$ and $z\ge 2$,
+the final code $k'$ lies between three plus the length and $K$.
+
+We recall the synchronization argument of \cite[\S8]{controller}.
+Let $a=k'+3$, $b=P(0,k')$, $m=D(a+b)$. We have
+$a\le b$, $9\le b\le (k')^2$ and $m+b\le 8(k')^4$.
+For $z\le 2m$, $U(U(z))>b$ would give
+$U(z)\ge P(0,b+1)\ge2(a+b)$ and $z>2m$. Hence $X(m)\in[m,m+b]$
+by applying this to $X(m-1)$. At every cursor $m+j$ on this
+interval the first tag is $a+b-j\ge k'+3$, and the residual is
+$U(j)\le k'$. The resulting $d(k'+2)$ or more ordinary items
+suffice to exhaust the cursor before reset. Thus $r$ vanishes
+throughout the interval. In particular
+\[
+          X(m+b)=P(k'+3,P(0,k')) .
+\]
+After that first command the cursor is $k'$ and the compiled word
+runs without a bottom pop. This first command also clears the
+entering parameter. Proof-line induction over all matching
+subintervals of the single history through $N_*$ checks the word's
+effect. Either an alarm has already occurred or the last observation
+gives one by time $\tau(N_*)$. Every induction is bounded by the
+fixed-height expressions above. This proves \eqref{alarm} in $\EA$.
+
+\section{Numerical exclusion}
+
+Equations \eqref{logical} and \eqref{alarm} give \eqref{forward}
+and \eqref{inside}. For \eqref{num} work in $\EA+\Con(T)$, fix
+$n\ge k$ and $b$, and suppose given a $T$-proof of $\UB(\dot n,\dot b)$.
+Pad $M$ with $n-k$ unused working states and rename its halt target.
+By \eqref{forward} the first $b$ moves avoid the halt. Print the
+corresponding $T$-proof of this finite check by instantiating the
+transition equations on the explicit rectangle with $b+1$ rows and
+$2b+1$ cells per row. The padded machine has a fixed uniform
+proof of equivalence by induction on time. Instantiation, the alleged
+bound and determinism now give a $T$-proof of $\Div(M)$.
+Append the fixed proof in \eqref{inside}, giving a proof $q$ of
+$\Con(T)$.
+
+For the ordinary proof predicates of both base papers the formalized
+second incompleteness theorem gives a fixed $T$-proof of
+$\Con(T)\to\neg\Prv_T(\ulcorner\Con(T)\urcorner)$.
+Using $q$ once by detachment and once as numeral evidence for the
+existence of that proof yields a $T$-refutation.
+All these syntactic operations are elementary in $n,b$ and the given
+proof code. In particular the last numeral verification uses the
+fixed elementary proof checker. Thus $\EA$ verifies the printer,
+contradicting $\Con(T)$. An equality proof gives an upper-bound proof
+by a fixed derivation. This proves Theorem~\ref{thm}.
+
+\section*{Reproduction}
+The companion files use LF line endings. Run
+\texttt{python -I -S -B verify.py} with Python 3.10 or later in
+the release directory. The replay uses the standard library.
+The following are the SHA-256 digests of the literal tables.
+\begin{center}\small
+\begin{tabular}{ll}
+\texttt{SEFA180}&
+\texttt{2c49b37abfb87b8892cf2535ee6279f00634e6ed99912a908d35dfbb324b8a83}\\
+\texttt{Z191}&
+\texttt{de20ddb7a3e20158d333336b5a184c5cdbcfd8aab775762e3da559f1da5916f8}
+\end{tabular}
+\end{center}
+The finite assertions above can be checked by direct evaluation on
+numerals. The general inductions and proof translations are paper
+arguments. We make no claim of minimality.
+
+\begin{thebibliography}{4}
+\bibitem{fusion}
+R.~Gutin, \emph{Fusion}, \href{https://github.com/wlad-svennik/notes/tree/149f332fb84dfb1ba59ae2cac7aed308d2e6c690/fusion}{source, controllers and search programs}, revision \texttt{149f332f}.
+\bibitem{controller}
+\href{https://github.com/elliotglazer/busy-beaver/blob/dd11d06009448125fd3fcaaf51a7d1befcbb5cb6/research-notes/fusion-audits-20261221/FusionController.pdf}{\emph{Elementary bounds for three Fusion proof searches}}, 21 December 2026.
+\bibitem{scaled}
+\href{https://github.com/elliotglazer/busy-beaver/blob/dd11d06009448125fd3fcaaf51a7d1befcbb5cb6/research-notes/records-20261220/SEFA181/Scaled.pdf}{\emph{A 181-state machine for superexponential arithmetic}}, 20 December 2026.
+\bibitem{product}
+\href{https://github.com/elliotglazer/busy-beaver/blob/dd11d06009448125fd3fcaaf51a7d1befcbb5cb6/research-notes/records-20261220/Z194/Z194.pdf}{\emph{A product construction for Zermelo set theory in 194 states}}, 20 December 2026.
+\end{thebibliography}
+\end{document}
