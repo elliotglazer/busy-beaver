@@ -2,6 +2,10 @@
 
 This repository archives binary Turing machines, their proof arguments and the files needed to reproduce the implementation checks. State counts use working states and a separate halt state.
 
+## December 21 · PRA144
+
+The [144-state machine](research-notes/pra144-20261221/machine.tm) merges two decoder states by reading adjacent tape bits. The [paper](research-notes/pra144-20261221/PRA144.pdf) transfers the equivalence with ordinary PRA consistency and the four numerical bounds. [Two independent checks](research-notes/pra144-20261221/README.md) verify all three exceptional transitions.
+
 ## December 21 · PRA145
 
 The [145-state machine](research-notes/pra145-20261221/machine.tm) changes two numerical rules and their order. The [paper](research-notes/pra145-20261221/PRA145.pdf) proves the equivalence with ordinary PRA consistency in EFA and the numerical exclusion for PRA, $I\Sigma_1$, $\mathsf{RCA}_0$ and $\mathsf{WKL}_0$, each with its own consistency assumption. The [evidence](research-notes/pra145-20261221/README.md) includes independent checks and the intermediate 146-state table.

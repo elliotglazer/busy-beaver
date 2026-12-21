@@ -1,0 +1,214 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb,booktabs}
+\usepackage[a4paper,margin=28mm,headheight=14pt]{geometry}
+\usepackage[hidelinks,pdfdisplaydoctitle]{hyperref}
+\setlength\emergencystretch{1.7em}
+\raggedbottom
+\newcommand{\EA}{\mathsf{EFA}}
+\newcommand{\PRA}{\mathsf{PRA}}
+\newcommand{\Con}{\operatorname{Con}}
+\newcommand{\Prv}{\operatorname{Pr}}
+\newcommand{\BB}{\operatorname{BB}}
+\newcommand{\Halt}{\operatorname{Halt}}
+\newcommand{\Div}{\operatorname{Div}}
+\newcommand{\UB}{\operatorname{UB}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title[Primitive recursive arithmetic in 144 states]{A 144-state machine for primitive recursive arithmetic}
+\date{21 December 2026}
+\begin{document}
+\begin{abstract}
+Two branches of the decoder for a 145-state machine have the same action
+on zero. On one they require different exits. We show that the tape
+distinguishes the two callers and that an existing state can read the
+distinguishing bit while continuing to perform its former duties.
+A simulation with at most seven steps per original transition
+preserves the equivalence with ordinary consistency in elementary
+arithmetic.
+\end{abstract}
+\maketitle
+
+\section{Result}
+
+Write $E=I\Delta_0+\exp$ and use the arithmetizations of
+\cite[\S1]{old}, including ordinary proofs with unrestricted cuts.
+In particular $\PRA$ uses written primitive recursive descriptions
+and quantifier-free induction with parameters.
+The file \path{machine.tm} gives the machine $M$ with
+working states $0,\ldots,143$, initial state $0$ and halt $144$.
+The tape is binary, two-way infinite and initially zero.
+Count the transition into halt. Write $\Div$ for the absence of
+a finite halting history and $\UB(n,b)$ for the assertion that every
+halting machine with $n$ working states in this convention halts by step
+$b$.
+
+\begin{theorem}\label{result}
+We have $E\vdash\Div(M)\leftrightarrow\Con(\PRA)$.
+For each $S$ in $\{\PRA,I\Sigma_1,\mathsf{RCA}_0,\mathsf{WKL}_0\}$,
+\begin{equation}\label{bound}
+ E+\Con(S)\ \vdash\
+ \forall n\ge144\ \forall b\
+  \neg\Prv_S(\ulcorner\UB(\dot n,\dot b)\urcorner).
+\end{equation}
+The conclusion holds also for an exact numerical value of
+$\BB(\dot n)$.
+\end{theorem}
+
+Let $P$ denote the PRA145 machine of \cite{old}.
+Both machines use the nine words in \path{word.txt} in the same
+order. The first eight allow the full first argument and the ninth
+retains the positive guard. The two changes to the logic relative
+to PRA147, including the order of the discriminator arguments, are
+exactly those in \cite[\S1]{old}. Here the only change is in the
+binary implementation.
+
+\section{Three local simulations}
+
+Set $\rho(131)=78$ and $\rho(q)=q-\mathbf{1}_{q>131}$ for
+$q\ne131$, including the old halt $145$. A configuration is related
+to its copy by $\rho$ on the state, with the head and the whole tape
+unchanged. All transitions of $P$ commute with $\rho$ except the
+three transitions on symbol $1$ in Table~\ref{cases}. This includes
+the two zero transitions from $78$ and $131$, which both go left
+to $77$ after writing zero. Among the incoming transitions, just
+the old $132$ on $1$ goes to $131$. In $M$ both exits from $131$
+go to $78$.
+
+\begin{table}[ht]
+\caption{The exceptional transitions. The extra bits are read from
+the cell immediately to the right outwards. The state sequences use
+the numbering of $M$ and include the destination.}\label{cases}
+\centering
+\begin{tabular}{@{}rrcl@{}}
+\toprule
+Old state & Old exit & Extra bits & Successive states in $M$\\
+\midrule
+74 & 81 & $0$ & $74,102,98,72,71,132,89,81$\\
+78 & 69 & $0$ & $78,74,73,69$\\
+131 & 60 & $11$ & $78,74,102,101,86,60$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In each row the old step writes one and moves left. In the first
+row the moves of $M$ are $RLRLRLL$, in the second $RLL$, and
+in the third $RRLLL$. All restore the scanned symbol at each move.
+For instance, from the merged state on one we go right to $74$.
+A zero sends us back through $73$, whereas a one requires the
+second bit and sends us through $102$. The old direct jump from
+$74$ to $81$ is no longer available. The first row shows how to
+recreate it on its original inputs. Entering $74$ from the merged
+state is internal to a simulation and imposes no condition from
+the first row.
+
+\begin{lemma}\label{calls}
+In $E$, every visit by $P$ to an exceptional transition from the
+blank start satisfies the indicated condition on the extra bits.
+\end{lemma}
+\begin{proof}
+We describe the finite calculation in \path{verify.py} and its
+extension to arbitrary histories. The program reconstructs $P$
+from $M$ by the inverse numbering, the single incoming exception
+and the three old exits. Its table agrees byte for byte with \cite{old}.
+The first $430128$ transitions of $P$ include $495$ exceptional
+calls, all from $131$, all with bits $11$. The last configuration
+of this prefix has state $127$, head $-10$ and precisely the $579$
+marks of \cite[\S2]{old}. In particular the 50-cell window starts
+with the complemented 40-bit address $598$ and the ten-bit suffix
+$1000101011$.
+
+For subsequent steps use the file and window division of
+\cite[\S2]{old} and \cite[\S\S2--4]{controller}.
+File moves use none of the exceptional states. For the window
+calculation keep the program site, the complete issued window and
+a mask recording which of the eight registers $O,T,R,B,C,L,S,W$
+are positive. Start the calculation at the entry site with
+$R,C,S,W$ marked, counting the initial virtual cursor.
+From each phase input, run the old table until halt or a file
+request. On a dummy test check that the corresponding register
+is absent, resume at $26$ and continue the same phase. Check every
+exceptional read during this entire calculation, including that
+the extra cells lie inside the window. At an increment mark the
+register and resume at $25$. At a test of an absent register take
+the failure arc at $26$. At a test of a marked register take the
+success arc at $25$ with both possible remaining signs. At cursor
+installation also admit simultaneous loss of the $S$ mark as in
+\cite[\S2]{old}. Here the mask of a failed test is unchanged.
+Deduplicate equal triples. Phase inputs with the same window,
+state, head and target site can share their traversal since the
+mask enters only in checking dummy tests and selecting continuations.
+
+\begin{center}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Sites & $2044$\\
+Triples & $140160$\\
+Distinct traversals & $2808$\\
+Calls from $74,78,131$ on one in those traversals & $75,\ 42,\ 27$\\
+Extra dummy requests for $L,C,O$ & $24,\ 2,\ 3$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The listed calls all have the bits of Table~\ref{cases}.
+The finite calculation can be expanded using closed numerical
+instances in $E$. The scan identities in \cite[\S2]{old} prove that
+the successor of a true file request is among the continuations
+just listed, for arbitrary register lengths. Thus bounded induction
+on a given history, using its phase boundaries, gives coverage,
+including a final incomplete phase. This proves the claim without
+any bound on the number of phases in a computation.
+\end{proof}
+
+\section{Transfer of the bound}
+
+\begin{proof}[Proof of Theorem~\ref{result}]
+By Lemma~\ref{calls}, replacing each step of a given old history
+by the corresponding block of one, three, five or seven steps
+preserves the relation at all block boundaries. No block has a
+halt in its interior. This gives a new halting history of length
+at most $7t$ from an old one of length $t$. Conversely, given a
+new halting history of length $t$, simulate the old machine for
+at most $t$ steps. If it has not halted by then, the construction
+produces a nonhalting prefix of $M$ of length at least $t$,
+contradicting determinism. The simulated heads stay within $7t$
+cells of the start, and the two history arrays have quadratic
+bit bounds in $t+1$ with fixed constants. Both constructions and
+the alignment induction are elementary. On the startup prefix
+the new length is $430128+4\cdot495=432108$.
+
+We have $E\vdash\Div(M)\leftrightarrow\Div(P)$. Theorem~1 of
+\cite{old} gives the first assertion. For clarity, the numerical
+claim requires a change of size in the proof of that theorem.
+Each $S$ has a fixed proof of $\Div(P)\to\Con(S)$ by
+\cite[\S5]{old}, using the primitive recursive reduction to $\PRA$
+for the stronger theories. It can verify the simulation, so it
+proves $\Div(M)\to\Con(S)$. In $E+\Con(S)$ we obtain
+$\Con(\PRA)$ by inclusion or the fixed proof translation and
+hence $\Div(M)$. For arbitrary $n\ge144$ pad $M$ by $n-144$
+unused working states, relabeling its halt. For any $b$ its
+nonhalting prefix of length $b$ has an $S$-proof obtained by
+writing out the successive configurations. This proof and the
+padding argument are elementary in $n,b$. Appending them to a
+purported $S$-proof of the upper bound, and then using the fixed
+implication, would give an $S$-proof of $\Con(S)$. Formalized
+second incompleteness in $E$ contradicts $\Con(S)$.
+Exact equality supplies the upper bound by a fixed deduction.
+\end{proof}
+
+\noindent The digest of \path{machine.tm} in LF format is
+\begin{center}\footnotesize\ttfamily
+32bf762fc88e2088ad805bd6cadede9bca9be5af09c725e164116938d77d495e
+\end{center}
+The supplemental check \path{check_pra144.py} reconstructs
+the table from the signed layout and runs the window checks directly.
+The slowdowns in Table~\ref{cases} compare single steps, so they
+do not require a uniform slowdown ratio across phases.
+
+\begin{thebibliography}{9}
+\bibitem{old}
+\href{https://github.com/elliotglazer/busy-beaver/blob/c8dccccc186b24ca6ac2bc5ded30d0e149076335/research-notes/pra145-20261221/PRA145.pdf}{\emph{Primitive recursive arithmetic in 145 states}}, 21 December 2026.
+\bibitem{controller}
+\href{https://github.com/elliotglazer/busy-beaver/blob/dd11d06009448125fd3fcaaf51a7d1befcbb5cb6/research-notes/fusion-audits-20261221/FusionController.pdf}{\emph{Elementary bounds for three Fusion proof searches}}, 21 December 2026.
+\end{thebibliography}
+\end{document}
