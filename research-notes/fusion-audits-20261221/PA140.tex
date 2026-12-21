@@ -1,0 +1,884 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={PA140 and numerical Busy Beaver bounds in elementary arithmetic},
+ pdfsubject={Formalized incompleteness for Gutin's PA140 program},
+ pdfkeywords={Busy Beaver, elementary arithmetic, Peano arithmetic}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\EA}{\mathsf{EFA}}
+\newcommand{\PA}{\mathsf{PA}}
+\newcommand{\BB}{\mathrm{BB}}
+\newcommand{\Con}{\operatorname{Con}}
+\newcommand{\Prv}{\operatorname{Pr}}
+\newcommand{\Prf}{\operatorname{Prf}}
+\newcommand{\Halt}{\operatorname{Halt}}
+\newcommand{\By}{\operatorname{By}}
+\newcommand{\UB}{\operatorname{UB}}
+\newcommand{\Sat}{\operatorname{Sat}}
+\newcommand{\putat}{\operatorname{put}}
+\newcommand{\rn}[1]{\ulcorner #1\urcorner}
+\newcommand{\pt}[2]{\langle #1,#2\rangle}
+\newcommand{\reach}{\operatorname{Reach}}
+\newcommand{\NN}{\mathcal N}
+\newcommand{\df}{\mathrel{:=}}
+\setlength{\emergencystretch}{1.4em}
+\title[PA140 and numerical Busy Beaver bounds]{PA140 and numerical Busy Beaver bounds\\ in elementary arithmetic}
+\date{21 December 2026}
+\subjclass[2020]{03F40, 03F30, 03D10}
+\keywords{Peano arithmetic, Busy Beaver function, formalized incompleteness, proof translation}
+\begin{document}
+\begin{abstract}
+For R.~Gutin's eight-row PA140 program we give an elementary
+transformation of target derivations into ordinary Peano arithmetic
+refutations with cut. Conversely, Peano arithmetic proves its
+consistency from absence of a target derivation. The proof uses an
+arithmetically defined separating congruence and tests for formulas of
+the interpreted structure, including formulas of nonstandard length.
+With the simulation of the literal table in the companion controller
+paper, elementary arithmetic plus ordinary consistency of Peano
+arithmetic proves uniformly that no numerical upper bound on the
+step Busy Beaver function at any argument at least $140$ has a Peano
+arithmetic proof.
+\end{abstract}
+\maketitle
+
+\section{Statement and interface}
+
+Let $\EA$ be $I\Delta_0+\exp$, using elementary functions by
+definition. Use classical first-order $\PA$ in $0,S,+,\cdot$ with
+equality, the injective successor and nonzero successor axioms, the
+recursion equations on the second argument, and induction for every
+formula with parameters. Take a usual sequent calculus with unrestricted
+cut, with the arithmetic axioms as initial sequents. We allow identity
+and equality substitution for arbitrary formulas. Proofs are finite
+lists with earlier-line references. One can unfold such a list into a
+tree at exponential cost. We write
+\[
+ \Prv(A)\df\exists d\,\Prf_{\PA}(d,A),\qquad
+ C\df\Con(\PA)\df\neg\Prv(\rn{0=S0}).
+\]
+Here $A$ is a sentence code. In formulas $\Box\varphi$ abbreviates
+$\Prv(\rn{\varphi})$. Dots in $\rn{\varphi(\dot x)}$ denote the
+elementary operation of inserting the numeral for $x$.
+
+Use binary machines with a two-way blank tape, a designated initial
+state and a separate halt state. A halting transition counts as a step.
+Let $\By(e,t)$ mean that the machine coded by $e$ has halted by
+step $t$, and let $\Halt(e)$ abbreviate $\exists t\,\By(e,t)$.
+The numerical upper bound $\BB(n)\le b$ is the sentence obtained by
+numeral substitution in
+\begin{equation}\label{eq:ub}
+ \UB(n,b)\df
+ \forall e\,\forall t\,
+ \bigl(\operatorname{Machine}(e,n)\land\By(e,t)
+                         \to\By(e,b)\bigr).
+\end{equation}
+The predicate $\operatorname{Machine}(e,n)$ specifies exactly $n$
+working states and permits inaccessible states. For definiteness,
+after a leading bit $1$ write $n$ in unary as $1^n0$, then the two
+instructions for each state in order. Each instruction gives a write
+bit, a direction bit and a unary next label in $0,\ldots,n$.
+Use $0$ for the initial state and $n$ for halt. For a valid table
+define $\By(e,t)$ by a trace of \cite{controller} ending at its first
+halt at some $s\le t$. A record consists of a unary state, a unary
+head offset in $0,\ldots,2s$, and the $2s+1$ tape bits in $[-s,s]$.
+With its leading bit and unary time, the trace has at most
+$s+2+(s+1)(n+4s+3)$ bits. Thus table and bounded-run predicates
+are elementary. In $\PA$ all such notation expands to fixed arithmetic
+formulas, using the defining graphs of the coding functions.
+
+\begin{theorem}\label{thm:main}
+For the step convention above,
+\[
+ \EA+C\ \vdash\
+ \forall n\,\forall b\,
+ \bigl(n\ge140\ \to\ \neg\Prv(\rn{\UB(\dot n,\dot b)})\bigr).
+\]
+\end{theorem}
+
+Write $M$ for the literal PA140 table of \cite{G}, and $G$ for
+derivability of its target in the calculus below. The companion simulation
+\cite[Theorem~1]{controller} proves in $\EA$ the equivalence
+of $\Halt(M)$, numerical generation of $2$ and $G$. We use just
+\begin{equation}\label{eq:physical}
+ \EA\vdash\Halt(M)\to G,\qquad
+ \PA\vdash G\to\Halt(M).
+\end{equation}
+This is the sole dependence of Theorem~\ref{thm:main} on the physical
+implementation. The two logical statements proved here are
+\begin{equation}\label{eq:logical}
+ \EA\vdash G\to\Box(0=S0),\qquad
+ \PA\vdash\neg G\to C.
+\end{equation}
+The theories on the two sides matter. The first implication excludes
+even nonstandard halting witnesses under $C$ in a model of $\EA$.
+For the second we will use the code of a single $\PA$ proof.
+
+Gutin's interpretation \cite{G} supplies the dictionaries, the point
+operations, and the use of labelled ranges. We give the proof
+transformations and arithmetization, including the passage from
+represented tests to soundness for coded proofs with arbitrary cut
+formulas. Gutin's Lean theorem \texttt{FusionModel.verified140}
+establishes a semantic equivalence in its ambient foundation. In
+particular \texttt{halting\_refutes} there uses an ambient proof of
+nonhalting. That implication alone supplies no elementary map of
+refutation codes.
+
+\section{The exact calculus}
+
+Set
+\[
+ P(x,y)=\tfrac12(x+y)(x+y+1)+y,\quad
+ I(x,y)=2P(y,x),\quad E(x,y)=I(x,y)+1.
+\]
+The atom $x\sim y$ has code $I(x,y)$, also the code of the empty-list
+sequent concluding that atom. A premise with atom code $u$ is
+prepended to a sequent of code $v$ by forming $E(u,v)$. In terms of
+numerical names write
+\[
+ \begin{gathered}
+ fx=I(x,f),\qquad [x,y]=E(x,y),\qquad Q(c)=[0,c],\\
+ H(c)=c\,0,\qquad T(x,y)=0[x,y],\qquad D(x,y,t)=T([t,x],y).
+ \end{gathered}
+\]
+Application associates to the left. These are the PA conventions,
+with the payload $t$ on the left of the inner pair. The seed is
+$\vdash 0\sim0$. The only inference is Gutin's POPWIP rule
+\[
+  \frac{\vdash A\qquad A,\Gamma\vdash B}{\Gamma\vdash B}.
+\]
+The schemata have $a,b\ge0$, $c>0$, and the additional guard $a>0$
+in row 8.
+\begin{equation}\label{eq:rows}
+\begin{aligned}
+ (1)\quad & c\sim a,\ b\sim a\vdash b\sim c,\\
+ (2)\quad & \vdash c(T(c,a))\sim T(Q(c),T(c,a)),\\
+ (3)\quad & \vdash D(b,c,ab)\sim D(b,c,ac),\\
+ (4)\quad & \vdash [cb,ab]\sim[c,a]b,\\
+ (5)\quad & b\sim c\vdash a\sim D(b,c,a),\\
+ (6)\quad & \vdash (ac)b\sim a(cb),\\
+ (7)\quad & \vdash cb\sim(cH(c))([a,cb]),\\
+ (8)\quad & b\sim c\vdash Q(c)a\sim[a,b].
+\end{aligned}
+\end{equation}
+Here $G$ is the existence of a finite proof of $\vdash0\sim1$.
+Its code is $2$. In the equivalent numerical formulation one starts
+from $0$ and the guarded row codes and detaches $v$ from $u$ and
+$E(u,v)$. Indeed the left field of an odd generated code is an atom
+code. Bounded induction on a proof list preserves the sequent parsing,
+and the proved left field, being even, has no premises. Both readings
+are interconvertible in $\EA$.
+
+For direct comparison with the controller, the rows in order are
+\begin{center}
+\begin{tabular}{rl@{\qquad}rl}
+1&\texttt{CA*BA*BC**+*+}&
+2&\texttt{CA*+Z*C*ZC*+CA*+Z**+Z**}\\
+3&\texttt{BA*B*+C*+Z*CA*B*+C*+Z**}&
+4&\texttt{BC*BA**+BCA*+**}\\
+5&\texttt{BC*AAB*+C*+Z***+}&
+6&\texttt{BCA**BC*A**}\\
+7&\texttt{BC*ABC**+ZC*C***}&
+8&\texttt{BC*AZC*+*AB*+**+}
+\end{tabular}
+\end{center}
+The letters push $a,b,c,0$ respectively for
+\texttt{A,B,C,Z}. The instruction \texttt{*} replaces consecutive
+items $x,y$ by $I(x,y)$ with $y$ at the top, and \texttt{+}
+increments the top. This verifies the displayed parsing by substitution.
+The eight lengths sum to $133$. The table has $280$ records, one per
+state and symbol. Its only transition into state $140$ is
+\texttt{44 0 0 L 140}.
+
+\section{From a target proof to a PA refutation}
+
+\begin{proposition}\label{prop:forward}
+There is an elementary function on proof codes, verified in $\EA$,
+taking any proof witnessing $G$ to a $\PA$ proof of $0=S0$.
+\end{proposition}
+
+\begin{proof}
+The construction uses formulas as names for values. No evaluation of
+an unbounded search is part of the proof generator.
+
+\smallskip
+\noindent\emph{The fixed arithmetic reader.}
+Use arithmetic points $o=0$ and $q=1$ and the disjoint tags
+\[
+  \pt{t}{x}=2+2P(t,x),\qquad K(d,L)=3+2P(d,L).
+\]
+A list $L$ has empty code $0$ and cons code $1+P(u,L')$.
+The usual length and indexing algorithms are provably total in $\PA$
+by descent of the tail. The value of any entry is smaller than the
+list code. Use zero-based indexing $L_b$ with default $o$. Define
+\[
+ R(s,b)=
+ \begin{cases}
+ q & s=o,\\
+ t & s=\pt{t}{x},\ b=x,\\
+ L_b & s=K(d,L),\ b\ne d,\\
+ o & \text{otherwise}.
+ \end{cases}
+\]
+Let $\kappa$ extract $x$ from $\pt{t}{x}$ and $d$ from $K(d,L)$,
+with default $o$. A fixed $\PA$ proof gives
+\begin{equation}\label{eq:bounds}
+ R(s,b)\ne s,\qquad R(s,b)\le\max(s,1).
+\end{equation}
+Indeed $R(s,b)<s$ for $s>0$, and $R(o,b)=q$.
+In particular $R(q,b)=o$ for every $b$.
+
+\smallskip
+\noindent\emph{The graph formulas.}
+For each numerical name $n$ needed, generate a one-place formula
+$V_n$ for a unique point $v_n$ and a two-place formula $A_n$ for
+the graph of a total action $f_n$. The following clauses specify
+formulas by substitution. All functional expressions are read with
+existentially bound intermediate values and graph atoms.
+\begin{itemize}
+\item $v_0=o$. Set $f_0(\pt{x}{y})=R(x,y)$, with value $o$ off
+pairs. Put $v_1=q$ and $f_1(u)=\pt{u}{o}$.
+\item For $n=fx>0$ put $v_n=f_f(v_x)$. When $x>0$ let
+$f_n=f_f\circ f_x$. When $x=0$, let $f_n(u)$ be the least $z$
+with $f_f(z)=\kappa(u)$, defaulting to $o$ if no such $z$ exists.
+\item For $n=[x,y]$ with $x>0$, take
+$v_n=\pt{v_x}{v_y}$ and $f_n(u)=\pt{f_x(u)}{f_y(u)}$.
+\item For $n=Q(c)$ with $c>0$, take $f_n(u)=\pt{u}{v_c}$ and
+$v_n=K(v_c,L)$, where $L$ is the least list of length
+$\max(v_c,1)+1$ such that $L_j=f_c(j)$ at every index in the list.
+\end{itemize}
+Each dependency is strictly smaller than $n$. The exceptional raw
+application $0\,0=0$ obeys the point equation since $f_0(o)=o$.
+The exceptional pair $Q(0)=1$ already has its own clause.
+
+To obtain $\PA$ proofs of existence and uniqueness, use a fixed
+least-number proof with the relevant graph formula substituted in it.
+For the last clause, given totality of $A_c$, use the induction formula
+\[
+ \exists L\,\bigl(\operatorname{length}(L)=h
+           \land\forall j<h\, A_c(j,L_j)\bigr).
+\]
+The empty list starts the induction, and appending a value at $h$
+proves the step. The length and indexing laws of append have fixed
+$\PA$ proofs. Instantiate at $h=\max(v_c,1)+1$ and use least choice.
+In particular the length of this list is a variable inside a $\PA$
+proof. The generator never writes out that many entries.
+
+\smallskip
+\noindent\emph{The row proofs.}
+Interpret $x\sim y$ by equality of the unique values of $V_x,V_y$
+and a sequent by successive implications. All checks here are fixed
+derivations from the graph clauses and their totality and uniqueness.
+For $x>0$ one has $v_{T(x,y)}=R(v_x,v_y)$.
+In row 2 put $d=v_c$ and $u=R(d,v_a)$. By \eqref{eq:bounds},
+$u$ is a valid dictionary index distinct from $d$. Thus
+$R(v_{Q(c)},u)=f_c(u)$, as required.
+
+For the two gates, if $t>0$ then
+\[
+ v_{D(b,c,t)}
+ =\begin{cases}v_t&v_b=v_c,\\ o&v_b\ne v_c.\end{cases}
+\]
+Row 5 follows for $a>0$. When $a=0$ its inner pair is $Q(b)$.
+For $b>0$ the reserved index $v_b=v_c$ gives $o$, and for $b=0$
+the reader with first argument $q$ always gives $o$. In row 3 the
+payload $ac$ is positive. For $ab>0$ the two gates agree by the point
+equation for application. If $ab=0$ then $a=b=0$. The left gate
+reads $q$ and returns $o$. The right gate returns $o$ off the
+diagonal, and on it $f_0(v_c)=f_0(o)=o$.
+
+Row 4 uses $cb>0$ and $c>0$ for the two genuine pairs. Row 6 uses
+the composition clause with inner name $c>0$. In row 7 put $u=v_{cb}$.
+For $a>0$ one has $\kappa(v_{[a,cb]})=u$ by pairing, and for $a=0$
+the same identity follows from the table tag since $cb>0$.
+The index $H(c)>0$ gives an inverse action at this key, with
+$v_b$ a witness to existence of a preimage. Applying $f_c$ to that
+preimage gives $u$. Finally row 8 uses the suffix action and the guard
+$a>0$ so its right side is a genuine pair. Row 1 and the seed are
+equality inferences. Each POPWIP inference becomes modus ponens by
+cut. The target therefore supplies $o=q$.
+
+\smallskip
+\noindent\emph{Bounds in the metatheory.}
+For the input use the code of \cite{controller}. After a leading
+$1$, each line has eight fields in the order kind, output, row,
+$a,b,c$, index of the implication, index of the detached premise.
+Kinds $0,1,2$ designate the seed, a row and an inference, respectively.
+Each number $x$ uses $1^x0$, unused fields are zero, and lines and
+rows are indexed from $1$. For the output use finite bit strings with
+delimiters and a leading bit. Let $N\ge2$ be two plus the input code. This
+bounds the number of lines, all fields and all subnames, since the
+pairing codes dominate their arguments. Unused row parameters can
+also be set to their least permitted values. Run through all
+$n\le N$ in increasing order. Store the expanded formulas and the
+lines proving their totality and uniqueness, then process the given
+proof list. The following size bounds justify this construction for
+internal codes.
+
+After flattening terms, a graph template has a fixed number of
+lower graph occurrences, each applied to variables. Each branch of
+the expansion tree decreases the numerical index and has depth at
+most $N+1$. Thus a constant $a>1$ bounds the number of template
+nodes by $a^{N+2}$. Use fresh bound variables by depth, leaving
+disjoint slots for the outer proof template. Their bit lengths are
+polynomially bounded in $N$. Instantiation of the fixed proofs above
+uses capture-free predicate substitution. In particular a template
+induction on a predicate becomes the ordinary induction axiom for
+the expanded arithmetic formula. An identity or equality substitution
+remains an instance for that formula. Auxiliary premises about
+earlier graphs are discharged by cuts against the stored lines.
+There are only finitely many proof templates, including the zero
+cases. Hence both the expanded formula lengths and the total number
+of bits written are bounded by $2^{(N+2)^d}$ for some fixed $d$,
+enlarging $d$ also for tree unfolding if used.
+
+All tables of strings, including intermediate scans, can therefore
+be bounded by $2^{2^{(N+2)^{d'}}}$ for a larger fixed $d'$.
+Induction on the graph index and on the proof line now uses bounded
+formulas asserting the presence of the appropriate strings, their
+defining expansions, and successful checks of the proof lines already
+written. The step is the corresponding fixed template with previously
+checked premises. This verifies the algorithm in $\EA$. In particular
+it does not require any uniform arithmetic truth definition for the
+expanded graphs.
+\end{proof}
+
+\section{An arithmetically defined quotient}
+
+For the next three sections we reason in $\PA$ under $\neg G$.
+Here $x\sim y$ abbreviates the existence of a derivation of
+$\vdash x\sim y$. Each appeal to a row means instantiation and the
+indicated detachments on coded proofs. A quotient denotes arithmetic
+representatives and an arithmetic equivalence relation. Quantification
+over points will always mean quantification over positive representatives.
+
+\subsection{Positive representatives}
+By row 7 at $a=b=c=1$ there is an edge $r\sim s$ with both names
+positive. Using it twice in row 1 gives $r\sim r$. Row 5 now gives
+$x\sim D(r,r,x)$ for every $x$, and row 1 with two copies gives
+$x\sim x$ for $x>0$. On positive names row 1 then gives symmetry
+and transitivity. Allowing a zero left endpoint, row 1 still gives
+\[
+ x\sim y,\quad y\sim u,\quad y,u>0\quad\Longrightarrow\quad x\sim u .
+\]
+If $b\sim c$ and $c>0$, rows 5 and 3 give
+\[
+ ab\sim D(b,c,ab),\qquad ac\sim D(b,c,ac),\qquad
+ D(b,c,ab)\sim D(b,c,ac).
+\]
+The gates and $ac$ are positive, so $ab\sim ac$ even if $ab=0$.
+By row 8 on positive first inputs, $Q(c)t\sim[t,c]$ for $c>0$.
+Together with the preceding application rule this gives congruence
+in the first positive argument of pairing. Row 8 at $b\sim c$
+and at $c\sim c$ gives $[t,b]\sim[t,c]$ when $t,c>0$.
+
+Set $z=D(1,1,0)$, so $z>0$ and $0\sim z$. To see why $0$ has
+an unambiguous point, use
+\[
+ \rho(t)=0\bigl(Q(1)(Q(1)t)\bigr).
+\]
+For $t>0$, two suffix applications give
+$\rho(t)\sim D(1,1,t)\sim t$. If $0\sim t$ with $t>0$,
+application gives $\rho(0)\sim\rho(t)\sim t$. Since $\rho(0)>0$,
+comparison with $t=z$ gives $z\sim t$. Take the point of a positive
+name $n$ to be its class $p_n$ and put $p_0=p_z$. These points
+satisfy $p=p_0\ne p_1=q$, since $z\sim1$ would give $0\sim1$.
+
+Write $F_a(p_t)=p_{at}$ for the action of the raw name $a$.
+This is well-defined on positive representatives by application and
+also holds at $t=0$ by $0\sim z$ and the preceding uniqueness.
+Pairing of points satisfies
+\[
+  \pt{p_t}{p_b}=p_{[t,b]}\quad(t>0,\ b\ge0).
+\]
+The case $b=0$ follows by second-coordinate congruence.
+We keep the name of an action separate from its point. No congruence
+in the function position of application is assumed.
+
+\subsection{Identities that survive further quotienting}
+On points set
+\[
+ T(x,y)=F_0(\pt{x}{y}),\qquad
+ D(x,y,t)=T(\pt{t}{x},y).
+\]
+Thus the point and raw formulas for $D$ agree when the raw payload
+is positive. Call an action represented when given by a positive
+name. For $c>0$ write $h_c=F_{H(c)}$. Rows 3--8 give
+\begin{align}
+ D(x,x,t)&=t,& D(x,y,F_a(x))&=D(x,y,F_a(y)),\label{eq:compat}\\
+ F_{Q(c)}(t)&=\pt{t}{p_c},&
+ F_{[c,a]}(t)&=\pt{F_c(t)}{F_a(t)},\label{eq:fork}\\
+ F_{ac}&=F_a\circ F_c,&
+ F_c\bigl(h_c(\pt{s}{F_c(t)})\bigr)&=F_c(t).\label{eq:inverse}
+\end{align}
+Use positive representatives for $x,y,s,t$. In particular the raw
+payload in the second identity of \eqref{eq:compat} is positive even
+if $a=0$. In \eqref{eq:inverse} the inner name $H(c)$ is positive.
+The positive name $i=(0\,Q(1))Q(1)$ acts as the identity by the
+calculation of $\rho(t)$ and composition. Thus $ai$ gives a positive
+name for any action $F_a$. Put
+\[
+ U=h_i,\qquad L(v)=T(v,U(v)).
+\]
+Equations \eqref{eq:compat}--\eqref{eq:inverse} give
+$U(\pt{s}{t})=t$, $L(\pt{s}{t})=s$. Both maps are represented,
+as are constants by composing $U$ with a suffix. For $f=F_c$,
+$c>0$, the represented map
+\begin{equation}\label{eq:selector}
+ r_f(v)=h_c(\pt{v}{v})\qquad\text{satisfies}\qquad
+ f(r_f(f(t)))=f(t).
+\end{equation}
+Finally rows 2 and 5 give, for $c>0$,
+\begin{equation}\label{eq:storage}
+ T(p_{Q(c)},T(p_c,t))=F_c(T(p_c,t)),\qquad T(p_{Q(c)},p_c)=p.
+\end{equation}
+For the last identity use row 5 with $a=0$ and $b=c$.
+Its inner raw pair is exactly $Q(c)$, and the outer pair has
+positive first name. All these identities pass to any congruence for
+point pairing and the individual actions $F_a$.
+
+\subsection{The separating congruence}
+We require maximality against one particular arithmetic relation
+defined below. We give the construction to specify the induction used.
+On positive names and for a finite list $A$ of pairs let $R_A(u,v)$
+mean that $(u,v)$ has a finite derivation from positive $\sim$-edges
+and $A$ by the equivalence rules, application of each fixed raw action
+and pairing in both coordinates. Include witnesses for the $\sim$-edges.
+This is an arithmetic proof predicate with an existentially quantified
+derivation. By induction on these derivations $R_{\emptyset}$ is
+precisely the positive relation already constructed.
+
+Enumerate all pairs of positive names by inverse pairing followed by
+adding one to each coordinate. Starting from $A_0=\emptyset$, append
+the $j$th pair $e_j$ at stage $j$ just when
+$\neg R_{A_j\cup\{e_j\}}(z,1)$, otherwise retain $A_j$ unchanged.
+A stage history is a finite string of decisions satisfying this
+arithmetic condition at each position, using its earlier prefix.
+Full arithmetic induction proves existence and uniqueness of the
+history of each length, compatibility of prefixes, and
+$\neg R_{A_j}(z,1)$ at every stage. This definition only uses
+quantification over numbers.
+Set
+\[
+ u\equiv v\quad\Longleftrightarrow\quad\exists j\,R_{A_j}(u,v).
+\]
+This is an arithmetic congruence by taking the larger of any two
+witnessing stages, and it still separates $z$ from $1$.
+
+Here is the precise maximality argument. If $u\not\equiv v$, their
+pair was rejected. Hence the corresponding stage supplies a coded
+derivation of $(z,1)$ from its accepted pairs together with $(u,v)$.
+For any fixed arithmetic formula defining a congruence that contains
+$\equiv$ and $(u,v)$, induction on that derivation proves the formula
+of $(z,1)$. This argument allows parameters and uses no set of
+congruences. In what follows use equality of points for $\equiv$.
+
+\begin{lemma}\label{lem:collapse}
+If $x\ne y$, then for every represented $f$
+\[
+ D(x,y,f(p))=D(x,y,f(q)).
+\]
+\end{lemma}
+\begin{proof}
+Consider the arithmetic relation on points
+\[
+ u\mathrel{\mathcal R}v
+ \quad\Longleftrightarrow\quad
+ \forall a>0\ \ D(x,y,F_a(u))=D(x,y,F_a(v)).
+\]
+It is an equivalence containing point equality and is stable under
+each action by composition. For pairing, vary the first coordinate
+with the second fixed, then the second with the first fixed. Both
+unary maps are represented by the identity, constants and
+\eqref{eq:fork}. Thus its pullback is a congruence.
+Equation \eqref{eq:compat} gives $x\mathrel{\mathcal R}y$.
+Applying the preceding rejected-pair argument to this formula gives
+$p\mathrel{\mathcal R}q$.
+\end{proof}
+
+\section{Tests, labelled ranges and arithmetic}
+
+\subsection{Boolean operations and quantification}
+Let $h(t)=D(p,q,t)$. By Lemma~\ref{lem:collapse},
+$k=h(p)=h(q)$. Taking $f(t)=D(t,q,p)$ in the lemma gives
+$h(k)=h(p)=k$. Choose $m$ from $p,q$ distinct from $k$.
+The test values for truth and falsity will be $m,k$ respectively.
+Define
+\[
+ B(x,y,t)=D(D(x,y,p),D(x,y,q),t).
+\]
+When $x=y$ this gives $h(t)$, and otherwise it gives $t$ by the
+lemma and \eqref{eq:compat}. Consequently $B(x,y,m)$ tests
+inequality, $B(v,m,m)$ negates a test value, and $B(v,k,w)$
+computes the conjunction of two test values.
+
+A tested predicate is one given by a represented action taking
+these two values. We encode several inputs by point pairing.
+For a test of $P(x,y)$ with bit value $\beta(x,y)$ form
+\[
+ g(v)=\pt{L(v)}{\beta(L(v),U(v))},\qquad
+ w(x)=r_g(\pt{x}{m}).
+\]
+Then
+\begin{equation}\label{eq:exists}
+ \exists y\,P(x,y)\quad\Longleftrightarrow\quad g(w(x))=\pt{x}{m}.
+\end{equation}
+Indeed a witness $y$ puts $\pt{x}{m}$ in the image of $g$ at
+$\pt{x}{y}$, so \eqref{eq:selector} applies. Conversely the right
+side forces $L(w(x))=x$ and $P(x,U(w(x)))$, even if $w(x)$ is
+not a pair. We obtain both a represented test and a represented
+witness selector.
+
+It follows that every fixed first-order point formula built from
+point equality, pairing, point parameters and individual represented
+operations has a test. Only the point variables are quantified.
+The proof builds the indicated operations for the finitely many
+subformulas. Applying the selector to a tested total functional graph
+gives a represented function. In particular case distinction on
+a tested predicate is available by testing its graph. All these
+constructions on positive action indices are explicit compositions
+of application, pairing, $Q,H$, and fixed indices. Once parameters
+are fixed they can be used as primitive recursive operations on
+names. This uniformity will be used for proof codes.
+
+\subsection{Prescribing an action at a point}
+Let $r=p_i$ for the identity name $i$. Suppose that
+$p_c=F_c(r)$ for every $c>0$. Then $p_{Q(c)}=\pt{r}{p_c}$.
+Choose $t\ne r$, any $x$, and $d=\pt{t}{x}$. Choose $w$ distinct
+from $T(\pt{r}{d},t)$, possible since $p\ne q$.
+A represented map with value $d$ at $r$ and $w$ elsewhere has a
+positive name $c$. Then $p_c=d$ and $T(d,x)=t$, so \eqref{eq:storage}
+gives $w=T(\pt{r}{d},t)$, a contradiction.
+
+Fix a positive $j$ with $p_j\ne F_j(r)$. For $g=[i,j]$ we have
+\[
+ p_g=\pt{r}{p_j},\qquad F_g(s)=\pt{s}{F_j(s)}.
+\]
+The two projections show that $p_g$ lies outside the image of $F_g$.
+Given a point $d$ and a represented map $f$, take a positive name $a$
+for the map sending $p_g$ to $d$ and every other $v$ to $f(L(v))$.
+Then $c=ag$ has $p_c=d$ and $F_c=f$.
+Writing $B_d=\{T(d,s):s\text{ a point}\}$,
+equation \eqref{eq:storage} at $e=p_{Q(c)}$ gives
+\begin{equation}\label{eq:reader}
+ T(e,d)=p,\qquad T(e,v)=f(v)\quad(v\in B_d).
+\end{equation}
+
+\subsection{Coding subsets}
+Choose $u\ne U(p)$ and put $J(y)=\pt{y}{u}$. Then $J$ is injective
+and omits $p$. Use the pair of point parameters $(d,h)$ to code
+\[
+  X_{d,h}=\{y:\exists v\in B_d\ \ T(h,v)=J(y)\}.
+\]
+Membership is tested. Quantification over these codes uses just two
+point variables. Three closure properties hold.
+\begin{enumerate}
+\item A reader for the constant $p$ on $B_d$ gives the empty class.
+\item For any tested $P$, use \eqref{eq:reader} to read $T(h,v)$
+when $P(L(T(h,v)))$ holds, and $p$ otherwise, on $B_d$.
+Since $L(J(y))=y$, the resulting code gives $X_{d,h}\cap P$.
+\item To adjoin $y$, first apply \eqref{eq:reader} with $f=J$.
+The new range $B_e$ contains $p$ and $J[B_d]$. On $B_e$ use a
+reader for the function
+\[
+ v\longmapsto
+ \begin{cases}
+ J(y)&v=p,\\
+ T(h,L(v))&v=J(L(v)),\ L(v)\in B_d,\\
+ p&\text{otherwise}.
+ \end{cases}
+\]
+The first two cases are disjoint. The new class consists exactly of
+$y$ and the old members.
+\end{enumerate}
+Separation in item 2 is uniform in the positive name of the test.
+No bound on the external size of a coded class is required.
+
+\subsection{Reachability and induction}
+For a represented operation $F$ define $\reach_F(a,b)$ by the
+existence of a coded $X$ containing $a,b$ such that every coded
+$Y\subseteq X$ containing $a$ and satisfying
+\[
+   \forall t\,(t\in Y\land F(t)\in X\ \to\ F(t)\in Y)
+\]
+contains $b$. This is a tested point predicate. For fixed $a$ its
+class $W$ contains $a$ by a singleton. If $X$ witnesses $b\in W$,
+adjoin $F(b)$ to $X$. Intersecting any competing subset of the
+enlargement with the original $X$ gives a coded competing subset of
+$X$. It contains $b$, so the enlarged competitor contains $F(b)$.
+Thus $W$ is closed under $F$. For any tested class containing $a$
+and closed under $F$, its intersection with a witnessing $X$ is
+a competing subset. Hence $W$ lies in that class. This proves
+induction on $W$ for arbitrary tested predicates, also when closure
+is assumed just on $W$, by intersecting the predicate with $W$.
+
+Put $\NN=\{x:\reach_J(p,x)\}$, with zero $p$ and successor $J$.
+Induction applies as just proved, and the successor axioms hold.
+For a represented operation $g$ carrying $\NN$ to itself and
+$a\in\NN$, consider the class $V$ reachable from $\pt{p}{a}$ under
+\[
+   \Theta(v)=\pt{J(L(v))}{g(U(v))}.
+\]
+It consists of number pairs by induction, and
+\[
+ V=\{\pt{p}{a}\}\cup\Theta[V].
+\]
+Indeed the right side is tested, contains the initial pair, lies in
+$V$ and is closed under $\Theta$. At $p$ the only second coordinate
+is $a$. If there is a unique second coordinate $y$ at $x$, there
+is exactly one at $J(x)$, namely $g(y)$, by the displayed identity and
+injectivity. The assertion of existence and uniqueness is tested.
+Induction on $\NN$ proves it for every $x\in\NN$.
+
+Starting at $a$ with $g=J$ gives $a+x$. Starting at $p$ with
+$g(y)=y+a$ gives $a\cdot x$. Uniformity in $a$ follows by using the
+first graph with parameter $a$ in the reachability formula for
+the second graph. Both graphs are tested. Extend each
+operation on paired number inputs by the default $p$ elsewhere
+and use the graph selector to obtain fixed positive names for them.
+The recursion equations hold on $\NN$. Thus the ambient $\PA$ proves that for
+every positive index of a test, its true class on $\NN$ satisfies
+the induction axiom. The quantification over indices here belongs
+to the ambient arithmetic.
+
+\section{Soundness for an internally finite proof}
+
+\begin{proposition}\label{prop:converse}
+$\PA\vdash\neg G\to C$.
+\end{proposition}
+\begin{proof}
+Continue the construction under $\neg G$. Fix the code of a
+putative proof of $0=S0$. Let $\ell>0$ exceed all variable indices
+in its sequents, axiom bodies, terms and inference annotations. This
+is an internal bound, possibly nonstandard. We describe a single
+arithmetic construction working for every such proof.
+
+\smallskip
+\noindent\emph{Assignments.}
+A point $v$ is an admissible assignment of width $\ell$ if
+$\pi_j(v)=L(U^j(v))$ lies in $\NN$ for each $j<\ell$.
+For example, nest $\ell$ copies of $p$ by pairing on the right
+with final tail $p$. Define
+\[
+ \putat_0(v,y)=\pt{y}{U(v)},\qquad
+ \putat_{j+1}(v,y)=\pt{L(v)}{\putat_j(U(v),y)}.
+\]
+The projections and updates are represented, using pairs for the
+two inputs. Arithmetic induction on the indices proves
+\[
+ \pi_t(\putat_j(v,y))=
+ \begin{cases}
+ y&t=j,\\
+ \pi_t(v)&t\ne j.
+ \end{cases}
+\]
+In particular replacement by a number preserves admissibility.
+
+\smallskip
+\noindent\emph{Compilation.}
+For each term code build the positive name of a unary map of
+assignments. Use a projection for a variable, the constant $p$ for
+zero, and the fixed successor, sum and product operations on the
+recursively supplied arguments. For a formula $A$ build an action
+index $b_A$ by the equality and Boolean constructions above.
+For an existential use \eqref{eq:exists} with the binary test
+\begin{equation}\label{eq:binder}
+  y\in\NN\quad\land\quad F_{b_A}(\putat_j(v,y))=m
+\end{equation}
+to form $b_{\exists v_j A}$. Here $v_j$ denotes the $j$th variable.
+Use negated existential quantification for universal quantifiers.
+The extra equality to $m$ makes \eqref{eq:binder} a test on all
+point inputs, even outside admissible assignments.
+
+After fixing the finitely many base indices and the points used
+as parameters, these are primitive recursive constructions on
+codes. For example a composition is obtained by application to a
+positive index, a paired action by a raw pair of indices, and a
+range selector by $H$ and pairing with the identity as in
+\eqref{eq:selector}. Parameter constants use a suffix followed
+by $U$. The existential construction uses only these operations
+and equality. One can index the parse by its postorder positions,
+store the index at each position, and extend the list by the indicated
+clause. Arithmetic induction proves existence of the list at every
+length. No bound on this recursion in $\EA$ is needed.
+
+Define $\Sat(A,v)$ as $F_{b_A}(v)=m$, with the just fixed parameters.
+These instructions can be applied to all subformulas in the proof,
+including any auxiliary codes in a substitution check. The relation
+is an arithmetic formula because the actions are numerical application
+modulo the arithmetic congruence. It compares values in the interpreted
+number domain. Its quantified variables in \eqref{eq:binder} range
+over $\NN$. Even if the formula being evaluated itself describes a
+syntax calculation in the language of arithmetic, that calculation
+is interpreted with zero $p$, successor $J$ and the operations on
+$\NN$. There is no assumption that it agrees with the ambient
+calculation on the codes used to build the test. In particular
+$\Sat$ is not a truth predicate for the ambient arithmetic.
+
+\smallskip
+\noindent\emph{The logical clauses.}
+Arithmetic induction on the parse proves that terms take number
+values on admissible assignments and formula actions have the two
+test values. The atomic and Boolean truth conditions follow from the
+operations. By \eqref{eq:exists} and \eqref{eq:binder} we have
+\[
+ \Sat(\exists v_j A,v)
+ \ \longleftrightarrow\
+ \exists y\in\NN\ \Sat(A,\putat_j(v,y)).
+\]
+These are compositional statements about the compiled indices,
+proved using the uniform identities of the point structure.
+Induction on the parse also proves invariance under agreement on
+free coordinates. In the quantifier case, update both assignments
+to the same number at the bound coordinate, obtaining agreement on
+the free coordinates of the body.
+
+Write $\tau(t,v)$ for the value of a compiled term. For a term
+$t$ free for $v_j$ in $A$ the substitution law is
+\[
+ \Sat(A[t/v_j],v)
+ \ \longleftrightarrow\
+ \Sat(A,\putat_j(v,\tau(t,v))).
+\]
+Prove the term version first by induction on the term, then the
+formula version by induction using the logical clauses. A binder
+at $j$ blocks substitution. At a different binder $i$ where
+substitution enters the body, freshness gives
+$\tau(t,\putat_i(v,y))=\tau(t,v)$. The two update orders agree on
+all coordinates by the projection equation, so invariance applies.
+If the substituted variable is absent, invariance alone suffices.
+This proves the laws also for the formulas generated in checking
+universal closures and equality substitution.
+
+\smallskip
+\noindent\emph{Induction and cuts.}
+For an induction body $A$, a variable $v_j$ and admissible $v$, the
+predicate of a point $y$ given by
+\[
+          F_{b_A}(\putat_j(v,y))=m
+\]
+is tested by composition, a constant for $v$, and equality. The
+uniform induction property of $\NN$ applies to this very index.
+By the substitution law this is the induction axiom for $A$ under
+$v$, with all other parameters fixed. This step treats one variable
+code for the body, however long its internal parse. The other
+arithmetic axioms hold by the number construction.
+
+Now induct on the lines of the putative proof, asserting for every
+admissible assignment that if all antecedents are true, at least one
+succedent is true. The Boolean clauses give the propositional rules.
+Substitution gives the term instances, and changing the eigenvariable
+to any member of $\NN$ leaves the side formulas unchanged by
+invariance. Identity, equality and the structural rules preserve
+the assertion. At a cut, the two premises cover the two possible
+truth values of the compiled cut formula. All inductions here are
+instances for fixed arithmetic formulas about codes and assignments.
+The last line would make $p=J(p)$ at the exhibited assignment,
+although $p$ is outside the image of $J$. This proves $C$.
+\end{proof}
+
+\section{The numerical conclusion}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+By Proposition~\ref{prop:forward} and \eqref{eq:physical},
+\begin{equation}\label{eq:norun}
+ \EA\vdash C\to\forall b\,\neg\By(M,b).
+\end{equation}
+By Proposition~\ref{prop:converse} and the other direction of
+\eqref{eq:physical}, $\PA$ has a fixed proof of
+$\neg\Halt(M)\to C$. Combined with \eqref{eq:norun} this proves
+$\PA\vdash\neg\Halt(M)\leftrightarrow C$. We need only the forward
+direction in the fixed proof that follows.
+
+In $\PA$ pad $M$ to $n\ge140$ states by
+renaming its halt destination to $n$ and giving each added state
+self-loops. Bounded induction on time shows that the same tape,
+position and working state occur up to the same halting move. Thus
+$\PA$ has a fixed proof of
+\begin{equation}\label{eq:fixed}
+ \forall n\,\forall b\,
+ \bigl(n\ge140\land\neg\By(M,b)\to(\UB(n,b)\to C)\bigr).
+\end{equation}
+
+We recall the relevant provability argument to locate its base
+theory. For the ordinary proof predicate, $\EA$ verifies composition
+by cut, instantiation at numerals, and each given fixed $\PA$ proof.
+For every fixed $\Sigma_1$ formula $\sigma$ it proves
+\begin{equation}\label{eq:complete}
+ \sigma(x_1,\ldots,x_r)\ \to\
+        \Prv(\rn{\sigma(\dot x_1,\ldots,\dot x_r)}).
+\end{equation}
+See \cite[\S3, Proposition~16]{AB}. For bounded formulas with
+exponentiation the same statement uses their fixed expansion in
+$\PA$. Equivalently, compute the bounded tests and generate proofs
+of their outcomes, instantiating a fixed bounded-quantifier argument
+on each initial segment. The formula depth is fixed, so finite
+iterations of sums, products and exponentials of fixed depth bound
+this procedure. For an existential witness introduce its numeral.
+In particular $\EA$ proves $\Box A\to\Box\Box A$ for each fixed
+sentence $A$.
+
+For clarity, choose by diagonalization a sentence $L_0$ with a
+fixed $\PA$ proof of
+\[
+ L_0\ \longleftrightarrow\ (\Box L_0\to 0=S0).
+\]
+Checking the forward implication under the box and using
+$\Box L_0\to\Box\Box L_0$ gives
+$\EA\vdash\Box L_0\to\Box(0=S0)$. The same implication holds
+in $\PA$, which therefore proves $C\to L_0$ by the reverse
+fixed-point implication. Checking this last proof yields
+\begin{equation}\label{eq:gii}
+       \EA\vdash\Box C\to\Box(0=S0).
+\end{equation}
+
+Work finally in $\EA+C$ with arbitrary $n\ge140$ and $b$.
+Equation \eqref{eq:norun} supplies $\neg\By(M,b)$.
+The conjunction $n\ge140\land\neg\By(M,b)$ is elementary, so
+\eqref{eq:complete} gives provability of its numeral instance.
+Instantiate the fixed proof \eqref{eq:fixed} and compose. A proof
+of the numeral instance of $\UB(n,b)$ would yield $\Box C$ and hence
+$\Box(0=S0)$ by \eqref{eq:gii}, contradicting $C$.
+All proof manipulations after \eqref{eq:fixed} are uniform in the
+two numerical arguments.
+\end{proof}
+
+\begin{corollary}
+The same base $\EA+C$ excludes a $\PA$ proof of any numerical
+equation $\BB(n)=b$ at $n\ge140$, when the equation includes
+\eqref{eq:ub} or has it as a uniform $\PA$ consequence.
+\end{corollary}
+\begin{proof}
+Compose the alleged proof with the corresponding numeral instance
+of the fixed implication to \eqref{eq:ub}.
+\end{proof}
+
+The conclusion concerns proofs of upper bounds. Ordinary consistency
+has been used throughout. No assertion that consistency rules out
+every proof of a false existential halting statement is needed.
+
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{AB}
+S.~N. Artemov and L.~D. Beklemishev,
+\emph{Provability logic}, Handbook of Philosophical Logic,
+2nd ed., vol.~13, Springer, Dordrecht, 2005, pp.~189--360.
+\href{https://doi.org/10.1007/1-4020-3521-7_3}{doi:10.1007/1-4020-3521-7\_3}.
+
+\bibitem{G}
+R.~Gutin, \emph{Eight rows for PA, $Z_2$ and ZF}, 21 December 2026,
+PA sections and accompanying repository. See \texttt{Transfer.md},
+\texttt{Points.lean}, \texttt{machine.tm} and \texttt{word.txt}
+in \texttt{machines/PA140/} and the theorem in
+\texttt{proof/model/PA140/Converse.lean}.
+\url{https://github.com/wlad-svennik/notes/tree/149f332fb84dfb1ba59ae2cac7aed308d2e6c690/fusion}.
+
+\bibitem{controller}
+\emph{Elementary bounds for three Fusion proof searches},
+companion controller audit, Theorem~1,
+\texttt{FusionController.tex}.
+\end{thebibliography}
+\end{document}

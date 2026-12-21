@@ -2,6 +2,19 @@
 
 This repository archives binary Turing machines, their proof arguments and the files needed to reproduce the implementation checks. State counts use working states and a separate halt state.
 
+## December 21 · Five machines and six numerical bounds
+
+| Theory | States | Paper proof in EFA plus the indicated theory’s consistency |
+| --- | ---: | --- |
+| PA | 140 | [Arithmetic and the separating congruence](research-notes/fusion-audits-20261221/PA140.pdf) |
+| Z₂ | 141 | [Full second-order arithmetic](research-notes/fusion-audits-20261221/Z2_141.pdf) |
+| NF + Cantorian Sets | 143 | [The seven-row calculus](research-notes/fusion-audits-20261221/NFCS143.pdf) |
+| ZFC with every finite Mahlo order as a scheme | 143 | [The finite-rank reduction](research-notes/fusion-audits-20261221/FiniteMahlo143.pdf) |
+| ZF / ZFC / predicative NBG | 145 | [Two reads and the graph model](research-notes/fusion-audits-20261221/ZF145.pdf) |
+| IΣ₁ + LT | 162 | [The Laver-table proof search](research-notes/fusion-audits-20261221/LT162.pdf) |
+
+The [shared controller proof](research-notes/fusion-audits-20261221/FusionController.pdf) supplies the machine step for PA, Z₂ and ZF. The [audit index](research-notes/fusion-audits-20261221/README.md) links R. Gutin’s original machines, the separate consistency assumptions for conditional transfers, all LaTeX sources and the finite checks. The weak-arithmetic arguments are paper proofs.
+
 ## December 20 · Four shorter proof searches
 
 Each row gives a direct bound verified by a paper argument in EFA plus the ordinary consistency of the indicated theory. For the PRA group the consistency assumption is taken separately for each theory.

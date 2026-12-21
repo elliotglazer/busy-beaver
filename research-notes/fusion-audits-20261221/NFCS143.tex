@@ -1,0 +1,1359 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage{amssymb,amsmath,mathtools}
+\usepackage[hidelinks]{hyperref}
+\usepackage{booktabs}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\NF}{\mathsf{NF}}
+\newcommand{\NFU}{\mathsf{NFU}}
+\newcommand{\IP}{\mathsf{IP}}
+\newcommand{\SP}{\mathsf{SP}}
+\newcommand{\CS}{\mathsf{CS}}
+\newcommand{\EFA}{\mathsf{EFA}}
+\newcommand{\PA}{\mathsf{PA}}
+\newcommand{\BB}{\mathop{\rm BB}}
+\newcommand{\Con}{\mathop{\rm Con}}
+\newcommand{\Prov}{\mathop{\rm Prov}}
+\newcommand{\Refut}{\mathop{\rm Ref}}
+\newcommand{\gen}{\mathop{\rm Gen}}
+\newcommand{\calA}{\mathcal A}
+\newcommand{\calV}{\mathcal V}
+\newcommand{\sr}[1]{\texttt{#1}}
+\newcommand{\ts}{\mathsf T}
+\newcommand{\kp}[2]{\langle #1,#2\rangle}
+\newcommand{\man}{\mathsf{man}}
+\newcommand{\mode}{\mathsf{mode}}
+\newcommand{\ax}{\mathsf{ax}}
+\newcommand{\feed}{\mathop{\rm feed}}
+\newcommand{\sw}{\mathsf{sweep}}
+\newcommand{\res}{\mathsf{reset}}
+\newcommand{\md}{\man(0)}
+\newcommand{\Dg}{\mathcal D}
+\newcommand{\ff}{\mathfrak f}
+\newcommand{\bbm}{\mathcal M}
+\newcommand{\link}[2]{\href{https://github.com/wlad-svennik/notes/tree/149f332fb84dfb1ba59ae2cac7aed308d2e6c690/#1}{#2}}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\title[NF with Cantorian Sets in 143 states]{A numerical Busy Beaver bound for NF with Cantorian Sets in 143 states}
+\date{}
+\begin{document}
+\begin{abstract}
+We give an arithmetic proof of the numerical independence bound for
+R.~Gutin's 143-state binary machine. Under ordinary consistency of
+Quine's NF with the full axiom of Cantorian Sets, elementary function
+arithmetic excludes proofs in that theory of any numerical upper bound
+for the step-count Busy Beaver function at any size at least 143.
+A supplied halting history gives an elementary proof printer. In the
+opposite direction a finite universal theory, with a separate sample
+and reader on positive representatives, permits proof translation in
+Peano arithmetic. A fixed interpretation is essential to the first
+direction. We detail the controller checks and the use of the stronger
+singleton principles. We also obtain conditional bounds for ZF,
+ZFC, ZFC with a Mahlo cardinal and predicative NBG under the same
+consistency hypothesis.
+\end{abstract}
+\maketitle
+
+\section{The claim and the two arithmetic obligations}
+
+Let $S=\NF+\CS$. We use membership, logical equality, extensionality
+and comprehension for stratified formulas with parameters. A
+stratification gives equal types to equalities' arguments and raises
+type by one from member to container. Write
+$\ts X=\{\{x\}:x\in X\}$ and use Kuratowski pairs for ordinary graphs.
+A set $X$ is strongly Cantorian when the graph of $x\mapsto\{x\}$
+on $X$ is a set. The following three axioms assert this conclusion
+for every set satisfying the indicated hypothesis, using internal
+graphs throughout.
+\[
+\begin{array}{c|l}
+\CS &\text{a bijection } X\longrightarrow\ts X\\
+\IP &\text{an injection } X\longrightarrow\ts X\\
+\SP &\text{a surjection } \ts X\longrightarrow X
+\end{array}
+\]
+In particular $\CS$ is unrestricted, including sets without a
+well-order. We also use $\calA=\NFU+\mathrm{Infinity}+\CS$ in the
+precise convention of \cite{machine}. Here weak extensionality
+identifies objects with the same nonempty extension. Infinity says
+there is a family containing the empty objects, closed under adjoining
+one element and excluding the universal set. The distinction between
+objects with no members causes no new singleton condition. Their
+required graph is empty. A witness tested only on the two indicated
+domains can be restricted to them by comprehension, using the domains
+as separate parameters. No choice axiom is assumed.
+
+Use ordinary classical first-order proofs, with cuts allowed, and
+the usual elementary codes for syntax, finite histories and proof
+verification. Write $\Refut(U)$ for $\Prov_U(\ulcorner\bot\urcorner)$
+and $\Con(U)$ for its negation. Use the integers of the standard
+interpreted set theory in NF (the Hinnion interpretation, or its
+Cantorian-sets extension in \cite{machine}) for arithmetic in $S$.
+Only an interpretation of $\PA$ with its ordinary numeral and proof
+coding is needed. In fact the argument works for each fixed such
+interpretation. All references to proofs \emph{inside} a theory
+use that same arithmetic throughout. There is no assumption that its
+integers are standard.
+
+Write $U(n,b)$ for the arithmetic assertion that each $n$-working-state
+binary machine halting on blank tape halts within $b$ transitions.
+The move into halt counts. We use a two-way infinite tape, start
+label 0, and one extra halt label $n$. Thus $U(n,b)$ expresses
+$\BB(n)\le b$. Dots in sentence codes indicate substitution of
+numerals, including translation into the chosen arithmetic.
+
+\begin{theorem}[Numerical bound]\label{thm:main}
+For ordinary syntactic consistency one has
+\[
+ \EFA+\Con(S)\ \vdash\
+ \forall n\ge143\ \forall b\
+ \neg\Prov_S\bigl(\ulcorner U(\dot n,\dot b)\urcorner\bigr).
+\]
+\end{theorem}
+
+The machine $\bbm$ is the literal \sr{machine.tm} in \cite{machine}.
+Write $H$ for its blank-tape halting sentence. The Lean declaration
+\sr{Fiber.file143} includes the equivalence of halting and first-order
+refutability in the ambient foundation. The following are the two
+additional proof-theoretic claims we establish on paper.
+\begin{equation}\label{eq:tasks}
+ \EFA\vdash H\longrightarrow\Refut(S),
+ \qquad
+ \PA\vdash \Refut(S)\longrightarrow H .
+\end{equation}
+In particular the second implication supplies \emph{one fixed proof}
+in $S$ of $\neg H\to\Con(S)$. The outer implication needs an
+elementary construction on variable histories. We use the strategy of
+the earlier numerical proofs \cite{efa,transfer}, with a different
+last law and interpretation on the elementary side. No consistency
+assumption on a stronger theory is used in Theorem~\ref{thm:main}.
+
+\section{The packed calculus}\label{sec:raw}
+
+Put $P(x,y)=\binom{x+y+1}{2}+y$, $I(x,y)=2P(y,x)$ and
+$E(x,y)=I(x,y)+1$. In formula position $I$ is atomic equality of
+terms and $E$ is implication. In term position write $xy=I(x,y)$
+with left association, $J=0$, $G=1$ and $Hx=E(0,x)$ for $x>0$.
+Write $D(x,y)=(Hx)y$. With $c>0$ put
+\[
+ \sigma=\sigma(c,b)=E(c,I(c,b)),\qquad w=w(c)=E(c,0).
+\]
+These addresses are disjoint, including for $b=0$, and disjoint
+from the positive tester addresses and 1. The only collision at an
+application node of code zero is $JJ=J$.
+
+Start with $0$ and close under $u,E(u,v)\mapsto v$ and the following
+rows for $a,b\ge 0$, $c>0$. Row S is kept only for $a>0$, where
+$a$ is a dummy argument.
+\begin{align*}
+ \mathrm G&\quad Gbac=b(Hc)(ac),\\
+ \mathrm X&\quad a=b\ \longrightarrow\ (a=c\ \longrightarrow\ b=c),\\
+ \mathrm K&\quad J(Hc)a=c,\\
+ \mathrm D&\quad b=c\ \longrightarrow\ D(c,b)a=a,\\
+ \mathrm L&\quad D(c\sigma,b\sigma)(ab)=D(c,b)(ac),\\
+ \mathrm F&\quad a=b\ \longrightarrow\ ac=bc,\\
+ \mathrm S&\quad D\bigl(c(wJ),c(H(cb))\bigr)(cb)=w(H(cb)).
+\end{align*}
+Every tester argument is positive. The target $2=I(0,1)$ means $J=G$.
+Let $\gen(x)$ mean existence of a finite derivation of $x$.
+The formula and term readings are separate even when their numerical
+addresses coincide.
+
+For reproducibility the postfix program is printed below. The letters
+\sr{Z,A,B,C} push $0,a,b,c$ respectively, \sr{*} combines the two
+top items $x,y$ into $I(x,y)$, and \sr{+} increments.
+\begin{verbatim}
+Z+B*A*C*BZC*+*AC***
+AB*AC*BC**+*+
+ZZC*+*A*C*
+BC*ZC*+B*A*A**+
+ZCCCB**+**+BCCB**+**AB**ZC*+B*AC***
+AB*AC*BC***+
+ZCCZ*+Z***+CZCB**+**CB**CZ*+ZCB**+**
+\end{verbatim}
+
+\subsection{Which part got shorter?}
+The 144-state predecessor \cite{previous} used order K,D,L,X,G,F,S.
+Its selector was $a$, its reader $E(a,1)$ and its sample
+$E(a,E(0,c))$. Its final law tested $a$ at that sample against
+$a(H(ab))$, applied the result to $(ab)a$, and returned the
+reader at $b$. Its separator was $E(1,I(b,c))$. The new reader
+stores the sample at the otherwise unused input $J$ and is read at
+$H(cb)$. The new addresses and ordering share the substring
+\sr{CB**+**} between L and S.
+\[
+\begin{array}{lrr}
+\toprule
+ &144&143\\ \midrule
+\text{postfix letters}&141&140\\
+\text{register instructions}&2022&2051\\
+\text{working states outside decoder}&93&93\\
+\text{decoder states}&51&50\\\bottomrule
+\end{array}
+\]
+Comparison against the supplied \sr{reference144.tm} removes the
+two rows of state 143. Of the 286 common rows, 85 change on decoder
+labels $([70,111]\setminus\{75,76,92,93\})\cup[131,142]$. The other
+seven changes have the following new triples, in order of state
+and bit.
+\[
+\begin{array}{c|rrrrrrr}
+ (q,d)&44,0&63,1&66,1&67,0&67,1&117,0&120,1\\
+ \text{write,move,next}&0L143&1L79&1R58&1L10&0L66&0L142&1R91
+\end{array}
+\]
+In particular simply deleting a decoder state would not establish the
+simulation. The 149-state numerical proof \cite{efa} used a diagonal
+Cantorian-sets law. Its general proof transformations are useful here.
+Its chart for that law and its history bound do not cover these rows.
+
+\section{From the literal table to derivations}\label{sec:machine}
+\begin{proposition}\label{prop:machine}
+$\EFA$ proves $H\to\gen(2)$ by elementary extraction from a supplied
+history. $\PA$ proves $\gen(2)\to H$.
+\end{proposition}
+
+\subsection{An independent finite comparison}
+The comparison below can also be executed with the independent
+checker in the companion \sr{audit.md}. The table has 286 lines in $(q,d)$ order. Each line consists of state,
+input, output, direction and successor separated by single spaces,
+with a final LF. Its SHA-256 in that convention, split across lines,
+is
+\begin{center}
+\sr{d8c652ec52a2a6030987d19c4077db03}\\
+\sr{1afb911451ddb32a8503a4edb5c4f745}.
+\end{center}
+All labels $0,\ldots,143$ are graph-accessible. Only $(44,0)$
+enters halt. The following comparison uses fresh instruction numbers
+and reads the transitions directly.
+
+Use registers \sr{OTRBCLSW} in that order. Instruction $+r(a)$
+increments and jumps to $a$ and $-r(a,b)$ decrements if possible
+and jumps to $a$, going to $b$ unchanged on zero. Numeric targets
+are \emph{relative to the instruction itself}. A missing increment
+target is $+1$. Labels occupy no instructions. Expand the following
+macros by concatenation. The optional last argument of \sr{move}
+is the zero target of its first instruction.
+\begin{verbatim}
+move(r,d,z=2)   -r(1,z) +d(-1)
+dup(r,d,e)      -r(1,3) +d +e(-2)
+split(r)        -r(1,6) -L(1,2) +O(-2) move(O,L) +L(-5)
+                move(O,r)
+base            +T -L(1,2) +O(-2) move(T,L) -L(-4,1)
+pair(r)         base move(O,r)
+save            move(S,L) pair(S)
+push(r)         save dup(r,L,T) move(L,r)
+star            split(S) base dup(O,T,T)
+\end{verbatim}
+For the word substitute \sr{save}, \sr{push(R)}, \sr{push(B)},
+\sr{push(C)}, \sr{star}, \sr{+T} for \sr{Z,A,B,C,*,+} in order.
+Redirect every exit at the end of the expanded word to \sr{loop}.
+The following is the whole comparison program.
+\begin{verbatim}
+restart  -S(1,4) +O move(O,S,fetch)
+         -T(0,1) +T -C(1,2) +W(-2) pair(S)
+fetch    split(W) move(L,R) split(W) move(L,B)
+         -R(rank,watch)
+rank     -R(saveH,mode)
+loop     -R(inc,mode)
+inc      +C
+word     [expanded word]
+mode     push(B) star
+comp     -C(1,2) -T(-1,out)
+         -B(1,3) +T +T(-2) -T(comp,out)
+out      move(B,T) -C(rank,watch)
+saveH    save
+entry    push(C) star +T(inc)
+watch    -C(1,3) -C(1,2) -C(1,halt) -C(0,1)
+         split(S) move(L,C,restart)
+halt
+\end{verbatim}
+The offsets of the thirteen labels in order are
+\[
+ 0,16,37,38,39,40,1953,1985,1991,1994,2004,2037,2051.
+\]
+
+Take the 50-cell controller window to start at absolute cell $-49$,
+with relative indices $0,\ldots,49$. Iterating the literal table
+431118 transitions from blank gives state 127 at relative index 39.
+The window is the 40-bit complement of 598 (most significant bit first)
+followed by \sr{1000101011}. To its right the suffix is \sr{001}
+then blanks. To its left, read \emph{outward}, the tape is
+\[
+ 1^{443}\,00\,F(0,0,9,0,30,0,49),\qquad
+ F(v_0,\ldots,v_{m-1})=\prod_{i<m}1^{v_i+1}0
+\]
+then blanks. A check on the complete support gives 579 ones with
+extremes $-595$ and 3. The last slot W is initially absent.
+
+Here is a reproducible finite test. A mask lists possibly nonzero
+slots. Starting with $\{\sr S,\sr R,\sr C\}$ at \sr{entry} and all
+other addresses unvisited, propagate masks to closure, taking union
+at each join. An increment adds its slot and returns 25. A decrement
+returns 25 with unchanged mask on success, which we allow only for
+a listed slot, and always allows zero with the slot removed and
+return 26. A newly visited address is processed even for empty mask.
+Call the resulting masks $M_i$. All addresses are reached.
+
+Begin a queue with $(127,39,\text{initial window},\sr{entry},
+\{\sr S,\sr R,\sr C\})$. For each record $(q,j,x,i,M)$ check
+$M\subseteq M_i$ and perform the following.
+\begin{enumerate}
+\item Simulate $(q,j,x)$ inside the window, rejecting right exit,
+until halt or left exit. Allow 350 interior steps in all for the
+record, including continuations in the next step. Accept a halt
+only at program address \sr{halt}.
+\item At a left exit check $j=-1$, $x_0=1$. Read $q=8+r$ as
+increment or $q=17+r$ as decrement of slot $0\le r<8$.
+If this is not the requested instruction, require a decrement with
+$r<7$ and $r\notin M$, then continue at $(26,0,x)$ with unchanged
+$i,M$.
+\item At a match, store the outgoing window for $i$, requiring exact
+equality on revisits. Only on first storage enqueue all possible edges
+of the instruction computed with $M_i$, using the indicated return
+state at index 0 in the stored window and the successor address and
+mask.
+\end{enumerate}
+The totals are 2051 stored windows, 3016 records, 3042 left exits,
+2051 success and 964 zero successors, maximum 333 interior steps,
+and one halt. The 27 extra exits test L, C, O respectively 22, 2, 3
+times. These finite calculations use only the table and the displayed
+program. They can be checked by bounded loops, with at most one
+outgoing-window insertion per instruction. The reason the queue
+suffices is that the instruction returns with its outgoing window
+unchanged. At every visit the actual mask lies below the propagated
+one, and the queue includes its return branch with a valid new mask.
+The one special return is justified next.
+
+\subsection{The unbounded unary file}
+In the ordinary file replace 443 by padding length $p$ and use all
+eight slots. A successful operation returns at window index 0 in
+state 25 with $p$ increased by one, a zero test in state 26 with
+$p$ unchanged. For clarity, the local checks for this assertion are
+given below. In $(q,j,x)$ the finite string $x$ is written in normal
+left-to-right order, $j$ starts at zero for its first cell, and an
+exit is allowed only at the end of the indicated number of steps.
+\[
+\begin{array}{rrc|r|rrc}
+q&j&x&\#&q'&j'&x'\\\hline
+47&0&0&1&2&-1&1\\
+2&0&11&1&47&-1&01\\
+6&0&00&2&26&2&00\\
+6&0&01&3&6&1&01\\
+3&1&01&3&6&2&01\\
+3&1&11&7&5&2&10\\
+2&1&001&2&5&3&010\\
+5&1&01&5&5&2&10\\
+5&1&001&4&5&3&010\\
+5&1&0001&4&25&3&0011\\
+25&0&01&2&25&2&01\\
+25&0&001&9&25&3&001\\
+3&0&001&4&25&2&010
+\end{array}
+\]
+On ones, states 47 and 7 through 24 scan left while 6,25,26 scan
+right. On zero, states 7 through 24 preserve it and move left,
+subtracting one from their label except for $7\mapsto47$ and
+$16\mapsto3$. Thus after the padding, double zero and $r$ blocks
+the selector reaches the desired slot in state 47 or 3.
+
+On decrement the two rows for state 3 at index 1 either leave a
+zero block unchanged and return right in state 6, or erase a one
+and return in state 5 with a zero immediately on the left.
+State 6 passes each reversed block $01^{v+1}$ unchanged. State 5
+carries its zero right across such a block by its $001$ row followed
+by $v$ uses of its $01$ row. The double separator then uses the
+$00$ or $0001$ row respectively. The latter works even for zero
+padding since the window starts in 1. Scanning the remaining padding
+gives the asserted return.
+
+For increment, the suffix identity is as follows. State 2 is looking
+outward at $F(\mathbf v)$ with a 1 immediately on the right. It
+finishes in state 5 just beyond that 1 with outward left ray
+$010F(\mathbf v)$. For the empty list use the $001$ row of 2.
+For a leading $v$, use its $11$ row, scan $v$ ones in 47, fill the
+separator, apply the identity to the remaining list, carry over $v$
+ones and use the $001$ row of 5. This proves the identity by
+induction. Now 47 scans the selected $v+1$ ones, fills the separator,
+applies the identity and carries over those $v+1$ ones. The resulting
+block has value $v+1$ and the return is the same successful carry.
+
+Before the first fetch no instruction acts on W. The first
+decrement of W finds a blank beyond the S separator. If S has
+value $s+1$, the last local row and the two state-25 rows give S
+of value $s$ and W of value 0. They cross the remaining blocks,
+double separator and positive padding unchanged, returning 25.
+This is the same control and data as starting that fetch with S
+already decreased and virtual W equal to 1. The propagated mask at
+\sr{fetch} allows all slots except R. The positivity needed for this
+special return is checked below. Extra tests never touch W.
+
+\subsection{Register semantics}
+For a list use stack coding $[\,]=0$, $[t::l]=P(t,[l])$.
+At macro boundaries O and L start empty except for the explicit
+arguments. In \sr{split(r)} each unit of $r$ advances $(L,O)$ by
+$(0,y)\mapsto(y+1,0)$ or $(x+1,y)\mapsto(x,y+1)$. Each advance
+adds one to $P(L,O)$, so the result is the pair of coordinates
+in L and $r$. On entering \sr{base} with $(T,L)=(t,l)$ it
+accumulates $l+(t+l)+(t+l-1)+\cdots+1=P(t,l)$ in O and clears T,L.
+Indeed the first drain adds $l$, the move back gives $t+l+1$,
+and subsequent drains have lengths $t+l$ down to zero. Thus
+\sr{save} pushes the old T onto S and clears T,
+\sr{push(r)} additionally copies $r$ into T, and \sr{star} with
+old top $y$ and next item $x$ gives $2P(y,x)=I(x,y)$.
+
+At \sr{fetch} write the data $(T,S,C,B)$ as $(t,[l],h,p)$ and
+let W be the cursor, with R,L,O zero. Two splits read
+$P(o,P(d,r))$ as opcode $o$, addend $d$ and residual cursor $r$.
+Write $v=p+d$ and $\feed(t,x::l)=(t,l,x,0)$, displaying S as a
+list. A required pop from an empty usable list will be treated
+separately.
+\begin{itemize}
+\item $o=0$, or $\man(d)$, flags success exactly if $h=2$.
+Otherwise use $\feed(t,l)$ with last field set to $v$.
+\item $o=1$, or $\mode(d)$, gives $\feed(t',l)$ with $t'=v$
+if $h=E(t,v)$ and $t'=0$ otherwise.
+\item $o=k+2$, or $\ax(d,k)$, first saves $t$ and constructs
+$E(0,h)$. Run the seven rows for
+$(a,b,c)=(k-i,v,h+i+1)$ for $i=0,\ldots,k$.
+Let $L_0$ be the results in reverse production order with the
+very last row S removed. The result is
+\[
+ \feed(0,L_0\mathbin{+\!\!+}[E(0,h),t]\mathbin{+\!\!+}l).
+\]
+Here $+\!\!+$ concatenates lists. The net increase in list length
+is $7k+7$.
+\end{itemize}
+
+To check the comparison, \sr{mode} builds $T=I(t,v)$. At \sr{comp}
+the program tests and decrements C and T alternately starting with C.
+If C fails first the B loop adds twice B to T, clearing B, and the
+following tests drain T to zero. If T fails first, \sr{out} moves B
+to T. A remaining positive C causes another decrement and retry
+via \sr{rank}, with R and B both zero, using $I(T,0)$. Each retry
+decreases C and can return only zero. Thus exactly $C=T+1$ at
+the initial comparison returns $v$. C is zero on exit. In the axiom
+case the last top is row S, strictly large enough that $E(t,v)>c$
+by its subterm $cb$ with $c>0$. Hence the comparison discards it.
+The three tests at \sr{watch} detect exactly two units, otherwise
+clearing C and popping. The only possible flag is on $\man$.
+
+The restart test restores S if positive. On popping the physical
+bottom marker $m$, S becomes zero. The program then clears T,
+adds $m$ to W, sets $S=P(m+1,0)$ and $C=0$, retaining B.
+The increment before the final failed C test accounts for the $+1$.
+The popped marker is never tested by \sr{watch}.
+
+\subsection{Initial borrowing and regular epochs}
+The boot data at \sr{entry} construct $E(0,30)$ above
+$49=[5,1,1]$, then run ten blocks with $a=9,\ldots,0$, $b=0$,
+$c=31,\ldots,40$. After discarding the last S and popping F
+into cache, the physical list consists of 69 entries (the remaining
+68 rows and header), all greater than 1, followed by $5,1,1$.
+In particular the first borrow is legal.
+Since $P(x,y)-1=P(x+1,y-1)$ for $y>0$ and $48=[6,2]$, borrowing
+leaves the 69 entries increased by one followed by $6,2$.
+Virtual cursor 1 issues $\mode(0)$ and then the zero cursor issues
+only $\md$. All 70 entries observed are different from 2. Popping
+2 itself starts a new epoch before any observation of it.
+At epoch $n=2$ the cursor is 2, the physical marker is 3, the
+usable list is empty and $t=h=p=0$. In general the marker of epoch
+$n$ is $n+1$ and does not belong to the usable list. A regular
+command that would pop beyond the usable list starts epoch $n+1$
+as above. The retained parameter may be arbitrary.
+
+\subsection{The elementary forward bound}
+Call an entry safe if generated or obtained from a generated entry by
+a string of headers $x\mapsto E(0,x)$. Generated formulas are atomic
+or Horn chains with atomic antecedents, by induction on the rows and
+detachment. Every even safe entry is generated. A successful mode
+on a header strips that header. On a generated implication it
+detaches a generated antecedent, since the matched top is even.
+Consequently the top, cache and usable entries are safe by induction,
+starting anew at each epoch. The flag gives a derivation of 2.
+
+Here are details on resources for this induction. Given an actual
+history of length $t_0$, use $m=t_0+1000$. The list of complete
+instruction issues and returns has length at most $2m$ counting
+the virtual borrow. All actual unary values are at most $m$, by
+the initial data and unit increments. A partial exterior or interior
+phase cannot halt prematurely, by the local identities and finite
+comparison. The same holds within each macro up to the explicit
+watch branch. One can mark complete loops forward in the history,
+truncating every scan at the supplied end. The loop counters above
+prove partial correctness by bounded induction on these marked
+positions. No bound for running an arbitrary epoch to completion is
+needed. In particular even the very large startup stack is only
+analyzed conditional on the corresponding visits. The fixed ten
+blocks also admit a fixed finite bound obtained by substituting
+their numerals.
+
+At most $2m$ complete commands each produce at most $7(m+1)+2$
+entries. Store one record for each row, header or detachment,
+using indices for earlier records. Copying a stack item needs only
+its index. Numerical fields, including partial evaluations of a
+single row at arguments $\le 3m$, are bounded by a fixed polynomial
+in $m$ since the word is fixed and $I$ is quadratic. Arrays of these
+records and of all the intervening stack lists have polynomially
+many fields. They and their bounded checks have elementary codes.
+Removing sharing in a binary derivation of $N$ records costs at most
+$2^{N+1}$ nodes, and expanding a term of code $d$ costs at most
+$2^{d+1}$ nodes by strict subcode decrease, stopping at 0 and 1.
+These bounds allow bounded induction with exponentiation on all
+lists and derivations just used. They give the first assertion of
+Proposition~\ref{prop:machine} directly in $\EFA$.
+
+
+\subsection{Compiling a derivation and reaching its cursor}
+Work now in $\PA$. Ignore early flags, since they already give the
+desired halt. In a virtual computation put $\feed(t,[])=(t,[],0,0)$
+and postpone any physical reset. The program
+$\sw=\ax(0,0)\,\md^6$ takes $(t,l,h,p)$ to
+$(0,t::l,E(0,h),0)$. Thus $\res=\sw\,\sw\,\mode(0)$ builds 0,
+where building $x$ means producing $(x,t::l,0,0)$ from arbitrary
+input. The program $\sw\,\mode(h)$ promotes a cached $h$, producing
+$(h,l,t,0)$.
+
+Induct on a derivation. For a kept row at $(a,b,c)$ first perform
+$\res\,\ax(b,a+c-1)$. The required block occurs at $i=c-1$.
+Write its row list $L_0=l_1\mathbin{+\!\!+}(x::l_2)$ at the
+requested occurrence. Use $|l_1|$ copies of $\md$, promote $x$,
+then use $|l_2|+2$ copies of $\md$ to pass the other rows and
+the header and put the saved zero into cache. For detachment
+reset, build the implication, build its antecedent, and append
+$\md\,\mode(v)$ for consequent $v$. This proves the building
+property. After building 2 append $\sw\,\md\,\md$ to flag it.
+
+It remains to ensure a long enough genuine epoch for any such word.
+Let $\tau(x)$ be the second coordinate of $P^{-1}(x)$, so
+$2\tau(x)\le x$. Ignoring flags, an epoch ends on the first
+$\man$ or $\mode$ that would pop an empty usable list. This happens
+in finite time since positive cursors decrease and zero issues only
+$\md$. The residual cursor $\rho(x)$ from an empty initial list
+depends only on the initial cursor, by the length changes above. Thus
+\[
+ x_2=2,\quad x_{n+1}=n+1+\rho(x_n),\quad
+ \rho(x)\le\tau^2(x),\quad n\le x_n\le 2n.
+\]
+If the first coordinate of $x$ is at least $\tau^2(x)+2$, the first
+axiom command leaves at least $\tau^2(x)$ usable entries. Each
+subsequent command loses at most one, so $\rho(x)=0$.
+
+Serialize a word of length $l$ as nested $P(o,P(d,r))$ with final
+tail 3. Its code $k$ satisfies $k\ge l+3$. Put
+\[
+ a=k+3,\quad b=P(0,k)>a,\quad
+ N=P(a+b,0),\quad Q=N+b=P(a,b).
+\]
+Then $\tau^2(x_{N-1})\le b$, since otherwise
+$\tau(x_{N-1})\ge P(0,b+1)\ge2(a+b)$ would force
+$x_{N-1}>2N$. Thus $N\le x_N\le Q$. Throughout $[N,Q]$ the first
+coordinate is at least $a$ and the second is at most $b$, hence
+$\tau^2\le k$. The residue vanishes throughout this interval,
+so $x_Q=Q$. Its first command is $\ax(0,k+1)$ with residual
+cursor $k$ and ample usable stack for the word. This proves a flag
+is reached, unless an earlier one was reached already. The
+inductions on finite lists, epochs and register values, including
+the suffix scans, prove existence of each finite trace in $\PA$.
+This completes Proposition~\ref{prop:machine}.
+
+\section{The elementary printer}\label{sec:printer}
+
+\subsection{The marked application chart}
+First work in $\NF+\IP$. The implication $\IP\to\SP$ follows by
+taking inverse images. Given $f:\ts X\twoheadrightarrow X$, the map
+\[
+ U\longmapsto\bigl\{\{a\in X:f(\{a\})\in U\}\bigr\}
+\]
+injects $\mathcal P(X)$ into $\ts\mathcal P(X)$. It has a
+stratified graph, with the two occurrences of $X$ available as
+separate parameters. Restrict the resulting singleton graph to
+$\ts X\subseteq\mathcal P(X)$, then descend one level by using
+the edge $(\{x\},\{y\})$ for the edge $(x,y)$.
+
+We spell out the application chart needed for the proof. The standard
+NF theorem of Infinity gives a type-preserving set injection $\delta$
+on the universe missing a point $o$ (use successor on the natural
+numbers and identity elsewhere). The homogeneous Quine pair is
+\[
+ (x,y)_0=\{\delta''a:a\in x\}\cup
+           \{\delta''b\cup\{o\}:b\in y\}.
+\]
+Both coordinates and pair have the same type. The tag $o$ separates
+the two parts, and extensionality recovers $x,y$. Total single-valued
+graphs made with these pairs form a subset of the universe. Conversely
+each object injects into this collection by its characteristic
+function with two fixed distinct outputs. Cantor--Bernstein (closure
+under the composite injection from the part missed by the other
+injection) gives a type-preserving bijection. Fix it. Application
+$fx=y$ now has $f$ one type above $x,y$, is extensional, and every
+stratified total single-valued prescription of this type has a
+representative.
+
+In particular take identity $e$, constants $(Kx)y=x$, and
+$Bfgx=f(Kx)(gx)$. These specifications are stratified, currying
+one variable at a time by uniqueness of the representative. Choose
+$J$ before choosing the failure value of a tester. Set $Jf=Kx$ if
+$x$ is the unique input at which $f$ returns $e$, and $Jf=f$
+otherwise. This prescription has $f,Jf$ at the same level and
+$x,e$ one lower. The value $e$ is never returned, since $e$ has a
+unique preimage of $e$ and no constant is the identity. Hence
+$JJ=J$. Represent $qfy=e$ for $fy=y$ and $qfy=KJ$ otherwise.
+Put
+\[
+ Hx=q(Kx),\quad D(x,y)=(Hx)y,\quad
+ p\circ r=B(Kp)r,\quad G=B\circ(BB(Kq)).
+\]
+Then $J(Hx)=Kx$, $Hx\ne J$, $D(x,x)z=z$, and $D(x,y)z=J$ for
+$x\ne y$. Expanding gives $Gfgx=f(Hx)(gx)$. If $G=J$, evaluating
+$GJ(Hx)y$ gives both $x$ and $y$, an impossibility. For the lens
+law L choose a separating input for $b,c$ when different and any
+input otherwise.
+
+For the reader fix $s$ and let $R$ be its range. The internal map
+$\ts R\to R$, $\{z\}\mapsto s(Hz)$ is stratified since $Hz$ has
+the type of $\{z\}$. If it misses $su$, take the function with
+$wJ=u$ and $wh=J$ elsewhere. The tester fails for every $x$.
+If it is onto, let $\Gamma$ be the singleton graph on $R$ by $\SP$.
+Give $wh$ the value $y$ if
+\[
+  h\ne J,\qquad sh=sJ,\qquad
+  \kp{y}{\{(Jh)J\}}\in\Gamma,
+\]
+and give it $J$ if there is no such $y$. The output is unique.
+For stratification one can use separate parameter places for $J$
+at the level of $h$, one higher, and one lower. In particular
+$(Jh)J$ is one level below $h$. At $h=Hz$ for $z\in R$, this term
+equals $z$. Thus $wJ=J$ in this case and in both cases
+\begin{equation}\label{eq:reader}
+ \forall x\quad D(s(wJ),s(H(sx)))(sx)=w(H(sx)).
+\end{equation}
+It is crucial that $w$ depends on $s$ alone. This is the packed
+reader of \cite{machine}, proved here using only the single
+surjection principle after the base chart.
+
+\begin{proposition}[The bounded-rank printer]\label{prop:printer}
+There is a fixed finite list $\Delta$ of ordinary $\NF+\IP$
+axioms and a constant $d$ such that $\EFA$ verifies an elementary
+construction taking a derivation of 2 to an ordinary refutation
+from $\Delta$ of cut rank at most $d$. The corresponding assertion
+holds with $\NF+\SP$.
+\end{proposition}
+\begin{proof}
+Fix the chart theorem just proved as a finite first-order assertion.
+For its proof and the equality and application templates fix ordinary
+proofs once, using first-order completeness if needed. Their finite
+axiom support is the required list. The chart parameters are fixed
+for the whole proof. A variable derivation requires only finitely
+many instances of the two witness clauses.
+
+Name the values of term codes required by the derivation, taking
+subcode closure first and using one name per number in increasing
+order. Codes 0 and 1 denote $J,G$ and positive even codes denote
+applications. At $E(0,x)$ for $x>0$ name $Hx$. At $E(c,0)$ for
+$c>0$ take a reader with its universal law, and at $E(c,I(c,b))$
+for $c>0$ take a separating witness with its universal lens law.
+All dependencies precede the name in question. At other odd
+addresses choose $J$. This rule for names is independent of uses
+of the same number as a formula code. The equation $JJ=J$ covers
+the exceptional zero application. These are local existential
+introductions and require no choice function.
+
+Translate every atom by equality between the two corresponding names,
+and each arrow by implication. From the graph equations for the
+names, every row follows by a fixed proof template. For example
+the single law for the reader at $c$ supplies all instances with
+varying $b$. Detachments translate literally. The seed is reflexivity
+and the target contradicts $J\ne G$. In an ordinary sequent proof
+discharge the names in reverse order by the existential left rule
+and cut with the corresponding existence sequent, keeping earlier
+hypotheses in the context. No growing conjunction has to be cut.
+The translated Horn formulas have at most two arrows. All cuts thus
+have bounded positive rank, including those of the fixed bank.
+Using tree proofs, unshare any derivation before the construction.
+The sorted subcode list can even be obtained by scanning all numbers
+up to the largest field. Instantiation, copying finite contexts,
+renaming variables, weakening and the individual discharges have
+elementary bounds in the written input. In particular there is only
+one continuation when a name is discharged. Bounded induction on
+these lists verifies the proof checker in $\EFA$.
+\end{proof}
+
+\subsection{Where the stronger axiom is available}
+
+\begin{lemma}[Fixed interpretation]\label{lem:fixed}
+There are fixed first-order formulas for a nonempty domain and
+membership, with real equality, interpreting $\NF+\IP$ in $\calA$.
+They work also over $S$. In particular, for each fixed finite list
+$\Delta$ as in Proposition~\ref{prop:printer}, refutations from
+$\Delta$ translate to ordinary refutations in either theory by an
+elementary operation verifiable in $\EFA$.
+\end{lemma}
+
+\begin{proof}
+We give the exact specialization of the tower interpretation of
+Gutin and Glazer used here. References to the support modules mean
+the distribution bundled with \cite{machine}, with its eight
+\sr{tower} replacements as specified in \sr{reproduce.py}. The
+point to check is that the injection theorem holds in the very
+copy defined by fixed formulas.
+
+Use \sr{HinU.nfaDomF} and \sr{HinU.nfaMemF} of
+\sr{NFUCantorInterp.lean}. Recall the ingredients of their
+interpretation theorem. In \emph{each} model $M$ of $\calA$ the
+domain of \sr{macTranslationA} carries the host satisfying
+$\mathsf{ZFH}$ by \sr{macModelA\_models\_zfh}, and
+\sr{fixModel\_of\_dom} supplies the fixed-point structure for its
+inclusion $i$. Use this host and inclusion in \sr{HinU.cutSysK}.
+Write $C$ for the result. Its shortened partition cut is closed
+under addition and multiplication. The satisfaction theorem
+\sr{sound\_KA} supplies the base and additional clauses below
+each cut number $q$, using the partition hypothesis at
+$2(5q+6)+4$. This theorem applies on the internal cut. Checking
+externally finite fragments alone would not suffice.
+
+The evaluations \sr{eval\_nfaDomF} and \sr{eval\_nfaMemF} identify
+the displayed formulas with the image under $a\mapsto i(\operatorname{cval}(a))$
+of the domain of least terms $C.\mathrm{Dm}$ and with its
+$\mathrm{Eps}$ relation. The map is injective, as in
+\sr{interp\_semA}. By \sr{CutSysK.dm\_bij}, each least term maps
+bijectively to its class in the term quotient of $C.\mathrm{talg}$.
+Membership on those classes is definitionally the same
+$\mathrm{Eps}$ relation. In particular the domain is nonempty
+and satisfies NF.
+
+Now apply the strengthened \sr{TAlgK.injection} of the replacement
+\sr{TermAlgK.lean} to that quotient, with \sr{C.talg\_ax}.
+For clarity, in the quotient a witness on $X$ has relation
+$R_f(a,b)$ meaning $\kp{a}{\{b\}}\in f$. The flag $k_1$ follows
+from totality on $X$, by the missing-input counterexample clauses.
+The flag $k_3$ follows from
+\[
+ R_f(a,b)\land R_f(c,d)\ \Longrightarrow\
+ (a=c\ \longleftrightarrow\ b=d)\qquad(a,b,c,d\in X)
+\]
+by the two-edge counterexample clauses. In this version the graph
+clauses use these two flags. No preimage of an arbitrary $b$ is
+needed. The term for the graph therefore has exactly the singleton
+edges on $X$. This is the first-order predicate
+\sr{JensenNFU.InjectionSets} of \sr{InjectionRule146.lean}, hence
+invariant under the two isomorphisms above. This last identification
+strengthens the conclusion stated for the formulas in
+\sr{NFUCantorInterp.lean}. Merely knowing that some injection
+model exists would lose the uniformity required here.
+
+Finally the identity interpretation gives $\calA$ in $S$, using the
+NF theorem of Infinity (see \sr{NFUJensen.models\_nfui\_of\_models\_nf})
+and the identical sentence for $\CS$. We make no assertion of
+$\IP$ in the original universe of an arbitrary $S$ model.
+
+For the last claim fix, by ordinary first-order completeness, proofs
+of the translations of the finitely many axioms and of domain
+nonemptiness. Relativize quantifiers, substitute the fixed membership
+formula and maintain domain hypotheses for free variables.
+The introduction and elimination rules have fixed relativized
+templates. Equality substitution for the fixed relations extends
+by induction on formulas. Using fresh indices above the input
+variables gives an elementary syntax operation. For example,
+one may work with proof lines and references, then expand a binary
+tree at a single exponential cost in the number of lines.
+The proof check follows by bounded induction on the lines.
+Completeness is used to fix a finite bank once, independently of
+any input history.
+\end{proof}
+
+Combining Proposition~\ref{prop:machine}, Proposition~\ref{prop:printer}
+and Lemma~\ref{lem:fixed} proves the first implication of
+\eqref{eq:tasks}. The same argument gives
+$\EFA\vdash H\to\Refut(\calA)$.
+
+\section{A finite universal theory for the reverse direction}
+
+\subsection{Positive representatives}
+We describe a finite first-order theory $\calV$ \emph{without logical
+equality}. Its binary predicate $\simeq$ is an equivalence and a
+congruence for application. Use constants $j,B,Q$, unary operations
+$K,H,w,u$ and binary $\sigma$. Write
+\[
+ T(x,y)=Q(Kx)y,\quad e=T(Q,Q),\quad
+ v=\sigma(y,x),\quad D(x,y)=(Hx)y .
+\]
+Always distinguish the tester $T$ from the singleton image $\ts$.
+The remaining axioms are the universal closures of
+\begin{align*}
+ (Kx)y&\simeq x,& Bfgx&\simeq f(Kx)(gx),\\
+ T(x,x)z&\simeq z,&
+ T(xv,yv)(a x)&\simeq T(x,y)(a y),\\
+ j(Hx)&\simeq Kx,& (Hy)x&\simeq T(x,y),\\
+ e&\not\simeq Ke.
+\end{align*}
+We include also the two universal laws
+\begin{align*}
+ D(s(u(s)),s(H(sx)))(sx)&\simeq w(s)(H(sx)),\\
+ x\simeq y\ &\lor\ T(x,y)r\simeq T(x,y)t.
+\end{align*}
+The last axiom is called splitting. There is no assumed
+congruence for the witness operations. In particular $u(s)$ is an
+independent sample in this theory. Using $w(s)j$ with a positive
+representative for the zero code would require an extra argument.
+
+\begin{lemma}\label{lem:pre}
+In $\PA$, if $\neg\gen(2)$, the positive integers carry a proper
+application congruence satisfying the positive equations of $\calV$.
+Here proper means that the relation is not universal.
+\end{lemma}
+\begin{proof}
+Use application $xy=I(x,y)$ and relation
+$x\simeq y$ iff $\gen(I(x,y))$. For the moment also read this last
+expression when one argument is zero. Row K gives an equality
+ending at any positive $x$. Applying X to this equality twice
+gives $x\simeq x$. Row X now gives symmetry and transitivity on
+positives. F gives congruence in the function position. If
+$b\simeq c$ then $b\sigma\simeq c\sigma$ by F. Both testers in L
+act as identity by D, so $ab\simeq ac$. This proves congruence in
+the argument position.
+
+Set $Hx=E(0,x)$, $Kx=I(0,Hx)$, $i=D(1,1)$, $j=I(i,0)$.
+By D, $j\simeq0$. If $j\simeq1$ then X gives $0\simeq1$,
+contrary to hypothesis. By F, $j(Hx)\simeq Kx$. Let $g=1$,
+$p\circ r=g(Kp)r$ and set
+\[
+ U=g(g\circ j)(Kj),\qquad B=g\circ U,\qquad Q=gi.
+\]
+Indeed $(p\circ r)x\simeq p(rx)$ by G and K, and
+$Ux\simeq g(Kx)j$, hence $Bfgx\simeq f(Kx)(gx)$.
+Also $Q(Kx)y\simeq(Hy)x$. The diagonal and lens equations follow
+from D and L. Use the raw addresses for $\sigma,w$, and set
+$u(s)=I(w(s),0)>0$. Row S with its dummy parameter 1 gives the
+reader equation literally. All operations on the positive domain
+are total. These arguments use induction only on ordinary finite
+derivations and elementary computations.
+\end{proof}
+
+\subsection{Finitely many splits in arithmetic}
+The following details, adapted from \sr{Rising.lean} in
+\cite{machine}, avoid a quantifier over arbitrary congruences in
+arithmetic. Until the end of this subsection an equation means
+equivalence modulo a given application congruence $R$ satisfying
+the positive equations. The lens with $a=Kz$ gives
+\begin{equation}\label{eq:lens}
+ T(xv,yv)z=T(x,y)z,\qquad
+ T(x,y)(a x)=T(x,y)(a y).
+\end{equation}
+If $xv=yv$, the first identity gives $T(x,y)z=z$ by the diagonal
+law. Strictly, to replace $yv$ by $xv$ use the second argument
+of $Q(K(xv))(yv)$, so no congruence of $K$ is needed. The second
+identity with $a=e$ proves $x=y$. Thus agreement at this designated
+witness suffices for equality. It follows that $K$ respects $R$,
+by evaluating $Kx,Ky$ at their witness, and similarly $H$ respects
+$R$ by the formula for $T$. Any proper $R$ separates $e$ and $Ke$,
+since otherwise all $x=ex=(Ke)x=e$.
+
+Fix $t=T(p,q)$. Define
+\[
+ R_t(x,y)\quad\Longleftrightarrow\quad
+       \forall a\ R(t(a x),t(a y)).
+\]
+This equivalence extends $R$ and relates $p,q$ by
+\eqref{eq:lens}. Use $C(f,g)=B(Kf)g$, so $C(f,g)x=f(gx)$.
+Precomposition gives $R_t(zx,zy)$ from $R_t(x,y)$.
+For the other position we give the needed identities explicitly.
+\begin{align*}
+ B(Kf)(Kg)&=K(fg),&
+ T(Kx,Ky)z&=T(x,y)z,\\
+ L_{az}&=C(B(Ka),BB(K(Kz))),&
+ L_{az}x&=K(a(xz)),\\
+ A_b&=B\,C(B,Q)\,(K(Kb)),&
+ A_b(Kx)y&=T(Kx,Ky)b,\\
+ P_{xz}&=B(A_{Kz}(K(Kx)))(KQ),&
+ P_{xz}y&=(T(x,y)(Kz))Q .
+\end{align*}
+The first identity follows by evaluating at the witness, the second
+by reflecting $Kx,Ky$ at their witness in \eqref{eq:lens}. Expand
+$B$ and $C$ for the remaining three rows, using the second identity
+twice in the last. In particular $P_{pz}p=z$, so
+\eqref{eq:lens} with $a=P_{pz}$ gives
+\[
+ t z=t\bigl((t(Kz))Q\bigr).
+\]
+Now $R_t(x,y)$ at $L_{az}$ relates $t(K(a(xz)))$ and
+$t(K(a(yz)))$. Apply both to $Q$, then apply $t$ and use the last
+identity. This proves $R_t(xz,yz)$. Thus $R_t$ is an application
+congruence. If proper, replace $R$ by $R_t$. If universal, evaluate
+its definition at $e$ to see that $t$ is already constant modulo
+$R$. Either way the pair $p,q$ is split. Earlier splits and all
+positive equations survive extension.
+
+The construction for a finite list of pairs is a first-order
+induction in $\PA$. Code an extension by its list of retained
+testers, newest first. For a matching list of arguments, wrap $x$
+successively as $t_i(a_i x)$ in that order. The extended relation
+says that for \emph{every} such argument list the two wrapped
+values are related by the original predicate of
+Lemma~\ref{lem:pre}. This single arithmetic formula satisfies the
+displayed recursion for $R_t$. Induction using excluded middle on
+universality proves existence of the extension code. Decidability
+of derivability is unnecessary.
+
+\begin{proposition}\label{prop:V}
+$\PA\vdash\Refut(\calV)\to\gen(2)$.
+\end{proposition}
+\begin{proof}
+In $\PA$ reduce a refutation of the finite equality-free universal
+theory to a propositionally inconsistent finite list of ground
+instances. For precision, put the fixed universal axioms on the
+left, eliminate first-order cuts and trace their universal-left
+instances to the quantifier-free matrices, duplicating lists at
+contractions and joining them at binary rules. Equivalently retain
+all matrix instances in the antecedent and erase the universal
+inferences, using weakening on unused branches. Replace free
+parameters by the constant $j$. The usual rank reduction is
+available in $\PA$. For one cut rank we commute cuts past the last
+inference, duplicating subproofs when required, with induction on
+the sum of premise heights for the mix eliminating all occurrences
+of a cut formula. Principal reductions have smaller rank. Iteration
+over the initial finite ranks gives the cut-free proof. All objects
+here are finite lists and trees and these height and rank inductions
+are arithmetic.
+
+If $\neg\gen(2)$, evaluate the ground terms on the positive codes
+of Lemma~\ref{lem:pre}. Split the finite list of pairs occurring
+in the split instances. Give each ground atom its truth value in
+the resulting relation. A truth vector exists by induction on the
+atom list using the fixed arithmetic predicate. The congruence
+axioms, positive equations, separation of $e,Ke$ and requested
+splits all hold, contradicting propositional soundness. This
+argument does not construct an infinite saturated structure
+inside arithmetic.
+\end{proof}
+
+
+\section{The interpretation in every model of \texorpdfstring{$\calV$}{V}}
+
+This section is ordinary external mathematics. Its use in the next
+section is via a fixed finite list of first-order consequences.
+
+\subsection{A Boolean function universe}
+Take a model of $\calV$ and pass to the quotient by $\simeq$.
+Application, $K$ and $H$ descend by the preceding arguments, and
+application is extensional by the witness test. For each particular
+selector class choose a representative and use the classes of its
+sample and reader. The universal reader equation holds for all
+arguments, since its other operations descend. We need no induced
+operation on classes for $u,w,\sigma$.
+
+Using the terms $C,A$ above, put
+\[
+ F=C(B(KQ),B),\qquad
+ W(a,b)=B\,C\bigl(B,C(F,B(KA_a))\bigr)\,A_b.
+\]
+By expanding $B,C$ and $B(Kf)(Kg)=K(fg)$ one obtains
+\[
+ W(a,b)(Kx)y=T\bigl(T(Kx,Ky)a,T(Kx,Ky)b\bigr).
+\]
+For example, the first argument of the final $Q$ in this expansion
+is $K(A_a(Kx)y)$ and the second is $A_b(Kx)y$.
+Take $a=e$, $b=Ke$, $W=W(a,b)$, and $\ff=T(a,b)$.
+Splitting makes $\ff$ constant, hence different from the identity
+$e$. Since $K$ is injective, splitting also gives
+\[
+ W(Kx)y=\begin{cases} \ff& x=y,\\ e&x\ne y.\end{cases}
+\]
+Here all diagonal testers coincide with $e$ by extensionality.
+To obtain a fixed-point test, put
+\[
+ P_0=B\,C\bigl(B,C(B(KW),B)\bigr)(Ke),
+ \qquad q=C(B(K(W(Ke))),P_0).
+\]
+Then $P_0 f x=W(K(fx))x$ and $qfx=W(Ke)(P_0 f x)$.
+Thus $qfx=e$ for $fx=x$ and $qfx=\ff$ otherwise.
+
+We use the Boolean function interpretation in the bundled support
+\cite{machine}. Its precise inputs in \sr{ArbitraryBooleanFNF.lean}
+are extensional application, constants $K$, the displayed $B$
+law and a fixed-point test with two distinct outputs. The resulting
+membership is
+\[
+ \operatorname{Set}(y)\ \longleftrightarrow\
+ \forall z\ (yz=e\lor yz=\ff),\qquad
+ x\in y\ \longleftrightarrow\ \operatorname{Set}(y)\land yx=e .
+\]
+These are fixed formulas back on representatives with equality
+interpreted by $\simeq$. In particular the interpretation uses none
+of the witness operations. Recall that
+\sr{ArbitraryBoolean.fnModel\_models} realizes stratified lambda
+terms, using $B$ at application nodes to pass $Kx$ to the operator
+and $x$ to the operand in abstraction. Its equality test is
+$q(Kx)y$. The Boolean comprehension theorem of \sr{FnBool.lean}
+gives sets for stratified predicates including application, and
+\sr{FnInfinity.lean}, theorem \sr{univInfinite}, gives precisely
+the internal Infinity assertion used here. This last theorem is
+needed even for an externally infinite model. We use also the
+curried version of comprehension, \sr{CountSet.curry3}, for a
+Boolean predicate of arguments at levels $2,1,0$.
+We thereby have the weak extensionality, comprehension and Infinity
+of $\calA$. It remains to prove its full singleton axiom.
+
+\subsection{Reading the selected fiber directly}
+Write $\operatorname{ran}(s)=\{sx:x\text{ arbitrary}\}$.
+Since
+\[
+ Hx=(BQ)(Kx)
+\]
+by extensionality and the law for $T$, a tester row has type one
+above its index. For $s$ with the chosen witnesses $u,w$ form
+\[
+ \Dg=\{z\in\operatorname{ran}(s):s(Hz)=su\}.
+\]
+Use $su$ as a parameter, and separate copies of $s$ in the range
+condition and the test. This defines a set by stratified
+comprehension. Both coordinates of
+the following graph are one type above $z$,
+so stratified comprehension applies.
+\[
+ \bigl\{\kp{w(Hz)}{\{z\}}:z\in\Dg\bigr\}.
+\]
+For each such $z=sx$, the reader equation and diagonal law say
+$w(Hz)=z$. Thus this is exactly the singleton graph on $\Dg$.
+This direct argument works even when the values of $s$ are not
+constant functions.
+
+\subsection{Making every possible selected fiber large enough}
+
+Here we detail the grid construction of \cite{machine},
+\sr{IndexLift.lean} through \sr{AllCovered.lean}. Let $N$ be the
+internal Frege natural numbers, with successor $\nu$ injective
+and missing zero. We need $N\hookrightarrow\ts N$. The graph
+\[
+ n\longmapsto\{m\}
+ \quad\Longleftrightarrow\quad
+ n,m\in N\ \land\ \exists a\in m\ (\ts a\in n)
+\]
+is stratified, with separate copies of $N$. Its condition says that
+the cardinal type shift of $m$ equals $n$. The shift fixes zero
+and commutes with successor by taking singleton images of
+representatives and adjoining one point. The predicate of having
+a unique graph output defines a set of indices. Internal induction
+on that set gives existence and uniqueness, using that every
+nonzero natural is a successor and successor is injective.
+The shift is single-valued, so the displayed inverse graph is
+injective. This uses no assertion that the shift fixes each
+internal natural.
+
+Fix $X\hookrightarrow\ts X$ and let $P=N\times X$ with Kuratowski
+pairs. There is an injection $P\to\ts P$ by sending a pair whose
+coordinates map to $\{m\},\{y\}$ to $\{\kp m y\}$. For
+$Y=\mathcal P(P)$, using the Boolean sets of the interpretation,
+there is then an injection $i:Y\to\ts Y$. Take direct image into
+$\mathcal P(\ts P)$ and send a set of singletons to the singleton
+of its union. Write
+\[
+ \partial p=\{\kp n x\in P:\kp{\nu n}x\in p\}
+ \qquad(p\in Y).
+\]
+Make a decoder $r$ on $\ts Y$ by $r(i(p))=\partial p$ and default
+to the empty set off the range. Its graph is stratified. It may be
+extended by the same default to all inputs.
+
+There is a selector $s$ with $st=Ka$ according to
+\begin{equation}\label{eq:selector}
+ \begin{cases}
+   i(t)=\{a\}, &t\in Y,\\
+   a=r(\{((jt)j)j\}), &t\notin Y .
+ \end{cases}
+\end{equation}
+Here $i,r$ act by their ordinary set graphs. For the type check,
+put $t$ at 2 and $a$ at 1. The three occurrences of $j$ are
+parameters at 3, 1 and 0. The two graph parameters have levels
+5 and 4. Curry the predicate on $t,b,z$ at $2,1,0$ saying that
+some $a$ in \eqref{eq:selector} contains $z$. It has value
+$(st)b z$ as a Boolean. Each selected $a$ is a Boolean set,
+hence extensionality twice gives $st=Ka$ as claimed.
+
+This $s$ is injective on $Y$. For $p\in Y$ let $i(p)=\{b\}$,
+so $sp=Kb$. We have $H(Kb)(Kb)=e$. Consequently $H(Kb)\notin Y$,
+for otherwise it contains the constant function $Kb$ as a
+Kuratowski pair. A constant with members is universal, whereas no
+Kuratowski pair contains the empty set. Using $j(Hx)=Kx$ now gives
+\[
+ ((j(H(Kb)))j)j=b,\qquad s(H(sp))=K(\partial p).
+\]
+Whatever the chosen sample, $su=Ka$ for some $a\in Y$.
+For $x\in X$ insert the point $\kp0x$ as the only point of row zero
+and shift $a$ up by successor, obtaining
+\[
+ p_x=\{\kp0x\}\cup\{\kp{\nu n}y:\kp n y\in a\}.
+\]
+Then $\partial p_x=a$ and $sp_x\in\Dg$. The graph
+$\{\kp{\{\{\{x\}\}\}}{sp_x}:x\in X\}$ is stratified with $x$
+at 0 and $p_x$ at 3. It injects $\ts^3 X$ into $\Dg$, since $s$
+is injective on $Y$ and row zero recovers $x$.
+
+Finally, strong Cantorianity pulls back along an injection $f$
+by composing $f$, the target singleton graph, and the inverse of
+the induced injection on singleton images. It descends from
+$\ts X$ to $X$ by reading the edge at $(\{x\},\{y\})$ for
+$(x,y)$. These are stratified graph operations. It follows that
+$X$ is strongly Cantorian. This proves even the injection condition
+in the Boolean set structure, in particular full $\CS$ there.
+Lemma~\ref{lem:fixed} now yields a fixed interpretation of
+$S$ in every $\calV$ model, with interpreted equality on
+representatives.
+
+\section{The variable proof and the numerical conclusion}
+
+\begin{theorem}[The reverse implication]\label{thm:reverse}
+$\PA\vdash\Refut(S)\longrightarrow H$.
+\end{theorem}
+\begin{proof}
+We give some detail on the uniform proof translation, since proving
+the translations of all standard instances one at a time would
+leave an arithmetic gap. We use a finite collection of set-building
+operations in pure NF, as in the finite-basis method of
+\cite{transfer,efa}. The following implementation uses partial
+valuations to keep the number of constructors fixed.
+
+Work with the homogeneous pair $(x,y)_0$ already constructed, using
+one chosen $\delta,o$. Its definition, injectivity and existence of
+these parameters have fixed proofs. A valuation $v$ is a
+single-valued partial graph of homogeneous pairs. A label $i$ and
+its value $z$ have equal type. Replacement $v[i:=z]$ deletes
+previous edges with label $i$ and adjoins $(i,z)_0$. This is
+stratified and preserves all other values. Arbitrarily many
+distinct labels are supplied by a finite initial segment of the
+orbit of $o$ under $\delta$. Printing proofs of their distinctness
+uses only injectivity and the omitted point.
+
+Rename all bound variables apart. Choose a stratification of the
+comprehension matrix and a common top level $h$. Store a variable
+of level $h-d$ by its $d$-fold iterated singleton. Its allowed
+values form $\ts^d V$ for universe $V$. Equality now compares
+the stored values directly. For membership use
+\[
+ R_0=\{(\{x\},y)_0:x\in y\},\qquad
+ R_{d+1}=\{(\{x\},\{y\})_0:(x,y)_0\in R_d\}.
+\]
+If the container has $d$ lifts, use $R_d$ on the two stored
+coordinates. Correctness follows by $d$ repetitions of singleton
+injectivity and the displayed constructor proofs.
+
+Build a set of accepting valuations by recursion on formulas.
+For an atom test the two slots for equality or for membership of
+their homogeneous pair in the supplied relation. Complement and
+intersection handle Boolean operations. For an existential
+quantifier with label $i$ use, from the child set $A$, the set
+\[
+ \{v:\exists z\in D_i\ (v[i:=z]\in A)\},
+ \qquad D_i=\ts^{d_i}V .
+\]
+The update and the slot tests use only fixed stratified formulas.
+The inductive invariant for each printed proof says that on
+valuations assigning the lifted free values, membership in the
+constructed set is equivalent to the subformula. In the existential
+step every allowed value unpacks uniquely to a lifted object, by
+the same iterated singleton calculation. Start an empty valuation
+and update it at the parameter labels. For the comprehension
+variable take the slice $\{z\in D_i:v[i:=z]\in A\}$ and apply
+union $d_i$ times to remove its singleton lifts. This gives the
+comprehension instance, also when its variable is vacuous.
+
+The fixed stratified constructions form a finite list comprising
+universe and empty set, singletons and singleton images, union,
+the pair and graph operations, the two relation constructors, the
+two atomic tests, Boolean operations, update projection and slice.
+Each has a fixed first-order statement with arbitrary parameters.
+The same holds for the elementary properties used in the invariant,
+extensionality and the full $\CS$ sentence. By the interpretation
+just proved, choose ordinary $\calV$ proofs of their translations,
+including the domain and equality obligations, once by completeness.
+Where a parameter such as $\delta$ is chosen, take the existence
+proof once and the remaining statements conditional on its defining
+properties, discharging it after use.
+
+This is an algorithm on syntax. A stratification, if omitted from
+an axiom record, is found by solving the finite difference equations
+along a spanning forest, shifting each component to have minimum
+zero. The heights are then bounded by the number of variables.
+The label, lift, subformula and proof-line loops are primitive
+recursive, printing the indicated derivations and renamings.
+For example the quantifier loop appends the child equivalence
+with the updated valuation, the fixed proof for preservation of
+other slots, and the two directions for the existential using
+the unpacking equivalence. Induction on the syntax proves in
+$\PA$ that the printed last formula is the required translation.
+This is induction on \emph{proof codes} and uses no truth predicate
+for the variable formulas. The logical rules are translated by
+relativization, with substitution for interpreted equality proved
+by formula induction. Hence $\PA\vdash\Refut(S)\to\Refut(\calV)$.
+Propositions~\ref{prop:V} and \ref{prop:machine} finish the proof.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Work in $\EFA$ with $\Con(S)$ and suppose given an $S$ proof of
+$U(\bar n,\bar b)$ for $n\ge143$. Run $\bbm$ for $b$ transitions
+or to halt, whichever comes first. The first part of
+\eqref{eq:tasks} rules out the latter, including a halt on step
+$b$. The finite survival computation prints an $S$ proof of survival
+through $\bar b$. Indeed the history uses at most $2b+1$ cells
+per row, and one can check each successive local update by a
+fixed arithmetic template, then use deterministic uniqueness.
+Append $n-143$ unreachable states and redirect the sole halt
+edge to label $n$. The ordinary padding proof, by induction on
+time in $\PA$, preserves all halting times. Instantiate it and
+the given upper bound at the padded machine. This yields an $S$
+proof of $\neg H$, hence by Theorem~\ref{thm:reverse} a proof
+of $\Con(S)$.
+
+For explicit uniformity in this last step, finite table, padding,
+numeral and history computations have elementary written bounds.
+The corresponding closed arithmetic checks have elementary proof
+printers, by induction on the fixed bounded formulas, expanding
+bounded searches on their numeral bounds. For a fixed number of
+nested bounded quantifiers this remains elementary. The fixed
+$\PA$ proofs are inserted in the chosen interpretation. These
+operations are verified by bounded induction in $\EFA$.
+
+Finally use the syntactic second incompleteness argument. Fix a
+diagonal sentence $L$ for $\neg\Prov_S(\ulcorner L\urcorner)$
+and its biconditional in $S$. The usual two fixed derivability
+proofs for implication and positive introspection give
+$S\vdash\Con(S)\to L$, since provability of $L$ implies provability
+both of its provability and of the negation of its provability.
+A proof of $\Con(S)$ now gives a proof of $L$. Checking this very
+proof on its numeral and introducing an existential gives an
+$S$ proof of $\Prov_S(\ulcorner L\urcorner)$, while the fixed
+biconditional gives its negation. Proof verification is elementary
+and the same argument for closed computations verifies this transformation
+in $\EFA$. Thus we obtain a refutation of $S$, a contradiction.
+There is no reflection from provability to truth in this argument.
+\end{proof}
+
+
+\section{Four transfers under the same consistency assumption}
+\begin{theorem}[Conditional transfers]\label{thm:conditional}
+For each of the theories
+\[
+ Y=\mathsf{ZF},\quad \mathsf{ZFC},\quad
+ \mathsf{ZFC}+\text{a Mahlo cardinal},\quad
+ \text{predicative }\mathsf{NBG},
+\]
+with ordinary arithmetic on $\omega$, one has
+\[
+ \EFA+\Con(S)\ \vdash\
+ \forall n\ge143\ \forall b\
+ \neg\Prov_Y\bigl(\ulcorner U(\dot n,\dot b)\urcorner\bigr).
+\]
+Here one Mahlo means an inaccessible at which the inaccessibles
+are stationary. The class theory permits the usual global choice
+axiom. The consistency assumption in each assertion is that of
+$\NF+\CS$.
+\end{theorem}
+\begin{proof}
+We produce the additional arithmetized implication
+$\EFA\vdash\Refut(Y)\to\Refut(S)$. There is a short way to avoid
+translating arbitrary schemes through a class interpretation.
+
+Let $T_2$ be $\mathsf{ZFC}$ with an inaccessible $\kappa$ at
+which the Mahlo cardinals are stationary. It proves the single
+arithmetic sentence $\Con(Y)$. Indeed $V_\kappa$ is a set model
+of $\mathsf{ZFC}$ containing a Mahlo cardinal, since all the
+subsets and functions needed for the Mahlo test at a smaller
+cardinal have rank below $\kappa$. For the class theory use
+$(V_\kappa,\mathcal P(V_\kappa))$ with class membership by
+evaluation and sets identified with their extensions in the
+class sort where needed. All definable subclasses exist and
+class replacement holds by regularity and $|V_\alpha|<\kappa$
+for $\alpha<\kappa$. A well-order of $V_\kappa$ supplies global
+choice. Satisfaction for these set-sized structures is available
+in $T_2$. Induction on formulas verifies the schemes, with the
+rank bound for each replacement image independent of the formula.
+Induction on proof records proves soundness. Thus this argument
+gives a fixed proof of consistency, including for presentations
+with a variable axiom scheme.
+
+For the interpretation of $T_2$ in $S$ use
+\sr{CantorMahlo.lean}, with the two instances \sr{nfuiaInterpretsZFCM} and
+\sr{nfaInterpretsZFCM}. First pass by identity to $\calA$. In its
+fixed-type Hinnion structure \sr{macTranslationA} use the
+constructible domain \sr{lTranslationZ}. This domain models
+$\mathsf{ZFC}$. The theorem \sr{fixModel\_mahloL} uses the
+class family of traces on the fixed types, the Mahlo existence
+theorem in the constructible class, and downward transfer to
+its membership structure. At the single standard index 2 it gives
+exactly the additional axiom above. Thus the same domain and
+membership formulas work in every $S$ model. We require only
+fixed translated proofs in $S$, in particular of $\Con(Y)$ in
+the arithmetic of this domain.
+
+To make the elementary operation explicit, write verification of
+a $Y$-refutation as an accepting computation of the elementary
+proof checker. Its history has an elementary bound in the proof
+code. Fix the proof in $T_2$ that no such accepting history exists,
+and hence its translated proof in $S$. Use an elementary proof
+printer for each \emph{closed} accepting history, now in this
+same interpreted arithmetic. One may take a fixed finite fragment
+of arithmetic defining numerals, addition, multiplication, order
+and binary coding, and a fixed bounded verification formula with
+the computation tableau as witness. The arithmetic proofs for
+these finitely many axioms are fixed in $S$. On numeral input
+check each local transition, expanding bounded quantifiers using
+the ordered initial segment through the bound and concatenating
+the resulting proofs. If exponentiation is used, the fixed
+recursion equations give its numeral computations as well. The
+formula depth is fixed, so all expansions and numerical terms
+have elementary bounds. Proof checking and concatenation are
+verified by bounded induction in $\EFA$. Introducing the
+existential and using the translated fixed theorem gives an
+ordinary $S$-refutation. The output is falsum, so no comparison
+of the integers of this interpretation with those used for the
+original Busy Beaver sentence is required.
+
+Consequently $\Con(S)$ implies $\Con(Y)$ in $\EFA$. The same
+arithmetized implication together with Theorem~\ref{thm:reverse}
+gives $\PA\vdash\Refut(Y)\to H$, a fixed proof available in $Y$.
+For the outer check we still exclude a halt by
+$\EFA\vdash H\to\Refut(S)$. Apply the finite survival, padding and
+second incompleteness argument of Theorem~\ref{thm:main} with
+$Y$ as the proof system. This proves the four assertions.
+\end{proof}
+
+\subsection*{Scope}
+The result concerns numerical upper bounds and therefore also
+exact numerical values. It uses neither a claim about the actual
+outcome of the run nor an inference from an ambient
+equiconsistency to a weak internal implication. The literal
+machine, support interpretation and earlier numerical method
+are credited below. The weak-arithmetic transfers here are
+mathematical proof arguments. The release's kernel theorem
+\sr{Fiber.file143} has a different statement.
+
+\begin{thebibliography}{9}
+\bibitem{machine}
+R.~Gutin,
+\emph{NF + Cantorian Sets in 143 working states},
+\link{nf-fiber-bb143}{machine, proof and support sources},
+December 2026, revision \sr{149f332fb84d}.
+Includes the NF and NFU interpretation work of R.~Gutin and
+E.~Glazer in the bundled \sr{NF\_CS\_Full\_Lean} support.
+\bibitem{previous}
+R.~Gutin,
+\emph{NF + Cantorian Sets in 144 working states},
+\href{https://github.com/wlad-svennik/notes/tree/a20104a66b006431acc67c532238098d4d30ce37/nf-fiber-bb144}{predecessor release},
+18 December 2026.
+\bibitem{efa}
+R.~Gutin,
+\emph{Numerical Busy Beaver bounds from the 130-, 141- and
+149-state NF machines},
+\link{nf-efa-bounds-20261214}{paper and formal supplement},
+14 December 2026, especially Sections 1, 2, 4 and 6.
+\bibitem{transfer}
+E.~Glazer,
+\emph{NF132 predecessor transfer},
+\href{https://github.com/elliotglazer/busy-beaver/blob/0a48d27d6ff5535919a567d3fdd8f3d33e9c9f1b/research-notes/nf132-20261210/predecessor/transfer.md}{ordinary proof translation and finite splitting argument},
+December 2026.
+\end{thebibliography}
+\end{document}
+

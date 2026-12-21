@@ -1,0 +1,1279 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=30mm,headheight=14pt]{geometry}
+\usepackage[hidelinks,pdfdisplaydoctitle]{hyperref}
+\hypersetup{pdftitle={Numerical Busy Beaver bounds from the 145-state Fusion machine for set theory}}
+\setlength{\emergencystretch}{1.5em}
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\EFA}{\mathsf{EFA}}
+\newcommand{\ZF}{\mathsf{ZF}}
+\newcommand{\ZFC}{\mathsf{ZFC}}
+\newcommand{\NBG}{\mathsf{NBG}}
+\newcommand{\ZL}{\mathsf{ZFL}}
+\newcommand{\BB}{\mathrm{BB}}
+\newcommand{\Con}{\operatorname{Con}}
+\newcommand{\Prf}{\operatorname{Prf}}
+\newcommand{\Prov}{\operatorname{Prov}}
+\newcommand{\Def}{\operatorname{Def}}
+\newcommand{\alarm}{\mathcal A}
+\newcommand{\der}{\operatorname{Der}}
+\newcommand{\halt}{\mathcal H}
+\newcommand{\cd}[1]{\ulcorner #1\urcorner}
+\newcommand{\eqn}{\mathrel{\sim}}
+\newcommand{\cl}[1]{\langle #1\rangle}
+\newcommand{\sat}{\operatorname{Sat}}
+\newcommand{\ue}{\mathrel{\simeq}}
+\newcommand{\Ucode}[2]{\ulcorner U(\dot #1,\dot #2)\urcorner}
+\title[The 145-state Fusion machine]{Numerical Busy Beaver bounds from the 145-state Fusion machine for set theory}
+\date{21 December 2026}
+\subjclass[2020]{Primary 03F40, 03D10; Secondary 03E30, 03F30}
+\keywords{Busy Beaver, formalized incompleteness, elementary arithmetic, set theory}
+\begin{document}
+\begin{abstract}
+Under ordinary consistency of ZF, elementary arithmetic excludes
+ZF and ZFC proofs of any numerical upper bound on the running-time
+Busy Beaver function at \(n\ge145\). We use the companion
+simulation of R.~Gutin's ZF145 machine and give an elementary
+transformation from its numerical alarm certificates to ZF
+refutations. Conversely, ZF proves that absence of an alarm yields
+a set model of all its coded axioms. The two reads in the storage
+row supply subset codes, and a quotient of rooted graphs gives
+Regularity. The analogous bound for predicative class theory with
+global choice uses its own consistency.
+\end{abstract}
+\maketitle
+
+\section{The claim and the machine input}
+
+We use \(\EFA=I\Delta_0+\exp\), with elementary functions admitted
+by definition. Theories have ordinary finitary first-order proof
+predicates. Write
+\[
+ \Prov_S(z)\equiv\exists e\,\Prf_S(e,z),\qquad
+ \Con(S)\equiv\neg\Prov_S(\cd{\bot}).
+\]
+Here \(\ZF\) includes Regularity and the full Separation and Replacement
+schemata with parameters. Put \(\ZL=\ZFC+(V=L)\). We use the two-sorted
+presentation of \(\NBG\), also called GBC, with set part \(\ZFC\),
+class extensionality, replacement for class functions, global choice
+and elementary class comprehension with set and class parameters.
+The comprehending formulas quantify over sets only.
+
+A working state has two transitions, each writing a bit and moving one
+cell left or right. States \(0,\ldots,n-1\) work, label \(n\) halts,
+and state \(0\) starts at the origin of the blank two-way tape.
+The final transition counts as a step. Write \(U(n,b)\) for the
+arithmetic sentence that every halting \(n\)-state machine halts
+within \(b\) steps. This is \(\BB(n)\le b\) for the running-time
+convention. For definiteness quantify over arrays of \(2n\) transitions
+and finite run records. Require that any record reaching halt for the
+first time at step \(t\) have \(t\le b\). Dots in \(\Ucode nb\)
+denote the elementary operation of inserting numerals, with the
+usual interpretation of arithmetic on \(\omega\) in the set sort.
+
+Let \(\halt\) mean existence of a finite halting history for the
+specific machine of \cite{Fusion}. Its numerical alarm \(\alarm\)
+is defined in Section~\ref{sec:rows}. The companion paper \cite[Theorem~1]{Controller}
+proves \(\EFA\vdash\halt\leftrightarrow\alarm\).
+We use only the following two consequences.
+\begin{equation}\label{eq:machine}
+   \EFA\vdash\halt\longrightarrow\alarm,
+   \qquad
+   \ZF\vdash\alarm\longrightarrow\halt .
+\end{equation}
+The program-level results are independent of \eqref{eq:machine}.
+The semantic equivalences in the Lean development alone do not
+give this change of base theory.
+
+\begin{theorem}\label{thm:main}
+With the simulation input \eqref{eq:machine}, for each
+\(S\in\{\ZF,\ZFC,\ZL,\NBG\}\),
+\[
+ \EFA+\Con(S)\ \vdash\
+ \forall n\ge145\ \forall b\ \neg\Prov_S(\Ucode nb).
+\]
+For \(S=\ZFC,\ZL\) the hypothesis may be replaced by \(\Con(\ZF)\).
+The same conclusions hold for proofs of a numerical exact value,
+using the usual definition that includes the upper bound.
+\end{theorem}
+
+The two logical tasks have different resource requirements. Given
+a certificate for the alarm we must produce a refutation by an
+elementary operation whose correctness is provable in \(\EFA\).
+In the other direction a single fixed proof in set theory suffices.
+We give these arguments separately. The point operations, the
+two-read construction and the function tables originate in
+\cite{Fusion}, especially Sections 01--04 and ZF~1--9. We use the
+internally well-founded graph variant in the model development of
+that release. Our purpose is to supply the proof transformations
+and the uniform internal interpretation needed for numerical
+independence. The separation of tasks follows the numerical method
+in \cite{Numerical}.
+
+\section{The exact arithmetic certificate}\label{sec:rows}
+
+The source revision of \cite{Fusion} is
+\begin{center}
+\texttt{149f332fb84dfb1ba59ae2cac7aed308d2e6c690}.
+\end{center}
+The following are SHA-256 digests of the LF Git blobs in
+\path{fusion/machines/ZF145/}, in the order \path{machine.tm},
+\path{word.txt}.
+\begin{center}\footnotesize\ttfamily
+41f8eae81a134c240661aacaffb3490ffb9ffcd77ac7f16da99614482dff1534\\
+55b4303ec31e5aef73da3d2d7e9437955efdc32c018d5f24866f8b2b6d5cb049
+\end{center}
+There are \(290\) entries and one halt edge, \(44,0\mapsto 0,L,145\).
+The word has block lengths \(55,23,15,11,16,16,16,13\).
+
+Put
+\[
+ P(x,y)=\tfrac12(x+y)(x+y+1)+y,\quad
+ I(x,y)=2P(y,x),\quad E(x,y)=I(x,y)+1.
+\]
+Raw names are natural numbers. Use left-associative application,
+written by juxtaposition, and the operations
+\[
+\begin{aligned}
+ fx&=I(x,f),&\quad [x,y]&=E(y,x),&\quad Q(x)&=[0,x],\\
+ H(x)&=x\,0,& T(x,y)&=0[x,y],& D(x,y,t)&=T([x,t],y).
+\end{aligned}
+\]
+The even name \(0=0\,0\) is treated separately. Every positive
+even name has a unique application decomposition, every odd name
+a unique bracket decomposition, and the two components of a
+positive name are strictly smaller. These facts follow from the
+successive triangular intervals in \(P\).
+
+An atom \(x\eqn y\) has code \(I(x,y)\). The code of a sequent
+with no premises is its conclusion code. Prepending a premise
+of code \(u\) to a sequent of code \(v\) gives \(E(u,v)\).
+For \(a,b\ge0\), \(c>0\), put
+\[
+ d=Q(c),\qquad s=T(d,Q([c,b])),\qquad v=T(T(d,a),b).
+\]
+The rows in production order are
+\begin{equation}\label{eq:rows}
+\begin{array}{r@{\qquad}r@{\ \vdash\ }l}
+ 1& & T(s,v)\eqn(0[c,b])v\\
+ 2& & D(c,b,ac)\eqn D(c,b,ab)\\
+ 3& & [cb,ab]\eqn[c,a]b\\
+ 4& & (ac)b\eqn a(cb)\\
+ 5& & cb\eqn(cH(c))([cb,a])\\
+ 6& b\eqn c & a\eqn D(c,b,a)\\
+ 7& c\eqn a & Q(a)b\eqn[c,b]\\
+ 8& c\eqn a,\ b\eqn a & b\eqn c \qquad (a>0).
+\end{array}
+\end{equation}
+Only the eighth row has the additional guard. One can recover
+\eqref{eq:rows} by pushing \(a,b,c,0\) for the letters
+\texttt{A,B,C,Z}, replacing the last two entries \(x,y\) by
+\(I(x,y)\) for \texttt{*}, and incrementing the last entry for
+\texttt{+}. For example, the first block is
+\begin{center}\small\ttfamily
+BACZ*+*+Z**+Z*BC*+Z*+CZ*+*+Z**+Z*BACZ*+*+Z**+Z*BC*+Z***
+\end{center}
+and the two occurrences of \(v\) have the same two nested reads.
+
+Write \(\der(e,z)\) for the elementary check of a finite list
+ending in \(z\). Its lines are the seed \(0\), an instance of a
+permitted row with the parameters recorded, or \(v\) detached
+from earlier \(E(u,v)\) and \(u\). Put
+\(\alarm\equiv\exists e\,\der(e,2)\). Trees can equally be
+listed in postorder. To match \cite[Theorem~1]{Controller}, start
+the certificate string with \(1\), encode an integer \(x\) by
+\(1^x0\), and record eight fields per line, in order
+\[
+  \text{kind},\ \text{output},\ \text{row},\ a,\ b,\ c,\
+  \text{index of }E(u,v),\ \text{index of }u .
+\]
+Kinds \(0,1,2\) are seed, row and detachment.
+Count lines and rows from one and set unused fields to zero.
+For ordinary first-order proofs below use delimited
+binary strings with an initial marker and binary references to
+earlier lines.
+The seed denotes \(\vdash0\eqn0\) and \(2\) denotes
+\(\vdash0\eqn1\). By bounded induction every line decodes to
+a sequent with at most two premises. In a detachment the odd
+line has first premise code \(u\), which is even. Therefore the
+second line proves that very atom with no premises. This follows
+by injectivity of \(E\) and \(I\) and their opposite parities.
+Conversely each removal of a proved first premise gives that
+numerical detachment. This observation will be used both for
+the proof printer and inside \(\ZF\).
+
+\section{Two elementary syntax operations}\label{sec:syntax}
+
+We specify the proof conventions and a size argument used below.
+Take classical first-order sequents with cut, structural rules,
+equality and the usual quantifier rules, allowing earlier proved
+sequents by line reference. Equality substitution may be taken
+for all formulas. With atomic equality rules the same sequents
+are derived by induction on the formula. The set language is
+relational, so that term notation for defined objects can always
+be expanded by their graphs. Take the elementary schema checks
+with displayed formula, parameter and variable data, or recover
+these data by parsing the instance. All that matters for changes
+of notation is an elementary translation, verified in \(\EFA\),
+of proofs and the displayed arithmetizations. We will not use cut
+elimination.
+
+\subsection{Fixed derivations with formula slots}
+We use finite derivations made with extra relation letters and
+allow Separation and Replacement in their expanded language.
+When used as templates the open hypotheses concerning a letter
+are explicit sequents, such as totality and uniqueness. Insert
+concrete pure formulas in place of the letters and supply proofs
+of the hypotheses. Rename bound and eigenvariables first, avoiding
+the free parameters of the insertions. Equivalently take the
+slots to have arguments for all their parameters. Formula
+substitution commutes with the logical rules, after these
+renamings, and the substituted instances of the two set schemata
+are instances in the pure language. This last assertion uses the
+absence of formula complexity restrictions in both schemata.
+The claim about the rules follows by induction over the symbols
+of the inserted formula for the substitution identity and then
+by checking the finitely many template lines. Thus this method
+produces ordinary proofs, even when an expanded derivation used
+an axiom for a formula containing a slot. No principle asserting
+existence of a class for that formula is used.
+
+Here and below the following elementary size observation also
+accounts for the corresponding bounded inductions. Use unary
+variable indices, or compress them by renumbering. During a
+fixed template operation the total text length \(l\), including
+previously stored data and the original input, grows to at most
+\(C(l+2)^C\) for a constant \(C\). Indeed a fixed list of copies,
+capture-free variable replacements, numberings of proof lines
+and propositional or quantifier rule instances suffices.
+Simple string passes over the current data are allowed in this
+estimate. After \(r\) such operations a bound is
+\begin{equation}\label{eq:size}
+  2^{\,C_1^{r+1}(l_0+2)}
+\end{equation}
+with \(C_1\) a sufficiently large fixed constant, by taking
+logarithms in the recurrence. The bound on the binary code
+costs one further exponential. For elementary \(l_0,r\), both
+this bound and a bound on the array of all intermediate strings
+are elementary. Loop invariants below assert successful parsing,
+the required pattern of the formulas produced and validity of
+the resulting proof prefixes. These are bounded tests on the
+arrays. Existence of the next prefix follows by the indicated
+string operations. Bounded induction, using \eqref{eq:size},
+therefore verifies the constructions in \(\EFA\). Bounds here
+are functions of the input \emph{number}, and are not asserted
+to be efficient in its bit length.
+
+\subsection{Eliminating constructibility from a refutation}
+
+\begin{lemma}\label{lem:l}
+There is an elementary function \(j\) for which
+\[
+ \EFA\vdash \Prf_{\ZL}(e,\cd{\bot})\ \longrightarrow\
+               \Prf_{\ZF}(j(e),\cd{\bot}).
+\]
+\end{lemma}
+
+\begin{proof}
+Relativize to the parameter-free class \(L\). We detail the
+uniformity in the two schemata, since simply knowing that each
+standard instance holds in \(L\) would not give the assertion.
+We use the standard constructible hierarchy
+\(L_{\xi+1}=\Def(L_\xi)\), continuous at limits. Here
+\(\Def(X)\) means subsets defined over \((X,\in)\) by formulas
+with parameters in \(X\), using set satisfaction. We fix once and for all
+the ZF proofs of transitivity, continuity, the relativized
+finitely many nonschematic axioms, including choice and
+\((V=L)^L\), and the basic facts about set satisfaction.
+For the underlying set theory see \cite[Ch.~IV, \S7, and Ch.~VI,
+Theorems 2.1, 3.3 and \S4]{Kunen}. For instance the relativized
+power set of \(a\in L\) is obtained by taking the ambient
+\(\mathcal P(a)\cap L\), bounding the least constructible levels
+of its members by Replacement and defining the subset test over
+a higher level containing \(a\). All such uses for fixed sentences
+have fixed finite proofs.
+
+For an input pure formula \(\theta\) we describe the derivation
+of the following reflection instance. Above any prescribed ordinal
+there is a limit ordinal \(\lambda\) such that for every subformula
+\(\eta(\vec x)\) of \(\theta\) the proof establishes
+\begin{equation}\label{eq:reflection}
+  \forall\vec x\in L_\lambda\
+       \big(\eta^L(\vec x)\ \longleftrightarrow\
+                         \eta^{L_\lambda}(\vec x)\big).
+\end{equation}
+The output puts the finite conjunction within the scope of one
+existential quantifier on \(\lambda\). Work with negation,
+conjunction and existential quantification, after replacing
+other connectives if necessary. For each occurrence
+\(\exists y\,\psi_i(y,\vec x)\), require a step from \(\xi\)
+to \(\zeta>\xi\) to satisfy
+\[
+ \forall\vec x\in L_\xi\
+ \big((\exists y\in L\,\psi_i^L(y,\vec x))\ \longrightarrow\
+                 \exists y\in L_\zeta\,\psi_i^L(y,\vec x)\big).
+\]
+For a single occurrence, on each tuple from \(L_\xi\) take
+the least witness level if there is a witness, and zero otherwise.
+Leastness is by restriction to an initial segment given by any
+witness. Replacement on the set of tuples bounds all these
+ordinals. This is a fixed proof with a formula slot for the test
+on a tuple and a witness. Tuples of the required length are
+finite functions. Appending one coordinate at a time prints the
+equivalence with the displayed block of quantifiers. The step
+condition persists on increasing \(\zeta\). Append the occurrences
+one at a time, taking the greater of two bounds, starting with
+\(\xi+1\). Take the least common \(\zeta>\xi\). A fixed proof of
+iteration of a definable total operation on \(\omega\), instantiated
+with this graph, supplies a strictly increasing sequence from the
+prescribed starting level. Its supremum \(\lambda\) works.
+Every finite tuple in \(L_\lambda\) is already in one of the
+levels of the sequence, by a maximum of indices. Print this for
+each arity by adjoining coordinates. The witness condition gives
+the existential step in a proof of \eqref{eq:reflection} from
+the inside out, and the atomic and Boolean steps are immediate
+logical inferences. This is the relative form of the usual
+reflection argument.
+
+For Separation on \(a\in L\) with parameters in \(L\), start high
+enough to contain the parameters and \(a\). By
+\eqref{eq:reflection}, separation with the \(L\)-relativized
+test defines the required set over \(L_\lambda\), hence in
+\(L_{\lambda+1}\). For a functional instance of Replacement,
+first apply ambient Replacement to the graph
+\(y\in L\land\theta^L(x,y,\vec p)\) on \(a\). Bound the least
+levels of the outputs by a second ambient Replacement and start
+higher than this bound as well. The image is exactly the set
+defined over \(L_\lambda\) by
+\(\exists x\in a\,\theta(x,y,\vec p)\). Thus the image belongs
+to \(L\). In both cases the step into \(\Def(L_\lambda)\)
+uses a printed satisfaction biconditional for the actual formula.
+For each subformula instantiate the appropriate fixed equation
+for satisfaction in a set structure, recording the formula code
+and the assignment of its free variables. An atomic line uses
+the variable lookups, negation and conjunction use earlier lines,
+and an existential line updates one assignment entry. The
+quantifier and tuple calculations take one list of lookup
+equalities per occurrence. This supplies a formal proof that
+the displayed definable subset is present. There is no truth
+predicate for the proper class \(L\).
+
+Relativize a proof line by line, adding \(x\in L\) hypotheses on
+free variables. The quantifier rules use these hypotheses, and
+when a variable disappears a redundant guard can be discharged
+using nonemptiness of \(L\). Logical rules and renamings use
+fixed derivations. The two constructions just given supply the
+required relativized axiom lines. The last formula \(\bot\) is
+unchanged. All slots have been filled with pure formulas before
+relativization. In particular an arbitrary extra predicate has
+never been assumed to be constructible.
+
+For clarity on the bound, first expand abbreviations and list
+the subformulas, variable positions and codes of the formulas
+being interpreted. This list and their sum of lengths are
+elementarily bounded in the incoming proof code. Unary numerals
+for their codes likewise have an elementary common bound.
+The loops above run over that list, pairs of variable positions,
+tuple coordinates, numeral symbols and proof lines. There are
+at most polynomially many template operations in the total
+length of these initial lists including the numerals. At each
+stage retain the proof of the previous conjunction or agreement
+and refer to it by line number. The invariant is the step
+condition for the prefix of the existential list, respectively
+the relativized or satisfaction biconditional for each processed
+subformula, as a \emph{proved string}. The bound
+\eqref{eq:size} and the substitution checks prove the assertion.
+\end{proof}
+
+\section{An elementary printer for the alarm}\label{sec:printer}
+
+\begin{proposition}\label{prop:outer}
+For some elementary function \(p\),
+\[
+ \EFA\vdash \der(e,2)\ \longrightarrow\
+                   \Prf_{\ZF}(p(e),\cd{\bot}).
+\]
+\end{proposition}
+
+\begin{proof}
+We first print a \(\ZL\)-refutation. The descriptions that follow
+specify finite first-order formulas and their proof templates.
+A different graph formula is printed for each required action.
+At no point is there a single evaluation predicate for arbitrary
+definable functions on the universe.
+
+\subsection*{A fixed reader}
+Within \(\ZL\) use \(o=\varnothing\), and three disjoint tags
+for pairs \(\cl{x,y}\), tables \(K\) and function codes
+\(\gamma(A,\sigma)\). For example take Kuratowski pairs of
+distinct small ordinal tags with the indicated data in nested
+ordered pairs. Every tag has rank greater than that of each
+field, and none is \(o\). Tables carry an index, a set \(A(K)\)
+containing \(o\), and either no entry or a pair of fields for
+an address and a payload. The fields need no recursive validity
+test. Put
+\[
+   G(A)=\{\gamma(A,\sigma):\sigma\colon A\longrightarrow A\}
+     \qquad(o\in A).
+\]
+These form a set by Power Set, Separation and Replacement.
+A function code means one satisfying these displayed conditions.
+In particular no such code belongs to its own \(A\).
+
+Define the total reader \(J\) by the following cases.
+\begin{itemize}
+\item \(J(\cl{x,u},y)\) returns \(u\) if \(x=y\).
+\item \(J(K,L')\) for tables returns the payload of \(L'\) if
+      its address is \(K\) and its payload belongs to \(G(A(K))\).
+\item \(J(\gamma(A,\sigma),y)\) returns \(\sigma(y)\) if \(y\in A\).
+\item In all other cases the answer is \(o\).
+\end{itemize}
+The sets
+\[
+ O(\cl{x,u})=\{o,u\},\qquad O(K)=\{o\}\cup G(A(K)),\qquad
+ O(\gamma(A,\sigma))=A
+\]
+and \(O(w)=\{o\}\) in the remaining case satisfy
+\[
+ J(w,z)\in O(w),\qquad J(J(K,y),z)\in A(K).
+ \tag{R}\label{eq:reader}
+\]
+For the second assertion the first answer is either \(o\) or
+a code for a self-map of \(A(K)\). This is precisely where the
+second read in the program matters.
+
+\subsection*{The formulas printed at a stage}
+Use \(p_n,F_n,A_n,K_n\) as notation for unique values and
+functional graphs, expanded by formulas in the pure set language.
+Print in increasing order of \(n\). First print \(p_n,F_n\)
+and proofs of their unique existence, with totality of \(F_n\).
+\begin{itemize}
+\item \(p_0=o\). Let \(F_0(\cl{x,y})=J(x,y)\) and let it be
+      \(o\) off tagged pairs.
+\item For positive even \(n=fx\), set \(p_n=F_f(p_x)\).
+      If \(x>0\), set \(F_n=F_f\circ F_x\). For \(x=0\)
+      we have \(f>0\) and \(n=H(f)\). On \(\cl{u,w}\) take
+      \(F_n\) to be the \(<_L\)-least preimage of \(u\) under
+      \(F_f\) if there is one, defaulting to \(o\) in its
+      absence or off tagged pairs.
+\item For \(n=[x,y]\) with \(x>0\), take
+      \(p_n=\cl{p_x,p_y}\) and \(F_n(t)=\cl{F_x(t),F_y(t)}\).
+      For \(n=Q(i)=[0,i]\), put \(p_n=K_i\) and
+      \(F_n(t)=\cl{p_i,t}\), including \(i=0\).
+\end{itemize}
+The order \(<_L\) is the definable well-order with set-sized
+initial segments obtained by ordering by first stage of
+appearance and then by least definition at that stage
+\cite[Ch.~VI, \S4]{Kunen}. From any witness, separate the
+preimages up to and including that witness and take the least.
+This proof uses one Separation slot containing \(F_f\).
+The point equation \(p_{fx}=F_f(p_x)\) holds even for \(f=x=0\)
+since \(F_0(o)=o\). The composition equation requires \(x>0\).
+
+Next print a definition of \(A_n\) and the proof of its closure.
+For a formula \(F\) proved total and single-valued, the same
+template constructs
+\[
+ X_0=\{o\},\qquad X_{i+1}=X_i\cup
+          \bigcup_{t\in X_i} O(F(t)),\qquad A=\bigcup_{i\in\omega}X_i .
+\]
+Indeed Replacement on \(X_i\) and Union make the step total and
+unique. A finite initial run is specified by a function on
+\(i+1\) satisfying the displayed recurrence. Induction, using
+Separation on \(\omega\), gives existence and uniqueness by
+extension and restriction. Replacement on \(\omega\) and Union
+give \(A\). Thus \(o\in A\) and \(O(F(t))\subseteq A\) for
+\(t\in A\). Insert \(F_n\) for \(F\). The entire iteration over
+\(\omega\) occurs within the printed set-theoretic argument.
+
+Finally \(K_n\) has index \(n\) and active set \(A_n\). When
+\(n=[c,b]\) and \(c>0\), give \(K_n\) the sole entry
+\[
+   \big(K_c,\gamma(A_c,\sigma_{cb})\big),\qquad
+   \sigma_{cb}(t)=J(F_c(t),F_b(t))\quad(t\in A_c).
+\]
+The outputs are in \(A_c\) by closure and \eqref{eq:reader},
+so Replacement gives the required self-map as a set. In all
+other cases leave \(K_n\) empty of entries. The raw key
+\([c,b]\) determines both indices uniquely, each less than \(n\).
+Likewise \(K_i\) in the definition at \(Q(i)\) was printed at a
+strictly earlier stage. This proves that the order of definitions
+is legitimate even for \(K_0\) and \(p_1=K_0\).
+
+\subsection*{The eight proof templates}
+Translate \(x\eqn y\) to \(p_x=p_y\), using the unique-value
+definitions, and a sequent to nested implications in premise
+order. For every raw \(x>0\),
+\[
+            p_{T(x,y)}=J(p_x,p_y).
+\]
+For row 1, \(p_d=K_c\) and \(p_{Q([c,b])}=K_{[c,b]}\).
+Consequently
+\[
+  p_s=\gamma(A_c,\sigma_{cb}),\qquad
+  p_v=J(J(K_c,p_a),p_b)\in A_c .
+\]
+All of \(d,T(d,a),s,v\) are positive raw names. Thus
+\[
+ p_{T(s,v)}
+    =\sigma_{cb}(p_v)=J(F_c(p_v),F_b(p_v))
+    =F_{0[c,b]}(p_v)=p_{(0[c,b])v}.
+\]
+The penultimate equality uses the composition clause because
+\([c,b]>0\) and the pointwise pairing clause because \(c>0\).
+No extra hypothesis on \(a,b\) has appeared.
+
+For rows 2 and 6 the value of \(D(c,b,t)\) is \(p_t\) when
+\(p_c=p_b\), and is \(o\) otherwise. In the equal case
+\(F_a(p_c)=F_a(p_b)\), which checks row 2. For row 3 use
+\(cb>0\) and pointwise pairing. Row 4 uses \(c>0\) for the
+composition at \(ac\). Row 5 uses \(H(c)>0,\ cb>0\), and the
+fact that \(p_b\) witnesses a preimage of \(F_c(p_b)\).
+Row 7 uses the prefix action of \(Q(a)\) even at \(a=0\), and
+\(c>0\) on the other side. Row 8 follows by equality.
+The seed is reflexivity, and detachment uses modus ponens on the
+translated implications. At the target this gives \(o=K_0\),
+contrary to the tag definition.
+
+\subsection*{Size and correctness of the output}
+First check the certificate and compute the largest name
+\(N\) among all atom components and intermediate raw row
+arguments, including \(0,1\). Each row is a fixed expression
+in the three recorded integers, so \(N\) is elementary in \(e\).
+Parse the even and odd decompositions by bounded search.
+For \(n=0,\ldots,N\) store the four defining formulas and
+their existence, functionality, closure and defining-equation
+proofs. A defined-value expression, for instance \(F_f(p_x)\),
+is expanded by existentially binding the value of \(p_x\) and
+using the binary graph of \(F_f\). Auxiliary values in a
+template are bound in the same way. This takes a fixed number
+of formula insertions per stage apart from writing the index
+numeral, which costs at most elementarily many operations.
+All the iteration, least-witness and function-graph arguments
+above are fixed derivations with relation slots as in
+Section~\ref{sec:syntax}. Numerical decompositions are used
+to select these templates in the printer. The output theory
+need not evaluate a general interpreter on raw names.
+
+One further pass proves the translated sequent at each line,
+using the stored equations and, at a detachment, the two earlier
+line numbers. The invariant says that the stored strings agree
+with the displayed formation clauses and that their specified
+proofs have checked prefixes, ending in exactly the required
+sequents. It is a bounded syntactic predicate. There are
+elementarily many template operations in \(N+e+1\), with
+the bound \eqref{eq:size} on their output. This proves in
+\(\EFA\) that every accepting list gives a \(\ZL\)-refutation
+when it ends at \(2\). Use a dummy output for a rejected list.
+Apply Lemma~\ref{lem:l} to the completed pure proof to obtain
+\(p\). The induction never asks whether a nonstandard formula
+defines a function in an ambient universe.
+\end{proof}
+
+\section{The set of points inside ZF}\label{sec:points}
+
+We now reason entirely in \(\ZF\), assuming \(\neg\alarm\).
+Write \(x\eqn y\) for existence of a derivation of the atom
+with no premises. This is a relation on the set \(\omega\).
+The following construction gives a single theorem about a set
+structure and its satisfaction relation.
+
+\subsection{The zero name and the guards}
+
+Row 5 with \(a=b=c=1\) gives \(u\eqn w\) with both endpoints
+positive. Using that edge twice in row 8 gives \(u\eqn u\).
+Row 6 now gives \(x\eqn D(u,u,x)\), and using this twice
+gives \(x\eqn x\) for \(x>0\). The seed handles zero.
+On positive names row 8 now gives symmetry and transitivity,
+so we can take the quotient of the positive names.
+
+Suppose \(b\eqn c\) and \(c>0\). For arbitrary \(a\), put
+\(L'=D(c,b,ab)\), \(J'=D(c,b,ac)\).
+Rows 6 and 2 give \(ab\eqn L'\), \(ac\eqn J'\) and
+\(J'\eqn L'\). Row 8 at common target \(L'\) gives
+\(ab\eqn J'\), and then at \(J'\) gives \(ab\eqn ac\).
+The first sources \(J',ac\) are positive and so are the targets.
+The second source \(ab\) may vanish. For positive \(x\), row 7
+gives \(Q(x)y\eqn[x,y]\). The application calculation just made
+thus allows a change of second argument along any edge with
+positive target. Another use of row 7 allows a change of first
+argument between equivalent positive names.
+
+Put \(z=D(1,1,0)>0\), so \(0\eqn z\). If \(0\eqn x\) for
+\(x>0\), change the second argument of \([1,0]\), then the
+first argument of \([[1,0],1]\), and apply \(0\). This gives
+\(z\eqn D(1,1,x)\). Since \(x\eqn D(1,1,x)\), we get
+\(x\eqn z\). Assign to raw zero the point of \(z\). Write
+\(p_j\) for the point of name \(j\), \(p=p_0\), \(q=p_1\).
+If \(p=q\), then \(1\eqn z\) and \(0\eqn z\) give
+\(0\eqn1\) by row 8. Hence \(p\ne q\).
+
+Every raw \(f\) now induces an action \(F_f(p_x)=p_{fx}\),
+including at \(x=0\) by \(f0\eqn fz\) and the zero calculation.
+The bracket gives a point pair \([p_x,p_y]=p_{[x,y]}\) for
+\(x>0\), with \(y=0\) allowed. Use \(T(x,y)=F_0([x,y])\)
+and \(D(x,y,t)=T([x,t],y)\) also on points. The point of a
+raw \(T(x,y)\) agrees with the point reading for \(x>0\).
+We keep the raw action indices throughout, since agreement
+of their points need not imply agreement of their actions.
+
+\subsection{Projections, the maximal relation and tests}
+
+Call a unary map represented if it has a positive action name.
+Composition and pointwise pairing are available by rows 4
+and 3. Row 7 gives prefixes \(g(t)=[x,t]\). Row 6 gives
+\(T([x,t],x)=t\), so these prefixes are injective. For a
+positive name \(c\) of a map \(f\), put \(h_c=F_{H(c)}\).
+Rows 4 and 5 imply
+\begin{equation}\label{eq:pick}
+             f(h_c([f(t),y]))=f(t).
+\end{equation}
+For an injective prefix \(g\) the map
+\(t\mapsto h_c([g(t),g(t)])\), using its name \(c\), is the
+identity. Fix a positive identity name \(i\).
+Then \(U=h_i\) satisfies \(U([t,y])=t\). Composing after
+the identity represents every \(F_a\), including \(F_0\).
+Prefixes followed by \(U\) give constants. The represented map
+\(R(t)=T(t,U(t))\) has \(R([x,y])=y\), so pairing is injective.
+Put \(q_f(t)=h_c([t,t])\) using a chosen positive name of \(f\).
+We have
+\begin{equation}\label{eq:ops}
+ f(q_f(f(t)))=f(t),\qquad D(x,x,t)=t,\qquad
+ D(x,y,f(x))=D(x,y,f(y)).
+\end{equation}
+The last equation is row 2, using positive representatives.
+
+We need a congruence maximal among those separating \(p,q\).
+Congruences respect pairing and each unary \(F_a\). No form
+of choice is needed. Enumerate all pairs of points using
+positive names. Start with equality. At a stage adjoin the
+next pair and close under congruence, taking the intersection
+of all congruences containing the enlarged relation. Keep the
+result if it still separates \(p,q\), otherwise keep the old
+relation. The increasing union is a congruence because the
+operations are finitary. Every discarded pair would identify
+\(p,q\) in any larger congruence, proving maximality.
+Pass to this further quotient \(P\), keeping notation. All
+the identities above descend, in particular the projections.
+Any congruence on \(P\) larger than equality identifies \(p,q\).
+
+For \(x\ne y\) set \(e(t)=D(x,y,t)\). Define
+\[
+ u\equiv v\quad\Longleftrightarrow\quad
+              e(f(u))=e(f(v))\ \text{for every represented } f .
+\]
+Composition gives compatibility with every unary action.
+Varying the two coordinates successively by pairing with
+constants gives compatibility with pairing. The last equation
+of \eqref{eq:ops} gives \(x\equiv y\), hence \(p\equiv q\).
+In particular \(D(x,y,p)=D(x,y,q)\).
+Let \(h(t)=D(p,q,t)\), \(k=h(p)=h(q)\).
+Apply the same conclusion for \(x=p,y=q\) with the represented
+map \(t\mapsto D(t,q,p)\) to obtain \(h(k)=k\).
+Choose \(m\in\{p,q\}\) distinct from \(k\).
+The operation
+\[
+       N(x,y,t)=D(D(x,y,p),D(x,y,q),t)
+\]
+returns \(t\) for \(x\ne y\) and \(h(t)\) otherwise.
+With \(m,k\) as true and false, \(N(x,y,m)\) tests inequality,
+\(N(b,m,m)\) negates a Boolean and \(N(b,k,b')\) conjoins two.
+
+\begin{lemma}\label{lem:def}
+In the set structure of points, pairing and the indexed unary
+operations, every first-order formula with point parameters
+has a represented Boolean test on coded tuples. For a definable
+relation one can select witnesses on its nonempty fibres by a
+represented map. In particular every definable total unary map
+is represented. These assertions are uniform over the codes of
+formulas of the point language.
+\end{lemma}
+
+\begin{proof}
+This language has a separate unary symbol for each raw index,
+with no quantification over indices. Composition, pairing,
+constants and the two projections evaluate terms on tuples.
+Equality and the Boolean steps were established above. Given a
+test \(B(x,y)\), where \(x\) may code the other variables, put
+\[
+       f(t)=[U(t),B(U(t),R(t))],\qquad w=q_f([x,m]).
+\]
+Test \(f(w)=[x,m]\). A witness \(y\) gives a preimage
+\([x,y]\), so \eqref{eq:ops} makes this test pass. Conversely
+a passing test gives \(U(w)=x\) and \(B(x,R(w))=m\), even if
+\(w\) is outside the range of pairing. Thus \(R(w)\) selects
+a witness whenever one exists. This proves the existential step
+and also the assertion about functional graphs. A partial map
+on a definable domain can be extended by a fixed value elsewhere.
+
+For uniformity, the structure, signature, assignments and
+formula codes are sets in the surrounding \(\ZF\).
+Induct on code depth in \(\ZF\) with the statement that for
+every code of this depth and every tuple of parameters there
+is a positive name agreeing with the recursively defined set
+satisfaction test on all argument tuples. Reordering and
+duplicating coordinates use the projections. A dummy fixed
+coordinate handles empty tuples. The preceding constructions
+are the induction steps. Thus this is one quantified assertion
+about satisfaction, including every formula code in the
+surrounding arithmetic.
+\end{proof}
+
+Any two values at \(p,q\) can now be prescribed by a definable
+map. Since \(e(f(p))=e(f(q))\) for every represented \(f\),
+\(D(x,y,-)\) is constant whenever \(x\ne y\), with the constant
+allowed to depend on \(x,y\). In particular, with \(M(t)=[p,t]\),
+\begin{equation}\label{eq:gate}
+           T(M(t),p)=t,\qquad T(M(t),q)=k .
+\end{equation}
+
+\section{The two reads and the small domains}\label{sec:small}
+
+In this and the next section, definability means first-order
+definability in \(P\) with point parameters. Every map so
+described can be used in Lemma~\ref{lem:def}. For clarity,
+\(B_d,C_{d,t},C_d\) below are subsets of the ambient set \(P\).
+
+\subsection{Prescribing the action without fixing its point}
+
+For raw \(c,b>0\), row 1 on the quotient gives
+\begin{equation}\label{eq:storage}
+ \begin{split}
+ d&=p_{Q(c)},\qquad s=T(d,p_{Q([c,b])}),\\
+ T(s,v)&=T(F_c(v),F_b(v))
+            \qquad\big(v=T(T(d,y),p_b),\ y\in P\big).
+ \end{split}
+\end{equation}
+Indeed \(a\) can be any positive representative of \(y\), and
+\(0[c,b]\) acts by pairing followed by \(F_0\). The name
+defining \(s\) contains no \(a\).
+
+We first show that any definable action can have any specified
+point. Let \(r=p_i\) for the identity name \(i\).
+Suppose \(p_j=F_j(r)\) for every positive \(j\). For
+\(x=p_c,t=p_b\), prefixing then gives
+\[
+ d=[x,r],\qquad s=T([x,r],[[x,t],r]).
+\]
+All \(x,t\) occur by constant actions. If
+\(v=T(T([x,r],y),t)\ne r\), prescribe \(F_c,F_b\) independently
+at \(v\) while keeping their values at \(r\) fixed. The left
+side of \eqref{eq:storage} remains fixed, whereas the right
+side can be any point by \eqref{eq:gate}. It follows that
+\(T(T([x,r],y),t)=r\) for all \(x,y,t\). Taking
+\(y=[[x,t],r]\) and last input \(r\) gives \(T(s,r)=r\).
+Then \eqref{eq:storage} gives \(T(x,t)=r\) for all \(x,t\),
+contradicting \eqref{eq:gate}.
+
+Choose \(j>0\) with \(p_j\ne F_j(r)\). The name \([i,j]\)
+has action \(u\mapsto[u,F_j(u)]\) and point \([r,p_j]\)
+outside the image. For a desired point \(t\) and action \(g\)
+postcompose this name with a positive name of the map taking
+\([r,p_j]\) to \(t\) and \(z\) elsewhere to \(g(U(z))\).
+The composition has point \(t\) and action \(g\), as required.
+
+\subsection{Bounds from storage}
+
+Put
+\[
+ B_d=\{T(d,y):y\in P\},\quad
+ C_{d,t}=\{T(u,t):u\in B_d\},\quad C_d=\bigcup_{u\in B_d}B_u .
+\]
+Thus \(C_d=\bigcup_{t\in P}C_{d,t}\). All these sets are
+nonempty. A class \(X\subseteq P\) is called small if
+\(X\subseteq B_a\) for some \(a\in P\). The classes used
+in the constructions will be definable. Given any definable
+\(f\), choose \(c>0\) representing it and \(d=p_{Q(c)}\).
+For each \(t\) and definable \(g\), the result just proved
+provides a single \(b>0\) with \(p_b=t,\ F_b=g\). Hence
+\begin{equation}\label{eq:uniform}
+ \text{there is }s\in B_d\quad
+   \forall v\in C_{d,t}\quad T(s,v)=T(f(v),g(v)).
+\end{equation}
+In particular \(d\) is fixed before \(t,g\). This assertion
+ranges over definable maps in the ambient reasoning. It entails
+no point-language quantification over maps. Taking constant
+\(g\), for any \(v\in C_d\) choose \(t\) with \(v\in C_{d,t}\).
+Then
+\begin{equation}\label{eq:move}
+            B_{f(v)}\subseteq C_{d,v}\subseteq C_d .
+\end{equation}
+
+\begin{lemma}\label{lem:bounds}
+Definable small classes are closed under definable images,
+finite unions, paired products and unions of uniformly definable
+small fibres over a small index class. For any small definable
+\(X\) there is a fixed small domain of codes with a single
+definable membership test representing every definable subset of
+\(X\).
+\end{lemma}
+
+\begin{proof}
+First we construct definable surjections from some \(B_e\)
+onto \(B_a\times B_b\), using brackets for ordered pairs.
+If \(k,m\in C_{d,t}\), then
+\[
+              s\longmapsto [T(s,k),T(s,m)]\quad(s\in B_d)
+\]
+covers \(B_{f(k)}\times B_{f(m)}\), since we can prescribe
+\(g(k)\) and \(g(m)\) independently in \eqref{eq:uniform}.
+Use first \(f\) constantly \(M(m)\). For any \(t\in C_d\),
+\eqref{eq:move} and \eqref{eq:gate} give \(k,m\in C_{d,t}\).
+Thus some \(B_e\) has at least four points.
+
+If \(B_a,B_b\) have at least three points each, use \(f(k)=a\),
+\(f(m)=b\) and \(f(x)=M(m)\) elsewhere. There is a
+\(t\in C_d\setminus\{k,m\}\). Otherwise any point of the
+nonempty \(C_d\) forces at least three points into it by
+\eqref{eq:move}. Now \(k,m\in C_{d,t}\), as required.
+Replace outputs outside the product by a fixed member to give
+a surjection. A smaller factor can first be replaced by the
+four-point-or-larger bound and then recovered by a definable
+surjection using a finite case distinction.
+
+For a total definable \(h\) take \(f(k)=a\) and
+\(f(x)=M(h(x))\) elsewhere. Some point of \(C_d\) exists,
+and if different from \(k\) it brings \(k\) into \(C_d\) by
+\eqref{eq:move}. Thus \(B_a\subseteq C_{d,k}\). Use
+\eqref{eq:uniform} with \(t=k\) and \(g\) constantly \(p\).
+One \(s\) gives \(T(s,x)=h(x)\) on \(B_a\setminus\{k\}\),
+so this image is small. To include \(k\), take a surjection
+\(B_e\to B_a\times B_{M(m)}\). Every first coordinate occurs
+at least twice because the second factor contains \(k,m\).
+After deleting \(k\) from the domain the first projection still
+covers \(B_a\). Compose with \(h\), extend by a default value
+off the domain, and use the preceding argument with \(e\).
+This proves image closure. The surjections give small products.
+Singletons are small by \eqref{eq:gate}. To bound a binary union
+use the image of \(B_a\times B_b\times B_{M(m)}\), returning
+the first or the second coordinate according to the last.
+
+Suppose \(X\subseteq B_a\) is definable and \(Y_x\) are
+uniformly definable small classes for \(x\in X\).
+By Lemma~\ref{lem:def} choose \(b(x)\) definably such that
+\(Y_x\cup\{k\}\subseteq B_{b(x)}\), a first-order condition
+with witnesses by finite unions. Use \(f(k)=a\),
+\(f(x)=b(x)\) on \(X\setminus\{k\}\), and \(M(k)\) elsewhere.
+As before \(k\in C_d\), whence \(X\subseteq C_{d,k}\).
+For \(x\in X\setminus\{k\}\), \eqref{eq:move} gives
+\(Y_x\subseteq C_{d,x}\). Their union lies in the image of
+\(B_d\times B_a\) under \(T\). Adjoin \(Y_k\) if necessary.
+The same argument bounds tagged fibres by first applying
+image closure to \(y\mapsto[x,y]\).
+
+Finally choose \(a\) so that \(X\subseteq B_a\) and
+\(r_0,r_1\in B_a\) are distinct. This uses finite unions.
+Choose \(z_i\) with \(T(a,z_i)=r_i\). For constant \(f=a\),
+fix \(t\in C_d\), so \(X\subseteq B_a\subseteq C_{d,t}\).
+For any definable \(Y\subseteq X\), take \(g\) equal to
+\(z_1\) on \(Y\) and \(z_0\) elsewhere. Equation
+\eqref{eq:uniform} gives an \(s\in B_d\) with
+\begin{equation}\label{eq:subsets}
+        x\in Y\quad\longleftrightarrow\quad
+        x\in X\ \land\ T(s,x)=r_1 .
+\end{equation}
+The domain \(B_d\) was fixed before \(Y\), and every one of
+its points defines some subset. Only the arguments in
+\(C_{d,t}\) were prescribed. No inclusion of \(B_d\) in this
+argument domain was used.
+\end{proof}
+
+\section{A set model with internal Regularity}\label{sec:model}
+
+\begin{proposition}\label{prop:inner}
+For \(S\in\{\ZF,\ZFC,\ZL,\NBG\}\) there is a fixed proof
+\[
+            \ZF\vdash\neg\alarm\longrightarrow\Con(S).
+\]
+\end{proposition}
+
+\begin{proof}
+Continue in \(\ZF+\neg\alarm\). We first obtain a set model
+of \(\ZF\) whose satisfaction relation is available to the
+surrounding theory.
+
+\subsection*{Codes and bisimulations}
+A triple of points \((a,s,r)\), coded by nested pairs, specifies
+the class \(x\in B_a\land T(s,x)=r\). Every small definable
+class can be coded this way, by applying \eqref{eq:subsets}
+to a bound \(B_a\) and taking the desired class as the subset.
+Products give the same coding for definable relations on small
+fields. Require each tuple used as a code to be in the range
+of its bracket constructor, a definable test by the projections.
+
+A rooted graph consists of codes for a field \(X\), a binary
+relation on \(X\) (ignore pairs outside \(X^2\)) and a root
+\(r\in X\). Write \(x\to y\) when \(y\) is a child of \(x\).
+Require that every nonempty coded subclass of \(X\) have a
+vertex with no child in that subclass. This is first-order in
+points, quantifying over codes. By the preceding coding it is equivalent to minimality for
+every nonempty definable subclass. Call codes satisfying
+these requirements good.
+Write \(G_x\) for the same graph rerooted at \(x\).
+
+Say \(G_x\ue H_y\) if some coded relation on the product of
+the fields relates \(x\) to \(y\) and, at every related pair,
+matches each child on either side to some related child on
+the other. This is a definable test. Identity, inverse and
+relational composition are definable on small products, hence
+coded, and are bisimulations in the requisite cases. Thus
+\(\ue\) is an equivalence. On two fixed fields the relation
+\(G_x\ue H_y\) is itself a coded bisimulation, since each
+witness provides the matches and its related pairs are again
+bisimilar. If all children of two roots match up to \(\ue\)
+in both directions, adding that root pair to this relation gives
+another coded bisimulation. This proves the converse matching
+test as well.
+
+Take the quotient of the set of good rooted graph codes by
+\(\ue\), using the ambient Power Set and Separation. Define
+\[
+          [G_x]_{\ue}\ \in_* [H_y]_{\ue}
+        \quad\Longleftrightarrow\quad
+       \exists z\ (y\to_H z\ \land\ G_x\ue H_z).
+\]
+The matching tests give well-defined membership and
+Extensionality. Denote this set structure by \(\mathcal M\).
+
+\subsection*{Regularity}
+For a nonempty represented set with root \(r\) in \(G\),
+consider the definable subclass of its field
+\[
+ W=\{u\in X:\exists v\in X\ (r\to_G v\ \land\ G_u\ue G_v)\}.
+\]
+It is nonempty and coded. Choose \(u\in W\) with no child in
+\(W\). The element represented by \(G_u\) belongs to the
+original set. Any member common to the two would have a
+representative at a child of \(u\) equivalent to a child of
+\(r\), contrary to minimality. This use of the entire
+bisimilarity closure of the child set is necessary because
+different vertices may represent the same element. No external
+well-foundedness of the field or of \(\mathcal M\) is assumed.
+
+\subsection*{Assembling a family}
+Given a definable family of good graphs over a small definable
+index class \(I\), replace a vertex \(x\) in component \(i\)
+by \([p,[i,x]]\), and use \([q,q]\) as new root. Retain all
+component edges and give the root precisely the component roots
+as children. The new field is small by the tagged-fibre result
+of Lemma~\ref{lem:bounds}, and the edges are definable on its
+small square. A nonempty coded subclass meeting a component
+has a minimal vertex by pulling back to that component.
+A subclass meeting none consists only of the new root.
+Thus the graph is good. The relation matching each component
+vertex to its copy is definable on a small product and hence
+a coded bisimulation. This construction represents exactly the
+set of values of the given graphs. Whenever choices of codes
+are needed uniformly, the conditions just stated are formulas
+about points. Lemma~\ref{lem:def} selects the codes.
+
+The empty index class and two indices give Empty Set and
+Pairing. For Union index the rerootings at grandchildren by
+pairs of successive children. For Power Set let \(X\) be the
+children of a given root. Use the fixed \(B_d\) and test of
+\eqref{eq:subsets}. For each \(s\in B_d\) assemble the
+rerootings at the indicated children and choose a code for the
+result uniformly. Assemble these codes over \(B_d\). Every
+value obtained is a subset, and any subset represented in
+\(\mathcal M\) determines a definable subclass of \(X\) by
+testing whether the rerooting belongs to that subset. Its
+code is present, so Extensionality gives Power Set. Duplicated
+values of child vertices do not affect either inclusion.
+
+\subsection*{The two full axiom schemata}
+Translate a set formula into the point language by replacing
+equality by \(\ue\), membership by the defining test for
+\(\in_*\), and restricting quantifiers to good graph codes.
+Induction over formula codes in the surrounding \(\ZF\) gives
+for every formula \(\varphi\) and every tuple of good codes
+\(\vec g\)
+\begin{equation}\label{eq:sat}
+ \sat_{\mathcal M}(\varphi,[\vec g]_{\ue})
+      \quad\longleftrightarrow\quad
+ \sat_P(\varphi^*,\vec g).
+\end{equation}
+The atomic steps use the two quotient definitions, and the
+existential step uses surjectivity onto the quotient.
+Parameter tuples in the quotient have representatives, for
+example by least numerical representatives of points, applied
+to tuples. This avoids any use of countable choice.
+
+For Separation, restrict the child indices by the translated
+test on their rerootings and assemble. For a functional
+Replacement formula, the translated relation on a child
+and an output graph code has a witness for every child by
+\eqref{eq:sat}. Select one by Lemma~\ref{lem:def}, then
+assemble the selected family. The selector has a positive name
+\(j\), so its action \(F_j\) is itself a symbol of the point
+language. Thus the family is uniformly definable, as required
+for the tagged-fibre bound. Functionality in the quotient
+ensures exactly the desired image. In the partial-function
+version of Replacement, first separate the source elements
+having some witness, then apply the total-on-domain version
+just proved. Both arguments are uniform in \(\varphi\). More explicitly, the formula code for the
+restriction or output relation is obtained by attaching fixed
+tests, including the tests for good graphs, to \(\varphi^*\).
+The representing-name induction of Lemma~\ref{lem:def}
+applies to the resulting code with all parameters. The
+small-class arguments use these tests only by first-order
+composition and quantification. Thus the surrounding proof
+quantifies over the full set of its formula codes. It does
+not infer a universal satisfaction assertion from a list of
+standard instances.
+
+\subsection*{Infinity}
+Choose \(u\ne R(k)\) and put \(S(x)=[x,u]\), an injection
+missing \(k\). Use \(f(x)=M(S(x))\) in \eqref{eq:move}.
+The nonempty \(C_d\) contains \(k\) and is closed under \(S\).
+It is small, being the union of \(B_v\) for \(v\in B_d\).
+Within it let \(N_0\) be the intersection of all coded subclasses
+containing \(k\) and closed under \(S\). It is definable and
+itself coded. The coding result gives induction on \(N_0\)
+for every definable predicate with parameters.
+
+For \(x\in N_0\), let \(A_x\) be the intersection of the coded
+successor-closed subclasses of \(N_0\) containing \(S(x)\).
+It excludes \(k\), since \(S[N_0]\) is such a class.
+By minimality \(A_x=\{S(x)\}\cup S[A_x]\), since the right
+side is itself definable, coded and successor closed.
+Write \(x<_{0}y\) for \(y\in A_x\). Injectivity gives
+\[
+ x\not<_{0}k,\qquad
+ x<_{0}S(y)\quad\longleftrightarrow\quad x=y\ \lor\ x<_{0}y .
+\]
+Give \(y\) the children \(x<_{0}y\). If a nonempty definable
+subclass \(W\) had no minimal vertex, induction on \(y\)
+would show that no child of \(y\) belongs to \(W\). Indeed
+this is true at \(k\), and at the next step \(y\) itself
+cannot be in \(W\) by the induction hypothesis and failure
+of minimality. It follows that no \(y\) belongs to \(W\).
+Thus the field meets the graph requirement. Tag its vertices
+and add a fresh root above all of them as before. The vertex
+\(k\) represents the empty set, and \(S(y)\) represents
+\(y\)'s set successor by the recurrence. The root witnesses
+Infinity.
+
+\subsection*{Soundness and class theory}
+For the coded universal closures the surrounding theory proves
+\[
+  \forall a\,\bigl(\operatorname{Ax}_{\ZF}(a)\to
+                     (\mathcal M\models a)\bigr).
+\]
+For open logical lines use all assignments. The satisfaction
+recursion and induction on proof lines now preclude every
+coded refutation. In particular a code need not be standard
+from the standpoint of an external observer. All syntax in
+this argument belongs to the surrounding \(\ZF\). The model
+\(\mathcal M\) may have a different arithmetic.
+
+Lemma~\ref{lem:l}, available inside \(\ZF\), gives
+\(\Con(\ZL)\) and hence \(\Con(\ZFC)\). For \(\NBG\), use
+completeness for the countable language in the surrounding
+\(\ZF\) to obtain a set model \(A\models\ZL\).
+Specifically, enumerate the sentences with fresh Henkin
+constants, choose each sentence if consistent with what has
+been adjoined and its negation otherwise, supplying unused
+witness constants for existential sentences. The term quotient
+and its truth induction require only recursion on \(\omega\).
+This construction uses no choice principle.
+
+Form the collection \(\Def(A)\) of subsets defined using the
+surrounding formula codes, the satisfaction relation of the
+set structure \(A\), and parameters from \(A\). The expansion
+\((A,\Def(A))\) satisfies the two-sorted axioms, as in
+\cite[Observation~11]{Williams}. Indeed, in an elementary
+formula substitute the defining formulas of its class
+parameters, with fresh variables. For each finite tuple of
+class parameters, the surrounding \(\ZF\) can select simultaneous
+definitions and their parameters by finite choice, or by least
+codes in the Henkin enumeration. Expand class equality by
+extensionality. Induction on the formula proves agreement, so
+elementary comprehension holds for every code. Class
+replacement is Replacement in \(A\) for the substituted
+definition of the class function. Substitution uses surrounding
+syntax, so the required instance is among the codes that \(A\)
+satisfies, independently of its own \(\omega^A\). The definable
+constructible order of \(A\) supplies global choice. In this argument a global
+well-order means the internal class-theoretic assertion, with
+the indicated available classes. The model need not be
+externally well-founded. Two-sorted first-order soundness inside
+the surrounding \(\ZF\) now gives \(\Con(\NBG)\), proving the
+proposition.
+\end{proof}
+
+\section{From a numerical bound to a refutation}\label{sec:finish}
+
+We give the last syntactic steps to keep explicit the quantifiers
+over \(n,b\) and over proofs. Elementary predicates below use
+bounded formulas in the language with exponentiation. For the
+proof check this can be done by direct string tests with bounds
+on parsed arrays, substitutions and references. A set-theoretic
+proof of an arithmetic sentence is a proof of its fixed
+interpretation on \(\omega\). Numerals can use a chain of
+successor graphs starting at the empty ordinal. A proof with
+the usual short numerical notation can be expanded by
+elementarily many symbol operations.
+
+\begin{lemma}\label{lem:bounded}
+For any fixed bounded arithmetic formula \(B(\vec x)\)
+there are elementary operations, verified by \(\EFA\), giving
+\(S\)-proofs of \(B(\dot{\vec x})\) when it holds and of
+\(\neg B(\dot{\vec x})\) when it fails, for the theories in
+Theorem~\ref{thm:main}.
+\end{lemma}
+
+\begin{proof}
+Fix proofs in the set part of the elementary arithmetic
+identities for zero, successor, order, addition, multiplication
+and exponentiation. Use the defining recurrences on numerals
+to print evaluation equalities. For instance a product uses
+successive additions and a power successive multiplications.
+Comparisons use successive cancellation and the zero cases.
+For a bounded quantifier, a successful witness or counterexample
+uses one instantiation. To cover the whole interval print the
+finite cases using
+\(x<j+1\leftrightarrow(x<j\lor x=j)\), starting at zero.
+Boolean connectives use a fixed list of propositional inferences.
+
+There are only fixed depths of terms and bounded quantifiers.
+Successively bounding their argument ranges and term values
+by replacing each input by an upper bound gives an elementary
+common bound on the numbers used. The loops over assignments,
+recurrences and interval cases have fixed nesting depth and
+elementarily bounded lengths. With the string estimate
+\eqref{eq:size}, bounded induction verifies the proof prefixes
+and the selected sign for each subformula. The same construction
+works with additional fixed elementary definitions expanded
+into bounded computations. In particular it applies to a fixed
+proof predicate even when its numerical input codes a formula
+of arbitrarily large logical complexity. It checks the syntax
+of such a formula only.
+\end{proof}
+
+\begin{lemma}\label{lem:second}
+For each \(S\) as above,
+\[
+      \EFA\vdash \Prov_S(\cd{\Con(S)})\ \longrightarrow\
+                          \Prov_S(\cd{\bot}).
+\]
+\end{lemma}
+
+\begin{proof}
+Write \(\Box A\) for \(\Prov_S(\cd A)\) and fix a diagonal
+sentence \(G\) with an \(S\)-proof of
+\(G\leftrightarrow\neg\Box G\). This fixed point uses the
+ordinary substitution function on syntax. Concretely, take
+the formula saying that the result of substituting the input
+numeral into the formula with the input code is unprovable,
+and substitute its own code. The fixed computation of the
+resulting code is provable in \(S\).
+
+There is a fixed \(S\)-proof of \(\Con(S)\to G\).
+Indeed, composition of proofs with \(G\to\neg\Box G\)
+gives \(\Box G\to\Box\neg\Box G\). Formalizing
+Lemma~\ref{lem:bounded} for
+\(\Prf_S(e,\cd G)\) inside \(S\), and introducing the
+existential, gives \(\Box G\to\Box\Box G\).
+Concatenating contradictory proofs gives
+\(\Box G\to\Box\bot\), as required. All of this is available
+in \(S\) because it proves the arithmetic verification of
+these elementary operations.
+
+Now work in \(\EFA\) on a supplied \(S\)-proof of \(\Con(S)\).
+Append the fixed implication to obtain a proof \(e\) of \(G\).
+Apply Lemma~\ref{lem:bounded} to its successful proof check and
+introduce the existential, producing an \(S\)-proof of
+\(\Box G\). From \(e\) and the fixed point obtain a proof of
+\(\neg\Box G\). Joining the two is the required refutation.
+Each transformation is on numerals and strings and hence works
+also on nonstandard accepted proof codes.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Use \eqref{eq:machine} and Proposition~\ref{prop:outer}.
+Any \(\ZF\)-refutation embeds by the ordinary relabelling
+of set proofs into \(S\), so
+\[
+  \EFA\vdash \halt\longrightarrow\Prov_S(\cd{\bot}).
+\]
+Conversely, the other half of \eqref{eq:machine} and
+Proposition~\ref{prop:inner} supply one fixed \(S\)-proof of
+\(\neg\halt\to\Con(S)\).
+
+Let \(B(b)\) assert that the particular machine has no halt
+in the first \(b\) transitions. This is a fixed bounded test.
+For example, for \(t\le b\) its records occupy \(t+1\)
+configurations on \([-t,t]\), with a bounded state and head
+offset in each. Under the encoding of \cite{Controller},
+\(2^{(b+200)^3}\) bounds their codes. Bounded loops check
+the initial tape, each consecutive step and the final state.
+Thus \(\EFA\) proves \(\neg B(b)\to\halt\).
+The fixed arithmetic padding argument gives in \(S\)
+\[
+ \forall n\ge145\ \forall b\
+            \big(U(n,b)\land B(b)\ \longrightarrow\ \neg\halt\big).
+\]
+Indeed relabel the original halt edge to \(n\) and fill the
+other working rows, if any, with unreachable self-loops.
+Induction on the finite history preserves every pre-halt state,
+head and tape and changes only the last state. A halt would
+therefore be a halt within \(b\) steps. This is a single
+proof with \(n\) free before generalization.
+
+Work in \(\EFA\) with \(n\ge145\) and a supplied proof of
+\(U(\dot n,\dot b)\). If \(B(b)\) fails the outer implication
+already gives an \(S\)-refutation. If it holds, print proofs
+of \(B(\dot b)\) and \(\dot n\ge145\) by
+Lemma~\ref{lem:bounded}. Instantiate the padding implication
+and append the fixed proof for \(\neg\halt\to\Con(S)\).
+This gives a proof of \(\Con(S)\), so Lemma~\ref{lem:second}
+again yields a refutation. The construction is uniform in both
+numerals and the proof. Contraposition gives the claimed
+exclusion, and the exact-value consequence follows by appending
+the upper-bound projection. Finally Lemma~\ref{lem:l} permits
+\(\Con(\ZF)\) for both \(\ZFC\) and \(\ZL\). The argument for \(\NBG\) uses \(\Con(\NBG)\).
+It makes no elementary conservativity claim for elimination
+of class quantifiers.
+\end{proof}
+
+The proof requires only syntactic consistency. It gives no
+numerical value of \(\BB(145)\) or minimality of the state count.
+
+\enlargethispage{2\baselineskip}
+\begin{thebibliography}{9}
+\bibitem{Controller}
+\emph{Elementary bounds for three Fusion proof searches},
+companion paper, Theorem~1, \path{FusionController.tex}.
+
+\bibitem{Fusion}
+R.~Gutin, \emph{Eight rows for PA, \(Z_2\) and ZF},
+paper, transition tables and model development, 21 December 2026.
+\href{https://github.com/wlad-svennik/notes/tree/149f332fb84dfb1ba59ae2cac7aed308d2e6c690/fusion}{Pinned source tree},
+\href{https://github.com/wlad-svennik/notes/blob/149f332fb84dfb1ba59ae2cac7aed308d2e6c690/fusion/paper/Fusion_Three_Theories.tex}{paper},
+\href{https://github.com/wlad-svennik/notes/tree/149f332fb84dfb1ba59ae2cac7aed308d2e6c690/fusion/machines/ZF145}{ZF145 files},
+\href{https://github.com/wlad-svennik/notes/tree/149f332fb84dfb1ba59ae2cac7aed308d2e6c690/fusion/proof/model/ZF145}{graph construction}.
+
+\bibitem{Numerical}
+R.~Gutin, \emph{Numerical Busy Beaver bounds from the 130-,
+141- and 149-state NF machines}, 14 December 2026,
+\href{https://github.com/wlad-svennik/notes/blob/149f332fb84dfb1ba59ae2cac7aed308d2e6c690/nf-efa-bounds-20261214/NF_EFA_numerical_bounds.md}{Section~1}.
+
+\bibitem{Kunen}
+K.~Kunen, \emph{Set Theory: An Introduction to Independence
+Proofs}, Studies in Logic and the Foundations of Mathematics,
+vol.~102, North-Holland, Amsterdam, 1980, Chapters IV and VI.
+
+\bibitem{Williams}
+K.~J.~Williams, \emph{Minimum models of second-order set
+theories}, J.~Symbolic Logic \textbf{84} (2019), 589--620,
+\href{https://doi.org/10.1017/jsl.2019.27}{doi:10.1017/jsl.2019.27}.
+See also \href{https://arxiv.org/abs/1709.03955}{arXiv:1709.03955},
+Observation~11.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,743 @@
+\documentclass[11pt]{amsart}
+\ifdefined\pdfgentounicode
+\input glyphtounicode
+\pdfgentounicode=1
+\fi
+\usepackage{amsmath,amssymb}
+\usepackage[margin=1.1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newcommand{\EFA}{\mathsf{EFA}}
+\newcommand{\ZFC}{\mathsf{ZFC}}
+\newcommand{\NF}{\mathsf{NF}}
+\newcommand{\NFU}{\mathsf{NFU}}
+\newcommand{\CS}{\mathsf{CS}}
+\newcommand{\IP}{\mathsf{IP}}
+\newcommand{\GBC}{\mathsf{GBC}}
+\newcommand{\Con}{\operatorname{Con}}
+\newcommand{\Prov}{\operatorname{Prov}}
+\newcommand{\Refute}{\operatorname{Ref}}
+\newcommand{\List}{\operatorname{List}}
+\newcommand{\OK}{\operatorname{OK}}
+\newcommand{\Mh}{\operatorname{Mahlo}}
+\newcommand{\Ord}{\operatorname{Ord}}
+
+\newcommand{\BB}{\operatorname{BB}}
+\newcommand{\pair}[2]{\langle #1,#2\rangle}
+\newcommand{\q}[1]{\ulcorner #1\urcorner}
+\newcommand{\inj}{\hookrightarrow}
+\newcommand{\bbref}[2]{\href{https://github.com/elliotglazer/busy-beaver/blob/77450d821cd2cfb3ef25f144534ccd460480517b/research-notes/#1}{#2}}
+\newcommand{\rgref}[2]{\href{https://github.com/wlad-svennik/notes/blob/149f332fb84dfb1ba59ae2cac7aed308d2e6c690/#1}{#2}}
+\setlength{\emergencystretch}{2em}
+\title[The finite Mahlo scheme at 143 states]{The finite Mahlo scheme at 143 states}
+\date{21 December 2026}
+\subjclass[2020]{03F40, 03E55, 03E70, 03D10}
+\keywords{Busy Beaver, finite Mahlo cardinals, New Foundations, elementary arithmetic}
+\begin{document}
+\raggedbottom
+\begin{abstract}
+We transfer Gutin's 143-state machine to ZFC with a separate existence
+axiom for each finite Mahlo order. A fixed interpretation lets us work
+with urelements, so ordinary ranks suffice for the typed construction.
+On disjoint blocks of coordinates, an upper bound from the earlier
+block forces a later ordinal to be constant. This gives singleton
+graphs and a linear bound on the Mahlo order needed for a ground list.
+The resulting elementary transformation, together with the companion
+machine argument, excludes every numerical Busy Beaver upper bound at
+143 or more states under ordinary consistency of the scheme.
+\end{abstract}
+\maketitle
+
+\section{The assertion and its two inputs}
+
+Write $P_0(\kappa)$ for strong inaccessibility. Recursively,
+$P_{i+1}(\kappa)$ says that $\kappa$ is strongly inaccessible and
+$\{\alpha<\kappa:P_i(\alpha)\}$ is stationary in $\kappa$. Put
+\[
+ T=\ZFC+\{\exists\kappa\,P_i(\kappa):i\in\mathbb N\}.
+\]
+Use one axiom per numeral. The predicate $\Mh(\kappa,i)$ is given by
+set recursion on the strata up to $\kappa$, so that $P_i$ may be written
+using the numeral for $i$. Proofs have ordinary first-order cuts.
+Write $\Refute(T)=\Prov_T(\q{\bot})$ and $\Con(T)=\neg\Refute(T)$.
+The arithmetic of $T$ uses finite ordinals. Take
+$\EFA=I\Delta_0+\exp$ with elementary coding of written strings and
+proof lists. A schema line includes its finite syntactic data, with
+fresh variables and substitutions checked locally. Ordinary written
+instances can equally be parsed to recover these annotations in
+elementary size.
+
+For the step-counting Busy Beaver function let $U(n,b)$ say that every
+blank-start binary machine with $n$ working states that halts makes
+its first halting move by step $b$. Dots inside codes indicate numeral
+substitution.
+\begin{theorem}\label{main}
+With the machine inputs specified below,
+\[
+ \EFA+\Con(T)\ \vdash\
+ \forall n\ge143\ \forall b\ \neg\Prov_T(\q{U(\dot n,\dot b)}).
+\]
+The same holds for $\BB(\dot n)=\dot b$ in place of the upper bound.
+\end{theorem}
+This conclusion concerns the full scheme. It makes no claim of a
+143-state bound under consistency of one fixed level alone, or for the
+theory obtained by replacing the scheme by a single universal axiom.
+
+Let $H$ assert existence of a written first-halting history for the
+literal table of \cite{machine}, started in state 0 on a two-way zero
+tape. Working labels are $0,\ldots,142$ and halt is $143$.
+Its SHA-256 with LF line endings is
+\begin{center}\small\ttfamily
+d8c652ec52a2a6030987d19c4077db031afb911451ddb32a8503a4edb5c4f745
+\end{center}
+For a set $a$ put $\iota''a=\{\{x\}:x\in a\}$. Strong Cantorianity
+means existence of the set of Kuratowski pairs $\pair{x}{\{x\}}$ for
+$x\in a$. Let $\CS$ require this for sets bijective with $\iota''a$,
+and $\IP$ require it whenever there is an injection $a\inj\iota''a$.
+There is no well-orderability restriction. Put $S=\NF+\CS$.
+
+We use two results of the companion paper \cite{companion}.
+\begin{enumerate}
+\item \emph{The bounded-rank printer.} From a supplied history witnessing
+$H$, an elementary operation verified in $\EFA$ produces a sequent
+refutation from a fixed finite list of axioms of $\NF+\IP$.
+The logical degree of cuts containing quantifiers is bounded by
+a constant. The unbounded propositional cuts in its diagram use
+only equalities of named values.
+\item \emph{The reverse implication.} Peano arithmetic proves
+$\Refute(S)\to H$.
+\end{enumerate}
+Only the first input requires an elementary resource bound here. Our
+task is to obtain
+\begin{equation}\label{two}
+ \EFA\vdash H\to\Refute(T),\qquad T\vdash\neg H\to\Con(T).
+\end{equation}
+A metatheoretic equivalence between nonhalting and consistency, such as
+the conclusion of the Lean development in \cite{machine}, does not by
+itself give the first assertion. In particular we do not appeal to
+arbitrary-rank cut elimination in $\EFA$. In the support archive
+\cite{support} the direction from consistency of $T$ to consistency
+of $S$ in \texttt{NFUIAConsistent.lean} uses completeness and
+ultrapowers. Our first implication in \eqref{two} instead takes a
+specific halting history as input.
+
+\section{Why ranks with urelements suffice}
+
+Use Jensen's membership-only theory $A=\NFU+\mathsf{Inf}+\CS$ as in
+\cite{support}. Its extensionality axiom applies when an object has
+a member. Its infinity axiom says that a family contains every object
+with no members, is closed under adjoining one element and contains no
+universal object. Comprehension is stratified.
+
+\begin{lemma}\label{interpret}
+The bounded-rank refutations of the first input can be produced from
+a fixed finite subset of $A$, with the same kind of degree bound.
+\end{lemma}
+\begin{proof}
+We recall the fixed interpretation of \cite{companion} and its precise
+source in \cite{machine,support}.
+Apply the eight tower replacements in the release before reading the
+following results. In every model of $A$ the two formulas
+\texttt{HinU.nfaDomF} and \texttt{HinU.nfaMemF} of
+\texttt{NFUCantorInterp.lean} define the structure on the least terms
+of the shortened cut. The proof of \texttt{HinU.interp\_semA} gives
+the injection onto that definable domain and the membership equivalence.
+Equality is actual equality. In the replacement
+\texttt{CutTermK.lean}, \texttt{CutSysK.dm\_bij} identifies those
+terms with the term quotient, preserving membership by definition.
+The replacement \texttt{TermAlgK.lean} proves
+\texttt{TAlgK.injection} on this quotient. Transport by the bijection
+therefore gives $\IP$ on the very same definable domain, although the
+displayed conclusion of \texttt{nfaModel\_models} only asks for $\CS$.
+The strengthening uses totality and the condition that for two edges
+the first coordinates agree if and only if the second coordinates
+agree. The three graph rules require no truth assertion for the
+onto flag.
+
+Consequently the translations of the fixed antecedent, nonemptiness
+and the interpretation obligations have fixed ordinary $A$ proofs by
+first-order completeness. This use of completeness selects finitely
+many proofs once. Interpret the local chart proofs, adding the domain
+condition for each named value. Equivalently, use the interpreted chart
+formulas in the companion's diagram construction. Remove each value
+by cutting on its own fixed local existence assertion with earlier
+values as parameters. The unbounded propositional cuts remain Boolean
+combinations of equalities. The extra domain and logical steps are
+instances of fixed templates and the proof assembly is elementary.
+No assumption is needed that the interpreted cut contains the supplied
+history length.
+\end{proof}
+
+For later use replace $\CS$ in this finite subset by the stronger
+$\IP$, which implies it by fixed logic. This replacement is optional,
+and permits a uniform statement for both antecedents. Add the definitional
+symbols for singletons and Kuratowski pairs, with their stratified
+definitions. Use private Skolem symbols for each stratified axiom in
+prenex form, taking all preceding universal variables as arguments.
+Retain a default constant and the universal equality and congruence
+clauses of this fixed signature.
+
+For $\IP$ use three alternatives on the common universal parameters
+$a,b,f$.
+\begin{enumerate}
+\item $b\ne\iota''a$.
+\item The edges $\pair{x}{y}\in f$ with $x\in a$ and $y\in b$ fail
+to define a total injection of $a$ into $b$.
+\item There is a singleton graph $G$ on $a$.
+\end{enumerate}
+In the first test, $b=\iota''a$ abbreviates agreement of extensions,
+including when $a$ has no members. The first two tests are separately
+stratified. In the image test $a,b$ have successive levels. In the
+injection test they have the same level. The restriction to
+$a\times b$ accommodates extraneous pairs in $f$. Stratified
+comprehension restricts the graph if an exact graph is wanted.
+The last alternative has the two universal requirements
+\begin{equation}\label{tests}
+ \begin{aligned}
+ x\in a&\ \longrightarrow\ \pair{x}{\{x\}}\in G,\\
+ p\in G&\ \longrightarrow\ h(p)\in a\ \land\
+                p=\pair{h(p)}{\{h(p)\}}.
+ \end{aligned}
+\end{equation}
+Here $G$ and the witness $h(p)$ also take $a,b,f$ as arguments.
+Use disjoint universal challenge variables and private Skolem symbols
+for the three alternatives. Universally close the disjunction of their
+matrices. If each alternative failed, a failing challenge for each could
+be used together. Include the stratified comprehension axiom providing the
+singleton image $b$. Thus these universal clauses prove $\IP$ by a
+fixed first-order derivation. A single stratification of the disjunction is
+unnecessary. Call the resulting finite universal theory $\Gamma^*$.
+
+Write $\List(u,m)$ for the elementary check that $u$ is a list of
+ground instances of $\Gamma^*$, including their subterms, of total written
+size at most $m$. Let $\OK(u,v)$ say that $v$ assigns Boolean values
+consistently to repeated atoms and satisfies every matrix in $u$.
+
+\begin{proposition}[Uniform finite instances]\label{finite}
+For a fixed integer $C\ge 10$ depending only on the templates in
+$\Gamma^*$, put $N(m)=4C(m+3)+5$. There is one $\ZFC$ proof of
+\[
+ \forall m\ge1\ \forall u\
+ \bigl(\List(u,m)\land\exists\kappa\,\Mh(\kappa,N(m))
+             \ \longrightarrow\ \exists v\,\OK(u,v)\bigr).
+\]
+\end{proposition}
+We prove this proposition in the next two sections. We use the finite
+products of \cite{old,review} with rank domains in place of the
+disjoint-litter construction. All inductions there take place in
+$\ZFC$.
+
+
+\section{Finite products in set structures}\label{products}
+
+Fix $m$ and write $N=N(m)$. Start with an $N$-Mahlo cardinal
+$\theta_0$ and $B_0=(V_{\theta_0},\in,\prec)$, where $\prec$ is a
+well-order of order type $\theta_0$. We shall make $N$ descents. At step
+$i$ the language $L_i$ contains the base language and $i$ predicates
+$U_1,\ldots,U_i$. The height $\theta_i$ is $(N-i)$-Mahlo.
+
+\subsection{Preparing decisions}
+For each $\xi<\theta_i$, bound below $\theta_i$ the ranks of one
+representative of every realized one-type of $B_i$ over $V_\xi$ in
+$L_i$. This is possible since
+\[
+ 2^{\max(\aleph_0,|V_\xi|)}<\theta_i
+\]
+and $\theta_i$ is regular. The closure points of the function of
+bounds contain a club. Choose in it an $(N-i-1)$-Mahlo cardinal
+$\theta_{i+1}<\theta_i$ when $i<N$. Restriction to $V_{\theta_{i+1}}$
+is elementary in $L_i$ by Tarski--Vaught. In fact any type over
+$V_\xi$ for $\xi<\theta_{i+1}$ realized in $B_i$ already has a
+representative in this restriction.
+
+First set $g_1=\theta_1\in V_{\theta_0}$. For $i\ge1$ choose
+$g_{i+1}\in V_{\theta_i}$ realizing the $L_{i-1}$-type of $g_i$
+in $B_{i-1}$ over $V_{\theta_{i+1}}$. This uses the closure obtained
+when choosing $\theta_i$, since $\theta_{i+1}<\theta_i$.
+In particular $g_{i+1}$ is an ordinal at least $\theta_{i+1}$.
+Expand the restriction of $B_i$ by setting
+\[
+ U_{i+1}(\q{\varphi},p)
+ \quad\Longleftrightarrow\quad
+ B_i\models\varphi(g_{i+1},p)
+ \qquad(\varphi\text{ in }L_i,\ p\in V_{\theta_{i+1}}).
+\]
+Here $p$ can encode any finite tuple of parameters. This gives
+$B_{i+1}$. The language for copying the old type is one step earlier
+than the language for the new decision.
+
+Work now at the bottom $B_N$. Call a member of $V_{\theta_N}$
+\emph{ground}. The predicate $U_i$ decides unary
+ordinal definitions in $L_{i-1}$. These decisions respect Boolean
+operations and extensional equality, accept tails, and agree with
+earlier decisions on their languages. Indeed at creation of each
+predicate these assertions follow from evaluation, elementary
+restriction and the copied type. They persist on further restrictions
+by elementarity for each formula involved. In particular, if a
+definable function on ordinals takes values in a fixed ground set $a$
+on an accepted class, one fiber at a member of $a$ is accepted.
+At creation the value at the generator belongs to the same set $a$,
+whose elements are all in the smaller rank. Once again this implication
+for the defining formula persists by elementarity. All these arguments
+are uniform on coded formulas in ambient $\ZFC$ using satisfaction of
+the set structures $B_i$.
+
+\subsection{Evaluation on coordinates}
+Use ordered formal positions $d_s$ indexed by integers. A base test on
+$r\le N$ distinct positions is an $L_0$ definition over $B_N$ with
+these positions filled by increasing ordinals. Give it a truth value
+by eliminating the last coordinate with $U_1$, the preceding one with
+$U_2$, and so on to $U_r$. Each elimination restricts to the tail
+above the preceding coordinates. Each resulting row decision is a
+formula of the next language, with the prefix as parameters. Call a
+test \emph{large} if it receives value true. Thus the decisions on the
+rightmost block are made before those on the left.
+
+Insertion of unused coordinates preserves truth. In the elimination
+of the suffix, an unused parameter can affect a lower bound on the
+next coordinate only by deleting a bounded initial part. The test
+at the unused position itself is then constant on a tail. For each
+remaining earlier position the next decision agrees on the older row
+definition. Induction on the remaining positions, using extensionality
+of decisions on equal rows, proves the assertion. The same argument
+gives invariance under order-preserving reindexing. Thus one can take
+all Boolean combinations and comparisons on a common interval within
+the budget.
+
+A represented value is an $L_0$-definable function of finitely many
+coordinates, with ground parameters from $B_N$. Use defaults outside
+the range of intended inputs. Identify values equal on a large set of
+tuples. A base formula is tested pointwise on representatives. A true
+existential base test has a represented witness by choosing the
+$\prec$-least witness pointwise. Write $j^t$ for translation of the
+coordinate indices by $t$, keeping ground parameters unchanged. These
+are operations on finite expressions wherever the required comparisons
+fit. There is no need for an automorphism of an infinite product.
+
+\begin{lemma}[Bounded values]\label{bounded}
+If a represented value belongs to a fixed ground set on a large set of
+tuples, it equals some ground member there in the sense of the decisions.
+\end{lemma}
+\begin{proof}
+For a prefix whose last-coordinate decision accepts membership in the
+set, select the unique winning fiber by $U_1$. Its value is definable in
+$L_1$ on such prefixes. Iterate using $U_2,\ldots,U_r$, with a default
+on unsuccessful rows. This proves the assertion for the original
+value. The intermediate functions need never serve as representatives.
+\end{proof}
+
+\begin{lemma}[Disjoint blocks]\label{squeeze}
+Suppose an ordinal $\nu$ is represented on a nonempty interval of $w$
+positions. If $\nu\le j^{-1}\nu$ and $2w\le N$, then $\nu$ equals
+a ground ordinal.
+\end{lemma}
+\begin{proof}
+Translate the inequality successively to the left. On the union of
+the $2w$ positions one obtains
+\[
+ \nu\le j^{-1}\nu\le\cdots\le j^{-w}\nu .
+\]
+The left block of positions supports the last term and the right block
+supports the first. Some actual increasing tuple for the left block
+therefore bounds the value on a large set of right tuples by a fixed
+ordinal $\beta$ of $B_N$. Indeed the right-block decisions are taken
+first and the outer decisions cannot accept an empty class. The
+restriction above that fixed tuple is a tail. Apply
+Lemma~\ref{bounded} to the right block with ground set $\beta+1$.
+\end{proof}
+
+\section{Typed ranks and singleton graphs}
+
+For a coordinate $d_i$ put $D_i=V_{d_i}$ pointwise in the bottom
+structure, restricting to tuples above $\omega$. On consecutive types
+use
+\[
+ x\ E_i\ y\quad\Longleftrightarrow\quad y\subseteq D_i\ \land\ x\in y
+ \qquad(x\in D_i,\ y\in D_{i+1}).
+\]
+Every subset of $D_i$ belongs to $D_{i+1}$. An object of the higher
+type that is not a subset has empty extension. Write
+$\mathrm{ext}_i(y)$ for $y$ if $y\subseteq D_i$ and for $\varnothing$
+otherwise. Nonempty extensionality follows. Full typed comprehension
+holds for every fixed placement of the types by separation on $D_i$.
+For infinity, the objects in $D_{i+1}$ with finite extension at $D_i$
+form a subset of $D_{i+1}$ and hence an object in $D_{i+2}$. It
+contains every object with empty extension, is closed under adjoining a
+point and omits each object with universal extension. These checks
+apply also at nonconsecutive ordinal ranks.
+
+Place the untyped representatives in $D_0$. For a representative $a$
+let
+\[
+ X_a=\mathrm{ext}_0(ja),\qquad
+ x\mathrel{\epsilon}a\ \Longleftrightarrow\ x\in X_a.
+\]
+Thus $X_a$ denotes a represented set in the source. It need not be a
+point of $D_0$. The collapsed singleton and pair are
+\[
+ s(x)=j^{-1}\{x\}=\{j^{-1}x\},\qquad
+ k(x,y)=j^{-2}\pair{x}{y},
+\]
+where the braces and pair on the right are ordinary source constructors.
+These representatives lie in $D_0$. For example the source pair
+belongs to $D_2$ since its two members belong to $D_1$.
+The equations defining singleton and pair follow at their respective
+types by ordinary membership, then by translation. More generally
+for a stratification placing $x$ at level $l$, use $j^l x$ at $D_l$.
+The atomic tests agree by translation and the Boolean steps agree by
+the product laws. For an existential choice take a source witness at
+the prescribed level and translate it back. The inverse translation
+allows arbitrary subsequent challenges. This proves the usual
+stratified evaluation rule for a finite list of formulas.
+
+
+\begin{lemma}[A graph for the injection principle]\label{graph}
+Suppose the first two failure tests for $a,b,f$ are false. A
+represented $G$ satisfies \eqref{tests} with the same choice for all
+later challenges within the coordinate budget.
+\end{lemma}
+\begin{proof}
+Put $X=X_a$ and $Y=X_b$. The singleton-image test at levels
+$-1,0,1$ and the injection test at $0,1,2,3$ give, respectively,
+\[
+ Y=\{\{z\}:z\in j^{-1}X\},
+ \qquad
+ \{\pair{x}{y}\in\mathrm{ext}_2(j^3f):x\in X,\ y\in Y\}
+ \text{ is an injection }X\inj Y .
+\]
+These are source tests, so the graph can be restricted before reading
+the injection. Stripping the singleton in the second coordinate
+therefore gives $|X|\le |j^{-1}X|$. Cardinality is a source operation.
+Discard the dummy positions belonging only to $b,f$ in the resulting
+inequality. Apply Lemma~\ref{squeeze} to $\nu=|X|$ to conclude that $\nu$ is
+ground. In particular every represented ordinal less than $\nu$ is
+ground by Lemma~\ref{bounded}.
+
+Choose a represented source bijection $e:\nu\to X$, using $\prec$.
+Its translate $j^{-1}e$ is a bijection from the same $\nu$ to
+$j^{-1}X$. Here and below these source assertions hold on large
+sets of tuples. The enumeration may use a default on tuples where
+the cardinal differs from the chosen ground ordinal. Define the source set and the collapsed witness by
+\begin{equation}\label{setG}
+ G_*=\bigl\{\pair{e(\xi)}{\{(j^{-1}e)(\xi)\}}:\xi<\nu\bigr\},
+ \qquad G=j^{-3}G_* .
+\end{equation}
+The second coordinate belongs to $D_0$ because $(j^{-1}e)(\xi)$
+belongs to $D_{-1}$. Thus $G_*\subseteq D_2$ and $G_*\in D_3$.
+The construction includes the case $\nu=0$. For $x\in X$ at a later
+challenge take the index $e^{-1}(x)$. As it equals a ground $\xi$,
+\[
+ (j^{-1}e)(\xi)=j^{-1}(e(\xi))=j^{-1}x .
+\]
+Hence the second coordinate is the collapsed singleton $s(x)$. This
+is the extra singleton needed after matching the two enumerations.
+
+More explicitly $p\mathrel{\epsilon}G$ is equivalent, on translating
+by two positions, to $j^2p\in G_*$. For $p=k(x,s(x))$ with $x\in X$
+the latter membership follows from \eqref{setG}. Conversely if it
+holds, take $h(p)$ to be the first coordinate of $j^2p$. It belongs
+to $X$ and the same ground-index argument applied to it gives
+$p=k(h(p),s(h(p)))$. On failure of the membership test use a default.
+All operations defining the saved graph and the responses are
+base-language operations on the indicated coordinate tuples with
+ground parameters. The assertion about ground indices used to verify
+them remains true on each enlarged interval. In particular
+\eqref{setG} does not require a source predicate for the shift.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{finite}]
+Read the subterms in dependency order, maintaining one representative
+per term. At each private Skolem call record the result by symbol and
+preceding universal arguments modulo equality. For a stratified axiom,
+use the least pointwise witness preserving the residual prenex formula
+at its prescribed levels, returning it to level zero. Inductively the
+residual formula holds on a large set of tuples. Giving the next
+universal variable any represented value preserves this fact by
+pointwise universal instantiation. For $a,b,f$ test the two failures
+in their displayed order at their separate placements. Use the same
+stratified witness procedure for the first failure found. If neither
+failure occurs use Lemma~\ref{graph}. Choose defaults at inactive
+symbols. Store the
+alternative and graph for a triple even if the first request concerns
+a later prefix. All these choices can be made in ambient $\ZFC$ on a
+finite table.
+
+Equal prefixes reuse the earlier choices. Indeed the test for each
+alternative depends only on the argument classes, by congruence
+under translation. At each active existential the earlier residual
+test still holds on the enlarged interval, and all previous existential
+choices for that prefix agree. This proves the invariant by induction
+on the subterm table, including the implicit shorter prefixes.
+Read off equality and membership on the common final interval.
+Congruence holds for every function, including the private symbols,
+and \eqref{tests} verifies every active graph instance. Thus all the
+matrices and equality clauses have a common Boolean assignment.
+
+Here is the coordinate count. Measure the radius of all stored
+representatives about position zero, including their intervening
+positions. Enlarge the fixed constant $C$ so that one template with all
+its shorter prefixes, ordinary tests and responses increases radius by
+at most $C$. This is possible since there are finitely many templates
+and only fixed shifts occur. In \eqref{setG} the field uses a shift by
+one, the second enumeration another unit shift, and the graph a shift
+by three. Taking a cardinal or choosing an enumeration uses no new
+coordinates. The disjoint-block test is temporary and saves only a
+ground ordinal. It adds no positions to any stored representative.
+There are at most $m$ subterm calls. Allowing for final atomic tests,
+new challenges and their translations, the common radius outside the
+temporary test is at most $C(m+3)$. A temporary comparison doubles
+the interval length, so $4C(m+3)+5$ decisions suffice. Comparisons
+are evaluated afresh and do not use up levels cumulatively.
+
+All finite syntax, decision predicates, representatives and tables
+above are sets in the ambient proof. In particular the argument is
+uniform in $m$ and $u$, including lengths that a model of $\ZFC$
+regards as finite. It proves the single assertion of the proposition.
+\end{proof}
+
+\section{An elementary transformation of halting histories}
+
+\begin{proposition}\label{outer}
+$\EFA\vdash H\to\Refute(T)$.
+\end{proposition}
+\begin{proof}
+By Lemma~\ref{interpret} use the fixed restricted refutation procedure
+in $A$. Replace its fixed antecedent by the fixed derivations from
+$\Gamma^*$. Work in a classical sequent calculus with atomic initial
+sequents and universal equality clauses. The degree of all cuts
+containing quantifiers still has a fixed bound. Apply partial cut
+elimination as in \cite{cuts,old}. We recall the size requirement since
+it distinguishes this implication from a consistency comparison over
+Peano arithmetic.
+
+Use one-sided sequents as finite sets in negation normal form. Give
+every quantifier-free formula degree zero. Otherwise use one plus
+the maximum degree of the immediate subformulas. Suppose the premises
+of a cut of positive degree $d$ have only cuts of smaller degree.
+Orient the cut so the formula $B$ on the first side starts with
+$\forall$ or $\land$. From a proof of $\Delta,B$ one can obtain
+$\Delta,B_0$ for any instance or either conjunct $B_0$, preserving
+the height and the bound on cuts. This is induction up the tree,
+choosing the desired premise or substituting for a fresh eigenvariable
+at a principal step. If the principal formula is retained in a premise,
+invert that occurrence there too.
+
+Now follow the proof on the dual side, removing $\neg B$ and adding
+$\Delta$. At a nonprincipal step apply the construction to its
+premises, freshening variables as needed. At an existential step the
+premise contains $\neg B_0$ for the selected term, and at a disjunction
+step it contains the two negated conjuncts. First process any retained
+$\neg B$ recursively in this premise. Then cut against the inverted
+first proof on $B_0$, or successively on both conjuncts. These new
+cuts have smaller degree. Atomic initial sequents are unaffected.
+This gives height at most the first height plus twice the second
+height plus a constant. Applying this reduction up a tree of height
+$h$ gives height at most $c^{h+1}$ for a fixed $c$ per degree pass.
+Retain all degree-zero cuts, including arbitrarily long propositional
+cuts.
+
+For clarity about written size, use binary branching and rename
+eigenvariables apart. In one pass the reduction at a node of the
+original tree copies subproofs and substitutes terms into them.
+Along a reduction branch above such a node one can bound the written
+size after each copying or substitution step by a fixed power of the
+preceding total size plus a constant. The number of serial steps is
+bounded by the original depth times a fixed multiple of the single-pass
+height bound, since each reduction and inversion follows the premise
+trees.
+Even iterated squaring for that many steps, followed by writing out
+the bounded-branching tree, gives a fixed-height exponential bound.
+Equivalently one can keep a substitution record until the final
+expansion. The bound on the number of positive degree passes is fixed.
+These elementary bounds allow bounded induction on the construction
+records in $\EFA$.
+
+Read the proof again with the universal assumptions on the left.
+Indeed in the one-sided version all remaining quantifiers come from
+the negations of those assumptions, by the subformula property with
+quantifier-free cuts. Thus the only quantifier steps needed are
+universal-left steps on partly instantiated assumptions. Substitute one default constant for residual free
+variables. Propagate the finite sets of used matrix instances down
+the tree, taking unions at contractions and retaining weakening.
+Erasing universal-left inferences gives a propositional refutation
+of a list $u$ as in Proposition~\ref{finite}. Closing under subterms
+and recording the proof costs at most a further elementary expansion.
+Let $m\ge1$ bound its written size.
+
+Now print an ordinary $T$ proof. Instantiate the single fixed
+$\ZFC$ proof of Proposition~\ref{finite} at $m,u$, give the verified
+calculation of $N(m)$, and use just the axiom at that numeral.
+The concrete list check supplies the other premise. Against its
+conclusion use the checked propositional proof and the fixed $\ZFC$
+theorem of propositional soundness. Every concrete syntax check here
+is elementary. One may print its verification from the trace of the
+bounded computation, using the fixed finite-ordinal arithmetic of
+$\ZFC$. If the scheme is written out recursively, instantiate the fixed
+base and successor equivalences between the stratum recursion and the
+written formulas once per level. This still has an elementary size
+bound, even with unary indices. The resulting contradiction and all
+its proof records are checked by bounded induction in $\EFA$. Rank
+structures enter only in the fixed set-theoretic proof.
+\end{proof}
+
+
+\section{The reverse direction in the object theory}
+
+\begin{proposition}\label{inner}
+$T\vdash\neg H\to\Con(T)$.
+\end{proposition}
+\begin{proof}
+The second machine input gives $\neg H\to\Con(S)$ already in the
+arithmetic of $\ZFC$. We explain the remaining implication in $\ZFC$
+to keep the two metatheories separate. First-order completeness under
+$\Con(S)$ gives a set-sized model of $S$. It is a model of $A$ with
+the same membership relation. In particular the infinity sentence
+above follows in pure $\NF$ by the theorem on the infinitude of its
+universe, \texttt{nf\_provable\_universeInfinite} in \cite{support}.
+
+We use the choiceless interpretation by topped well-founded
+extensional relations and the constructible-trace construction of
+\cite{bf,audit}. We recall their precise input and output. In a model
+of $A$ the types of those relations fixed by singleton lifting, with
+immediate-component membership, form the set sort. Classes are traces
+of sets of types on the fixed types, modulo equality of traces.
+Full $\CS$ supplies the singleton graphs on the Cantorian fields. The
+rank-initiality, quantifier translation and tree lemmas of \cite{bf}
+give G\"odel--Bernays theory with ZF as set part and the tree property
+for $\Ord$. Here one uses the level function through a nonfixed height
+to take predecessors of a single node. Passing to the constructible
+sets with outer classes whose restrictions to constructible sets are
+constructible gives $\GBC$ with the same tree property. For projection
+the outer class Replacement axiom bounds least constructible witnesses
+on a given set. For a downward-closed cofinal branch, its trace on a
+constructible set is obtained from the predecessors of one branch
+node above the heights in that set. These are the two closure checks
+needed for the class sort. These interpretation theorems are
+mathematical inputs here. In ambient $\ZFC$ all the resulting sorts
+and relations are sets, and the arguments with varying formulas are
+inductions on syntax using satisfaction for set structures.
+
+For precision, in $\GBC$ with the tree property let $\Phi(i)$ assert
+that the $P_i$-ordinals meet every class club. Use the single formula
+$\Mh(\kappa,i)$ to define these classes with $i$ as a parameter.
+There are fixed proofs
+of $\Phi(0)$ and of $\Phi(i)\to\Phi(i+1)$ for a natural number
+parameter $i$. Use the $\Pi^1_1$ reflection of \cite[Theorem
+2.4.9(i),(vi)]{enayat}. For an arbitrary class club $D$, reflect
+limit height above $\omega$, unboundedness of $D$, the existence of
+an injection of each ordinal's power set into an ordinal, and the
+absence of a class function from a set ordinal cofinal in the ordinals.
+Reflection tests \emph{all} subsets of the reflected rank $V_\alpha$.
+A short cofinal map into $\alpha$, if one existed, would have its
+graph among them. Thus $\alpha$ is regular and a cardinal. Limit
+height ensures that all power sets of smaller ordinals are present,
+so $\alpha$ is a strong limit. Closedness of $D$ yields $\alpha\in D$.
+This gives the base. For the successor tag the class of $P_i$-ordinals
+along with $D$, adding the assertion that every class club meets
+that predicate. This is still a universal second-order condition.
+After reflection every set club in $\alpha$ meets the trace of the
+actual $P_i$-ordinals. Thus $P_{i+1}(\alpha)$ holds.
+
+Apply these two fixed consequences to the set-coded class structure.
+Induction in ambient $\ZFC$ on $i$, using satisfaction of that
+structure at its numeral for $i$, yields each $\Phi(i)$ needed for
+the scheme. Take the club of all ordinals. The set reduct consequently
+satisfies every axiom of $T$. Soundness gives $\Con(T)$. This use of
+ambient induction requires neither standard arithmetic of the set
+model nor an induction scheme for formulas with class quantifiers
+inside $\GBC$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Work in $\EFA$ with a proposed proof of $U(\dot n,\dot b)$ in $T$
+and $n\ge143$. For exactly $n$ states pad by unused labels, retargeting
+the halt label and giving the added labels harmless total rows. The
+simulation is unchanged, by induction on the prefix. Equivalently use
+the fixed proof in $T$ that a bound at $n$ bounds the first halt of
+the displayed table.
+
+Run the table for $b$ moves or through its first halt. In the latter
+case Proposition~\ref{outer} supplies a $T$-refutation. Otherwise
+print inside $T$ the check of the surviving prefix. The trace uses at
+most $2b+1$ visited positions at each step. Its local checks and their
+proofs have elementary codes in $b$. Determinism and the proposed
+bound now give a $T$-proof of $\neg H$. Append the fixed proof of
+Proposition~\ref{inner} to obtain a $T$-proof of $\Con(T)$.
+
+For the final syntactic step write $\Box$ for ordinary $T$-provability.
+Fix a sentence $L$ with $T\vdash L\leftrightarrow\neg\Box L$.
+The usual derivability conditions give $T\vdash\Box L\to\Box\bot$
+by combining $\Box L\to\Box\Box L$ with
+$\Box L\to\Box\neg\Box L$. Hence $T\vdash\Con(T)\to L$.
+Append this fixed proof to obtain a proof of $L$ and thence one of
+$\neg\Box L$. Verification in $T$ of the concrete proof of $L$ gives
+a proof of $\Box L$ as well. These are elementary proof operations,
+since checking ordinary proof records, including the indexed axioms,
+is elementary. Thus $\EFA$ obtains a $T$-refutation in both cases,
+uniformly in the two numerals and the proof code. An exact value
+implies the corresponding upper bound by fixed logic.
+\end{proof}
+
+\begin{remark}
+The argument uses the machine calibration and interpretations as
+indicated above. The finite-product proof and the elementary proof
+transformations are paper arguments. The Lean endpoint in
+\cite{machine} concerns external derivability, and its reported kernel
+checks do not certify these additional arithmetic assertions.
+\end{remark}
+
+\begin{thebibliography}{9}
+\bibitem{companion}
+\emph{A numerical Busy Beaver bound for NF with Cantorian Sets in 143
+states}, companion manuscript, \texttt{NFCS143.tex}.
+
+\bibitem{machine}
+R.~Gutin,
+\rgref{nf-fiber-bb143/README.md}{\emph{NF + Cantorian Sets in 143 working
+states}}, 20 December 2026. See the
+\rgref{nf-fiber-bb143/machine.tm}{literal table},
+\rgref{nf-fiber-bb143/tower/TermAlgK.lean}{term quotient},
+\rgref{nf-fiber-bb143/tower/CutTermK.lean}{least representatives} and
+\rgref{nf-fiber-bb143/proof/FiniteMahlo143.lean}{combined endpoint}.
+
+\bibitem{support}
+R.~Gutin and E.~Glazer, companion work on NF and NFU in the
+\rgref{nf-fiber-bb143/NF_CS_Full_Lean.zip}{support archive} of
+\cite{machine}, with the replacements specified in
+\rgref{nf-fiber-bb143/reproduce.py}{the build script}. See
+\texttt{NFTheories.lean}, \texttt{CantorAxioms.lean},
+\texttt{NFInterpretations.lean}, \texttt{NFUCantorInterp.lean},
+\texttt{MahloDefs.lean} and \texttt{CantorMahlo.lean}.
+
+\bibitem{old}
+E.~Glazer,
+\bbref{counting170-cs181.md}{\emph{Counting at 170 and Cantorian Sets at 181}}, section on the finite Mahlo proof transformation.
+
+\bibitem{review}
+\bbref{finite-mahlo-181-review.md}{\emph{Independent audit of the
+181-state finite-Mahlo bound}}, 11 December 2026.
+
+\bibitem{cuts}
+\bbref{efa-row-bounds-20261129/Mac173.md}{\emph{Mac Lane set theory at
+173 states}}, section on restricted first-order proofs.
+
+\bibitem{bf}
+\bbref{nf-arithmetic-conservation/manuscript/NF_choice_principles_v15.tex}{\emph{Choice and consistency strength in NF and NFU}},
+expanded research draft, version 15, 30 October 2026, sections on the
+fixed BF class, classes and the tree property, and passage to the
+constructible universe.
+
+\bibitem{audit}
+\bbref{nf-manuscript-audit-181.md}{\emph{Manuscript audit for the NF
+numerical bounds}}, 11 December 2026, section on the lower comparison.
+
+\bibitem{enayat}
+A.~Enayat, \emph{Set theory with a proper class of indiscernibles},
+\href{https://arxiv.org/abs/2008.07706v4}{arXiv:2008.07706v4}, 2022.
+\end{thebibliography}
+\end{document}
+

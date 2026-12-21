@@ -1,0 +1,1014 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=30mm,headheight=14pt]{geometry}
+\usepackage[hidelinks,pdfdisplaydoctitle]{hyperref}
+\hypersetup{pdftitle={Elementary bounds for three Fusion proof searches}}
+\setlength{\emergencystretch}{1.5em}
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\EA}{\mathsf{EFA}}
+\newcommand{\Stop}{\operatorname{Stop}}
+\newcommand{\Halt}{\operatorname{Halt}}
+\newcommand{\Prf}{\operatorname{Prf}}
+\newcommand{\Gen}{\operatorname{Gen}}
+\newcommand{\Pow}{\operatorname{POPWIP}}
+\newcommand{\cons}{\mathbin{::}}
+\newcommand{\readcmd}{\mathsf M}
+\newcommand{\matchcmd}{\mathsf D}
+\newcommand{\rowcmd}{\mathsf A}
+\title{Elementary bounds for three Fusion proof searches}
+\date{21 December 2026}
+
+\begin{document}
+\begin{abstract}
+For R.~Gutin's Fusion tables with $140$, $141$ and $145$ working states,
+elementary function arithmetic proves that blank-tape halting is
+equivalent to a finite proof of the designated numerical sequent.
+We give explicit bounds on the conversions in both directions.
+One unit borrowed from a packed stack accounts for the change from
+seven to eight registers. To bound a long search, we separate the
+number of blocks issued by the cursor from the possibly much larger
+number of attempts at a comparison. The latter preserve the packed
+stack and decrease the sum of the registers at each retry.
+\end{abstract}
+\maketitle
+
+\section{The assertion}
+
+The three instances are Gutin's \texttt{PA140}, \texttt{Z2\_141} and
+\texttt{ZF145} from \cite{fusion}. We use his numerical reduction,
+including its synchronization argument, and adapt the bounded-history
+method of \cite{earlier}. The following proof gives all necessary
+tape and enumeration arguments. Appendix~\ref{app:tables} specifies
+the inputs in full. Only the numerical search is at issue here.
+The relationship of each row system to the named theory requires
+a separate argument.
+
+Write
+\[
+ D(s)=s(s+1)/2,\quad P(x,y)=D(x+y)+y,\quad
+ I(x,y)=2P(y,x),\quad E(x,y)=I(x,y)+1 .
+\]
+Put $H(y)=E(0,y)$. On each interval $[D(s),D(s+1))$ the inverse
+coordinates of $D(s)+j$ are $(s-j,j)$. Denote them by $(V,U)$.
+In particular $2U(x)\le x$ and $V(x)\le x$. The code of a stack
+$u\cons l$ with first entry $u$ is $P(u,\langle l\rangle)$, with
+$\langle[]\rangle=0$. A positive last entry distinguishes a nonempty
+suffix from the empty stack.
+
+A table $M$ comes with eight postfix words in order. Their functions
+$f_i(a,b,c)$ use $\mathtt A,\mathtt B,\mathtt C,\mathtt Z$ for
+$a,b,c,0$, a plus for successor and a star for $I$. Thus a star
+on the consecutive operands $x,y$ with $y$ on top gives $I(x,y)$.
+A numerical proof may write zero, write a row $f_i(a,b,c)$ with
+$c>0$ and with $a>0$ also required if $i=8$, or infer $y$ from
+earlier lines $E(x,y)$ and $x$. Write $\Gen_M(z)$ for existence of
+a proof ending in $z$. In particular $\Gen_M(2)$ is the numerical
+alarm.
+
+A proof code starts with the bit one. For each line in order write
+eight fields, each field $x$ represented by $1^x0$. Their order is
+kind, output, row number, $a,b,c$, first reference, second reference.
+Kinds $0,1,2$ denote seed, row and inference respectively. Start
+line numbers and row numbers at one, put the implication reference
+first, and use zero in unused fields. Write $\Prf_M(d)$ when $d$
+codes a proof ending in $2$.
+
+The machine starts in state zero on a two-way tape of zeros
+with alphabet $\{0,1\}$. Count the transition into halt in the
+total $t$ of moves to halt. Write
+$\Stop_M(t,s)$ if $s$ codes this halting trace, and $\Halt(M)$ if
+such a trace exists. After a leading one and the field for $t$,
+store $t+1$ records. Each has delimited unary fields for the state
+and head offset from the left endpoint of $[-t,t]$, then the
+$2t+1$ tape bits there, relative to the initial head. Require the
+first halt to be at the last record.
+
+\begin{theorem}\label{thm:main}
+For each of the three tables, $\EA=I\Delta_0+\exp$ proves
+\[
+  \Halt(M)\ \longleftrightarrow\ \Gen_M(2)\
+   \longleftrightarrow\ \Pow_M(\ \vdash 0\sim 1).
+\]
+More precisely, with $\tau$ given in \eqref{eq:tau}, it proves
+\begin{align*}
+ \Stop_M(t,s)&\ \Longrightarrow\
+    \exists d<2^{(t+16)^4}\ \Prf_M(d),\\
+ \Prf_M(d)&\ \Longrightarrow\
+    \exists t\le\tau(d)\ \exists s<2^{\tau(d)^8}\ \Stop_M(t,s).
+\end{align*}
+The proof in the first implication can be taken to have at most
+$t+1$ lines and fields at most $t+2$.
+\end{theorem}
+
+In this statement an atom $u\sim v$ has code $I(u,v)$. A list of
+atomic premises followed by an atomic conclusion is encoded by
+starting with the conclusion and prepending premises using $E$,
+first premise outermost. We code sequent lines with the same fields as numerical lines,
+expanding the output into the premise count, ordered pairs for the
+premises and a pair for the conclusion, all in delimited unary.
+The sequent rules in $\Pow_M$ are
+$\vdash 0\sim0$, the licensed rows as sequents, and
+\[
+ \frac{\vdash p\qquad p,\Gamma\vdash r}{\Gamma\vdash r}.
+\]
+The numbers of premises in the successive rows, checked by parsing
+the words, are
+\[
+\begin{array}{c|rrrrrrrr}
+140&2&0&0&0&1&0&0&1\\
+141&0&0&0&0&0&1&2&1\\
+145&0&0&0&0&0&1&1&2
+\end{array}
+\]
+Indeed each atomic row expression has a star at the root. An implication has a plus
+above a star whose left child has a star at its root and whose
+right child is again a sequent. Starting with these forms, an
+inference preserves the sequent shape. Its $E$ premise is odd and
+hence has a first premise, whose code $x$ is even. The proof of
+$x$ therefore has empty antecedent. Injectivity of $P$ identifies
+the atom exactly. Conversely the sequent rule gives the numerical
+inference. In particular $I(0,1)=2$. This proves the second
+equivalence by bounded induction on the lines. Decoding a line only
+takes projections of numbers bounded by its value. In the other
+direction at most two premise constructors are needed per sequent
+and each has fixed polynomial growth. One may keep earlier-line
+references or unfold a list of $l$ lines into fewer than $2^{l+1}$
+tree nodes.
+
+\section{A binary register file}\label{sec:file}
+
+Translate the head coordinate so it starts at $49$. The controller
+uses cells $0,\ldots,49$. A register request starts at $-1$ with
+a one at $0$. Reading leftwards from $-1$, the stored data are
+\[
+     1^p\,00\,\prod_{j=0}^{r-1}1^{v_j+1}0
+\]
+followed by blanks. The slots are $O,T,R,B,C,L,S,W$ in that order,
+with $W$ absent when $r=7$. Here $p$ is padding. Put
+$F=64+p+\sum_{j<r}(v_j+2)$.
+
+\begin{lemma}\label{lem:file}
+For $j<r$, state $8+j$ increments slot $j$ and state $17+j$
+decrements it if positive. Either success adds one padding cell
+and returns to cell $0$ in state $25$. A decrement on zero leaves
+the data unchanged and returns there in state $26$.
+
+If $r=7$, $p>0$ and $S=s>0$, state $24$ returns there in state
+$25$ with $S=s-1$, a new $W=0$ and the original padding. Each of
+these operations preserves the controller, takes at least one and
+at most $32F$ moves, and avoids halt.
+\end{lemma}
+
+\begin{proof}
+In the following local computations the cells are in physical
+left-to-right order. An index is measured from zero at the left
+edge of the displayed word. A last move may leave it. All reads
+are inside it. Direct substitution in each table gives
+\[
+\begin{array}{rcr|r|rcr}
+ q&\text{word}&i&\text{moves}&q'&\text{word}'&i'\\ \hline
+3&01&1&3&6&01&2\\
+3&11&1&7&5&10&2\\
+3&001&0&4&25&010&2\\
+47&0&0&1&2&1&-1\\
+2&11&0&1&47&01&-1\\
+2&001&1&2&5&010&3\\
+5&01&1&5&5&10&2\\
+5&001&1&4&5&010&3\\
+5&0001&1&4&25&0011&3\\
+6&01&0&3&6&01&1\\
+6&00&0&2&26&00&2\\
+25&01&0&2&25&01&2\\
+25&001&0&9&25&001&3
+\end{array}
+\]
+On one, states $7$ through $24$ and $47$ scan left, and
+$6,25,26$ scan right, preserving the one. On zero, states $7$
+through $24$ step left unchanged in tape symbol and decrease the
+state by one, except that $7$ enters $47$ and $16$ enters $3$.
+Thus the two zeros after the padding and the $j$ nearer slots
+deliver state $47$ or $3$ at the rightmost one of the selected slot.
+
+For a decrement, the rows of state $3$ on $01$ and $11$ distinguish
+zero from a positive value. On zero, state $6$ passes every nearer
+block $01^{v+1}$ using its $01$ row and one scan. The $00$ row
+and padding scan give the stated failure. On success a zero marker
+is left immediately to the left of the head in state $5$. Its
+$01$ row carries that marker past a one, and its $001$ row past
+a separator and one compulsory one. This restores the nearer
+blocks. At the gate the $0001$ row absorbs the marker, leaving
+two zeros and one extra padding one. Scanning the old padding in
+$25$ ends on the controller. The one in the gate row can belong
+to the controller when the padding is empty.
+
+For increment let $G$ be a concatenation of physical blocks
+$01^{v+1}$ farther left than the selected block. We claim that
+$00G1$ becomes $G010$ from state $2$ on the penultimate bit to
+state $5$ just beyond the word. The first two zeros are blank
+cells. The $001$ row of $2$ proves the empty case. For
+$G=G'01^{v+1}$ use the $11$ row of $2$, scan $v$ ones in $47$
+and fill the separator. This gives $00G'1\,1^v01$ with $2$ in
+place to act on $00G'1$. After induction carry the marker past
+$1^v01$. The result is $G'01^{v+1}010$ as claimed.
+The initial scan of the selected block by $47$ followed by
+filling its separator places $2$ in precisely the required
+position. Carrying the resulting marker through the original
+selected ones adds one to that block. The usual return now applies.
+
+At installation the scan in state $24$ and its successors crosses
+all seven blocks. State $3$ sees $001$ at the outer blank,
+the separator of $S$ and its first one. The replacement $010$
+gives the block $01$ for $W$ followed by a new zero and the
+remaining $s$ ones for $S$. Since $s>0$, state $25$ can use
+its $01$ row to begin crossing $S$. Pass the other six slots,
+use the nine-move $001$ row at the gate, and scan the other
+$p-1$ padding ones.
+
+For the time bound, selection costs at most $F$. The induction
+on $G$ costs exactly $2+\sum_{G}6(v+1)$, counting a scan of
+$v$ ones and a carry of $5v$ moves in the recursive step.
+Scanning and then carrying through the selected slot costs at
+most $6F+1$. Each nearer slot on any return costs at most
+$5(v+2)$, and the gate and final padding scan cost at most $9+p$.
+These estimates, even with seven further moves for a local
+decrement, fit $32F$.
+\end{proof}
+
+\section{Finite verification of the controller}\label{sec:finite}
+
+After the number of moves in the cut column below, the entire tape
+equals the seven-slot file with
+\[
+ (O,T,R,B,C,L,S)=(0,0,9,0,31,0,49),\qquad p=444,
+\]
+the following window, and $001$ followed by blanks to its right.
+The window is the forty-bit binary expansion of $2^{40}-1-342$,
+most significant bit first, followed by $1000101011$. The head is
+at $39$ in state $127$. There are $581$ ones in total and no
+earlier halt. These are finite checks by applying the literal
+transition function to an initially empty set of marked cells.
+
+We specify the finite graph of counter instructions to be simulated
+from this point. The only vertices are increments and tests plus a
+terminal halt. Write $\mathtt{+X}$ for increment and
+$\mathtt{-X}(u,v)$ for decrement with respective success and zero
+targets. An arrow to a label or a return from a macro just names
+a successor and costs no instruction. The command
+$\mathtt{move}(X,A)$ tests and decrements $X$ in a loop, exiting
+on failure. Each success increments in order the slots of the
+string $A$ with repetitions and then repeats the test. For empty
+$A$ it just clears $X$. Here are the two other macros, each with
+its own local labels. An unspecified successor goes to the next
+instruction. A list of instructions on a line is executed in order.
+\begingroup\small
+\begin{verbatim}
+split(X)                            pack(A)
+  s   -X(a,d)                         s   +T
+  a   -L(b,c)                         a   -L(b,c)
+  b   +O -> s                         b   +O -> s
+  c   move(O,L), +L -> s              c   move(T,L), -L(a,d)
+  d   move(O,X)                       d   move(O,A)
+\end{verbatim}
+\endgroup
+To expand a postfix constant or variable first run
+$\mathtt{move}(S,L),\mathtt{pack}(S)$. For a variable follow
+this by $\mathtt{move}(X,LT),\mathtt{move}(L,X)$ where $X$ is
+$R,B,C$ respectively for $\mathtt A,\mathtt B,\mathtt C$.
+A star expands to $\mathtt{split}(S),\mathtt{pack}(TT)$ and
+a plus to $\mathtt{+T}$. The full graph below uses these expansions
+literally, with each call expanded at its own site. The symbol
+\texttt{words} stands for the concatenation of all eight words.
+\begingroup\small
+\begin{verbatim}
+fetch     split(W), move(L,R), split(W), move(L,B)
+          -R(select,observe)
+select    -R(save,compare)
+save      Z
+entry     C*+
+block     +C, words, -R(block,compare)
+compare   B*
+cache     -C(test,empty)
+test      -T(cache,final)
+empty     move(B,TT), -T(cache,final)
+final     move(B,T), -C(select,observe)
+observe   -C(second,clear)
+second    -C(third,clear)
+third     -C(clear,stop)
+clear     move(C,), split(S), move(L,C), -S(restore,reset)
+restore   +O, move(O,S) -> fetch
+reset     move(T,)
+again     +T, -C(advance,done)
+advance   +W -> again
+done      pack(S) -> fetch
+stop      halt
+\end{verbatim}
+\endgroup
+Numbering nonterminal sites consecutively from $0$ at
+\texttt{fetch}, the initial site \texttt{entry} has number $32$.
+
+\begin{lemma}\label{lem:windows}
+The graph agrees with the literal window computation at every
+request. Before $W$ exists, assume that the first operation on it
+is the first test in \texttt{fetch} and that $S>0$ there. At
+this test use the installation outcome of Lemma~\ref{lem:file}.
+Each phase uses at most $351$ window moves and at most two extra
+file tests, all on zero. Exactly the terminal graph label leads
+to halt.
+\end{lemma}
+
+\begin{proof}
+At each vertex compute a set of slots allowed to be positive.
+Begin at \texttt{entry} with $\{R,C,S,W\}$, reserving the
+possibility of $W$ even during launch. Propagate sets by union,
+marking reached vertices separately. An increment adds its slot.
+A decrement propagates the current set on success if the slot
+belongs to it, and removes that slot on its always included zero
+edge. Stop at closure. The first $W$ site admits $S,W$ and
+therefore its success edge covers installation, which can only
+decrease $S$ and leaves $W=0$. No extra test of $W$ is permitted.
+
+Here is the full window check. Start a queue with the initial
+vertex, its initial set, state $127$, head $39$ and the cut window.
+Process a queued phase with its own incoming set $A$, checking
+inclusion in the vertex set.
+\begin{enumerate}
+\item Simulate within the fifty cells up to halt or the first exit.
+Halt must correspond to \texttt{stop}. An exit must be at $-1$
+with a one at $0$ and a selector as in Lemma~\ref{lem:file}.
+\item If the selector differs from the required instruction, require
+a decrement on a slot among the first seven outside $A$. Restart
+the window simulation in state $26$ on cell $0$ with the current
+window and unchanged $A$.
+\item At a matching selector, save the complete issued window for
+this vertex. If already saved, check equality. On the first visit
+enqueue one phase per enabled return, with its successor vertex,
+propagated set computed from the full vertex set, state $25$ or
+$26$ and head $0$ on the issued window.
+\end{enumerate}
+For reproducibility, the resulting counts are as follows. Sites
+exclude halt. Windows count distinct issued strings, and the last
+column counts extra tests of $L$.
+\[
+\begin{array}{r|r|rrrrr}
+ M&\text{cut}&\text{sites}&\text{windows}&\text{phases}&
+       \text{returns in }26& L\\ \hline
+ 140&432506&1928&1744&2833&904&26\\
+ 141&438470&1984&1794&2915&930&28\\
+ 145&436482&2285&2065&3356&1070&34
+\end{array}
+\]
+Each case has one initial phase, a return in $25$ for every site,
+all decrement failures, one phase ending in halt, and extra tests
+of $O$ three times and $C$ twice. The observed maxima are $351$
+moves and two extra tests. The sole transition into halt is from
+$44$ on zero, writing zero and moving left. These fixed computations
+can be checked on numerals by the procedure just given or replayed
+with \texttt{check\_controller.py}. Distinct logical vertices may
+share a window. Uniqueness is needed only for the issued word
+at a fixed vertex.
+
+Induction on requests now applies. Every extra test uses its actual
+incoming bound, so Lemma~\ref{lem:file} returns to the simulated
+position with no change. After a matching request the new slots
+satisfy the propagated bound. The queued phase for that return
+starts with exactly its window, regardless of the file size.
+Each phase and request has positive duration. This proves the
+simulation under the two launch conditions.
+\end{proof}
+
+\section{Arithmetic and the first cursor}\label{sec:cmd}
+
+In $\mathtt{split}(X)$ assume $L=O=0$ initially. After consuming
+$i$ units from $X$, the invariant is $P(L,O)=i$. A unit changes
+$(l+1,o)$ to $(l,o+1)$ or $(0,o)$ to $(o+1,0)$, both advancing
+one place in the triangular enumeration. The transfer on exit
+returns $O$ to $X$, so $(L,X)$ are the projections of the old $X$.
+
+In $\mathtt{pack}(A)$ assume $(T,L,O)=(x,y,0)$. Up to and including
+the first failed test of $L$, the loop adds $y+1$ to $T$ and $y$
+to $O$. The transfer and single test of $L$ leave $x+y$ in $L$.
+Now each pass starting at the test with $L=j$ and $T=0$ adds $j$
+to $O$, then revisits the test with $j-1$ when $j>0$. At $j=0$
+the loop terminates. Thus $O=y+D(x+y)=P(x,y)$, $T=L=0$ and the
+final transfer adds this value once per occurrence of a recipient.
+
+It follows that the separate top $T$ and list of older values $S$
+implement the prescribed postfix operations. In particular, for
+$x$ on the list and $y$ on top the star splits $S$ and packs twice,
+giving $2P(y,x)$. Each word parses with no underflow and one final
+value, so saves its incoming top as the first older value. The
+variable copies restore their donors.
+
+At \texttt{fetch} write $(T,C,B)=(t,h,p_0)$, with $R=O=L=0$.
+Split twice to read
+\[
+     W=P(u,P(e,w)),\qquad R=u,\qquad B=v=p_0+e,\qquad W_{\rm new}=w .
+\]
+In the arithmetic history record every alarm and continue as if
+\texttt{stop} led to \texttt{clear}. The binary machine realizes
+only the prefix through the first alarm. In \texttt{observe} exactly
+two successful tests and then a failure set this flag, so it tests
+the cache for two \emph{before} a pop. The continuation clears $C$,
+splits $S$ and moves its first entry to $C$.
+
+\begin{lemma}\label{lem:actions}
+At tag $u=0$ the command $\readcmd_e$ observes $h$ and pops, keeping
+$(T,B)=(t,v)$. At $u=1$ the command $\matchcmd_e$ puts $v$ in $T$
+if $h=E(t,v)$ and zero otherwise. It clears $B$, observes zero and
+pops. At $u=k+2$ the command $\rowcmd_{k,e}$ emits $m=8(k+1)$
+values $F_1,\ldots,F_m$ in chronological order from the blocks
+\[
+           (a,b,c)=(k-j,v,h+j+1),\qquad 0\le j\le k.
+\]
+It observes zero, leaves $(T,C,B)=(0,F_{m-1},0)$ and prepends
+\[
+             F_{m-2},\ldots,F_1,H(h),t
+\]
+to the older list. The only possibly unlicensed output is $F_m$,
+which disappears.
+\end{lemma}
+
+\begin{proof}
+The first test of $R$, and a second on success, give this dispatch. For the
+comparison the prefix $\mathtt{B*}$ restores $S$ and gives
+$T=n=I(t,v)$, leaving $B=v$. Each paired success decrements $C$
+first and then $T$.
+If $h\le n$, the first failed $C$ test drains $B$ twice into $T$,
+leaving $T=n-h+2v$. Each further success of the $T$ test reduces
+this value. Later transfers from $B$ add nothing. Eventually
+$T=B=C=0$ and the final test of $C$ takes the observation branch.
+
+If $h>n$, the first failed $T$ test leaves $C=h-n-1$. Moving
+$B$ to $T$ gives $T=v$. Exactly when $h=n+1$ the final $C$ test
+fails and this value survives. Otherwise $C$ becomes $h-n-2$ and
+\texttt{select} sees $R=0$, starting a new comparison with
+$T=v,B=0$. Every retry strictly decreases the entering $C$,
+restores $S$, and can return only zero when the retries end. The
+only observed value in this routine is zero.
+
+For the third command, $R=k$ and the full header
+$\mathtt{ZC*+}$ saves $t$ and puts $H(h)$ on top. Each block
+increments $C$ before the words and tests $R$ afterwards. The last
+block has $R=0$ and goes to comparison with $T=F_m$. In all three
+instances the last expression contains $\mathtt C$. Domination
+of each argument by $I$ and successor gives
+\[
+       h+k+1\le F_m<E(F_m,v).
+\]
+This comparison necessarily fails, erasing $F_m$. The ensuing
+pop gives $F_{m-1}$ as cache, leaving the stated list.
+\end{proof}
+
+A positive $S$ test after the pop is undone by the increment of
+$O$ and transfer back. A zero result invokes reset. If the popped
+entry was $b_0$, the reset clears $T$, then increments $T$ before
+each test of $C$ and increments $W$ on each success. It packs
+$T=b_0+1$ with $L=0$ into $S$. At the next fetch
+\[
+   T=C=0,\qquad S=P(b_0+1,0),\qquad W=w+b_0
+\]
+and $B$ survives. In an ordinary epoch the list ends in a hidden
+positive bottom $b_0$. Because every suffix containing this bottom
+has positive code, reset happens precisely when the bottom is popped.
+
+\begin{lemma}\label{lem:boot}
+The launch satisfies the hypotheses of Lemma~\ref{lem:windows}
+and reaches a fetch with
+\[
+       W=2,\quad S=P(3,0),\quad O=T=R=B=C=L=0
+\]
+without an alarm.
+\end{lemma}
+
+\begin{proof}
+From the cut, the suffix $\mathtt{C*+}$ starts at $T=0$ and
+leaves $H(31)=993$ on top with $S=49$. There is no saved top below
+this initial header. Execute ten blocks with $(a,b,c)=(a,0,41-a)$
+for $a=9,8,\ldots,0$. Denote their eighty outputs by $F_i$.
+The final comparison and pop in Lemma~\ref{lem:actions} apply,
+giving $T=B=0,C=F_{79}$. The list is the sequence
+$F_{78},\ldots,F_1,993$ over tail code $49$. Substitution into
+the words gives
+\[
+\begin{array}{r|r|r}
+ M&\min_{1\le i\le78}F_i&F_{79}\\\hline
+ 140&1732986632043&1366859975744968410652371116\\
+ 141&1732986632043&8813841726141\\
+ 145&1732986632043&8875385371731
+\end{array}
+\]
+A check of the minimum with the header included only needs
+evaluation capped at $993$, since each operation is monotone
+and dominates its arguments.
+
+All operations so far use the first seven slots. In particular the
+positive test of $S$ leads to restoration and fetch. Its initial
+test is the first access to $W$, with $S>0$ and padding at least
+$444$. The installation result is the same at the graph level as
+a successful test with virtual input $W=1$ and with the packed
+list already decreased by one. Physical padding is kept as actually
+returned. For $y>0$,
+\[
+              P(x,y)-1=P(x+1,y-1).
+\]
+Consequently all $79$ displayed entries increase by one, and the
+tail becomes $48=P(6,P(2,0))$. The command of cursor
+$1=P(1,P(0,0))$ is $\matchcmd_0$ with zero residual. It observes
+zero and pops the first shifted entry. The next eighty commands
+are $\readcmd_0$, observing the shifted entries and then six.
+None is two. The final pop brings two into the cache with empty
+remainder. Reset uses it immediately, before any observation, and
+gives the claimed configuration.
+\end{proof}
+
+\section{Bounding the unchecked history}\label{sec:time}
+
+Number the first regular epoch $2$. Each epoch starts with zero
+top and cache and an empty ordinary list over the hidden bottom.
+Its incoming parameter need not vanish. Denote its incoming cursor
+by $X(n)$.
+
+\begin{lemma}\label{lem:epochs}
+At epoch $n$ the bottom is $n+1$ and $n\le X(n)\le 2n$.
+From cursor $x$ at the start of any epoch there are at most $2x$
+blocks of eight words and $17x+1$ commands up to and including
+the next reset. The cursor residue $r(x)$ before adding the old
+bottom depends only on $x$.
+\end{lemma}
+\begin{proof}
+The residual after each fetch is $U(U(x))\le x/4$. Thus at most
+$x$ fetches begin with positive cursor, and the sum of their
+incoming cursors is at most $2x$, using
+$x+2\lfloor x/4\rfloor\le2x$. The number $k+1$ of blocks from
+a row command is at most its incoming cursor. Hence at most $16x$
+ordinary items are added in total. At cursor zero only
+$\readcmd_0$ occurs, and $16x+1$ further pops suffice.
+The length changes, including the stopping test for a bottom pop,
+depend only on tags. So
+\[
+  X(2)=2,\qquad X(n+1)=n+1+r(X(n)),\qquad
+  0\le r(x)\le U(U(x))\le x/4 .
+\]
+Induction gives both bounds on $X(n)$, and the bottom increases
+by one at a reset. These inductions use just the cursor and
+ordinary length.
+\end{proof}
+
+Fix an epoch horizon $N\ge2$. Use the bounds below, suppressing
+dependence on $N$ in $J$ and $Z$.
+\begin{equation}\label{eq:history}
+ J=2^{11}(N+1)^2,\qquad Z_j=2^{\,2^{3+26j}},\qquad
+ Z=Z_J,\qquad T_*(N)=Z^6 .
+\end{equation}
+
+\begin{lemma}\label{lem:time}
+In $\EA$ the arithmetic history can be formed through the end
+of epoch $N$, keeping the alarm flags. There is a matching binary
+trace to the first alarm, or through that epoch if there is no
+alarm, of length at most $T_*(N)$ moves. All intermediate register
+values are bounded by $Z$.
+\end{lemma}
+
+\begin{proof}
+Measure register size by $u=16+\sum_j v_j$, excluding the padding.
+One may count a virtual $W=1$ before installation, which removes
+one unit of $S$ as well as this virtual unit. At the cut $u=106$.
+
+\smallskip
+\noindent\emph{Elementary loops.}
+Count an isolated increment or test, a transfer, a split or a pack
+as one part. Also count as one part the loop from \texttt{again} to
+\texttt{done} excluding its pack, or one test loop of a comparison
+from \texttt{cache} up to observation or retry, including the
+return through \texttt{select} on retry. With entering size $u$,
+both the instruction count and all intermediate sizes of a part
+are at most $16u^2\le u^3$. Here are direct estimates.
+
+\begin{enumerate}
+\item Transfers cost at most $3u+1$ instructions and the reset
+loop at most $3u+2$. At most two increments are made for each
+successful donor test.
+\item A split has at most $u$ iterations of cost at most $2u+4$,
+then a failed test and a transfer of cost together at most $2u+2$.
+The coordinate sum at iteration $i$ is at most $i$ by the
+pair invariant. The moves within an iteration merely transfer
+units apart from the final possible increment.
+\item Put $s=x+y$ for pack. Its initial pass costs $3y+2$.
+The first transfer and test cost $2(s+1)+2$. Successive passes
+for $j=s,\ldots,0$ cost $5j+3$ each. Even with two recipients,
+the final transfer costs at most $3(y+D(s))+1$. The total is
+at most $8D(s)+5s+6y+10$. The accumulator never exceeds
+$y+D(s)$, the $T,L$ pair before distribution has sum at most
+$s+1$, and the final distribution adds at most $2(y+D(s))$.
+\item Enter the comparison test loop at $C=h,T=n,B=v$.
+There are at most $h$ paired successes. If $C$ fails first, the
+following top tests have at most $n+2v$ successes in all.
+After the initial distribution, each new test of empty $C$ costs
+just one extra failed donor test besides the tests of $C,T$.
+In the other case one transfer and the final test decide the
+outcome. In either case $16(h+n+v+2)$ instructions suffice,
+and only the distribution of $B$ can increase the size, by at most
+$v$.
+\end{enumerate}
+
+\noindent\emph{Stage bounds.}
+Count fetch with its initial dispatch as a stage. Other stages are
+a postfix letter outside comparison, the
+increment or closing test of a block, a whole comparison up to
+observation, and observation with its pop and possible reset.
+The same choices apply during launch. Each stage outside comparison
+has at most sixteen parts. Fetch has two splits, two transfers and
+at most two tests. A letter has at most four parts. Observation
+uses at most three tests, a clear, a split, a transfer, the stack
+test, and either restoration or clearing $T$, the reset loop and
+the final pack.
+
+Each comparison attempt also has at most sixteen parts, including
+the two letters $\mathtt{B*}$. At a retry the triple $(t,h,v)$
+changes to
+\[
+       (v,h-I(t,v)-2,0).
+\]
+All other registers, in particular $S$, are restored. Thus the
+size at the start of each attempt is bounded by the original $u$
+and there are at most $u+1$ attempts. The temporary increase in
+the packed stack is never iterated across retries. It follows that
+a stage, with all its attempts, costs at most
+\[
+            16(u+1)u^{3^{16}}\le u^{2^{26}}
+\]
+counter instructions and has size at most this bound throughout.
+
+\smallskip
+\noindent\emph{Counting stages.}
+Each command costs at most seven stages apart from its blocks
+(fetch, at most four header letters, comparison, observation).
+Each block costs at most $165+2=167$ stages. The segment from the cut to the first
+regular fetch costs at most $2048$ stages, allowing three header
+letters, ten blocks, comparison and observation, the first
+$\matchcmd_0$ and eighty $\readcmd_0$ commands.
+By Lemma~\ref{lem:epochs}, the cost of epoch $n\le N$ in stages
+is at most
+\[
+      7(17x+1)+167(2x)=453x+7\le 906n+7 .
+\]
+Thus $J$ in \eqref{eq:history} covers launch and all epochs through
+$N$. Since $106\le Z_0$ and $Z_j^{2^{26}}=Z_{j+1}$, induction
+bounds all sizes by $Z$ and the total counter instructions by
+$JZ\le Z^2$.
+
+\smallskip
+\noindent\emph{Binary cost.}
+The padding is at most $444+Z^2$ since the extra tests fail.
+Consequently $F$ of Lemma~\ref{lem:file} is at most
+$524+Z^2+Z\le 2Z^2$. Count one matching and up to two extra
+requests per phase, allowing one final phase to halt. The total
+cost in binary moves, including startup, is at most
+\[
+        438470+(Z^2+1)(351+192Z^2)\le Z^6 .
+\]
+Only the prefix through the first flag is used physically.
+
+\smallskip
+\noindent\emph{Bounded induction.}
+All constructions above admit induction on prefixes in the
+language with exponentiation. For detail, first keep the tag
+and length histories of Lemma~\ref{lem:epochs} in arrays of at
+most $J$ records, bounding the incoming cursor by $2N$ and the
+ordinary length by $32N$. Store partial postfix lists with at most
+$32N+200$ entries, allowing the bottom, header and intermediate
+letters. For the arithmetic history, use a register record per
+instruction and these auxiliary lists at the letter and command
+boundaries. Older list values are bounded by their positive
+suffix codes and each new entry is a register value at emission.
+For the physical history use cells $[-T_*,T_*]$ relative to the
+original head. The fixed small control labels, the counters,
+their padding, and the head coordinates fit unary fields of
+length at most $4T_*$ with $T_*=T_*(N)$. Arrays for these data
+and their prefixes, with at most $T_*+1$ time indices, fit
+in $T_*^8$ bits even with separate work space for a current part
+and stage. In particular assertions of existence of verified
+prefixes use codes below $2^{T_*^8}$.
+
+Induct first within a part using its loop bounds, then on attempts,
+stages and epochs. At each step require the established local
+postcondition and the current size bound. A record is appended by
+shifts and bounded arithmetic. The same construction concatenates
+the literal window paths and file computations up to the first
+alarm. This builds the histories using only bounded induction,
+including for nonstandard values of the horizon.
+\end{proof}
+
+\section{From halting to the numerical alarm}\label{sec:sound}
+
+\begin{proof}[Proof of the first witness bound in Theorem~\ref{thm:main}]
+Given $\Stop_M(t,s)$, apply Lemma~\ref{lem:time} with $N=t+2$.
+Without a flag this would realize $t+1$ full regular epochs,
+each of positive duration, contradicting the given trace.
+Determinism identifies the first flagged halt with the halt at
+$t$. Indeed compare the two traces by induction to their earlier
+endpoint, at which no cell outside the shorter interval has yet
+been read.
+
+After the launch keep a chronological proof list beginning with
+the seed. Annotate each ordinary list entry, top and cache with
+a pointer. Such a pointer is either a proof line for the value
+or a separate record applying $H$ to a value with an older
+pointer. The positive bottom is excluded. As every $H$ is odd,
+each even annotated value must have a proof line.
+
+At the first regular epoch the two required pointers refer to zero.
+Maintain the annotation at command boundaries. For a row command
+append proof lines for $F_1,\ldots,F_{m-1}$ in production order.
+Create an $H$ record from the old cache pointer. All these rows
+are licensed by Lemma~\ref{lem:actions}. The discarded value
+requires no pointer. Observation and pop move pointers with the
+items, except that a bottom pop immediately installs the seed
+pointers at reset. A failed explicit comparison gives zero.
+For a successful comparison $h=E(t',v)$, with entering top $t'$,
+there are exactly two cases.
+\begin{enumerate}
+\item The cache pointer is an $H$ record. Injectivity of $E$
+identifies the argument of this record with $v$. Use its pointer.
+\item The cache pointer is a proof line. By sequent shape the
+antecedent $t'$ is even, hence its pointer is also a proof line.
+Append the inference with these two references and output $v$.
+\end{enumerate}
+The parameter $B$ needs no annotation.
+
+Bounded induction on the history up to the first flag suffices
+for this argument. Every new proof line after the seed can be
+charged to a distinct physical instruction, namely the last
+counter instruction of its row, or the final cache test of the
+successful comparison. All parameters and results are values in
+unary slots at the relevant instruction boundaries. At most $t$
+ones can have been set from the blank tape by time $t$. Thus
+there are at most $t+1$ lines and all fields are at most $t+2$,
+including row numbers since launch alone costs over $400000$
+moves. The separate records and lists of pointers fit the array
+bounds of Lemma~\ref{lem:time}.
+
+The alarm observed the even value two, so truncation at its
+pointer leaves an actual proof of two. The number of bits is at
+most $1+8(t+1)(t+3)<(t+16)^4$. This gives the required code.
+\end{proof}
+
+\section{Compiling a numerical proof}\label{sec:compile}
+
+For a proof code $d$, let
+\begin{equation}\label{eq:tau}
+\begin{aligned}
+ L&=64(d+2)2^{d+1}, &K&=2^{\,2^{d+6+6L}},\\
+ N_*(d)&=8K^4, &\tau(d)&=T_*(N_*(d)).
+\end{aligned}
+\end{equation}
+These are fixed-height elementary bounds. The remaining argument
+first produces a syntactic word of length at most $L$ and then
+proves its effect on an interval of the single bounded history
+with horizon $N_*(d)$.
+
+Use $s$ for an ordinary list. A sweep is a row command followed
+by seven zero-immediate observations,
+\[
+      Q=\rowcmd_{0,0}\readcmd_0^7 .
+\]
+Wherever it occurs, Lemma~\ref{lem:actions} gives
+\[
+  (T,C,B,s)=(t,h,p_0,s)
+      \ \longmapsto\ (0,H(h),0,t\cons s).
+\]
+Thus $QQ\matchcmd_0$ clears the three registers and leaves
+$t\cons s$. Also $Q\matchcmd_h$ promotes an entering cache $h$
+to the top, leaves cache $t$, clears $B$ and restores $s$.
+
+For each proof line with value $y$ construct a word leaving
+$(T,C,B)=(y,0,0)$ and list $t\cons s$. All pop counts below
+exclude the hidden bottom.
+\begin{enumerate}
+\item For the seed use the clearing word.
+\item For a row $r$, clear and then issue $\rowcmd_{a+c-1,b}$.
+It has $m=8(a+c)$ outputs. The desired output has index
+$i=8(c-1)+r$, because block $j=c-1$ uses the desired $(a,b,c)$. The guard makes $i<m$.
+Issue $m-1-i$ copies of $\readcmd_0$ to reach $y$ in the cache.
+Promote it with $Q\matchcmd_y$. Now issue $i+1$ copies of
+$\readcmd_0$. They remove the $i-1$ older outputs, the header
+and the saved zero, so the cache ends at zero.
+\item For detachment clear, perform the words for $E(x,y)$
+and $x$ in that order, then execute $\readcmd_0\matchcmd_y$.
+Before these last commands the list is
+$E(x,y)\cons0\cons t\cons s$ and $x$ is on top. The observation
+loads the implication and the comparison gives $y$ with cache zero.
+\end{enumerate}
+After building two, append $Q\readcmd_0\readcmd_0$. The second
+of the final two observations records the alarm.
+
+Clearing takes seventeen commands, promotion nine and the final
+suffix ten. A row costs $m+27$ and a detachment adds nineteen
+besides its two premise words. Since the input has at most $d$
+lines, each field at most $d$, a binary unfolding has fewer than
+$2^{d+1}$ nodes and the resulting word has length at most $L$.
+All tags and immediates are bounded by $2d+3$. These estimates
+allow the words for all lines to be constructed by concatenation
+in at most $d$ rows of length $L$ with bounded fields.
+
+For the semantic induction, fix the bounded arithmetic history of
+Lemma~\ref{lem:time}. In proof-line order, verify the asserted effect
+on every subinterval carrying the corresponding word with no bottom
+pop. Each premise subinterval is present when its parent interval
+is checked. Endpoints, lists and values are bounded by the fixed
+history bounds. This formulation uses only bounded quantifiers,
+including when earlier alarms have already been recorded. It remains
+to show an actual occurrence of the final word.
+
+\section{Synchronization of the cursor}\label{sec:sync}
+
+\begin{proof}[Proof of the second witness bound in Theorem~\ref{thm:main}]
+Serialize the command word backwards, beginning with residual three.
+For tag $u$ and immediate $e$ replace the residual $w$ by
+$P(u,P(e,w))$. For $x,y\le z$, $z\ge2$, we have
+$P(x,y)\le 2z^2+2z\le z^4$. Each replacement is therefore at most
+$z^{16}$ when all inputs are at most $z$. Starting with the bound
+$2^{2^{d+6}}$, induction on the number $i$ of replacements gives
+the bound $2^{2^{d+6+6i}}$. The final cursor $k$ is at most $K$.
+It is at least three plus the length of the word since the positive
+residual strictly increases at each step.
+
+Put
+\[
+        a=k+3,\qquad b=P(0,k),\qquad m=D(a+b).
+\]
+For $k\ge3$ we have $a\le b$, $9\le b\le k^2$ and
+$m+b\le 8k^4\le N_*(d)$. We claim that the incoming cursor at
+epoch $m$ lies in $[m,m+b]$. Indeed if $z\le 2m$ but
+$U(U(z))>b$, the minimum of $P(x,y)$ at fixed $y$ is $P(0,y)$, giving
+\[
+       U(z)\ge P(0,b+1)\ge 2(a+b),\qquad
+       z\ge P(0,2(a+b))>2m,
+\]
+a contradiction. The middle inequality uses $a\le b$ and $b\ge9$.
+Apply this estimate to $z=X(m-1)$ in Lemma~\ref{lem:epochs}.
+
+At each $m+j$ for $0\le j\le b$ the two projections are
+$a+b-j$ and $j$. Thus the first tag is at least $k+3$, while
+the cursor left by this command is $U(j)\le k$ since
+$j\le b<P(0,k+1)$. The command adds at least $8(k+2)$ ordinary
+items. The next at most $k$ positive-cursor commands can remove
+at most $k$ of them. Hence the cursor is zero by the time the
+bottom is popped. In particular $r$ vanishes throughout this
+interval. From $X(m)\in[m,m+b]$ it follows successively that
+$X(m+1)=m+1$ and
+\[
+      X(m+b)=m+b=P(k+3,P(0,k)).
+\]
+
+The first command at this epoch is $\rowcmd_{k+1,0}$. It leaves
+cursor $k$ and $8(k+2)$ ordinary items. Bounded induction along
+the saved serialization identifies the following commands with
+the required word. Even one pop per command cannot reach the
+bottom during this interval. The compilation therefore supplies
+a flag. The first flag, possibly earlier, yields a physical halt
+in at most $\tau(d)$ moves by Lemma~\ref{lem:time}. Restricting
+to the tape interval for its actual time and using the prescribed
+encoding takes fewer than $\tau(d)^8$ bits. This proves the
+bound and completes the theorem.
+\end{proof}
+\clearpage
+
+\appendix
+\section{Literal instances}\label{app:tables}
+
+Each block gives the eight words, then the transition table as
+six-digit hexadecimal groups in order of working state, starting
+with state zero. The first three digits give the instruction on zero
+and the next three give it on one. Decode the integer
+$4q'+2[\text{move right}]+w$ as next label $q'$, direction and
+written bit $w$. The halt label is the number of groups.
+
+With the companion checker beside this source, the command
+\begin{verbatim}
+python -B -I -S check_controller.py
+\end{verbatim}
+replays the finite checks from the appendix alone. Appending the
+path of the \texttt{fusion} directory of \cite{fusion} additionally
+compares the decoded data with its six files \texttt{machine.tm}
+and \texttt{word.txt}, normalizing CRLF line endings to LF.
+
+
+\subsection*{140 working states}
+\begingroup\small
+\begin{verbatim}
+CA*BA*BC**+*+
+CA*+Z*C*ZC*+CA*+Z**+Z**
+BA*B*+C*+Z*CA*B*+C*+Z**
+BC*BA**+BCA*+**
+BC*AAB*+C*+Z***+
+BCA**BC*A**
+BC*ABC**+ZC*C***
+BC*AZC*+*AB*+**+
+
+09b058 0070b9 0130bc 06a011 01a016 082015 00e01b 0bc01d
+01c021 020025 024029 02802d 02c031 030035 034039 03803d
+00c041 040045 044049 04804d 04c051 050055 054059 05805d
+05c061 072067 06f06b 06f064 074067 07a07d 076077 0b4071
+07f009 037062 039044 035044 1ce1f5 08c001 02309b 08f095
+22c1dd 088091 0840cd 0590b0 23009d 066105 0ac054 0090bd
+0f4005 025050 0c7034 0c812e 032109 0d8024 0590e5 048171
+096048 0e0001 0880d5 03d044 0e8085 0a820f 1100a5 1d814d
+0cc0f1 1041fd 12f0eb 029108 10c0f3 170101 1140f5 1a60f9
+184119 1b2193 0d00f9 176059 0a004c 19e125 128135 0f0129
+0f813d 15e163 14415f 1940f1 14c149 140145 19e115 14016f
+15c22b 11c11d 164155 118169 0d3058 0c405b 11c16d 178151
+17c139 15813b 1280f9 118115 18c189 1281bb 1340f9 1a8195
+16019d 1a0185 216199 1241a9 1481ad 1b0191 1441b5 0c0131
+1f81c5 1f90dc 09c060 0ec1c9 1701cd 228030 04d1d5 0fc04c
+1c00f9 0900dd 0e81e5 1e81ec 1d01ed 0bb113 0070c5 1e1201
+2041f1 1bc1d1 1981b9 0f814d 11420d 210209 2141a5 218181
+21c121 188159 224221 1e0115
+\end{verbatim}
+\endgroup
+
+\clearpage
+\subsection*{141 working states}
+\begingroup\small
+\begin{verbatim}
+CAZ*+*+Z*AZ*+*+Z*CAZ*+*+Z*A**
+BCA*C*+*+Z*BBA*C*+*+Z**
+BA*BC**+BAC*+**
+BCA**BC*A**
+BC*ABC**+ZC*C***
+BC*ABAC*+*+Z***+
+CA*BA*BC**+*+
+CA*BAZ*+*BC*+**+
+
+09b058 0070b9 0130bc 06a011 01a016 082015 00e01b 0bc01d
+01c021 020025 024029 02802d 02c031 030035 034039 03803d
+00c041 040045 044049 04804d 04c051 050055 054059 05805d
+05c061 072067 06f06b 06f064 074067 07a07d 076077 0b4071
+07f009 037062 039044 035044 1ce1f5 08c001 02309b 08f095
+2301dd 088091 0840cd 0590b0 23409d 066105 0ac054 0090bd
+0f4005 025050 0c7034 0c812e 032109 0d8024 0590e5 048171
+096048 0e0001 0880d5 03d044 0e8085 0a81bb 1100a5 1d822d
+0cc0f1 1041fd 12f0eb 029108 10c0f3 170101 1140f5 0d00f9
+0f011d 20a121 12411d 176059 0a004c 128187 1ac119 0f81b3
+1b013d 1a616f 154145 1660f9 16e213 18e115 144151 15819b
+15015d 1b4161 114155 16813d 0d3058 0c405b 22c16d 1781a3
+13c0f1 13c181 15016d 188185 18c17d 190165 194149 198141
+13419d 14c1a1 1a4139 16222b 118127 11c187 0f81b5 0c0131
+1f81c5 1f90dc 09c060 0ec1c9 1701cd 228030 04d1d5 0fc04c
+1c00f9 0900dd 0e81e5 1e81ec 1d01ed 0bb113 0070c5 1e1201
+2041f1 1bc1d1 1b814d 1b4115 20c209 14c211 2141b1 2181ad
+21c1a9 220135 224139 15e17f 1e0115
+\end{verbatim}
+\endgroup
+
+\clearpage
+\subsection*{145 working states}
+\begingroup\small
+\begin{verbatim}
+BACZ*+*+Z**+Z*BC*+Z*+CZ*+*+Z**+Z*BACZ*+*+Z**+Z*BC*+Z***
+BCA*C*+*+Z*BBA*C*+*+Z**
+BA*BC**+BAC*+**
+BCA**BC*A**
+BC*ABC**+ZC*C***
+BC*ABAC*+*+Z***+
+CA*BAZ*+*BC*+**+
+CA*BA*BC**+*+
+
+09b058 0070b9 0130bc 06a011 01a016 082015 00e01b 0bc01d
+01c021 020025 024029 02802d 02c031 030035 034039 03803d
+00c041 040045 044049 04804d 04c051 050055 054059 05805d
+05c061 072067 06f06b 06f064 074067 07a07d 076077 0b4071
+07f009 037062 039044 035044 1ce1f5 08c001 02309b 08f095
+2401dd 088091 0840cd 0590b0 24409d 066105 0ac054 0090bd
+0f4005 025050 0c7034 0c812e 032109 0d8024 0590e5 048171
+096048 0e0001 0880d5 03d044 0e8085 0a821b 1100a5 1d823d
+0cc0f1 1041fd 12f0eb 029108 10c0f3 170101 114115 0d00f9
+0f80f1 12011d 12411d 176059 0a004c 1281b7 124135 1380f5
+13c119 158115 166145 150141 12a233 13c151 0f81af 194115
+15c159 21212b 16c165 118163 0d3058 0c405b 23c16d 118179
+17c165 180169 184161 214189 148159 1ae18f 190195 208199
+19c18d 1580f1 19e183 16a1a9 1ac0f5 1b01a5 1341b5 0c0131
+1f81c5 1f90dc 09c060 0ec1c9 1701cd 238030 04d1d5 0fc04c
+1c00f9 0900dd 0e81e5 1e81ec 1d01ed 0bb113 0070c5 1e1201
+2041f1 1bc1d1 11c193 194209 20c1b9 11c1b7 0f8215 21816d
+21c211 2201a1 22414d 20c149 22c229 230155 1a8235 1a2217
+1e0115
+\end{verbatim}
+\endgroup
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{fusion} R.~Gutin,
+\emph{Eight rows for PA, second-order arithmetic and ZF},
+21 December 2026, with \texttt{engine/Unary.md},
+\texttt{engine/Bridge.md} and \texttt{proof/POPWIP.lean}.
+\href{https://github.com/wlad-svennik/notes/tree/149f332fb84dfb1ba59ae2cac7aed308d2e6c690/fusion}{Fusion source tree},
+revision \texttt{149f332fb84dfb1ba59ae2cac7aed308d2e6c690}.
+\bibitem{earlier}
+\emph{Elementary bounds for two binary proof-search controllers},
+19 December 2026, \texttt{ControllerTransfer.tex}.
+\end{thebibliography}
+\end{document}

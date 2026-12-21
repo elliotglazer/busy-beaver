@@ -1,0 +1,1018 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amssymb,amsmath,url}
+\usepackage[bookmarks=false,hidelinks,pdfdisplaydoctitle]{hyperref}
+\hypersetup{pdftitle={The 141-state Fusion search and the ordinary consistency of second-order arithmetic}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\raggedbottom
+\newcommand{\EF}{\mathsf{EFA}}
+\newcommand{\ZZ}{\mathsf Z_2}
+\newcommand{\Con}{\operatorname{Con}}
+\newcommand{\Prf}{\operatorname{Prf}}
+\newcommand{\Prov}{\operatorname{Pr}}
+\newcommand{\Gen}{\operatorname{Gen}}
+\newcommand{\Halt}{\operatorname{Halt}}
+\newcommand{\Num}{\operatorname{Num}}
+\newcommand{\Ct}{\mathcal C}
+\newcommand{\A}{\mathfrak A}
+\newcommand{\N}{\mathcal N}
+\newcommand{\bpair}[2]{\langle #1,#2\rangle}
+\newcommand{\qq}[1]{\ulcorner #1\urcorner}
+\newcommand{\raw}{\mathrel{\sim}}
+\newcommand{\Th}{\mathsf T}
+\newcommand{\Dg}{\mathsf D}
+\newcommand{\readt}{\mathcal T}
+\newcommand{\fcode}{\ulcorner\bot\urcorner}
+\newcommand{\oldA}{\mathfrak A^-}
+\newcommand{\ConT}{\Con(\Th)}
+\newcommand{\Bnd}{\operatorname{Bnd}}
+
+\title[The 141-state search and ordinary consistency]{The 141-state Fusion search and the ordinary consistency of second-order arithmetic}
+\date{}
+\begin{document}
+\begin{abstract}
+For Gutin's eight numerical rows for second-order arithmetic we give
+two proof-theoretic reductions. Elementary arithmetic converts a
+derivation of label \(2\) to an unrestricted proof of contradiction
+in \(\ZZ\). In the other direction a single proof in \(\ZZ\) infers
+its own consistency from absence of label \(2\). The first reduction
+uses an ordered ramified hierarchy of reals and a real coding one
+orbit per table. The second constructs a countably presented Henkin
+structure and checks the full comprehension scheme on internal
+formula codes. Together with the separate controller theorem these
+give a uniform unprovability result for all numerical upper bounds
+on the step-count Busy Beaver function from 141 states onwards.
+\end{abstract}
+\maketitle
+
+\section{Statements and conventions}
+
+Write \(\Th=\ZZ\) for classical two-sorted first-order arithmetic.
+Its number axioms are the Peano axioms for \(0,S,+,\cdot\), with order
+definable. It has extensional set equality, set induction
+\[
+ (0\in X\land\forall j(j\in X\to Sj\in X))\ \to\ \forall j\ j\in X,
+\]
+and comprehension for every formula with number and set parameters,
+including formulas quantifying over sets. Formula induction follows by
+comprehension. There is no choice scheme. Proofs use the usual
+two-sorted classical sequent calculus with equality, arbitrary cuts
+and the universally closed theory axioms available as initial theorems.
+Use reflexivity and capture-free substitution of equals in arbitrary
+formulas. With atomic equality rules one derives these substitution
+sequents by formula induction, combining the two directions for child
+formulas by cuts and renaming eigenvariables at quantifiers.
+A proof can be a list of sequents with backward references. Unfolding
+such a list into a tree costs at most an exponential in the list size
+up to polynomial factors. We use ordinary syntactic consistency
+\(\ConT=\neg\Prov_{\Th}(\fcode)\), where \(\bot\) can be \(0=S0\).
+The number sort of a model need not be standard.
+
+Put \(\EF=I\Delta_0+\exp\). Use binary strings with length delimiters
+for syntax and proof lists, with elementary string operations.
+Exponentiation and coding in \(\Th\) are understood by their standard
+arithmetic definitions. Fixed elementary functions may be used by
+definitional extension. Let \(\Gen(2)\) be the existence of a numerical
+derivation in Section~\ref{sec:rows}, and put \(\Dg=\neg\Gen(2)\).
+
+\begin{theorem}\label{main}
+For the physical row order of \texttt{Z2\_141},
+\begin{align}
+ \EF&\vdash \ConT\longrightarrow\Dg, \label{upper}\\
+ \Th&\vdash \Dg\longrightarrow\ConT. \label{lower}
+\end{align}
+The second line denotes one proof for the fixed sentence \(\Dg\).
+\end{theorem}
+
+For the step bound, let \(\Bnd(n,b)\) say every blank-start binary
+\(n\)-working-state machine on a two-way tape that halts does so by
+step \(b\). The halt state is excluded from the count. Write
+\(\qq{\Bnd(\dot n,\dot b)}\) for the elementary function substituting
+the numerals for its two arguments.
+
+\begin{corollary}\label{bb}
+With the controller theorem of \cite[Theorem~1]{controller},
+\[
+ \EF+\ConT\ \vdash\
+ \forall n\ge141\,\forall b\
+ \neg\Prov_{\Th}\bigl(\qq{\Bnd(\dot n,\dot b)}\bigr).
+\]
+\end{corollary}
+
+The controller theorem is the sole machine-level input. This note
+supplies the numerical reductions. It is a paper proof. In particular
+the consistency implications above are not conclusions drawn from a
+semantic equivalence in a stronger foundation.
+
+\section{The exact numerical calculus}\label{sec:rows}
+
+We use the rows of Gutin \cite{gutin}, in the order of
+\texttt{machines/Z2\_141/word.txt}. For natural numbers put
+\[
+ P(x,y)=\tfrac12(x+y)(x+y+1)+y,\quad I(x,y)=2P(y,x),
+ \quad E(x,y)=I(x,y)+1.
+\]
+An atom \(x\raw y\) has code \(I(x,y)\). A sequent with no premises
+has its conclusion's code. Prefixing a premise of code \(u\) to a
+sequent of code \(v\) gives \(E(u,v)\). Numerical application associates
+to the left. In this section and in expressions for names write
+\[
+\begin{gathered}
+ fx=I(x,f),\quad [x,y]=E(y,x),\quad Q(a)=[0,a],\quad H(c)=c0,\\
+ T(x,y)=0[x,y],\qquad D(x,y,t)=T([x,t],y).
+\end{gathered}
+\]
+All eight rows require \(c>0\), and only the last also requires
+\(a>0\). The parameters \(a,b\) otherwise range over all numbers.
+\begin{align*}
+ 1\quad &\vdash T(Q(a),T(Q(a),c))\raw a(T(Q(a),c)),\\
+ 2\quad &\vdash D(c,b,ac)\raw D(c,b,ab),\\
+ 3\quad &\vdash [cb,ab]\raw [c,a]b,\\
+ 4\quad &\vdash (ac)b\raw a(cb),\\
+ 5\quad &\vdash cb\raw (cH(c))([cb,a]),\\
+ 6\quad &b\raw c\ \vdash a\raw D(c,b,a),\\
+ 7\quad &c\raw a,\ b\raw a\ \vdash b\raw c,\\
+ 8\quad &c\raw a\ \vdash Q(a)b\raw[c,b].
+\end{align*}
+The initial fact is \(\vdash 0\raw0\), with code zero. The rule from
+earlier labels \(E(x,y)\) and \(x\), in that order, adds \(y\).
+Use the companion's finite list of records with fields
+\[
+ (\text{kind},\text{output},\text{row},a,b,c,\text{first index},
+       \text{second index})
+\]
+after a leading one. A field \(x\) is written \(1^x0\).
+Kinds \(0,1,2\) are seed, row and inference. Lines and rows start
+at one and unused fields are zero. Let \(\Num(d)\) check
+such a derivation ending in \(2\), so that
+\(\Gen(2)\equiv\exists d\,\Num(d)\).
+Equivalently the rule pops the first premise of a sequent on receiving
+a proof of that premise without hypotheses. The equivalence costs
+bounded induction on the list. Each starting row is a sequent of
+length at most two in its premise list. A matching odd label must be
+a nonempty list and its first field an atom. An earlier matching
+even label must be a fact. Uniqueness follows by inverse Cantor pairing.
+The output \(2=I(0,1)\) therefore means \(\vdash0\raw1\).
+
+For reproducibility here is the postfix input, with \(A,B,C,Z\)
+pushing \(a,b,c,0\), respectively. Concatenation \(uv*\) constructs
+\(I(u,v)\) and \(+\) increments the top.
+\begin{verbatim}
+CAZ*+*+Z*AZ*+*+Z*CAZ*+*+Z*A**
+BCA*C*+*+Z*BBA*C*+*+Z**
+BA*BC**+BAC*+**
+BCA**BC*A**
+BC*ABC**+ZC*C***
+BC*ABAC*+*+Z***+
+CA*BA*BC**+*+
+CA*BAZ*+*BC*+**+
+\end{verbatim}
+The lengths are \(29,23,15,11,16,16,13,16\). In particular the
+discard at \(a=0\) affects the prefix rule in this ordering.
+
+\section{An ordered class of reals inside \(\ZZ\)}\label{sec:hull}
+
+In the construction of \eqref{upper} a preimage must be chosen
+uniformly for each fixed definable map. A different application of
+comprehension must collect its iterates into one real. We give a
+direct argument for both requirements. It uses the idea of a
+Skolem hull and condensation, familiar from constructibility
+arguments such as \cite[\S\S8--9]{kl}. The hierarchy below is built
+from reals and a distinguished order relation. We will need the
+syntactic uniformity of its proof.
+
+A real means a set of numbers. A sequence of reals is coded by a
+real with numbered columns using \(P\). A countable structure here
+has its sorts and relations coded on number domains. In \(\ZZ\)
+such a structure has a satisfaction real for all internal formulas
+and finite assignments. Evaluate terms by finite lists and construct
+truth simultaneously for each depth by recursion on depth.
+Quantifier clauses range over the coded sorts. For varying languages
+below the symbols and their interpretations are also number-indexed.
+
+We recall why no choice enters this recursion or its transfinite
+version. Given a coded well-order on a subset of the numbers, suppose
+a formula specifies a unique next real for each coded prior history.
+Use induction along the order on the assertion that a solution through
+a given position exists and is unique. Two partial solutions agree
+on their common initial segment by the first possible disagreement.
+Before a position \(s\), form the prior history by comprehension,
+putting a bit into column \(t<s\) if some solution through \(t\) puts
+it there. The induction hypothesis makes this the unique compatible
+history, to which the next column can be appended. The same union
+gives a solution on the whole field. Induction along the order follows
+by comprehension of the counterexamples. These proofs apply to
+well-orders in the sense of \(\ZZ\).
+
+\begin{lemma}[Ordered comprehension]\label{hull}
+There are fixed formulas defining a class of reals \(\Ct\) and
+a strict linear order \(\prec\) on it. Let \(\A\) have all numbers,
+the reals of \(\Ct\), arithmetic, membership and this order.
+\begin{enumerate}
+\item For each fixed ambient formula defining a nonempty subclass
+of \(\Ct\), \(\ZZ\) proves that the subclass has a least element.
+\item For each formula \(\varphi(j,\bar a,\bar X)\) of the language
+of \(\A\), with \(\bar X\) from \(\Ct\), \(\ZZ\) proves
+\[
+ \exists Y\in\Ct\ \forall j\,
+   (j\in Y\ \leftrightarrow\ \varphi^{\A}(j,\bar a,\bar X)).
+ \tag{OC}
+\]
+Here the superscript denotes syntactic relativization using the
+two fixed formulas. There is an elementary construction of proofs of
+these instances whose correctness on formula codes is provable in
+\(\EF\).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Begin with the one real \(o=\varnothing\). Along any countable coded
+well-order, at each position take the two-sorted structure on the
+numbers and all prior reals, including \(o\), with their existing
+order. Append all new subsets of numbers definable over this structure
+using its language and parameters. A description consists of a formula
+with one distinguished number variable, a number-parameter tuple and
+an old-real tuple of the required lengths. Compare first by the
+natural code of the formula together with the number tuple, then
+lexicographically by the finite real tuple using the old order.
+Order new reals by their least descriptions, leaving all old reals
+first. This is a well-order. For a nonempty coded set of descriptions
+first minimize the natural part. Then minimize successive coordinates
+among extendible prefixes, using number induction on the tuple length.
+This also handles internally finite lengths. At a union, minimize the
+birth position first, with the seed preceding all positions.
+
+Each step is a unique operation on countable codes. For example,
+index new reals by the position and the code of their least
+description, with the old real entries referred to by their indices.
+Use the prior structure's satisfaction real to form the candidates
+and compare them extensionally. Use a special index for \(o\).
+These operations use comprehension. The recursion just proved
+produces the complete trace. In particular a position adding no new
+real causes no difficulty.
+
+Any two coded well-orders are comparable by an initial isomorphism.
+Indeed, take by comprehension the pairs admitting an isomorphism
+between their strict initial segments. Such maps agree where both
+are defined by least disagreement. Their union, with the matching
+endpoints, exhausts at least one order, since otherwise the two
+least omitted positions also match. Along this comparison the traces
+agree as ordered collections of actual reals. At each step the old
+structures are isomorphic by identity on the reals, hence their
+satisfaction relations agree under recoding by induction on syntax.
+Descriptions then give the same new reals in the same order.
+
+Define \(\Ct\) by occurrence in some such trace, and \(X\prec Y\)
+by occurrence in that order in a common trace. These are formulas
+of \(\ZZ\). Every trace is an initial segment of the resulting
+order on reals. Given a witness to nonemptiness in part 1, take one
+trace containing it and minimize over the coded elements of that
+trace by comprehension. This gives a global minimum.
+
+For \(X\in\Ct\), \(X\ne o\), write \(\oldA_X\) for the structure
+just before the stage adding \(X\). The prior-domain relation,
+sameness of birth stage and the canonical description of \(X\)
+are well defined by comparison of traces. Satisfaction over
+\(\oldA_X\), for variable formula codes and actual prior parameters,
+is a single ambient predicate. Use a trace through \(X\) and the
+satisfaction real of its prior structure. All these auxiliary
+predicates belong to the ambient argument. The language in (OC)
+contains only arithmetic, equality, membership and \(\prec\).
+
+Fix \(\varphi\), using negation, conjunction and existential
+quantifiers as primitives. Build a countably coded collection
+\(H\subseteq\Ct\) containing \(o,\bar X\) and closed under the
+following operations. Number inputs are arbitrary throughout.
+\begin{enumerate}
+\item For each set existential subformula of \(\varphi\) with
+arguments from the indicated sorts, return its least witness in
+\(\A\) if it holds.
+\item Given \(X\ne o\) and parameters in \(\oldA_X\), for every
+coded set existential over \(\oldA_X\), return the least witness
+there if it holds.
+\item Given the same level and a description over it, return the
+real it defines, whether old or new at that position.
+\item Given a nonseed \(X\), return any specified real component of
+its least description at birth.
+\end{enumerate}
+Use \(o\) on invalid inputs and failures. All operations are total
+and single-valued by what was proved above. The first item is a
+finite list of formulas, with the indicated relativizations inserted
+literally. Only the local second and third items require satisfaction
+for a variable formula.
+
+For the construction of \(H\), code finite closed terms by numbers,
+permitting a finite list of argument terms and arbitrary numeric
+inputs. A finite evaluation is a real joining the values of all
+nodes in postorder. Induction on the length of the evaluated prefix
+gives existence and uniqueness, since one more column can be
+appended by comprehension. Comprehension now joins the output bits
+for all term codes, using existence of a finite evaluation to specify
+each bit. The columns enumerate \(H\). A finite tuple of elements of
+\(H\) can be supplied at once by taking least term indices and forming
+a finite number list by induction. This proves closure for variable
+finite arities. No sequence of arbitrary real witnesses was chosen.
+
+Consider the structure on all numbers and \(H\) with the restricted
+order. The first item makes the evaluations of \(\varphi\) and its
+subformulas agree there and in \(\A\), for assignments in the smaller
+structure. This is a finite argument on subformulas. Number witnesses
+are automatic. For each nonseed \(X\in H\), the second item gives the
+stronger local assertion that the restriction of \(\oldA_X\) to its
+reals in \(H\) agrees with \(\oldA_X\) on \emph{all} coded formulas
+with restricted parameters. Here both structures are countably
+coded, so induction on internal syntax applies to their satisfaction
+reals.
+
+Code the ordered birth stages represented by nonseed members of \(H\)
+using the least term index per birth class. This is a coded well-order.
+For example, for a nonempty subcollection take the globally least
+real from the corresponding members of \(H\), using part 1. Run the
+hierarchy along this order. We claim the result is precisely \(H\)
+with its restricted order. Induct along the retained stages. Just
+before the stage represented by \(X\), the induction hypothesis gives
+exactly the old part of \(H\) in \(\oldA_X\). A description over
+this part gives the same real on the original level by local
+agreement. By the third closure operation that real belongs to \(H\).
+If it was already old in the original hierarchy it is already
+present here. Conversely every member of \(H\) born at this stage
+has its original least description available by the fourth operation.
+It is still least because each competing restricted description
+evaluates identically on the original level. The order thus agrees
+too. This proves the claim, allowing omitted stages between retained
+ones.
+
+Append one position to this coded well-order. The real defined by
+\(\varphi\) over the reconstructed structure belongs to the extended
+trace, even if it already occurred. Finite agreement with \(\A\)
+gives (OC).
+
+
+\smallskip
+\noindent\emph{Proof generation.}
+Here are details of the uniformity claim. The trace, comparison and
+local satisfaction arguments are fixed proofs. For the least-element
+argument use one fixed proof with an extra predicate symbol, allowing
+its occurrence in comprehension. Substitution of an ambient formula
+for this symbol gives ordinary instances by capture-free renaming.
+The parameters inserted by substitution remain free throughout the
+block and are generalized at its end. Reserve disjoint eigenvariables
+before substitution, and instantiate comprehension with the resulting
+matrices, including these parameters.
+Likewise prove once the hull construction and reconstruction with
+one extra operation graph \(\Omega\) on a number and a joined finite
+tuple of reals, assuming it returns a unique member of \(\Ct\) for
+every legitimate input. The other three local operations remain
+fixed. This theorem supplies a coded reconstructed trace containing
+the parameters and closed under \(\Omega\).
+
+For input \(\varphi\), insert for \(\Omega\) a disjunction indexed by
+the set existential occurrences, with the index, number arguments
+and tuple length in the numeric input. Each branch states that the
+output is the least witness for that specific relativized formula,
+with the default clause as above. Prove totality and functionality by
+the least-element template and case distinction. After the fixed
+hull proof is instantiated, print one agreement sequent per subformula
+for assignments in the hull. The set existential step uses the
+appropriate closure branch and the child sequent. The other steps
+use the defining clauses of countable satisfaction. The final step
+uses the trace extension at the input formula code. The syntax
+identities for each particular code are elementary calculations
+on strings. In particular the fixed hull theorem asserts no global
+agreement for an arbitrary new predicate on the ordered class.
+
+To make the size assertion explicit, let \(l\) be input string
+length. Number variables freshly in blocks by occurrence. Each
+relativization inserts fixed formulas at nodes of the parse tree.
+The list of subformulas and the supply of parameter places have
+length at most polynomial in \(l+1\). Graph substitution into a
+fixed proof copies the graph only a fixed number of times, after
+renaming. Case distinctions and the subformula proof list use at
+most polynomially many such blocks, apart from spelling numerals and
+verifying fixed elementary syntax operations. Numerals for strings
+of length polynomial in \(l+1\) cost at most singly exponential even
+in unary. Each fixed bounded computation can be proved by writing
+the intermediate values and expanding bounded quantifiers, at a
+fixed elementary cost. Hence there is a bound by a tower of twos of
+fixed height in a polynomial in \(l+1\), including string codes.
+With these bounds, bounded induction in \(\EF\) checks each
+substitution, the list of alternatives and then the proof records
+through each parse node. In this verification the induction invariant
+is that the printed prefix passes the local proof checker and has the
+specified concluding sequents. It makes no assertion about truth in
+\(\A\). This also explains why the use of a separate formula in each
+instance is legitimate for nonstandard input proof codes.
+\end{proof}
+
+\section{From a finite numerical proof to a contradiction}\label{sec:real}
+
+We work with the language of \(\A\) from Lemma~\ref{hull}.
+In this section \(x,y,t\) denoting points range over \(\Ct\).
+Use disjoint tags, with point pair and sequence code given by
+\[
+ \begin{split}
+ \bpair{x}{y}&=\{0\}\cup\{2i+2:i\in x\}\cup\{2i+3:i\in y\},\\
+ K(s)&=\{1\}\cup\{2+P(i,j):j\in s_i\}.
+ \end{split}
+\]
+Both avoid \(o\). A pair has bit 0 present and bit 1 absent.
+A table has bit 0 absent and bit 1 present. Every such tagged real
+has its components or columns in \(\Ct\) by (OC). The projection
+\(U\) takes the first component of a pair, with default \(o\).
+Define a fixed reader \(\readt\) by
+\begin{itemize}
+\item \(\readt(\bpair{x}{t},y)=t\) if \(x=y\), and \(o\)
+otherwise,
+\item \(\readt(K(s),y)=s_{i+1}\) for the least \(i\) with \(s_i=y\),
+and \(o\) when no such \(i\) exists,
+\item \(\readt(v,y)=o\) on remaining tags.
+\end{itemize}
+All these are graphs in the language of \(\A\). Graph notation for
+functions abbreviates existentially bound intermediate values.
+
+\begin{lemma}[One orbit]\label{orbit}
+For each definable total map \(f:\Ct\to\Ct\), with parameters, there
+is a table \(d\ne o\) such that
+\begin{equation}\label{orbit-law}
+                 \readt(d,\readt(d,y))=f(\readt(d,y))
+                 \qquad(y\in\Ct).
+\end{equation}
+The corresponding implication from total functionality of a given
+graph has an elementary proof generator in \(\ZZ\), verifiable in
+\(\EF\).
+\end{lemma}
+
+\begin{proof}
+Using (OC), form codes of finite sequences in \(\Ct\) by joining
+their columns, taking empty columns beyond the indicated length.
+Induct on \(i\) for existence and uniqueness of the prefix
+\(s_0=o,\ s_{j+1}=f(s_j)\) through \(i\). One application of the
+total map and one column extension prove the step. Apply (OC) to
+the formula saying bit \(j\) belongs to the last member of such a
+prefix through \(i\), with the table tag and pairing of indices
+as above. This gives \(d=K(s)\) for the entire orbit. Every reading
+belongs to the orbit, including the default. At any member the
+reader returns its \(f\)-image, independently of repetition.
+This proves \eqref{orbit-law}. There are only fixed templates here, with a
+finite number of invocations of Lemma~\ref{hull} at formulas
+obtained by substituting the graph. Formula induction is available
+in the ambient theory after relativization.
+\end{proof}
+
+\subsection{A simultaneous finite assignment}
+
+Take a derivation ending in \(2\) and let \(B\ge 1\) bound all its
+raw names and subnames. It suffices to include its labels, the
+row parameters and \(1\) in the maximum. Each positive even name
+has a unique expression \(fx\), each odd one a unique expression
+\([x,y]\), and their components are strictly smaller. The only
+zero application is \(00=0\).
+
+Use variables \(p_i,d_i\) for the point and table of each name
+\(i\le B\). Define a formula for the graph \(F_i\) of its action
+using earlier graph formulas and point variables. The following
+instructions describe the formulas and the constraints to be
+proved. In the display \(f,x,y,b\) are raw names and \(t\) is a
+point.
+\[
+\begin{array}{c|c|l}
+ i &p_i& F_i(t)\\ \hline
+ 0&o&\readt(v,w)\text{ if }t=\bpair{v}{w},
+                  \text{ else }o\\
+ fx,\ x>0& F_f(p_x)&F_f(F_x(t))\\
+ f0,\ f>0& F_f(p_0)&
+    \text{least }z\text{ with }F_f(z)=U(t),\text{ else }o\\
+ {[x,y]},\ x>0&\bpair{p_x}{p_y}&\bpair{F_x(t)}{F_y(t)}\\
+ Q(0)=1&d_0&U(t)\\
+ Q(b),\ b>0&d_b&\bpair{p_b}{t}
+\end{array}
+\]
+In particular the point of \(1\) is a table and its action is a
+projection. The two roles of a name are distinct. The minimum uses
+\(\prec\), so the graph formula itself is in the language of \(\A\).
+Totality follows from Lemma~\ref{hull}, part 1.
+At every stage require that \(d_i\) be a table satisfying \eqref{orbit-law}
+for \(F_i\). The fixed reader has already been defined independently
+of these choices.
+
+For precision, let \(\Theta_i\) be the conjunction through \(i\)
+of the point equations, membership of all variables in \(\Ct\),
+total functionality of the graph formulas, and the table requirements.
+Each stage gives a proof
+\[
+ \Theta_{i-1}\ \longrightarrow\
+       \exists p_i,d_i\ \Theta_i,
+ \qquad \Theta_{-1}=\top .
+\]
+Use earlier functionality for the point equation, the displayed
+graph clause for functionality, and Lemma~\ref{orbit} for the table.
+Joining these sequents with cuts gives the existential closure of
+\(\Theta_B\). This construction uses a separate finite proof for
+the given bound. It does not form a truth predicate for a
+number-indexed family of formulas over \(\A\).
+
+\subsection{Verification under \(\Theta_B\)}
+
+Interpret \(u\raw v\) by \(p_u=p_v\). Interpret a pending sequent
+by the implication from the conjunction of its premises to its
+conclusion. The equality \(p_{fx}=F_f(p_x)\) includes \(00=0\)
+because \(F_0(o)=o\). A pair with positive first name has point
+\(\bpair{p_x}{p_y}\). Thus \(T(x,y)\) reads
+\(\readt(p_x,p_y)\) for \(x>0\). These identities apply whenever
+the indicated expressions are in the finite assignment.
+
+\begin{enumerate}
+\item The index \(Q(a)\) is positive and has point \(d_a\).
+Both readings are genuine. Apply \eqref{orbit-law} with \(y=p_c\), including
+the case \(a=0\).
+\item For \(c>0\), \(D(c,b,t)\) has point \(p_t\) if \(p_c=p_b\)
+and \(o\) otherwise. In the first case \(F_a(p_c)=F_a(p_b)\).
+\item Since \(cb>0\), the left point is
+\(\bpair{F_c(p_b)}{F_a(p_b)}\), as is the right by the action
+of \([c,a]\).
+\item The action of \(ac\) is \(F_a\circ F_c\) because \(c>0\).
+\item Both \(cb\) and \(H(c)\) are positive. The action of
+\(cH(c)\) is \(F_c\circ F_{H(c)}\). At the pair
+\(\bpair{F_c(p_b)}{p_a}\) the projection is in the range of
+\(F_c\). Its chosen preimage maps to \(F_c(p_b)\).
+\item If \(p_b=p_c\), the pair reading in item 2 returns \(p_a\).
+\item Equality with a common target gives the required equality.
+\item The guard \(a>0\) makes \(F_{Q(a)}\) prefix \(p_a\).
+Under \(p_c=p_a\) the two pairs are equal since \(c>0\).
+\end{enumerate}
+The initial fact holds, and each detachment is ordinary implication
+elimination after conjunction bookkeeping. The last sequent asserts
+\(o=p_1=d_0\), contradicting the table tag. Discharge the finite
+assignment using its existential closure.
+
+\subsection{The elementary bound}
+
+We spell out the resource issue because an argument assigning actions
+to externally standard names alone would not establish \eqref{upper}.
+From the input \(d\), first parse the proof, bounding \(B\) as above.
+Construct the strings of graph formulas through \(B\) in order.
+Retain the earlier point variables as variables. Encode each
+composition by intermediate variables and each minimum by the
+input-output formula, exclusion of smaller witnesses, and its
+default case. Each graph clause inserts only a fixed number of
+copies of earlier formulas. For instance, numbering bound variables
+by paths in the expansion tree, the tree has height at most
+\(B+1\) times a constant and bounded branching. Its node addresses
+need only polynomially many bits in \(B+1\). Consequently even
+fully expanded formulas and \(\Theta_i\)'s have length at most
+\(2^{p(B+1)}\) for a fixed polynomial \(p\), increasing \(p\) to
+cover small inputs. The expansion can be printed by a bounded
+scan of the addresses, or by bounded string recursion.
+
+Use the fixed templates above for each stage, invoking the proof
+generators at the resulting graph strings. The proof output from
+one invocation is never used as a formula for the next invocation.
+The nesting depth of generator calls is fixed independently of
+\(B\). Concatenate the resulting proof blocks and the local
+row and detachment proofs, referencing earlier sequents with cuts.
+For a proof of length \(r\), the number of blocks is bounded by a
+polynomial in \(r+B+1\), and by Lemmas~\ref{hull} and \ref{orbit}
+their combined string codes have a fixed-height elementary bound
+in \(d+1\). This bound includes any final unfolding into proof trees.
+
+These bounds give an elementary algorithm \(g\), arbitrary on
+invalid inputs. In \(\EF\), bounded induction first verifies the
+parsed labels, then the graphs and the proof prefixes ending with
+each existential closure, and finally the proof prefixes with the
+translated lines under \(\Theta_B\). For each of the six name forms
+the premises of its fixed proof block are either earlier conjuncts,
+a verified instance from the two lemmas, or elementary syntax
+identities. For the eight row forms the identities are exactly the
+ones checked above. A detachment references the two earlier
+translations with the same atom by inverse pairing. These are
+bounded assertions about strings and local rule checks with all
+scratch lists bounded by the preceding estimate. Thus
+\[
+    \EF\vdash\forall d\,\bigl(\Num(d)\to
+          \Prf_{\Th}(g(d),\fcode)\bigr).
+\]
+This gives \eqref{upper}.
+
+
+\section{A countable point structure from absence of the alarm}
+\label{sec:points}
+
+For \eqref{lower} we now reason entirely in \(\Th\) under \(\Dg\).
+The point and path arguments follow Gutin \cite{gutin}. We give
+the constructions on codes and specify the induction needed for
+an internal soundness proof.
+
+\subsection{Removing the exceptional name}
+
+By comprehension let \(x\raw y\) mean numerical derivability of
+the fact \(x\raw y\). The row implications hold by concatenating
+proofs, reindexing their lines and detaching in order. The relation
+need not be treated as symmetric at raw name zero. Instead start
+with a row 5 instance \(r\raw s\) with \(r,s>0\), for example from
+\(a=b=c=1\). Row 7 with this premise twice gives \(r\raw r\).
+Then row 6 gives \(x\raw D(r,r,x)\). Filling both slots of row 7 with this
+premise yields
+\(x\raw x\) for \(x>0\). The initial fact covers zero. On positive
+names row 7 gives symmetry by reflexivity at the target and then
+transitivity by symmetry.
+
+If \(b\raw c\) and \(c>0\), put \(L=D(c,b,ab)\) and \(J=D(c,b,ac)\).
+Rows 6 and 2 give
+\[
+        ab\raw L,\qquad ac\raw J,\qquad J\raw L .
+\]
+Row 7 gives \(ab\raw J\) and then \(ab\raw ac\), since \(J,ac>0\).
+This works at \(ab=0\). For \(x>0\) row 8 gives
+\(Q(x)b\raw[x,b]\) between positive names. Application as just
+proved thus allows changing the second input of a pair along an
+edge with positive target. Row 8 also allows changing its positive
+first input between equivalent positive names.
+
+Put \(z=D(1,1,0)\), so \(0\raw z\) by row 6. If \(0\raw x\)
+with \(x>0\), change the second input in \([1,0]\), then the first
+in \([[1,0],1]\), then apply the name \(0\). This gives
+\(z\raw D(1,1,x)\). Also \(x\raw D(1,1,x)\), so \(x\raw z\).
+In particular \(z\) and \(1\) are inequivalent, since otherwise
+\(0\raw z\) and \(1\raw z\) give the excluded \(0\raw1\).
+
+Write \(\rho(0)=z\), \(\rho(i)=i\) for \(i>0\). On positive
+names the equivalence respects the operations \([x,y]\) and
+\(x\mapsto\rho(ax)\) for all raw names \(a\). Indeed for positive
+\(x\) the application \(ax\) is positive, and the case of changing
+a zero input to \(z\) is covered by the preceding paragraph.
+
+\subsection{A maximal congruence without a choice principle}
+
+Enlarge the equivalence to a congruence maximal subject to separating
+\(z,1\). Enumerate all positive pairs by numbers. Accept the next
+pair just when adding it to previously accepted pairs and the
+original equivalence does not generate \(z=1\) by finite equivalence
+and operation-congruence rules. This is a definite arithmetic test
+relative to the coded relations, using a quantifier over finite
+derivations. Recursion on the natural numbers with unique next
+decision gives the sequence. Take finite derivability from the
+accepted pairs and the original relation. Each finite derivation
+uses pairs from some bounded initial stage, by a maximum of their
+indices, so separation persists. A rejected pair in any extension
+would already force the forbidden equality. This proves maximality
+for coded congruences, which suffices below.
+
+Use the least positive representative of each new class as a point.
+Write \(V\) for the number domain of representatives and
+\(\pi(i)\) for the representative of \(\rho(i)\). Set
+\(p=\pi(0), q=\pi(1)\), so \(p\ne q\). The quotient carries
+pairing \(\bpair{x}{y}\) and unary maps \(F_a\) satisfying
+\[
+ \pi([i,j])=\bpair{\pi(i)}{\pi(j)}\quad(i>0),\qquad
+ F_a(\pi(j))=\pi(aj)\quad(j\ge0).
+\]
+For \(j=0\) these use \(0\raw z\) and uniqueness of the positive
+class related to zero. No identity of actions follows just from
+identity of the points of their names. In this section define the
+point operations
+\[
+  T(x,y)=F_0(\bpair{x}{y}),\qquad D(x,y,t)=T(\bpair{x}{t},y).
+\]
+In particular rows 6, 2 and 1 give, for all points and raw \(a\),
+\begin{gather}
+ D(x,x,t)=t,\qquad D(x,y,F_a(x))=D(x,y,F_a(y)),\label{coll}\\
+ T(d,T(d,y))=F_a(T(d,y)),\qquad d=\pi(Q(a)).\label{inv}
+\end{gather}
+For \eqref{coll} use positive representatives, with a reflexive
+premise for row 6. In \eqref{inv} use the positive raw index \(Q(a)\).
+
+\subsection{Maps and truth values}
+
+Call an action represented if it has a numerical name. For now
+use positive names. Rows 3 and 4 supply pointwise pairing and
+composition. In row 4 the outer name can even be zero. Row 8
+supplies each prefix \(g_x(t)=\bpair{x}{t}\), injective by
+\eqref{coll}. For \(f=F_c\), \(c>0\), write \(h_c=F_{H(c)}\).
+Row 5 with row 4 gives
+\[
+       f(h_c(\bpair{f(t)}{y}))=f(t).
+\]
+Here \(cb>0\) and \(H(c)>0\) are the needed raw side conditions.
+For an injective prefix \(g_x=F_c\) this shows that
+\(h_c(\bpair{g_x(t)}{g_x(t)})\) represents the identity. Use
+a positive identity name \(e\) in the same equation to obtain a
+represented projection \(U=h_e\) with \(U(\bpair{t}{y})=t\).
+Composition with the identity gives a positive name even for
+\(F_0\). We obtain constants by composing \(U\) with prefixes,
+the second projection \(R(t)=T(t,U(t))\), and for each represented
+\(f=F_c\) with \(c>0\) a represented map \(r_f\) satisfying
+\begin{equation}\label{ret}
+ r_f(v)=h_c(\bpair{v}{v}),\qquad f(r_f(f(t)))=f(t).
+\end{equation}
+
+For distinct \(x,y\), let \(e_{xy}(t)=D(x,y,t)\), and set
+\[
+ u\equiv v\quad\Longleftrightarrow\quad
+   \forall a\ e_{xy}(F_a(u))=e_{xy}(F_a(v)).
+\]
+This is a coded congruence. Composition handles unary operations
+and pairing with a fixed point in either coordinate is represented.
+By \eqref{coll} it identifies \(x,y\). Its pullback is a proper
+extension of the separating congruence, so it identifies \(p,q\).
+In particular \(D(x,y,p)=D(x,y,q)\). Set
+\[
+ h(t)=D(p,q,t),\qquad k=h(p)=h(q).
+\]
+The same congruence for \(p,q\), applied to the represented map
+\(t\mapsto D(t,q,p)\), gives \(h(k)=h(p)=k\).
+Choose \(m\in\{p,q\}\) different from \(k\). Then
+\[
+ J(x,y,t)=D(D(x,y,p),D(x,y,q),t)
+\]
+returns \(t\) for distinct inputs and \(h(t)\) for equal inputs.
+On the truth values \(m\) (true) and \(k\) (false), \(h\) returns
+\(k\). Thus \(J(x,y,m)\), \(J(B,m,m)\) and \(J(B,k,C)\)
+give inequality, negation and conjunction respectively, by
+represented operations on the input tuple.
+
+\subsection{Uniform definability on the coded domain}
+
+Use the first-order language of equality, pairing, all unary
+symbols \(F_a\), and constants for points, with quantifiers over
+\(V\) only. There is one coded signature and one interpretation
+real for all its symbols. Definable in Sections~\ref{sec:points}
+and \ref{sec:paths} means specified by a formula code and parameters
+in this structure. Its satisfaction real exists as in
+Section~\ref{sec:hull}.
+
+\begin{lemma}\label{tests}
+In \(\ZZ\), for every internal point-formula code there is a
+represented test on tuples and a represented choice of a witness
+whenever the last variable can be instantiated. In particular
+every definable total unary map is represented.
+\end{lemma}
+
+\begin{proof}
+Encode an additional variable by appending it to the right, so a
+tuple code \(s\) extended by \(y\) has code \(\bpair{s}{y}\).
+Use successive \(U,R\) as total decoders even off the pair range.
+Every finite assignment has a code by induction, and every input
+decodes to an assignment of the given length. Variables are
+represented projections, constants are represented, and induction
+on terms uses pairing and composition. For atomic tests and
+Boolean operations use \(J\). For the existential step let
+\(B(\bpair{s}{y})\) be the represented child test, and use
+\[
+ g(t)=\bpair{U(t)}{B(\bpair{U(t)}{R(t)})},\qquad
+ w=r_g(\bpair{s}{m}).
+\]
+Test \(g(w)=\bpair{s}{m}\). A witness puts this pair in the range
+of \(g\), giving the equality by \eqref{ret}. Conversely equality gives
+\(U(w)=s\) and \(R(w)\) as a witness, even when \(w\) is outside
+the pair range. The selector is represented. These arguments are
+number inductions on coded terms and formulas, using the
+satisfaction real and the number-indexed action table. They assert
+existence of a numerical name at each node. Functional graphs give
+the last claim by uniqueness, taking a unary argument as its own
+tuple code.
+\end{proof}
+
+
+\section{Paths, arithmetic and proof soundness}\label{sec:paths}
+
+\subsection{Coding an inductive class with a specified start}
+
+Define three families of classes by the point formulas
+\begin{align*}
+ C_d(x)&\ \longleftrightarrow\ \exists y\ T(d,T(d,y))=x,\\
+ A_e(x)&\ \longleftrightarrow\
+        \exists d,t\ (C_e(\bpair{d}{t})\land C_d(x)),\\
+ Y_e(x)&\ \longleftrightarrow\ A_e(\bpair{x}{p}).
+\end{align*}
+Each \(C_d\) is nonempty. For \(d\) as in \eqref{inv}, with
+\(f=F_a\), let \(B\) be the range of \(T(d,-)\). Then \(T(d,-)\)
+agrees with \(f\) on \(B\), and \(C_d=f[B]\subseteq B\). Thus
+\(C_d\) is closed under \(f\).
+
+Let \(X\) be a nonempty definable class closed under a definable
+map \(g\) on \(X\). Extend \(g\) outside \(X\) by a fixed element
+of \(X\). By Lemma~\ref{tests} the extension is represented, so
+there is a \(C_d\) contained in \(X\) and closed under \(g\).
+In particular a nonempty definable invariant class with no proper
+nonempty definable invariant subclass equals some \(C_d\).
+
+Fix \(r\in X\). A path consists of a field \(C_d\subseteq X\)
+and endpoint \(t\), with \(r,t\in C_d\). Require that the field
+be closed under \(h_t\), which sends \(t\) to \(r\) and otherwise
+agrees with \(g\), and have no proper nonempty subclass of the
+form \(C_b\) closed under \(h_t\). This is a point formula on
+the path code \(\bpair{d}{t}\). The preceding paragraph upgrades
+minimality to all definable invariant subclasses. Conversely
+minimality among definable subclasses ensures a nonempty definable
+invariant field has a code. In particular \(\{r\}\) with endpoint
+\(r\) is a path.
+
+A path with field \(L\) has an extension with field containing
+\(L\cup g[L]\). If \(w=g(t)\in L\), keep the path. Otherwise
+adjoin \(w\) and take \(w\) as endpoint. Under \(h_w\) the edge
+from \(t\) to \(r\) becomes the passage through \(w\) to \(r\).
+A nonempty definable \(h_w\)-closed subclass of the new field
+meets \(L\), since \(w\) maps to \(r\). Its intersection with
+\(L\) is \(h_t\)-closed, since inclusion of \(t\) forces \(w\)
+and then \(r\). Thus it contains \(L\) and also \(w\). This
+proves minimality and hence the existence of a field code.
+
+The extension relation is definable. Select extensions by
+Lemma~\ref{tests} and apply the invariant-class conclusion to
+the nonempty class of valid path codes under that selector.
+We get a \(C_e\) of valid paths closed under extension. Its
+union of fields is \(A_e\), by the two projections. It contains
+\(r\), is contained in \(X\), and is closed under \(g\). This
+works for every definable \(X\) containing the start and closed
+under the given map.
+
+For a definable total \(g\), set
+\[
+ L(r,g)=\bigcap\{A_e:r\in A_e,\ g[A_e]\subseteq A_e\}.
+\]
+This is a point formula using a quantifier over \(e\). It contains
+\(r\), is closed under \(g\), and is contained in every definable
+class with these properties. In particular it supports induction
+for every internally coded point formula with parameters.
+
+For a definable predicate \(P_0\), put \(i(x)=p\) if \(P_0(x)\)
+and \(q\) otherwise. On the graph of \(i\), start at
+\(\bpair{r}{i(r)}\) and map \(\bpair{x}{i(x)}\) to
+\(\bpair{g(x)}{i(g(x))}\). There is an \(A_e\) inside the graph
+with this start and closure. Its first projection contains
+\(L(r,g)\). By injectivity of pairing and \(p\ne q\) we have
+\begin{equation}\label{subset}
+             \forall x\in L(r,g)\quad
+              (P_0(x)\ \longleftrightarrow\ Y_e(x)).
+\end{equation}
+The reader \(Y_e\) is independent of the predicate being coded.
+
+\subsection{The two sorts}
+
+Pick \(u\ne U(k)\), take \(S(x)=\bpair{u}{x}\), and put
+\(\N=L(k,S)\). The successor is injective and misses \(k\).
+The definable class \(\{k\}\cup S[\N]\) contains the start and
+is closed, so it is \(\N\). The inductions just obtained apply
+on \(\N\).
+
+To define recursion for a definable \(g:\N\to\N\) and \(r\in\N\),
+send pairs \(\bpair{y}{z}\) of numbers to
+\(\bpair{S(y)}{g(z)}\) and all other points to \(\bpair{k}{r}\).
+For this map \(G\), let \(L=L(\bpair{k}{r},G)\). It lies in
+the pairs of numbers by minimality. Also
+\[
+         L=\{\bpair{k}{r}\}\cup G[L],
+\]
+because the right side is a definable closed subclass with the
+same start. Over \(k\) there is exactly one value \(r\).
+If the value at \(y\) is uniquely \(z\), the equation and
+injectivity of \(S\) give uniquely \(g(z)\) at \(S(y)\).
+Induction on \(\N\) proves total functionality.
+
+For addition at \(x\) use \(r=x,\ g=S\). For multiplication at
+\(x\) use \(r=k,\ g(z)=z+x\). The formulas are uniform in \(x\)
+because the definition of \(L\) uses the graph of its operation,
+in which \(x\) remains a free parameter. They give the arithmetic
+recursion axioms with zero \(k\).
+
+The set sort consists of codes \(e\in V\) with membership \(Y_e\)
+on \(\N\), identifying codes with the same extension on \(\N\).
+For a countable presentation take least numerical representatives.
+This last choice need not be point-definable. In a translation of a
+two-sorted formula, range set variables over \emph{all} point codes
+and translate set equality by agreement on \(\N\).
+Number variables are restricted to \(\N\) and terms are evaluated
+using the fixed definable graphs. Membership and set equality
+are extensional, so quantification over all codes is equivalent
+to quantification over representatives.
+
+\subsection{Why the result covers internal proofs}
+
+There are two distinct countable satisfaction reals available in
+\(\Th\), one for the point structure and one for the interpreted
+two-sorted structure. The latter has both domains coded on numbers,
+even if its \(\N\) is nonstandard in the sense relevant to the
+interpreted arithmetic. Substitution of the displayed graphs,
+relativization and tuple coding are operations on syntax. Their
+agreement with satisfaction is proved by number induction on the
+internal formula codes. In the set quantifier step use the
+representative of a code and extensional invariance. This avoids
+inserting the ambient least-representative predicate into the
+point language.
+
+The path proof is likewise uniform on codes. In particular its
+minimality test quantifies over field codes \(b\), and the assertion
+that a definable subclass contains a closed \(C_b\) follows from
+Lemma~\ref{tests} applied to the formula for the extension by a
+constant. All the graph, path and image formulas are obtained from
+the input formulas by fixed syntax operations, with their
+satisfaction clauses verified by induction. Thus \eqref{subset} applies to
+the translation of \emph{each internal comprehension matrix},
+including ones with set quantifiers and parameters. It yields a
+representative in the set sort. Set induction follows from the
+minimality of \(\N\) applied to \(Y_e\). These facts verify every
+theory-axiom code for the countable structure.
+
+Finally induct through a purported proof list of \(\Th\), asserting
+validity of each sequent for all coded assignments in that structure.
+Logical and equality rules follow from the satisfaction clauses and
+substitution. At a cut, the cut formula is either true or false on
+the assignment, and the applicable premise gives the conclusion.
+There is no rank restriction on this step. The last line cannot be
+\(0=S0\). This is a single internal proof of
+\(\Dg\to\ConT\), completing Theorem~\ref{main}. No claim about
+existence of an \(\omega\)-model is required.
+
+\section{The machine and the upper-bound sentences}
+
+The fixed table \(M\) has 141 working states, 282 binary transitions,
+and sole halt edge \(44,0\mapsto 0,L,141\). The input files are
+\texttt{machine.tm} and \texttt{word.txt} in the directory cited
+in \cite{gutin}. Their SHA-256 digests in that order, with LF
+line endings, are
+{\small
+\begin{verbatim}
+55ee3df54adb4a70a3b874c393595f1f0b12872a240e32724587e6a541104c07
+ddb701138458ca9cc12709625cbde69bc72c5f6f3cf5e82e29925ef2b4bf6c7f
+\end{verbatim}
+}
+By the separate Fusion controller audit \cite[Theorem~1]{controller}
+the machine input to the present argument is
+\begin{equation}\label{mach}
+             \EF\vdash\Halt(M)\longleftrightarrow\Gen(2).
+\end{equation}
+Here \(\Halt(M)\) is the existence of a finite blank-tape run
+reaching the halt state. Write \(C(b)\) for reaching it by step
+\(b\), an elementary predicate by coding the visited interval and
+the \(b+1\) configurations from time \(0\) through \(b\), making the
+halt state absorbing for this bounded check.
+
+\begin{proof}[Proof of Corollary~\ref{bb}]
+Use \(\Box\theta\) for \(\Prov_{\Th}(\qq{\theta})\), with dotted
+variables denoting numeral substitution. The proof operations used
+below are elementary and verified in \(\EF\). Combining proofs by
+a cut gives distribution over implication. For each fixed bounded
+formula \(\delta\) in elementary arithmetic one has
+\[
+ \EF\vdash \delta(\bar x)\ \to\
+                 \Box\delta(\dot{\bar x}).
+\]
+Indeed compute the closed terms, print the true atomic fact or
+negated atom, and recurse through the fixed formula, enumerating
+the relevant range at bounded universal steps. For false formulas
+print the proof of their negation by the dual recursion. All
+bounds have fixed nesting depth. Existential introduction extends
+the result to fixed \(\Sigma_1\) formulas. This applies also to
+proof predicates, hence \(\Box\theta\to\Box\Box\theta\).
+
+For clarity the formalized second-incompleteness implication here is
+\begin{equation}\label{g2}
+                   \EF\vdash\Box\ConT\ \to\ \Box\bot.
+\end{equation}
+Take a fixed diagonal sentence \(G\) with
+\(\EF\vdash G\leftrightarrow\neg\Box G\), using elementary
+substitution. From \(\Box G\) we obtain both
+\(\Box\neg\Box G\) and \(\Box\Box G\), hence \(\Box\bot\).
+It follows in \(\EF\) that \(\ConT\to G\). Use the fixed
+\(\Th\)-proof of this last implication under the box to get
+\(\Box\ConT\to\Box G\), and hence \eqref{g2}.
+
+Now work in \(\EF+\ConT\). By \eqref{upper} and \eqref{mach} we have
+\(\neg C(b)\) for every \(b\), hence \(\Box\neg C(\dot b)\).
+For \(n\ge141\), padding \(M\) by extra states and relabeling
+the halt state preserves every step from blank tape. Thus the
+combination of \eqref{mach} and padding gives the fixed theorem of \(\Th\)
+\[
+  n\ge141\ \land\ \Bnd(n,b)\ \land\ \neg C(b)
+                       \ \longrightarrow\ \Dg .
+\]
+Here and throughout \(\Bnd\) quantifies over all tables, allowing
+unreachable states. For the convention of at most \(n\) states
+one can use \(M\) directly. Numeral instantiation and the elementary
+proof of \(\bar n\ge141\) therefore turn a proof of
+\(\Bnd(\bar n,\bar b)\) into one of \(\Dg\). Attach the fixed proof
+\eqref{lower} to get \(\Box\ConT\), contradicting \eqref{g2} and
+\(\ConT\). The argument concerns arbitrary proof codes and all
+\(n,b\) in the base theory. It uses only ordinary consistency.
+\end{proof}
+
+\begin{thebibliography}{9}
+\bibitem{controller}
+\emph{Elementary bounds for three Fusion proof searches},
+Theorem~1 of the companion manuscript \texttt{FusionController.tex}.
+\bibitem{gutin}
+R.~Gutin, \emph{Second-order arithmetic in 141 states},
+in \emph{Fusion machines for PA, \(Z_2\) and ZF}, 2026,
+\href{https://github.com/wlad-svennik/notes/tree/149f332fb84dfb1ba59ae2cac7aed308d2e6c690/fusion/machines/Z2_141}{\texttt{fusion/machines/Z2\_141/}},
+especially \texttt{Transfer.md}, \texttt{formulas.py} and
+\texttt{word.txt}. Commit
+\texttt{149f332fb84dfb1ba59ae2cac7aed308d2e6c690}.
+\bibitem{kl}
+V.~Kanovei and V.~Lyubetsky, \emph{Constructibility in the Simpson
+Set Theory Without the Local Countability Axiom},
+Math. \textbf{14} (2026), 1499,
+\href{https://doi.org/10.3390/math14091499}{doi:10.3390/math14091499}.
+\end{thebibliography}
+\end{document}
+
