@@ -2,6 +2,10 @@
 
 This repository archives binary Turing machines, their proof arguments and the files needed to reproduce the implementation checks. State counts use working states and a separate halt state.
 
+## December 21 · A 149-symbol ZF program
+
+The new [ZF machine](research-notes/zf-short-reader-20261221/machine.tm) ties R. Gutin’s 145-state bound. A [shorter storage rule](research-notes/zf-short-reader-20261221/TwoReads.pdf) replaces one nested read with the input itself. The [independent checks](research-notes/zf-short-reader-20261221/README.md) explain why shortening the program by 16 symbols preserved the state count.
+
 ## December 21 · SEFA178
 
 The [178-state SEFA machine](research-notes/sefa178-20261221/machine.tm) merges two decoder states and reroutes two callers. The [paper](research-notes/sefa178-20261221/SEFA178.pdf) proves the numerical exclusion in EFA + Con(SEFA) for every size from 178 on. The [independent replay](research-notes/sefa178-20261221/README.md) accounts for the extra 1,988 startup moves and checks every phase against the preceding table.

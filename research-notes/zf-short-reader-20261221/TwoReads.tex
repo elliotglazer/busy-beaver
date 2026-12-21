@@ -1,0 +1,621 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb}
+\usepackage[a4paper,margin=28mm,headheight=14pt]{geometry}
+\usepackage[hidelinks,pdfdisplaydoctitle]{hyperref}
+\setlength\emergencystretch{1.7em}
+\usepackage{booktabs}
+\raggedbottom
+\newcommand{\EA}{\mathsf{EFA}}
+\newcommand{\SE}{\mathsf{SEFA}}
+\newcommand{\ZZ}{\mathsf{Z}}
+\newcommand{\Con}{\operatorname{Con}}
+\newcommand{\Prv}{\operatorname{Pr}}
+\newcommand{\BB}{\operatorname{BB}}
+\newcommand{\Halt}{\operatorname{Halt}}
+\newcommand{\Alarm}{\operatorname{Alarm}}
+\newcommand{\Div}{\operatorname{Div}}
+\newcommand{\UB}{\operatorname{UB}}
+\newcommand{\cons}{\mathbin{::}}
+\newcommand{\ZF}{\mathsf{ZF}}
+\newcommand{\ZFC}{\mathsf{ZFC}}
+\newcommand{\ZL}{\mathsf{ZFC}+(V=L)}
+\newcommand{\NBG}{\mathsf{NBG}}
+\newcommand{\ang}[1]{\langle #1\rangle}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title[Shortening the storage rule for ZF]{Two alternating reads and a shorter storage rule\\ for a 145-state ZF machine}
+\date{21 December 2026}
+\begin{document}
+\begin{abstract}
+We shorten the first of R.~Gutin's eight numerical rules for ZF from
+55 symbols to 39. A table can return a word of self-maps. Evaluating
+two such words in alternation recovers a lookup which has been
+removed from the rule. In the other direction a code tests membership
+at a preimage of the object being tested. The complete program has
+149 symbols, down from 165. Its binary machine ties the 145-state
+bound. We give a proof of the numerical Busy Beaver exclusion in
+elementary arithmetic with ordinary consistency and account for
+the absence of a state saving in these two layouts.
+\end{abstract}
+\maketitle
+
+\section{Statement and the two programs}
+
+Use ordinary proofs with cuts and $\EA=I\Delta_0+\exp$.
+$\ZF$ includes Regularity and the full Separation and Replacement
+schemata. For $\NBG$ we use the predicative two-sorted theory of
+\cite[\S1]{ZF}, with global choice. Fix the conventions for numerical
+codes and proofs of \cite[\S\S1--2]{ZF} and \cite[\S1]{Controller}.
+Let $M$ be the table \path{machine.tm} accompanying this paper.
+Its 145 working states are numbered from zero. The machine starts in
+state zero on a blank two-way binary tape. A transition into state
+145 halts and counts as a step. Write $\UB(n,b)$ for the assertion
+that every such $n$-state machine that halts does so by step $b$.
+
+\begin{theorem}\label{thm:main}
+For $S\in\{\ZF,\ZFC,\ZL,\NBG\}$,
+\[
+ \EA+\Con(S)\ \vdash\
+   \forall n\ge145\ \forall b\
+   \neg\Prv_S(\ulcorner\UB(\dot n,\dot b)\urcorner).
+\]
+For $\ZFC$ and $\ZL$, $\Con(\ZF)$ suffices.
+The same holds with $\BB(\dot n)=\dot b$ in place of the upper bound.
+\end{theorem}
+
+A short list of words specifies numerical inference rules. A particular
+routing of a binary controller implements the list.
+Table~\ref{tab:counts} compares the new implementation with \cite{Gutin}.
+One symbol means one of the six letters of the numerical program.
+
+\begin{table}[ht]
+\caption{The two layouts. The subtree counts include the header.}
+\label{tab:counts}
+\centering\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+ & Gutin & Present table\\
+\midrule
+Symbols in the eight words &165&149\\
+Distinct internal subtrees &61&61\\
+Extra slots for subtrees entered under both bits &2&5\\
+Pairs of slots assigned the same state &12&15\\
+Decoder labels after sharing &51&51\\
+Retained labels and separate comparison label & $93+1$ & $93+1$\\
+Working states &145&145\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Write $P(x,y)=(x+y)(x+y+1)/2+y$, $I(x,y)=2P(y,x)$ and
+$E(x,y)=I(x,y)+1$. The symbols $\mathtt{A,B,C,Z}$ push $a,b,c,0$.
+The symbol $\mathtt{*}$ replaces $x,y$ on the stack by $I(x,y)$,
+with $y$ formerly on top. The symbol $\mathtt{+}$ increments the top.
+An atom $x\sim y$ has code $I(x,y)$. Prepending a premise of code $u$
+to a sequent of code $v$ gives $E(u,v)$. The seed is $0$, and
+detachment derives $y$ from $E(x,y)$ and $x$. The alarm $\Alarm$
+is derivability of $2=I(0,1)$.
+
+Application $fx=I(x,f)$ associates to the left. Set
+\[
+ [x,y]=E(y,x),\quad Q(x)=[0,x],\quad H(x)=x0,\quad
+ T(x,y)=0[x,y],\quad D(x,y,t)=T([x,t],y).
+\]
+The rows use arbitrary $a,b\ge0$ and $c>0$. Row 8 alone also
+requires $a>0$. In row 1 set
+\[
+ d=Q(c),\qquad s=T(d,Q(b)),\qquad v=T(T(d,a),b).
+\]
+The complete sequent list in order is
+\begin{equation}\label{eq:rows}
+\begin{array}{r@{\qquad}r@{\ \vdash\ }l}
+ 1& &T(s,a)\sim(0[c,b])v\\
+ 2& &D(c,b,ac)\sim D(c,b,ab)\\
+ 3& &[cb,ab]\sim[c,a]b\\
+ 4& &(ac)b\sim a(cb)\\
+ 5& &cb\sim(cH(c))([cb,a])\\
+ 6& b\sim c &a\sim D(c,b,a)\\
+ 7& c\sim a &Q(a)b\sim[c,b]\\
+ 8& c\sim a,\ b\sim a & b\sim c .
+\end{array}
+\end{equation}
+The first physical word interchanges the two free variables
+$a,b$ in row 1 only. Both include zero, so this changes neither
+the available instances nor the guards. Its exact spelling is
+\begin{center}
+\texttt{BAZ*+CZ*+*+Z**+Z*ABCZ*+*+Z**+Z*AC*+Z***}
+\end{center}
+The former first row used $s'=T(d,Q([c,b]))$ and
+$T(s',v)\sim(0[c,b])v$. Removing the $[c,\cdot]$ part of
+the key saves three symbols. Replacing the left occurrence of $v$
+by $a$ saves thirteen. The remaining seven words agree literally.
+The saving occurs inside repeated terms, which already admitted sharing.
+
+We prove three implications. First, $\EA$ proves
+$\Alarm\to\neg\Con(\ZF)$ by an elementary proof transformation.
+Second, $\ZF$ proves $\neg\Alarm\to\Con(S)$ by a model construction.
+Third, $\EA$ proves $\Halt(M)\leftrightarrow\Alarm$ by a bounded
+simulation. We give the changes to the proofs of \cite{ZF,Controller}
+in detail. The theorem does not require an elementary translation
+of arbitrary $\ZF$ refutations into halting traces.
+
+\section{An elementary printer using finite words}
+
+\begin{lemma}\label{lem:printer}
+There is an elementary transformation, proved correct in $\EA$,
+from an alarm derivation to a $\ZF$ proof of contradiction.
+\end{lemma}
+\begin{proof}
+We print a refutation in $\ZL$ and apply the syntactic
+elimination of \cite[\S3]{ZF}. We describe the fixed formulas
+and set-theoretic proofs to be printed.
+
+\subsection*{The reader}
+Use three disjoint kinds of tagged objects, none equal to
+$o=\varnothing$. They are pairs $\ang{x,u}$, tables $K$ and
+function codes $\gamma(K,w)$. Each tag has rank greater than the
+ranks of its fields, as for nested ordered pairs with ordinal labels.
+A table \(K\) has a natural number index, a set \(A(K)\ni o\), a
+finite list of points and a finite dictionary of functions.
+For tables \(K,L\) of indices \(c,b\), look up the cell \((c,b)\)
+in the larger-index table, taking the first table at a tie.
+Accept only a single-valued entry \(\sigma:A(K)\to A(K)\) and a
+field \(z\) at position \(b\) of the zero-based point list of the second table
+\(L\). A failed lookup, including a non-table as second argument,
+has no entry. In particular \(\operatorname{rank}(z)<
+\operatorname{rank}(L)\) on success. There is no recursive validity
+condition on the fields.
+
+With \(K\) fixed, define a finite word \(w_K(y)\) of self-maps of
+\(A(K)\). It is empty at a failed lookup. On success with
+\((\sigma,z)\), it is \(\sigma\cons w_K(z)\). Strict rank descent gives
+termination for every \(y\). This uses only a fixed theorem of ZF,
+for instance by set induction on the second argument and uniqueness
+of the finite word. For finite words on this alphabet define
+\[
+ R_K(\varnothing,v)=o,\qquad R_K(\sigma\cons u,v)=\sigma(R_K(v,u)).
+\]
+Here the empty word is denoted by \(\varnothing\). Induction on
+the sum of lengths gives a unique member of \(A(K)\).
+
+A function code is a tag \(\gamma(K,w)\) with \(w\) a nonempty
+finite word of self-maps of \(A(K)\). Define
+\[
+ \begin{aligned}
+ J(K,y)&=\gamma(K,w_K(y))\quad\text{if the word is nonempty,}\\
+ J(\gamma(K,w),y)&=R_K(w,w_K(y)).
+ \end{aligned}
+\]
+The first answer defaults to \(o\) at the empty word. As usual
+\(J(o,y)=o\). For each \(K\) the function codes form a set, using
+the set of finite words over \(A(K)^{A(K)}\). Thus the envelopes
+\(O(K)\) and \(O(\gamma(K,w))\) are respectively this set of codes
+with \(o\) adjoined and \(A(K)\). The identity
+\[
+ J(J(K,y),z)=R_K(w_K(y),w_K(z))\in A(K)
+\]
+follows even at the empty word. It is essential that a function code
+stores the finite word. Storing the unrestricted argument \(y\) itself
+in the code would lose the justified set bound on \(O(K)\).
+
+The pair clause is $J(\ang{x,u},y)=u$ for $x=y$, with
+$O(\ang{x,u})=\{o,u\}$. All unspecified cases of $J$ return $o$,
+and the remaining envelopes are $\{o\}$. Thus $J(x,y)\in O(x)$
+always.
+
+\subsection*{Printing the tables}
+For clarity recall the definitions of the points $p_n$ and actions
+$F_n$ in \cite[\S4]{ZF}. Put $p_0=o$, and let $F_0$ take
+$\ang{x,y}$ to $J(x,y)$ with default $o$. For $n=fx>0$ put
+$p_n=F_f(p_x)$ and, if $x>0$, $F_n=F_f\circ F_x$. When $x=0$,
+$F_n$ takes $\ang{u,w}$ to the constructibly least preimage
+of $u$ under $F_f$, with default $o$ on failure or off pairs.
+For $n=[x,y]$ with $x>0$, pair both points and both actions
+pointwise. At $n=Q(i)$ put $p_n=K_i$ and
+$F_n(t)=\ang{p_i,t}$. All these references are to earlier stages.
+Use the closure of $\{o\}$ under $t\mapsto O(F_n(t))$, taking
+all elements of the envelope at each step. The union at $\omega$
+is $A_n$, so $O(F_n(t))\subseteq A_n$ whenever $t\in A_n$.
+
+Give $K_n$ index $n$, active set $A_n$, the point list \(p_0,\dots,p_n\) and a finite
+dictionary containing, for \(0<c\le n,\ 0\le b\le n\),
+\[
+ \sigma_{cb}(x)=J(F_c(x),F_b(x))\qquad(x\in A_c).
+\]
+Closure \(O(F_c(x))\subseteq A_c\) makes each a self-map.
+All entries refer to data already printed. No code tag containing
+\(K_n\) has to be inserted into \(K_n\). The code is formed by the
+reader. In particular the diagonal cell is legitimate.
+For the requested two tables
+\[
+ w_{K_c}(K_b)=\sigma_{cb}\cons w_{K_c}(p_b).
+\]
+Hence at the input \(p_a\) the code returned for \(s\) gives
+\[
+ \begin{aligned}
+ J(J(K_c,K_b),p_a)
+   &=\sigma_{cb}\big(R_{K_c}(w_{K_c}(p_a),w_{K_c}(p_b))\big)\\
+   &=\sigma_{cb}\big(J(J(K_c,p_a),p_b)\big)
+    =J(F_c(p_v),F_b(p_v)).
+ \end{aligned}
+\]
+This is exactly the right side by pointwise pairing and composition.
+The proof includes \(a=0\) and \(b=0\).
+Indeed $p_{T(x,y)}=J(p_x,p_y)$ for $x>0$, and $d,s,T(d,a)$
+are positive raw names. Rows 2--8 use only the unchanged pair,
+composition, prefix, preimage and equality clauses of \cite[\S4]{ZF}.
+Translate atoms by equality of the points. A final $0\sim1$
+gives $o=K_0$, contradicting disjointness of the tags.
+
+\subsection*{An elementary bound on the printing}
+For a certificate of code $e$, include all its written names,
+subexpressions and row parameters along with $0,1$ in computing
+the largest needed stage $N$. This is elementary in $e$, since
+the row expressions are fixed. Through stage $N$ there are
+$O((N+1)^3)$ dictionary insertions. Use a list appending one
+entry at a time with its uniqueness and projection equalities.
+Maintaining the old projections after each append takes at most
+one fixed proof template per old entry. The same works for the
+list of points. Each graph of a cell uses previously printed
+definitions and fixed proof templates. The word recursion and
+alternating evaluation are fixed theorems of set theory, used
+with their parameters. No enumeration of words of set-theoretic
+length is performed by the printer.
+
+As in \cite[\S3]{ZF}, a fixed template including variable
+renumbering takes total stored length $l$ to at most $C(l+2)^C$.
+There are elementarily many such operations by the preceding
+count and the bounds for unchanged lines. After $r$ operations
+length is at most $2^{C_1^{r+1}(l_0+2)}$ for sufficiently large
+fixed $C_1$. One further exponential bounds codes. Bounded induction
+checks the formation and line references, then the translated
+premises and conclusion of each line. Apply the elimination of
+$V=L$ to the resulting proof. These checks concern strings even
+at nonstandard $e$.
+\end{proof}
+
+\section{Where the lost argument goes}
+
+\begin{lemma}\label{lem:model}
+For each $S$ in Theorem~\ref{thm:main},
+$\ZF\vdash\neg\Alarm\to\Con(S)$.
+\end{lemma}
+
+\begin{proof}
+Work in $\ZF+\neg\Alarm$. We use \cite[\S5]{ZF}, which depends on
+the seed and rows 2--8 alone. Its points $P$ are equivalence classes
+of positive names, with a point assigned also to raw zero. We reuse
+$p_j,F_j$ for the point and action of a name in this construction.
+An action is indexed by a raw name even when the argument is a
+quotient point. Pairs are injective, with definable projections.
+In the remainder of this section $T$ denotes the associated
+operation on points. There are points $p,q$ and distinct $m,k$
+such that, putting $M(z)=[p,z]$, one has
+\[
+ T(M(z),p)=z,\qquad T(M(z),q)=k.
+\]
+Each definable total unary map has a positive name. We also have
+definable selection on definable domains. Throughout, definability
+uses the point structure and parameters. In particular finite
+interpolation is available. These facts have the uniform,
+coded-formula content proved there.
+
+\subsection*{Separating a point from its action}
+For $c,b>0$ let $d=p_{Q(c)}$, $t=p_b$ and $s=T(d,p_{Q(b)})$.
+Putting $h_t(y)=T(T(d,y),t)$, row 1 gives
+\begin{equation}\label{eq:store}
+ T(s,y)=T\big(F_c(h_t(y)),F_b(h_t(y))\big)\qquad(y\in P).
+\end{equation}
+Indeed we can choose a positive name $a$ for $y$, and $0[c,b]$
+acts by pointwise pairing followed by the action of zero.
+
+Let $i$ be a positive identity name and $r=p_i$. If every positive
+$j$ had $p_j=F_j(r)$, writing $x=p_c$ would give
+$d=[x,r]$ and $s=T([x,r],[t,r])$. Constant actions give all $x,t$.
+If $h_t(y)\ne r$, keep the values $x,t$ at $r$ and prescribe the
+values at $h_t(y)$ independently. The right side of \eqref{eq:store}
+can then be either of two different points, while the left side is
+fixed. Consequently
+$T(T([x,r],y),t)=r$ for all $x,y,t$. Substitution of $[t,r]$
+for the middle input and any point for the last gives $T(s,y)=r$
+for all $y$. Equation \eqref{eq:store} now gives $T(x,t)=r$ for all
+$x,t$, contrary to the displayed identities for $M$.
+
+Choose a positive $j$ with $p_j\ne F_j(r)$. The point $[r,p_j]$
+of $[i,j]$ is outside the range of its action $u\mapsto[u,F_j(u)]$.
+Given a prescribed point $t$ and definable action $g$, postcompose
+with a positive name for the map taking $[r,p_j]$ to $t$ and
+all other pairs $[u,w]$ to $g(u)$, with a default off pairs.
+We have simultaneously prescribed the point and the action.
+
+\subsection*{The changed slice}
+Set
+\[
+ B_d=\{T(d,y):y\in P\},\quad C_{d,t}=\{T(u,t):u\in B_d\}=h_t[P],
+ \quad C_d=\bigcup_{t\in P} C_{d,t}.
+\]
+A class is small if it is contained in some $B_a$. For each definable
+$f$ choose one $c>0$ representing it, hence one $d$. For each $t$ and
+definable $g$ we can choose a single $b>0$ representing both. Thus
+\[
+ \exists s\in B_d\ \forall y\in P\quad
+ T(s,y)=T(f(h_t(y)),g(h_t(y))).
+ \tag{*}
+\]
+Here the order of choices matters. The assertion ranges over
+definable maps in the ambient argument. For a constant $g$, varying
+its value gives
+\begin{equation}\label{eq:move}
+       v=h_t(y)\quad\Longrightarrow\quad
+       B_{f(v)}\subseteq C_{d,y}\subseteq C_d.
+\end{equation}
+In \cite[\S6]{ZF} the middle term could be taken to be $C_{d,v}$.
+The index here is the preimage $y$. We check each closure operation.
+
+\subsection*{Products and images}
+If $k,m$ are in one $C_{d,t}$, fix preimages $y_k,y_m$
+under $h_t$. Evaluation at these two preimages maps $B_d$
+onto a class covering $B_{f(k)}\times B_{f(m)}$ by $(*)$,
+since $g(k),g(m)$ are independent. Send values outside the
+product to a fixed member. First take $f$ constantly $M(m)$.
+A point $v\in C_d$ exists, so \eqref{eq:move} puts $k,m$
+in one slice. The resulting product has at least four members.
+Hence some $B_e$ has at least four points.
+
+For $B_a,B_b$ each having at least three points, put
+$f(k)=a,\ f(m)=b$, and $f(v)=M(m)$ elsewhere.
+Some $v$ of the nonempty $C_d$ lies outside $\{k,m\}$,
+since otherwise \eqref{eq:move} would force three points
+into this two-point set. Apply \eqref{eq:move} at such a $v$.
+Again $k,m$ lie in one slice. We have a definable surjection
+from a small class onto the product. Smaller factors can be
+replaced first by the four-point-or-larger domain and then
+restored by a finite definable surjection.
+
+For a definable map $H$ put $f(k)=a$, $f(v)=M(H(v))$ elsewhere.
+Equation \eqref{eq:move} gives $k\in C_d$ and hence a $t$ such
+that $B_a\subseteq C_{d,t}$. Apply $(*)$ with $g$ constantly $p$.
+For $x\in B_a\setminus\{k\}$ take any $y$ with $h_t(y)=x$.
+Then $T(s,y)=H(x)$, so the image off $k$ is small.
+To allow the omitted point, use a definable surjection from
+$B_e$ onto $B_a\times B_{M(m)}$. Every first coordinate occurs
+at least twice. The first projection still covers $B_a$ when
+$k$ is deleted from the domain. Compose it with $H$, extending
+by a default, and apply the preceding argument at $e$.
+This proves image closure, and hence product closure. Singletons
+are small by the identities for $M$. A map on
+$B_a\times B_b\times B_{M(m)}$ selecting one of the first
+two coordinates according to the third bounds a binary union.
+
+\subsection*{Indexed unions and subsets}
+Suppose $X\subseteq B_a$ and $Y_x$ are uniformly definable small
+classes on the definable index class $X$. Choose $b(x)$ definably
+so $Y_x\cup\{k\}\subseteq B_{b(x)}$. Put $f(k)=a$,
+$f(x)=b(x)$ on $X\setminus\{k\}$ and $M(k)$ elsewhere. As before
+$k\in C_d$, so one $C_{d,t}$ covers $B_a$.
+Choose $y_x$ definably with $h_t(y_x)=x$ for $x\in X$.
+Off $k$, \eqref{eq:move} bounds $Y_x$ by $C_{d,y_x}$.
+Their union lies in the image of
+$B_d\times\{y_x:x\in X\}$ under $T$, hence is small.
+Adjoin $Y_k$ if necessary. Taking images by $z\mapsto[x,z]$
+first also proves the assertion for tagged fibres.
+
+For subsets take $a$ so $X\subseteq B_a$ and $B_a$ contains
+two distinct values $r_i=T(a,z_i)$, $i=0,1$. This is possible
+by finite unions. For constant $f=a$, \eqref{eq:move} gives
+$B_a\subseteq C_{d,t}$ for some $t$. For a definable
+$Y\subseteq X$ let $g$ take $z_1$ on $Y$ and $z_0$ elsewhere.
+Then $(*)$ gives $s\in B_d$ coding $Y$ on $X$ by
+\[
+ x\in X\quad\land\quad
+   \exists y\,\big(h_t(y)=x\ \land\ T(s,y)=r_1\big).
+ \tag{**}
+\]
+Every $x\in X$ has a preimage, and all its preimages give the
+same answer for this $s$. For arbitrary $s$ the formula still
+specifies a subset. Once the field $X$ is fixed, only $s$ varies
+in the fixed small class $B_d$.
+
+\subsection*{The fixed formula used for graphs}
+A general small definable class can be coded by five points
+$(a,d,t,s,r_1)$, with the test
+\[
+ x\in B_a\ \land\ \exists y\,
+       (T(T(d,y),t)=x\land T(s,y)=r_1).
+\]
+To see this, use $(**)$ with field $B_a$ enlarged as above, taking
+the desired class as the subset. For a fixed field $X$ use
+intersection with $X$ as in $(**)$. The individual codes can
+otherwise pick out points outside $X$. Nested pairs with the
+range test of \cite[\S7]{ZF} suffice. Products give the analogous
+coding for relations.
+
+We spell out the interface with \cite[\S7]{ZF}. The good rooted
+graphs have a coded field, a coded edge relation restricted to
+the field squared, and a root in the field. Every nonempty coded
+subclass must have a vertex with no child in that subclass. The
+five-point test is a fixed first-order formula with point
+parameters, so coded subclasses are exactly the definable ones.
+Bisimulation still quantifies over relations on a small product.
+For Power Set use $(**)$ on the child indices, reroot, and assemble
+over the small set $B_d$. The test for every $s$ includes the
+restriction to the original child indices. Tagged assembly and the
+proof of Regularity use just the closure and coding properties above.
+
+For Infinity take an injection $S_0(x)=[x,u]$ missing $k$, with $u$
+different from the second projection of $k$. Use $f(x)=M(S_0(x))$
+in \eqref{eq:move}. The nonempty $C_d$ contains $k$ and is closed
+under $S_0$. It is small by indexed unions over $B_d$. The least
+coded closed subclass containing $k$ is therefore available and
+the successor graph argument of \cite[\S7]{ZF} applies unchanged.
+
+Replacing the old fixed membership formula by this one commutes
+with the coded translation of formulas, renaming bound variables
+first. Thus the uniform satisfaction induction there supplies all
+coded Separation and Replacement instances, including for partial
+functions. This yields a set model and hence the internal
+consistency of $\ZF$. For $\ZFC$ and $\ZL$ use the same syntactic
+constructibility translation as in Lemma~\ref{lem:printer}. For
+$\NBG$ use the countable Henkin model of $\ZL$ constructed there
+inside $\ZF+\neg\Alarm$ and take its parametrically definable
+classes using the surrounding theory's formula codes. The latter
+argument is internal to $\ZF$ and entails no elementary removal
+of class quantifiers in $\EA$.
+\end{proof}
+
+\section{The literal machine and the bound}
+
+\begin{lemma}\label{lem:machine}
+$\EA\vdash\Halt(M)\leftrightarrow\Alarm$.
+\end{lemma}
+\begin{proof}
+We specialize the proof of \cite{Controller}. Its original statement
+names three particular tables. For this fourth table we verify the
+following input data. The scripts \path{verify.py} and
+\path{check_zf149.py} are two independent ways to check the finite
+computations. The first uses the signed layout as a cross-check
+after checking the table against the instructions.
+
+\subsection*{Layout and launch}
+The LF files \path{machine.tm} and \path{word.txt} have respective
+SHA-256 digests
+\begin{center}\footnotesize\ttfamily
+e642c4c3c5e6473ecc0b6855578a36cccf3b4d2467642e6daa7f33e0218eacb9\\
+5fd2f57e992774b406b3cce5e2ce0f492daab132c119ecdec5afbacbaf491337
+\end{center}
+The sole halt edge is $44,0\mapsto0,L,145$. Relative to the
+130-state template of \cite{Gutin}, among the 186 transitions at
+the 93 retained labels, 180 are identical, five ports are rewired
+($40/0,61/1,63/1,117/0,120/1$), and one halt is relabelled.
+Relative to Gutin's ZF145 table the retained transitions change at
+$61/1,66/1,67/0,67/1$.
+
+For Table~\ref{tab:counts}, number distinct internal subtrees
+by their two children, with leaves labelled by their letters.
+Record a slot for each such subtree and bit by which it is entered.
+Follow each proposed wire using the actual bit history, checking
+both outgoing branches and their targets. Five of the fifteen
+new pairs identify slots for the same subtree. The other ten
+pairs share between different subtrees. In the older tree the
+corresponding numbers are two and ten. The original routing looks
+back zero, one or two bits on $264,49,21$ branch occurrences
+respectively. Here the histogram is $219,83,0$. These statistics
+explain the equal costs of the exhibited layouts. They imply no
+optimality claim for either program.
+
+At move $432506$ the head is at $-10$ in state $127$.
+The blank-start run has exactly the file and window of
+\cite[\S3]{Controller} with 581 marked cells, padding 444,
+address 342 and
+$(O,T,R,B,C,L,S)=(0,0,9,0,31,0,49)$.
+The suffix $\mathtt{C*+}$ gives header 993.
+The first ten blocks at $(a,0,41-a)$ with $a=9,\dots,0$ give
+\[
+ \min_{1\le i\le78} F_i=1732986632043,\qquad
+ F_{79}=8875385371731,\quad F_{80}=8813841726141,
+\]
+with maximum bit length 693. Here $F_i$ denotes an output of the
+actual words, including the interchange in the first one.
+The final comparison fails and the pop puts $F_{79}$ in the cache.
+The list has $F_{78},\dots,F_1,993$ on tail $49$.
+Installation is a successful test of a virtual $W=1$ with the
+stack code decreased by one. Since $P(x,y)-1=P(x+1,y-1)$
+for $y>0$, all 79 entries increase by one and the tail is
+$48=P(6,P(2,0))$. The matching command observes zero, then
+eighty reads observe the 79 shifted entries and six. None gives
+an alarm. Reset produces cursor two and bottom three.
+
+\subsection*{Finite routing and unbounded simulation}
+The six symbol counts in the order $\mathtt{A,B,C,Z,*,+}$ are
+$16,18,20,13,59,23$. The graph expansion in \cite[\S3]{Controller}
+has $138+54\cdot15+13\cdot10+59\cdot17+23=2104$ instruction
+sites. These comprise 1118 increments and 986 tests. Start at
+the cut, and propagate the returned window on each branch to the
+next requested site. At each merge require the same complete
+window, and take the union of possible positive registers. A
+superfluous test must read a provably zero register. The table
+reaches 1902 distinct issued windows in $1+1118+2\cdot986=3091$
+phase cases, with $30,2,3$ extra tests of $L,C,O$ respectively.
+There is one halt phase, giving $3091-1+35=3125$ selector visits.
+At most two extra tests and 351 window moves occur in a phase.
+Keeping supports separate also closes the graph, in 141984 cases
+including 2888 phase entries. The local file checks are those
+of \cite[\S2]{Controller}, hence its induction gives the same
+$32F$ bound per file request.
+
+The row lengths are $39,23,15,11,16,16,16,13$. Their premise
+counts are $0,0,0,0,0,1,1,2$. The last word contains $\mathtt C$,
+so the final comparison in a generation command still fails by
+domination. Row 8 retains the positive guard on $a$. The physical
+interchange in the first row means that an instance with
+logical arguments $(a,b,c)$ uses physical arguments $(b,a,c)$.
+This preserves the bound on each field.
+
+At 151 stages per block, launch after the cut uses at most
+$3+10\cdot151+2+3+160=1678$ stages. An epoch $n$ with cursor
+$x\le2n$ uses at most $7(17x+1)+151(2x)=421x+7\le842n+7$.
+The elementary history bounds of \cite[\S5]{Controller} therefore
+apply at epoch horizon $N\ge2$. With $J=2^{11}(N+1)^2$,
+$Z_j=2^{2^{3+26j}}$ and $Z=Z_J$, size starts at 106 and a stage
+increases it by at most raising it to the power $2^{26}$.
+There are at most $Z^2$ counter instructions. The binary time is
+at most
+\[
+ 432506+(Z^2+1)(351+192Z^2)\le Z^6.
+\]
+The factor $192$ allows three file requests with $F\le2Z^2$.
+
+Now \cite[\S6]{Controller} annotates every production and successful
+comparison by earlier proof lines or a header record. An observation
+of two is even, hence yields an actual proof of two, with code below
+$2^{(t+16)^4}$ for a halt at $t$. Conversely, for a certificate of
+code $e$, put
+\[
+ L=64(e+2)2^{e+1},\qquad K=2^{2^{e+6+6L}},\qquad N=8K^4.
+\]
+The clearing, row and detachment words in \cite[\S7]{Controller}
+depend on eight outputs per block and the guard just checked.
+They still compile the certificate within $L$ commands.
+The cursor synchronization in \cite[\S8]{Controller} depends
+only on command tags and list lengths. It reaches this sequence
+before the end of epoch $N$ unless an alarm occurs earlier.
+The history bound gives a trace code below $2^{(Z^6)^8}$.
+These two bounded arguments prove the asserted equivalence in $\EA$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Lemma~\ref{lem:printer} and Lemma~\ref{lem:machine} give
+$\EA+\Con(\ZF)\vdash\neg\Halt(M)$.
+In the other direction Lemmas~\ref{lem:model} and \ref{lem:machine}
+give the fixed $S$-proof of $\neg\Halt(M)\to\Con(S)$.
+
+Within $\EA+\Con(S)$, pad $M$ to $n\ge145$ by relabelling the halt
+and adjoining unused states. The padded program runs beyond $b$.
+Print an $S$-proof of this bounded fact by simulating its prefix.
+An $S$-proof of $\UB(\dot n,\dot b)$ would then give an $S$-proof
+of nonhalting by determinism and the padding identity, and hence
+of $\Con(S)$. The printers and the formalized second
+incompleteness argument of \cite[\S8]{ZF} exclude this uniformly
+in $n,b$. That argument only needs the two implications established
+above and ordinary proof predicates. For $\ZFC$ and $\ZL$ the
+elementary syntactic reduction in \cite[\S3]{ZF} supplies the
+required consistency from $\Con(\ZF)$. Exact values give upper
+bounds by a fixed logical inference.
+\end{proof}
+
+\begin{thebibliography}{9}
+
+\bibitem{Gutin}
+R.~Gutin,
+\emph{Fusion, ZF145}, machine, proof and decoder,
+\href{https://github.com/wlad-svennik/notes/tree/149f332fb84dfb1ba59ae2cac7aed308d2e6c690/fusion}{\texttt{wlad-svennik/notes}, revision \texttt{149f332fb84d}}.
+
+\bibitem{Controller}
+\emph{Elementary bounds for three Fusion proof searches},
+\href{https://github.com/elliotglazer/busy-beaver/blob/dd11d06009448125fd3fcaaf51a7d1befcbb5cb6/research-notes/fusion-audits-20261221/FusionController.pdf}{\texttt{FusionController.pdf}}, 2026.
+
+\bibitem{ZF}
+\emph{Numerical Busy Beaver bounds from the 145-state Fusion machine for set theory},
+\href{https://github.com/elliotglazer/busy-beaver/blob/dd11d06009448125fd3fcaaf51a7d1befcbb5cb6/research-notes/fusion-audits-20261221/ZF145.pdf}{\texttt{ZF145.pdf}}, 2026.
+\end{thebibliography}
+\end{document}
