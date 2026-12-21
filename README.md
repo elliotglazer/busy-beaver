@@ -2,6 +2,10 @@
 
 This repository archives binary Turing machines, their proof arguments and the files needed to reproduce the implementation checks. State counts use working states and a separate halt state.
 
+## December 21 · PRA145
+
+The [145-state machine](research-notes/pra145-20261221/machine.tm) changes two numerical rules and their order. The [paper](research-notes/pra145-20261221/PRA145.pdf) proves the equivalence with ordinary PRA consistency in EFA and the numerical exclusion for PRA, $I\Sigma_1$, $\mathsf{RCA}_0$ and $\mathsf{WKL}_0$, each with its own consistency assumption. The [evidence](research-notes/pra145-20261221/README.md) includes independent checks and the intermediate 146-state table.
+
 ## December 21 · A 149-symbol ZF program
 
 The new [ZF machine](research-notes/zf-short-reader-20261221/machine.tm) ties R. Gutin’s 145-state bound. A [shorter storage rule](research-notes/zf-short-reader-20261221/TwoReads.pdf) replaces one nested read with the input itself. The [independent checks](research-notes/zf-short-reader-20261221/README.md) explain why shortening the program by 16 symbols preserved the state count.
