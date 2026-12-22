@@ -74,6 +74,23 @@ CHECKER="$PWD/check_nfcs.py"
 
 All five finite comparisons passed. The fault tests rejected 15 mutations. The LT comparison verifies 38 literal substitution patterns and four translated gate cases, with 317 lines in each gate proof. For the upstream ZF145 finite checks use `python -B engine/verify.py` in `fusion`. The per-machine shell launcher in this revision still names ZF146.
 
-See the [controller check](controller-audit.md), [PA notes](PA140-audit.md), [additional independent Fusion review](Fusion-audit.md), [NF+CS review](NFCS143-audit.md) and [LT review](LT162-audit.md). A fresh Lean 4.35.0 build of the pinned [Fusion proofs](https://github.com/wlad-svennik/notes/tree/149f332fb84dfb1ba59ae2cac7aed308d2e6c690/fusion/proof) passed kernel replay for 102 + 20 modules for PA140, 102 + 20 for Z₂141 and 104 + 27 for ZF145. The two counts in each pair cover the machine and the model respectively. Each case rejected modifications of one byte of its machine and of its word. Upstream Lean results have their own statements and foundations. The elementary proof transformations, the internal proofs and the EFA deductions in this collection are mathematical arguments. Neither the finite scripts nor a kernel replay of upstream declarations checks those new deductions end to end.
+See the [controller check](controller-audit.md), [PA notes](PA140-audit.md), [additional independent Fusion review](Fusion-audit.md), [NF+CS review](NFCS143-audit.md) and [LT review](LT162-audit.md).
+
+## Scope of the Lean checks
+
+A fresh Lean 4.35.0 build of the pinned [Fusion proofs](https://github.com/wlad-svennik/notes/tree/149f332fb84dfb1ba59ae2cac7aed308d2e6c690/fusion/proof) passed kernel replay for 102 + 20 modules for PA140, 102 + 20 for Z₂141 and 104 + 27 for ZF145. The two counts in each pair cover the machine and the model respectively. Each case rejected modifications of one byte of its machine and of its word.
+
+A separate source build of [FiniteMahlo143](https://github.com/wlad-svennik/notes/blob/149f332fb84dfb1ba59ae2cac7aed308d2e6c690/nf-fiber-bb143/proof/FiniteMahlo143.lean) checked the 488 modules in the dependency closure of `Fiber.verified143` using Lean 4.35.0 and the pinned Mathlib dependencies. The build passed `leanchecker` for the combined endpoint and the eleven auxiliary targets in [the reproduction script](https://github.com/wlad-svennik/notes/blob/149f332fb84dfb1ba59ae2cac7aed308d2e6c690/nf-fiber-bb143/reproduce.py). It also passed the separate [word check](https://github.com/wlad-svennik/notes/blob/149f332fb84dfb1ba59ae2cac7aed308d2e6c690/nf-fiber-bb143/CheckWord.lean). The reported axiom dependencies of the combined theorem are `propext`, `Classical.choice` and `Quot.sound`.
+
+This endpoint identifies blank-tape halting with a first-order refutation of NF+CS, equivalently with a refutation at **some finite Mahlo level**. The nonhalting statement quantifies over the consistency of **all** those levels. The same 143-state table has SHA-256 digest `d8c652ec52a2a6030987d19c4077db031afb911451ddb32a8503a4edb5c4f745`.
+
+To reproduce the checks, use a clean copy of the pinned sources, Lean 4.35.0 and `leanchecker`. Choose a fresh output directory for the second build. The second command prepares dependencies with Lake. For our run we added `--prepared` with the pinned dependencies already on `LEAN_PATH`.
+
+```sh
+(cd "$NOTES/fusion/proof" && python3 -B build.py)
+(cd "$NOTES/nf-fiber-bb143" && python3 -B reproduce.py --target FiniteMahlo143 --jobs 2 --out build-143)
+```
+
+The Lean checks concern Gutin’s upstream declarations. LT162 has a separate finite replay and paper proof here. The elementary proof transformations, the internal proofs and the EFA deductions in this collection are mathematical arguments. Neither the finite scripts nor a kernel replay of upstream declarations checks those new deductions end to end.
 
 All manuscripts use `amsart`. Compile each source with pdfLaTeX three times to resolve cross-references. [SHA256SUMS](SHA256SUMS) records this directory’s release files excluding the manifest itself.
